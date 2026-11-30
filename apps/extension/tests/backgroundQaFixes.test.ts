@@ -298,7 +298,8 @@ describe('team mono marks for a league that has none', () => {
 
 		const monoWrites = localSet().mock.calls.filter(call => 'arenaswap.teamMonoLogos' in (call[0] as object));
 		expect(monoWrites).toHaveLength(0);
-		expect(sideline().fetchTeamMonoLogos).toHaveBeenCalledTimes(1);
+		const asked = sideline().fetchTeamMonoLogos.mock.calls.flatMap(call => call[0] as string[]);
+		expect(asked.toSorted()).toEqual(['epl', 'nba']);
 	});
 });
 

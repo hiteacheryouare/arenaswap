@@ -5,6 +5,10 @@
 > git history hold everything else. An entry that wants more than that wants an issue or a source
 > comment instead. Do not match the length of whatever you see below; match this rule.
 
+## Crests that vanish into their own team colour get ESPN's art for it — 2026-11-30
+
+A dark-ground crest that fails `crestReadsOn` against its own primary or alternate colour (Montana's maroon Griz on Montana maroon, UTEP, Wake Forest, Portland Fire) is now replaced by ESPN's `primary_logo_on_primary_color` or `_on_secondary_color` art, which comes in on the same weekly `/teams` fetch as the mono marks. Every crest that already reads keeps the Apple-matched dark variant, and the mono-mark cache is versioned so stores written before it are fetched again.
+
 ## The guide's detail drawer stops shaking the page — 2026-11-28
 
 Opening or closing a game's detail drawer on the guide made the page grow a sideways scrollbar for the length of the slide, because the drawer starts and ends parked past the right edge on `translateX(100%)` and a transform counts towards scrollable overflow. `.guide-main` now clips that axis, the same fix `.popup-root` already has, and `guideDrawer.cy.tsx` checks the root's scrollWidth at the first and last frame of both slides.

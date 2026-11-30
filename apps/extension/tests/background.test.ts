@@ -1,7 +1,7 @@
 import { pollWinProbabilityMs } from '@arenaswap/core';
 import { gameEndTimesKey } from '../utils/gameEndTimes';
 import { slateRefreshMs } from '../utils/slateMerge';
-import { monoLogoCacheKey, monoLogoCacheTtlMs } from '../utils/monoLogoCache';
+import { monoLogoCacheKey, monoLogoCacheTtlMs, monoLogoCacheVersion } from '../utils/monoLogoCache';
 import { createDefaultUserPreferences, createFavoriteTeamKey, guideMinUpcomingDays, historyWindowMs, normalizeUserPreferences, pollDormantMaxMs, pollHebetudinousMaxMs, pollIntervalMs, pollLookaheadTtlMs, pollMaxEagerMs } from '@arenaswap/core/constants';
 import { chartHistory, coversWholeGame } from '../entrypoints/popup/components/wrapCoverage';
 import type { Game, LeagueId, TabRegistration, UserPreferences, WinProbabilityReading } from '@arenaswap/core/types';
@@ -2723,7 +2723,7 @@ describe('the team marks the guide draws', () => {
 
 	test('come out of storage rather than off the network when they were written this week', async () => {
 		await loadForGuide();
-		storeMarks({ fetchedAt: Date.now(), logos: { nba: { '1': marks } } });
+		storeMarks({ version: monoLogoCacheVersion, fetchedAt: Date.now(), logos: { nba: { '1': marks } } });
 		monoFetch().mockClear();
 
 		expect(await guideMonoLogos()).toEqual({ nba: { '1': marks } });
@@ -2732,7 +2732,7 @@ describe('the team marks the guide draws', () => {
 
 	test('are asked for only where the stored copy has a gap', async () => {
 		await loadForGuide(['nba' as LeagueId, 'nhl' as LeagueId]);
-		storeMarks({ fetchedAt: Date.now(), logos: { nba: { '1': marks } } });
+		storeMarks({ version: monoLogoCacheVersion, fetchedAt: Date.now(), logos: { nba: { '1': marks } } });
 		monoFetch().mockClear().mockResolvedValue({ nhl: { '9': marks } });
 
 		expect(await guideMonoLogos()).toEqual({ nba: { '1': marks }, nhl: { '9': marks } });
@@ -2748,13 +2748,13 @@ describe('the team marks the guide draws', () => {
 		await guideMonoLogos();
 
 		expect(storageLocalSet).toHaveBeenCalledWith({
-			[monoLogoCacheKey]: { fetchedAt: expect.any(Number), logos: { nba: { '1': marks } } },
+			[monoLogoCacheKey]: { version: monoLogoCacheVersion, fetchedAt: expect.any(Number), logos: { nba: { '1': marks } } },
 		});
 	});
 
 	test('are fetched again once the stored copy has aged out', async () => {
 		await loadForGuide();
-		storeMarks({ fetchedAt: Date.now() - monoLogoCacheTtlMs - 1, logos: { nba: { '1': marks } } });
+		storeMarks({ version: monoLogoCacheVersion, fetchedAt: Date.now() - monoLogoCacheTtlMs - 1, logos: { nba: { '1': marks } } });
 		monoFetch().mockClear().mockResolvedValue({ nba: { '2': marks } });
 
 		await guideMonoLogos();
@@ -2782,6 +2782,23 @@ const slateGame = (id: string, league: string, status: Game['status']): Game => 
 	awayTeam: { id: `${id}-a`, name: 'Away', abbreviation: 'AWY', score: 2 },
 	period: 9,
 	clockSeconds: 0,
+});
+
+describe('ESPN\'s art for each team\'s own colours', () => {
+	test('rides along on the slate\'s teams from the stored marks, without waiting on the network', async () => {
+		const onColor = { primary: 'mont-on-maroon.png' };
+		await loadBackground({
+			prefs: { enabledLeagues: ['nba' as LeagueId], enabled: false, showUpcomingGames: true, keepFinalGames: true },
+			storedLocal: { [monoLogoCacheKey]: { version: monoLogoCacheVersion, fetchedAt: Date.now(), logos: { nba: { 'g1-a': { onColor } } } } },
+			fetchReturnValue: { games: [slateGame('g1', 'nba', 'pre')], leagueLogos: {}, shedLeagues: [] },
+		});
+
+		const { games } = await sendMessage({ type: 'GET_STATE' }) as { games: Game[] };
+		const slated = games.find(g => g.id === 'g1');
+		expect(slated?.awayTeam.onColorLogos).toEqual(onColor);
+		expect(slated?.homeTeam.onColorLogos).toBeUndefined();
+		expect(monoFetch()).not.toHaveBeenCalled();
+	});
 });
 
 describe('what the slate keeps for a league that did not answer', () => {

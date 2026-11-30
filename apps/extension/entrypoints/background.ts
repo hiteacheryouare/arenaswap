@@ -9,7 +9,7 @@ import kickoffDelayMs from '../utils/kickoffPoll';
 import createKeepAwake from '../utils/keepAwake';
 import { gameEndRetentionMs, gameEndTimes, gameEndTimesKey, gamesNeedingDuration, pruneGameEndRecords, readGameEndRecords, recordGameEnds } from '../utils/gameEndTimes';
 import type { gameEndRecords } from '../utils/gameEndTimes';
-import { isMonoLogoCacheFresh, missingMonoLogoLeagues, monoLogoCacheKey } from '../utils/monoLogoCache';
+import { isMonoLogoCacheFresh, missingMonoLogoLeagues, monoLogoCacheKey, monoLogoCacheVersion, paintOnColorLogos } from '../utils/monoLogoCache';
 import { createCrestColors, crestColorCacheKey } from '../utils/crestColors';
 import {
 	finishedTabNoticeKey,
@@ -200,16 +200,19 @@ export default defineBackground(() => {
 	let monoLogoRequest: { key: string; pending: Promise<TeamMonoLogoMap> } | null = null;
 	const monoLogoAsked = new Set<LeagueId>();
 
-	const ensureMonoLogos = async (leagueIds: LeagueId[]): Promise<TeamMonoLogoMap> => {
-		if (!monoLogosLoaded) {
-			try {
-				const stored = (await browser.storage.local.get(monoLogoCacheKey))[monoLogoCacheKey];
-				if (isMonoLogoCacheFresh(stored, Date.now())) monoLogos = { ...stored.logos, ...monoLogos };
-			} catch (err) {
-				logWarn('Failed to read the stored team mono logos.', err);
-			}
-			monoLogosLoaded = true;
+	const loadStoredMonoLogos = async () => {
+		if (monoLogosLoaded) return;
+		try {
+			const stored = (await browser.storage.local.get(monoLogoCacheKey))[monoLogoCacheKey];
+			if (isMonoLogoCacheFresh(stored, Date.now())) monoLogos = { ...stored.logos, ...monoLogos };
+		} catch (err) {
+			logWarn('Failed to read the stored team mono logos.', err);
 		}
+		monoLogosLoaded = true;
+	};
+
+	const ensureMonoLogos = async (leagueIds: LeagueId[]): Promise<TeamMonoLogoMap> => {
+		await loadStoredMonoLogos();
 
 		const missing = missingMonoLogoLeagues(monoLogos, leagueIds).filter(leagueId => !monoLogoAsked.has(leagueId));
 		if (missing.length === 0) return monoLogos;
@@ -223,7 +226,7 @@ export default defineBackground(() => {
 			for (const leagueId of missing) monoLogoAsked.add(leagueId);
 			if (Object.keys(fetched).length === 0) return monoLogos;
 			monoLogos = { ...monoLogos, ...fetched };
-			await browser.storage.local.set({ [monoLogoCacheKey]: { fetchedAt: Date.now(), logos: monoLogos } });
+			await browser.storage.local.set({ [monoLogoCacheKey]: { version: monoLogoCacheVersion, fetchedAt: Date.now(), logos: monoLogos } });
 		} catch (err) {
 			logWarn('Failed to fetch team mono logos.', err);
 			if (monoLogoRequest?.key === key) monoLogoRequest = null;
@@ -869,7 +872,14 @@ export default defineBackground(() => {
 	const fetchFilteredGames = async (leagues: LeagueId[], options: Parameters<typeof fetchGamesWithLeagueLogos>[1]) => {
 		const groupsByLeague = Object.fromEntries(leagues.filter(isCollegeLeagueId).map(leagueId => [leagueId, collegeGroupsFor(leagueId)]));
 		const result = await fetchGamesWithLeagueLogos(leagues, { ...options, groupsByLeague });
-		return { ...result, games: await crestColors.paint(keepCollegeGames(result.games)) };
+		const painted = await crestColors.paint(keepCollegeGames(result.games));
+		const leaguesOnSlate = [...new Set(painted.map(game => game.league))];
+		if (leaguesOnSlate.length === 0) return { ...result, games: painted };
+		// Only the stored copy is waited on. A league that has never been fetched gets its art on a
+		// later poll rather than holding this one up for a `/teams` round trip.
+		await loadStoredMonoLogos();
+		void ensureMonoLogos(leaguesOnSlate);
+		return { ...result, games: paintOnColorLogos(painted, monoLogos) };
 	};
 
 	const refreshSlate = async () => {

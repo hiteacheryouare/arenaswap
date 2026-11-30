@@ -22,17 +22,27 @@ export const monoLogoUrl = (href: string | undefined, size: number): string | un
 	return `${espnImageHost}/combiner/i?img=${href.slice(espnImageHost.length)}&w=${size}&h=${size}`;
 };
 
+// The same size as the `/500/` crests they stand in for.
+const onColorLogoSize = 500;
+
 export const monoMarksFromLogos = (
 	logos: { href?: string; rel?: string[] }[] | undefined,
 	size = 120,
 ): TeamMonoMarks | null => {
-	const of = (rel: string) => monoLogoUrl(logos?.find(logo => logo.rel?.includes(rel))?.href, size);
+	const of = (rel: string, at = size) => monoLogoUrl(logos?.find(logo => logo.rel?.includes(rel))?.href, at);
 	const white = of('primary_logo_white');
 	const black = of('primary_logo_black');
-	if (!white && !black) return null;
+	const onPrimary = of('primary_logo_on_primary_color', onColorLogoSize);
+	const onSecondary = of('primary_logo_on_secondary_color', onColorLogoSize);
+	if (!white && !black && !onPrimary && !onSecondary) return null;
 	const marks: TeamMonoMarks = {};
 	if (white) marks.white = white;
 	if (black) marks.black = black;
+	if (onPrimary || onSecondary) {
+		marks.onColor = {};
+		if (onPrimary) marks.onColor.primary = onPrimary;
+		if (onSecondary) marks.onColor.secondary = onSecondary;
+	}
 	return marks;
 };
 

@@ -83,6 +83,7 @@ export interface Team {
 	score: number;
 	shootoutScore?: number;
 	logo?: string;
+	onColorLogos?: TeamOnColorLogos;
 	color?: string;
 	alternateColor?: string;
 	record?: string;
@@ -308,9 +309,16 @@ export interface LeagueSchedule {
 
 export type LeagueScheduleMap = Partial<Record<LeagueId, LeagueSchedule>>;
 
+// ESPN's artwork drawn for a team's own primary and alternate colours.
+export interface TeamOnColorLogos {
+	primary?: string;
+	secondary?: string;
+}
+
 export interface TeamMonoMarks {
 	white?: string;
 	black?: string;
+	onColor?: TeamOnColorLogos;
 }
 
 export type TeamMonoLogoMap = Partial<Record<LeagueId, Record<string, TeamMonoMarks>>>;
