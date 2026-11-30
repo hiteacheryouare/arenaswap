@@ -1,7 +1,7 @@
 # ArenaSwap Agent Instructions
 For code style guidelines, read @.agents/CODESTYLE.md
-For how copy should sound, read @.agents/VOICE.md
-For release notes, read @.agents/RELEASENOTES.md
+Before writing or editing any user-facing copy (locale strings, the docs site, store listings, READMEs), read `.agents/VOICE.md`.
+Before writing release notes, read `.agents/RELEASENOTES.md` (the `arenaswap-release` skill already does).
 
 ## Overview
 ArenaSwap is a cross-browser extension that automatically switches tabs to the most exciting live sports game.
