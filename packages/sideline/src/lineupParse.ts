@@ -9,7 +9,7 @@ export interface LineupPlayer {
 
 export interface TeamLineup {
 	formation?: string;
-	// From the goalkeeper out. Each row runs left to right as the team itself faces the pitch.
+	// Quirk: from the goalkeeper out. Each row runs left to right as the team itself faces the pitch.
 	rows: LineupPlayer[][];
 	shirtColor?: string;
 	numberColor?: string;

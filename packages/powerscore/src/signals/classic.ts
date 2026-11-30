@@ -182,8 +182,7 @@ export const computeMomentum = ({ game, context, sport, now }: SignalInput): Sig
 
 	const oldest = history[0]!;
 	const newest = history[history.length - 1]!;
-	// Floored because feeds revise scores downward: an overturned goal, a reversed touchdown. Left
-	// signed, a team losing points reads as the opponent outscoring them.
+	// Quirk: Feeds revise scores downward: an overturned goal, a reversed touchdown.
 	const homeDelta = Math.max(0, newest.homeScore - oldest.homeScore);
 	const awayDelta = Math.max(0, newest.awayScore - oldest.awayScore);
 	const run = Math.abs(homeDelta - awayDelta);

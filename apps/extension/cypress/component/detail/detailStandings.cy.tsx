@@ -98,17 +98,15 @@ describe('detail screen tab strip', () => {
 
 	it('offers a table but no box score before a start', () => {
 		mount(preGame);
-		// `should`, not `then`: the Matchup fixture arrives on a dynamic import, a beat after the table.
+		// Quirk: `should`, not `then`: the Matchup fixture arrives on a dynamic import, a beat after the table.
 		cy.get('.gd-tabs [role="tab"]').should($tabs => {
 			expect([...$tabs].map(tab => tab.textContent?.trim()))
 				.to.deep.equal([en.detail.tabOverview, en.detail.tabMatchup, en.detail.tabStandings]);
 		});
 	});
 
-	// Bootstrap's plugin owns the active classes and `aria-selected`; these assert it is actually
-	// wired up rather than re-testing Bootstrap. The trap it guards is React: the detail screen
-	// re-renders on every poll, and a `className` recomputed from React state would reset the
-	// plugin's work on the next tick.
+	// Quirk: Bootstrap's plugin owns the active classes and `aria-selected`, so a `className` recomputed
+	// from React state would reset the plugin's work on the next re-render.
 	it('hands the selection to Bootstrap, which moves it and the aria with it', () => {
 		mount(football);
 		cy.get(`#gd-tab-${football.id}-standings`).click();
@@ -207,12 +205,12 @@ describe('detail screen tab strip', () => {
 		cy.get('.gd-tabs .nav-link.active').should('have.text', en.detail.tabOverview);
 	});
 
-	// The plugin sets `tabindex="-1"` on the tabs it is not on and leaves the attribute off the
+	// Quirk: The plugin sets `tabindex="-1"` on the tabs it is not on and leaves the attribute off the
 	// one it is, a button being focusable without it — so the property is what states the
 	// contract here, not the attribute.
 	it('keeps the strip one tab stop, with the selection roving inside it', () => {
 		mount(football);
-		// `should` rather than `then`: the third tab appears when the box score resolves and the
+		// Quirk: `should` rather than `then`: the third tab appears when the box score resolves and the
 		// plugin is attached in an effect a commit later, so a single read lands before either.
 		cy.get('.gd-tabs [role="tab"]').should($tabs => {
 			const stops = [...$tabs].map(tab => (tab as HTMLButtonElement).tabIndex);

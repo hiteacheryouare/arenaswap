@@ -6,8 +6,7 @@ import UntranslatedNotice from '../../../../components/UntranslatedNotice.astro'
 import { localePath, localeRoutesFor } from '../../../../i18n/locales';
 import { useTranslations } from '../../../../i18n/ui';
 
-// Written out rather than derived from docsSectionOrder: Astro hoists getStaticPaths into its own
-// module, so it cannot see the component scope.
+// Quirk: Astro hoists getStaticPaths into its own module, so it cannot see the component scope.
 export const getStaticPaths = () =>
 	localeRoutesFor([
 		{ params: { section: 'extension' }, props: {} },

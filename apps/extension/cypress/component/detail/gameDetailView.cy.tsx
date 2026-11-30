@@ -844,7 +844,7 @@ describe('gameDetailView latest play', () => {
 		mountDetail(makeLiveGame({ sportType: 'football', league: 'nfl', lastPlay: penalty }), { excitementResult: excitement });
 		cy.get('.gd-play-text').should(([el]: JQuery<HTMLElement>) => {
 			expect(getComputedStyle(el).whiteSpace).to.equal('pre-line');
-			// A block element reports one client rect however many lines it draws, so the count has
+			// Quirk: A block element reports one client rect however many lines it draws, so the count has
 			// to come off a Range over the text itself.
 			const range = el.ownerDocument.createRange();
 			range.selectNodeContents(el);
@@ -1098,8 +1098,6 @@ const centreX = (el: HTMLElement) => {
 	return (rect.left + rect.right) / 2;
 };
 
-// Measured from the row's own edge: the screen grows a scrollbar a beat after it mounts, which slides
-// the whole centred row over by half its width and is nothing to do with the ball.
 const scoreLefts = () => cy.get('.game-detail-score-row').then(([row]: JQuery<HTMLElement>) => {
 	const rowLeft = row.getBoundingClientRect().left;
 	return [...row.querySelectorAll('.game-detail-score-value, .game-score-sep')].map(el => el.getBoundingClientRect().left - rowLeft);

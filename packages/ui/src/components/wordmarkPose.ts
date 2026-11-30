@@ -66,7 +66,7 @@ const applyWordmarkProgress = (svg: SVGSVGElement, progress: number) => {
 	const { box } = frame;
 
 	svg.setAttribute('viewBox', `${round(box.x)} ${round(box.y)} ${round(box.width)} ${round(box.height)}`);
-	// The viewBox alone gives an inline SVG its intrinsic ratio, but only some of the time and not
+	// Quirk: The viewBox alone gives an inline SVG its intrinsic ratio, but only some of the time and not
 	// on every engine. Stating it is what makes `height: 36px; width: auto` actually narrow.
 	svg.style.aspectRatio = `${round(box.width)} / ${round(box.height)}`;
 

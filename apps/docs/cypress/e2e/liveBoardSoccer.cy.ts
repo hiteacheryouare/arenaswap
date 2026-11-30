@@ -2,8 +2,7 @@ const anyScoreboard = 'https://site.api.espn.com/apis/site/v2/sports/**/scoreboa
 const eplScoreboard = 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard*';
 
 const visitWithEplLive = () => {
-	// Every other league answers empty, so only the two soccer matches reach the board. Cypress
-	// prefers the most recently registered matching intercept, so the specific one goes last.
+	// Quirk: Cypress prefers the most recently registered matching intercept, so the specific one goes last.
 	cy.intercept('GET', anyScoreboard, { body: { events: [] } });
 	cy.intercept('GET', eplScoreboard, { fixture: 'espnEplLive.json' }).as('epl');
 	cy.visit('/powerscore/');

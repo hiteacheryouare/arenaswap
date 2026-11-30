@@ -5,7 +5,7 @@ export const gainToDb = (gain: number): number => 20 * Math.log10(Math.max(gain,
 
 export const dbToGain = (db: number): number => 10 ** (db / 20);
 
-// ITU-R BS.1770 K-weighting: the head-shelf and the RLB high-pass, in the pyloudnorm parameterisation.
+// Quirk: ITU-R BS.1770 K-weighting: the head-shelf and the RLB high-pass, in the pyloudnorm parameterisation.
 const kWeighting = (sampleRate: number) => [
 	highShelfBiquad(1681.974450955533, 0.7071752369554196, 3.999843853973347, sampleRate),
 	highpassBiquad(38.13547087602444, 0.5003270373238773, sampleRate),
@@ -15,7 +15,7 @@ const loudnessOfPower = (power: number): number => -0.691 + 10 * Math.log10(powe
 
 const mean = (values: number[]): number => values.reduce((sum, value) => sum + value, 0) / values.length;
 
-// Gated integrated loudness (LUFS): 400 ms blocks every 100 ms, absolute gate at -70, relative at -10 LU.
+// Quirk: Gated integrated loudness (LUFS): 400 ms blocks every 100 ms, absolute gate at -70, relative at -10 LU.
 export const integratedLoudness = (audio: Stereo, sampleRate: number): number => {
 	const segment = Math.round(0.1 * sampleRate);
 	const segments = Math.floor(audio.left.length / segment);

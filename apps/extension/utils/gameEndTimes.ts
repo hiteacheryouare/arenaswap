@@ -1,6 +1,6 @@
 import type { Game } from '@arenaswap/core/types';
 
-// ESPN publishes no completion timestamp, so the only way to know when most games actually ended is
+// Quirk: The feed publishes no completion timestamp, so the only way to know when most games actually ended is
 // to be watching when the status flips. Held in `storage.local` because an MV3 worker is discarded
 // between polls, and a game seen live by one worker is usually seen final by the next.
 export const gameEndTimesKey = 'arenaswap.gameEndTimes';
@@ -39,7 +39,7 @@ export const recordGameEnds = (records: gameEndRecords, fetched: Game[], now: nu
 	for (const game of fetched) {
 		const existing = records[game.id];
 		if (game.status === 'in') {
-			// A suspended game arrives as final and later comes back live, so its stamped end was never the end.
+			// Quirk: A suspended game arrives as final and later comes back live, so its stamped end was never the end.
 			const resumed = existing?.endedAt !== undefined;
 			const stale = existing?.seenLiveAt === undefined || now - existing.seenLiveAt >= liveRefreshMs;
 			if (!resumed && !stale) continue;

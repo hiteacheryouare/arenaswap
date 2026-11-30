@@ -1,5 +1,5 @@
 export const parseClockToSeconds = (clock: string): number => {
-	// Soccer prime notation: "85'" or "90'+8'" (base minutes + optional stoppage)
+	// Quirk: Soccer sends prime notation, "85'" or "90'+8'" (base minutes + optional stoppage).
 	if (clock.includes("'")) {
 		const primeMatch = /^(\d+)'\+(\d+)'$/.exec(clock) ?? /^(\d+)'$/.exec(clock);
 		if (primeMatch) {
@@ -10,9 +10,9 @@ export const parseClockToSeconds = (clock: string): number => {
 		return 0;
 	}
 	const parts = clock.split(':');
-	// A clock with no colon is seconds, decimals and all. The basketball leagues switch to this
-	// form under a minute and never send `0:xx`; hockey and gridiron stay on `M:SS` the whole way
-	// down.
+	// Quirk: A clock with no colon is seconds, decimals and all. The basketball leagues switch to
+	// this form under a minute and never send `0:xx`; hockey and gridiron stay on `M:SS` the whole
+	// way down.
 	if (parts.length === 1) {
 		const n = Number(parts[0]);
 		if (!Number.isFinite(n) || n <= 0) return 0;

@@ -138,9 +138,9 @@ const activeTabIdsOf = ({ allTabs, activeTabId }: tabSnapshot): Set<number> => n
 
 const tabIdsOf = (tabs: tabSnapshot): Set<number> => new Set(tabs.allTabs.flatMap(tab => tab.id === undefined ? [] : [tab.id]));
 
-// Activating a tab in a window behind this one changes nothing anyone can see. And a player in full
-// screen drops out of it once its tab stops being the active one; only a click can put the new
-// tab's player back, but the window needs none, so it goes back and the game still fills the screen.
+// Quirk: A player in full screen drops out of it once its tab stops being the active one; only a
+// click can put the new tab's player back, but the window needs none, so it goes back and the game
+// still fills the screen.
 const bringWindowForward = async (windowId: number, watchedWindow: { id?: number; state?: string }) => {
 	if (windowId !== watchedWindow.id) await browser.windows.update(windowId, { focused: true });
 	if (watchedWindow.state !== 'fullscreen') return;
@@ -571,9 +571,9 @@ export default defineBackground(() => {
 		if (hadRegistration || wasStandby) broadcastScoresUpdated();
 	};
 
-	// MV3 tears the service worker down whenever it goes idle, so tabs close with no onRemoved
+	// Quirk: MV3 tears the service worker down whenever it goes idle, so tabs close with no onRemoved
 	// listener alive to hear it and the registry comes back from session storage still pointing
-	// at them. Runs on every worker start, before the first switch evaluation.
+	// at them.
 	const reconcileClosedTabs = async () => {
 		const openTabIds = await getOpenTabIds();
 		if (openTabIds.size === 0) return;
@@ -875,8 +875,6 @@ export default defineBackground(() => {
 		const painted = await crestColors.paint(keepCollegeGames(result.games));
 		const leaguesOnSlate = [...new Set(painted.map(game => game.league))];
 		if (leaguesOnSlate.length === 0) return { ...result, games: painted };
-		// Only the stored copy is waited on. A league that has never been fetched gets its art on a
-		// later poll rather than holding this one up for a `/teams` round trip.
 		await loadStoredMonoLogos();
 		void ensureMonoLogos(leaguesOnSlate);
 		return { ...result, games: paintOnColorLogos(painted, monoLogos) };
@@ -1680,8 +1678,7 @@ export default defineBackground(() => {
 		}
 	});
 
-	// Nothing to do here: an alarm only fires on a worker that had stopped, and starting it again is
-	// the point. Startup picks the polls back up.
+	// Quirk: An alarm only fires on a worker that had stopped, and starting it again is the point.
 	browser.alarms.onAlarm.addListener(() => {});
 
 	browser.commands.onCommand.addListener(command => {

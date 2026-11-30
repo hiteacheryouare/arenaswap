@@ -3,7 +3,7 @@ import type { EspnCalendarGroup, EspnLeague } from './espnSchemas';
 
 const dayMs = 24 * 60 * 60 * 1000;
 
-// ESPN's own `season.type` cannot answer this: it reads "Regular Season" for college basketball a
+// Quirk: The feed's `season.type` reads "Regular Season" for college basketball a
 // month before the first tip, and "Preseason" for college baseball from June onward.
 const offSeasonGroupValue = '4';
 
@@ -15,7 +15,7 @@ const parseInstant = (value: string | undefined): number | undefined => {
 
 const groupSpans = (group: EspnCalendarGroup): { start?: number; end?: number }[] => {
 	if (group.value === offSeasonGroupValue) return [];
-	// A tournament group's own dates run to the end of the year; its rounds are where the games are.
+	// Quirk: A tournament group's own dates run to the end of the year; its rounds are where the games are.
 	const spans = group.entries?.length ? group.entries : [group];
 	return spans.map(span => ({ start: parseInstant(span.startDate), end: parseInstant(span.endDate) }));
 };

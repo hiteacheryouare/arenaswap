@@ -29,9 +29,7 @@ export const noDecorations: decorationState = { lights: false, christmas: false,
 
 const clamp01 = (value: number): number => Math.max(0, Math.min(1, value));
 
-// ESPN varies the wording a lot — "Light Snow", "Mostly cloudy w/ snow", "Heavy Snow/Wind" — so
-// this reads the primary condition of a compound label and then matches on the word rather than the
-// whole string. Sleet counts; freezing rain does not, since neither of them settles as snow.
+// Quirk: The feed varies the wording a lot — "Light Snow", "Mostly cloudy w/ snow", "Heavy Snow/Wind".
 export const isSnowing = (game: Game): boolean => {
 	const label = game.weather?.conditionLabel;
 	if (!label) return false;
@@ -81,7 +79,7 @@ const gamesPlayed = (record: string | undefined): number | null => {
 
 export const homeOpenerSeriesGames = 3;
 
-// The regular season's start date is nowhere on the scoreboard, but the home team's home record
+// Quirk: The regular season's start date is nowhere on the scoreboard, but the home team's home record
 // is, and it reads 0-0 on the day the park opens.
 export const isHomeOpenerSeries = (game: Game): boolean => {
 	if (game.league !== 'mlb' || game.isPreseason || game.isPostseason) return false;
@@ -121,9 +119,7 @@ export const resolveDecorationDate = (now: Date, season: demoSeason): Date => {
 	return now;
 };
 
-// The clock sports read it off the clock and the league's own period length. Soccer's clock is
-// total elapsed rather than per-half, so the second half runs 45:00 to 90:00 and needs the offset
-// taken back off. The inning sports have no clock at all and are handled separately.
+// Quirk: Soccer's clock is total elapsed rather than per-half, so the second half runs 45:00 to 90:00.
 export const periodProgress = (game: Game): number => {
 	const league = leagueConfigMap[game.league];
 	if (!league) return 0;

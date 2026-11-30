@@ -5,8 +5,6 @@ export const monoLogoCacheKey = 'arenaswap.teamMonoLogos';
 
 export const monoLogoCacheTtlMs = weekMs;
 
-// Raised whenever an entry gains a field, so a cache written before it is fetched again rather than
-// read as a week of teams that have none.
 export const monoLogoCacheVersion = 2;
 
 export interface storedMonoLogos {

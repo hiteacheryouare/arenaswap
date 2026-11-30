@@ -1,6 +1,6 @@
 const prefix = 'ArenaSwap:';
 
-// Jest sets NODE_ENV=test, so runs start quiet without every suite opting out — which matters
+// Quirk: Jest sets NODE_ENV=test, so runs start quiet without every suite opting out — which matters
 // because `jest.resetModules()` hands each test a fresh copy of this module.
 const isTestEnv = (): boolean => (
 	(globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.NODE_ENV === 'test'

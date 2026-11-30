@@ -14,7 +14,7 @@ export const componentStubs: Record<string, string> = {
 };
 
 export const componentAliases: { find: string | RegExp; replacement: string }[] = [
-	// List subpaths before the root entry to prevent prefix-match collision
+	// Quirk: list subpaths before the root entry to prevent prefix-match collision
 	{ find: '@arenaswap/core/constants', replacement: root('../../packages/core/src/constants.ts') },
 	{ find: '@arenaswap/core/types', replacement: root('../../packages/core/src/types.ts') },
 	{ find: /^@arenaswap\/core$/, replacement: root('../../packages/core/src/index.ts') },

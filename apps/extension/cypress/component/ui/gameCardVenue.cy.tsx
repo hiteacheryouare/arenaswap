@@ -127,9 +127,9 @@ describe('odds attribution', () => {
 
 	it('opens a real tooltip on hover, not just a native title', () => {
 		mountLive(liveGame);
-		// Bootstrap moves the title out of the way once it has taken ownership of the element.
+		// Quirk: Bootstrap moves the title out of the way once it has taken ownership of the element.
 		cy.get('.game-meta-attribution').should('have.attr', 'data-bs-original-title').and('match', /Odds provided by/);
-		// Bootstrap's EventHandler remaps mouseenter onto mouseover, so that is the event the
+		// Quirk: Bootstrap's EventHandler remaps mouseenter onto mouseover, so that is the event the
 		// listener is actually bound to.
 		cy.get('.game-meta-attribution').trigger('mouseover');
 		cy.get('.tooltip.show').should('be.visible').and('contain.text', 'Odds provided by').and('contain.text', 'ESPN BET');

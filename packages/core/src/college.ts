@@ -187,8 +187,7 @@ export const filterCollegeGames = (
 	|| passesCollegeFilter(game, resolveCollegeFilter(filters, game.league), directories[game.league], isFavorite(game))
 ));
 
-/* ── Conference crests ──────────────────────────────────────────────────────────────────────────
-   Conference ids are per sport: the SEC is 8 in football and 23 in basketball, where 8 is the Big 12.
+/* Quirk: Conference ids are per sport: the SEC is 8 in football and 23 in basketball, where 8 is the Big 12.
    The CDN's id-keyed crests use football's ids, so a crest is found by its name slug (`sec`), which
    is the same file in every sport, and only then upgraded to the id-keyed art, which is often better
    and is the only kind drawn for a dark ground. */
@@ -221,7 +220,7 @@ const conferenceCrestIds: Record<string, { id: string; dark?: boolean }> = {
 	swac: { id: '31', dark: true },
 };
 
-// Hockey's `IND` is deliberately absent: `independents.png` is the FBS independents mark.
+// Quirk: Hockey's `IND` is deliberately absent: `independents.png` is the FBS independents mark.
 const conferenceCrestAliases: Partial<Record<CollegeLeagueId, Record<string, string>>> = {
 	ncaab: { Metro: 'maac' },
 	ncaaw: { Metro: 'maac' },
@@ -242,7 +241,7 @@ export const conferenceCrestSlug = (leagueId: CollegeLeagueId, shortName: string
 	return fromHref ?? conferenceCrestAliases[leagueId]?.[shortName];
 };
 
-// The scoreboard names a game's conference but links no crest. Its short name slugs straight to a
+// Quirk: The scoreboard names a game's conference but links no crest. Its short name slugs straight to a
 // crest file for most of them; these few are filed under a longer name.
 const scoreboardConferenceSlugs: Record<string, string> = {
 	CUSA: 'conference_usa',

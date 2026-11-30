@@ -61,7 +61,7 @@ const basketball = {
 		players: [
 			{
 				team: { id: '4', abbreviation: 'CHI' },
-				// Basketball's single category arrives with no name of its own.
+				// Quirk: basketball's single category arrives with no name of its own.
 				statistics: [category('', basketballKeys, basketballLabels, [
 					{ name: 'C. White', position: 'G', starter: true, stats: ['28', '19', '3', '5', '7-14', '3-7'] },
 					{ name: 'N. Vucevic', position: 'C', starter: true, stats: ['26', '14', '9', '2', '6-11', '1-3'] },
@@ -460,7 +460,7 @@ const soccer = {
 	] }] },
 	boxscore: {
 		teams: [
-			// Soccer lists the home team first, which is what the side matching is for.
+			// Quirk: Soccer lists the home team first.
 			teamStats('10739', 'home', [
 				['foulsCommitted', 'Fouls', '11'],
 				['yellowCards', 'Yellow Cards', '2'],

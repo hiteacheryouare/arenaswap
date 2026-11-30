@@ -6,7 +6,7 @@ export type DeadIntervalKind =
 	| 'inningBreak' | 'pitchingChange' | 'review' | 'delay' | 'gap'
 	| 'intermission' | 'periodEnd' | 'twoMinuteWarning' | 'tvTimeout' | 'teamTimeout'
 	| 'afterScore' | 'afterKickoff' | 'afterPunt' | 'afterGoal'
-	// The feed entered the plays that end it late, all under one timestamp, so how long play really
+	// Quirk: The feed entered the plays that end it late, all under one timestamp, so how long play really
 	// stopped is unknown.
 	| 'unrecorded';
 
@@ -48,7 +48,7 @@ interface RawSummary {
 
 export const playByPlayPath = (directory: string, league: LeagueId, gameId: string): string => join(directory, `${league}-${gameId}.json`);
 
-// "11:08", or "17.7" under a minute.
+// Quirk: "11:08", or "17.7" under a minute.
 const parseClockSeconds = (display: string | undefined): number | undefined => {
 	if (!display) return undefined;
 	const [minutes, seconds] = display.includes(':') ? display.split(':') : ['0', display];
@@ -91,7 +91,7 @@ export const isAction = (sport: string, play: Play): boolean => {
 	return true;
 };
 
-// A stoppage logs a handful of plays under one timestamp with the clock stopped. A backfill logs a
+// Quirk: A stoppage logs a handful of plays under one timestamp with the clock stopped. A backfill logs a
 // whole stretch of play under one, the clock running through it.
 const backfillGameSeconds = 60;
 
@@ -149,7 +149,7 @@ export const deadIntervals = (sport: string, plays: Play[]): { intervals: DeadIn
 		const durationMs = next.at - after.at;
 		if (durationMs < minimumGapMs) return [];
 		if (backfilled.has(next.at)) return [{ start: after.at, end: next.at, kind: 'unrecorded', precedingPlay: after }];
-		// Inning markers are logged at the third out's own timestamp, so baseball takes ties.
+		// Quirk: Inning markers are logged at the third out's own timestamp, so baseball takes ties.
 		const inner = baseball
 			? plays.filter(play => play !== after && play !== next && play.at >= after.at && play.at <= next.at)
 			: plays.filter(play => play.at >= after.at && play.at <= next.at && !isAction(sport, play));

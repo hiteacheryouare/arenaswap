@@ -63,7 +63,7 @@ export const launchChrome = async (executable: string): Promise<LaunchedChrome> 
 		'--disable-background-timer-throttling',
 		'--disable-renderer-backgrounding',
 		'--disable-backgrounding-occluded-windows',
-		// What deterministic headless rendering needs, short of BeginFrame control (which macOS lacks):
+		// Quirk: What deterministic headless rendering needs, short of BeginFrame control (which macOS lacks):
 		// every compositor stage finishes before a frame is drawn, images decode before they paint,
 		// and animations and scrolling stay on the main thread where virtual time reaches them.
 		'--run-all-compositor-stages-before-draw',
@@ -92,7 +92,7 @@ export const launchChrome = async (executable: string): Promise<LaunchedChrome> 
 		webSocketUrl: page.webSocketDebuggerUrl,
 		close: () => {
 			child.kill();
-			// Chrome holds the profile open for a moment after the kill.
+			// Quirk: Chrome holds the profile open for a moment after the kill.
 			setTimeout(() => rmSync(profile, { recursive: true, force: true }), 500);
 		},
 	};

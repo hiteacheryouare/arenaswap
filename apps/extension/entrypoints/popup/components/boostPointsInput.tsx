@@ -10,7 +10,7 @@ interface boostPointsInputProps {
 	unit?: string;
 }
 
-// Every keystroke would otherwise write to synced storage, which allows 120 writes a minute, so the
+// Quirk: Every keystroke would otherwise write to synced storage, which allows 120 writes a minute, so the
 // number is committed once typing pauses, and at once on blur, Enter and unmount.
 const commitDelayMs = 400;
 

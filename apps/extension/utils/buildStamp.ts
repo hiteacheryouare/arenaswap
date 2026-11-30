@@ -4,8 +4,7 @@ export interface BuildStamp {
 	environment: string;
 }
 
-// SOURCE_DATE_EPOCH is the reproducible-builds convention. Pinning the time zone with it keeps an
-// AMO reviewer's rebuild byte-identical to ours, wherever their machine is.
+// Quirk: SOURCE_DATE_EPOCH is the reproducible-builds convention.
 export default (env: NodeJS.ProcessEnv = process.env): BuildStamp => {
 	const pinnedSeconds = env.SOURCE_DATE_EPOCH;
 	return {

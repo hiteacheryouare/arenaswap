@@ -20,8 +20,6 @@ import type {
 
 const warnedUnknownStates = new Set<string>();
 
-// A state ESPN has never sent before is read from the rest of the status, so the game stays on the
-// slate: scheduled games arrive with period 0, and `completed` is the feed's own word on a final.
 const parseStatus = (status: EspnEvent['competitions'][number]['status']): Game['status'] | undefined => {
 	const state = status.type?.state;
 	if (!state?.trim()) return undefined;
@@ -118,7 +116,7 @@ const parseOdds = (competition: EspnCompetition): GameOdds | undefined => {
 	return parsed;
 };
 
-// `type` is not a stable discriminator across leagues. The overall record is `total` in most of
+// Quirk: `type` is not a stable discriminator across leagues. The overall record is `total` in most of
 // them, `ytd` in the NHL and `standingsoverall` in the AFL, so a lone `find` on `total` silently
 // returns nothing for hockey. Index 0 held the overall record in every league sampled, which is
 // all the positional fallback rests on.
@@ -131,8 +129,7 @@ const parseCompetitorRecord = (competitor: EspnCompetitor): string | undefined =
 		.map(type => records.find(entry => entry.type === type))
 		.find(entry => entry !== undefined)
 		?? records[0];
-	// `summary` beats `displayValue` because the NHL appends standings points to the latter —
-	// "28-28-10, 66 PTS", twice the width of the column it has to sit in.
+	// Quirk: The NHL appends standings points to `displayValue` ("28-28-10, 66 PTS").
 	return (overall?.summary ?? overall?.displayValue ?? '').trim() || undefined;
 };
 
@@ -143,8 +140,6 @@ const parseCompetitorHomeRecord = (competitor: EspnCompetitor): string | undefin
 	return (home?.summary ?? home?.displayValue ?? '').trim() || undefined;
 };
 
-// Baseball's `probableStartingPitcher` and hockey's `probableStartingGoalie` are the only two
-// values ESPN sends.
 const starterStat = (probable: EspnProbable, name: string): string | undefined => (
 	probable.statistics?.find(stat => stat.name === name)?.displayValue?.trim() || undefined
 );
@@ -162,14 +157,13 @@ const parseProbableStarter = (competitor: EspnCompetitor): ProbableStarter | und
 		headshot: probable.athlete?.headshot?.trim() || undefined,
 		winLoss: wins !== undefined && losses !== undefined ? `${wins}-${losses}` : undefined,
 		era: starterStat(probable, 'ERA'),
-		// Empty for every goalie sampled; a pitcher's arrives assembled as "(7-7, 5.17)".
+		// Quirk: empty for every goalie sampled; a pitcher's arrives assembled as "(7-7, 5.17)".
 		line: probable.record?.trim() || undefined,
 		status: status === 'expected' || status === 'confirmed' ? status : undefined,
 	};
 };
 
-// Soccer sends the same stat twice, as `goals` and `goalsLeaders`, so the suffix comes off before
-// anything dedupes on the result.
+// Quirk: Soccer sends the same stat twice, as `goals` and `goalsLeaders`.
 const normalizeLeaderCategory = (name: string): string => (
 	name.replace(/(Leaders|Leader)$/, '').toLowerCase()
 );
@@ -195,8 +189,7 @@ const parseTeamLeaders = (competitor: EspnCompetitor): TeamLeader[] | undefined 
 		if (!player || !value) continue;
 
 		seen.add(category);
-		// `value` goes through verbatim. ESPN bakes English into the football ones — "12 CAR, 68 YDS,
-		// 1 TD" — and there is no version of that string we could assemble ourselves.
+		// Quirk: The feed bakes English into the football values ("12 CAR, 68 YDS, 1 TD").
 		leaders.push({
 			category,
 			fallbackLabel: cat.shortDisplayName?.trim() || name,
@@ -210,9 +203,8 @@ const parseTeamLeaders = (competitor: EspnCompetitor): TeamLeader[] | undefined 
 	return leaders.length > 0 ? leaders : undefined;
 };
 
-// ESPN's code for "unranked" is 99, and it sends it for every professional league on every game
-// rather than omitting the block — so the presence of `curatedRank` says nothing and only the value
-// does. The upper bound is the poll's own size; anything at or above 99 is the sentinel.
+// Quirk: The feed's code for "unranked" is 99, and it sends it for every professional league on
+// every game rather than omitting the block.
 const unrankedCuratedRank = 99;
 
 const parseCuratedRank = (competitor: EspnCompetitor): number | undefined => {
@@ -230,16 +222,16 @@ const parseTeamContext = (competitor: EspnCompetitor, state: Game['status']) => 
 	leaders: state === 'pre' ? parseTeamLeaders(competitor) : undefined,
 });
 
-// The reading is the stadium postcode's outdoor AccuWeather forecast, sent for domes too: on one
+// Quirk: The reading is the stadium postcode's outdoor forecast, sent for domes too: on one
 // payload U.S. Bank Stadium reads Thunderstorms and loanDepot park reads Partly cloudy, both
-// flagged `indoor`. ESPN publishes no roof position, and a retractable roof is `indoor` open or
-// shut, so the flag alone decides it — an indoor venue has no conditions we can honestly report.
+// flagged `indoor`. The feed publishes no roof position, and a retractable roof is `indoor` open or
+// shut.
 const parseWeather = (event: EspnEvent, indoor: boolean | undefined): GameCondition | undefined => {
 	if (indoor) return undefined;
 	const w = event.weather;
 	if (!w || typeof w.temperature !== 'number') return undefined;
-	// ESPN inconsistently puts the text label in either displayValue or conditionId, and the
-	// AccuWeather icon number in whichever one is left.
+	// Quirk: The feed inconsistently puts the text label in either displayValue or conditionId, and the
+	// icon number in whichever one is left.
 	const fields = [w.displayValue, w.conditionId].map(v => v?.trim() ?? '');
 	const label = fields.find(v => v && !/^\d+$/.test(v));
 	if (!label) return undefined;
@@ -259,11 +251,10 @@ const parseGoalToGo = (situation: EspnSituation): boolean => {
 	return typeof situation.down === 'number' && (typeof situation.distance !== 'number' || situation.distance <= 0);
 };
 
-/* ESPN's play text arrives dirty in two ways that both matter on a 320px screen. Most football
+/* Quirk: The feed's play text arrives dirty in two ways. Most football
    plays carry a leading space, and a penalty is two sentences joined by a newline —
    " A.Jeanty up the middle to LAC 49 for 1 yard (D.Phillips).\nPENALTY on LV-S.Burford, Offensive
-   Holding, 10 yards, enforced at 50 - No Play." Both halves are worth reading, so the newline is
-   kept and each line is trimmed around it, rather than flattening the pair into one run-on. */
+   Holding, 10 yards, enforced at 50 - No Play." */
 const parseLastPlay = (situation: EspnSituation): string | undefined => {
 	const lines = (situation.lastPlay?.text ?? '')
 		.split('\n')
@@ -291,7 +282,7 @@ const parseAtBatPlayer = (player: EspnSituationPlayer | undefined): AtBatPlayer 
 	};
 };
 
-// ESPN drops the pitcher and batter pair between innings while the rest of the situation survives.
+// Quirk: The feed drops the pitcher and batter pair between innings while the rest of the situation survives.
 const parseAtBat = (situation: EspnSituation): AtBat | undefined => {
 	const pitcher = parseAtBatPlayer(situation.pitcher);
 	const batter = parseAtBatPlayer(situation.batter);
@@ -308,9 +299,8 @@ const parseDueUp = (situation: EspnSituation): AtBatPlayer[] | undefined => {
 	return hitters.length > 0 ? hitters : undefined;
 };
 
-// `possession` disappears at every dead ball while the rest of the situation survives, so a
-// timeout or the end of a quarter would otherwise take the field diagram's direction of travel
-// with it. `lastPlay.team` holds the offense through those states.
+// Quirk: `possession` disappears at every dead ball while the rest of the situation survives.
+// `lastPlay.team` holds the offense through those states.
 const parsePossession = (situation: EspnSituation, homeId: string, awayId: string): string | undefined => {
 	const candidate = situation.possession ?? situation.lastPlay?.team?.id;
 	return candidate === homeId || candidate === awayId ? candidate : undefined;
@@ -325,7 +315,7 @@ const buildDownDistance = (situation: EspnSituation): string | undefined => {
 	return `${ordinal} & ${distance}`;
 };
 
-// ESPN encodes "this is a knockout game" three mutually incompatible ways, and all three are
+// Quirk: The feed encodes "this is a knockout game" three mutually incompatible ways, and all three are
 // needed:
 //  1. `season.type === 3` — the US pro/college leagues, plus the WBC's second round by coincidence.
 //  2. `season.slug` — international soccer, Liga MX, MLS, NWSL and the rest of the WBC, whose
@@ -333,32 +323,29 @@ const buildDownDistance = (situation: EspnSituation): string | undefined => {
 //  3. `competition.notes[0].headline` — the Olympics, where even the Gold Medal Game reports
 //     `type: 2, slug: 'regular-season'` and the round survives only in display copy.
 const postseasonSlugs = new Set([
-	'knockout-round-playoffs', // UCL/UEL 2024-25 format onward
+	'knockout-round-playoffs', // Quirk: UCL/UEL 2024-25 format onward
 	'round-of-16',
-	// The 48-team 2026 World Cup added a first knockout round of 32 matches. It matches none of
-	// the patterns below, so without this the whole round scored as regular-season football.
+	// Quirk: The 48-team 2026 World Cup added a first knockout round of 32 matches.
 	'round-of-32',
 	'quarterfinals',
 	'semifinals',
-	'semi-finals', // WBC hyphenates
+	'semi-finals', // Quirk: WBC hyphenates
 	'final',
-	'finals', // WBC pluralizes
-	'3rd-place', // FIFA Women's World Cup
-	'3rd-place-match', // FIFA (men's) World Cup
+	'finals', // Quirk: WBC pluralizes
+	'3rd-place', // Quirk: FIFA Women's World Cup
+	'3rd-place-match', // Quirk: FIFA (men's) World Cup
 	'gold-medal-match',
 	'bronze-medal-match',
 	'mls-cup',
 ]);
 
-// Liga MX, MLS and NWSL generate a slug per tournament instance (`apertura-2023---finals`), so
-// the round can only be matched as a substring. Verified safe against their regular-season slugs
-// and against the domestic leagues' season-long ones.
+// Quirk: Liga MX, MLS and NWSL generate a slug per tournament instance (`apertura-2023---finals`).
 const postseasonSlugPatterns = [/quarterfinals?$/, /semi-?finals?$/, /finals?$/, /playoffs/, /liguilla/];
 
 const olympicHeadlineLeagues = new Set<LeagueId>(['olybkm', 'olybkw', 'olymih', 'olywih', 'olybb']);
 const postseasonHeadlinePattern = /quarterfinal|semifinal|medal game/i;
 
-// NCAA baseball and softball run a stage per season type rather than one `post-season`: 3 is the
+// Quirk: NCAA baseball and softball run a stage per season type rather than one `post-season`: 3 is the
 // Regionals, 4 the Super Regionals, 5 the College World Series and 6 the Championship Series.
 const collegeBaseballPostseasonTypes = new Set([3, 4, 5, 6]);
 
@@ -379,8 +366,7 @@ const resolvePostseason = (event: EspnEvent, comp: EspnCompetition, league: Leag
 	return false;
 };
 
-// The slug rather than `type === 1`: soccer's `season.type` is a per-competition id (the NWSL's
-// regular season is 14024), so a number could collide where the slug cannot.
+// Quirk: soccer's `season.type` is a per-competition id (the NWSL's regular season is 14024).
 const resolvePreseason = (event: EspnEvent): boolean => event.season?.slug?.trim().toLowerCase() === 'preseason';
 
 const soccerFinishSuffixes: Record<string, string> = {
@@ -437,9 +423,7 @@ export const parseEvent = (event: EspnEvent, league: LeagueId): Game | null => {
 	const delayDescription = isDelayed ? (status.type?.description?.trim() || undefined) : undefined;
 	const leagueConfig = leagueConfigMap[league];
 	const isInningSport = leagueConfig.periodFormat === 'innings';
-	// A suspended match arrives as `post` with `completed: false` and usually resumes within the
-	// hour, so it stays live and delayed. Baseball is the exception: a suspended game resumes on a
-	// later day, and reading it as finished is the closer answer until then.
+	// Quirk: A suspended match arrives as `post` with `completed: false`.
 	const parsedState = parseStatus(status);
 	if (!parsedState) return null;
 	const isSuspendedMidGame = parsedState === 'post' && status.type?.completed === false && isDelayed && !isInningSport;
@@ -489,7 +473,7 @@ export const parseEvent = (event: EspnEvent, league: LeagueId): Game | null => {
 		},
 		venueName: comp.venue?.fullName ?? comp.venue?.name ?? undefined,
 		venueLocation: parseVenueLocation(comp.venue?.address),
-		// 0 on every scheduled and in-progress game, so a falsy figure is "not announced yet"
+		// Quirk: 0 on every scheduled and in-progress game, so a falsy figure is "not announced yet"
 		// rather than an empty stadium.
 		attendance: comp.attendance && comp.attendance > 0 ? comp.attendance : undefined,
 		finalPeriodSuffix: parseFinalPeriodSuffix(state, status.type?.name, status.type?.shortDetail),
@@ -510,7 +494,7 @@ export const parseEvent = (event: EspnEvent, league: LeagueId): Game | null => {
 			second: situation.onSecond ?? false,
 			third: situation.onThird ?? false,
 		} : undefined,
-		// At "Mid" the bottom half has not started, but the feed sometimes still reports the top's three
+		// Quirk: at "Mid" the bottom half has not started, but the feed sometimes still reports the top's three
 		// outs, which would credit the road staff with a half-inning it has not pitched yet.
 		bso: isInningSport && state === 'in' && situation && typeof situation.balls === 'number'
 			? { balls: situation.balls, strikes: situation.strikes ?? 0, outs: status.type?.shortDetail?.startsWith('Mid') ? 0 : situation.outs ?? 0 }

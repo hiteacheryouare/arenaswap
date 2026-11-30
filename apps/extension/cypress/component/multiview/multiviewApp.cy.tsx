@@ -81,7 +81,6 @@ const mountMultiview = (lineup: MultiviewLineup | null) => {
 		i18n: { getUILanguage: () => 'en-US' },
 	};
 
-	// The page's own index.html zeroes these. The component runner's does not.
 	document.documentElement.style.margin = '0';
 	document.body.style.margin = '0';
 	cy.mount(<App />);
@@ -195,7 +194,7 @@ describe('Multiview page', () => {
 			visibility = 'visible';
 			doc.dispatchEvent(new Event('visibilitychange'));
 		});
-		// Being shown changes nothing on screen to retry on, so React gets a real moment to commit
+		// Quirk: being shown changes nothing on screen to retry on, so React gets a real moment to commit
 		// the effect that starts the half minute.
 		cy.wait(50);
 		cy.tick(29_000);
@@ -408,7 +407,7 @@ describe('Multiview page', () => {
 
 	it('holds the beams still and sends no arrows when motion is reduced', () => {
 		cy.wrap(emulateReducedMotion(true));
-		// Under a loaded run the emulation can reach the page after the mount reads it.
+		// Quirk: Under a loaded run the emulation can reach the page after the mount reads it.
 		cy.window().should(win => expect(win.matchMedia('(prefers-reduced-motion: reduce)').matches).to.equal(true));
 		mountMultiview(lineupOf(2));
 		cy.wait(2500);

@@ -40,8 +40,8 @@ const emptyState = (): BackgroundState => ({
 	heldSwitch: null,
 });
 
-// browser.storage.*.get takes either null (everything) or a defaults object, and resolves the
-// defaults for keys that were never written. Both shapes are on the popup's hot path.
+// Quirk: browser.storage.*.get takes either null (everything) or a defaults object, and resolves the
+// defaults for keys that were never written.
 const readStorage = (store: Map<string, unknown>, query: unknown): Record<string, unknown> => {
 	if (query === null || query === undefined) return Object.fromEntries(store);
 	if (typeof query === 'string') return { [query]: store.get(query) };
@@ -52,7 +52,7 @@ const readStorage = (store: Map<string, unknown>, query: unknown): Record<string
 	);
 };
 
-// Chrome's i18n runtime substitutes positionally ($1, $2) and returns '' for a missing key, which
+// Quirk: Chrome's i18n runtime substitutes positionally ($1, $2) and returns '' for a missing key, which
 // is how a typo'd key shows up as a blank in the UI instead of throwing.
 const translate = (
 	messages: Record<string, { message: string }>,
@@ -152,7 +152,7 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 
 	const fake = {
 		runtime: {
-			// WXT's shim picks globalThis.browser only when runtime.id is truthy, so this is load-bearing.
+			// Quirk: WXT's shim picks globalThis.browser only when runtime.id is truthy.
 			id: 'arenaswap-e2e',
 			getManifest: () => ({ version: '2.0.0', manifest_version: 3 }),
 			getURL: (path: string) => `chrome-extension://arenaswap-e2e${path}`,

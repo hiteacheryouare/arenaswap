@@ -4,7 +4,7 @@ import bootstrapTokenPrefix from '@arenaswap/ui/src/bootstrapTokenPrefix';
 import { bossCommandName, bossSuggestedKey } from './utils/bossMode';
 import createBuildStamp from './utils/buildStamp';
 
-// Multiview strips the headers that stop a site being framed, inside its own tab. AMO's policy
+// Quirk: Multiview strips the headers that stop a site being framed, inside its own tab. AMO's policy
 // forbids relaxing them at all, so the Firefox build has no Multiview.
 const multiviewPermissions = (browser: string): string[] => (
 	browser === 'firefox' ? [] : ['declarativeNetRequestWithHostAccess', 'scripting']
@@ -74,7 +74,7 @@ export default defineConfig({
 				plugins: [bootstrapTokenPrefix],
 			},
 		},
-		// Firefox MV3 dev server: serve responses uncompressed. Compressed responses trip
+		// Quirk: Firefox MV3 dev server: serve responses uncompressed. Compressed responses trip
 		// NS_ERROR_CORRUPTED_CONTENT when loaded from an extension page.
 		server: {
 			headers: {
@@ -82,12 +82,12 @@ export default defineConfig({
 			},
 		},
 	}),
-	// Array.prototype.toSorted is Chrome/Edge 110+ and Firefox 115+, and browser.storage.session is
+	// Quirk: Array.prototype.toSorted is Chrome/Edge 110+ and Firefox 115+, and browser.storage.session is
 	// Firefox 115+ as well. Neither is polyfilled — build.target down-levels syntax, not built-ins —
 	// so these floors have to exclude the browsers the popup would crash on open. Firefox's is 121, the first
 	// to count an extension API call as activity, which the background's keepalive relies on (utils/keepAwake.ts).
 	manifest: ({ browser }) => ({
-		// The two strings a browser shows in its own extension list, and the two the stores put at
+		// Quirk: The two strings a browser shows in its own extension list, and the two the stores put at
 		// the top of a listing, so they are the ones worth having in the reader's language. Both
 		// resolve out of locales/<lang>.json — @wxt-dev/i18n flattens that file into the _locales
 		// each browser expects, and a top-level key comes through under its own name. Anything
@@ -98,7 +98,7 @@ export default defineConfig({
 		name: '__MSG_extName__',
 		default_locale: 'en',
 		description: '__MSG_extDescription__',
-		// Chrome-only key: AMO's linter flags it as an unknown property, and Firefox's floor is
+		// Quirk: Chrome-only key: AMO's linter flags it as an unknown property, and Firefox's floor is
 		// carried by strict_min_version below.
 		...(browser === 'firefox' ? {} : { minimum_chrome_version: '110' }),
 		browser_specific_settings: {
@@ -115,8 +115,7 @@ export default defineConfig({
 			optional_host_permissions: ['<all_urls>'],
 			optional_permissions: ['webNavigation'],
 		}),
-		// Alt+Shift+X is in none of Chrome's, Edge's or Firefox's own shortcut lists on Windows, Linux
-		// or macOS. `commands` needs no entry in `permissions`.
+		// Quirk: `commands` needs no entry in `permissions`.
 		commands: {
 			[bossCommandName]: {
 				suggested_key: { default: bossSuggestedKey },

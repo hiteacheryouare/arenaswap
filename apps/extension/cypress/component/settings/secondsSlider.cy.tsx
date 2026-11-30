@@ -1,7 +1,6 @@
 import CooldownSlider from '../../../entrypoints/popup/components/cooldownSlider';
 import SwitchDelaySlider from '../../../entrypoints/popup/components/switchDelaySlider';
 
-// The digits-only face is fetched on first use, so it is asked for outright rather than awaited.
 const figuresLoaded = () => cy.document().then(doc => doc.fonts.load('600 10px "Geist Figures"', '0123456789'));
 const labelGroupOf = (id: string) => cy.get(`label[for="${id}"]`).parent();
 

@@ -8,8 +8,6 @@ export default defineConfig({
 		format: 'esm',
 		sourcemap: true,
 		minify: 'dce-only',
-		// Wipes dist, so this has to run before `tsc --emitDeclarationOnly` or the declarations go
-		// with it.
 		cleanDir: true,
 	},
 });

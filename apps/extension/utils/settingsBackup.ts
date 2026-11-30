@@ -144,7 +144,7 @@ export const settingsFileName = (profileName: string, now: Date): string => (
 	`arenaswap-settings-${fileNameSlug(profileName)}-${localDateStamp(now)}.json`
 );
 
-// Runs from the backup tab, never the popup: a Save As dialog closes a Firefox popup, and the blob
+// Quirk: Runs from the backup tab, never the popup: a Save As dialog closes a Firefox popup, and the blob
 // URL dies with the document that made it. The revoke waits for the download to read the blob.
 export const downloadSettingsFile = async (profileId?: string, now = new Date()): Promise<void> => {
 	const profile = await loadSettingsProfile(profileId);
@@ -159,7 +159,7 @@ export const downloadSettingsFile = async (profileId?: string, now = new Date())
 
 export type backupSection = 'import' | 'export';
 
-// A tab rather than the popup: Firefox closes the popup the moment a file dialog opens.
+// Quirk: Firefox closes the popup the moment a file dialog opens.
 export const openBackupTab = (section?: backupSection, profileId?: string) => {
 	const hash = section ? `#${section}${profileId ? `=${encodeURIComponent(profileId)}` : ''}` : '';
 	void browser.tabs.create({ url: browser.runtime.getURL(`/settingsBackup.html${hash}`) });

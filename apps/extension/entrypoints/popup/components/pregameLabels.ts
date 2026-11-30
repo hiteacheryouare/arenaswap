@@ -13,10 +13,8 @@ export const starterHeadingKey = (sportType: SportType | undefined) => (
 	sportType ? starterHeadingKeys[sportType] : undefined
 );
 
-// ESPN's category names collide across sports: `points` and `assists` mean one thing in
-// basketball and another in hockey, and `goals` is shared by hockey and soccer. The lookup is
-// keyed by sport first for that reason — a flat map would print a hockey points leader as a
-// basketball one. Keys are the normalized names parseTeamLeaders produces.
+// Quirk: The feed's category names collide across sports: `points` and `assists` mean one thing in
+// basketball and another in hockey, and `goals` is shared by hockey and soccer.
 const leaderLabelKeys = {
 	baseball: {
 		avg: 'detail.leaderAvg',
@@ -28,8 +26,8 @@ const leaderLabelKeys = {
 		homeruns: 'detail.leaderHomeRuns',
 		rbis: 'detail.leaderRbis',
 	},
-	// The NBA and the college leagues send season totals; the WNBA sends per-game averages under
-	// their own names. Both are labelled for what they are rather than collapsed into one.
+	// Quirk: The NBA and the college leagues send season totals; the WNBA sends per-game averages
+	// under their own names.
 	basketball: {
 		points: 'detail.leaderPoints',
 		rebounds: 'detail.leaderRebounds',
@@ -60,7 +58,5 @@ export const leaderLabelKey = (sportType: SportType | undefined, category: strin
 	return forSport[category];
 };
 
-// Two letters for the circle a missing headshot leaves behind. ESPN's shortName is already
-// initialled — "D. Peterson", "P. Crow-Armstrong" — so splitting on dots and spaces gives the
-// first initial and the surname's, which is what a placeholder avatar wants.
+// Quirk: The feed's shortName is already initialled — "D. Peterson", "P. Crow-Armstrong".
 export { playerInitials } from '@arenaswap/ui/src/components/playerInitials';

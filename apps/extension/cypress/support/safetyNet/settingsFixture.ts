@@ -107,8 +107,7 @@ export const settingsProps = {
 	profileActions: { onSwitch: noop, onCreate: noop, onRename: noop, onDelete: noop },
 };
 
-// What macOS shows with a mouse attached. Headless Chrome paints overlay bars that take no room,
-// so the popup's 15px is forced.
+// Quirk: headless Chrome paints overlay bars that take no room.
 export const withClassicScrollbar = () => {
 	cy.document().then(doc => {
 		const style = doc.createElement('style');

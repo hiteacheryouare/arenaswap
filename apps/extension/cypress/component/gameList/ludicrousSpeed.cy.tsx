@@ -17,7 +17,6 @@ const mountOverlay = (onClose: () => void = () => {}) => {
 	cy.get('.ls-overlay').should('exist');
 };
 
-// Runs the clock forward beat by beat rather than in one jump, so React commits between them.
 const stepTo = (index: number) => {
 	while (cursor < index) {
 		cy.tick(script[cursor]!.ms);
@@ -35,7 +34,7 @@ const nextPhase = () => stepTo(beatIndex(beat => Boolean(beat.phase) || Boolean(
 
 const phaseBeats = script.flatMap((beat, i) => (beat.phase ? [i] : []));
 
-/* Ticking the clock only schedules React's commit, so every step below settles on a retrying
+/* Quirk: Ticking the clock only schedules React's commit, so every step below settles on a retrying
    assertion against this before anything reads the DOM; `.then` and `.invoke` do not retry and
    read the previous beat. */
 const textAt: string[] = [];

@@ -15,14 +15,13 @@ export interface EspnTeamEntry {
 
 const espnImageHost = 'https://a.espncdn.com';
 
-// ESPN draws the mono marks at 4096x4096 — 225KB apiece for something that renders at 15px in a
-// guide bar. The combiner is their own resizer and hands the same transparent PNG back at about 6KB.
+// Quirk: The feed draws the mono marks at 4096x4096, 225KB apiece. Its combiner is a resizer that
+// hands the same transparent PNG back at about 6KB.
 export const monoLogoUrl = (href: string | undefined, size: number): string | undefined => {
 	if (!href || !href.startsWith(`${espnImageHost}/`)) return undefined;
 	return `${espnImageHost}/combiner/i?img=${href.slice(espnImageHost.length)}&w=${size}&h=${size}`;
 };
 
-// The same size as the `/500/` crests they stand in for.
 const onColorLogoSize = 500;
 
 export const monoMarksFromLogos = (
@@ -46,9 +45,8 @@ export const monoMarksFromLogos = (
 	return marks;
 };
 
-// A league's teams keyed by id to ESPN's all-white mark. The scoreboard carries a single logo per
-// competitor and no variants at all, so a surface that wants the white one has to ask `/teams` —
-// which is one request per league.
+// Quirk: The scoreboard carries a single logo per competitor and no variants at all, so the white
+// mark has to come from `/teams`.
 export const fetchTeamMonoLogos = async (leagueIds: LeagueId[], size = 120): Promise<TeamMonoLogoMap> => {
 	const configs = getEnabledLeagueConfigs(leagueIds);
 	if (configs.length === 0) return {};
@@ -82,8 +80,7 @@ export const fetchTeamsForLeagues = async (leagueIds: LeagueId[]): Promise<EspnT
 	if (leagueConfigs.length === 0) return [];
 
 	const results = await settledInPool(leagueConfigs, async (config): Promise<EspnTeamEntry[]> => {
-		// College football alone has 762 teams. `/teams` ignores `groups`, so the limit is the only
-		// thing that decides whether a school makes the list.
+		// Quirk: College football alone has 762 teams, and `/teams` ignores `groups`.
 		const url = `${espnBase}/${config.espnPath}/teams?limit=1000`;
 		await takeRequestSlot();
 		const res = await espnGet(url);

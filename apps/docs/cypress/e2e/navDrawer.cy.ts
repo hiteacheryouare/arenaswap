@@ -1,6 +1,6 @@
 import { pressEscape } from '../keyboard';
 
-// Bootstrap ignores a close while the drawer is still opening, as a person never could, so the
+// Quirk: Bootstrap ignores a close while the drawer is still opening, as a person never could, so the
 // tests that close it wait for the open to finish first.
 const openFully = () => {
 	cy.get('#nav-drawer').then(([drawer]) => {
@@ -29,7 +29,7 @@ describe('the phone menu', () => {
 
 	it('closes on Escape and hands focus back to the button', () => {
 		openFully();
-		// Chrome sends the key to whichever frame has focus, and that starts out as Cypress's own.
+		// Quirk: Chrome sends the key to whichever frame has focus, and that starts out as Cypress's own.
 		cy.window().then(win => win.focus());
 		cy.get('#nav-drawer a').first().focus();
 		pressEscape();

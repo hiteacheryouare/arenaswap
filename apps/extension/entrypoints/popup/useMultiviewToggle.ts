@@ -19,8 +19,7 @@ export default (enabled: boolean, setEnabled: (enabled: boolean) => void) => {
 			void browser.permissions.remove(multiviewPermissions).catch(() => false);
 			return;
 		}
-		// Asked inside the click, before anything is awaited, or the browser refuses to show the prompt.
-		// The setting is saved first so a popup that closes behind the prompt still has it.
+		// Quirk: Asked inside the click, before anything is awaited, or the browser refuses to show the prompt.
 		const request = browser.permissions.request(multiviewPermissions);
 		setEnabled(true);
 		request.then(allowed => {

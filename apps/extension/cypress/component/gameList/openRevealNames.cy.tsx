@@ -101,8 +101,6 @@ const posterScene = revealOpenBeatMs + revealNameBeatMs;
 
 const rectOf = (selector: string) => cy.get(selector).then($el => $el[0].getBoundingClientRect());
 
-// Widths only: a range over text measures the content area, which is 1.30em of DM Sans against
-// 0.96em of actual ink, so it says nothing useful about where the letters start and stop down the page.
 const inkOf = (el: Element) => {
 	const range = el.ownerDocument.createRange();
 	range.selectNodeContents(el);

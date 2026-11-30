@@ -31,8 +31,7 @@ export const listRecordingFiles = (path: string): string[] => {
 		.toSorted();
 };
 
-// A file the recorder is still writing ends mid-line after its last sync flush, so the
-// decompressor is told to stop quietly there and the torn line is skipped.
+// Quirk: A file the recorder is still writing ends mid-line after its last sync flush.
 export const unreadableLines = new Map<string, number>();
 
 export const readRecordedLines = async function* (file: string): AsyncGenerator<RecordedLine> {

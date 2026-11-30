@@ -87,9 +87,8 @@ describe('Matchup tab', () => {
 		cy.get(`#gd-tab-${football.id}-matchup`).should('not.exist');
 	});
 
-	// The trap: Bootstrap owns the active class, so the strip that loses the open tab at kickoff
-	// would otherwise be left with no pane showing at all. A re-render rather than a second mount,
-	// because that is what a poll does.
+	// Quirk: Bootstrap owns the active class, so the strip that loses the open tab at kickoff
+	// would otherwise be left with no pane showing at all.
 	it('lands back on the overview when the game starts with the tab open', () => {
 		cy.mount(detailView(football)).then(({ rerender }) => {
 			cy.get(`#gd-tab-${football.id}-matchup`).click();

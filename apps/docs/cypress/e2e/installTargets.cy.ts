@@ -18,8 +18,7 @@ const visitAs = (url: string, { agent = chromeAgent, brave = false }: Pretend) =
 	cy.visit(url, {
 		onBeforeLoad: win => {
 			Object.defineProperty(win.navigator, 'userAgent', { value: agent, configurable: true });
-			// Brave exposes an object here and no mark of its own in the agent string, which is the
-			// only reason the check is shaped differently from the others.
+			// Quirk: Brave exposes an object here and no mark of its own in the agent string.
 			if (brave) Object.defineProperty(win.navigator, 'brave', { value: {}, configurable: true });
 		},
 	});

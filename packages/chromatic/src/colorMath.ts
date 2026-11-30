@@ -76,7 +76,7 @@ const toDegrees = (radians: number): number => {
 
 const toRadians = (degrees: number): number => (degrees * Math.PI) / 180;
 
-// CIEDE2000, Sharma, Wu and Dalal (2005).
+// Quirk: CIEDE2000, Sharma, Wu and Dalal (2005).
 export const labDifference = (one: Lab, two: Lab): number => {
 	const meanChroma = (labChroma(one) + labChroma(two)) / 2;
 	const chromaWeight = 0.5 * (1 - Math.sqrt(meanChroma ** 7 / (meanChroma ** 7 + 25 ** 7)));

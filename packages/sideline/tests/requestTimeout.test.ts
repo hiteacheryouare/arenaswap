@@ -20,8 +20,7 @@ const setFetch = (fetchMock: jest.Mock) => {
 	(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
 };
 
-// Node's own timeout signal runs on an internal timer that jest's fake clock cannot advance, so the
-// spec stands one in on the faked `setTimeout` and keeps the duration it was asked for.
+// Quirk: Node's own timeout signal runs on an internal timer that jest's fake clock cannot advance.
 const timeoutSignals: number[] = [];
 
 const livePoll = { includeUpcoming: false };

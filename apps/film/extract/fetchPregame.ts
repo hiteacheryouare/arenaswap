@@ -23,12 +23,12 @@ const getJson = async (url: string): Promise<Record<string, unknown>> => {
 	return response.json() as Promise<Record<string, unknown>>;
 };
 
-// The scoreboard is filed by US Eastern calendar day.
+// Quirk: The scoreboard is filed by US Eastern calendar day.
 const easternDayKey = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' })
 	.format(new Date(iso))
 	.replaceAll('-', '');
 
-// The ticket seller's links carry our sources' referral tag, in the header as well as the tickets.
+// Quirk: The ticket seller's links carry a referral tag, in the header as well as the tickets.
 const withoutReferral = (_key: string, value: unknown) => {
 	if (typeof value !== 'string' || !value.includes('wsUser=')) return value;
 	const url = new URL(value);

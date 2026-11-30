@@ -2,10 +2,8 @@ import type { LeagueSchedule } from './types';
 
 const dayMs = 24 * 60 * 60 * 1000;
 
-/* A future season's calendar is the regular season alone, with the postseason added once the
-   bracket is set, so the last listed day is not the last day of games. Two weeks covers that lag,
-   and the popup's cached copy is never older than one, so a stale calendar is replaced before it
-   can label a league in the middle of its playoffs. */
+/* Quirk: A future season's calendar is the regular season alone, with the postseason added once the
+   bracket is set, so the last listed day is not the last day of games. */
 export const offseasonGraceMs = 14 * dayMs;
 
 export interface LeagueOffseason {

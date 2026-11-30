@@ -16,8 +16,7 @@ const mimeTypes: Record<string, string> = {
 
 export const filmPrefix = '/film/';
 
-// `wxt build` emits root-absolute asset URLs, so the extension owns the document root and the stage
-// lives under a prefix beside it. Same origin for both is what lets the stage script the popups.
+// Quirk: `wxt build` emits root-absolute asset URLs.
 const shimTag = `<script src="${filmPrefix}popupShim.js"></script>`;
 
 const resolveInside = (root: string, requestPath: string): string | null => {

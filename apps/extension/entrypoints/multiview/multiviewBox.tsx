@@ -41,9 +41,8 @@ const CrestBar = ({ game, audible }: { game: Game; audible: boolean }) => {
 	);
 };
 
-// Over the picture until the stream plays, and again whenever it stalls, so the player's own
-// spinners and loading screens never show. Opaque on top rather than hiding the frame, which
-// Chrome would take as a reason to hold its video back.
+// Quirk: Opaque on top rather than hiding the frame, which Chrome would take as a reason to hold
+// its video back.
 const OffAirCard = ({ game, onAir }: { game?: Game; onAir: boolean }) => {
 	const className = onAir ? 'multiview-off-air multiview-off-air-gone' : 'multiview-off-air';
 	if (!game) {
@@ -96,7 +95,6 @@ const MultiviewBox = ({ box, game, placement, hidden, onAir, played, audible, st
 		>
 			{game ? <CrestBar game={game} audible={audible} /> : <header className='multiview-bar' />}
 			<div className='multiview-picture'>
-				{/* The user's own logged-in stream has to play the way it does in its own tab. Its DRM and sign-in were only ever tried unsandboxed. */}
 				{/* oxlint-disable-next-line react/iframe-missing-sandbox */}
 				{started && <iframe
 					key={reloaded ? 'reloaded' : 'first'}

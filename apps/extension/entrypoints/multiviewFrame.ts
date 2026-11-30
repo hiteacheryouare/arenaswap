@@ -4,7 +4,7 @@ import { browser } from 'wxt/browser';
 const reportIntervalMs = 1000;
 const wiggleDelayMs = 1000;
 
-// Some players (Xfinity) keep their controls up until the mouse moves once, then hide them on their
+// Quirk: Some players (Xfinity) keep their controls up until the mouse moves once, then hide them on their
 // own idle timer. A stream that starts by itself never gets that first move, so it is faked.
 const wigglePointer = (video: HTMLVideoElement) => {
 	const bounds = video.getBoundingClientRect();
@@ -31,7 +31,7 @@ export default defineUnlistedScript({
 		if (window === window.top) return;
 		const ancestors = location.ancestorOrigins;
 		const topOrigin = ancestors[ancestors.length - 1];
-		// A player frame can hide its ancestors behind a no-referrer policy. It asks once, and only
+		// Quirk: A player frame can hide its ancestors behind a no-referrer policy. It asks once, and only
 		// keeps reporting if the Multiview page answers.
 		const unsure = topOrigin === undefined || topOrigin === 'null';
 		if (topOrigin !== new URL(browser.runtime.getURL('/')).origin && !unsure) return;
@@ -41,7 +41,7 @@ export default defineUnlistedScript({
 		let answered = false;
 		const audibleVolume = new WeakMap<HTMLMediaElement, number>();
 
-		// Silenced with the volume, never with `muted`: Chrome pauses muted video in a tab that is not
+		// Quirk: Silenced with the volume, never with `muted`: Chrome pauses muted video in a tab that is not
 		// showing, which is every box while Multiview gets ready. Players reset their own volume, so it
 		// is put back whenever one plays or touches it.
 		const setMuted = (next: boolean) => {

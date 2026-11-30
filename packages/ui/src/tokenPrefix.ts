@@ -1,4 +1,4 @@
-// Bootstrap 6 compiled from source emits its tokens unprefixed (`--fg-body`) and leaves prefixing
+// Quirk: Bootstrap 6 compiled from source emits its tokens unprefixed (`--fg-body`) and leaves prefixing
 // to a PostCSS pass, which is how its own dist gets `--bs-`. This is that pass, giving the tokens
 // our `--as-` instead. Names Bootstrap's JavaScript reads or writes keep `--bs-`, because the
 // scripts hardcode it: Range writes `--bs-range-fill` onto the input.

@@ -2,8 +2,8 @@ import type { CSSProperties } from 'react';
 import type { PopupHostApi } from '../popup/popupHost';
 import type { PopupPlacement } from '../shots/shotTypes';
 
-// Every popup the cut uses, mounted from its load time to the end of the film. An iframe that left
-// the DOM between shots would reload, so shots only ever move them, scale them and fade them.
+// Quirk: An iframe that left the DOM between shots would reload, so shots only ever move them,
+// scale them and fade them.
 const PopupLayer = ({ host, t, placements }: { host: PopupHostApi; t: number; placements: PopupPlacement[] }) => (
 	<div className='popup-layer'>
 		{[...host.runtimes.values()].filter(runtime => t >= runtime.plan.loadAt).map(runtime => {

@@ -29,9 +29,8 @@ const reasonPatterns: [PostponedReason, RegExp][] = [
 	['travel', /travel/i],
 ];
 
-// Our sources write the reason in front of the makeup date ("Rain - Makeup date April 6") and the
-// NBA writes a sentence ("Postponed due to severe weather"). A reason outside this list shows nothing
-// rather than English text in every language.
+// Quirk: The feed writes the reason in front of the makeup date ("Rain - Makeup date April 6") and
+// the NBA writes a sentence ("Postponed due to severe weather").
 export const readPostponedReason = (headline?: string): PostponedReason | undefined => (
 	headline ? reasonPatterns.find(([, pattern]) => pattern.test(headline))?.[0] : undefined
 );
@@ -62,9 +61,9 @@ export const readDoubleheader = (headline?: string): { doubleheaderGame?: 1 | 2;
 	};
 };
 
-// The competitor's `winner` flag follows the score, and a forfeit can go against the team that
-// scored more: "St. Thomas-Minnesota wins due to Kansas City Forfeit" came with Kansas City marked
-// the winner, 76-69. The note is the only place the real result is written.
+// Quirk: The competitor's `winner` flag follows the score, and a forfeit can go against the team
+// that scored more: "St. Thomas-Minnesota wins due to Kansas City Forfeit" came with Kansas City
+// marked the winner, 76-69. The note is the only place the real result is written.
 const namesOf = ({ team }: CompetitorName): string[] => [team.displayName, team.shortDisplayName, team.location]
 	.filter((name): name is string => Boolean(name))
 	.map(name => name.toLowerCase());

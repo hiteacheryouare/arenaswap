@@ -154,7 +154,7 @@ const measureOffseasonLine = (line: HTMLElement) => {
 	return { at, open: text.textContent!.indexOf('('), end: text.textContent!.length };
 };
 
-// React tracks an input's last value on the element itself and swallows a change event whose value
+// Quirk: React tracks an input's last value on the element itself and swallows a change event whose value
 // it thinks it already has, so the value goes in through the native setter the tracker patched.
 const dragRangeTo = (selector: string, index: number) => cy.get(selector).then(([el]: JQuery<HTMLElement>) => {
 	Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, String(index));

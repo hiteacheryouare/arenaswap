@@ -126,9 +126,8 @@ const formResultOf = (value: unknown): FormResult['result'] | undefined => (
 	value === 'W' || value === 'L' || value === 'D' || value === 'T' ? value : undefined
 );
 
-// The NFL sends preseason games in the last five with nothing to mark them but the week count
-// starting over at 1 when the regular season does. Preseason runs at most four weeks, which keeps a
-// playoff run, where week 18 also goes back to 1, from being cut the same way.
+// Quirk: The NFL sends preseason games in the last five with nothing to mark them but the week
+// count starting over at 1 when the regular season does. Week 18 also goes back to 1 in a playoff run.
 const preseasonWeeks = 4;
 
 const dropPreseason = (events: RawFormEvent[]): RawFormEvent[] => {
@@ -241,7 +240,7 @@ const addStat = (table: StatTable, raw: RawStat, group?: string) => {
 	table.set(statKey(name, group), { display, value, rank: rankOf(raw.rankDisplayValue) });
 };
 
-// Two shapes. Baseball groups its stats (`batting`, `pitching`) and ranks each one; every other
+// Quirk: Baseball groups its stats (`batting`, `pitching`) and ranks each one; every other
 // sport sends a flat list with no rank.
 const parseStatTable = (entry: unknown): StatTable => {
 	const table: StatTable = new Map();
@@ -259,8 +258,7 @@ const parseStatTable = (entry: unknown): StatTable => {
 };
 
 const compare = (spec: SeasonStatSpec, away: ParsedStat, home: ParsedStat): StatComparison | null => {
-	// A team that has not played yet still gets "0.0", which would win every stat where lower is
-	// better. Opening week staggers debuts, so one side being zero is enough to drop the row.
+	// Quirk: A team that has not played yet still gets "0.0".
 	if (!spec.zeroIsReal && (away.value === 0 || home.value === 0)) return null;
 	if (away.value === 0 && home.value === 0) return null;
 	const awayAhead = spec.lowerIsBetter ? away.value < home.value : away.value > home.value;
@@ -297,7 +295,7 @@ interface PredictorSide {
 	gameProjection?: string;
 }
 
-// The two projections are rounded separately at the source, so they can add up to 99.9.
+// Quirk: The two projections are rounded separately at the source, so they can add up to 99.9.
 export const parseWinChance = (data: unknown, ids: TeamIds): Paired<number> | null => {
 	const predictor = (data as { predictor?: { homeTeam?: PredictorSide; awayTeam?: PredictorSide } })?.predictor;
 	const sides = [predictor?.homeTeam, predictor?.awayTeam];

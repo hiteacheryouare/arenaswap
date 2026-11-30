@@ -6,7 +6,7 @@ const saysNothingAboutPossession = /\b(technical|double foul|jump ball|timeout|s
 const freeThrow = /free throw\D*?(\d+) of (\d+)/i;
 const freeThrowsPlusBall = /flagrant|clear path/i;
 
-// The feed sends no possession for basketball, so it is read off the last play.
+// Quirk: The feed sends no possession for basketball, so it is read off the last play.
 export const deriveBasketballPossession = (lastPlay: EspnLastPlay | undefined, homeId: string, awayId: string): CourtSide | undefined => {
 	const teamId = lastPlay?.team?.id;
 	if (teamId !== homeId && teamId !== awayId) return undefined;

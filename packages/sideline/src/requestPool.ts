@@ -1,8 +1,6 @@
-/* ESPN sheds load on this host by recent request volume from an IP and answers 403 to whatever it
+/* Quirk: The feed sheds load by recent request volume from an IP and answers 403 to whatever it
    drops. Measured from one machine against the NBA scoreboard: 16 requests at once all came back
-   200, 24 at once lost four of them, and the same size passed cleanly a minute later — so the window
-   is recent volume rather than instantaneous concurrency, and a burst that got through once is no
-   guarantee. */
+   200, 24 at once lost four of them, and the same size passed cleanly a minute later. */
 export const espnRequestPoolSize = 6;
 
 export const settledInPool = async <T, R>(

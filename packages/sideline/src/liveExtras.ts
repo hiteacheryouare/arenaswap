@@ -145,8 +145,7 @@ const seasonLength: Partial<Record<LeagueId, number>> = {
 	mlb: 162, nfl: 17, epl: 38, laliga: 38, seriea: 38, bundesliga: 34, mls: 34, nwsl: 30, ligamx: 17,
 };
 
-// Leagues whose standings carry race markers we can read. The NBA, NHL and WNBA tables send no magic
-// numbers or playoff odds, so they aren't fetched.
+// Quirk: The NBA, NHL and WNBA standings tables send no magic numbers or playoff odds.
 export const hasStandingsRaces = (league: LeagueId): boolean => seasonLength[league] !== undefined;
 
 const inRaceWindow = (league: LeagueId, entry: StandingsEntry): boolean => {
@@ -276,8 +275,7 @@ export const createLiveExtras = () => {
 		if (players.length === 0 || !sport) return;
 		const box = readFantasyBoxScore(summary, game);
 		const rules = fantasyScoring[sport];
-		// Football box scores list only players with a stat, so absence means nothing there; elsewhere
-		// a player missing from a lineup that's already out isn't playing.
+		// Quirk: Football box scores list only players with a stat, so absence means nothing there.
 		const absent = players.filter(player => (
 			sport !== 'football' && player.position !== 'DST' && box.teamsWithLineups.has(player.teamId) && !box.lines.has(player.athleteId)
 		));

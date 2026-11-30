@@ -31,7 +31,7 @@ export const computeScoringOpportunity = (input: SignalInput): number => {
 	if (isPlayFrozen(game)) return 0;
 	if (game.sportType === 'baseball' || game.sportType === 'softball') {
 		const r = game.baseRunners;
-		// Runners can linger on the scoreboard for a poll after the third out.
+		// Quirk: Runners can linger on the scoreboard for a poll after the third out.
 		if (!r || (game.outs ?? 0) >= 3) return 0;
 		const points = scoringOpportunityBaseRunnerBoosts[runnersOn(baseMask(r))] ?? 0;
 		return isUntouchedAutomaticRunner(game) ? Math.round(points * automaticRunnerFactor) : points;

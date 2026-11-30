@@ -1,6 +1,6 @@
 import { parseLeagueStandings, parseStandings, standingsForMatchup, usesFullLeagueStandings } from '../src/standingsParse';
 
-// Every payload below is transcribed off a live ESPN response: the league tables from
+// Quirk: Every payload below is transcribed off a live feed response: the league tables from
 // `/apis/v2/sports/{path}/standings?level=3` (NFL, Premier League) and the division blocks from
 // `/summary` (an ACC college football matchup, an Olympic men's hockey group, a World Cup
 // knockout tie).
@@ -18,8 +18,7 @@ const nflTeam = (id: string, location: string, slug: string) => ({
 	],
 });
 
-// The league endpoint sends `vs. Conf.` and `overall` *alongside* real wins and losses, which is
-// the whole reason the record columns are a fallback rather than a preference.
+// Quirk: The league endpoint sends `vs. Conf.` and `overall` *alongside* real wins and losses.
 const nflStats = (wins: string, losses: string, ties: string, pct: string) => [
 	stat('gamesBehind', '-'),
 	stat('losses', losses, 'Losses'),
@@ -222,7 +221,7 @@ describe('parseLeagueStandings', () => {
 		expect(group?.rows.map(row => row.name)).toEqual(['Florida', 'Montreal', 'Toronto']);
 	});
 
-	// Stat names as our sources sent them for college hockey on 2026-10-12, where a tie is a result.
+	// Quirk: Stat names as the feed sent them for college hockey on 2026-10-12, where a tie is a result.
 	test('shows college hockey ties, and leaves the column off an NHL table that has none', () => {
 		const team = (id: string, location: string, extra: ReturnType<typeof stat>[]) => ({
 			team: { id, location, logos: [] },
@@ -245,7 +244,7 @@ describe('parseLeagueStandings', () => {
 			.toEqual(['standings.wins', 'standings.losses', 'standings.otLosses', 'standings.points']);
 	});
 
-	// Hockey East as our sources sent it on 2026-11-07: overall records, `points` 0.0 for everyone,
+	// Quirk: Hockey East as the feed sent it on 2026-11-07: overall records, `points` 0.0 for everyone,
 	// and a `winPercent` that leaves ties out.
 	const collegeSkater = (id: string, location: string, wins: number, losses: number, ties: number, tieStat = 'tiegames') => ({
 		team: { id, location, logos: [] },
@@ -347,7 +346,7 @@ describe('parseLeagueStandings', () => {
 const conferences = (groups: ReturnType<typeof parseLeagueStandings>) => groups.map(group => group.header);
 
 describe('standingsForMatchup', () => {
-	// The college hockey tree as our sources sent it on 2026-11-07: one flat level of conferences.
+	// Quirk: The college hockey tree as the feed sent it on 2026-11-07: one flat level of conferences.
 	const collegeTeam = (id: string, location: string) => ({
 		team: { id, location, logos: [] },
 		stats: [stat('wins', '5'), stat('losses', '2'), stat('points', '15')],
@@ -409,7 +408,7 @@ describe('parseStandings, the summary fallback', () => {
 		expect(group?.rows[0]?.values).toEqual(['2-0', '3-0']);
 	});
 
-	// As our sources sent it for The Citadel at Clemson on 2026-11-16, before conference play.
+	// Quirk: as the feed sent it for The Citadel at Clemson on 2026-11-16, before conference play.
 	test('reads the records a college basketball conference sends beside its games behind', () => {
 		const hoops = {
 			standings: {

@@ -163,7 +163,7 @@ export const pickRevealMode = (
 	return lastDay === today ? 'quick' : 'full';
 };
 
-// Memoised rather than guarded: StrictMode runs every `useState` initializer twice.
+// Quirk: Memoised rather than guarded: StrictMode runs every `useState` initializer twice.
 let resolved: revealMode | null = null;
 
 export const resolveOpenRevealMode = (now = new Date()): revealMode => {

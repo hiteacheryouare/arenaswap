@@ -90,7 +90,7 @@ describe('scoringModeMeta colours', () => {
 		expect(tooClose).toEqual([]);
 	});
 
-	// Bootstrap Icons draws a name it doesn't have as nothing, so a typo is a blank space beside the row.
+	// Quirk: Bootstrap Icons draws a name it doesn't have as nothing, so a typo is a blank space beside the row.
 	test('names only icons the extension\'s copy of Bootstrap Icons has', () => {
 		const glyphsPath = require.resolve('bootstrap-icons/font/bootstrap-icons.json', { paths: [join(__dirname, '../../../apps/extension')] });
 		const glyphs = JSON.parse(readFileSync(glyphsPath, 'utf8')) as Record<string, number>;

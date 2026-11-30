@@ -170,8 +170,6 @@ const popupFooter = ({ ready = true, holdMs = 0, entrance = 'fade' }) => {
 		return () => clearTimeout(timer);
 	}, [ready, holdMs, entrance, signaturePhase]);
 
-	// Stacking ends on the blend, the last of its layers to settle, and fading ends on the bar's own
-	// fade. The blocks' and the credit's ends bubble up here too and are ignored.
 	const finishEntrance = (event) => {
 		if (event.target === event.currentTarget || event.target.classList.contains('popup-signature-blend')) {
 			setSignaturePhase('shown');

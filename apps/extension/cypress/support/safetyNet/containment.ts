@@ -1,6 +1,5 @@
-// No Cypress in this file: the docs site's crawler runs the same check against every page. That
-// runs in another frame than the page, so nodes are told apart by nodeType rather than instanceof,
-// and styles are read through the page's own window.
+// Quirk: The docs site's crawler runs this check in another frame than the page, so nodes are told
+// apart by nodeType rather than instanceof, and styles are read through the page's own window.
 
 export interface containmentOptions {
 	exempt?: readonly string[];
@@ -55,7 +54,7 @@ const isMasked = (style: CSSStyleDeclaration) => style.clipPath !== 'none' || st
 
 const matchesAny = (element: Element, selectors: readonly string[]) => selectors.some(selector => element.matches(selector));
 
-// The first ancestor that actually clips `start`, honouring the CSS rule that an absolutely
+// Quirk: An absolutely
 // positioned box escapes the overflow of every static ancestor below its containing block, and a
 // fixed one escapes all of them.
 const findBoundary = (start: Element | null, position: string, root: Element, sidewaysScrollers: readonly string[]): boundary | null => {
@@ -100,7 +99,7 @@ const rectsOf = (node: Node): DOMRect[] => {
 	return Array.from(range.getClientRects());
 };
 
-// An ellipsis only ever cuts inline content. Inside a flex or grid container the children are
+// Quirk: An ellipsis only ever cuts inline content. Inside a flex or grid container the children are
 // blocks, so `text-overflow` does nothing and they are clipped bare, which the escape check reports.
 const lineBoxDisplay = (style: CSSStyleDeclaration) => !/flex|grid/.test(style.display);
 
@@ -186,7 +185,7 @@ export const findContainmentViolations = (root: Element, options: containmentOpt
 	return violations;
 };
 
-// Measuring before a webfont lands measures the fallback, which is narrower. `document.fonts.check()`
+// Quirk: `document.fonts.check()`
 // reports true here even when nothing has loaded, so every face the surface uses is loaded outright,
 // with the surface's own text so every unicode-range subset it needs comes with it.
 export const loadFontsUsedIn = (root: Element): Promise<unknown> => {

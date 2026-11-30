@@ -56,7 +56,6 @@
 					: NodeFilter.FILTER_REJECT;
 			},
 		});
-		// Collected first, so the tree is never mutated mid-walk.
 		const targets: Text[] = [];
 		while (walker.nextNode()) targets.push(walker.currentNode as Text);
 		targets.forEach(paintDots);

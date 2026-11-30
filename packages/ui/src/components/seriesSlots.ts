@@ -8,7 +8,6 @@ export type SeriesSlot =
 
 export const seriesSlots = (info: SeriesInfo): SeriesSlot[] => {
 	const total = info.totalCompetitions ?? 0;
-	// ESPN returns future games first and completed games last.
 	const winners = (info.events ?? [])
 		.filter(event => event.statusType?.completed)
 		.slice(0, total)

@@ -1,6 +1,6 @@
 import type { InputHTMLAttributes } from 'react';
 
-// `switch` is the attribute Safari reads to draw and announce a checkbox as a switch. React's typings
+// Quirk: `switch` is the attribute Safari reads to draw and announce a checkbox as a switch. React's typings
 // do not list it yet, and a spread is not checked against them.
 const switchAttribute = { switch: '' };
 

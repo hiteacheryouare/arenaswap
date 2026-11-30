@@ -1,9 +1,7 @@
 const espnScoreboard = 'https://site.api.espn.com/apis/site/v2/sports/**/scoreboard*';
 const mlbScoreboard = 'https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard*';
 
-// The board sweeps all 31 leagues and reads each answer through that league’s own config, so a
-// catch-all stub puts the same two games on the page 31 times over. Everything but MLB answers
-// empty; Cypress prefers the intercept registered last, so the specific one goes second.
+// Quirk: Cypress prefers the intercept registered last, so the specific one goes second.
 const stubMlbOnly = (fixture: string) => {
 	cy.intercept('GET', espnScoreboard, { body: { events: [] } });
 	cy.intercept('GET', mlbScoreboard, { fixture }).as('scoreboard');

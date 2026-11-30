@@ -30,7 +30,7 @@ const chiefsGame: screenGame = {
 
 const switchAtMs = 1600;
 
-// Bootstrap declares the size on each kbd, so a parent cannot hand it down.
+// Quirk: Bootstrap declares the size on each kbd, so a parent cannot hand it down.
 const keyStyle = { '--as-kbd-font-size': 'var(--as-font-size-md)' } as CSSProperties;
 
 const walkthroughStepFullScreen = ({ onNext, onBack }: walkthroughStepFullScreenProps) => {

@@ -17,7 +17,7 @@ const gameDetailChartCanvas = ({ option }: gameDetailChartCanvasProps) => {
 	const optionRef = useRef(option);
 	optionRef.current = option;
 
-	// Observed rather than listening on the window: a chart that mounts inside a hidden tab pane
+	// Quirk: Observed rather than listening on the window: a chart that mounts inside a hidden tab pane
 	// starts at 0x0, and the pane being shown is a resize the window never hears about.
 	useEffect(() => {
 		const element = chartElementRef.current;

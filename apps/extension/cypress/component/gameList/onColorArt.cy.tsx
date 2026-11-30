@@ -5,7 +5,7 @@ const svg = (body: string) => `data:image/svg+xml;base64,${btoa(
 	`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>${body}</svg>`,
 )}`;
 
-// Montana: a darker maroon script on Montana maroon, which ESPN also draws in white for that maroon.
+// Quirk: Montana: a darker maroon script on Montana maroon, which the feed also draws in white for that maroon.
 // Penn State: a white lion on navy, which reads, so its own art for navy is never asked for.
 const montanaMaroon = '#751D4A';
 const mutedGriz = svg(`<path d='M6 40 Q20 8 34 30 T60 24 L58 46 Q30 58 6 40 Z' fill='#5E1239'/>`);

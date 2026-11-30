@@ -17,7 +17,7 @@ const isHex = (value: string | undefined): value is string => (
 
 const withHash = (value: string): string => (value.trim().startsWith('#') ? value.trim() : `#${value.trim()}`);
 
-// ESPN sends these without a leading hash about as often as with one.
+// Quirk: The feed sends these without a leading hash about as often as with one.
 export const teamColors = (color?: string, alternateColor?: string): string[] => {
 	const colors = [color, alternateColor].filter(isHex).map(withHash);
 	return colors.length > 0 ? colors : ['#ffffff'];

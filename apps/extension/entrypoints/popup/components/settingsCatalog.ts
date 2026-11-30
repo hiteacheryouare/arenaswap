@@ -4,7 +4,7 @@ import { foldForSearch } from '../../../utils/searchText';
 
 export type settingsGroupId = 'switching' | 'scoring' | 'favorites' | 'leagues' | 'display' | 'standby' | 'multiview' | 'backup';
 
-// i18n.t is overloaded, so Parameters<> on it collapses to never. Narrowing the generated
+// Quirk: i18n.t is overloaded, so Parameters<> on it collapses to never. Narrowing the generated
 // structure gives the catalog a real key type. Named substitutions are reported alongside
 // `substitutions: 0`, so keys carrying them have to be excluded separately.
 export type plainMessageKey = {
@@ -103,7 +103,7 @@ export interface settingsSearchResult {
 	controlId?: string;
 }
 
-// Calling i18n.t with the whole key union cost the typechecker over a minute per build; checking
+// Quirk: Calling i18n.t with the whole key union cost the typechecker over a minute per build; checking
 // the assignment once here and calling through it is instant.
 export const translate: (key: plainMessageKey) => string = i18n.t;
 

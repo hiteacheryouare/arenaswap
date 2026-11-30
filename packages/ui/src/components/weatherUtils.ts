@@ -52,7 +52,7 @@ const conditionIconMap: Record<string, string> = {
 	'rain and snow': 'bi-cloud-sleet',
 };
 
-// AccuWeather's icon numbers: https://apidev.accuweather.com/developers/weather-icons
+// Quirk: AccuWeather's icon numbers: https://apidev.accuweather.com/developers/weather-icons
 // Bootstrap Icons has no moon-with-rain glyph, so night precipitation shares the day icon.
 const conditionCodeIconMap: Record<number, string> = {
 	1: 'bi-sun',

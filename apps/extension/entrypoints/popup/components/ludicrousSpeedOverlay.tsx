@@ -68,7 +68,6 @@ export default ({ onClose }: { onClose: () => void }) => {
 		beatTimerRef.current = setTimeout(() => runBeat(index + 1), beat.ms);
 	}, [script]);
 
-	// The canvas reads these refs every frame, so they change in the same commit as the DOM layers.
 	useLayoutEffect(() => {
 		if (stopped) {
 			phaseRef.current = 'stopping';

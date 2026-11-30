@@ -1,6 +1,5 @@
-// The sheet this spec is about. Already loaded globally by the support file, so this is for the
-// dependency rather than the styles — and it makes the file a module, without which the JSX
-// below compiles to a require() call and the spec fails before any test runs.
+// Quirk: The import makes the file a module, without which the JSX below compiles to a require()
+// call and the spec fails before any test runs.
 import '../../../assets/guide.scss';
 
 const mountDrawer = (closing = false) => {
@@ -17,7 +16,7 @@ const mountDrawer = (closing = false) => {
 	);
 };
 
-// A transform counts towards scrollable overflow, so a drawer parked off the right edge by
+// Quirk: A transform counts towards scrollable overflow, so a drawer parked off the right edge by
 // `translateX(100%)` gives the whole page a sideways scrollbar until it lands.
 const freezeAt = (drawer: HTMLElement, frame: 'first' | 'last') => {
 	drawer.getAnimations().forEach(animation => {
@@ -81,8 +80,7 @@ describe('the guide detail drawer', () => {
 		});
 	});
 
-	// Off rather than instant: a panel that snaps across the screen is the motion the reader opted
-	// out of. Chrome's own media emulation, since a media query cannot be exercised from the page.
+	// Quirk: Chrome's own media emulation, since a media query cannot be exercised from the page.
 	it('does not animate under reduced motion, opening or closing', () => {
 		cy.wrap(Cypress.automation('remote:debugger:protocol', {
 			command: 'Emulation.setEmulatedMedia',

@@ -26,10 +26,8 @@ const TeamCrest = ({ logo, monoMarks, abbreviation, background, discClassName, c
 
 	const imageRef = useRef<HTMLImageElement | null>(null);
 
-	// A measurement that was attempted and produced nothing counts as an answer. `crestReadsOn`
-	// deliberately declines to write down a verdict it could not reach — a tainted canvas, or
-	// Chrome handing back no context past its memory ceiling, which a guide with a hundred bars can
-	// reach — and waiting for one would leave those crests behind their placeholder for good.
+	// Quirk: Chrome hands back no canvas context past its memory ceiling, which a guide with a
+	// hundred bars can reach, and a tainted canvas cannot be read.
 	const judged = readable !== undefined || measuredPair === `${logo}|${background}`;
 	const verdict = monoMark === undefined ? undefined : judged ? 'settled' : 'pending';
 

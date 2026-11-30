@@ -101,7 +101,7 @@ const mountPeriodLine = (game: Game, count: number) => {
 
 const soccerPenalties = () => mountPeriodLine(games.soccer, 5);
 
-// Hockey's fifth entry is the shootout goal rather than a second overtime, and ESPN's own Final
+// Quirk: hockey's fifth entry is the shootout goal rather than a second overtime, and the feed's own Final
 // designation suffix is what says so.
 const hockeyShootout = () => mountPeriodLine({ ...games.hockey, finalPeriodSuffix: 'SO' }, 5);
 
@@ -224,7 +224,7 @@ describe('box score', () => {
 		});
 
 		it('names soccer\'s extra time and shootout instead of counting overtimes', () => {
-			// ESPN's soccer linescores are positional — [1H, 2H, ET1, ET2, PENS] — so a fifth
+			// Quirk: The feed's soccer linescores are positional — [1H, 2H, ET1, ET2, PENS] — so a fifth
 			// column is the shootout rather than a third overtime.
 			soccerPenalties();
 			cy.get('.gd-box-line-table thead th').then($th => {

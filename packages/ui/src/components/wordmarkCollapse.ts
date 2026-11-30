@@ -29,14 +29,11 @@ const driveWordmarkCollapse = ({ svg, bar, scroller, onScroll }: collapsingBar) 
 		else window.scrollTo({ top });
 	};
 
-	// And the content must not move while that happens. Where the bar is in the flow, condensing
-	// takes height out of it and the browser hands that height straight back to `scrollTop` so the
-	// content under the reader holds still. That is the right instinct for a list whose cards
-	// reorder on their own and the wrong one for a bar that resizes *because* of where the list is
-	// scrolled to: it drops the offset back under the threshold and the header flutters open and
-	// shut, and it loses the position the popup restores when you come back from a game. Reading
-	// `scrollTop` flushes the layout the resize caused, so putting it back here is both necessary
-	// and sufficient. A fixed bar never takes anything out of the flow, so this costs it a read.
+	// Quirk: Where the bar is in the flow, condensing takes height out of it and the browser hands
+	// that height straight back to `scrollTop` so the content under the reader holds still. For a
+	// bar that resizes *because* of where the list is scrolled to, that drops the offset back under
+	// the threshold and the header flutters open and shut. Reading `scrollTop` flushes the layout
+	// the resize caused, so putting it back here is both necessary and sufficient.
 	const pose = (value: number) => {
 		progress = value;
 		const parked = port.scrollTop;

@@ -18,7 +18,6 @@ const toReadings = (line: readonly WinProbabilityReading[] | readonly number[], 
 	));
 };
 
-// A reading that jumps away and comes straight back is a corrected play, not a swing.
 const despike = (probabilities: readonly number[]): number[] => probabilities.map((p, i) => {
 	if (i === 0 || i === probabilities.length - 1) return p;
 	const before = probabilities[i - 1]!;

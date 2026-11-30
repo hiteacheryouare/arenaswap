@@ -1,8 +1,7 @@
 import * as z from 'zod/mini';
 
-// ESPN is inconsistent about whether a numeric-looking field arrives as a JSON number or a
-// quoted string, and it varies by sport and by endpoint. Anything we ultimately read as text
-// accepts both shapes and normalizes to a string so one sport's encoding can't reject an event.
+// Quirk: The feed is inconsistent about whether a numeric-looking field arrives as a JSON number
+// or a quoted string, and it varies by sport and by endpoint.
 const espnNumericText = z.pipe(z.union([z.string(), z.number()]), z.transform(String));
 
 const EspnLeagueLogoSchema = z.object({
@@ -22,7 +21,7 @@ const EspnCalendarGroupSchema = z.object({
 	entries: z.optional(z.array(EspnCalendarSpanSchema)),
 });
 
-// `calendar` is a list of game days in most leagues and a list of week groups in the gridiron and
+// Quirk: `calendar` is a list of game days in most leagues and a list of week groups in the gridiron and
 // tournament ones.
 const EspnLeagueSchema = z.object({
 	id: z.optional(z.string()),
@@ -32,8 +31,7 @@ const EspnLeagueSchema = z.object({
 
 const EspnTeamSchema = z.object({
 	displayName: z.string(),
-	// The nickname on its own: "Titans", "Nittany Lions". `shortDisplayName` is the school in
-	// college and the nickname in the pros, so it is the wrong field to reach for.
+	// Quirk: `shortDisplayName` is the school in college and the nickname in the pros.
 	name: z.optional(z.string()),
 	shortDisplayName: z.optional(z.string()),
 	location: z.optional(z.string()),
@@ -51,9 +49,9 @@ const EspnAthleteRefSchema = z.object({
 	headshot: z.optional(z.string()),
 });
 
-// Baseball sends `probableStartingPitcher`, hockey `probableStartingGoalie`, and no other sport
-// sends anything here. `record` is the athlete's own line, pre-formatted by ESPN as "(7-7, 5.17)"
-// for a pitcher and always empty for a goalie. `status` is hockey-only.
+// Quirk: Baseball sends `probableStartingPitcher`, hockey `probableStartingGoalie`, and no other
+// sport sends anything here. `record` is pre-formatted by the feed as "(7-7, 5.17)" for a pitcher
+// and always empty for a goalie. `status` is hockey-only.
 const EspnProbableSchema = z.object({
 	name: z.optional(z.string()),
 	athlete: z.optional(EspnAthleteRefSchema),
@@ -66,7 +64,7 @@ const EspnProbableSchema = z.object({
 	})), [])),
 });
 
-// `type` is open-ended: `total` in most leagues, `ytd` in the NHL, `standingsoverall` in the AFL,
+// Quirk: `type` is open-ended: `total` in most leagues, `ytd` in the NHL, `standingsoverall` in the AFL,
 // alongside `home`, `road`, `vsconf`, `homerecord` and `awayrecord`.
 const EspnRecordEntrySchema = z.object({
 	name: z.optional(z.string()),
@@ -89,23 +87,21 @@ const EspnCompetitorSchema = z.object({
 	id: espnNumericText,
 	homeAway: z.string(),
 	score: z.optional(espnNumericText),
-	// Soccer shootouts only, where `score` stays frozen at the 120-minute scoreline.
+	// Quirk: Soccer shootouts only, where `score` stays frozen at the 120-minute scoreline.
 	shootoutScore: z.optional(z.number()),
 	team: EspnTeamSchema,
 	probables: z.optional(z.catch(z.array(EspnProbableSchema), [])),
 	records: z.optional(z.catch(z.array(EspnRecordEntrySchema), [])),
-	// `.catch` sits on the array rather than the row because cricket returns a `$ref` string here
-	// where every other sport returns an array. Not a league we ship, but adding one must not be
-	// able to take the whole competitor down with it.
+	// Quirk: cricket returns a `$ref` string here where every other sport returns an array.
 	leaders: z.optional(z.catch(z.array(EspnLeaderCategorySchema), [])),
-	// ESPN's poll position. Sent by the pro leagues too, where it is permanently 99 — its code for
-	// unranked — so the reader gates on the value rather than on the key being present.
+	// Quirk: The feed sends poll position for the pro leagues too, where it is permanently 99, its
+	// code for unranked.
 	curatedRank: z.optional(z.object({ current: z.optional(z.number()) })),
 	hits: z.catch(z.optional(z.number()), undefined),
 	errors: z.catch(z.optional(z.number()), undefined),
 });
 
-// A playoff series on the US leagues' scoreboards. MLB also sends `type: 'season'` for a
+// Quirk: MLB also sends `type: 'season'` for a
 // regular-season series, which is not a series anyone can be eliminated from.
 const EspnSeriesSchema = z.object({
 	type: z.optional(z.string()),
@@ -137,10 +133,8 @@ const EspnCompetitionStatusSchema = z.object({
 	})),
 });
 
-// `yardLine` here and on the drive is an absolute field coordinate: 0 is the home team's own goal
-// line and 100 is the away team's, whichever team is holding the ball. So the home offense drives
-// toward 100 and the away offense toward 0 — verified against ESPN's own drive yardage, which
-// equals `yardLine - drive.start.yardLine` for a home drive and the negation of it for an away one.
+// Quirk: `yardLine` here and on the drive is an absolute field coordinate: 0 is the home team's own
+// goal line and 100 is the away team's, whichever team is holding the ball.
 const EspnDriveSchema = z.object({
 	start: z.optional(z.object({ yardLine: z.optional(z.number()) })),
 	description: z.optional(z.string()),
@@ -152,19 +146,16 @@ const EspnLastPlaySchema = z.object({
 	team: z.optional(z.object({ id: z.optional(espnNumericText) })),
 	scoreValue: z.catch(z.optional(z.number()), undefined),
 	drive: z.optional(EspnDriveSchema),
-	// A sentence describing the play that just happened. Arrives on every sport that sends a
-	// situation at all, and routinely carries a leading space and an embedded newline — a penalty
-	// is two sentences.
+	// Quirk: The play sentence routinely carries a leading space and an embedded newline, since a
+	// penalty is two sentences.
 	text: z.optional(z.string()),
-	// The home side's chance of winning after this play, as a fraction of 1. Basketball and football
-	// send it, baseball only now and then, hockey and soccer never.
+	// Quirk: Basketball and football send the home win chance, baseball only now and then, hockey
+	// and soccer never.
 	probability: z.catch(z.optional(z.object({ homeWinPercentage: z.optional(z.number()) })), undefined),
 });
 
-// The pitcher and batter carry a `position` that is a bare string — "RP", "CF" — where the same
-// key inside `leaders` is an object. EspnAthleteRefSchema is shared with leaders, and its array
-// carries a `.catch([])`, so declaring a string position there would empty every leaders block
-// instead of failing loudly. Hence a second athlete schema rather than one more optional key.
+// Quirk: The pitcher and batter carry a `position` that is a bare string, "RP" or "CF", where the
+// same key inside `leaders` is an object.
 const EspnSituationAthleteSchema = z.object({
 	displayName: z.optional(z.string()),
 	shortName: z.optional(z.string()),
@@ -173,8 +164,8 @@ const EspnSituationAthleteSchema = z.object({
 	position: z.optional(z.string()),
 });
 
-// Baseball and softball only. `summary` is ESPN's own pre-formatted line for the player's day —
-// "1.1 IP, 0 ER, H, BB" for the pitcher, "0-2, K" for the batter.
+// Quirk: Baseball and softball only. `summary` is pre-formatted by the feed, "1.1 IP, 0 ER, H, BB"
+// for the pitcher and "0-2, K" for the batter.
 const EspnSituationPlayerSchema = z.object({
 	playerId: z.catch(z.optional(espnNumericText), undefined),
 	athlete: z.optional(EspnSituationAthleteSchema),
@@ -193,29 +184,26 @@ const EspnSituationSchema = z.object({
 	yardLine: z.optional(z.number()),
 	isRedZone: z.optional(z.boolean()),
 	shortDownDistanceText: z.optional(z.string()),
-	// ESPN also ships these pre-joined into `downDistanceText`, but that string is English-only,
-	// so the halves are read separately and joined through the locale files.
+	// Quirk: The feed also ships these pre-joined into `downDistanceText`, but that string is
+	// English-only.
 	possessionText: z.optional(z.string()),
-	// The team id holding the ball. Dropped at every dead ball — timeouts, the end of a period —
-	// while `yardLine` survives, so the field diagram falls back to `lastPlay.team`.
+	// Quirk: The team id holding the ball is dropped at every dead ball, timeouts and the end of a
+	// period, while `yardLine` survives.
 	possession: z.optional(espnNumericText),
-	// Football only, and only while a game is live. Counted down from 3 in both gridiron leagues;
-	// other sports carry their own ceiling, which is why the indicator takes a max rather than
-	// assuming one.
+	// Quirk: Football only, and only while a game is live. Counted down from 3 in both gridiron
+	// leagues.
 	homeTimeouts: z.optional(z.number()),
 	awayTimeouts: z.optional(z.number()),
 	pitcher: z.optional(EspnSituationPlayerSchema),
 	batter: z.optional(EspnSituationPlayerSchema),
-	// The next hitters, already in the order they come up. Each carries a `batOrder` lineup slot,
-	// which is deliberately not read: the slots wrap (9, 1, 2), so sorting on them would put the
-	// leadoff man ahead of the ninth hitter he follows. A malformed list costs the due-up block and
-	// nothing else on the situation.
+	// Quirk: The next hitters arrive already in the order they come up, and their `batOrder` slots
+	// wrap (9, 1, 2).
 	dueUp: z.optional(z.catch(z.array(EspnSituationPlayerSchema), [])),
 	lastPlay: z.optional(EspnLastPlaySchema),
 });
 
-// ESPN is not consistent about `state`: the NFL and NHL send abbreviations, MLB sends full names,
-// and leagues outside North America send no state at all and lean on `country` instead.
+// Quirk: The NFL and NHL send `state` as abbreviations, MLB sends full names, and leagues outside
+// North America send no state at all and lean on `country` instead.
 const EspnVenueAddressSchema = z.object({
 	city: z.optional(z.string()),
 	state: z.optional(z.string()),
@@ -265,9 +253,8 @@ const EspnCompetitionOddsSchema = z.object({
 	provider: z.optional(EspnOddsProviderSchema),
 });
 
-// Where the Olympics record which round a game belongs to, and where the US leagues record it for
-// grading — see resolvePostseason and gradePostseason. `type` is `'event'` on every round-bearing
-// note sampled; zod strips undeclared keys, so it has to be declared to be readable at all.
+// Quirk: `type` is `'event'` on every round-bearing note sampled; zod strips undeclared keys, so it
+// has to be declared to be readable at all.
 const EspnCompetitionNoteSchema = z.object({
 	type: z.optional(z.string()),
 	headline: z.optional(z.string()),
@@ -276,8 +263,8 @@ const EspnCompetitionNoteSchema = z.object({
 const EspnCompetitionSchema = z.object({
 	competitors: z.array(EspnCompetitorSchema),
 	status: EspnCompetitionStatusSchema,
-	// Present on every state, but 0 until the game is final — ESPN fills the real figure in at the
-	// same time it flips the status. So the gate is a positive number, not a present key.
+	// Quirk: present on every state, but 0 until the game is final; the feed fills the real figure
+	// in at the same time it flips the status.
 	attendance: z.optional(z.number()),
 	situation: z.optional(EspnSituationSchema),
 	venue: z.optional(EspnCompetitionVenueSchema),
@@ -322,7 +309,7 @@ export interface EspnScoreboardResponse {
 	droppedEvents: number;
 }
 
-// ESPN routinely ships one malformed row inside an otherwise healthy scoreboard.
+// Quirk: The feed routinely ships one malformed row inside an otherwise healthy scoreboard.
 export const parseScoreboard = (raw: unknown): EspnScoreboardResponse => {
 	const shell = EspnScoreboardShellSchema.safeParse(raw);
 	if (!shell.success) return { events: [], leagues: [], droppedEvents: 0 };
@@ -372,7 +359,7 @@ const EspnTeamsRowSchema = z.object({
 		id: z.string(),
 		displayName: z.string(),
 		abbreviation: z.optional(z.string()),
-		// `rel` names the variant — `default`, `dark`, `primary_logo_white` and a dozen more.
+		// Quirk: `rel` names the variant — `default`, `dark`, `primary_logo_white` and a dozen more.
 		logos: z.optional(z.array(z.object({
 			href: z.string(),
 			rel: z.optional(z.array(z.string())),

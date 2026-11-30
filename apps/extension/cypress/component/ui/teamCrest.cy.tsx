@@ -143,8 +143,7 @@ describe('a crest is re-judged when the crest or the surface changes under it', 
 });
 
 describe('a crest bound for a monochrome mark never shows its colours', () => {
-	// Same origin, so `crossOrigin='anonymous'` still leaves the canvas readable. Aliased, because
-	// how many times each one is asked for is half of what these specs are checking.
+	// Quirk: same origin, so `crossOrigin='anonymous'` still leaves the canvas readable.
 	const serve = (name: string, fill: string, delay: number) => {
 		const url = `/crest-test/${Cypress._.uniqueId(name)}.svg`;
 		cy.intercept('GET', url, {
@@ -156,13 +155,9 @@ describe('a crest bound for a monochrome mark never shows its colours', () => {
 		return url;
 	};
 
-	// A real box, from the walkthrough's own class: an image with no size is one Chrome declines to
-	// defer, and the lazy case below would prove nothing against a 0x0 crest.
+	// Quirk: An image with no size is one Chrome declines to defer.
 	const sizedCrest = 'tc-crest team-crest-32';
 
-	// `asked` is the `src` React has committed and `shown` is `currentSrc`, which is the request the
-	// element is actually drawing from. They are different things for as long as a new source takes
-	// to arrive, and that gap is the bug: an `img` goes on painting the old image the whole time.
 	interface crestFrame {
 		asked: string;
 		shown: string;
@@ -245,8 +240,6 @@ describe('a crest bound for a monochrome mark never shows its colours', () => {
 		cy.get('.tc-crest img').should('have.attr', 'src', colour).and('have.css', 'visibility', 'visible');
 	});
 
-	// `visibility` rather than `display` for exactly this: an image taken out of layout has no box
-	// to be scrolled into, and a lazy crest on the guide would never load at all.
 	it('still loads a lazy crest while it is being held back', () => {
 		const colour = serve('colour', '#0c2340', 40);
 		const mark = serve('mark', '#ffffff', 40);

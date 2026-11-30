@@ -3,8 +3,6 @@ import type { RefObject } from 'react';
 
 export const glowFadeDistancePx = 120;
 
-// Written onto the two glow layers rather than the container, so a scroll frame restyles them and
-// not every card underneath.
 const useGlowScrollFade = (scrollerRef: RefObject<HTMLElement | null>) => {
 	useEffect(() => {
 		const scroller = scrollerRef.current;

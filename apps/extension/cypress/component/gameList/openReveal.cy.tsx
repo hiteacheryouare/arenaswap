@@ -64,12 +64,8 @@ const inkOf = (selector: string) => cy.get(selector).then($el => {
 	return range.getBoundingClientRect();
 });
 
-// The animations run on the document timeline, which `cy.clock` does not fake. Driving them through
-// the Web Animations API is the only way to read a chosen frame, and it reads the real composited
-// state rather than a re-derivation of it.
+// Quirk: The animations run on the document timeline, which `cy.clock` does not fake.
 const scrubTo = (ms: number) => {
-	// `should('exist')` first, not politeness: the crest offsets are set from a layout effect, so
-	// the commit that carries them has to have happened before the timeline is moved.
 	cy.get('.game-card-reveal').should('exist');
 	return cy.document().then(doc => {
 		doc.getAnimations().forEach(animation => {
@@ -91,15 +87,11 @@ const openMs = (ms: number) => ms * revealFullRate;
 
 const rectOf = (selector: string) => cy.get(selector).then($el => $el[0].getBoundingClientRect());
 
-// Which treatment a crest gets is only known once its pixels have been read, so any assertion about
-// the plate has to wait for both images to have decoded. Asserted as a count of loaded ones rather
-// than an attribute on the set, because `have.attr` reads the first element and passes on it alone.
 const awaitCrests = () => cy.get('.game-card-reveal-crest-logo[data-crest-state="loaded"]')
 	.should('have.length', 2);
 
-// `polygon(0% 0%, calc(50% + 29px) 0%, ...)` → the x expression of each point. Kept as written
-// rather than parsed into numbers: Chrome leaves percentages and calc intact here, so the only
-// honest way to read a coordinate is to hand the expression back to the engine.
+// Quirk: Chrome leaves percentages and calc intact in a computed `clip-path` polygon, so a coordinate
+// can only be read by handing the expression back to the engine.
 const clipPointsX = (el: Element) => (getComputedStyle(el).clipPath.match(/^polygon\((.*)\)$/)?.[1] ?? '')
 	.split(',')
 	.map(point => {
@@ -287,8 +279,6 @@ describe('the popup open reveal', () => {
 				expect(skew, 'angle on a short card').to.be.closeTo(revealSweepAngleDeg, 0.01);
 			});
 		});
-		// Taken back off at the end of the test, because the runner's document outlives a mount and a
-		// style left in it makes every card in every later spec in this file 210px tall.
 		let padding: HTMLStyleElement | null = null;
 		cy.document().then(doc => {
 			padding = doc.createElement('style');

@@ -3,8 +3,7 @@
  */
 import type { LeagueId } from '@arenaswap/core';
 
-// Handed to the sandbox by the environment above, because assigning `process.env.TZ` from inside
-// a test does not move the clock.
+// Quirk: assigning `process.env.TZ` from inside a test does not move the clock.
 declare const setTimeZone: (zone: string) => void;
 
 const loadApiClient = (): typeof import('../src/apiClient') => {

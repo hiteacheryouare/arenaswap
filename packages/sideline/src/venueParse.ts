@@ -1,7 +1,7 @@
 import type { SportType } from '@arenaswap/core';
 
 export interface VenueDetails {
-	// Football sends a second photo from inside the stadium. Every other sport's one photo is `main`.
+	// Quirk: Football sends a second photo from inside the stadium. Every other sport's one photo is `main`.
 	photos: { main?: string; interior?: string };
 	surface?: 'grass' | 'turf';
 }

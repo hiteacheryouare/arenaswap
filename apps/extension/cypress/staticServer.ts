@@ -14,10 +14,8 @@ const mimeTypes: Record<string, string> = {
 	'.woff2': 'font/woff2',
 };
 
-// `wxt build` emits absolute asset URLs ("/chunks/popup-*.js"), which only resolve if the popup is
-// served from a document root rather than opened off the filesystem. This is that root — a static
-// server over .output/chrome-mv3 and nothing else, so an E2E run exercises the same bundle a
-// reviewer installs rather than a re-bundled copy of the source.
+// Quirk: `wxt build` emits absolute asset URLs ("/chunks/popup-*.js"), which only resolve if the popup is
+// served from a document root rather than opened off the filesystem.
 export const startStaticServer = (rootDir: string, port: number): Promise<Server> => {
 	const server = createServer((req, res) => {
 		const requestPath = new URL(req.url ?? '/', 'http://localhost').pathname;

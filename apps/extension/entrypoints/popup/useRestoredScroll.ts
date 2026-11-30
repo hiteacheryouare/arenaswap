@@ -8,9 +8,8 @@ const useRestoredScroll = (offsetRef: RefObject<number>): RefObject<HTMLDivEleme
 		const scroller = scrollerRef.current;
 		if (!scroller) return;
 
-		// Assigning past the maximum clamps silently, so an offset deeper than the current content
-		// lands at the bottom rather than throwing. Reading it straight back records the clamped
-		// value, so the ref never holds an offset the list cannot reach.
+		// Quirk: Assigning past the maximum clamps silently, so an offset deeper than the current content
+		// lands at the bottom rather than throwing.
 		scroller.scrollTop = offsetRef.current ?? 0;
 		offsetRef.current = scroller.scrollTop;
 
@@ -20,7 +19,7 @@ const useRestoredScroll = (offsetRef: RefObject<number>): RefObject<HTMLDivEleme
 		scroller.addEventListener('scroll', recordOffset, { passive: true });
 		return () => {
 			scroller.removeEventListener('scroll', recordOffset);
-			// React runs layout cleanup before detaching the node, so this normally reads a real
+			// Quirk: React runs layout cleanup before detaching the node, so this normally reads a real
 			// offset. The guard is for the day it does not: a detached node reports 0, which would
 			// overwrite whatever the listener had already recorded.
 			if (scroller.isConnected) offsetRef.current = scroller.scrollTop;

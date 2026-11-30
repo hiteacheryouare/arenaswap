@@ -38,8 +38,8 @@ interface mockLeagueGroup {
 
 interface mockLeague {
 	league: string;
-	// ESPN files the four North American leagues' crests under an abbreviation and everything
-	// else under the team id, which is why each row carries its own slug.
+	// Quirk: The feed files the four North American leagues' crests under an abbreviation and
+	// everything else under the team id.
 	logoPath: string;
 	statNames: readonly string[];
 	groups: readonly mockLeagueGroup[];

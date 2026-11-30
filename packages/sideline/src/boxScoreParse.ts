@@ -75,25 +75,21 @@ export interface BoxScoreAthlete {
 	position: string;
 	stats: string[];
 	starter: boolean;
-	// ESPN sends `batOrder: 0` for pitchers and for every sport that has no lineup, so a real spot
-	// in the order is 1-9 and 0 means "not batting".
+	// Quirk: The feed sends `batOrder: 0` for pitchers and for every sport that has no lineup.
 	batOrder: number;
-	// Basketball is the only sport that reports this, as a flag plus a reason and an empty `stats`.
-	// The flag is what both readers branch on: ESPN sends `didNotPlay: true` with no `reason`
-	// often enough that a truthy check on the reason renders a row of empty cells instead of DNP.
+	// Quirk: The feed sends `didNotPlay: true` with no `reason` often enough that a truthy check on
+	// the reason renders a row of empty cells instead of DNP.
 	didNotPlay: boolean;
 	didNotPlayReason: string;
 }
 
 export interface BoxScoreCategory {
-	// Football and hockey name their categories, baseball types them, and basketball sends a
-	// single unnamed one holding the whole box score — so an empty name is a real category rather
-	// than a parse failure.
+	// Quirk: Basketball sends a single unnamed category holding the whole box score.
 	name: string;
 	labels: string[];
 	keys: string[];
 	descriptions: string[];
-	// Absent on every hockey category, present on the rest.
+	// Quirk: absent on every hockey category, present on the rest.
 	totals: string[];
 	athletes: BoxScoreAthlete[];
 }
@@ -148,10 +144,8 @@ const asTextList = (value: unknown): string[] => (
 	Array.isArray(value) ? value.map(asText) : []
 );
 
-// Team id is the primary key and `homeAway` the fallback, the same way `parseTeamRecords` resolves
-// its competitors: ESPN orders these blocks by its own `displayOrder`, which is away-then-home in
-// every sport sampled except soccer, where it is reversed. College hockey ids are synthesized on
-// our side and can never match, which is what the fallback is for.
+// Quirk: The feed orders these blocks by its own `displayOrder`, which is away-then-home in every
+// sport sampled except soccer, where it is reversed.
 const pickBySide = <T extends { team?: RawTeamRef; homeAway?: string }>(
 	blocks: T[] | undefined,
 	teamId: string,
@@ -195,9 +189,8 @@ const parseTeamBlock = (
 	if (!block) return null;
 	const categories = (Array.isArray(block.statistics) ? block.statistics : [])
 		.map(parseCategory)
-		// A category with no columns cannot be rendered as a table, and one with no athletes is
-		// what ESPN sends for a phase that never happened — an empty `puntReturns`, or hockey's
-		// `skaters` alongside the `forwards` and `defenses` it duplicates.
+		// Quirk: The feed sends a category with no athletes for a phase that never happened, an empty
+		// `puntReturns`, or hockey's `skaters` alongside the `forwards` and `defenses` it duplicates.
 		.filter(category => category.keys.length > 0 && category.athletes.length > 0);
 	if (categories.length === 0) return null;
 	return {
@@ -207,9 +200,9 @@ const parseTeamBlock = (
 	};
 };
 
-// Only the flat, display-ready shape. Basketball, football, hockey and soccer send
-// `{ name, label, displayValue }` rows meant to be printed; baseball sends a nested tree of ~100
-// season-shaped stats under `{ name, displayName, stats: [] }` instead.
+// Quirk: basketball, football, hockey and soccer send `{ name, label, displayValue }` rows meant
+// to be printed; baseball sends a nested tree of ~100 season-shaped stats under
+// `{ name, displayName, stats: [] }` instead.
 const flatTeamStats = (block: RawTeamBlock | undefined): RawTeamStat[] => {
 	const stats = Array.isArray(block?.statistics) ? block.statistics : [];
 	return stats.filter((stat): stat is RawTeamStat => (

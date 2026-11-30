@@ -309,7 +309,6 @@ export interface LeagueSchedule {
 
 export type LeagueScheduleMap = Partial<Record<LeagueId, LeagueSchedule>>;
 
-// ESPN's artwork drawn for a team's own primary and alternate colours.
 export interface TeamOnColorLogos {
 	primary?: string;
 	secondary?: string;

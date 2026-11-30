@@ -6,7 +6,7 @@ import { takeRequestSlot } from './requestPool';
 import { coreApiBase, espnGet, espnSearchBase } from './endpoints';
 import { teamDefenseId } from './fantasyBoxScore';
 
-// Fantasy's leagues, by the numeric league id our sources put in a player's uid (`s:20~l:28~a:…`).
+// Quirk: The feed puts a numeric league id in a player's uid (`s:20~l:28~a:…`).
 const fantasyLeagueByUid: Record<string, LeagueId> = { 28: 'nfl', 46: 'nba', 10: 'mlb', 90: 'nhl', 59: 'wnba' };
 
 export const fantasyLeagues: readonly LeagueId[] = Object.values(fantasyLeagueByUid);
