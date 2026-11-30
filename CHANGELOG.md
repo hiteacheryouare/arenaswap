@@ -5,6 +5,10 @@
 > git history hold everything else. An entry that wants more than that wants an issue or a source
 > comment instead. Do not match the length of whatever you see below; match this rule.
 
+## The guide's detail drawer stops shaking the page — 2026-11-28
+
+Opening or closing a game's detail drawer on the guide made the page grow a sideways scrollbar for the length of the slide, because the drawer starts and ends parked past the right edge on `translateX(100%)` and a transform counts towards scrollable overflow. `.guide-main` now clips that axis, the same fix `.popup-root` already has, and `guideDrawer.cy.tsx` checks the root's scrollWidth at the first and last frame of both slides.
+
 ## Last shot, sudden death, onside kicks and the free runner — 2026-11-26
 
 Classic gains Last shot (basketball within 3 once the game clock drops under the shot clock, up to 12) and Sudden death (4 an overtime up to 12 in playoff hockey and college or UFL overtime, 12/8/4 by goal gap in a penalty shootout, and a flat 10 in an NHL shootout because the hockey feed sends no shootout goals). The two-minute drill also pays three quarters for a team still down one score that's about to kick off after a late score, found from score history since the feed's down means nothing between plays. The untouched extra-inning automatic runner (MLB regular season, World Baseball Classic, college softball) now counts half, so a tied extra half-inning opens at 87 instead of 91.

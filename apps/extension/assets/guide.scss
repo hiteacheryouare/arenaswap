@@ -95,6 +95,9 @@
 		// as the whole day — which would push the drawer off the screen entirely.
 		min-height: 0;
 		min-width: 0;
+		// The drawer enters and leaves on translateX(100%), and a transform counts towards scrollable
+		// overflow, so without this the page grows a sideways scrollbar for the whole animation.
+		overflow-x: clip;
 	}
 
 	.guide-status {

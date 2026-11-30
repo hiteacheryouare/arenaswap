@@ -17,6 +17,15 @@ const mountDrawer = (closing = false) => {
 	);
 };
 
+// A transform counts towards scrollable overflow, so a drawer parked off the right edge by
+// `translateX(100%)` gives the whole page a sideways scrollbar until it lands.
+const freezeAt = (drawer: HTMLElement, frame: 'first' | 'last') => {
+	drawer.getAnimations().forEach(animation => {
+		animation.pause();
+		animation.currentTime = frame === 'first' ? 0 : animation.effect!.getComputedTiming().endTime as number;
+	});
+};
+
 describe('the guide detail drawer', () => {
 	it('fills the height of the tab rather than stopping at the popup frame', () => {
 		mountDrawer();
@@ -41,6 +50,24 @@ describe('the guide detail drawer', () => {
 			const style = getComputedStyle(drawer);
 			expect(style.animationName).to.equal('guideDrawerIn');
 			expect(parseFloat(style.animationDuration)).to.be.greaterThan(0);
+		});
+	});
+
+	it('does not make the page scroll sideways while it slides in', () => {
+		mountDrawer();
+		cy.get('.guide-drawer').then(([drawer]: JQuery<HTMLElement>) => {
+			freezeAt(drawer, 'first');
+			const root = document.documentElement;
+			expect(root.scrollWidth).to.be.at.most(root.clientWidth);
+		});
+	});
+
+	it('does not make the page scroll sideways while it slides out', () => {
+		mountDrawer(true);
+		cy.get('.guide-drawer').then(([drawer]: JQuery<HTMLElement>) => {
+			freezeAt(drawer, 'last');
+			const root = document.documentElement;
+			expect(root.scrollWidth).to.be.at.most(root.clientWidth);
 		});
 	});
 
