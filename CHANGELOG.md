@@ -5,6 +5,10 @@
 > git history hold everything else. An entry that wants more than that wants an issue or a source
 > comment instead. Do not match the length of whatever you see below; match this rule.
 
+## Lint bans comments that aren't quirks — 2026-11-30
+
+A local oxlint JS plugin, `arenaswap/no-comments` in `scripts/oxlint/arenaswap.mjs`, fails any JS/TS comment that isn't a tool directive, a license header, a JSDoc type in plain JS, `@generated`, JSDoc in powerscore/core `src`, or a note starting with `Quirk:` about a platform, feed or vendor behaviour the code can't express. The existing 564 flagged groups were resolved (361 prefixed, the rest deleted, code untouched), and the plugin file is a global dependency in turbo and Lattice so editing it busts the lint cache.
+
 ## Crests that vanish into their own team colour get ESPN's art for it — 2026-11-30
 
 A dark-ground crest that fails `crestReadsOn` against its own primary or alternate colour (Montana's maroon Griz on Montana maroon, UTEP, Wake Forest, Portland Fire) is now replaced by ESPN's `primary_logo_on_primary_color` or `_on_secondary_color` art, which comes in on the same weekly `/teams` fetch as the mono marks. Every crest that already reads keeps the Apple-matched dark variant, and the mono-mark cache is versioned so stores written before it are fetched again.
