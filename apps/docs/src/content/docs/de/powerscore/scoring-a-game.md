@@ -1,5 +1,5 @@
 ---
-sourceHash: '958d2eeea81a'
+sourceHash: '1b5b4494f8cd'
 title: Ein Spiel aus Live-Daten bewerten
 description: Bilde deinen eigenen Feed auf ein Game-Objekt ab, führe über die Abfragen hinweg einen Spielstandverlauf, schalte die Boosts und Modi ein, die deine Daten hergeben, und füge Favoriten- und manuelle Boosts hinzu.
 section: powerscore
@@ -66,6 +66,7 @@ Jedes optionale Feld schaltet den Teil der Engine ein, der es braucht. Lässt du
 | `series` und `rank` bei jedem Team | `game`, `game.homeTeam` | Brisanz: eine Serie am Abgrund, zwei platzierte Teams. |
 | `context.stakes` | `context` | Brisanz: ein Rennen am Saisonende. |
 | `pregameLine` | `context` | Sensations-Alarm. Nimm die Quote von vor dem Spiel. |
+| `context.standings`, `seed` bei jedem Team, `neutralSite` | `context`, `game.homeTeam`, `game` | Sensations-Alarm, wenn es keine Quote gibt. |
 | `redCards` | `game` | Den Boost für die Rote Karte, Fußball. |
 | `powerPlay`, `emptyNet` | `context` | Hockeys Punktchance. |
 | `fantasy` | `context` | Den Fantasy-Modus. |

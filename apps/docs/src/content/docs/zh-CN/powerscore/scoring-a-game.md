@@ -1,5 +1,5 @@
 ---
-sourceHash: '958d2eeea81a'
+sourceHash: '1b5b4494f8cd'
 title: 用实时数据给比赛打分
 description: 把您自己的数据源映射成 Game 对象，跨轮询保留比分历史，打开您的数据支持的加成和模式，再加上收藏球队加成和手动加成。
 section: powerscore
@@ -66,6 +66,7 @@ const score = scoreGame(toGame(event));
 | `series`，以及每支球队的 `rank` | `game`, `game.homeTeam` | 赛事重要程度：悬崖边上的系列赛、两支有排名的球队。 |
 | `context.stakes` | `context` | 赛事重要程度：赛季末的争夺。 |
 | `pregameLine` | `context` | 冷门预警。请用赛前的盘口。 |
+| `context.standings`、每支球队的 `seed`、`neutralSite` | `context`、`game.homeTeam`、`game` | 没有盘口时的冷门预警。 |
 | `redCards` | `game` | 红牌加成，足球。 |
 | `powerPlay`、`emptyNet` | `context` | 冰球的得分机会。 |
 | `fantasy` | `context` | 梦幻模式。 |

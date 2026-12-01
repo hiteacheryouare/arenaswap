@@ -25,6 +25,7 @@ import SettingTooltipIcon from './settingTooltipIcon';
 import { boostLabel, signalLabel } from './factorLabels';
 import BreakdownSection from './breakdownSection';
 import { boostReason } from '../../../utils/boostReason';
+import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
 import { sportTypeLabels } from '../popupHelpers';
 
 interface powerScoreBreakdownProps {
@@ -110,6 +111,7 @@ const PowerScoreBreakdown = ({
 	breakdown,
 	sportType,
 }: powerScoreBreakdownProps) => {
+	const locale = useDisplayLocale() ?? 'en';
 	const disabledSet = new Set<string>(disabledSignals);
 	const flatValues: Record<SignalName, number> = { closeness, lateGame, momentum, leadChanges, comeback };
 	const signalRows: signalRow[] = breakdown
@@ -149,7 +151,7 @@ const PowerScoreBreakdown = ({
 		const meta = isBoostId(boost.id) ? boostPresentation[boost.id] : undefined;
 		const label = boostLabel(boost.id);
 		const tooltip = meta ? i18n.t(meta.tooltipKey) : undefined;
-		const why = boostReason({ ...boost, favoriteTeams }, i18n.t);
+		const why = boostReason({ ...boost, favoriteTeams, locale }, i18n.t);
 		return (
 			<Fragment key={boost.id}>
 				<div className='powerscore-breakdown-row'>

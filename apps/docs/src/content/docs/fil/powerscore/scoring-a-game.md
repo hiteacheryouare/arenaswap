@@ -1,5 +1,5 @@
 ---
-sourceHash: '958d2eeea81a'
+sourceHash: '1b5b4494f8cd'
 title: Mag-score ng laro mula sa live na data
 description: I-map ang sarili mong feed sa isang Game object, magtabi ng history ng score sa bawat poll, buksan ang mga boost at mode na kayang suportahan ng data mo, at magdagdag ng favorite at manual na boost.
 section: powerscore
@@ -66,6 +66,7 @@ Binubuksan ng bawat optional na field ang bahagi ng engine na nangangailangan ni
 | `series`, at `rank` sa bawat team | `game`, `game.homeTeam` | Stakes: serye sa bingit, dalawang ranked na team. |
 | `context.stakes` | `context` | Stakes: karera sa huling bahagi ng season. |
 | `pregameLine` | `context` | Upset watch. Gamitin ang line bago ang laro. |
+| `context.standings`, `seed` sa bawat team, `neutralSite` | `context`, `game.homeTeam`, `game` | Upset watch kapag walang line. |
 | `redCards` | `game` | Ang red card boost, soccer. |
 | `powerPlay`, `emptyNet` | `context` | Ang scoring opportunity ng hockey. |
 | `fantasy` | `context` | Ang Fantasy mode. |

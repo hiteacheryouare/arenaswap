@@ -82,6 +82,29 @@ export const redCardTunables = { fullMinutes: 2, fadeMinutes: 10, secondCardFact
 
 export const upsetTunables = { max: 12 } as const;
 
+export const upsetTableTunables = {
+	priorGames: {
+		nba: 14, wnba: 12, nfl: 11, ufl: 11, mlb: 70, nhl: 36,
+		epl: 20, laliga: 20, bundesliga: 20, seriea: 20, mls: 30, nwsl: 30, ligamx: 30,
+		ncaab: 10, ncaaw: 10, ncaaf: 6, cbase: 40, csoft: 25, ncaamh: 25,
+	} as Readonly<Record<string, number>>,
+	minimumPlayed: {
+		nba: 5, wnba: 5, nfl: 4, ufl: 4, mlb: 25, nhl: 12,
+		epl: 6, laliga: 6, bundesliga: 6, seriea: 6, mls: 10, nwsl: 10, ligamx: 10,
+		ncaab: 3, ncaaw: 3, ncaaf: 2, cbase: 6, csoft: 6, ncaamh: 3,
+	} as Readonly<Record<string, number>>,
+	homeEdge: {
+		nba: 0.2, wnba: 0.2, nfl: 0.15, mlb: 0.15, nhl: 0.15, ufl: 0.1,
+		ncaab: 0.4, ncaaw: 0.35, ncaaf: 0.25, cbase: 0.25, csoft: 0.2, ncaamh: 0.2,
+		epl: 0.3, laliga: 0.3, bundesliga: 0.3, seriea: 0.3, nwsl: 0.3, mls: 0.45, ligamx: 0.45,
+	} as Readonly<Record<string, number>>,
+	perRankStep: { ncaab: 0.045, ncaaw: 0.06, ncaaf: 0.05, cbase: 0.02, csoft: 0.03, ncaamh: 0.025 } as Readonly<Record<string, number>>,
+	perSeedStep: { ncaab: 0.035, ncaaw: 0.05 } as Readonly<Record<string, number>>,
+	unrankedAs: 35,
+	pollSize: 25,
+	courtStorm: { points: 3, visitorRankAtMost: 10, rankGapAtLeast: 10 },
+} as const;
+
 export const stakesTunables = { max: 10, raceMax: 6 } as const;
 
 export const hockeyTunables = { emptyNetWindowSecs: 240 } as const;

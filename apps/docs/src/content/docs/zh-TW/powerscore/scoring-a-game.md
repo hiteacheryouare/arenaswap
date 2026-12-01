@@ -1,5 +1,5 @@
 ---
-sourceHash: '958d2eeea81a'
+sourceHash: '1b5b4494f8cd'
 title: 用即時資料為比賽評分
 description: 把你自己的資料來源對應到 Game 物件，在多次輪詢之間保留比分歷史，開啟你的資料支援的加成和模式，再加上收藏與手動加成。
 section: powerscore
@@ -66,6 +66,7 @@ const score = scoreGame(toGame(event));
 | `series`，以及每隊的 `rank` | `game`、`game.homeTeam` | 利害關係：決定生死的系列賽、兩支排名球隊對決。 |
 | `context.stakes` | `context` | 利害關係：賽季尾聲的爭奪。 |
 | `pregameLine` | `context` | 爆冷關注。請用開賽前的盤口。 |
+| `context.standings`、每隊的 `seed`、`neutralSite` | `context`、`game.homeTeam`、`game` | 沒有盤口時的爆冷關注。 |
 | `redCards` | `game` | 紅牌加成，足球專用。 |
 | `powerPlay`、`emptyNet` | `context` | 冰球的得分機會。 |
 | `fantasy` | `context` | 夢幻模式。 |

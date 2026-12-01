@@ -71,6 +71,7 @@ That minimum gets you the two score-and-clock signals (Closeness and Late-Game P
 | `series`, `rank` on each team | `game`, `game.homeTeam` | Stakes: a series on the brink, two ranked teams. |
 | `context.stakes` | `context` | Stakes: a late-season race (clinch, elimination, a table line). |
 | `pregameLine` | `context` | Upset watch. Use the line from *before* the game. A live line moves with the score and would erase the upset. |
+| `context.standings`, `seed` on each team, `neutralSite` | `context`, `game.homeTeam`, `game` | Upset watch when there's no line: win rates from the standings, or college poll ranks and tournament seeds. |
 | `redCards` | `game` | The red card boost (soccer). |
 | `powerPlay`, `emptyNet` | `context` | Hockey's scoring opportunity. |
 | `fantasy` | `context` | The Fantasy mode. |
@@ -226,7 +227,7 @@ Boosts are the smaller, moment-shaped inputs. They pay nothing while the game is
 | Sudden death | `suddenDeath` | Playoff hockey overtime (4 an overtime, up to 12), college football overtime within one score (4, then 8, then 12 once it's two-point tries; UFL overtime starts there), a hockey shootout (10), and a penalty shootout (12 tied, 8 one apart, 4 two apart). | 12 |
 | Red card | `redCard` | Soccer. A red card in a tied or one-goal game, or with the carded team up two, fading over the next 10 game minutes. | 15 |
 | No-hitter | `noHitter` | Baseball and softball. One team has no hits, from the 6th inning (the 4th in softball), growing with each hitless inning. | 70 |
-| Upset watch | `upsetWatch` | The pregame underdog leading, level or within one score, past halfway. Bigger the longer the odds. | 12 |
+| Upset watch | `upsetWatch` | The pregame underdog leading, level or within one score, past halfway. Bigger the longer the odds, read from the line or, without one, from ranks and standings. 3 more for a college home team leading a top-10 visitor late. | 15 |
 | Stakes | `stakes` | A playoff series on the brink, two ranked teams, a late-season race. Halved when the game isn't close. | 10 |
 
 Boosts share caps. All of the moment boosts together can add at most **20**. The no-hitter has its own cap of **70**, because a bid lasts innings and has to lift a 6-0 game past tied ones. Upset watch and stakes together add at most **16**, so context never outranks live action.

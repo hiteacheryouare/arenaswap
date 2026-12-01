@@ -1,5 +1,5 @@
 ---
-sourceHash: '958d2eeea81a'
+sourceHash: '1b5b4494f8cd'
 title: ライブデータから試合をスコア化する
 description: 自分のフィードを Game オブジェクトにマッピングし、ポーリングをまたいでスコア履歴を保ち、データが対応するブーストとモードをオンにし、お気に入りと手動のブーストを加えます。
 section: powerscore
@@ -66,6 +66,7 @@ const score = scoreGame(toGame(event));
 | `series`、および各チームの `rank` | `game`、`game.homeTeam` | 重要度: 崖っぷちのシリーズ、ランカー同士の対戦。 |
 | `context.stakes` | `context` | 重要度: シーズン終盤の争い。 |
 | `pregameLine` | `context` | 番狂わせの予感。試合前のラインを使います。 |
+| `context.standings`、各チームの `seed`、`neutralSite` | `context`、`game.homeTeam`、`game` | ラインがないときの番狂わせの予感。 |
 | `redCards` | `game` | レッドカードブースト（サッカー）。 |
 | `powerPlay`、`emptyNet` | `context` | ホッケーの得点チャンス。 |
 | `fantasy` | `context` | ファンタジーモード。 |

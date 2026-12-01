@@ -65,6 +65,7 @@ Each optional field turns on the part of the engine that needs it. Leave one out
 | `series`, and `rank` on each team | `game`, `game.homeTeam` | Stakes: a series on the brink, two ranked teams. |
 | `context.stakes` | `context` | Stakes: a late-season race. |
 | `pregameLine` | `context` | Upset watch. Use the line from before the game. |
+| `context.standings`, `seed` on each team, `neutralSite` | `context`, `game.homeTeam`, `game` | Upset watch when there's no line. |
 | `redCards` | `game` | The red card boost, soccer. |
 | `powerPlay`, `emptyNet` | `context` | Hockey's scoring opportunity. |
 | `fantasy` | `context` | The Fantasy mode. |

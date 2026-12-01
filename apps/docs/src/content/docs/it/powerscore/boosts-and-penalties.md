@@ -1,5 +1,5 @@
 ---
-sourceHash: 'b8d43b70dd47'
+sourceHash: 'c0d0b03958a8'
 title: Boost e penalità di PowerScore
 navLabel: Boost e penalità
 description: Ogni boost e penalità che PowerScore 3 applica sopra i segnali di una modalità, con la condizione che attiva ciascuno, il suo massimo e i limiti che condividono.
@@ -189,13 +189,23 @@ Quando entrambe le squadre sono senza valide, la caccia più grande paga per int
 
 ## Allarme sorpresa
 
-Qualsiasi sport. Serve `context.pregameLine`, e deve essere la quota di prima della partita. Una quota live si muove col punteggio e cancellerebbe proprio la sorpresa che vuoi vedere.
+Qualsiasi sport. Legge prima `context.pregameLine`, e deve essere la quota di prima della partita. Una quota live si muove col punteggio e cancellerebbe proprio la sorpresa che vuoi vedere.
+
+Senza quota, o con una che non dice quanto è grande il favorito, stima da sé le possibilità dell'underdog:
+
+- **Posizione nei sondaggi o testa di serie, nel college.** Quando una delle due squadre è nella top 25, si confrontano le posizioni, e una squadra fuori classifica conta come la 35ª. Nei tornei di basket maschili e femminili si confrontano invece le teste di serie.
+- **Classifica, ovunque altrove.** Le percentuali di vittorie da `context.standings`, ognuna tirata verso .500 di un numero fisso di partite per la sua lega (14 nella NBA, 70 nella MLB), così un inizio da 3-0 non sembra un rullo compressore. Le squadre universitarie confrontano il record di conference, e solo dentro la stessa conference. Non paga niente finché entrambe le squadre non hanno giocato abbastanza: 5 partite nella NBA, 25 nella MLB, 6 nei grandi campionati europei.
+- La squadra di casa riceve il vantaggio del fattore campo della sua lega, tranne in campo neutro. Le competizioni tra leghe (la Champions League, l'Europa League, i Mondiali, le Olimpiadi) non ricevono stima.
+
+Una quota di scommessa vince sempre sulla stima.
 
 Paga quando l'underdog pre-partita è in vantaggio, in parità o a un possesso di distanza, una volta che la partita ha superato la metà. Tre cose fissano il numero, fino a un massimo di 12:
 
 - **Quote.** Una partita da testa o croce non paga niente. Più le quote sono lunghe, più paga, ed è pieno per un outsider. Le moneyline funzionano in qualsiasi sport, e uno spread funziona per basket e football. Un pareggio nel calcio conta come mezza sorpresa.
 - **Tempo.** Niente prima di metà, la metà da metà in poi, e pieno quando la partita è a fine gara (tre quarti nel basket e nel football, due terzi nella maggior parte degli altri sport).
 - **Stato.** Pieno quando l'underdog è avanti, 80% quando è in parità (70% nel calcio) e metà quando sta sotto di un possesso o meno.
+
+Nel college, una squadra di casa fuori classifica o molto più in basso (10 posizioni o più sotto, con la squadra fuori classifica che conta come la 35ª) che è avanti a fine partita contro una ospite della top 10 aggiunge altri 3. Solo in regular season e sui campi di casa. È l'unico caso in cui l'allarme sorpresa paga più di 12.
 
 ### Sorpresa a senso unico
 

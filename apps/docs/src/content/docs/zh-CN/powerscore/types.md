@@ -1,5 +1,5 @@
 ---
-sourceHash: '52f64a17fb01'
+sourceHash: 'd57399994418'
 title: PowerScore 的 TypeScript 类型
 description: Game、ScoringContext、ScoreOptions、PowerScore 以及模式和配置类型上的每个字段，哪些是可选的，以及可选字段缺失时会发生什么。
 section: powerscore
@@ -39,6 +39,7 @@ PowerScore 3 的类型分三组。您交给 `scoreGame` 的：[`Game`](#game)、
 | `redCards?` | [`RedCard[]`](#redcard) | 足球。没有红牌。 |
 | `seasonType?` | `'regular' \| 'postseason'` | 当它这样说，或设置了 `postseasonRound` 时，赛事重要程度把比赛当成季后赛，其余情况当成常规赛。 |
 | `postseasonRound?` | `0 \| 1 \| 2 \| 3` | 没有季后赛加成。`0` 决定冠军，`1` 是半决赛，`2` 是四分之一决赛，`3` 是更早的任何轮次。 |
+| `neutralSite?` | `boolean` | 主场比赛。冷门预警根据排名或积分榜估算弱势一方时，会给主队所在联赛的主场优势。 |
 
 `SportId` 是 `LeagueId` 已弃用的别名，为了兼容 1.x 而保留。请用 `LeagueId`。
 
@@ -50,6 +51,7 @@ interface TeamState {
 	abbreviation?: string;
 	nickname?: string;
 	rank?: number;
+	seed?: number;
 	hits?: number;
 	errors?: number;
 	timeouts?: number;
@@ -62,6 +64,7 @@ interface TeamState {
 | `abbreviation` | 当 `nickname` 也缺失时，在原因里用它称呼球队；两者都缺失时显示为 `?`。 |
 | `nickname` | 原因里对球队的称呼：“Lakers”“Nittany Lions”，或者足球俱乐部的简称，比如“Portland”。回退到 `abbreviation`。 |
 | `rank` | 这支球队没有排名。淘汰赛对阵表的种子序号也不要填：这是民调排名，1 是最好。赛事重要程度要求两支球队都有。 |
+| `seed` | 没有淘汰赛种子序号。在男篮或女篮大学锦标赛里没有盘口时，冷门预警会比较两个种子序号。其他联赛忽略它。 |
 | `hits` | 棒球和垒球。没有安打数，所以无安打无法给分。`0` 是一个真实的值：它表示一支没有安打的球队。 |
 | `errors` | 棒球和垒球。目前没有任何得分会读取它。 |
 | `timeouts` | 橄榄球。两分钟进攻对时钟控制用一个中性的权重。 |
@@ -96,8 +99,9 @@ interface RedCard {
 | `history?` | [`ScoreSnapshot[]`](#scoresnapshot) | 在它有 3 项之前，势头、领先权易手和逆转保持为 0。最早的在前。 |
 | `onBreak?` | `boolean` | 调用方已经检测到广告时段。`true` 会从信号小计里扣掉 `breakPenalty`（15）。缺失时不扣广告时段分。 |
 | `winProbability?` | [`WinProbabilityReading[]`](#winprobabilityreading) 或 `number[]` | 主队的胜率，每个回合一个读数，由旧到新。需要 3 个读数，并且比赛已经进行了十分之一。否则没有修正。 |
-| `pregameLine?` | [`PregameLine`](#pregameline) | 冷门预警和冷门溃败给 0 分。 |
+| `pregameLine?` | [`PregameLine`](#pregameline) | 冷门预警和冷门溃败改用 `rank`、`seed` 或 `standings` 估算弱势一方，这些也没有时给 0 分。 |
 | `stakes?` | `Partial<Record<'home' \| 'away', TeamStakes>>` | 没有争夺的赛事重要程度。见 [`TeamStakes`](#teamstakes)。 |
+| `standings?` | `Partial<Record<'home' \| 'away', TeamStanding>>` | 冷门预警没有积分榜估算。两支球队都需要。见 [`TeamStanding`](#teamstanding)。 |
 | `powerPlay?` | `'home' \| 'away' \| boolean` | 得分机会加成里没有强攻。数据说了是谁就给一方，只说有一方在强攻时给 `true`。 |
 | `emptyNet?` | `'home' \| 'away' \| boolean` | 得分机会加成里没有空门。只有在数据连续两次轮询都报告之后才设置它。 |
 | `recentLeadChanges?` | `{ count: number; lastAt?: number }` | 根据数据源自己的比赛实录统计的领先权易手次数（它能看到两次轮询之间的翻转），连同最近一次的时间。当它数得比 `history` 显示的多时才使用。领先权易手仍然需要那 3 份快照。 |
@@ -161,6 +165,23 @@ interface TeamStakes {
 ```
 
 `canClinch` 表示赢下这场，不管其他结果如何，都能锁定一个席位、一个分区冠军或一个冠军头衔。`canBeEliminated` 表示输掉就会让这支球队出局。`inRace` 表示仍在争夺中，既不安全，也没出局。`nearLine` 表示离积分榜上的某条界线只差几分。
+
+### TeamStanding
+
+一支球队排在哪里。没有投注盘口时，冷门预警会读取它。
+
+```ts
+interface TeamStanding {
+	wins: number;
+	played: number;
+	place?: number;
+	table?: string;
+	record?: string;
+	conference?: boolean;
+}
+```
+
+`wins` 把平局算作半场胜利，`played` 是已赛场次。`place` 是球队在积分榜中的名次，`table` 是这张积分榜的名称。同一个 `table` 里的两支球队，在理由里按名次称呼，否则按 `record`，也就是您的数据源显示的战绩（`'9-21'`）。当战绩是大学联盟内战绩时，请设置 `conference`：此时冷门预警只有在两队属于同一个 `table` 时才会比较。
 
 ### FantasyPlayerState
 
@@ -288,6 +309,9 @@ interface ReasonFragment { key: string; params?: Record<string, string | number>
 | `upsetWatch` | `underdogLeading` | `team`, `chance`, `margin` | Our sources gave {team} a {chance}% chance before the game. They lead by {margin}. |
 | `upsetWatch` | `underdogLevel` | `team`, `chance` | Our sources gave {team} a {chance}% chance before the game. It's tied. |
 | `upsetWatch` | `underdogClose` | `team`, `chance`, `margin` | Our sources gave {team} a {chance}% chance before the game. They trail by just {margin}. |
+| `upsetWatch` | `tableUnderdogLeading` | `team`, `other`, `margin`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} lead {other} by {margin}. |
+| `upsetWatch` | `tableUnderdogLevel` | `team`, `other`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} and {other} are tied. |
+| `upsetWatch` | `tableUnderdogClose` | `team`, `other`, `margin`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} trail {other} by just {margin}. |
 | `stakes` | `seriesClinch` | `team` | A win and {team} takes the series. |
 | `stakes` | `seriesDecider` | `game` | Game {game}. Winner takes the series. |
 | `stakes` | `rankedMeeting` | `rank`, `team`, `otherRank`, `other` | No. {rank} {team} vs. No. {otherRank} {other}. |
@@ -301,6 +325,8 @@ interface ReasonFragment { key: string; params?: Record<string, string | number>
 | `postseasonBoost` | `postseasonRound` | `round` | 0 is the final, 1 a semifinal, 2 a quarterfinal, 3 an earlier round |
 | `postseasonBoost` | `regularSeason` | — | Regular season, so nothing extra here. |
 | `postseasonBoost` | `postseasonBoostOff` | — | Your postseason boost is set to 0 in Settings. |
+
+在 `tableUnderdog` 的键上，`teamLabel` 和 `otherLabel` 说明如何称呼每支球队：`seed`、`ranked`、`unranked`、`place`、`record`、`conferenceRecord` 或 `plain`。种子序号、排名、名次或战绩放在 `teamValue` 或 `otherValue` 里，`unranked` 和 `plain` 没有值。ArenaSwap 的称呼是：“12 号种子 {team}”、“第 3 名 {team}”、“未上榜的 {team}”、“排名第 14 的 {team}”、“{team}（9-21）”、“{team}（联盟内 5-12）”，或者只写球队名。
 
 ## PowerScoreMode
 

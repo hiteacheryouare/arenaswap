@@ -1,5 +1,5 @@
 ---
-sourceHash: '52f64a17fb01'
+sourceHash: 'd57399994418'
 title: PowerScore の TypeScript 型
 description: Game、ScoringContext、ScoreOptions、PowerScore、そしてモードと設定の型のすべてのフィールドについて、どれが省略可能か、省略可能なものが欠けているとどうなるかをまとめています。
 section: powerscore
@@ -39,6 +39,7 @@ PowerScore 3 の型は、3つのグループに分かれます。`scoreGame` に
 | `redCards?` | [`RedCard[]`](#redcard) | サッカー。カードなし。 |
 | `seasonType?` | `'regular' \| 'postseason'` | これがそう示すか `postseasonRound` が設定されている場合、重要度はその試合をポストシーズンとして扱い、それ以外はレギュラーシーズンとして扱います。 |
 | `postseasonRound?` | `0 \| 1 \| 2 \| 3` | ポストシーズンブーストなし。`0` は優勝を決める試合、`1` は準決勝、`2` は準々決勝、`3` はそれ以前のすべてです。 |
+| `neutralSite?` | `boolean` | ホームの試合。番狂わせの予感は、順位や順位表からアンダードッグを見積もるとき、ホームチームにそのリーグのホームアドバンテージを与えます。 |
 
 `SportId` は、1.x との互換のために残された `LeagueId` の非推奨のエイリアスです。`LeagueId` を使ってください。
 
@@ -50,6 +51,7 @@ interface TeamState {
 	abbreviation?: string;
 	nickname?: string;
 	rank?: number;
+	seed?: number;
 	hits?: number;
 	errors?: number;
 	timeouts?: number;
@@ -62,6 +64,7 @@ interface TeamState {
 | `abbreviation` | `nickname` もないときに、理由の中でチームの名前になります。両方ないときは `?` と表示されます。 |
 | `nickname` | 理由がチームを呼ぶ名前：「Lakers」「Nittany Lions」、またはサッカークラブの「Portland」のような短い名前。ない場合は `abbreviation` になります。 |
 | `rank` | そのチームはランキング外です。トーナメントのシードにも使わないでください。これは投票による順位で、1が最上位です。重要度は、両チームにこれを必要とします。 |
+| `seed` | トーナメントのシードなし。男子・女子の大学バスケットボールのトーナメントでラインがないとき、番狂わせの予感は2つのシードを比べます。ほかのリーグでは無視されます。 |
 | `hits` | 野球とソフトボール。安打数がないので、ノーヒッターは払えません。`0` は本当の値で、ヒットのないチームを意味します。 |
 | `errors` | 野球とソフトボール。いまのところ、どのスコアも読みません。 |
 | `timeouts` | フットボール。2ミニッツ・ドリルは、クロック管理に中立の重みを使います。 |
@@ -96,8 +99,9 @@ interface RedCard {
 | `history?` | [`ScoreSnapshot[]`](#scoresnapshot) | 勢い、リード交代、追い上げは、これが3つのエントリを持つまで0のままです。古いものが先です。 |
 | `onBreak?` | `boolean` | 呼び出し側がコマーシャル中だと検知しています。`true` なら、シグナルの小計から `breakPenalty`（15）を引きます。ないときは、休止中の減点はありません。 |
 | `winProbability?` | [`WinProbabilityReading[]`](#winprobabilityreading) または `number[]` | ホームチームの勝利確率で、1プレーにつき1つ、古いものが先です。意味を持つには、3つの値と、試合の10分の1が進んでいることが必要です。それ以外は補正なし。 |
-| `pregameLine?` | [`PregameLine`](#pregameline) | 番狂わせの予感と番狂わせは、0を払います。 |
+| `pregameLine?` | [`PregameLine`](#pregameline) | 番狂わせの予感と番狂わせは、代わりに `rank`、`seed`、`standings` からアンダードッグを見積もり、どれもなければ0を払います。 |
 | `stakes?` | `Partial<Record<'home' \| 'away', TeamStakes>>` | 争いの重要度なし。[`TeamStakes`](#teamstakes) をご覧ください。 |
+| `standings?` | `Partial<Record<'home' \| 'away', TeamStanding>>` | 番狂わせの予感の順位表による見積もりなし。両チームに必要です。[`TeamStanding`](#teamstanding) をご覧ください。 |
 | `powerPlay?` | `'home' \| 'away' \| boolean` | 得点チャンスブーストにパワープレーなし。どちらのチームかをフィードが伝えるときはそのサイド、パワープレー中であることしか伝えないときは `true`。 |
 | `emptyNet?` | `'home' \| 'away' \| boolean` | 得点チャンスブーストにエンプティネットなし。フィードが2回のポーリングで続けて報告してからはじめて設定してください。 |
 | `recentLeadChanges?` | `{ count: number; lastAt?: number }` | フィード自身のプレーログから数えたリード交代で、ポーリングの合間の入れ替わりも拾い、最新の時刻がつきます。`history` が示すより多いときに使われます。リード交代には、それでも3つのスナップショットが必要です。 |
@@ -161,6 +165,23 @@ interface TeamStakes {
 ```
 
 `canClinch` は、この試合に勝てば、ほかに何が起きても、出場枠、ディビジョン、タイトルが確定することを意味します。`canBeEliminated` は、負ければそのチームが争いから外れることを意味します。`inRace` は、安全でも敗退でもなく、まだ争いに残っていることを意味します。`nearLine` は、順位表のラインから数ポイント以内にいることです。
+
+### TeamStanding
+
+1つのチームの現在の位置です。番狂わせの予感は、賭けのラインがないときにこれを読みます。
+
+```ts
+interface TeamStanding {
+	wins: number;
+	played: number;
+	place?: number;
+	table?: string;
+	record?: string;
+	conference?: boolean;
+}
+```
+
+`wins` は引き分けを0.5勝として数え、`played` は消化した試合数です。`place` はそのチームの表での順位で、`table` はその表の名前です。同じ `table` の2チームは、理由の中で順位で呼ばれ、そうでなければフィードが示す成績の `record`（`'9-21'`）で呼ばれます。成績が大学のカンファレンス内の成績なら `conference` を設定してください。その場合、番狂わせの予感は、2チームが同じ `table` にいるときだけ比べます。
 
 ### FantasyPlayerState
 
@@ -288,6 +309,9 @@ interface ReasonFragment { key: string; params?: Record<string, string | number>
 | `upsetWatch` | `underdogLeading` | `team`, `chance`, `margin` | Our sources gave {team} a {chance}% chance before the game. They lead by {margin}. |
 | `upsetWatch` | `underdogLevel` | `team`, `chance` | Our sources gave {team} a {chance}% chance before the game. It's tied. |
 | `upsetWatch` | `underdogClose` | `team`, `chance`, `margin` | Our sources gave {team} a {chance}% chance before the game. They trail by just {margin}. |
+| `upsetWatch` | `tableUnderdogLeading` | `team`, `other`, `margin`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} lead {other} by {margin}. |
+| `upsetWatch` | `tableUnderdogLevel` | `team`, `other`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} and {other} are tied. |
+| `upsetWatch` | `tableUnderdogClose` | `team`, `other`, `margin`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} trail {other} by just {margin}. |
 | `stakes` | `seriesClinch` | `team` | A win and {team} takes the series. |
 | `stakes` | `seriesDecider` | `game` | Game {game}. Winner takes the series. |
 | `stakes` | `rankedMeeting` | `rank`, `team`, `otherRank`, `other` | No. {rank} {team} vs. No. {otherRank} {other}. |
@@ -301,6 +325,8 @@ interface ReasonFragment { key: string; params?: Record<string, string | number>
 | `postseasonBoost` | `postseasonRound` | `round` | 0 is the final, 1 a semifinal, 2 a quarterfinal, 3 an earlier round |
 | `postseasonBoost` | `regularSeason` | — | Regular season, so nothing extra here. |
 | `postseasonBoost` | `postseasonBoostOff` | — | Your postseason boost is set to 0 in Settings. |
+
+`tableUnderdog` の各キーでは、`teamLabel` と `otherLabel` が各チームの呼び方を指定します。`seed`、`ranked`、`unranked`、`place`、`record`、`conferenceRecord`、`plain` のいずれかです。シード、順位、位置、成績は `teamValue` か `otherValue` に入り、`unranked` と `plain` には値がありません。ArenaSwapは次のように呼びます。「12シードの{team}」、「3位の{team}」、「ランク外の{team}」、「14位の{team}」、「{team}（9-21）」、「{team}（カンファレンス内5-12）」、またはチーム名だけ。
 
 ## PowerScoreMode
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: '958d2eeea81a'
+sourceHash: '1b5b4494f8cd'
 title: Pontuar um jogo com dados em direto
 description: Mapeia o teu próprio feed num objeto Game, guarda um histórico de resultados entre consultas, liga os impulsos e os modos que os teus dados suportam e acrescenta impulsos de favorito e manuais.
 section: powerscore
@@ -66,6 +66,7 @@ Cada campo opcional liga a parte do motor que precisa dele. Deixa um de fora e e
 | `series` e `rank` em cada equipa | `game`, `game.homeTeam` | Em jogo: uma série no fio da navalha, duas equipas no ranking. |
 | `context.stakes` | `context` | Em jogo: uma corrida no fim da época. |
 | `pregameLine` | `context` | Atenção à surpresa. Usa a linha de antes do jogo. |
+| `context.standings`, `seed` em cada equipa, `neutralSite` | `context`, `game.homeTeam`, `game` | Atenção à surpresa quando não há linha. |
 | `redCards` | `game` | O impulso de cartão vermelho, no futebol. |
 | `powerPlay`, `emptyNet` | `context` | A oportunidade de marcar do hóquei. |
 | `fantasy` | `context` | O modo Fantasy. |

@@ -1,5 +1,5 @@
 ---
-sourceHash: '52f64a17fb01'
+sourceHash: 'd57399994418'
 title: Tipos TypeScript do PowerScore
 description: Todo campo de Game, ScoringContext, ScoreOptions, PowerScore e dos tipos de modo e de configuração, quais são opcionais e o que acontece quando um opcional falta.
 section: powerscore
@@ -39,6 +39,7 @@ O `Game` é genérico sobre o id da liga: `Game<League extends string = LeagueId
 | `redCards?` | [`RedCard[]`](#redcard) | Futebol. Nenhum cartão. |
 | `seasonType?` | `'regular' \| 'postseason'` | O Em jogo trata o jogo como pós-temporada quando isto diz isso ou `postseasonRound` está definido, e como temporada regular nos outros casos. |
 | `postseasonRound?` | `0 \| 1 \| 2 \| 3` | Sem impulso de pós-temporada. `0` decide o título, `1` é uma semifinal, `2` as quartas de final, `3` qualquer fase anterior. |
+| `neutralSite?` | `boolean` | Um jogo em casa. O Alerta de zebra dá ao time da casa o fator casa da sua liga quando estima o azarão a partir de rankings ou da tabela. |
 
 `SportId` é um apelido obsoleto de `LeagueId`, mantido por compatibilidade com a 1.x. Use `LeagueId`.
 
@@ -50,6 +51,7 @@ interface TeamState {
 	abbreviation?: string;
 	nickname?: string;
 	rank?: number;
+	seed?: number;
 	hits?: number;
 	errors?: number;
 	timeouts?: number;
@@ -62,6 +64,7 @@ interface TeamState {
 | `abbreviation` | Nomeia o time nos motivos quando o `nickname` também falta, e aparece como `?` quando os dois faltam. |
 | `nickname` | Como os motivos chamam o time: "Lakers", "Nittany Lions", ou o nome curto de um clube de futebol, como "Portland". Cai na `abbreviation`. |
 | `rank` | O time não tem ranking. Deixe de fora também para um cabeça de chave de chaveamento: é um ranking de votação, em que 1 é o melhor. O Em jogo precisa dele nos dois times. |
+| `seed` | Sem cabeça de chave. Sem linha no torneio universitário de basquete masculino ou feminino, o Alerta de zebra compara as duas cabeças de chave. As outras ligas a ignoram. |
 | `hits` | Beisebol e softbol. Sem contagem de hits, então o no-hitter não pode pagar. `0` é um valor real: significa um time sem hit. |
 | `errors` | Beisebol e softbol. Nenhuma pontuação o lê hoje. |
 | `timeouts` | Futebol americano. O two-minute drill usa um peso neutro para o controle do relógio. |
@@ -96,8 +99,9 @@ Tudo que o jogo em si não traz. Todo campo é opcional, e o `scoreGame` recebe 
 | `history?` | [`ScoreSnapshot[]`](#scoresnapshot) | Dinâmica, Mudanças de liderança e Virada ficam em 0 até ele ter 3 entradas. Da mais antiga para a mais nova. |
 | `onBreak?` | `boolean` | Quem chama detectou um intervalo comercial. `true` tira `breakPenalty` (15) do subtotal dos sinais. Sem desconto por intervalo quando ausente. |
 | `winProbability?` | [`WinProbabilityReading[]`](#winprobabilityreading) ou `number[]` | A probabilidade de vitória do time da casa, uma leitura por lance, da mais antiga para a mais nova. Precisa de 3 leituras e de um décimo do jogo disputado. Sem modificador nos outros casos. |
-| `pregameLine?` | [`PregameLine`](#pregameline) | O Alerta de zebra e a Zebra pagam 0. |
+| `pregameLine?` | [`PregameLine`](#pregameline) | O Alerta de zebra e a Zebra estimam o azarão a partir de `rank`, `seed` ou `standings`, e sem eles pagam 0. |
 | `stakes?` | `Partial<Record<'home' \| 'away', TeamStakes>>` | Sem Em jogo de disputa. Veja [`TeamStakes`](#teamstakes). |
+| `standings?` | `Partial<Record<'home' \| 'away', TeamStanding>>` | Sem estimativa pela tabela para o Alerta de zebra. Os dois times precisam de uma. Veja [`TeamStanding`](#teamstanding). |
 | `powerPlay?` | `'home' \| 'away' \| boolean` | Sem power play no impulso de oportunidade de pontuar. Um lado quando o feed diz de quem, `true` quando só diz que há um em andamento. |
 | `emptyNet?` | `'home' \| 'away' \| boolean` | Sem goleiro retirado no impulso de oportunidade de pontuar. Defina só depois que o feed informar isso em duas consultas seguidas. |
 | `recentLeadChanges?` | `{ count: number; lastAt?: number }` | Mudanças de liderança contadas a partir do registro de lances do próprio feed, que enxerga as viradas entre uma consulta e outra, com a hora da mais recente. Usado quando conta mais que o `history` mostra. As Mudanças de liderança ainda precisam das 3 fotos. |
@@ -161,6 +165,23 @@ interface TeamStakes {
 ```
 
 O `canClinch` significa que vencer este jogo garante uma vaga, uma divisão ou um título aconteça o que acontecer. O `canBeEliminated` significa que perder tira o time da disputa. O `inRace` significa que ainda está na caça, nem garantido nem fora. O `nearLine` é a poucos pontos de uma linha da tabela.
+
+### TeamStanding
+
+Onde um time está. O Alerta de zebra lê isso quando não há linha de apostas.
+
+```ts
+interface TeamStanding {
+	wins: number;
+	played: number;
+	place?: number;
+	table?: string;
+	record?: string;
+	conference?: boolean;
+}
+```
+
+`wins` conta um empate como meia vitória, e `played` são os jogos disputados. `place` é a posição do time na sua tabela, e `table` dá nome a essa tabela. Dois times na mesma `table` são chamados pela posição no motivo, e senão pelo `record`, o retrospecto que o seu feed mostra (`'9-21'`). Defina `conference` quando o retrospecto for de uma conferência universitária: o Alerta de zebra então só compara os dois times se eles compartilharem uma `table`.
 
 ### FantasyPlayerState
 
@@ -288,6 +309,9 @@ O `details` de um impulso diz o que está acontecendo neste jogo pelo que o impu
 | `upsetWatch` | `underdogLeading` | `team`, `chance`, `margin` | Our sources gave {team} a {chance}% chance before the game. They lead by {margin}. |
 | `upsetWatch` | `underdogLevel` | `team`, `chance` | Our sources gave {team} a {chance}% chance before the game. It's tied. |
 | `upsetWatch` | `underdogClose` | `team`, `chance`, `margin` | Our sources gave {team} a {chance}% chance before the game. They trail by just {margin}. |
+| `upsetWatch` | `tableUnderdogLeading` | `team`, `other`, `margin`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} lead {other} by {margin}. |
+| `upsetWatch` | `tableUnderdogLevel` | `team`, `other`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} and {other} are tied. |
+| `upsetWatch` | `tableUnderdogClose` | `team`, `other`, `margin`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} trail {other} by just {margin}. |
 | `stakes` | `seriesClinch` | `team` | A win and {team} takes the series. |
 | `stakes` | `seriesDecider` | `game` | Game {game}. Winner takes the series. |
 | `stakes` | `rankedMeeting` | `rank`, `team`, `otherRank`, `other` | No. {rank} {team} vs. No. {otherRank} {other}. |
@@ -301,6 +325,8 @@ O `details` de um impulso diz o que está acontecendo neste jogo pelo que o impu
 | `postseasonBoost` | `postseasonRound` | `round` | 0 is the final, 1 a semifinal, 2 a quarterfinal, 3 an earlier round |
 | `postseasonBoost` | `regularSeason` | — | Regular season, so nothing extra here. |
 | `postseasonBoost` | `postseasonBoostOff` | — | Your postseason boost is set to 0 in Settings. |
+
+Nas chaves `tableUnderdog`, `teamLabel` e `otherLabel` dizem como nomear cada time: `seed`, `ranked`, `unranked`, `place`, `record`, `conferenceRecord` ou `plain`. A cabeça de chave, o ranking, a posição ou o retrospecto fica em `teamValue` ou `otherValue`, e `unranked` e `plain` não têm. O ArenaSwap os nomeia “{team} (cabeça de chave 12)”, “Nº 3 {team}”, “{team} (fora do ranking)”, “{team} (14º lugar)”, “{team} (9-21)”, “{team} (5-12 na conferência)” ou só o time.
 
 ## PowerScoreMode
 

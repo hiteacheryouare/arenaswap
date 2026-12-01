@@ -11,6 +11,8 @@ export { suddenDeathBoost } from './boosts/suddenDeath';
 export { noHitterBoost } from './boosts/noHitter';
 export { redCardBoost } from './boosts/redCard';
 export { upsetWatchBoost, upsetRoutBoost, underdogProbability } from './boosts/upsetWatch';
+export { tableUnderdog } from './boosts/tableUnderdog';
+export type { TableUnderdog, UnderdogLabel, UnderdogLabelKind } from './boosts/tableUnderdog';
 export { stakesBoost } from './boosts/stakes';
 export { classicSignals, closenessSignal, lateGameSignal, momentumSignal, leadChangesSignal, comebackSignal, applyProgressFloor, findLeadChanges } from './signals/classic';
 export { scoringOpportunityBoost } from './boosts/scoringOpportunity';

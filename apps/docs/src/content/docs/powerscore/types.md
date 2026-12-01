@@ -38,6 +38,7 @@ The state of the game right now. Only `id`, `league`, `sportType`, and the two t
 | `redCards?` | [`RedCard[]`](#redcard) | Soccer. No cards. |
 | `seasonType?` | `'regular' \| 'postseason'` | Stakes treats the game as postseason when this says so or `postseasonRound` is set, and as regular season otherwise. |
 | `postseasonRound?` | `0 \| 1 \| 2 \| 3` | No postseason boost. `0` decides the title, `1` is a semifinal, `2` a quarterfinal, `3` anything earlier. |
+| `neutralSite?` | `boolean` | A home game. Upset watch gives the home team its league's home edge when it estimates the underdog from ranks or standings. |
 
 `SportId` is a deprecated alias for `LeagueId`, kept for 1.x compatibility. Use `LeagueId`.
 
@@ -49,6 +50,7 @@ interface TeamState {
 	abbreviation?: string;
 	nickname?: string;
 	rank?: number;
+	seed?: number;
 	hits?: number;
 	errors?: number;
 	timeouts?: number;
@@ -61,6 +63,7 @@ interface TeamState {
 | `abbreviation` | Names the team in reasons when `nickname` is missing too, and shows as `?` when both are. |
 | `nickname` | What reasons call the team: "Lakers", "Nittany Lions", or a soccer club's short name such as "Portland". Falls back to `abbreviation`. |
 | `rank` | The team is unranked. Leave it out for a bracket seed too: it's a poll ranking, where 1 is best. Stakes needs it on both teams. |
+| `seed` | No bracket seed. With no line in the men's or women's college basketball tournament, upset watch compares the two seeds. Other leagues ignore it. |
 | `hits` | Baseball and softball. No hits count, so the no-hitter can't pay. `0` is a real value: it means a hitless team. |
 | `errors` | Baseball and softball. Not read by any score today. |
 | `timeouts` | Football. The two-minute drill uses a neutral weight for clock control. |
@@ -95,8 +98,9 @@ Everything the game itself doesn't carry. Every field is optional, and `scoreGam
 | `history?` | [`ScoreSnapshot[]`](#scoresnapshot) | Momentum, Lead Changes, and Comeback Factor stay at 0 until it holds 3 entries. Oldest first. |
 | `onBreak?` | `boolean` | The caller has detected a commercial break. `true` takes `breakPenalty` (15) off the signals subtotal. No break deduction when absent. |
 | `winProbability?` | [`WinProbabilityReading[]`](#winprobabilityreading) or `number[]` | The home team's win probability, one reading per play, oldest first. Needs 3 readings and a tenth of the game played. No modifier otherwise. |
-| `pregameLine?` | [`PregameLine`](#pregameline) | Upset watch and Upset Rout pay 0. |
+| `pregameLine?` | [`PregameLine`](#pregameline) | Upset watch and Upset Rout estimate the underdog from `rank`, `seed` or `standings` instead, and pay 0 without those. |
 | `stakes?` | `Partial<Record<'home' \| 'away', TeamStakes>>` | No race stakes. See [`TeamStakes`](#teamstakes). |
+| `standings?` | `Partial<Record<'home' \| 'away', TeamStanding>>` | No standings estimate for upset watch. Both teams need one. See [`TeamStanding`](#teamstanding). |
 | `powerPlay?` | `'home' \| 'away' \| boolean` | No power play in the scoring opportunity boost. A side when the feed says whose, `true` when it only says one is on. |
 | `emptyNet?` | `'home' \| 'away' \| boolean` | No empty net in the scoring opportunity boost. Set it only once the feed has reported it on two polls in a row. |
 | `recentLeadChanges?` | `{ count: number; lastAt?: number }` | Lead changes counted from a feed's own play log, which sees flips between polls, with the time of the latest. Used when it counts more than `history` shows. Lead Changes still needs the 3 snapshots. |
@@ -160,6 +164,23 @@ interface TeamStakes {
 ```
 
 `canClinch` means winning this game clinches a spot, a division, or a title whatever else happens. `canBeEliminated` means losing knocks the team out of contention. `inRace` means still in the hunt, neither safe nor out. `nearLine` is within a few points of a table line.
+
+### TeamStanding
+
+Where one team sits. Upset watch reads it when there's no betting line.
+
+```ts
+interface TeamStanding {
+	wins: number;
+	played: number;
+	place?: number;
+	table?: string;
+	record?: string;
+	conference?: boolean;
+}
+```
+
+`wins` counts a draw or a tie as half a win, and `played` is games played. `place` is the team's position in its table, and `table` names that table. Two teams in the same `table` are named by place in the reason, and otherwise by `record`, the record your feed shows (`'9-21'`). Set `conference` when the record is a college conference record: upset watch then compares the two teams only if they share a `table`.
 
 ### FantasyPlayerState
 
@@ -287,6 +308,9 @@ interface ReasonFragment { key: string; params?: Record<string, string | number>
 | `upsetWatch` | `underdogLeading` | `team`, `chance`, `margin` | Our sources gave {team} a {chance}% chance before the game. They lead by {margin}. |
 | `upsetWatch` | `underdogLevel` | `team`, `chance` | Our sources gave {team} a {chance}% chance before the game. It's tied. |
 | `upsetWatch` | `underdogClose` | `team`, `chance`, `margin` | Our sources gave {team} a {chance}% chance before the game. They trail by just {margin}. |
+| `upsetWatch` | `tableUnderdogLeading` | `team`, `other`, `margin`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} lead {other} by {margin}. |
+| `upsetWatch` | `tableUnderdogLevel` | `team`, `other`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} and {other} are tied. |
+| `upsetWatch` | `tableUnderdogClose` | `team`, `other`, `margin`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} trail {other} by just {margin}. |
 | `stakes` | `seriesClinch` | `team` | A win and {team} takes the series. |
 | `stakes` | `seriesDecider` | `game` | Game {game}. Winner takes the series. |
 | `stakes` | `rankedMeeting` | `rank`, `team`, `otherRank`, `other` | No. {rank} {team} vs. No. {otherRank} {other}. |
@@ -300,6 +324,8 @@ interface ReasonFragment { key: string; params?: Record<string, string | number>
 | `postseasonBoost` | `postseasonRound` | `round` | 0 is the final, 1 a semifinal, 2 a quarterfinal, 3 an earlier round |
 | `postseasonBoost` | `regularSeason` | — | Regular season, so nothing extra here. |
 | `postseasonBoost` | `postseasonBoostOff` | — | Your postseason boost is set to 0 in Settings. |
+
+On the `tableUnderdog` keys, `teamLabel` and `otherLabel` say how to name each team: `seed`, `ranked`, `unranked`, `place`, `record`, `conferenceRecord` or `plain`. The seed, rank, place or record is in `teamValue` or `otherValue`, and `unranked` and `plain` have none. ArenaSwap names them "12-seed {team}", "No. 3 {team}", "unranked {team}", "14th-place {team}", "{team} (9-21)", "{team} (5-12 in conference)", or just the team.
 
 ## PowerScoreMode
 

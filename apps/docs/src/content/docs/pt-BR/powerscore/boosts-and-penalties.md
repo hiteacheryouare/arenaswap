@@ -1,5 +1,5 @@
 ---
-sourceHash: 'b8d43b70dd47'
+sourceHash: 'c0d0b03958a8'
 title: Impulsos e penalidades do PowerScore
 navLabel: Impulsos e penalidades
 description: Todo impulso e toda penalidade que o PowerScore 3 aplica por cima dos sinais de um modo, com a condição que dispara cada um, o máximo e os tetos que eles dividem.
@@ -189,13 +189,23 @@ Quando os dois times estão sem hits, a tentativa maior paga por inteiro e a out
 
 ## Alerta de zebra
 
-Qualquer esporte. Precisa de `context.pregameLine`, e tem de ser a linha de antes do jogo. Uma linha ao vivo se mexe com o placar e apagaria justamente a zebra que você quer ver.
+Qualquer esporte. Lê primeiro `context.pregameLine`, e tem de ser a linha de antes do jogo. Uma linha ao vivo se mexe com o placar e apagaria justamente a zebra que você quer ver.
+
+Sem linha, ou com uma que não diz o tamanho do favorito, ele mesmo estima a chance do azarão:
+
+- **Ranking de votação ou cabeça de chave, no college.** Quando qualquer um dos times está no top 25, os rankings são comparados, e um time sem ranking conta como o 35º. Nos torneios de basquete masculino e feminino, comparam-se as cabeças de chave.
+- **Tabela, em todo o resto.** Taxas de vitória de `context.standings`, cada uma puxada para .500 por um número fixo de jogos da sua liga (14 na NBA, 70 na MLB), para que um início de 3-0 não pareça um rolo compressor. Times universitários comparam o retrospecto de conferência, e só dentro de uma mesma conferência. Nada paga até os dois times terem jogado o bastante: 5 jogos na NBA, 25 na MLB, 6 nas grandes ligas europeias.
+- O time da casa ganha o fator casa da sua liga, exceto em campo neutro. Competições entre ligas (a Champions League, a Europa League, as Copas do Mundo, as Olimpíadas) ficam sem estimativa.
+
+Uma linha de apostas sempre vence a estimativa.
 
 Paga quando o azarão de pré-jogo está na frente, empatado ou a um placar de distância, depois que o jogo passa da metade. Três coisas definem o número, até um máximo de 12:
 
 - **Odds.** Um jogo de cara ou coroa não paga nada. Quanto mais longas as odds, mais paga, e é cheio para uma zebra improvável. As moneylines funcionam em qualquer esporte, e um spread funciona para basquete e futebol americano. Um empate no futebol conta como meia zebra.
 - **Tempo.** Nada antes da metade, metade a partir da metade e cheio quando o jogo está avançado (três quartos no basquete e no futebol americano, dois terços na maioria dos outros esportes).
 - **Estado.** Cheio quando o azarão está na frente, 80% quando está empatado (70% no futebol) e metade quando está perdendo por um placar ou menos.
+
+No college, um time da casa sem ranking ou muito mais mal colocado (10 ou mais posições abaixo, e um time sem ranking conta como o 35º) que está na frente no fim do jogo contra um visitante do top 10 soma mais 3. Só na temporada regular e em quadra própria. É o único caso em que o Alerta de zebra paga mais de 12.
 
 ### Zebra
 

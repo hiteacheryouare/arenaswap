@@ -140,6 +140,11 @@ const parseCompetitorHomeRecord = (competitor: EspnCompetitor): string | undefin
 	return (home?.summary ?? home?.displayValue ?? '').trim() || undefined;
 };
 
+const parseCompetitorConferenceRecord = (competitor: EspnCompetitor): string | undefined => {
+	const conference = competitor.records?.find(entry => entry.type === 'vsconf');
+	return (conference?.summary ?? conference?.displayValue ?? '').trim() || undefined;
+};
+
 const starterStat = (probable: EspnProbable, name: string): string | undefined => (
 	probable.statistics?.find(stat => stat.name === name)?.displayValue?.trim() || undefined
 );
@@ -216,6 +221,7 @@ const parseCuratedRank = (competitor: EspnCompetitor): number | undefined => {
 const parseTeamContext = (competitor: EspnCompetitor, state: Game['status']) => ({
 	record: parseCompetitorRecord(competitor),
 	homeRecord: parseCompetitorHomeRecord(competitor),
+	conferenceRecord: parseCompetitorConferenceRecord(competitor),
 	rank: parseCuratedRank(competitor),
 	conferenceId: competitor.team.conferenceId || undefined,
 	probableStarter: state === 'pre' ? parseProbableStarter(competitor) : undefined,

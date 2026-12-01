@@ -88,6 +88,7 @@ export interface Team {
 	alternateColor?: string;
 	record?: string;
 	homeRecord?: string;
+	conferenceRecord?: string;
 	probableStarter?: ProbableStarter;
 	leaders?: TeamLeader[];
 	rank?: number;

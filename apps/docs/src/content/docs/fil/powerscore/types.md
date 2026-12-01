@@ -1,5 +1,5 @@
 ---
-sourceHash: '52f64a17fb01'
+sourceHash: 'd57399994418'
 title: Mga TypeScript type ng PowerScore
 description: Bawat field ng Game, ScoringContext, ScoreOptions, PowerScore, at ng mga type ng mode at config, alin ang optional, at ano ang nangyayari kapag wala ang optional na field.
 section: powerscore
@@ -39,6 +39,7 @@ Generic sa league id ang `Game`: `Game<League extends string = LeagueId>`. Ang h
 | `redCards?` | [`RedCard[]`](#redcard) | Soccer. Walang card. |
 | `seasonType?` | `'regular' \| 'postseason'` | Itinuturing ng stakes na postseason ang laro kapag ito ang sinasabi o may `postseasonRound`, at regular season kung hindi. |
 | `postseasonRound?` | `0 \| 1 \| 2 \| 3` | Walang postseason boost. Ang `0` ang nagpapasya ng titulo, ang `1` ay semifinal, ang `2` ay quarterfinal, ang `3` ay anumang mas maaga. |
+| `neutralSite?` | `boolean` | Home game. Ibinibigay ng upset watch sa home team ang home edge ng liga nito kapag tinataya nito ang underdog mula sa rank o standings. |
 
 Ang `SportId` ay deprecated na alias ng `LeagueId`, iniwan para sa 1.x compatibility. Gamitin ang `LeagueId`.
 
@@ -50,6 +51,7 @@ interface TeamState {
 	abbreviation?: string;
 	nickname?: string;
 	rank?: number;
+	seed?: number;
 	hits?: number;
 	errors?: number;
 	timeouts?: number;
@@ -62,6 +64,7 @@ interface TeamState {
 | `abbreviation` | Ito ang pangalan ng team sa mga reason kapag wala rin ang `nickname`, at lumalabas na `?` kapag parehong wala. |
 | `nickname` | Ang itinatawag ng mga reason sa team: "Lakers", "Nittany Lions", o maikling pangalan ng soccer club gaya ng "Portland". Bumabagsak sa `abbreviation`. |
 | `rank` | Unranked ang team. Iwanan din ito para sa bracket seed: ranggo ito sa poll, kung saan 1 ang pinakamahusay. Kailangan ito ng stakes sa dalawang team. |
+| `seed` | Walang bracket seed. Kapag walang line sa men's o women's college basketball tournament, ikinukumpara ng upset watch ang dalawang seed. Binabalewala ito ng ibang liga. |
 | `hits` | Baseball at softball. Walang bilang ng hit, kaya hindi makakapagbayad ang no-hitter. Totoong value ang `0`: ibig sabihin ay walang hit ang team. |
 | `errors` | Baseball at softball. Walang score ngayon na bumabasa nito. |
 | `timeouts` | Football. Neutral na timbang ang ginagamit ng two-minute drill para sa kontrol ng clock. |
@@ -96,8 +99,9 @@ Lahat ng hindi dala ng laro mismo. Optional ang bawat field, at tinatanggap ng `
 | `history?` | [`ScoreSnapshot[]`](#scoresnapshot) | Nananatiling 0 ang Momentum, Lead Changes at Comeback Factor hanggang 3 entry ang hawak nito. Pinakamatanda muna. |
 | `onBreak?` | `boolean` | Na-detect ng caller ang commercial break. Ang `true` ay kumukuha ng `breakPenalty` (15) sa subtotal ng mga signal. Walang bawas sa break kapag wala. |
 | `winProbability?` | [`WinProbabilityReading[]`](#winprobabilityreading) o `number[]` | Ang win probability ng home team, isang reading kada play, pinakamatanda muna. Kailangan ng 3 reading at ng ikasampung bahagi ng laro na nalaro na. Walang modifier kung hindi. |
-| `pregameLine?` | [`PregameLine`](#pregameline) | 0 ang bayad ng Upset watch at Upset Rout. |
+| `pregameLine?` | [`PregameLine`](#pregameline) | Tinataya ng Upset watch at Upset Rout ang underdog mula sa `rank`, `seed` o `standings` bilang kapalit, at 0 ang bayad kung wala ang mga iyon. |
 | `stakes?` | `Partial<Record<'home' \| 'away', TeamStakes>>` | Walang race stakes. Tingnan ang [`TeamStakes`](#teamstakes). |
+| `standings?` | `Partial<Record<'home' \| 'away', TeamStanding>>` | Walang standings estimate para sa upset watch. Kailangan ng dalawang team ng tig-isa. Tingnan ang [`TeamStanding`](#teamstanding). |
 | `powerPlay?` | `'home' \| 'away' \| boolean` | Walang power play sa scoring opportunity boost. Isang panig kapag sinasabi ng feed kung kanino, `true` kapag sinasabi lang nitong may isa. |
 | `emptyNet?` | `'home' \| 'away' \| boolean` | Walang empty net sa scoring opportunity boost. Itakda lang ito kapag naiulat na ito ng feed sa dalawang magkasunod na poll. |
 | `recentLeadChanges?` | `{ count: number; lastAt?: number }` | Mga pagbabago ng lead na binilang mula sa sariling play log ng feed, na nakakakita ng mga palitan sa pagitan ng poll, kasama ang oras ng pinakabago. Ginagamit kapag mas marami ang bilang nito kaysa sa ipinapakita ng `history`. Kailangan pa rin ng Lead Changes ang 3 snapshot. |
@@ -161,6 +165,23 @@ interface TeamStakes {
 ```
 
 Ang `canClinch` ay nangangahulugang ang panalo sa larong ito ay makakakuha ng puwesto, division o titulo anuman ang mangyari sa iba. Ang `canBeEliminated` ay nangangahulugang ang pagkatalo ay magtatanggal sa team sa laban. Ang `inRace` ay nasa laban pa, hindi ligtas at hindi pa out. Ang `nearLine` ay nasa loob ng ilang puntos mula sa linya sa table.
+
+### TeamStanding
+
+Kung nasaan ang isang team. Binabasa ito ng upset watch kapag walang betting line.
+
+```ts
+interface TeamStanding {
+	wins: number;
+	played: number;
+	place?: number;
+	table?: string;
+	record?: string;
+	conference?: boolean;
+}
+```
+
+Binibilang ng `wins` ang draw o tabla bilang kalahating panalo, at ang `played` ay ang mga larong nalaro. Ang `place` ay ang posisyon ng team sa table nito, at pinapangalanan ng `table` ang table na iyon. Ang dalawang team sa iisang `table` ay tinatawag sa pamamagitan ng place sa reason, at kung hindi, sa pamamagitan ng `record`, ang record na ipinapakita ng feed mo (`'9-21'`). I-set ang `conference` kapag conference record ng college ang record: ikinukumpara na lang ng upset watch ang dalawang team kung iisa ang `table` nila.
 
 ### FantasyPlayerState
 
@@ -288,6 +309,9 @@ Sinasabi ng `details` sa boost kung ano ang nangyayari sa larong ito na binabaya
 | `upsetWatch` | `underdogLeading` | `team`, `chance`, `margin` | Our sources gave {team} a {chance}% chance before the game. They lead by {margin}. |
 | `upsetWatch` | `underdogLevel` | `team`, `chance` | Our sources gave {team} a {chance}% chance before the game. It's tied. |
 | `upsetWatch` | `underdogClose` | `team`, `chance`, `margin` | Our sources gave {team} a {chance}% chance before the game. They trail by just {margin}. |
+| `upsetWatch` | `tableUnderdogLeading` | `team`, `other`, `margin`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} lead {other} by {margin}. |
+| `upsetWatch` | `tableUnderdogLevel` | `team`, `other`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} and {other} are tied. |
+| `upsetWatch` | `tableUnderdogClose` | `team`, `other`, `margin`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} trail {other} by just {margin}. |
 | `stakes` | `seriesClinch` | `team` | A win and {team} takes the series. |
 | `stakes` | `seriesDecider` | `game` | Game {game}. Winner takes the series. |
 | `stakes` | `rankedMeeting` | `rank`, `team`, `otherRank`, `other` | No. {rank} {team} vs. No. {otherRank} {other}. |
@@ -301,6 +325,8 @@ Sinasabi ng `details` sa boost kung ano ang nangyayari sa larong ito na binabaya
 | `postseasonBoost` | `postseasonRound` | `round` | 0 is the final, 1 a semifinal, 2 a quarterfinal, 3 an earlier round |
 | `postseasonBoost` | `regularSeason` | — | Regular season, so nothing extra here. |
 | `postseasonBoost` | `postseasonBoostOff` | — | Your postseason boost is set to 0 in Settings. |
+
+Sa mga key na `tableUnderdog`, sinasabi ng `teamLabel` at `otherLabel` kung paano tatawagin ang bawat team: `seed`, `ranked`, `unranked`, `place`, `record`, `conferenceRecord` o `plain`. Ang seed, rank, place o record ay nasa `teamValue` o `otherValue`, at walang halaga ang `unranked` at `plain`. Ganito sila tinatawag ng ArenaSwap: "12-seed na {team}", "No. 3 {team}", "unranked na {team}", "ika-14 puwesto na {team}", "{team} (9-21)", "{team} (5-12 sa conference)", o ang team lang.
 
 ## PowerScoreMode
 

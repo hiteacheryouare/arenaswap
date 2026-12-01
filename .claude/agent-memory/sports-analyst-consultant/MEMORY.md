@@ -23,3 +23,4 @@
 - [multiview_threshold_calibration.md](multiview_threshold_calibration.md) — Multiview Exciting-at 55, 120 s solo; no public RedZone multi-box figure exists (2026-11-05)
 - [standings_college_hockey.md](standings_college_hockey.md) — College hockey Standings: compute (W+T/2)/GP, no derived points, overall label; men tiegames vs women ties
 - [disrupted_games_rules.md](disrupted_games_rules.md) — Delay/suspension/abandonment/forfeit rules per sport family, resume-from-point vs replay, verified examples
+- [upset_without_odds.md](upset_without_odds.md) — Odds-free Upset watch (built): fallback-only, shrunk log5 k per sport, rank/seed slopes, home logits, court-storm kicker, odds gaps

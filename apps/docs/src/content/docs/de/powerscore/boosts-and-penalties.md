@@ -1,5 +1,5 @@
 ---
-sourceHash: 'b8d43b70dd47'
+sourceHash: 'c0d0b03958a8'
 title: PowerScore-Boosts und -Strafen
 navLabel: Boosts und Strafen
 description: Jeder Boost und jede Strafe, die PowerScore 3 auf die Signale eines Modus legt, mit der Bedingung, die sie auslöst, ihrem Maximum und den Obergrenzen, die sie sich teilen.
@@ -189,13 +189,23 @@ Sind beide Teams ohne Hit, zahlt der größere Versuch voll und der andere zur H
 
 ## Sensations-Alarm
 
-Jede Sportart. Braucht `context.pregameLine`, und es muss die Quote von vor dem Spiel sein. Eine Live-Quote bewegt sich mit dem Spielstand und würde genau die Sensation auslöschen, die du sehen willst.
+Jede Sportart. Liest zuerst `context.pregameLine`, und es muss die Quote von vor dem Spiel sein. Eine Live-Quote bewegt sich mit dem Spielstand und würde genau die Sensation auslöschen, die du sehen willst.
+
+Ohne Quote, oder mit einer, die nicht sagt, wie groß der Favorit ist, schätzt er die Chance des Außenseiters selbst:
+
+- **Ranglistenplatz oder Setzplatz, im College.** Steht eines der beiden Teams in den Top 25, werden die Ränge verglichen, wobei ein Team ohne Platzierung als 35. zählt. In den Basketball-Turnieren der Männer und Frauen werden stattdessen die Setzplätze verglichen.
+- **Tabelle, überall sonst.** Siegquoten aus `context.standings`, jede für ihre Liga um eine feste Zahl Spiele Richtung .500 gezogen (14 in der NBA, 70 in der MLB), damit ein 3-0-Start nicht wie ein Überflieger aussieht. College-Teams vergleichen ihre Conference-Bilanzen, und nur innerhalb einer Conference. Nichts zahlt, bevor beide Teams genug gespielt haben: 5 Spiele in der NBA, 25 in der MLB, 6 in den großen europäischen Ligen.
+- Das Heimteam bekommt den Heimvorteil seiner Liga, außer auf neutralem Platz. Wettbewerbe über Ligen hinweg (die Champions League, die Europa League, Weltmeisterschaften, die Olympischen Spiele) bekommen keine Schätzung.
+
+Eine Wettquote schlägt die Schätzung immer.
 
 Er zahlt, wenn der Außenseiter vor dem Spiel führt, unentschieden steht oder höchstens einen Score zurückliegt, sobald das Spiel über die Hälfte hinaus ist. Drei Dinge bestimmen die Zahl, bis zu einem Maximum von 12:
 
 - **Quote.** Ein Spiel wie ein Münzwurf zahlt nichts. Je länger die Quote, desto mehr zahlt es, und bei einem krassen Außenseiter ist es voll. Moneylines funktionieren in jeder Sportart, ein Spread funktioniert für Basketball und Football. Ein Unentschieden im Fußball zählt als halbe Sensation.
 - **Zeit.** Nichts vor der Hälfte, die Hälfte ab der Hälfte, und voll, sobald das Spiel spät ist (drei Viertel im Basketball und Football, zwei Drittel in den meisten anderen Sportarten).
 - **Stand.** Voll, wenn der Außenseiter führt, 80 %, wenn es unentschieden steht (70 % im Fußball), und die Hälfte, wenn er höchstens einen Score zurückliegt.
+
+Im College bekommt ein nicht platziertes oder deutlich schlechter platziertes Heimteam (10 oder mehr Plätze tiefer, ein Team ohne Platzierung zählt als 35.), das spät gegen einen Top-10-Gast führt, 3 dazu. Nur in der regulären Saison und auf heimischem Parkett. Es ist der einzige Fall, in dem der Sensations-Alarm mehr als 12 zahlt.
 
 ### Upset-Klatsche
 

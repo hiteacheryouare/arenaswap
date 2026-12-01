@@ -1,7 +1,7 @@
 import { i18n } from '#i18n';
 import { randomInRange } from '@porkyproductions/hat';
 import { createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, scoreLiveGame, toLiveScore, toScoreSnapshot } from '@arenaswap/core';
-import { fetchGamesWithLeagueLogos, fetchGameDurationMins, fetchTeamMonoLogos, fetchWinProbability, fetchNextScheduledStart, scoreboardRefreshMs, createLiveExtras, fetchCompetitionSituation, fetchLeagueStandings, hasStandingsRaces } from '@arenaswap/sideline';
+import { fetchGamesWithLeagueLogos, fetchGameDurationMins, fetchTeamMonoLogos, fetchWinProbability, fetchNextScheduledStart, scoreboardRefreshMs, createLiveExtras, fetchCompetitionSituation, fetchLeagueStandings, fetchesLeagueStandings } from '@arenaswap/sideline';
 import type { CommercialBreakEntry, HeldSwitch, PlayBreakSport, WinProbabilityReading } from '@arenaswap/core';
 import { computeStandbyStreamDecision, usableStandbyTabId } from '../utils/standbyStreamLogic';
 import { describeDelayLeft, findDelayedGameLeft } from '../utils/delayNotice';
@@ -1333,7 +1333,7 @@ export default defineBackground(() => {
 
 	const refreshStandings = (liveGames: Game[]) => {
 		const now = Date.now();
-		const leagues = new Set(liveGames.filter(game => !game.isPostseason).map(game => game.league).filter(hasStandingsRaces));
+		const leagues = new Set(liveGames.filter(game => !game.isPostseason).map(game => game.league).filter(fetchesLeagueStandings));
 		for (const league of leagues) {
 			if (now - (standingsFetchedAt.get(league) ?? 0) < standingsRefreshMs) continue;
 			standingsFetchedAt.set(league, now);

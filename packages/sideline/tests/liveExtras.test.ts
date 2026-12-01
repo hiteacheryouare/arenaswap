@@ -1,7 +1,7 @@
 import { boostPoints, scoreGame, signalPoints, underdogProbability } from 'powerscore';
 import type { TeamStakes } from 'powerscore';
 import { parseScoreboardEvents } from '../src/scoreboardEvent';
-import { createLiveExtras, readBasketballSituation, readBoxLeadChanges, readHockeySituation, readPregameLine, readStandingsStakes } from '../src/liveExtras';
+import { createLiveExtras, readBasketballSituation, readBoxLeadChanges, readHockeySituation, readPregameLine, readStandingsStakes, readTeamStandings } from '../src/liveExtras';
 import { scoreLiveGame, toScoringGame } from '@arenaswap/core';
 import type { Game } from '@arenaswap/core';
 import mlbScoreboard from './fixtures/liveExtras/mlbPostseasonScoreboard.json';
@@ -15,6 +15,7 @@ import nwslStandings from './fixtures/liveExtras/nwslStandings.json';
 import nflStandings from './fixtures/liveExtras/nflStandings.json';
 import eplStandings from './fixtures/liveExtras/eplStandings.json';
 import mlsStandings from './fixtures/liveExtras/mlsStandings.json';
+import ncaafFourthQuarter from './fixtures/scoreboards/ncaafFourthQuarter.json';
 
 type Json = any;
 
@@ -575,5 +576,55 @@ describe('standings races: soccer\'s table lines', () => {
 	test('a non-object standings payload marks nobody', () => {
 		expect(readStandingsStakes(undefined, 'epl', 'soccer').size).toBe(0);
 		expect(readStandingsStakes('nope', 'mlb', 'baseball').size).toBe(0);
+	});
+});
+
+describe('standings for an upset without a betting line', () => {
+	test('reads each team\'s wins, games and place, keyed by its conference, with a draw as half a win', () => {
+		const teams = readTeamStandings(mlsStandings, 'mls', 'soccer');
+		expect(teams.get('182')).toEqual({ wins: 15, played: 26, place: 5, table: 'Eastern Conference' });
+		expect(teams.get('184')).toEqual({ wins: 12.5, played: 27, place: 8, table: 'Western Conference' });
+	});
+
+	test('a table that ranks by seed and division gives no place', () => {
+		const teams = [...readTeamStandings(nflStandings, 'nfl', 'football').values()];
+		expect(teams).toHaveLength(32);
+		expect(teams.every(team => team.place === undefined)).toBe(true);
+		expect(new Set(teams.map(team => team.table)).size).toBe(2);
+	});
+
+	test('nothing to read gives nothing', () => {
+		expect(readTeamStandings(undefined, 'nba', 'basketball').size).toBe(0);
+	});
+
+	test('the bottom of the East winning away at the top of it pays, named by place', () => {
+		const extras = createLiveExtras();
+		extras.ingestStandings('mls', 'soccer', mlsStandings);
+		const [finished] = parseScoreboardEvents(clone(mlsScoreboard), 'mls');
+		const game: Game = {
+			...finished!,
+			status: 'in',
+			period: 2,
+			clockSeconds: 85 * 60,
+			homeTeam: { ...finished!.homeTeam, id: '18986', abbreviation: 'NSH', score: 0 },
+			awayTeam: { ...finished!.awayTeam, id: '9720', abbreviation: 'MTL', score: 1 },
+		};
+		const context = extras.contextFor(game, 0);
+		expect(context.standings?.away).toMatchObject({ wins: 9, played: 27, place: 15, table: 'Eastern Conference' });
+		const score = classic(game, context);
+		expect(boostPoints(score, 'upsetWatch')).toBe(8);
+		expect(score.boosts.find(boost => boost.id === 'upsetWatch')?.details?.[0]?.params).toMatchObject({ team: 'MTL', teamLabel: 'place', teamValue: 15, other: 'NSH', otherValue: 1 });
+	});
+
+	test('college compares conference records only inside a conference game', () => {
+		const [nonConference] = parseScoreboardEvents({ events: [clone(ncaafFourthQuarter.event)] }, 'ncaaf');
+		expect(nonConference!.homeTeam.conferenceRecord).toBe('1-0');
+		expect(createLiveExtras().contextFor(nonConference!, 0).standings).toBeUndefined();
+
+		const sameConference: Game = { ...nonConference!, awayTeam: { ...nonConference!.awayTeam, conferenceId: nonConference!.homeTeam.conferenceId } };
+		expect(createLiveExtras().contextFor(sameConference, 0).standings).toEqual({
+			home: { wins: 1, played: 1, record: '1-0', conference: true, table: '17' },
+			away: { wins: 1, played: 2, record: '1-1', conference: true, table: '17' },
+		});
 	});
 });
