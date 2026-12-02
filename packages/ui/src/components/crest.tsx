@@ -21,9 +21,9 @@ interface crestProps {
 	teamColor?: string;
 	icon?: string;
 	loading?: 'eager' | 'lazy';
-	// Without `crossOrigin` that canvas is tainted and throws on read; with it the request changes
+	// Quirk: Without `crossOrigin` that canvas is tainted and throws on read; with it the request changes
 	// shape, so a host answering without CORS headers would fail to load at all rather than just
-	// fail to be sampled. Every ESPN logo host we use sends `Access-Control-Allow-Origin: *`.
+	// fail to be sampled.
 	crossOrigin?: 'anonymous';
 	verdict?: crestVerdict;
 	onLoaded?: (image: HTMLImageElement) => void;
@@ -60,7 +60,7 @@ const Crest = ({
 }: crestProps) => {
 	const [outcome, setOutcome] = useState<crestOutcome | null>(null);
 
-	// Held in a ref rather than closed over: `settle` is a ref callback, and rebuilding it whenever
+	// Quirk: Held in a ref rather than closed over: `settle` is a ref callback, and rebuilding it whenever
 	// an inline handler changes identity would make React detach and reattach the image every
 	// render. Seeded from the first render, since `settle` fires at commit, before any effect.
 	const onLoadedRef = useRef(onLoaded);
@@ -68,7 +68,7 @@ const Crest = ({
 	const onFailedRef = useRef(onFailed);
 	useEffect(() => { onFailedRef.current = onFailed; }, [onFailed]);
 
-	// Not defensive padding: the docs site hydrates its islands on load or on intersection, by
+	// Quirk: The docs site hydrates its islands on load or on intersection, by
 	// which point the crest has usually fired `load` already and the event is gone, leaving the
 	// placeholder up for good. `complete` alone would not do either — it is true for a broken
 	// image too, so `naturalWidth` is what separates the two.

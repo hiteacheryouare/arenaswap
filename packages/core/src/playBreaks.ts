@@ -28,8 +28,8 @@ const leagueCapMs: Partial<Record<LeagueId, number>> = {
 };
 const unheldLeagues: ReadonlySet<LeagueId> = new Set(['ncaaf', 'ncaamh']);
 
-// The scoreboard clock only refreshes along with a new play, so one unchanged reading proves
-// little. The same clock three polls running does.
+// Quirk: The scoreboard clock only refreshes along with a new play, so one unchanged reading proves
+// little.
 const clockStoppedPolls = 3;
 
 const basketballDeadBallTypes = /foul|timeout|traveling|kicked ball|lane|delay of game|3-seconds|double dribble|back court|second turnover|shot clock|goaltending|jump ?ball|end period|end game|substitution|free ?throw|challenge|review|ejection|technical|inbound turnover|out of bounds|offensive charge/;

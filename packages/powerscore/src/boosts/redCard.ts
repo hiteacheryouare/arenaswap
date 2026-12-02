@@ -21,9 +21,8 @@ const cardMagnitude = (game: Game<string>, card: RedCard): number => {
 	return 0;
 };
 
-// The match clock in a red card stops at the end of regulation for the half (45, 90, and 105 or 120
-// in extra time), so a card shown in stoppage time reads as shown at the whistle. While that same
-// stoppage is still being played it counts as just shown; the game clock can't say how long ago.
+// Quirk: The match clock in a red card stops at the end of regulation for the half (45, 90, and 105
+// or 120 in extra time), so a card shown in stoppage time reads as shown at the whistle.
 const stoppageEnds = [45, 90, 105, 120];
 
 const minutesSince = (card: RedCard, minute: number, period: number | undefined): number => {

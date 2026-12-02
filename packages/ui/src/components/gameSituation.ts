@@ -25,8 +25,6 @@ export const resolveStatus = (game: Game, isInningSport: boolean, t: Translator)
 	return { text: formatPeriod(game, t), clock: clockBased ? formatGameClock(game) : undefined };
 };
 
-// Every other league's penalty is two shots from the first foul past the limit, which our sources
-// report as DOUBLE. Saying "double bonus" there would describe a rule those leagues don't have.
 export const bonusKind = (side: BasketballTeamSituation, league: LeagueId): 'bonus' | 'double' | undefined => {
 	if (!side.bonus) return undefined;
 	return side.bonus === 'double' && league === 'ncaab' ? 'double' : 'bonus';

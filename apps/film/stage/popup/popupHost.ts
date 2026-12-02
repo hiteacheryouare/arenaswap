@@ -22,7 +22,7 @@ export const viewerPrefs = (profile: Profile): UserPreferences => ({
 	theme: 'dark',
 });
 
-// Outside its keys a clock runs at real speed: ECharts times its line-draw animation off Date.
+// Quirk: Outside its keys a clock runs at real speed: ECharts times its line-draw animation off Date.
 export const slateTimeAt = (clock: ClockKey[], t: number): number => {
 	const keys = clock.map(key => ({ at: key.at, slate: Date.parse(key.slate) }));
 	if (t <= keys[0]!.at) return keys[0]!.slate - (keys[0]!.at - t) * 1000;

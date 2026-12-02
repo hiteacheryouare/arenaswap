@@ -37,7 +37,7 @@ describe('formatPeriod', () => {
 		expect(formatPeriod(makeGame('olywih', { sportType: 'hockey', period: 6, isPostseason: true, postseasonLabel: 'Gold Medal Game' }))).toBe('3OT');
 	});
 
-	// ESPN encodes the shootout as period 5 — verified against the 2016 UCL and 2022 WC finals.
+	// Quirk: The feed encodes the shootout as period 5 — verified against the 2016 UCL and 2022 WC finals.
 	describe('soccer extra time and penalties', () => {
 		const soccer = (period: number) => formatPeriod(makeGame('ucl', { sportType: 'soccer', period }));
 
@@ -211,8 +211,7 @@ describe('oddsSummary', () => {
 		expect(withOdds({ provider: { name: 'ESPN BET' } })).toBeNull();
 	});
 
-	// A pick'em really does arrive as zero, and dropping it would lose the most interesting line
-	// on the board.
+	// Quirk: A pick'em really does arrive as zero.
 	test('keeps a total of zero, which is a real line rather than a missing one', () => {
 		expect(withOdds({ overUnder: 0 })).toBe('O/U 0');
 	});

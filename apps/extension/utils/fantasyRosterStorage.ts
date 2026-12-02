@@ -1,8 +1,8 @@
 import { fantasyRosterStorageKey, logWarn, normalizeFantasyRoster } from '@arenaswap/core';
 import type { FantasyRosterEntry } from '@arenaswap/core';
 
-// The roster lives under its own key, beside prefs rather than inside them, so a full roster can't
-// push the prefs item past sync storage's per-item limit. Saved to both stores; the newer wins.
+// Quirk: The roster lives under its own key, beside prefs rather than inside them, so a full roster can't
+// push the prefs item past sync storage's per-item limit.
 export const fantasyRosterUpdatedAtKey = `${fantasyRosterStorageKey}UpdatedAt`;
 
 export const loadFantasyRoster = async (): Promise<FantasyRosterEntry[]> => {

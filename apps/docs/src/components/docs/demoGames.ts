@@ -95,7 +95,7 @@ export const christmasFinal: Game = {
 	homeTeam: { ...celticsKnicks.game.homeTeam, score: 117 },
 };
 
-// A date-time with no offset is read as local time, so the card prints 4:25 PM wherever the site is built.
+// Quirk: A date-time with no offset is read as local time, so the card prints 4:25 PM wherever the site is built.
 export const chiefsBills: Game = {
 	id: 'demo-nfl',
 	league: 'nfl',

@@ -1,6 +1,7 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"plugins": ["react", "typescript", "jsx-a11y", "unicorn"],
+	"jsPlugins": ["./scripts/oxlint/arenaswap.mjs"],
 	"categories": {
 		"correctness": "error",
 		"suspicious": "error"
@@ -15,12 +16,17 @@
 		"react/display-name": "off",
 		"react/react-in-jsx-scope": "off",
 		"jsx-a11y/prefer-tag-over-role": "off",
-		"no-new": "off"
+		"no-new": "off",
+		"arenaswap/no-comments": "error"
 	},
 	"overrides": [
 		{
 			"files": ["apps/film/**", "packages/powerscore-tools/**"],
 			"rules": { "no-console": "off" }
+		},
+		{
+			"files": ["packages/powerscore/src/**", "packages/core/src/**"],
+			"rules": { "arenaswap/no-comments": ["error", { "allowJsDoc": true }] }
 		}
 	],
 	"ignorePatterns": [

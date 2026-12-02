@@ -26,7 +26,7 @@ export default (grid: RefObject<HTMLElement | null>, layoutKey: string) => {
 			box.style.transform = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
 			return true;
 		});
-		// Reading layout makes the browser apply the starting transforms before the transition comes back on.
+		// Quirk: Reading layout makes the browser apply the starting transforms before the transition comes back on.
 		root.getBoundingClientRect();
 		for (const box of boxes) box.style.transition = '';
 		for (const box of moved) box.style.transform = '';

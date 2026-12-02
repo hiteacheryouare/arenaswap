@@ -42,8 +42,8 @@ const initialVirtualTime = Date.parse('2026-10-03T23:25:00Z') / 1000;
 
 const formatTag: Record<Format, string> = { landscape: '16x9', portrait: '9x16' };
 
-// A stuck step is reported rather than waited on forever: virtual time will not advance while a
-// request is in flight, so a request that never finishes freezes the render without an error.
+// Quirk: Virtual time will not advance while a request is in flight, so a request that never
+// finishes freezes the render without an error.
 const withTimeout = <T>(promise: Promise<T>, what: () => string, seconds = 30): Promise<T> => Promise.race([
 	promise,
 	new Promise<T>((_, reject) => setTimeout(() => reject(new Error(`Stuck for ${seconds}s: ${what()}`)), seconds * 1000).unref()),
@@ -55,7 +55,7 @@ const advance = async (cdp: CdpConnection, milliseconds: number, pending: Map<st
 	await withTimeout(expired, () => `waiting on ${pending.size} request(s): ${[...pending.values()].slice(0, 5).join(', ')}`);
 };
 
-// Chrome answers a screenshot off the next compositor frame, and with virtual time paused it now and
+// Quirk: Chrome answers a screenshot off the next compositor frame, and with virtual time paused it now and
 // then never schedules one. Half a millisecond of virtual time is enough to make it draw.
 const capture = async (cdp: CdpConnection, params: object, pending: Map<string, string>, frame: number): Promise<string> => {
 	const shot = cdp.send<{ data: string }>('Page.captureScreenshot', params);

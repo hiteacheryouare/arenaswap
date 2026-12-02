@@ -10,9 +10,9 @@ const siteOf = (url: string): string => {
 	}
 };
 
-// When each box started loading, keyed by game. Two boxes on one streaming site that start
-// together can both land on the same game (Xfinity Stream sends the second to the first's), so a
-// box waits until every box ahead of it on its site is playing or has had its wait.
+// Quirk: Two boxes on one streaming site that start together can both land on the same game
+// (Xfinity Stream sends the second to the first's), so a box waits until every box ahead of it on
+// its site is playing or has had its wait.
 export const startBoxes = (
 	boxes: readonly MultiviewBox[],
 	startedAt: ReadonlyMap<string, number>,

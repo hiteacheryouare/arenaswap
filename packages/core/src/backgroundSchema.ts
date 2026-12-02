@@ -1,5 +1,5 @@
 import * as z from 'zod/mini';
-// zod/mini names the `.default()` equivalent `_default`, `default` being a reserved word.
+// Quirk: zod/mini names the `.default()` equivalent `_default`, `default` being a reserved word.
 import { _default as withDefault } from 'zod/mini';
 import {
 	isGameArray,
@@ -29,8 +29,8 @@ const defaultState = (): BackgroundState => ({
 	heldSwitch: null,
 });
 
-// zod/mini has no method chain, so a defaulted-then-normalized field is a pipe rather than
-// `.default().transform()`. Same two steps, same order.
+// Quirk: zod/mini has no method chain, so a defaulted-then-normalized field is a pipe rather than
+// `.default().transform()`.
 const normalized = <T>(fallback: unknown, normalize: (value: unknown) => T) =>
 	z.pipe(withDefault(z.unknown(), fallback), z.transform(normalize));
 

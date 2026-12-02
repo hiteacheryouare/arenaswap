@@ -15,7 +15,7 @@ describe('conditionIcon', () => {
 		expect(conditionIcon('Thunderstorms/Wind')).toBe('bi-cloud-lightning-rain');
 	});
 
-	// Our sources' "w/" phrasing contains a slash, so splitting on it alone left "mostly cloudy w".
+	// Quirk: The feed's "w/" phrasing contains a slash, so splitting on it alone left "mostly cloudy w".
 	test('reads the precipitation out of a "w/" label', () => {
 		expect(conditionIcon('Mostly cloudy w/ t-storms')).toBe('bi-cloud-lightning-rain');
 		expect(conditionIcon('Mostly cloudy w/ showers')).toBe('bi-cloud-drizzle');

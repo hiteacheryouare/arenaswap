@@ -3,8 +3,7 @@ import type { Game, LeagueId } from '@arenaswap/core';
 import { espnGet, standingsUrl, summaryUrl } from './endpoints';
 import { usesFullLeagueStandings } from './standingsParse';
 
-// Our sources send a `max-age` of five seconds at most, already counted down by their edge, so the
-// browser's cache rarely lasts from a hover to the click after it. Both go through this one instead.
+// Quirk: The feed sends a `max-age` of five seconds at most, already counted down by its edge.
 export const sharedRequestFreshMs = 15_000;
 
 interface sharedRequest {

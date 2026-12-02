@@ -292,7 +292,7 @@ describe('a finished game', () => {
 			});
 		});
 
-		// Both mounts are enqueued at the top level. A `cy.mount` nested inside a `.then` replaces
+		// Quirk: A `cy.mount` nested inside a `.then` replaces
 		// the root while the surrounding chain still holds the old, now-detached nodes, and a
 		// detached node reports an empty computed style rather than failing loudly.
 		it('sets the scores in the same box the live card uses', () => {

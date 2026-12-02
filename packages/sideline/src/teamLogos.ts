@@ -3,7 +3,7 @@ import { getEnabledLeagueConfigs } from './apiClient';
 import { warnOnDroppedCountChange } from './dropWarnings';
 import { parseTeams } from './espnSchemas';
 import { espnBase, espnGet } from './endpoints';
-import { espnRequestPoolSize, settledInPool, takeRequestSlot } from './requestPool';
+import { settledInPool, takeRequestSlot } from './requestPool';
 
 export interface EspnTeamEntry {
 	leagueId: LeagueId;
@@ -15,30 +15,38 @@ export interface EspnTeamEntry {
 
 const espnImageHost = 'https://a.espncdn.com';
 
-// ESPN draws the mono marks at 4096x4096 — 225KB apiece for something that renders at 15px in a
-// guide bar. The combiner is their own resizer and hands the same transparent PNG back at about 6KB.
+// Quirk: The feed draws the mono marks at 4096x4096, 225KB apiece. Its combiner is a resizer that
+// hands the same transparent PNG back at about 6KB.
 export const monoLogoUrl = (href: string | undefined, size: number): string | undefined => {
 	if (!href || !href.startsWith(`${espnImageHost}/`)) return undefined;
 	return `${espnImageHost}/combiner/i?img=${href.slice(espnImageHost.length)}&w=${size}&h=${size}`;
 };
 
+const onColorLogoSize = 500;
+
 export const monoMarksFromLogos = (
 	logos: { href?: string; rel?: string[] }[] | undefined,
 	size = 120,
 ): TeamMonoMarks | null => {
-	const of = (rel: string) => monoLogoUrl(logos?.find(logo => logo.rel?.includes(rel))?.href, size);
+	const of = (rel: string, at = size) => monoLogoUrl(logos?.find(logo => logo.rel?.includes(rel))?.href, at);
 	const white = of('primary_logo_white');
 	const black = of('primary_logo_black');
-	if (!white && !black) return null;
+	const onPrimary = of('primary_logo_on_primary_color', onColorLogoSize);
+	const onSecondary = of('primary_logo_on_secondary_color', onColorLogoSize);
+	if (!white && !black && !onPrimary && !onSecondary) return null;
 	const marks: TeamMonoMarks = {};
 	if (white) marks.white = white;
 	if (black) marks.black = black;
+	if (onPrimary || onSecondary) {
+		marks.onColor = {};
+		if (onPrimary) marks.onColor.primary = onPrimary;
+		if (onSecondary) marks.onColor.secondary = onSecondary;
+	}
 	return marks;
 };
 
-// A league's teams keyed by id to ESPN's all-white mark. The scoreboard carries a single logo per
-// competitor and no variants at all, so a surface that wants the white one has to ask `/teams` —
-// which is one request per league.
+// Quirk: The scoreboard carries a single logo per competitor and no variants at all, so the white
+// mark has to come from `/teams`.
 export const fetchTeamMonoLogos = async (leagueIds: LeagueId[], size = 120): Promise<TeamMonoLogoMap> => {
 	const configs = getEnabledLeagueConfigs(leagueIds);
 	if (configs.length === 0) return {};
@@ -65,18 +73,14 @@ export const fetchTeamMonoLogos = async (leagueIds: LeagueId[], size = 120): Pro
 	}, {});
 };
 
-export const fetchTeamsForLeagues = async (
-	leagueIds: LeagueId[],
-	onLeagueProgress?: (settled: number, total: number) => void,
-): Promise<EspnTeamEntry[]> => {
+export const fetchTeamsForLeagues = async (leagueIds: LeagueId[]): Promise<EspnTeamEntry[]> => {
 	if (leagueIds.length === 0) return [];
 
 	const leagueConfigs = getEnabledLeagueConfigs(leagueIds);
 	if (leagueConfigs.length === 0) return [];
 
 	const results = await settledInPool(leagueConfigs, async (config): Promise<EspnTeamEntry[]> => {
-		// College football alone has 762 teams. `/teams` ignores `groups`, so the limit is the only
-		// thing that decides whether a school makes the list.
+		// Quirk: College football alone has 762 teams, and `/teams` ignores `groups`.
 		const url = `${espnBase}/${config.espnPath}/teams?limit=1000`;
 		await takeRequestSlot();
 		const res = await espnGet(url);
@@ -96,7 +100,7 @@ export const fetchTeamsForLeagues = async (
 				abbreviation: team.abbreviation || team.displayName.slice(0, 3).toUpperCase(),
 				logo: team.logos?.[0]?.href,
 			}));
-	}, espnRequestPoolSize, onLeagueProgress);
+	});
 
 	const fulfilled = results
 		.filter((result): result is PromiseFulfilledResult<EspnTeamEntry[]> => result.status === 'fulfilled')

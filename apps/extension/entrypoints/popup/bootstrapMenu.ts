@@ -3,7 +3,7 @@ import { shift } from '@floating-ui/dom';
 import type { Middleware } from '@floating-ui/dom';
 import type { MenuConfig } from 'bootstrap/js/dist/menu.js';
 
-// The popup's own side margin. Bootstrap shifts an open menu back inside the window but lets it
+// Quirk: Bootstrap shifts an open menu back inside the window but lets it
 // touch the edge, so a wide list on a right-hand card ends up flush with the window.
 const popupMarginPx = 12;
 

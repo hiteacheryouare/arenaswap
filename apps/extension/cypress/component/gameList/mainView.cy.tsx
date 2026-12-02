@@ -99,8 +99,6 @@ const defaultProps = {
 	onSelectDay: () => {},
 };
 
-// The day page and the scroll offset both live in `app.tsx` now, so a bare `cy.mount(<MainView/>)`
-// has no state behind the pager. This stands in for the part of the app the view no longer owns.
 const StatefulMainView = ({ games, prefs = defaultPrefs }: { games: ReturnType<typeof makeGame>[]; prefs?: UserPreferences }) => {
 	const scrollOffsetRef = useRef(0);
 	const [selectedDayKey, setSelectedDayKey] = useState<string | null>(null);
@@ -116,8 +114,6 @@ const StatefulMainView = ({ games, prefs = defaultPrefs }: { games: ReturnType<t
 	);
 };
 
-// Two live games whose order depends on their PowerScores, and a button that swaps them the way a
-// pushed `SCORES_UPDATED` would.
 const score = (gameId: string, total: number) => ({ gameId, total } as never);
 
 const ResortingMainView = () => {
@@ -143,8 +139,6 @@ const ResortingMainView = () => {
 	);
 };
 
-// Mirrors the `key={view}` remount in `app.tsx`: leaving the list unmounts it outright, so anything
-// the view owned itself would be gone by the time you came back.
 const NavigatingMainView = ({ games }: { games: ReturnType<typeof makeGame>[] }) => {
 	const scrollOffsetRef = useRef(0);
 	const [selectedDayKey, setSelectedDayKey] = useState<string | null>(null);
@@ -170,8 +164,6 @@ const NavigatingMainView = ({ games }: { games: ReturnType<typeof makeGame>[] })
 	);
 };
 
-// The plate is read off the banner's own computed style rather than hardcoded, so a surface token
-// that moves cannot leave the ink measured against a colour it no longer sits on.
 const channelsOf = (color: string): number[] => (
 	(color.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number)
 );
@@ -189,13 +181,6 @@ const contrastRatio = (a: string, b: string): number => {
 	return (high! + 0.05) / (low! + 0.05);
 };
 
-// The standby strip is the only thing in the extension that reaches for .bg-body-secondary. That
-// token was Bootstrap's light #e9ecef for as long as the strip has existed, while .text-body-
-// secondary is this theme's own dim #8b949e — dark-theme ink printed on a light slab, at 2.59:1.
-beforeEach(() => {
-	(window as unknown as Record<string, unknown>).browser = { runtime: { onMessage: { addListener: () => {}, removeListener: () => {} } } };
-});
-
 describe('mainView standby banner', () => {
 	it('sets its label on its own plate at the small-text bar', () => {
 		cy.viewport(320, 480);
@@ -209,8 +194,6 @@ describe('mainView standby banner', () => {
 		});
 	});
 
-	// A surface, not a slab: above the popup so the strip has an edge, below its own ink so it still
-	// reads as part of a dark theme. Either bound alone passes on a colour that is wrong.
 	it('sits between the popup and its own ink', () => {
 		cy.viewport(320, 480);
 		cy.mount(<MainView {...defaultProps} onStandbyStream={true} />);
@@ -238,8 +221,7 @@ describe('mainView held switch notice', () => {
 	});
 });
 
-// React builds pointerenter out of pointerover, so that is the event a resting pointer sends. Forced
-// because the stub card is empty and so has no height to be visible at.
+// Quirk: React builds pointerenter out of pointerover, so that is the event a resting pointer sends.
 describe('mainView hover prefetch', () => {
 	it('starts the detail screen\'s request once the pointer rests on a card', () => {
 		cy.intercept({ url: /\/summary\?event=401000002/ }, { body: {} }).as('summary');
@@ -256,12 +238,9 @@ describe('mainView review prompt', () => {
 		cy.get('[data-testid="review-prompt"]').should('exist');
 	});
 
-	// Eligibility comes out of storage.local rather than the fetch, so it is true well before the
-	// slate lands. Both selectors are asserted present as well as absent: an absence test against a
-	// state the component never reaches passes whether or not the gate exists.
 	it('stays off the loading screen', () => {
 		cy.mount(<MainView {...defaultProps} isLoading={true} showReviewPrompt={true} />);
-		cy.get('.popup-loading-progress').should('exist');
+		cy.get('.popup-loading-spinner').should('exist');
 		cy.get('[data-testid="review-prompt"]').should('not.exist');
 	});
 
@@ -291,9 +270,9 @@ describe('mainView pro tips', () => {
 });
 
 describe('mainView loading and error states', () => {
-	it('shows the progress bar when isLoading is true', () => {
+	it('shows loading spinner when isLoading is true', () => {
 		cy.mount(<MainView {...defaultProps} isLoading={true} />);
-		cy.get('[role="progressbar"]').should('exist');
+		cy.get('[role="status"]').should('exist');
 	});
 
 	it('shows error banner when hasError is true', () => {
@@ -309,9 +288,6 @@ describe('mainView loading and error states', () => {
 	});
 });
 
-/* The real emptyGameState is stubbed out under this runner, so its copy is emptyGameState.cy.tsx's
-   business. What belongs here is which of the two states mainView decided it was in: telling a user
-   with four leagues on that they have none picked sends them into settings for nothing. */
 describe('mainView empty states', () => {
 	it('asks for leagues, and only that, when none are selected', () => {
 		cy.mount(<MainView {...defaultProps} prefs={{ ...defaultPrefs, enabledLeagues: [] }} />);
@@ -338,9 +314,6 @@ describe('mainView empty states', () => {
 	});
 });
 
-/* The heading a card sits under is the whole answer to "is this game one of mine?". Asserting only
-   that the card exists cannot tell the two sections apart, which is the one thing this split is
-   for. */
 const sectionTitleOf = (gameId: string) => cy
 	.get(`[data-testid="game-card-${gameId}"]`)
 	.closest('.mt-3')
@@ -362,7 +335,6 @@ const expectGlowOut = (out: string) => cy.get('.popup-container').should(([conta
 });
 
 describe('mainView header glow', () => {
-	// The top card lends its colours to the top of the list.
 	it('glows in the colours of the live game with the best PowerScore', () => {
 		const colored = (id: string, away: string, home: string) => ({
 			...makeGame(id),
@@ -384,7 +356,6 @@ describe('mainView header glow', () => {
 			expect(getComputedStyle(glow).getPropertyValue('--glow-left')).to.equal('rgb(0, 71, 27)');
 			expect(getComputedStyle(glow).backgroundImage).to.contain('radial-gradient');
 		});
-		// Behind the header and the cards, not over them.
 		cy.get('.popup-header').should(([header]: JQuery<HTMLElement>) => {
 			const glow = document.querySelector('.popup-glow')!.getBoundingClientRect();
 			const box = header.getBoundingClientRect();
@@ -432,8 +403,6 @@ describe('mainView header glow', () => {
 		});
 	});
 
-	// The top game changes whenever a push reorders it, and the glow used to jump straight to the
-	// new pair. Registered colours interpolate, so the change eases instead.
 	it('eases from one pair of colours to the next', () => {
 		const tinted = (away: string) => ({
 			...makeGame('top'),
@@ -505,7 +474,6 @@ describe('mainView header glow', () => {
 
 	it('stays pinned behind the header and fades out over the first 120px of scroll', () => {
 		cy.mount(<StatefulMainView games={[makeGame('top')]} />);
-		// The stub cards are a line tall, so the list is padded out to something worth scrolling.
 		cy.get('.popup-container').then(([container]: JQuery<HTMLElement>) => {
 			const spacer = document.createElement('div');
 			spacer.style.height = '2000px';
@@ -554,9 +522,6 @@ describe('mainView game sections', () => {
 		cy.get('[data-testid="game-card-upcoming-1"]').should('not.exist');
 	});
 
-	// Day-first sorting is what lets groupByDate build its groups in one pass, so it is still worth
-	// pinning. It now shows up as page order rather than row order: the earlier day pages first even
-	// though the NBA outranks the WNBA within a day.
 	it('sorts upcoming games by day before league priority', () => {
 		const todayGame = makeGame('today-wnba', 'pre', { league: 'wnba', startTime: new Date(new Date().setHours(23, 0, 0, 0)).toISOString() });
 		const tomorrowGame = makeGame('tomorrow-nba', 'pre', { league: 'nba', startTime: tomorrowAt(20) });
@@ -655,8 +620,6 @@ describe('mainView mixed list', () => {
 	});
 });
 
-// Anchored to local noon so a spec run near midnight cannot land a game on the wrong calendar day,
-// which is the boundary groupByDate keys on.
 const dayAt = (offsetDays: number) => {
 	const date = new Date();
 	date.setDate(date.getDate() + offsetDays);
@@ -665,8 +628,6 @@ const dayAt = (offsetDays: number) => {
 };
 
 describe('mainView up next day pager', () => {
-	// The regression #103 describes: truncation used to slice the flat list at 10 games, so a
-	// 12-game day lost its last two under a divider claiming to head the whole day.
 	it('shows every game on the selected day rather than the first ten of the slate', () => {
 		const today = Array.from({ length: 12 }, (_, i) => makeGame(`today-${i}`, 'pre', { startTime: dayAt(0) }));
 		cy.mount(<MainView {...defaultProps} games={[...today, makeGame('tomorrow-0', 'pre', { startTime: dayAt(1) })]} />);
@@ -697,8 +658,6 @@ describe('mainView up next day pager', () => {
 		cy.get('[data-testid="game-card-today-0"]').should('exist');
 	});
 
-	// The pager replaced the date divider, so it is the only thing naming the day. Dropping it on a
-	// single-day slate would leave that day unheaded.
 	it('still heads a one-day slate', () => {
 		cy.mount(<MainView {...defaultProps} games={[makeGame('today-0', 'pre', { startTime: dayAt(0) })]} />);
 		cy.get('[data-testid="upcoming-day-pager"]').should('exist');
@@ -710,8 +669,6 @@ describe('mainView up next day pager', () => {
 		cy.get('[data-testid="upcoming-day-pager"]').should('not.exist');
 	});
 
-	// #104: the day page used to be component state inside the view, so it went out with the remount
-	// and Up Next silently reset to the first day.
 	it('holds the day page across a trip out of the list', () => {
 		cy.mount(<NavigatingMainView games={[
 			makeGame('today-0', 'pre', { startTime: dayAt(0) }),
@@ -728,8 +685,6 @@ describe('mainView up next day pager', () => {
 		cy.get('[data-testid="game-card-tomorrow-0"]').should('exist');
 	});
 
-	// Scores arrive by push every few seconds, so a resort inside the open animation's window is
-	// ordinary. Neither the cards nor their place in the stagger move until the graphic is over.
 	it('holds the cards in place while a score push lands under the reveal', () => {
 		cy.mount(<ResortingMainView />);
 		cardOrder().should('deep.equal', ['game-card-slow', 'game-card-fast']);
@@ -745,8 +700,6 @@ describe('mainView up next day pager', () => {
 	});
 });
 
-// Each click hands the view the next frame's props, the way successive score pushes and tab
-// assignments would. The stub cards are empty, so they are given a real card's height to travel.
 const SteppingMainView = ({ frames }: { frames: Partial<ComponentProps<typeof MainView>>[] }) => {
 	const [step, setStep] = useState(0);
 	return (

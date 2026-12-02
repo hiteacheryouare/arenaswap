@@ -31,7 +31,7 @@ const profileDialog = ({ request, profiles, activeName, onCreate, onRename, onDe
 	const [name, setName] = useState('');
 	const [shown, setShown] = useState<profileDialogRequest | null>(null);
 	const onCloseRef = useRef(onClose);
-	// Bootstrap ignores a hide while the dialog is still opening, so a quick Cancel waits for it.
+	// Quirk: Bootstrap ignores a hide while the dialog is still opening, so a quick Cancel waits for it.
 	const openingRef = useRef<Promise<void>>(Promise.resolve());
 	onCloseRef.current = onClose;
 

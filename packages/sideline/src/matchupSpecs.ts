@@ -2,7 +2,7 @@ import type { SportType } from '@arenaswap/core';
 
 export interface SeasonStatSpec {
 	name: string;
-	// Baseball sends `runs` and `homeRuns` under both batting and pitching, so it is keyed by group.
+	// Quirk: Baseball sends `runs` and `homeRuns` under both batting and pitching.
 	group?: string;
 	labelKey: typeof seasonStatLabelKeys[number];
 	lowerIsBetter?: true;

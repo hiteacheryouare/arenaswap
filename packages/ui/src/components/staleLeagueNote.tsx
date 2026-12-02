@@ -27,7 +27,7 @@ export const StaleLeaguesProvider = ({ shedLeagues, lastGoodAt, stuckSince, chil
 		const timer = setInterval(onTick, staleClockMs);
 		return () => clearInterval(timer);
 	}, [stale]);
-	// A snapshot has to hold still between calls, so the clock is read in whole seconds rather than raw.
+	// Quirk: A snapshot has to hold still between calls, so the clock is read in whole seconds rather than raw.
 	const nowMs = useSyncExternalStore(subscribe, () => Math.floor(Date.now() / secondMs) * secondMs);
 
 	const minutes = useMemo(

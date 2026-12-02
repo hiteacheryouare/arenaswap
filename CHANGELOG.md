@@ -5,6 +5,18 @@
 > git history hold everything else. An entry that wants more than that wants an issue or a source
 > comment instead. Do not match the length of whatever you see below; match this rule.
 
+## Lint bans comments that aren't quirks — 2026-11-30
+
+A local oxlint JS plugin, `arenaswap/no-comments` in `scripts/oxlint/arenaswap.mjs`, fails any JS/TS comment that isn't a tool directive, a license header, a JSDoc type in plain JS, `@generated`, JSDoc in powerscore/core `src`, or a note starting with `Quirk:` about a platform, feed or vendor behaviour the code can't express. The existing 564 flagged groups were resolved (361 prefixed, the rest deleted, code untouched), and the plugin file is a global dependency in turbo and Lattice so editing it busts the lint cache.
+
+## Crests that vanish into their own team colour get ESPN's art for it — 2026-11-30
+
+A dark-ground crest that fails `crestReadsOn` against its own primary or alternate colour (Montana's maroon Griz on Montana maroon, UTEP, Wake Forest, Portland Fire) is now replaced by ESPN's `primary_logo_on_primary_color` or `_on_secondary_color` art, which comes in on the same weekly `/teams` fetch as the mono marks. Every crest that already reads keeps the Apple-matched dark variant, and the mono-mark cache is versioned so stores written before it are fetched again.
+
+## The guide's detail drawer stops shaking the page — 2026-11-28
+
+Opening or closing a game's detail drawer on the guide made the page grow a sideways scrollbar for the length of the slide, because the drawer starts and ends parked past the right edge on `translateX(100%)` and a transform counts towards scrollable overflow. `.guide-main` now clips that axis, the same fix `.popup-root` already has, and `guideDrawer.cy.tsx` checks the root's scrollWidth at the first and last frame of both slides.
+
 ## Last shot, sudden death, onside kicks and the free runner — 2026-11-26
 
 Classic gains Last shot (basketball within 3 once the game clock drops under the shot clock, up to 12) and Sudden death (4 an overtime up to 12 in playoff hockey and college or UFL overtime, 12/8/4 by goal gap in a penalty shootout, and a flat 10 in an NHL shootout because the hockey feed sends no shootout goals). The two-minute drill also pays three quarters for a team still down one score that's about to kick off after a late score, found from score history since the feed's down means nothing between plays. The untouched extra-inning automatic runner (MLB regular season, World Baseball Classic, college softball) now counts half, so a tied extra half-inning opens at 87 instead of 91.
@@ -12,10 +24,6 @@ Classic gains Last shot (basketball within 3 once the game clock drops under the
 ## Cypress 16.4.0, so the suites run on Chrome 158 again — 2026-11-26
 
 Cypress 16.1.0 stopped every run with `* is not a valid URL` once Chrome 158 shipped, which made the everything command fail before a single spec ran. 16.3.0 fixed it (cypress-io/cypress#35195), and both apps now pin `^16.4.0`. The settings controls containment specs also finish the slide-in before they measure, because its 14px start counts toward the root's scrollWidth even though `.popup-root` clips it.
-
-## Loads with a known end show a progress bar — 2026-11-25
-
-The game list, the Guide and the team picker add an orange bar with a percentage under their spinner, counting leagues as they land, with the loading line still underneath; everything with no countable total keeps just the spinner. The worker only broadcasts `LOAD_PROGRESS` while a popup's cold `GET_STATE` is waiting (single-league polls never do), and the list and Guide stop at 90% so the bar is never full while crest colors and situations are still finishing.
 
 ## Iris and Glint join the opening shuffle — 2026-11-25
 

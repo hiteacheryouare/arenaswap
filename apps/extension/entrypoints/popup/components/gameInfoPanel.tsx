@@ -15,16 +15,14 @@ interface gameInfoPanelProps {
 	game: Game;
 	bettingPrefs: BettingDisplayPrefs;
 	weatherPrefs: WeatherDisplayPrefs;
-	// Wall-clock length in minutes, from the summary endpoint. Only a finished game has one, and
-	// only in the leagues that report it, so the row it feeds is absent rather than blank.
+	// Quirk: Only a finished game has a duration, and only in the leagues that report it.
 	gameDurationMins?: number | null;
-	// Pre-game only, and only where a seller has listed this exact game.
 	tickets?: TicketLink | null;
 	venue?: VenueDetails | null;
 }
 
-// ESPN publishes no completion timestamp anywhere, so this is the only honest finish time in the
-// product: the start it did publish plus the duration it did publish. Both have to be there.
+// Quirk: The feed publishes no completion timestamp anywhere, so the finish time is the start it
+// did publish plus the duration it did publish.
 const finishedAt = (startTime: string | undefined, durationMins: number | null | undefined, locale: string | undefined): string | null => {
 	if (!startTime || !durationMins) return null;
 	const startMs = new Date(startTime).getTime();
@@ -55,18 +53,12 @@ const GameInfoPanel = ({ game, bettingPrefs, weatherPrefs, gameDurationMins, tic
 	const bettingOn = bettingPrefs.bettingEnabled;
 	const odds = bettingOn ? oddsSummary(game) : null;
 	const hasOddsProvider = bettingOn && Boolean(game.odds?.provider?.name);
-	// ESPN fills the figure in at the same moment it flips the status to final, so its presence is
-	// the gate: a status check beside it could only ever agree. Grouped by the venue rather than
-	// the score, because how many people came is a fact about the building.
 	const attendance = game.attendance;
 	const endedAt = finishedAt(game.startTime, gameDurationMins, locale);
 	if (!networks && !hasVenue && !showPhoto && !surface && !weather && !odds && !hasOddsProvider && attendance === undefined && !endedAt && !tickets) return null;
 
-	// Conditions belong to the venue, so they ride in its row rather than claiming a line of their
-	// own. A dome game has no weather, and a neutral site may arrive with no venue we know.
 	const conditions = weather && {
 		icon: conditionIcon(weather.conditionLabel, weather.conditionCode),
-		// The bullet the networks row and the cards' own lines use, so the panel joins things one way.
 		text: `${weather.conditionLabel} • ${formatTemperature(weather.temperatureF, weatherPrefs.temperatureUnit)}`,
 	};
 
@@ -146,9 +138,6 @@ const GameInfoPanel = ({ game, bettingPrefs, weatherPrefs, gameDurationMins, tic
 				<InfoRow icon='bi-graph-up' label={i18n.t('detail.infoLine')}>
 					{odds && <span>{odds}</span>}
 					{hasOddsProvider && (
-						// Attribution rides at the end of the line it describes instead of spending a
-						// row of its own; the tooltip carries the wording a visible label used to,
-						// provider name included so its trailing colon still introduces something.
 						<HoverTooltip
 							className='game-info-attribution'
 							text={`${i18n.t('gameCard.oddsProvidedBy')} ${game.odds!.provider!.name}`}

@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import SensitivitySlider from '../../../entrypoints/popup/components/sensitivitySlider';
 
-// Settings holds the value, so a drag has to come back round as a new prop for the label to change.
 const SliderHarness = ({ start }: { start: number }) => {
 	const [value, setValue] = useState(start);
 	return <SensitivitySlider value={value} onChange={setValue} />;
 };
 
-// React only hears an input whose value went through the native setter.
+// Quirk: React only hears an input whose value went through the native setter.
 const dragTo = (value: number) => cy.get('#sensitivity-range').then(([input]) => {
 	Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, String(value));
 	input!.dispatchEvent(new Event('input', { bubbles: true }));

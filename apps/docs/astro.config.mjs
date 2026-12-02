@@ -68,13 +68,13 @@ export default defineConfig({
 				plugins: [bootstrapTokenPrefix],
 			},
 		},
-		// Astro 7 builds with rolldown-vite, which reads build.rolldownOptions.output (see astro's
+		// Quirk: Astro 7 builds with rolldown-vite, which reads build.rolldownOptions.output (see astro's
 		// vite-build-config.js). A top-level rollupOptions key here is dropped without a word, which
 		// is how the banner went missing.
 		build: {
 			rolldownOptions: {
 				output: {
-					// Rolldown adds the banner before minifying, and the minifier strips legal
+					// Quirk: Rolldown adds the banner before minifying, and the minifier strips legal
 					// comments unless they are kept on purpose. Without this the banner is emitted
 					// and then deleted.
 					comments: { legal: true },

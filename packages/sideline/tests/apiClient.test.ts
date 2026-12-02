@@ -449,10 +449,10 @@ describe('apiClient', () => {
 		const stoppageGame = result.games.find(g => g.id === 'soccer-stoppage');
 		const halfGame = result.games.find(g => g.id === 'soccer-45');
 		const zeroGame = result.games.find(g => g.id === 'soccer-zero');
-		expect(normalGame?.clockSeconds).toBe(5100);  // 85 * 60
+		expect(normalGame?.clockSeconds).toBe(5100);
 		expect(stoppageGame?.clockSeconds).toBe(5880);
-		expect(halfGame?.clockSeconds).toBe(2700);    // 45 * 60
-		expect(zeroGame?.clockSeconds).toBe(0);       // 0 * 60
+		expect(halfGame?.clockSeconds).toBe(2700);
+		expect(zeroGame?.clockSeconds).toBe(0);
 	});
 
 	test('defensively handles malformed events, clocks, colors, and odds variants', async () => {

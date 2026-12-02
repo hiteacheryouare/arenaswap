@@ -139,7 +139,7 @@ const App = () => {
 		}
 	};
 
-	// Every file drag is caught, even ones the page won't take, or a stray drop opens the JSON in the tab.
+	// Quirk: Every file drag is caught, even ones the page won't take, or a stray drop opens the JSON in the tab.
 	const onDragOver = (event: DragEvent) => {
 		if (!event.dataTransfer.types.includes('Files')) return;
 		event.preventDefault();

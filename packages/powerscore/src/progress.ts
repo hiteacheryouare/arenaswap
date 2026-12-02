@@ -13,8 +13,7 @@ export const getClockSecondsRemaining = (
 	if (typeof game.clockSeconds !== 'number' || !Number.isFinite(game.clockSeconds)) return null;
 	const boundedDuration = Math.max(0, periodDurationSecs);
 	let rawClock = game.clockSeconds;
-	// Soccer's clock is total elapsed time (0'→90'+ without resetting between halves), so completed
-	// periods have to come off to get the within-period position.
+	// Quirk: Soccer's clock is total elapsed time (0'→90'+ without resetting between halves).
 	if (sport.clockIsFullGameElapsed && (game.period ?? 1) > 1) {
 		rawClock = Math.max(0, rawClock - (game.period! - 1) * boundedDuration);
 	}
@@ -45,7 +44,6 @@ export const getGameProgress = (game: GameClockState, sport: SportTypeConfig, le
 
 const untimedOvertimeShare = 0.05;
 
-// Like getGameProgress, but keeps counting past 1 through overtime and extra innings.
 export const getTimelineProgress = (game: GameClockState, sport: SportTypeConfig, league: LeagueConfig): number => {
 	if (game.period == null) return 0;
 	const regularPeriods = Math.max(1, league.regularPeriods);

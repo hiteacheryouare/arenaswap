@@ -19,7 +19,7 @@ export interface confettiLaunch {
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
-// canvas-confetti measures angles counter-clockwise from pointing right, so 90 fires straight up.
+// Quirk: canvas-confetti measures angles counter-clockwise from pointing right, so 90 fires straight up.
 const angleTowardTheMiddle = (x: number, y: number, visible: screenBox): number => {
 	if (y < visible.top) return 270;
 	if (y > visible.bottom) return 90;

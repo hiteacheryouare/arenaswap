@@ -9,11 +9,7 @@ import {
 } from '../src/typeGuards';
 import type { BackgroundState, PowerScoreSnapshot, ScoreSnapshot } from '../src/types';
 
-/* MV3 ends the background worker about thirty seconds after the last event, so everything below is
-   the same journey over and over: the worker writes its state out, dies, wakes, and reads it back.
-   The write goes through `JSON.stringify` on the way into extension storage, which is why every
-   round trip here goes through JSON rather than handing the same object back — `NaN` and
-   `undefined` do not survive that trip, and the guards are what decide whether the loss is noticed. */
+/* Quirk: MV3 ends the background worker about thirty seconds after the last event. */
 
 const reload = <T>(value: T): unknown => JSON.parse(JSON.stringify(value));
 

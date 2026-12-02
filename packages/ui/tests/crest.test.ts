@@ -37,7 +37,7 @@ describe('crestFill', () => {
 		expect(crestFill('#FFB81C')).toEqual({ '--as-avatar-bg': '#FFB81C', '--as-avatar-color': '#111827' });
 	});
 
-	// ESPN sends a colour as something unparseable often enough that the neutral disc has to be
+	// Quirk: The feed sends a colour as something unparseable often enough that the neutral disc has to be
 	// what an unusable one falls back to, rather than an empty fill.
 	test('leaves the neutral disc alone without a usable colour', () => {
 		expect(crestFill(undefined)).toBeUndefined();

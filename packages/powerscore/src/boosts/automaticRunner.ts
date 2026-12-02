@@ -14,7 +14,6 @@ const automaticRunnerRules: Record<string, AutomaticRunnerRule> = {
 
 const secondBaseOnly = 2;
 
-// With no outs and nobody else aboard, the runner on second is still the one the rules put there.
 export const isUntouchedAutomaticRunner = (game: Game<string>): boolean => {
 	const rule = automaticRunnerRules[game.league];
 	if (!rule || !game.baseRunners || game.period === undefined || game.period < rule.fromInning) return false;

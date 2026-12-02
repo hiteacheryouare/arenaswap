@@ -153,7 +153,7 @@ const createWorld = (options: liveExtensionOptions, manifest: unknown, messages:
 		const [gone] = tabs.splice(index, 1);
 		reindex();
 		every(listeners => listeners.tabsRemoved, tabId, { windowId: 1, isWindowClosing: false });
-		// Chrome hands focus to the tab that slid into the closed one's place, or the one before it.
+		// Quirk: Chrome hands focus to the tab that slid into the closed one's place, or the one before it.
 		if (gone!.active && tabs.length > 0) {
 			const next = tabs[Math.min(index, tabs.length - 1)]!;
 			next.active = true;
@@ -203,7 +203,7 @@ const createWorld = (options: liveExtensionOptions, manifest: unknown, messages:
 		return { id: runtimeId, ...(tab ? { tab: clone(tab), url: tab.url } : {}) };
 	};
 
-	// Chrome delivers to every extension context but the sender's, and the first listener to answer
+	// Quirk: Chrome delivers to every extension context but the sender's, and the first listener to answer
 	// is the reply. A listener answers by returning a promise, or through sendResponse.
 	const deliver = (message: unknown, sender: object, from: context | null): Promise<unknown> => {
 		const receivers = [...contexts].filter(ctx => ctx !== from);
@@ -466,7 +466,7 @@ const startBackground = (world: internalWorld, source: string) => {
 	win.addEventListener('error', error => { world.errors.push(String(error.error?.stack ?? error.message)); });
 	win.addEventListener('unhandledrejection', rejection => { world.errors.push(String((rejection.reason as Error)?.stack ?? rejection.reason)); });
 
-	// The spec document's CSP leaves a script element inert, so the source goes in through eval.
+	// Quirk: The spec document's CSP leaves a script element inert, so the source goes in through eval.
 	(win as unknown as { eval: (code: string) => void }).eval(source);
 };
 

@@ -111,8 +111,7 @@ describe('buildPowerScoreOption', () => {
 		expect(labelsOf(option)).toHaveLength(history.length);
 	});
 
-	// A single-point line has no segment to stroke, so with symbols off it renders an empty chart —
-	// which reads as "we have no data for this game" rather than "this game just started".
+	// Quirk: A single-point line has no segment to stroke, so with symbols off it renders an empty chart.
 	test('marks a lone reading with a symbol, since a one-point line draws nothing', () => {
 		const lone = seriesOf(buildPowerScoreOption([powerPoint(0)]))[0]!;
 		expect(lone.showSymbol).toBe(true);
@@ -243,15 +242,12 @@ describe('buildWinProbabilityOption', () => {
 		expect(labelsOf(option)).toHaveLength(byName(option, 'CLE').data!.length);
 	});
 
-	// ESPN publishes no win probability for most leagues, and for none of them before the first
-	// snap. An axis of NaN is worse than no chart.
+	// Quirk: The feed publishes no win probability for most leagues, and for none of them before the first
+	// snap.
 	test('draws nothing at all when there is no probability to draw', () => {
 		expect(buildWinProbabilityOption([], game)).toEqual({});
 	});
 
-	// Same trap the score and PowerScore charts already dodge: one poll into a game there is a
-	// single reading per team, and a lone point with symbols off strokes no segment and draws an
-	// empty panel. Both series, because the away line is derived and regressed independently.
 	test('marks a lone reading on both lines, since a one-point line draws nothing', () => {
 		const option = buildWinProbabilityOption([0.62], game);
 		for (const name of ['CLE', 'BOS']) {

@@ -37,8 +37,7 @@ const clockStallPolls = 8;
 const lateClockSeconds = 120;
 const basketballCloseFinishMargin = 6;
 const nhlTvMarkMinutes = [14, 10, 6];
-// An NHL stoppage often ends before our sources even post it, so one only counts as the TV timeout
-// once it has stayed on screen this long.
+// Quirk: An NHL stoppage often ends before our sources even post it.
 const nhlStoppageConfirmMs = 30_000;
 const staleFeedWindow = 10;
 const staleFeedFrozenShare = 0.8;
@@ -54,7 +53,7 @@ const isCloseFinish = (game: Game, closeMargin: number): boolean => {
 	return game.period >= regularPeriods && game.clockSeconds <= lateClockSeconds && margin(game) <= closeMargin;
 };
 
-// College plays carry their own clock ("Timeout Kansas, clock 00:59", "(01:21) field goal attempt"),
+// Quirk: College plays carry their own clock ("Timeout Kansas, clock 00:59", "(01:21) field goal attempt"),
 // which is the one to trust: the college scoreboard clock can sit frozen for minutes while a drive goes on.
 const isTwoMinuteDrill = (game: Game): boolean => {
 	const stated = /clock (\d+):(\d+)|^\((\d+):(\d+)\)/.exec(game.lastPlay ?? '');
@@ -77,12 +76,11 @@ const baseballRule: Rule = (game, previous, next) => {
 	const sameHalf = half === previous.half;
 	next.half = half;
 	if (pitcherId !== undefined) next.pitcherId = pitcherId;
-	// The new half opens still showing the last one's three outs for a poll, so three don't count.
+	// Quirk: The new half opens still showing the last one's three outs for a poll, so three don't count.
 	const outs = game.bso?.outs ?? 0;
 	next.pitchedThisHalf = (sameHalf && previous.pitchedThisHalf === true) || (pitched && !isBallInPlay(playType(game))) || (outs > 0 && outs < 3);
 
-	// The half flips to Top or Bot before the new half's pitcher is filled in, so a new name only
-	// means a pitching change once somebody has already pitched this half.
+	// Quirk: The half flips to Top or Bot before the new half's pitcher is filled in.
 	const relieved = sameHalf && previous.pitchedThisHalf === true && pitcherId !== undefined && previous.pitcherId !== undefined && pitcherId !== previous.pitcherId;
 	if (relieved) return 'pitchingChange';
 	if (previous.kind === 'pitchingChange' && sameHalf && !(isNewPlay(game, previous) && pitched)) return 'pitchingChange';
@@ -110,9 +108,8 @@ const isStaleFeed = (entry: CommercialBreakEntry): boolean => (
 	(entry.clockPlaysSeen ?? 0) >= staleFeedWindow && bitCount(entry.clockFrozenPlays ?? 0) / staleFeedWindow >= staleFeedFrozenShare
 );
 
-// A college scoreboard whose clock stops moving between plays has stopped being kept live, and its
-// plays turn up a minute or more late: too late to time a break by. Only the end of a quarter is
-// trusted then.
+// Quirk: A college scoreboard whose clock stops moving between plays has stopped being kept live,
+// and its plays turn up a minute or more late.
 const trackCollegeClock = (game: Game, previous: CommercialBreakEntry, next: CommercialBreakEntry): boolean => {
 	if (!isNewPlay(game, previous)) return isStaleFeed(next);
 	const moved = previous.clockAtLastPlay === undefined || game.clockSeconds !== previous.clockAtLastPlay;
@@ -132,7 +129,7 @@ const collegeFootballRule: Rule = (game, previous, next) => {
 	return undefined;
 };
 
-// College feeds run the words together ("OfficialTVTimeOut", "RegularTimeOut").
+// Quirk: College feeds run the words together ("OfficialTVTimeOut", "RegularTimeOut").
 const basketballTvTypes: Record<string, CommercialBreakKind> = {
 	'full timeout': 'teamTimeout',
 	regulartimeout: 'teamTimeout',

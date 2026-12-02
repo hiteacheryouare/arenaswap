@@ -63,6 +63,21 @@ describe('picking the white and black marks out of a team\'s logo list', () => {
 		expect(loadTeamLogos().monoMarksFromLogos([])).toBeNull();
 	});
 
+	test('takes the art ESPN drew for each team colour, at crest size', () => {
+		const marks = loadTeamLogos().monoMarksFromLogos([
+			{ href: espnHref('mont'), rel: ['full', 'dark'] },
+			{ href: espnHref('mont-on-primary'), rel: ['full', 'primary_logo_on_primary_color'] },
+			{ href: espnHref('mont-on-secondary'), rel: ['full', 'primary_logo_on_secondary_color'] },
+		]);
+
+		expect(marks).toEqual({
+			onColor: {
+				primary: 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/mont-on-primary.png&w=500&h=500',
+				secondary: 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/mont-on-secondary.png&w=500&h=500',
+			},
+		});
+	});
+
 	test('a mark ESPN hosts elsewhere is skipped without taking its sibling with it', () => {
 		const marks = loadTeamLogos().monoMarksFromLogos([
 			{ href: 'https://elsewhere.test/det-white.png', rel: ['primary_logo_white'] },

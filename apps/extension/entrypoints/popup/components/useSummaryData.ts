@@ -135,7 +135,7 @@ const useSummaryData = (game: SummaryGameArg): summaryDataResult => {
 		let latestRequest = 0;
 		const applySummary = (data: Record<string, unknown>) => {
 			const wp = data?.winprobability;
-			// ESPN returns [] during rain delays and brief interruptions even when earlier play
+			// Quirk: The feed returns [] during rain delays and brief interruptions even when earlier play
 			// produced data, which would clear the chart mid-game and desync it from the score.
 			if (Array.isArray(wp) && wp.length > 0) {
 				setWinProbability(wp.map((p: { homeWinPercentage?: number }) => p.homeWinPercentage ?? 0.5));

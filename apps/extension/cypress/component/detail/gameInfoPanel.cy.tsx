@@ -8,7 +8,7 @@ import en from '../../../locales/en.json';
 import es from '../../../locales/es.json';
 import fil from '../../../locales/fil.json';
 import fr from '../../../locales/fr.json';
-// Not `it` — that would shadow Mocha's global it() and break every test in this file.
+// Quirk: not `it` — that would shadow Mocha's global it() and break every test in this file.
 import itLocale from '../../../locales/it.json';
 import ja from '../../../locales/ja.json';
 import ko from '../../../locales/ko.json';
@@ -59,10 +59,7 @@ const mountPanel = (game: Game, gameDurationMins: number | null) => {
 	);
 };
 
-// `.game-info-value` wraps rather than overflowing — it carries `overflow-wrap: anywhere` and no
-// `white-space: nowrap` — so comparing its scrollWidth against its clientWidth holds however badly
-// the row breaks. An inline run reports one client rect per line it occupies, which is the thing
-// these assertions are actually claiming.
+// Quirk: An inline run reports one client rect per line it occupies.
 const lineCount = (el: HTMLElement): number => el.getClientRects().length;
 
 const expectedTime = (startIso: string, mins: number): string => (
@@ -123,10 +120,6 @@ describe('game info panel', () => {
 		cy.get('.game-info-row').eq(1).should('contain.text', 'Kansas City, MO');
 	});
 
-	// Two lines, and each has to fit the column on its own. The scrollWidth comparison this replaced
-	// could not fail: `.game-info-value` wraps, so a name too long for the column breaks onto a
-	// second line rather than overflowing, and the assertion held either way. Measured intrinsically
-	// off an absolutely positioned clone, the same way the label column below is measured.
 	it('keeps the longest venue block inside the panel', () => {
 		mountDetail({
 			...liveGame,
@@ -148,7 +141,6 @@ describe('game info panel', () => {
 		});
 	});
 
-	// Conditions describe the venue, so they cost a sub-line rather than a row of their own.
 	it('rides the weather inside the venue row', () => {
 		mountDetail(liveGame);
 		cy.get('.game-info-row').eq(1).find('.game-info-weather').should('contain.text', 'Light Snow • 34°F');
@@ -168,11 +160,8 @@ describe('game info panel', () => {
 		cy.get('.game-info-weather').should('not.exist');
 	});
 
-	// The test above used to carry the name this one does, and mounted `weather: undefined` to earn
-	// it — which is the shape a dome arrives in but says nothing about whether it ever gets there.
-	// ESPN sends the stadium postcode's outdoor forecast for a dome exactly as for an open roof, so
-	// the payload below is run through the real parser rather than hand-shaped around it. Both the
-	// venue block and the reading are verbatim from the live NFL scoreboard on 2026-09-09.
+	// Quirk: The feed sends the stadium postcode's outdoor forecast for a dome exactly as for an open
+	// roof. Both the venue block and the reading are verbatim from the live NFL scoreboard on 2026-09-09.
 	it('drops the outdoor forecast ESPN sends for a dome', () => {
 		const domeEvent = {
 			id: 'dome',
@@ -190,8 +179,6 @@ describe('game info panel', () => {
 		cy.stub(window, 'fetch').resolves({
 			ok: true,
 			status: 200,
-			// The client reads `cache-control` off every scoreboard response to learn how often ESPN
-			// will answer with something new, so a stub without headers is not a Response.
 			headers: new Headers(),
 			json: () => Promise.resolve({ events: [domeEvent] }),
 		} as unknown as Response);
@@ -205,11 +192,10 @@ describe('game info panel', () => {
 		cy.get('.game-info-panel').should('not.contain.text', 'Mostly cloudy').and('not.contain.text', '80°F');
 	});
 
-	// Attribution belongs to the odds, not to a line of its own — it used to take a full row.
 	it('keeps the odds provider inside the line row', () => {
 		mountDetail(liveGame);
 		cy.get('.game-info-row').eq(2).find('.game-info-attribution').should('contain.text', 'ESPN BET');
-		// Gated on data-bs-original-title because Bootstrap arrives on a lazily imported chunk and
+		// Quirk: gated on data-bs-original-title because Bootstrap arrives on a lazily imported chunk and
 		// only takes ownership of the element once it lands.
 		cy.get('.game-info-attribution').should('have.attr', 'data-bs-original-title');
 		cy.get('.game-info-attribution').trigger('mouseover');
@@ -251,17 +237,14 @@ describe('game info panel', () => {
 		});
 	});
 
-	// The pre-game screen has no breakdown to sit under at all — pregameDetail.cy.tsx owns that
-	// arrangement. All this needs to know is that the panel still renders there.
 	it('still renders before the game starts', () => {
 		mountDetail({ ...liveGame, status: 'pre', period: 0, startTime: new Date(Date.now() + 3600_000).toISOString() });
 		cy.get('.game-info-panel').should('exist');
 		cy.get('.game-info-row').should('have.length', 3);
 	});
 
-	// The row this feeds is the only honest finish time in the product: ESPN publishes no
-	// completion timestamp, so it is the start it did publish plus the duration it did publish.
-	// Mounted directly rather than through the detail view, which would have to fetch a summary.
+	// Quirk: The feed publishes no completion timestamp, so the finish time is the start it did publish
+	// plus the duration it did publish.
 	describe('the finish time', () => {
 		const finalGame: Game = {
 			...liveGame,
@@ -328,8 +311,7 @@ describe('game info panel', () => {
 			cy.get('.game-info-row').eq(2).find('.bi-people').should('exist');
 		});
 
-		// The field is on every scoreboard payload and reads 0 until the game is final, so a live
-		// game that arrives carrying a zero must not draw an empty stadium.
+		// Quirk: The field is on every scoreboard payload and reads 0 until the game is final.
 		it('draws no row while the game is still being played', () => {
 			mountDetail(liveGame);
 			cy.get('.game-info-row').should('have.length', 3);
@@ -356,7 +338,6 @@ describe('game info panel', () => {
 		});
 	});
 
-	// The label column is fixed so the values share a left edge; a label that wraps breaks the grid.
 	it('fits every locale label in the label column', () => {
 		mountDetail(liveGame);
 		cy.get('.game-info-label').first().then(([label]: JQuery<HTMLElement>) => {
@@ -396,7 +377,7 @@ describe('gameInfoPanel ticket price', () => {
 
 const photo = (fill: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="${fill}"/></svg>`)}`;
 
-// Jaguars at Ravens, 2026-11-05: football sends a photo from inside the stadium and one from outside.
+// Quirk: Jaguars at Ravens, 2026-11-05: football sends a photo from inside the stadium and one from outside.
 describe('gameInfoPanel venue photo', () => {
 	const inside = photo('#1d5a35');
 	const outside = photo('#5a6472');
@@ -413,7 +394,6 @@ describe('gameInfoPanel venue photo', () => {
 		cy.get('.gd-venue-photo img').should('have.attr', 'src', inside);
 		cy.get('.gd-venue-caption').should('contain.text', 'M&T Bank Stadium').and('contain.text', 'Baltimore, MD');
 		cy.get('.game-info-label').should('not.contain.text', 'Venue');
-		// The weather rode in the venue row, so it takes a row of its own.
 		cy.contains('.game-info-row', 'Weather').should('contain.text', 'Rain');
 		cy.contains('.game-info-row', 'Surface').should('contain.text', 'Grass');
 	});
@@ -447,7 +427,7 @@ describe('gameInfoPanel venue photo', () => {
 
 const networkLogo = (fill: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80"><rect width="300" height="80" fill="${fill}"/></svg>`)}`;
 
-// An ACC Network and an ESPNU broadcast, as the 2026-11-06 college scoreboard sent them.
+// Quirk: An ACC Network and an ESPNU broadcast, as the 2026-11-06 college scoreboard sent them.
 const networkGame: Game = {
 	...liveGame,
 	broadcasts: ['ACC Network', 'ESPNU', 'Local TV'],

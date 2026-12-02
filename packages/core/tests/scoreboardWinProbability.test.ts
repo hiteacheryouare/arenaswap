@@ -136,8 +136,7 @@ describe('picking up a game after its first play', () => {
 	});
 });
 
-// MV3 ends the worker whenever it idles, so the line has to come back from session storage and
-// carry on from where it left off.
+// Quirk: MV3 ends the worker whenever it idles.
 describe('a worker restart in the middle of a game', () => {
 	test('the line comes back and carries on without counting the last play twice', () => {
 		const before = createWinProbabilityTracker();

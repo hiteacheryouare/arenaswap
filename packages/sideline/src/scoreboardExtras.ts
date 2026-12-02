@@ -4,7 +4,7 @@ import type { EspnCompetition } from './espnSchemas';
 
 type EspnDetail = NonNullable<EspnCompetition['details']>[number];
 
-// The clock leaves stoppage time out of `value`, so a goal at 90'+6' reads 90 minutes and the six
+// Quirk: The clock leaves stoppage time out of `value`, so a goal at 90'+6' reads 90 minutes and the six
 // are only in the display string.
 export const detailClock = (detail: EspnDetail): { minute: number; addedMinutes?: number } | undefined => {
 	if (typeof detail.clock?.value !== 'number') return undefined;

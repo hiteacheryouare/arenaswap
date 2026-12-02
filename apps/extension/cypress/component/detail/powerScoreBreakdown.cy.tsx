@@ -625,11 +625,11 @@ describe('PowerScoreBreakdown folding sections', () => {
 		cy.get('.powerscore-signal-row').first().should('not.be.visible');
 	});
 
-	// A real key press through Chrome, because Cypress's synthetic Enter only clicks buttons and
+	// Quirk: A real key press through Chrome, because Cypress's synthetic Enter only clicks buttons and
 	// inputs, and a summary's toggle is the browser's own default action.
 	it('folds from the keyboard', () => {
 		atPopupWidth({ breakdown: payingBreakdown });
-		// Cypress's .focus() turns a <summary> down, though browsers focus one natively.
+		// Quirk: Cypress's .focus() turns a <summary> down, though browsers focus one natively.
 		heading('Signals').then($summary => $summary[0]!.focus());
 		cy.then(() => Cypress.automation('remote:debugger:protocol', {
 			command: 'Input.dispatchKeyEvent',

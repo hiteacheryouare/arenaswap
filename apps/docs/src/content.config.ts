@@ -1,9 +1,8 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-// Ids are the path under the collection, unaltered. The default slugifies each segment, which
-// lowercases `pt-BR/` and strips the dots out of `2.2.0`, and src/lib/localizedContent.ts reads
-// the locale and the original's id back out of a translation's id.
+// Quirk: Astro's default id slugifies each segment, which lowercases `pt-BR/` and strips the dots
+// out of `2.2.0`.
 const generateId = ({ entry }: { entry: string }) => entry.replace(/\.mdx?$/, '');
 
 const sourceHash = z.string().regex(/^[0-9a-f]{12}$/).optional();

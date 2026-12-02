@@ -134,7 +134,7 @@ const skaterColumns = [
 	{ statKey: 'goals', labelKey: 'box.goals' },
 	{ statKey: 'assists', labelKey: 'box.hockeyAssists' },
 	{ statKey: 'plusMinus', labelKey: 'box.plusMinus' },
-	// The feed's `SOG` column is shootout goals, so shots on goal arrive as `S`.
+	// Quirk: The feed's `SOG` column is shootout goals, so shots on goal arrive as `S`.
 	{ statKey: 'shotsTotal', labelKey: 'box.shots' },
 	{ statKey: 'penaltyMinutes', labelKey: 'box.penaltyMinutes' },
 	{ statKey: 'timeOnIce', labelKey: 'box.timeOnIce' },
@@ -199,7 +199,7 @@ export type PeriodLabel =
 	| { kind: 'overtime'; index: number }
 	| { kind: 'named'; labelKey: BoxPeriodLabelKey };
 
-// The feed's soccer `linescores` are positionally fixed: [1H, 2H, ET1, ET2, PENS].
+// Quirk: The feed's soccer `linescores` are positionally fixed: [1H, 2H, ET1, ET2, PENS].
 // MLS Round One goes from a draw straight to penalties and the feed still sends ET1 and ET2 zero-filled,
 // indistinguishable from a scoreless extra time, so those columns are drawn.
 const soccerPeriodLabels: PeriodLabel[] = [

@@ -350,7 +350,7 @@ describe('the guide grid', () => {
 			const canvas = line!.closest('.guide-canvas')!;
 			const canvasX = line!.getBoundingClientRect().left - canvas.getBoundingClientRect().left;
 			scroller.scrollLeft = canvasX - gutterPx / 2;
-			// elementFromPoint skips anything the pointer passes through, which the overlay is built to be.
+			// Quirk: elementFromPoint skips anything the pointer passes through, which the overlay is built to be.
 			line!.parentElement!.style.pointerEvents = 'auto';
 			line!.style.pointerEvents = 'auto';
 			const box = line!.getBoundingClientRect();

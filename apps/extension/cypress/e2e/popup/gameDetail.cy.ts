@@ -96,7 +96,7 @@ const crowdedSlate = () => {
 describe('returning from a game detail screen', () => {
 	beforeEach(() => cy.openPopup({ ...onboarded, state: crowdedSlate(), tabs: openTabs }));
 
-	// Every @font-face is forced in before anything is measured. Bootstrap Icons lands during the
+	// Quirk: Bootstrap Icons lands during the
 	// popup's first moments and shortens each card by two pixels, and Chrome's scroll anchoring then
 	// nudges the offset to compensate -- which reads as the restore being a few pixels out.
 	// `document.fonts.ready` is not enough on its own: it resolves before a face nothing has painted
@@ -109,13 +109,13 @@ describe('returning from a game detail screen', () => {
 		cy.get('.popup-container').scrollTo(0, 600);
 		cy.get('.popup-container').should('have.prop', 'scrollTop', 600);
 
-		// `scrollBehavior: false` matters: Cypress scrolls a click target into view before clicking,
+		// Quirk: Cypress scrolls a click target into view before clicking,
 		// which would move the list out from under the offset the test is about to check.
 		cy.contains('.game-card', 'A4').click({ scrollBehavior: false });
 		cy.get('.game-detail-shell').should('exist');
 		cy.get('.game-detail-back-button').click();
 
-		// Waiting on the list before querying the scroller is not decoration. `cy.get` resolves once and
+		// Quirk: `cy.get` resolves once and
 		// `should` retries against that same element, so querying too early pins the assertion to the
 		// detached container -- which reports scrollTop 0 for the whole retry window.
 		cy.contains('.popup-section-title', 'Live Games').should('exist');
@@ -125,8 +125,6 @@ describe('returning from a game detail screen', () => {
 	it('lands you back where you were after a trip through settings', () => {
 		cy.get('.popup-container').scrollTo(0, 600);
 		cy.get('.popup-container').should('have.prop', 'scrollTop', 600);
-		// `force` rather than a plain click: at this offset the header has scrolled out of the popup's
-		// 560px viewport, and letting Cypress scroll it back would defeat the point of the test.
 		cy.get('button.popup-settings-button[aria-label="Settings"]').click({ force: true, scrollBehavior: false });
 		cy.get('.settings-index-row').should('exist');
 		cy.get('button.setup-header').click();

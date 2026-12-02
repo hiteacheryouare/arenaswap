@@ -12,7 +12,7 @@ const open = (locale: shippedLocale, extra: Record<string, unknown> = {}) => {
 
 const typeInto = (selector: string, text: string) => cy.get(selector).type(text, { delay: 0 });
 
-// The slide starts 14px to the right. .popup-root clips it, but scrollWidth still counts it, so measuring mid-slide reports a sideways scroll nobody sees.
+// Quirk: scrollWidth counts a clipped slide, so measuring mid-slide reports a sideways scroll nobody sees.
 const openGroup = (group: string) => {
 	cy.get(`#settingsGroup-${group}`).click();
 	cy.get('.popup-slide-in').then($view => $view[0].getAnimations()

@@ -16,10 +16,7 @@ interface detailTabsProps {
 	paneId: (id: DetailTabId) => string;
 }
 
-// Bootstrap's own tab plugin, not a reimplementation of it. It owns the active classes, the
-// roving tabindex, `aria-selected`, and the arrow/Home/End keys, so none of that is written here.
-//
-// Two things the declarative markup does not cover on its own. Importing `Tab` registers the
+// Quirk: Two things the declarative markup does not cover on its own. Importing `Tab` registers the
 // click data-api at module scope, but the keydown handler is bound per instance in the
 // constructor, and the plugin's own auto-init runs on `window.load` — long fired by the time a
 // popup mounts. So every button is instantiated below.
@@ -74,7 +71,7 @@ const detailTabs = ({ tabs, tabId, paneId }: detailTabsProps) => {
 			settleOverflow(wrapper);
 			placeUnderline(wrapper, list);
 		};
-		// Observers are called in the order they were made, so this runs after each of the
+		// Quirk: Observers are called in the order they were made, so this runs after each of the
 		// component's own passes.
 		const observer = new ResizeObserver(settle);
 		observer.observe(wrapper);

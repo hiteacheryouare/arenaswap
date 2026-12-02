@@ -44,7 +44,6 @@ const useEdgeClipping = (canvasRef: RefObject<HTMLElement | null>) => {
 		scroller.addEventListener('scroll', schedule, { passive: true });
 		const observer = new ResizeObserver(schedule);
 		observer.observe(scroller);
-		// Label widths change once the webfonts land, which resizes nothing the observer watches.
 		void document.fonts?.ready.then(schedule);
 		return () => {
 			scroller.removeEventListener('scroll', schedule);

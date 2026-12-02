@@ -43,9 +43,8 @@ describe('the settings cog', () => {
 		glyphTransform('.bi-question-circle').should('equal', 'none');
 	});
 
-	// Chrome's own media emulation, because a `prefers-reduced-motion` block cannot be exercised
-	// from the page. The whole flourish is off rather than merely instant: a gear that snaps a
-	// quarter turn under the pointer is motion too, and it is the motion this reader opted out of.
+	// Quirk: Chrome's own media emulation, because a `prefers-reduced-motion` block cannot be exercised
+	// from the page.
 	it('holds still for a reader who asked for less motion', () => {
 		cy.wrap(Cypress.automation('remote:debugger:protocol', {
 			command: 'Emulation.setEmulatedMedia',
@@ -60,9 +59,7 @@ describe('the settings cog', () => {
 		}));
 	});
 
-	// The website mounts this same header as a picture of the popup, with both buttons disabled — and
-	// a disabled button still matches `:hover`. Focus is not a route in either direction there, so
-	// the guard is checked as the rule's own selector against the two rendered states.
+	// Quirk: A disabled button still matches `:hover`.
 	it('stays inert on a header that is only being shown', () => {
 		mountHeader(false);
 		cy.get('.bi-gear-fill').parent().should(([button]: JQuery<HTMLElement>) => {

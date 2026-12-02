@@ -9,7 +9,7 @@ import kickoffDelayMs from '../utils/kickoffPoll';
 import createKeepAwake from '../utils/keepAwake';
 import { gameEndRetentionMs, gameEndTimes, gameEndTimesKey, gamesNeedingDuration, pruneGameEndRecords, readGameEndRecords, recordGameEnds } from '../utils/gameEndTimes';
 import type { gameEndRecords } from '../utils/gameEndTimes';
-import { isMonoLogoCacheFresh, missingMonoLogoLeagues, monoLogoCacheKey } from '../utils/monoLogoCache';
+import { isMonoLogoCacheFresh, missingMonoLogoLeagues, monoLogoCacheKey, monoLogoCacheVersion, paintOnColorLogos } from '../utils/monoLogoCache';
 import { createCrestColors, crestColorCacheKey } from '../utils/crestColors';
 import {
 	finishedTabNoticeKey,
@@ -67,7 +67,6 @@ import type {
 	LiveScore,
 	PowerScoreSnapshot,
 	LeagueLogoMap,
-	LoadProgressMessage,
 	TeamMonoLogoMap,
 	PowerScoreHistoryMap,
 	ScoreSnapshot,
@@ -139,9 +138,9 @@ const activeTabIdsOf = ({ allTabs, activeTabId }: tabSnapshot): Set<number> => n
 
 const tabIdsOf = (tabs: tabSnapshot): Set<number> => new Set(tabs.allTabs.flatMap(tab => tab.id === undefined ? [] : [tab.id]));
 
-// Activating a tab in a window behind this one changes nothing anyone can see. And a player in full
-// screen drops out of it once its tab stops being the active one; only a click can put the new
-// tab's player back, but the window needs none, so it goes back and the game still fills the screen.
+// Quirk: A player in full screen drops out of it once its tab stops being the active one; only a
+// click can put the new tab's player back, but the window needs none, so it goes back and the game
+// still fills the screen.
 const bringWindowForward = async (windowId: number, watchedWindow: { id?: number; state?: string }) => {
 	if (windowId !== watchedWindow.id) await browser.windows.update(windowId, { focused: true });
 	if (watchedWindow.state !== 'fullscreen') return;
@@ -175,10 +174,6 @@ const slateBeside = (onScreen: Game[], slate: Game[]): Game[] => {
 	return slate.filter(g => !shownIds.has(g.id) && !hasMissedItsWindow(g));
 };
 
-const broadcastLoadProgress = (load: LoadProgressMessage['load'], settled: number, total: number) => {
-	browser.runtime.sendMessage({ type: 'LOAD_PROGRESS', load, settled, total } satisfies ExtensionMessage).catch(() => {});
-};
-
 export default defineBackground(() => {
 	const workerStartedAt = Date.now();
 	let games: Game[] = [];
@@ -191,7 +186,6 @@ export default defineBackground(() => {
 	let guideSlateRefused = false;
 	let guideRetryAfter = 0;
 	let guideSlateRequest: Promise<GuideSlate> | null = null;
-	let scoreLoadWatchers = 0;
 	let slateShedLeagues: LeagueId[] = [];
 	const leagueLastGoodAt: LeagueLastGoodAt = {};
 	let gameProgress: GameProgressMap = {};
@@ -206,16 +200,19 @@ export default defineBackground(() => {
 	let monoLogoRequest: { key: string; pending: Promise<TeamMonoLogoMap> } | null = null;
 	const monoLogoAsked = new Set<LeagueId>();
 
-	const ensureMonoLogos = async (leagueIds: LeagueId[]): Promise<TeamMonoLogoMap> => {
-		if (!monoLogosLoaded) {
-			try {
-				const stored = (await browser.storage.local.get(monoLogoCacheKey))[monoLogoCacheKey];
-				if (isMonoLogoCacheFresh(stored, Date.now())) monoLogos = { ...stored.logos, ...monoLogos };
-			} catch (err) {
-				logWarn('Failed to read the stored team mono logos.', err);
-			}
-			monoLogosLoaded = true;
+	const loadStoredMonoLogos = async () => {
+		if (monoLogosLoaded) return;
+		try {
+			const stored = (await browser.storage.local.get(monoLogoCacheKey))[monoLogoCacheKey];
+			if (isMonoLogoCacheFresh(stored, Date.now())) monoLogos = { ...stored.logos, ...monoLogos };
+		} catch (err) {
+			logWarn('Failed to read the stored team mono logos.', err);
 		}
+		monoLogosLoaded = true;
+	};
+
+	const ensureMonoLogos = async (leagueIds: LeagueId[]): Promise<TeamMonoLogoMap> => {
+		await loadStoredMonoLogos();
 
 		const missing = missingMonoLogoLeagues(monoLogos, leagueIds).filter(leagueId => !monoLogoAsked.has(leagueId));
 		if (missing.length === 0) return monoLogos;
@@ -229,7 +226,7 @@ export default defineBackground(() => {
 			for (const leagueId of missing) monoLogoAsked.add(leagueId);
 			if (Object.keys(fetched).length === 0) return monoLogos;
 			monoLogos = { ...monoLogos, ...fetched };
-			await browser.storage.local.set({ [monoLogoCacheKey]: { fetchedAt: Date.now(), logos: monoLogos } });
+			await browser.storage.local.set({ [monoLogoCacheKey]: { version: monoLogoCacheVersion, fetchedAt: Date.now(), logos: monoLogos } });
 		} catch (err) {
 			logWarn('Failed to fetch team mono logos.', err);
 			if (monoLogoRequest?.key === key) monoLogoRequest = null;
@@ -574,9 +571,9 @@ export default defineBackground(() => {
 		if (hadRegistration || wasStandby) broadcastScoresUpdated();
 	};
 
-	// MV3 tears the service worker down whenever it goes idle, so tabs close with no onRemoved
+	// Quirk: MV3 tears the service worker down whenever it goes idle, so tabs close with no onRemoved
 	// listener alive to hear it and the registry comes back from session storage still pointing
-	// at them. Runs on every worker start, before the first switch evaluation.
+	// at them.
 	const reconcileClosedTabs = async () => {
 		const openTabIds = await getOpenTabIds();
 		if (openTabIds.size === 0) return;
@@ -875,7 +872,12 @@ export default defineBackground(() => {
 	const fetchFilteredGames = async (leagues: LeagueId[], options: Parameters<typeof fetchGamesWithLeagueLogos>[1]) => {
 		const groupsByLeague = Object.fromEntries(leagues.filter(isCollegeLeagueId).map(leagueId => [leagueId, collegeGroupsFor(leagueId)]));
 		const result = await fetchGamesWithLeagueLogos(leagues, { ...options, groupsByLeague });
-		return { ...result, games: await crestColors.paint(keepCollegeGames(result.games)) };
+		const painted = await crestColors.paint(keepCollegeGames(result.games));
+		const leaguesOnSlate = [...new Set(painted.map(game => game.league))];
+		if (leaguesOnSlate.length === 0) return { ...result, games: painted };
+		await loadStoredMonoLogos();
+		void ensureMonoLogos(leaguesOnSlate);
+		return { ...result, games: paintOnColorLogos(painted, monoLogos) };
 	};
 
 	const refreshSlate = async () => {
@@ -936,7 +938,6 @@ export default defineBackground(() => {
 				includeUpcoming: true,
 				upcomingDays: Math.max(prefs.upcomingGamesDays, guideMinUpcomingDays),
 				includeFinal: true,
-				onLeagueProgress: (settled, total) => broadcastLoadProgress('guide', settled, total),
 			});
 			const outcome = resolveGuideSlate(guideSlate, result.games, prefs.enabledLeagues, result.shedLeagues);
 			holdGuideSlate(outcome);
@@ -969,13 +970,6 @@ export default defineBackground(() => {
 	);
 
 	const pollFetchOptions = { includeUpcoming: false, includeFinal: true } as const;
-
-	const slateFetchOptions = {
-		...pollFetchOptions,
-		onLeagueProgress: (settled: number, total: number) => {
-			if (scoreLoadWatchers > 0) broadcastLoadProgress('scores', settled, total);
-		},
-	};
 
 	const displayableGames = (fetched: Game[]): Game[] => (
 		prefs.keepFinalGames ? fetched : fetched.filter(game => game.status !== 'post')
@@ -1178,7 +1172,7 @@ export default defineBackground(() => {
 			await refreshStaleSlate();
 			let fetched: Game[];
 			try {
-				const fetchResult = await fetchFilteredGames(enabledLeagues, slateFetchOptions);
+				const fetchResult = await fetchFilteredGames(enabledLeagues, pollFetchOptions);
 				if (enabledLeagues.length > 0 && fetchResult.shedLeagues.length === enabledLeagues.length) {
 					logError(`ESPN shed all ${enabledLeagues.length} leagues; keeping the previous games.`);
 					slateShedLeagues = fetchResult.shedLeagues;
@@ -1551,7 +1545,6 @@ export default defineBackground(() => {
 		}
 		if (msg.type === 'GET_STATE') {
 			if (msg.forceRefresh === true || games.length === 0) {
-				scoreLoadWatchers += 1;
 				return stateReady
 					.then(async () => {
 						let stored = prefs;
@@ -1561,8 +1554,7 @@ export default defineBackground(() => {
 						await applyPrefsChange(adoptPrefs(stored));
 						await refreshScores(false);
 						return buildBackgroundState();
-					})
-					.finally(() => { scoreLoadWatchers -= 1; });
+					});
 			}
 			return Promise.resolve(buildBackgroundState());
 		}
@@ -1686,8 +1678,7 @@ export default defineBackground(() => {
 		}
 	});
 
-	// Nothing to do here: an alarm only fires on a worker that had stopped, and starting it again is
-	// the point. Startup picks the polls back up.
+	// Quirk: An alarm only fires on a worker that had stopped, and starting it again is the point.
 	browser.alarms.onAlarm.addListener(() => {});
 
 	browser.commands.onCommand.addListener(command => {

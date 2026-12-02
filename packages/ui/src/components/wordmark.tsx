@@ -16,8 +16,7 @@ import {
 import { ringPath } from './wordmarkPose';
 import { arenPath, aPath, chevronFrom, chevronTo, headFrom, headTo, sPath, wapPath } from './wordmarkShapes';
 
-// The mask ramps stay white whatever the theme: a mask reads luminance, not colour. The letters and
-// arrows are `currentColor`, and the colour comes from the theme, white unless a page says otherwise.
+// Quirk: The mask ramps stay white whatever the theme: a mask reads luminance, not colour.
 const white = '#ffffff';
 const ink = 'currentColor';
 const dotOrange = '#ff751f';
@@ -28,8 +27,7 @@ const restFades: Record<'aren' | 'wap', fadeSpan> = {
 };
 
 const Wordmark = ({ className, ref }: { className?: string; ref?: Ref<SVGSVGElement> }) => {
-	// The site renders the popup header twice on one page, so the gradient and mask ids cannot be
-	// literals. Stripped of punctuation because React's own separators are not name characters.
+	// Quirk: Stripped of punctuation because React's own separators are not name characters.
 	const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
 	const fade = (name: 'aren' | 'wap') => `${uid}-fade-${name}`;
 
@@ -59,8 +57,7 @@ const Wordmark = ({ className, ref }: { className?: string; ref?: Ref<SVGSVGElem
 					</linearGradient>
 				))}
 				{(['aren', 'wap'] as const).map(name => (
-					// Wide enough to hold the mark where it runs off both sides mid-sweep. A mask
-					// only covers what its own box covers; anything outside this is transparent.
+					// Quirk: A mask only covers what its own box covers; anything outside it is transparent.
 					<mask key={name} id={`${uid}-mask-${name}`} maskUnits='userSpaceOnUse' x={-400} y={-150} width={3400} height={800}>
 						<rect x={-400} y={-150} width={3400} height={800} fill={`url(#${fade(name)})`} />
 					</mask>

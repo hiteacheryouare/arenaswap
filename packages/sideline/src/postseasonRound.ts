@@ -5,10 +5,9 @@ export type { PostseasonRound };
 
 const earliestRound: PostseasonRound = 3;
 
-// ESPN puts the round in `competition.notes[].headline` for the US leagues, and the note carries
-// `type: 'event'`. Regular-season oddities (an NFL London game) also carry a typed note with no
-// round in it, so the headline is only ever trusted for grading a game we already know is
-// postseason — never as a postseason detector on its own.
+// Quirk: The feed puts the round in `competition.notes[].headline` for the US leagues, and the note
+// carries `type: 'event'`. Regular-season oddities (an NFL London game) also carry a typed note
+// with no round in it.
 export const readEventHeadline = (notes: { type?: string; headline?: string }[] | undefined): string | undefined => {
 	if (!notes) return undefined;
 	const typed = notes.find(n => n.type === 'event' && n.headline?.trim());
@@ -16,9 +15,8 @@ export const readEventHeadline = (notes: { type?: string; headline?: string }[] 
 	return (typed ?? any)?.headline?.trim() || undefined;
 };
 
-// A scheduling note ESPN sends through the same field as the round: the real string is
-// "NCAA Baseball Championship - Atlanta Regional Rescheduled from 5/29". It names no round and must
-// not be printed as one.
+// Quirk: The feed sends a scheduling note through the same field as the round, e.g.
+// "NCAA Baseball Championship - Atlanta Regional Rescheduled from 5/29". It names no round.
 const schedulingNotePattern = /\brescheduled from\b/i;
 
 const redundantPrefixes: RegExp[] = [
@@ -55,8 +53,7 @@ export const reduceEventName = (headline: string | undefined): string | undefine
 };
 
 const proBowlPattern = /\bpro bowl\b/i;
-// The CFP names its own rounds. ~26 sponsor-named bowls do not, so absence of a round signal is
-// what identifies a bowl, rather than a list of bowl names that changes every year.
+// Quirk: The CFP names its own rounds; ~26 sponsor-named bowls do not.
 const collegeFootballPlayoffPattern = /\bcollege football playoff\b|\bnational championship\b/i;
 const womensNitPattern = /\bwomen's nit\b/i;
 const sideTrophyPattern = /^(?:nit|wbit|college basketball crown)\b/i;
@@ -114,16 +111,15 @@ export const resolveRoundFromHeadline = (headline: string | undefined): Postseas
 	return roundRules.find(r => r.pattern.test(phrase))?.round;
 };
 
-// NCAA baseball and softball are the one family that grades off `season.type` rather than off text.
-// ESPN gives them a type per stage — 3 Regionals, 4 Super Regionals, 5 the College World Series,
-// 6 the Championship Series — which tracks the field shrinking 64 → 16 → 8 → 2. The headline cannot
+// Quirk: The feed gives NCAA baseball and softball a `season.type` per stage, 3 Regionals,
+// 4 Super Regionals, 5 the College World Series, 6 the Championship Series. The headline cannot
 // do this job: every CWS string contains the words "World Series", including the opening
 // double-elimination games that are three rounds from the trophy.
 const collegeBaseballRounds: Record<number, PostseasonRound> = { 3: earliestRound, 4: 2, 5: 1, 6: 0 };
 export const collegeBaseballLeagues = new Set<LeagueId>(['cbase', 'csoft']);
 
-// The soccer family carries the round in `season.slug`, and its notes are aggregate and penalty
-// results rather than round names, so the slug is the only usable signal there.
+// Quirk: The soccer family carries the round in `season.slug`, and its notes are aggregate and
+// penalty results rather than round names.
 const soccerSlugRounds: { pattern: RegExp; round: PostseasonRound }[] = [
 	{ pattern: /conference.*semi-?finals?$/, round: 2 },
 	{ pattern: /conference.*finals?$/, round: 1 },

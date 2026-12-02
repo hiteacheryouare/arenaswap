@@ -151,7 +151,7 @@ type Substitutions = Record<string, string | number>;
 
 export type Translator = (key: string, countOrSubs?: number | Substitutions, subs?: Substitutions) => string;
 
-// Plural strings outside the extension are written "one | other", the shape WXT compiles them to.
+// Quirk: Plural strings outside the extension are written "one | other", the shape WXT compiles them to.
 export const translateFrom = (lookup: (key: string) => string | undefined): Translator => (key, countOrSubs, subs) => {
 	const count = typeof countOrSubs === 'number' ? countOrSubs : undefined;
 	const named = typeof countOrSubs === 'object' ? countOrSubs : subs;

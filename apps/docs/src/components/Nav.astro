@@ -79,7 +79,7 @@ const toggle = document.getElementById('nav-toggle');
 const drawer = document.getElementById('nav-drawer');
 const header = document.getElementById('site-header');
 
-// Bootstrap's Drawer opens, closes on Escape and hands focus back to the button, but leaves the
+// Quirk: Bootstrap's Drawer opens, closes on Escape and hands focus back to the button, but leaves the
 // button's own state alone.
 drawer?.addEventListener('show.bs.drawer', () => toggle?.setAttribute('aria-expanded', 'true'));
 drawer?.addEventListener('hide.bs.drawer', () => toggle?.setAttribute('aria-expanded', 'false'));

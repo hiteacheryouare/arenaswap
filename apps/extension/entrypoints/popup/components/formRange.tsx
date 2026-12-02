@@ -5,9 +5,8 @@ interface formRangeProps extends InputHTMLAttributes<HTMLInputElement> {
 	children?: ReactNode;
 }
 
-// Bootstrap's Range fills the track up to the thumb. It follows the input's own events, so a value
-// that arrives through props is handed to it here. Layout effects, so the fill is in place before
-// the first paint rather than a frame after it.
+// Quirk: Bootstrap's Range fills the track up to the thumb. It follows the input's own events, so a
+// value that arrives through props is handed to it here.
 const formRange = ({ className, children, ...input }: formRangeProps) => {
 	const wrapperRef = useRef<HTMLDivElement>(null);
 	const rangeRef = useRef<Range | null>(null);

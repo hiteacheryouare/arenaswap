@@ -7,8 +7,6 @@ const svg = (body: string) => `data:image/svg+xml;base64,${btoa(
 	`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>${body}</svg>`,
 )}`;
 
-// Texas: a burnt-orange mark on burnt orange, with nothing left showing. Penn State: a navy shield on
-// Penn State navy carrying a white lion, which is mostly gone and still reads, so it keeps its colours.
 const burntOrange = '#BF5700';
 const lostMark = svg(`<path d='M4 20 L22 26 L32 50 L42 26 L60 20 L44 18 L32 30 L20 18 Z' fill='${burntOrange}'/>`);
 const pennStateNavy = '#061440';
@@ -72,8 +70,6 @@ describe('the open reveal keeps a crest visible on its own team colour', () => {
 		filterOf('.game-card-reveal-opening-field.is-home .avatar-img').should('equal', 'none');
 	});
 
-	// The poster crest lands on the card's own, which keeps its colours, so the silhouette has to be
-	// gone by the time it gets there or the crest would change at the handoff.
 	it('holds the silhouette on the poster and hands the card its colour crest', () => {
 		const posterCrest = '.game-card-reveal-wipe.is-away .avatar-img';
 		cy.get('.game-card-reveal-wipe.is-away .game-card-reveal-crest-logo').should('have.class', 'is-silhouette-white');

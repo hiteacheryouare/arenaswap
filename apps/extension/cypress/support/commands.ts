@@ -1,5 +1,5 @@
 /**
- * React installs a value tracker on every controlled input and skips onChange when it believes the
+ * Quirk: React installs a value tracker on every controlled input and skips onChange when it believes the
  * value is unchanged — which is exactly what jQuery's .val() looks like to it. Going through the
  * prototype's own setter clears that tracker, so the dispatched event reaches React.
  */

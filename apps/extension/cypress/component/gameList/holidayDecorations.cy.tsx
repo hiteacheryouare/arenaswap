@@ -66,7 +66,7 @@ const powerScoreHistory: PowerScoreSnapshot[] = Array.from({ length: 6 }, (_, i)
 }));
 const clear = game({ weather: { temperatureF: 52, conditionLabel: 'Partly Cloudy' } });
 
-// The date is passed as a prop rather than mocked with cy.clock. A second cy.clock in the same test
+// Quirk: A second cy.clock in the same test
 // does not re-arm, so a test that mounts twice silently renders the first date both times.
 const mountDetail = (subject: Game, now: Date, prefs = allOn) => {
 	cy.viewport(320, 560);
@@ -612,17 +612,16 @@ describe('the lights celebrating a favourite', () => {
 const firstBulbAnimation = () => cy.get('.holiday-bulb').first()
 	.then(([bulb]: JQuery<HTMLElement>) => bulb.getAnimations()[0] as CSSAnimation);
 
-// Chrome's own media emulation, because a `prefers-reduced-motion` block cannot be reached from
+// Quirk: Chrome's own media emulation, because a `prefers-reduced-motion` block cannot be reached from
 // the page.
 const emulateReducedMotion = () => cy.wrap(Cypress.automation('remote:debugger:protocol', {
 	command: 'Emulation.setEmulatedMedia',
 	params: { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] },
 }));
 
-// A duration in the computed style is a declaration, not a fact. `animation-duration` reads back
-// whatever the stylesheet asked for even when the named keyframes do not exist, and an animation
-// that is paused, cancelled or pointed at nothing satisfies it exactly as well as one that plays.
-// These read the live timeline instead.
+// Quirk: `animation-duration` reads back whatever the stylesheet asked for even when the named
+// keyframes do not exist, and an animation that is paused, cancelled or pointed at nothing
+// satisfies it exactly as well as one that plays.
 describe('the lights actually moving', () => {
 	it('runs the resting shimmer on a loop rather than only declaring it', () => {
 		mountDetail(clear, december);
@@ -674,9 +673,8 @@ describe('the lights actually moving', () => {
 	});
 });
 
-// Chrome's own media emulation, because a `prefers-reduced-motion` block cannot be reached from
-// the page. Asserted as an empty animation list rather than a duration string: `animation: none`
-// and a stylesheet that failed to load both read back as `0s`.
+// Quirk: Chrome's own media emulation, because a `prefers-reduced-motion` block cannot be reached from
+// the page. `animation: none` and a stylesheet that failed to load both read back as `0s`.
 describe('the lights and a reader who asked for less motion', () => {
 	afterEach(() => {
 		cy.then(() => Cypress.automation('remote:debugger:protocol', {

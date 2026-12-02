@@ -41,10 +41,10 @@ Cypress.Commands.add('openPopup', (options: openPopupOptions = {}) => {
 		request.reply({ statusCode: 200, body: teamsEnvelope(league ? teamsByLeague[league] : []) });
 	}).as('espnTeams');
 
-	// The built catalog, not locales/en.json: `wxt build` flattens the keys (dots → underscores)
-	// and that flattened form is what the shipped bundle asks browser.i18n for.
+	// Quirk: `wxt build` flattens the keys (dots → underscores) and that flattened form is what the
+	// shipped bundle asks browser.i18n for.
 	cy.request('/_locales/en/messages.json').its('body').then((messages: fakeBrowserOptions['messages']) => {
-		// onBeforeLoad runs inside cy.visit's own command, so the handle is stashed here and
+		// Quirk: onBeforeLoad runs inside cy.visit's own command, so the handle is stashed here and
 		// aliased afterwards: queuing a cy command from in there deadlocks the command queue.
 		let background: fakeBackground | null = null;
 		cy.visit('/popup.html', {

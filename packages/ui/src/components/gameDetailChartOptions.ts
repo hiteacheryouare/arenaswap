@@ -9,9 +9,7 @@ import { chartEasing, motionDuration, prefersReducedMotion } from '../motion';
 const htmlEscapes: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, character => htmlEscapes[character]!);
 
-// ECharts draws to a canvas, so these cannot follow the page's CSS variables: whoever builds an
-// option passes the palette for the surface the chart will sit on. Dark is the default because the
-// website's charts only ever sit on dark.
+// Quirk: ECharts draws to a canvas, so these cannot follow the page's CSS variables.
 export interface chartPalette {
 	axisLabel: string;
 	axisLine: string;
@@ -43,8 +41,7 @@ const formatTimeLabel = (timestamp: number, locale?: string): string => (
 	new Date(timestamp).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })
 );
 
-// ECharts animates every later setOption too, at its own 300ms cubicInOut unless told otherwise,
-// so each poll's update is put on the same scale as the first draw.
+// Quirk: ECharts animates every later setOption too, at its own 300ms cubicInOut unless told otherwise.
 const baseOption = (
 	labels: string[],
 	palette: chartPalette,
@@ -174,8 +171,7 @@ export const buildWinProbabilityOption = (
 	const step = Math.max(1, Math.floor(homeWinPcts.length / 80));
 	const sampled = homeWinPcts.filter((_, i) => i % step === 0 || i === homeWinPcts.length - 1);
 	const homeVals = sampled.map(p => Math.round(p * 100));
-	// A line one poll old is a single point, and a point with no symbol draws nothing at all.
-	// The score and PowerScore builders above already make this exception.
+	// Quirk: A line one poll old is a single point, and a point with no symbol draws nothing at all.
 	const showSinglePointSymbols = sampled.length === 1;
 	const awayVals = sampled.map(p => 100 - Math.round(p * 100));
 	const labels = sampled.map(() => '');

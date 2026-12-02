@@ -69,8 +69,7 @@ const readRow = (category: string | undefined, keys: readonly string[], stats: r
 		add(line, 'receivingYards', toNumber(at('receivingYards')));
 		add(line, 'receivingTouchdowns', toNumber(at('receivingTouchdowns')));
 	} else if (has('fumblesLost')) {
-		// `fumblesRecovered` counts an offense falling on its own fumble too, so the opposing defense is
-		// credited from this team's fumbles lost instead (see readFantasyBoxScore).
+		// Quirk: `fumblesRecovered` counts an offense falling on its own fumble too.
 		add(line, 'fumblesLost', toNumber(at('fumblesLost')));
 		add(defense, 'offenseFumblesLost', toNumber(at('fumblesLost')));
 	} else if (category === 'defensive') {
@@ -86,7 +85,7 @@ const readRow = (category: string | undefined, keys: readonly string[], stats: r
 	} else if (has('fieldGoalsMade/fieldGoalAttempts')) {
 		const [fieldGoals, fieldGoalTries] = madeAttempted(at('fieldGoalsMade/fieldGoalAttempts'));
 		const [extraPoints, extraPointTries] = madeAttempted(at('extraPointsMade/extraPointAttempts'));
-		// Only the longest make's distance is known: it gets its own tier, the rest the shortest one.
+		// Quirk: The feed reports only the longest make's distance.
 		const longest = toNumber(at('longFieldGoalMade'));
 		if (fieldGoals > 0) add(line, longest >= 50 ? 'fieldGoals50Plus' : longest >= 40 ? 'fieldGoals40To49' : 'fieldGoals0To39', 1);
 		add(line, 'fieldGoals0To39', Math.max(0, fieldGoals - 1));
@@ -114,8 +113,7 @@ const readRow = (category: string | undefined, keys: readonly string[], stats: r
 	} else if (has('goals') && has('assists')) {
 		add(line, 'goals', toNumber(at('goals')));
 		add(line, 'assists', toNumber(at('assists')));
-		// A skater's `shotsTotal` is already shots on goal: a team's total equals the other goalie's
-		// shots against, and missed shots are counted separately.
+		// Quirk: A skater's `shotsTotal` is already shots on goal; missed shots are counted separately.
 		add(line, 'shotsOnGoal', toNumber(at('shotsTotal')));
 		add(line, 'blockedShots', toNumber(at('blockedShots')));
 		add(line, 'plusMinus', toNumber(at('plusMinus')));

@@ -2,8 +2,6 @@ import { estimatedWrapMs, isFavoriteTeamGame } from '@arenaswap/core/constants';
 import type { Game, LeagueId } from '@arenaswap/core/types';
 import { leagueOrder } from './leagueOrder';
 
-// Leagues absent from `enabledLeagues` sort after every enabled one, keeping their canonical
-// order relative to each other.
 export const buildLeagueRank = (enabledLeagues: LeagueId[]): Record<LeagueId, number> => {
 	const ranks = {} as Record<LeagueId, number>;
 	for (const [index, leagueId] of enabledLeagues.entries()) {
@@ -36,7 +34,7 @@ const dayStart = (game: Game): number => {
 	return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 };
 
-// Subtracting two infinities is NaN, which a sort reads as "equal" and then trips over.
+// Quirk: Subtracting two infinities is NaN, which a sort reads as "equal" and then trips over.
 const ascending = (a: number, b: number): number => (a === b ? 0 : a - b);
 
 const byLeagueRank = (leagueRank: Record<LeagueId, number>): gameComparator => (a, b) => (
@@ -52,8 +50,6 @@ const earliestStartFirst: gameComparator = (a, b) => ascending(startMs(a), start
 const earliestDayFirst: gameComparator = (a, b) => ascending(dayStart(a), dayStart(b));
 const byId: gameComparator = (a, b) => a.id.localeCompare(b.id);
 
-// Grouped, the league comes first so each league is one unbroken run under its header. Mixed, it
-// drops to a tiebreaker and favorites are pinned above every other league's games.
 export const buildLiveComparator = (
 	leagueRank: Record<LeagueId, number>,
 	favoriteTeamIds: Set<string>,
@@ -68,7 +64,6 @@ export const buildLiveComparator = (
 	byId,
 );
 
-// Up Next pages by day, so the day comes before anything else in either mode.
 export const buildUpcomingComparator = (
 	leagueRank: Record<LeagueId, number>,
 	favoriteTeamIds: Set<string>,
@@ -82,10 +77,6 @@ export const buildUpcomingComparator = (
 	byId,
 );
 
-// Your teams first, then most recently wrapped. Finished games are read as a list of results
-// rather than a set of choices, so PowerScore has no say here — the background stops scoring a game
-// the moment it stops being live, and ranking results by how exciting they were would put
-// yesterday's thriller above the game that ended ten minutes ago.
 export const buildFinalComparator = (
 	leagueRank: Record<LeagueId, number>,
 	favoriteTeamIds: Set<string>,
@@ -101,8 +92,6 @@ export const buildFinalComparator = (
 	);
 };
 
-// Up Next starts at today's midnight: a pregame game from an earlier day is a stale copy of one that
-// has since been played, not a page worth flipping back to.
 export const isInUpcomingWindow = (game: Game, days: number, now: Date): boolean => {
 	if (!game.startTime) return true;
 	const kickoffMs = startMs(game);

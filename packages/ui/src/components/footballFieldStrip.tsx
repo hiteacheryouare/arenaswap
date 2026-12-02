@@ -176,7 +176,7 @@ const footballFieldStrip = ({ game, monoMarks }: footballFieldStripProps) => {
 					/>
 				)}
 
-				{/* `x` on a <text> is a coordinate list rather than a CSS geometry property, so the ball
+				{/* Quirk: `x` on a <text> is a coordinate list rather than a CSS geometry property, so the ball
 				    cannot ease the way the yellow line does. The marker rides a translated group
 				    instead, which takes the line of scrimmage along with it for free. */}
 				<g className='ff-marker' style={{ transform: `translateX(${diagram.ballX}px)` }}>

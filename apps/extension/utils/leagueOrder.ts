@@ -15,8 +15,6 @@ export const leaguesBySportType = leagueConfigs.reduce<Record<SportType, typeof 
 	soccer: [],
 });
 
-// Drops the league just after the last enabled one that canonically precedes it, so it lands
-// beside its nearest familiar neighbour even when the list has been hand-sorted.
 export const insertLeagueAtDefaultPosition = (order: LeagueId[], leagueId: LeagueId): LeagueId[] => {
 	if (order.includes(leagueId)) return order;
 	const rank = leagueOrder[leagueId] ?? 99;

@@ -8,20 +8,18 @@ import { warnOnDroppedCountChange } from './dropWarnings';
 import { parseScoreboard } from './espnSchemas';
 import type { EspnScoreboardResponse } from './espnSchemas';
 import { parseEvent } from './scoreboardEvent';
-import { espnRequestPoolSize, settledInPool, takeRequestSlot } from './requestPool';
+import { settledInPool, takeRequestSlot } from './requestPool';
 import { coreApiBase, espnBase, espnGet, standingsUrl, summaryUrl } from './endpoints';
 
 export { requestTimeoutMs } from './endpoints';
 
-/* How often ESPN will actually tell us something new, per league, read off the `cache-control` it
-   answered with. `Cache-Control` is on the CORS-safelist, so this is readable on a cross-origin
-   response without the host exposing anything. */
+/* Quirk: `Cache-Control` is on the CORS safelist, so it is readable on a cross-origin response
+   without the host exposing anything. */
 const scoreboardRefreshFloorMs = 6_000;
 const scoreboardMaxAgeSamples = 5;
 const observedScoreboardMaxAgesMs = new Map<LeagueId, number[]>();
 
-// The edge counts max-age down as a cached copy ages, so any one reply understates the period.
-// The largest of the recent ones is the freshest copy, which is the true period.
+// Quirk: The edge counts max-age down as a cached copy ages, so any one reply understates the period.
 const recordScoreboardMaxAge = (leagueId: LeagueId, cacheControl: string | null): void => {
 	const match = /max-age\s*=\s*(\d+)/i.exec(cacheControl ?? '');
 	if (!match) return;
@@ -37,7 +35,7 @@ export const scoreboardRefreshMs = (leagueId: LeagueId): number => {
 	return Math.min(Math.max(Math.max(...recent), scoreboardRefreshFloorMs), pollMaxEagerMs);
 };
 
-// The "dark" variant is the light-coloured one, meant for dark UIs.
+// Quirk: The "dark" variant is the light-coloured one, meant for dark UIs.
 const pickLeagueLogo = (logos?: { href?: string; rel?: string[] }[]): string | undefined => (
 	logos?.find(l => l.rel?.includes('dark') && l.href)?.href ?? logos?.[0]?.href
 );
@@ -60,7 +58,6 @@ export interface LeagueFetchOptions {
 	upcomingDays?: number;
 	includeFinal?: boolean;
 	groupsByLeague?: Partial<Record<LeagueId, string[]>>;
-	onLeagueProgress?: (settled: number, total: number) => void;
 }
 
 interface LeagueGamesResult {
@@ -85,14 +82,10 @@ const fetchScoreboard = async (url: string, leagueId: LeagueId, warnKey: string 
 	return parsed;
 };
 
-/* `groups` is required for reliable coverage in the college leagues; see `collegeDivisions`.
-
-   `limit` lifts a server-side cap we had been eating silently. The published reference says to pass
-   a high limit alongside `groups` to get a full NCAA slate, and measured, an MLB month query
-   answered 100 events without it and 369 with it. 500 rather than higher because `limit=1000`
-   answered a dated college football Saturday with 25 events — the undated curated week, meaning the
-   `dates` filter had quietly stopped being applied — and 1500 did the same. Verified against all 31
-   leagues on a single-date query: identical answers, so it only ever lifts a cap. */
+/* Quirk: `groups` is required for reliable coverage in the college leagues. `limit` lifts a
+   server-side cap: an MLB month query answered 100 events without it and 369 with it, but
+   `limit=1000` answered a dated college football Saturday with 25 events, the undated curated
+   week, meaning the `dates` filter had quietly stopped being applied. 1500 did the same. */
 const scoreboardEventLimit = 500;
 
 const scoreboardParams = (groups?: string): URLSearchParams => {
@@ -291,7 +284,7 @@ export const fetchGamesWithLeagueLogos = async (enabledLeagues: LeagueId[], opti
 	const leagueConfigs = getEnabledLeagueConfigs(enabledLeagues);
 	if (leagueConfigs.length === 0) return { games: [], leagueLogos: {}, leagueSchedules: {}, shedLeagues: [] };
 
-	const results = await settledInPool(leagueConfigs, config => fetchLeagueGames(config, options), espnRequestPoolSize, options.onLeagueProgress);
+	const results = await settledInPool(leagueConfigs, config => fetchLeagueGames(config, options));
 
 	const fulfilled = results
 		.filter((r): r is PromiseFulfilledResult<LeagueGamesResult> => r.status === 'fulfilled')
@@ -367,13 +360,10 @@ export const fetchWinProbability = async (game: Pick<Game, 'id' | 'league'>, ini
 	return parseWinProbabilityReadings(summary, game.league);
 };
 
-// The live situation our sources' core API keeps per competition: hockey's power play and empty net,
-// basketball's fouls and timeouts. Served with open CORS, so it needs no host permission.
 export const fetchCompetitionSituation = async (game: Pick<Game, 'id' | 'league'>): Promise<unknown> => {
 	const config = leagueConfigMap[game.league];
 	const [sport, leaguePath] = config.espnPath.split('/');
 	await takeRequestSlot();
-	// Its replies are cacheable for seconds and stale for hours, so it's always asked afresh.
 	const res = await espnGet(`${coreApiBase}/${sport}/leagues/${leaguePath}/events/${game.id}/competitions/${game.id}/situation`, { cache: 'no-cache' });
 	if (!res.ok) throw new Error(`Failed to fetch the situation for ${game.id}: HTTP ${res.status}`);
 	return await res.json();
@@ -387,8 +377,7 @@ export const fetchLeagueStandings = async (league: LeagueId): Promise<unknown> =
 	return await res.json();
 };
 
-// ESPN sends `gameInfo.gameDuration` as "3:14" — hours and minutes, not a clock time. It is
-// baseball-only among the leagues sampled.
+// Quirk: The feed sends `gameInfo.gameDuration` as "3:14", hours and minutes rather than a clock time.
 export const parseGameDurationMins = (data: unknown): number | null => {
 	const raw = (data as { gameInfo?: { gameDuration?: unknown } })?.gameInfo?.gameDuration;
 	if (typeof raw !== 'string') return null;
@@ -397,8 +386,6 @@ export const parseGameDurationMins = (data: unknown): number | null => {
 	return (Number(matched[1]) * 60) + Number(matched[2]);
 };
 
-// A whole summary payload for one short string, so worth asking only where the league sends it —
-// MLB did and the NFL and MLS did not, when sampled in September 2026.
 export const fetchGameDurationMins = async (game: Pick<Game, 'id' | 'league'>): Promise<number | null> => {
 	const config = leagueConfigMap[game.league];
 	if (!config) return null;

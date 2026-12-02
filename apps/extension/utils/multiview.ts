@@ -18,8 +18,6 @@ export const leftMultiviewPage = (tabUrl: string, pageUrl: string): boolean => (
 	tabUrl !== pageUrl && !tabUrl.startsWith(`${pageUrl}#`) && !tabUrl.startsWith(`${pageUrl}?`)
 );
 
-// Only the Chrome and Edge builds carry the permission that lets a box show a site that refuses to
-// be framed, so the manifest is what says whether this build has Multiview at all.
 export const isMultiviewBuild = (manifest: { permissions?: string[] }): boolean => (
 	(manifest.permissions ?? []).includes('declarativeNetRequestWithHostAccess')
 );
@@ -100,9 +98,7 @@ const fillBoxes = (current: multiviewSession, plan: multiviewPlan) => {
 	current.readyGameIds = current.readyGameIds.filter(gameId => plan.gameIds.includes(gameId));
 };
 
-// Chrome holds back video in a tab that has never been on screen, so Multiview warms up out of
-// sight while a second game closes in: each box gets its site, sign-in and player loaded, and only
-// the video is left to start once the tab is shown. Each box appears as its stream plays.
+// Quirk: Chrome holds back video in a tab that has never been on screen.
 export const createMultiview = (deps: multiviewDeps) => {
 	let session: multiviewSession | null = null;
 	let games: Game[] = [];

@@ -12,7 +12,6 @@ interface venuePhotoProps {
 
 type photoView = 'interior' | 'main';
 
-// The venue's name and city ride on the photo, so the panel's Venue row goes away while it shows.
 const venuePhoto = ({ gameId, photos, venueName, venueLocation, onFailed }: venuePhotoProps) => {
 	const [view, setView] = useState<photoView>(photos.interior ? 'interior' : 'main');
 	const src = photos[view] ?? photos.interior ?? photos.main;

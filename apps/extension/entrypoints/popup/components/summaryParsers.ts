@@ -25,7 +25,7 @@ const monoMarksOf = (competitor: HeaderCompetitor | undefined): TeamMonoMarks | 
 	monoMarksFromLogos(competitor?.team?.logos)
 );
 
-// `summary` beats `displayValue` because the NHL appends standings points there —
+// Quirk: `summary` beats `displayValue` because the NHL appends standings points there —
 // "28-28-10, 66 PTS" — twice the width of the column it has to sit in.
 const totalRecord = (competitor: HeaderCompetitor | undefined): string | null => {
 	const total = competitor?.record?.find(entry => entry.type === 'total');
@@ -33,7 +33,7 @@ const totalRecord = (competitor: HeaderCompetitor | undefined): string | null =>
 	return value.length > 0 ? value : null;
 };
 
-// Team id is the primary key rather than array position: ESPN orders `competitors` by its own
+// Quirk: Team id is the primary key rather than array position: the feed orders `competitors` by its own
 // `order` field, which is not away-then-home across every sport. `homeAway` is the fallback for
 // leagues where we synthesize team ids (college hockey) and so can never match.
 const headerCompetitors = (data: unknown): HeaderCompetitor[] | null => {
@@ -66,7 +66,7 @@ export const parseMonoLogos = (data: unknown, homeTeamId: string, awayTeamId: st
 	return { home: monoMarksOf(sides.home), away: monoMarksOf(sides.away) };
 };
 
-// Only the series being played right now. ESPN also ships a 'season' entry holding the whole
+// Quirk: Only the series being played right now. The feed also ships a 'season' entry holding the whole
 // head-to-head — six meetings spread across the year — and a series opener carries that and
 // nothing else, so falling back to it captions a series that has not started with the record from
 // the last one. It is not reliably index 0 either: a 'preseason' entry can sit in front of it.

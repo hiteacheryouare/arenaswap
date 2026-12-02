@@ -48,7 +48,7 @@ export const twoMinuteDrillBoost: BoostDefinition = {
 		if (game.period < league.regularPeriods || (rules.untimedOvertime && game.period > league.regularPeriods)) return none;
 		const secsLeft = secondsLeftInPeriod(game, sport, league);
 		if (secsLeft === null) return none;
-		// Between plays, after a score, the feed sends a down of -1 and a yard line that means nothing.
+		// Quirk: Between plays, after a score, the feed sends a down of -1 and a yard line that means nothing.
 		const betweenPlays = !(game.down !== undefined && game.down >= 1 && (game.distance ?? 0) >= 0);
 		if (betweenPlays) {
 			const kicking = game.period === league.regularPeriods && secsLeft <= 240 ? justScored(context.history ?? [], now) : undefined;

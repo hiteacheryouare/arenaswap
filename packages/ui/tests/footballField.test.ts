@@ -37,9 +37,9 @@ describe('yardLineToX', () => {
 	});
 
 	test('reproduces the yard marker ESPN labels a spot with', () => {
-		// "UTEP 18" on an away team's own 18 arrives as 82, and sits 18 yards inside the left edge.
+		// Quirk: "UTEP 18" on an away team's own 18 arrives as 82, and sits 18 yards inside the left edge.
 		expect(yardLineToX(82)).toBe(28);
-		// "STAN 25" on a home team's own 25 arrives as 25, and sits 25 yards inside the right one.
+		// Quirk: "STAN 25" on a home team's own 25 arrives as 25, and sits 25 yards inside the right one.
 		expect(stripYards - yardLineToX(25)).toBe(35);
 	});
 });
@@ -134,7 +134,7 @@ describe('resolveFieldDiagram', () => {
 		expect(resolveFieldDiagram(makeGame({ possessionTeamId: 'phi' }))).toBeNull();
 	});
 
-	// A college kickoff is the shape that makes this necessary: `down: 1, distance: 10` with a real
+	// Quirk: A college kickoff is the shape that makes this necessary: `down: 1, distance: 10` with a real
 	// yard line on it, and nothing but the nulled text to say it is not a first down. The NFL sends
 	// `down: 0` for the same play, so the down cannot carry the gate on its own.
 	describe('the snap gate', () => {
@@ -150,7 +150,7 @@ describe('resolveFieldDiagram', () => {
 			}))).toBeNull();
 		});
 
-		// A yardLine sent after a score is not a spot at all: one home field goal reported 35 and
+		// Quirk: A yardLine sent after a score is not a spot at all: one home field goal reported 35 and
 		// the touchdown before it 65 for what is the same place on the field.
 		test('draws nothing after a score, where the yard line is meaningless', () => {
 			expect(resolveFieldDiagram(makeGame({
@@ -182,9 +182,7 @@ describe('resolveFieldDiagram', () => {
 			expect(diagram.drivesRight).toBe(true);
 		});
 
-		// A team id belonging to neither side leaves the field drawn and everything that depends on
-		// knowing which way the offense faces undrawn, rather than picking a direction at random.
-		// ESPN drops possession on the first snap after every kickoff, so this is a real state.
+		// Quirk: The feed drops possession on the first snap after every kickoff, so this is a real state.
 		test('keeps the field but not the direction when possession is unknown', () => {
 			const diagram = resolveFieldDiagram(makeGame({ yardLine: 40 }))!;
 			expect(diagram.possession).toBeNull();
@@ -205,7 +203,7 @@ describe('resolveFieldDiagram', () => {
 			expect(away.firstDownX!).toBeGreaterThan(away.ballX);
 		});
 
-		// ESPN sets `distance` to exactly the yards remaining on goal-to-go — a real "4th & Goal at
+		// Quirk: The feed sets `distance` to exactly the yards remaining on goal-to-go — a real "4th & Goal at
 		// MIA 6" arrived as `distance: 6, yardLine: 94` — so the ordinary arithmetic already lands
 		// on the paint, from either end.
 		test('lands on the goal line on goal to go, rather than beyond it', () => {
@@ -265,7 +263,7 @@ describe('resolveFieldDiagram', () => {
 			expect(diagram.ballX - diagram.driveStartX!).toBe(45);
 		});
 
-		// Fresno State's "1 play, -1 yard" drive, and the shape every stale read takes for the one
+		// Quirk: Fresno State's "1 play, -1 yard" drive, and the shape every stale read takes for the one
 		// poll after a punt or a turnover, when lastPlay still describes the other team's drive.
 		test('draws no bar for a drive that has not gained ground', () => {
 			expect(resolveFieldDiagram(makeGame({
@@ -287,7 +285,7 @@ describe('resolveFieldDiagram', () => {
 			expect(resolveFieldDiagram(makeGame({ yardLine: 40, driveStartYardLine: 20 }))!.driveStartX).toBeNull();
 		});
 
-		// ESPN publishes a goal line as the start of a drive it has only just opened, under a
+		// Quirk: The feed publishes a goal line as the start of a drive it has only just opened, under a
 		// description that reports the real yardage. Taken literally it draws 40 yards of bar for a
 		// drive that gained 5, and it inflates rather than inverts, so nothing else catches it.
 		test('rejects a goal line as a drive start, which ESPN uses as a placeholder', () => {
@@ -301,7 +299,7 @@ describe('resolveFieldDiagram', () => {
 	});
 });
 
-// A timeout, the two-minute warning and the end of a period all clear the down and the yard marker
+// Quirk: A timeout, the two-minute warning and the end of a period all clear the down and the yard marker
 // while the ball sits where it is; a score clears the same fields and moves the yard line to
 // something meaningless. Both were captured live: timeouts held at 62, 84, 6 and 75, and three
 // post-score states jumped 6 to 65, 83 to 35 and 97 to 65.

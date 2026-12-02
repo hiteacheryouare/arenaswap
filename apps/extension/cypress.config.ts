@@ -17,7 +17,7 @@ const screenshotsFolder = (testingType: 'component' | 'e2e') => (specGroup ? `cy
 
 const coverageTarget = process.env.ARENASWAP_COVERAGE_TARGET;
 
-// vite-plugin-istanbul ships ESM only, and this config is loaded as CommonJS, so it cannot be
+// Quirk: vite-plugin-istanbul ships ESM only, and this config is loaded as CommonJS, so it cannot be
 // a static import.
 const istanbulPlugins = async () => {
 	if (coverageTarget !== 'component') return [];

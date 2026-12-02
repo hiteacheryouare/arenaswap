@@ -9,7 +9,7 @@ module.exports = {
 				jsc: {
 					parser: { syntax: 'typescript' },
 					target: 'es2022',
-					// src/i18n/locales.ts reads Vite's base URL, which only exists inside Astro.
+					// Quirk: src/i18n/locales.ts reads Vite's base URL, which only exists inside Astro.
 					transform: { optimizer: { globals: { vars: { 'import.meta.env.BASE_URL': "'/arenaswap/'" } } } },
 				},
 				module: { type: 'commonjs' },

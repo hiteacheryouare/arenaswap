@@ -10,7 +10,7 @@ interface bossDecoyInputProps {
 	onChange: (url: string) => void;
 }
 
-// Saved when the field is left or Enter is pressed, not on every key: each save writes to
+// Quirk: Saved when the field is left or Enter is pressed, not on every key: each save writes to
 // storage.sync, which allows 120 writes a minute, and half an address is not one worth keeping.
 const bossDecoyInput = ({ value, shortcut, disabled, onChange }: bossDecoyInputProps) => {
 	const [draft, setDraft] = useState<string | null>(null);

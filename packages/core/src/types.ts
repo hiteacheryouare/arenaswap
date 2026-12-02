@@ -83,6 +83,7 @@ export interface Team {
 	score: number;
 	shootoutScore?: number;
 	logo?: string;
+	onColorLogos?: TeamOnColorLogos;
 	color?: string;
 	alternateColor?: string;
 	record?: string;
@@ -308,9 +309,15 @@ export interface LeagueSchedule {
 
 export type LeagueScheduleMap = Partial<Record<LeagueId, LeagueSchedule>>;
 
+export interface TeamOnColorLogos {
+	primary?: string;
+	secondary?: string;
+}
+
 export interface TeamMonoMarks {
 	white?: string;
 	black?: string;
+	onColor?: TeamOnColorLogos;
 }
 
 export type TeamMonoLogoMap = Partial<Record<LeagueId, Record<string, TeamMonoMarks>>>;
@@ -479,13 +486,6 @@ export interface GuideSlateUpdatedMessage {
 	type: 'GUIDE_SLATE_UPDATED';
 }
 
-export interface LoadProgressMessage {
-	type: 'LOAD_PROGRESS';
-	load: 'scores' | 'guide';
-	settled: number;
-	total: number;
-}
-
 export interface DebugState {
 	pollModes: Record<string, PollMode>;
 	leagueIntervals: Record<string, number>;
@@ -524,7 +524,6 @@ export type ExtensionMessage =
 	| GetDebugStateMessage
 	| GetGuideSlateMessage
 	| GuideSlateUpdatedMessage
-	| LoadProgressMessage
 	| GetMultiviewMessage
 	| MultiviewUpdatedMessage
 	| MultiviewReadyMessage

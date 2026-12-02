@@ -277,7 +277,7 @@ describe('the chart canvas taking a new point', () => {
 			});
 		});
 		cy.get('canvas').should($canvas => expect(seriesLength($canvas)).to.equal(21));
-		// `then`, not `should`: a retry would wait out the update and pass on the finished line.
+		// Quirk: `then`, not `should`: a retry would wait out the update and pass on the finished line.
 		cy.get('canvas').then($canvas => {
 			expect(paintedPixels($canvas[0] as HTMLCanvasElement)).to.be.greaterThan(before * 0.8);
 		});

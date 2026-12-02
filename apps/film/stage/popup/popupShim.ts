@@ -25,7 +25,7 @@ fake.runtime.getURL = (path: string) => path;
 
 const RealDate = Date;
 const slateNow = () => host.slateNow(id);
-// A `function`, because the constructor has to tell `new Date()` from a bare `Date()` call.
+// Quirk: A `function`, because the constructor has to tell `new Date()` from a bare `Date()` call.
 const FilmDate = function (this: unknown, ...args: unknown[]) {
 	if (!new.target) return new RealDate(slateNow()).toString();
 	return args.length === 0 ? new RealDate(slateNow()) : new (RealDate as unknown as new (...values: unknown[]) => Date)(...args);

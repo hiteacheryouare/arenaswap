@@ -31,7 +31,6 @@ export const formatCalendarDay = (day: string, locale?: string): string => {
 	return new Date(year!, month! - 1, date).toLocaleDateString(locale, dayFormat);
 };
 
-// Only baseball finishes a suspended game on a later day; anywhere else it is a feed left stuck on live.
 const resumedAfterMs = 12 * 60 * 60 * 1000;
 export const isResumedGame = (game: Pick<Game, 'status' | 'startTime' | 'league'>, now: number = Date.now()): boolean => {
 	if (game.status !== 'in' || !game.startTime || leagueConfigMap[game.league]?.periodFormat !== 'innings') return false;

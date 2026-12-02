@@ -10,7 +10,7 @@ const emulateReducedMotion = (on: boolean) => Cypress.automation('remote:debugge
 
 const notice = (text: string) => <div className='alert popup-notice' data-testid='notice'>{text}</div>;
 
-// `rerender` mounts afresh, so a notice changing its mind is driven from inside the tree instead.
+// Quirk: `rerender` mounts afresh, so a notice changing its mind is driven from inside the tree instead.
 const NoticeHarness = ({ start, animate = true, content }: { start: boolean; animate?: boolean; content: (show: boolean) => ReactNode }) => {
 	const [show, setShow] = useState(start);
 	return (

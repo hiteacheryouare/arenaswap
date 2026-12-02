@@ -5,8 +5,6 @@ import type { HastPluginEntry } from 'satteri';
 import { defaultLocale } from '../i18n/locales.ts';
 import { markdownHeadings, splitContentPath } from './translationSource.ts';
 
-// What a heading's rendered text content is, from its Markdown: no code ticks, emphasis or link
-// targets. Astro slugs that text with github-slugger, so this reproduces the English page's ids.
 const plainText = (markdown: string) => markdown
 	.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
 	.replace(/[`*_]/g, '');

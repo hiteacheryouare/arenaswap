@@ -1,4 +1,4 @@
-// Chrome reports a colour in whatever space it was mixed in, oklch included, so it is painted to a
+// Quirk: Chrome reports a colour in whatever space it was mixed in, oklch included, so it is painted to a
 // canvas and read back as sRGB.
 export const toRgb = (color: string): [number, number, number] => {
 	const context = document.createElement('canvas').getContext('2d')!;

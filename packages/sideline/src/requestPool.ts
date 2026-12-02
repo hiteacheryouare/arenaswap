@@ -1,19 +1,15 @@
-/* ESPN sheds load on this host by recent request volume from an IP and answers 403 to whatever it
+/* Quirk: The feed sheds load by recent request volume from an IP and answers 403 to whatever it
    drops. Measured from one machine against the NBA scoreboard: 16 requests at once all came back
-   200, 24 at once lost four of them, and the same size passed cleanly a minute later — so the window
-   is recent volume rather than instantaneous concurrency, and a burst that got through once is no
-   guarantee. */
+   200, 24 at once lost four of them, and the same size passed cleanly a minute later. */
 export const espnRequestPoolSize = 6;
 
 export const settledInPool = async <T, R>(
 	items: T[],
 	run: (item: T) => Promise<R>,
 	size = espnRequestPoolSize,
-	onProgress?: (settled: number, total: number) => void,
 ): Promise<PromiseSettledResult<R>[]> => {
 	const results: PromiseSettledResult<R>[] = [];
 	let next = 0;
-	let settled = 0;
 	const worker = async (): Promise<void> => {
 		while (next < items.length) {
 			const index = next;
@@ -24,8 +20,6 @@ export const settledInPool = async <T, R>(
 			} catch (reason) {
 				results[index] = { status: 'rejected', reason };
 			}
-			settled += 1;
-			onProgress?.(settled, items.length);
 		}
 	};
 	await Promise.all(Array.from({ length: Math.min(size, items.length) }, () => worker()));

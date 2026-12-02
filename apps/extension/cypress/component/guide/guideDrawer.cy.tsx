@@ -1,6 +1,5 @@
-// The sheet this spec is about. Already loaded globally by the support file, so this is for the
-// dependency rather than the styles — and it makes the file a module, without which the JSX
-// below compiles to a require() call and the spec fails before any test runs.
+// Quirk: The import makes the file a module, without which the JSX below compiles to a require()
+// call and the spec fails before any test runs.
 import '../../../assets/guide.scss';
 
 const mountDrawer = (closing = false) => {
@@ -15,6 +14,15 @@ const mountDrawer = (closing = false) => {
 			</div>
 		</div>,
 	);
+};
+
+// Quirk: A transform counts towards scrollable overflow, so a drawer parked off the right edge by
+// `translateX(100%)` gives the whole page a sideways scrollbar until it lands.
+const freezeAt = (drawer: HTMLElement, frame: 'first' | 'last') => {
+	drawer.getAnimations().forEach(animation => {
+		animation.pause();
+		animation.currentTime = frame === 'first' ? 0 : animation.effect!.getComputedTiming().endTime as number;
+	});
 };
 
 describe('the guide detail drawer', () => {
@@ -44,6 +52,24 @@ describe('the guide detail drawer', () => {
 		});
 	});
 
+	it('does not make the page scroll sideways while it slides in', () => {
+		mountDrawer();
+		cy.get('.guide-drawer').then(([drawer]: JQuery<HTMLElement>) => {
+			freezeAt(drawer, 'first');
+			const root = document.documentElement;
+			expect(root.scrollWidth).to.be.at.most(root.clientWidth);
+		});
+	});
+
+	it('does not make the page scroll sideways while it slides out', () => {
+		mountDrawer(true);
+		cy.get('.guide-drawer').then(([drawer]: JQuery<HTMLElement>) => {
+			freezeAt(drawer, 'last');
+			const root = document.documentElement;
+			expect(root.scrollWidth).to.be.at.most(root.clientWidth);
+		});
+	});
+
 	it('slides back out when it closes', () => {
 		mountDrawer(true);
 		cy.get('.guide-drawer').then(([drawer]: JQuery<HTMLElement>) => {
@@ -54,8 +80,7 @@ describe('the guide detail drawer', () => {
 		});
 	});
 
-	// Off rather than instant: a panel that snaps across the screen is the motion the reader opted
-	// out of. Chrome's own media emulation, since a media query cannot be exercised from the page.
+	// Quirk: Chrome's own media emulation, since a media query cannot be exercised from the page.
 	it('does not animate under reduced motion, opening or closing', () => {
 		cy.wrap(Cypress.automation('remote:debugger:protocol', {
 			command: 'Emulation.setEmulatedMedia',

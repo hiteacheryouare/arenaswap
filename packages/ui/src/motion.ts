@@ -14,9 +14,7 @@ export const motionLoop = {
 	ambient: 3000,
 } as const;
 
-// ECharts takes an easing by name and has no cubic-bezier input, so the signature curve is named
-// rather than spelled: `cubic-bezier(0.22, 1, 0.36, 1)` is the usual approximation of a quintic
-// ease-out, and `quinticOut` is the closest thing ECharts draws to it.
+// Quirk: ECharts takes an easing by name and has no cubic-bezier input.
 export const chartEasing = 'quinticOut';
 
 export const motionEase = 'cubic-bezier(0.22, 1, 0.36, 1)';

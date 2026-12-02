@@ -3,7 +3,7 @@ import { PopupHeader } from '@arenaswap/ui/src/components/popupChrome';
 
 const Harness = ({ startAt = 0 }: { startAt?: number }) => {
 	const scroller = useRef<HTMLDivElement>(null);
-	// A layout effect rather than work inside the ref callback. An inline callback ref is a new
+	// Quirk: An inline callback ref is a new
 	// function on every render, so React detaches and reattaches it each time — and a reattach that
 	// reassigns `scrollTop` silently scrolls the list back to the top partway through a spec.
 	useEffect(() => {
@@ -24,10 +24,7 @@ const mountList = (startAt = 0) => {
 
 const scrollTo = (top: number) => cy.get('.popup-container').then(([node]: JQuery<HTMLElement>) => { node.scrollTop = top; node.dispatchEvent(new Event('scroll')); });
 
-// The viewBox is the collapse: everything else follows from it. Asserted inside `should` rather
-// than read out through `then`, because only `should` retries — and every one of these is being
-// read in the middle of a 450ms animation.
-// A color-mix() computes to color(srgb …) rather than rgb(), so it is painted and read back as bytes.
+// Quirk: A color-mix() computes to color(srgb …) rather than rgb(), so it is painted and read back as bytes.
 const toRgb = (color: string) => {
 	const context = document.createElement('canvas').getContext('2d')!;
 	context.fillStyle = color;
@@ -77,8 +74,7 @@ describe('the popup header', () => {
 		markShouldBe(expandedWidth);
 	});
 
-	// Condensing takes ~19px out of the bar, and
-	// Chrome's scroll anchoring hands those 19px straight back to `scrollTop`. Scrolling to 30
+	// Quirk: Chrome's scroll anchoring hands the ~19px a condensing bar loses straight back to `scrollTop`. Scrolling to 30
 	// mid-transition used to land at 11, drop under the lower threshold, and reopen the header —
 	// which grew the bar, moved the scroll back, and collapsed it again.
 	it('holds the collapse through a scroll back to just above the threshold', () => {

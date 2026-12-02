@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-// True from the first moment this tab is on screen. Chrome holds back a never-shown tab's video, so
-// no box can be expected to play before then.
+// Quirk: Chrome holds back a never-shown tab's video, so no box can be expected to play before
+// the tab is on screen.
 export default (): boolean => {
 	const [shown, setShown] = useState(() => document.visibilityState === 'visible');
 	useEffect(() => {
