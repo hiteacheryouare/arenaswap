@@ -198,12 +198,11 @@ Arrow functions only, unless the language, runtime or framework requires otherwi
 
 
 ### Styling Policy (Mandatory)
-- `apps/extension` and `packages/ui` → Bootstrap components and utilities, plus SCSS
-- `apps/docs` → Bootstrap, SCSS and TailwindCSS utilities
-- Tailwind is compiled only in `apps/docs`. A Tailwind class in the extension does nothing.
+- `apps/extension`, `apps/docs` and `packages/ui` → Bootstrap components and utilities, plus SCSS
+- There is no Tailwind build anywhere. A Tailwind class does nothing.
 - The popup, `packages/ui` and the website support both light and dark themes
 - Motion uses the shared tokens in `packages/ui/src/_motion.scss` and `packages/ui/src/motion.ts`, and respects reduced motion
-- `.scss` only (no `.sass`, no application `.css` beyond the Tailwind entry in `apps/docs` and the shared Tailwind theme in `packages/ui`)
+- `.scss` only (no `.sass`, no application `.css`)
 
 ### Prohibited:
 - External UI libraries (MUI, Chakra, shadcn, headlessui, etc.)

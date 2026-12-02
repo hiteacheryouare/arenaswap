@@ -1,12 +1,13 @@
 // Token maps ($root-tokens, $theme-*, the component $*-tokens below) belong to this file alone. An
 // app that passed its own would replace these rather than merge with them, so apps override a
 // component's tokens in CSS instead, inside `@layer custom`. Scalars are safe to configure from an
-// app: $body-font-size, $link-hover-color, $radius and $font-sizes are the ones in use.
+// app: $body-font-size, $link-hover-color, $font-mono, $radius and $font-sizes are the ones in use.
 @use 'motion' as m;
 @use 'theme';
 
 $body-font-size: 1rem !default;
 $link-hover-color: theme.pair(link-hover-color) !default;
+$font-mono: "ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Monaco, 'Cascadia Mono', Consolas, 'Liberation Mono', monospace" !default;
 
 @forward 'bootstrap/scss/bootstrap' with (
 	$enable-shadows:       false !default,
@@ -32,6 +33,7 @@ $link-hover-color: theme.pair(link-hover-color) !default;
 	$root-tokens: (
 		--body-font-family: "'DM Sans', system-ui, -apple-system, sans-serif",
 		--body-font-size: $body-font-size,
+		--font-mono: $font-mono,
 		--border-color: theme.pair(border-color),
 		--link-color: theme.pair(link-color),
 		--link-hover-color: $link-hover-color,

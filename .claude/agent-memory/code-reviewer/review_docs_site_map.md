@@ -14,11 +14,10 @@ components, but each app still keeps its own copy of the things around it. Every
 
 **How to apply:**
 
-- **Token shadowing.** `packages/ui/src/tailwind.css` declares `--color-*` in a Tailwind `@theme`
-  block; `apps/docs/src/styles/global.scss` re-declares the same custom properties in `:root`.
-  `Shell.astro` imports tailwind.css *before* global.scss, so the app's copy wins by source order.
-  Verify with `grep -bo '\-\-color-primary:[^;]*' docs/_astro/Shell*.css` — two hits means the
-  shared token file is inert. Changing a hex in `packages/ui` alone does not move the website.
+- **No Tailwind since 2026-12-02.** The docs site reads Bootstrap tokens directly (`--as-fg-body`,
+  `--as-primary-fg` for orange text, `--as-primary-bg`/`-base` for fills and strokes). A `var(--color-*)`
+  or a Tailwind class in a diff is a regression: it resolves to nothing. Inside `.browser`,
+  `.ps-hero-card` and `.notfound-card` (airbrush `popup-tokens`), `--as-*` reads the popup palette.
 - **"Compute, don't hardcode" is the house rule for any PowerScore number on the site.**
   `BrowserHero`, `PopupDemo` and `DetailCharts` all call the real `computePowerScore`, and
   `SettingsBand.astro` imports the real defaults from `@arenaswap/core/constants`. Any component

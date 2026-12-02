@@ -65,11 +65,11 @@
 	}
 
 	.ps-number {
-		font-family: 'Geist', var(--font-sans);
+		font-family: 'Geist', var(--as-body-font-family);
 		font-weight: 700;
 		font-variant-numeric: tabular-nums;
 		letter-spacing: -0.03em;
-		color: var(--color-text);
+		color: var(--as-fg-body);
 	}
 
 	.ps-number-xl {
@@ -85,7 +85,7 @@
 	}
 
 	.ps-out-of {
-		font-family: 'Geist', var(--font-sans);
+		font-family: 'Geist', var(--as-body-font-family);
 		font-weight: 600;
 		font-size: 1.25rem;
 		color: var(--as-fg-4);
@@ -107,14 +107,14 @@
 		inset: 0 auto 0 0;
 		width: var(--fill);
 		border-radius: inherit;
-		background: var(--color-primary);
+		background: var(--as-primary-bg);
 	}
 
 	.ps-score-bar-fill {
 		display: block;
 		height: 100%;
 		border-radius: inherit;
-		background: var(--color-primary);
+		background: var(--as-primary-bg);
 		transition: width m.$motion-deliberate m.$motion-ease;
 	}
 
@@ -138,13 +138,13 @@
 		color: var(--as-fg-3);
 
 		&.is-leading {
-			color: var(--color-text);
+			color: var(--as-fg-body);
 			font-weight: 600;
 		}
 	}
 
 	.ps-team-score {
-		font-family: 'Geist', var(--font-sans);
+		font-family: 'Geist', var(--as-body-font-family);
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 	}
@@ -155,9 +155,9 @@
 		align-items: center;
 		gap: clamp(1.5rem, 4vw, 3.5rem);
 		padding: clamp(1.75rem, 4vw, 3rem);
-		border: 1px solid var(--color-border);
+		border: 1px solid var(--as-border-color);
 		border-radius: 1.25rem;
-		background: var(--color-card);
+		background: var(--as-bg-1);
 
 		h3 {
 			font-size: 0.9375rem;
@@ -175,18 +175,18 @@
 			grid-template-columns: 9rem minmax(0, 1fr);
 			gap: 1rem;
 			padding: 0.85rem 0;
-			border-top: 1px solid var(--color-border);
+			border-top: 1px solid var(--as-border-color);
 		}
 
 		dt {
 			font-weight: 400;
-			color: var(--color-muted);
+			color: var(--as-fg-3);
 		}
 
 		dd {
 			margin: 0;
 			font-weight: 600;
-			color: var(--color-text);
+			color: var(--as-fg-body);
 		}
 	}
 
@@ -194,7 +194,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.25rem 0.6rem;
-		font-family: 'Geist', var(--font-sans);
+		font-family: 'Geist', var(--as-body-font-family);
 		font-variant-numeric: tabular-nums;
 
 		span {
@@ -202,7 +202,7 @@
 		}
 
 		span:last-child {
-			color: var(--color-text);
+			color: var(--as-fg-body);
 		}
 
 		span + span::before {
@@ -215,21 +215,21 @@
 
 	.ps-io-arrow {
 		font-size: 2rem;
-		color: var(--color-primary);
+		color: var(--as-primary-fg);
 	}
 
 	.ps-io-reason {
 		margin: 1rem 0 0;
 		max-width: 26rem;
 		font-size: 1.125rem;
-		color: var(--color-text);
+		color: var(--as-fg-body);
 	}
 
 	.ps-io-close {
 		margin: clamp(1.5rem, 3vw, 2rem) 0 0;
 		max-width: 46rem;
 		font-size: 1.125rem;
-		color: var(--color-muted);
+		color: var(--as-fg-3);
 	}
 
 	@media (max-width: 767.98px) {
@@ -256,9 +256,9 @@
 
 	.ps-game {
 		padding: clamp(1.5rem, 3vw, 2.5rem);
-		border: 1px solid var(--color-border);
+		border: 1px solid var(--as-border-color);
 		border-radius: 1.25rem;
-		background: var(--color-card);
+		background: var(--as-bg-1);
 	}
 
 	.ps-game-teams {
@@ -269,7 +269,7 @@
 
 	.ps-game-reason {
 		margin: 1rem 0 0;
-		color: var(--color-muted);
+		color: var(--as-fg-3);
 	}
 
 	.ps-compare {
@@ -284,7 +284,7 @@
 			gap: clamp(1.5rem, 5vw, 5rem);
 			align-items: center;
 			padding: 1.75rem 0;
-			border-top: 1px solid var(--color-border);
+			border-top: 1px solid var(--as-border-color);
 		}
 
 		h3 {
@@ -298,7 +298,7 @@
 			letter-spacing: -0.02em;
 
 			span {
-				font-family: 'Geist', var(--font-sans);
+				font-family: 'Geist', var(--as-body-font-family);
 				font-weight: 600;
 				font-size: 0.9375rem;
 				color: var(--as-fg-4);
@@ -307,7 +307,7 @@
 
 		p {
 			margin: 0;
-			color: var(--color-muted);
+			color: var(--as-fg-3);
 		}
 	}
 
@@ -359,7 +359,7 @@
 	}
 
 	.ps-compare-points {
-		font-family: 'Geist', var(--font-sans);
+		font-family: 'Geist', var(--as-body-font-family);
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
 		text-align: right;
@@ -389,7 +389,7 @@
 		> p {
 			min-height: 4.8em;
 			margin: 0;
-			color: var(--color-muted);
+			color: var(--as-fg-3);
 		}
 
 		ul {
@@ -421,14 +421,14 @@
 			}
 
 			&.is-best {
-				color: var(--color-text);
+				color: var(--as-fg-body);
 
 				.ps-number {
-					color: var(--color-text);
+					color: var(--as-fg-body);
 				}
 
 				.ps-meter::after {
-					background: var(--color-primary);
+					background: var(--as-primary-bg);
 				}
 			}
 		}
@@ -460,7 +460,7 @@
 		h3 {
 			margin: 0 0 1rem;
 			padding-bottom: 0.75rem;
-			border-bottom: 1px solid var(--color-border);
+			border-bottom: 1px solid var(--as-border-color);
 			font-size: 0.9375rem;
 			font-weight: 600;
 			color: var(--as-fg-3);
@@ -484,21 +484,21 @@
 			grid-column: 1 / -1;
 			margin: 0.25rem 0 0;
 			font-size: 0.9375rem;
-			color: var(--color-muted);
+			color: var(--as-fg-3);
 		}
 	}
 
 	.ps-boost-name {
 		font-size: 1.125rem;
 		font-weight: 600;
-		color: var(--color-text);
+		color: var(--as-fg-body);
 	}
 
 	.ps-boost-max {
-		font-family: 'Geist', var(--font-sans);
+		font-family: 'Geist', var(--as-body-font-family);
 		font-weight: 600;
 		font-variant-numeric: tabular-nums;
-		color: var(--color-primary);
+		color: var(--as-primary-fg);
 	}
 
 	@media (max-width: 991.98px) {
@@ -525,21 +525,21 @@
 		gap: clamp(1rem, 3vw, 2.5rem);
 		align-items: center;
 		padding: 1.5rem 0;
-		border-top: 1px solid var(--color-border);
+		border-top: 1px solid var(--as-border-color);
 
 		&:last-child {
-			border-bottom: 1px solid var(--color-border);
+			border-bottom: 1px solid var(--as-border-color);
 		}
 
 		.ps-team {
 			font-size: 1.0625rem;
-			color: var(--color-text);
+			color: var(--as-fg-body);
 		}
 	}
 
 	.ps-live-reason {
 		margin: 0.25rem 0 0;
-		color: var(--color-muted);
+		color: var(--as-fg-3);
 	}
 
 	.ps-live-score {
@@ -569,7 +569,7 @@
 	}
 
 	.ps-dev {
-		border-top: 1px solid var(--color-border);
+		border-top: 1px solid var(--as-border-color);
 	}
 
 	.ps-dev-grid {
@@ -596,13 +596,13 @@
 
 	.ps-dev-copy {
 		margin: 0 0 1.25rem;
-		color: var(--color-muted);
+		color: var(--as-fg-3);
 	}
 
 	.ps-install {
-		border: 1px solid var(--color-border);
+		border: 1px solid var(--as-border-color);
 		border-radius: 1rem;
-		background: var(--color-card);
+		background: var(--as-bg-1);
 		overflow: hidden;
 	}
 
@@ -610,7 +610,7 @@
 		display: flex;
 		gap: 0.25rem;
 		padding: 0.5rem 0.5rem 0;
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: 1px solid var(--as-border-color);
 
 		button {
 			margin-bottom: -1px;
@@ -623,12 +623,12 @@
 			transition: color m.$motion-instant m.$motion-ease;
 
 			&:hover {
-				color: var(--color-text);
+				color: var(--as-fg-body);
 			}
 
 			&[aria-selected='true'] {
-				border-bottom-color: var(--color-primary);
-				color: var(--color-text);
+				border-bottom-color: var(--as-primary-base);
+				color: var(--as-fg-body);
 			}
 		}
 	}
@@ -641,9 +641,9 @@
 		padding: 1rem 1rem 1rem 1.25rem;
 
 		code {
-			font-family: var(--font-mono);
+			font-family: var(--as-font-mono);
 			font-size: 0.95rem;
-			color: var(--color-text);
+			color: var(--as-fg-body);
 		}
 	}
 
@@ -655,7 +655,7 @@
 	.ps-copy {
 		flex-shrink: 0;
 		padding: 0.4rem 0.8rem;
-		border: 1px solid var(--color-border);
+		border: 1px solid var(--as-border-color);
 		border-radius: 0.6rem;
 		background: none;
 		font-size: 0.875rem;
@@ -664,17 +664,17 @@
 
 		&:hover {
 			border-color: var(--as-fg-4);
-			color: var(--color-text);
+			color: var(--as-fg-body);
 		}
 	}
 
 	.ps-code {
 		margin: 0;
 		padding: 1.25rem 1.5rem;
-		border: 1px solid var(--color-border);
+		border: 1px solid var(--as-border-color);
 		border-radius: 1rem;
-		background: var(--color-card) !important;
-		font-family: var(--font-mono);
+		background: var(--as-bg-1) !important;
+		font-family: var(--as-font-mono);
 		font-size: 0.875rem;
 		line-height: 1.7;
 		tab-size: 2;
@@ -704,13 +704,13 @@
 
 		td {
 			padding: 0.7rem 1rem 0.7rem 0;
-			border-top: 1px solid var(--color-border);
+			border-top: 1px solid var(--as-border-color);
 			vertical-align: top;
-			color: var(--color-muted);
+			color: var(--as-fg-3);
 		}
 
 		td:first-child {
-			color: var(--color-text);
+			color: var(--as-fg-body);
 		}
 	}
 
@@ -722,7 +722,7 @@
 		gap: 2rem;
 		margin-top: clamp(3.5rem, 7vw, 5.5rem);
 		padding-top: clamp(2rem, 4vw, 3rem);
-		border-top: 1px solid var(--color-border);
+		border-top: 1px solid var(--as-border-color);
 
 		.hero-actions {
 			margin-top: 0;
@@ -743,11 +743,11 @@
 			gap: 0.5rem;
 			font-size: 1.125rem;
 			font-weight: 600;
-			color: var(--color-text);
+			color: var(--as-fg-body);
 			text-decoration: none;
 
 			i {
-				color: var(--color-primary);
+				color: var(--as-primary-fg);
 				transition: transform m.$motion-quick m.$motion-ease;
 			}
 
@@ -760,7 +760,7 @@
 			max-width: 18rem;
 			margin: 0.25rem 0 0;
 			font-size: 0.9375rem;
-			color: var(--color-muted);
+			color: var(--as-fg-3);
 		}
 	}
 

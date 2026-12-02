@@ -1,7 +1,7 @@
 {
 	"name": "@arenaswap/ui",
 	"version": "3.0.0",
-	"description": "ArenaSwap shared design system — Bootstrap tokens, font declarations, Tailwind theme, and shared React UI components",
+	"description": "ArenaSwap shared design system — Bootstrap tokens, font declarations, and shared React UI components",
 	"private": true,
 	"scripts": {
 		"test:unit": "jest --passWithNoTests --selectProjects unit",

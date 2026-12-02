@@ -5,6 +5,10 @@
 > git history hold everything else. An entry that wants more than that wants an issue or a source
 > comment instead. Do not match the length of whatever you see below; match this rule.
 
+## The website runs on Bootstrap alone — 2026-12-02
+
+Tailwind is gone from the docs site: its colour and font tokens are now the Bootstrap tokens they were standing in for, and the few preflight resets that still showed live in `_reboot.scss`. Orange text uses the primary ink, so it reads at full contrast in light mode, and code finally renders in Lekton. Frames that restore the popup palette now get it all the way down, so the home page's chart tiles take the popup's grey.
+
 ## Upset watch reads ranks and standings when there's no line — 2026-11-30
 
 With no usable pregame line, Upset watch and Upset Rout now estimate the underdog from college poll ranks (unranked counts as 35th), March Madness seeds, or shrunk win rates from the league standings (NBA, NHL and WNBA tables are now fetched too; college uses the scoreboard's conference record, same conference only), with a per-league home edge. An unranked or much lower-ranked college home team leading a top-10 visitor late adds 3 on top, and the breakdown names teams by rank, seed, place or record instead of a chance the bettors never set.
