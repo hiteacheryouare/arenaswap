@@ -33,6 +33,10 @@ The Polling header in the debug panel has a refresh button that fires every foll
 
 Tailwind is gone from the docs site: its colour and font tokens are now the Bootstrap tokens they were standing in for, and the few preflight resets that still showed live in `_reboot.scss`. Orange text uses the primary ink, so it reads at full contrast in light mode, and code finally renders in Lekton. Frames that restore the popup palette now get it all the way down, so the home page's chart tiles take the popup's grey.
 
+## The review prompt comes back after five months — 2026-12-02
+
+Dismissing the review prompt no longer retires it for good: once 150 days have passed and ArenaSwap has switched tabs 3 more times, it shows again, and every dismissal restarts that clock. Only pressing the review button ends the cycle. Dismissals saved before this change count, so `switchesSinceDismissal` starts at 0 for them rather than re-arming the prompt on update day.
+
 ## One search for every game — 2026-12-01
 
 The magnifier now searches Live, Up Next and Final together, and the results keep their dividers. It sits on the top divider that still has matches, and the field keeps its focus when typing moves it down the list. Up Next still searches only the day you are paging.

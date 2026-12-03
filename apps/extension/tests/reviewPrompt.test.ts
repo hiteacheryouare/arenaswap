@@ -7,6 +7,7 @@ import {
 	normalizeReviewPromptState,
 	recordSuccessfulReviewPromptSwitch,
 	reviewPromptMinUsageMs,
+	reviewPromptRepeatGapMs,
 	reviewPromptSwitchThreshold,
 	shouldShowReviewPrompt,
 } from '../utils/reviewPrompt';
@@ -29,6 +30,7 @@ describe('review prompt thresholds', () => {
 			successfulSwitchCount: reviewPromptSwitchThreshold,
 			firstSuccessfulSwitchAt: 1,
 			dismissedAt: 2,
+			switchesSinceDismissal: 0,
 			reviewedAt: null,
 		};
 		expect(shouldShowReviewPrompt(state, 1 + reviewPromptMinUsageMs)).toBe(false);
@@ -44,34 +46,70 @@ const earnedReviewPromptState = () => {
 };
 const wellPast = 1_000_000 + reviewPromptMinUsageMs + 1;
 
-describe('a user who has already answered the review prompt', () => {
-	test('is never asked again after dismissing it, however many more games they watch', () => {
-		let state = markReviewPromptDismissed(earnedReviewPromptState(), wellPast);
-		for (let i = 0; i < 50; i++) state = recordSuccessfulReviewPromptSwitch(state, wellPast + i);
+const watchGames = (state: ReturnType<typeof createDefaultReviewPromptState>, count: number, from: number) => {
+	let next = state;
+	for (let i = 0; i < count; i++) next = recordSuccessfulReviewPromptSwitch(next, from + i);
+	return next;
+};
 
-		expect(shouldShowReviewPrompt(state, wellPast + 90 * 24 * 60 * 60 * 1000)).toBe(false);
+describe('a user who dismissed the review prompt', () => {
+	test('is left alone until the gap has passed, however many games they watch', () => {
+		const state = watchGames(markReviewPromptDismissed(earnedReviewPromptState(), wellPast), 50, wellPast);
+
+		expect(shouldShowReviewPrompt(state, wellPast + reviewPromptRepeatGapMs - 1)).toBe(false);
+		expect(shouldShowReviewPrompt(state, wellPast + reviewPromptRepeatGapMs)).toBe(true);
 	});
 
-	test('is never asked again after going to the store', () => {
-		let state = markReviewPromptReviewed(earnedReviewPromptState(), wellPast);
-		for (let i = 0; i < 50; i++) state = recordSuccessfulReviewPromptSwitch(state, wellPast + i);
-
-		expect(shouldShowReviewPrompt(state, wellPast + 90 * 24 * 60 * 60 * 1000)).toBe(false);
-	});
-
-	test('keeps that answer when it comes back out of storage', () => {
+	test('is not asked again after the gap unless they kept watching', () => {
 		const dismissed = markReviewPromptDismissed(earnedReviewPromptState(), wellPast);
+		const later = wellPast + reviewPromptRepeatGapMs * 2;
+
+		expect(shouldShowReviewPrompt(dismissed, later)).toBe(false);
+		expect(shouldShowReviewPrompt(watchGames(dismissed, reviewPromptSwitchThreshold - 1, later), later)).toBe(false);
+		expect(shouldShowReviewPrompt(watchGames(dismissed, reviewPromptSwitchThreshold, later), later)).toBe(true);
+	});
+
+	test('starts the clock over each time they dismiss it again', () => {
+		const firstAsk = watchGames(markReviewPromptDismissed(earnedReviewPromptState(), wellPast), reviewPromptSwitchThreshold, wellPast);
+		const secondDismissal = wellPast + reviewPromptRepeatGapMs;
+		const again = watchGames(markReviewPromptDismissed(firstAsk, secondDismissal), reviewPromptSwitchThreshold, secondDismissal);
+
+		expect(shouldShowReviewPrompt(again, secondDismissal + reviewPromptRepeatGapMs - 1)).toBe(false);
+		expect(shouldShowReviewPrompt(again, secondDismissal + reviewPromptRepeatGapMs)).toBe(true);
+	});
+
+	test('counts a dismissal saved before the cycle existed, once they watch again', () => {
+		const legacy = normalizeReviewPromptState({ successfulSwitchCount: 12, firstSuccessfulSwitchAt: 1, dismissedAt: 1_500_000, reviewedAt: null });
+		const later = 1_500_000 + reviewPromptRepeatGapMs;
+
+		expect(legacy.switchesSinceDismissal).toBe(0);
+		expect(shouldShowReviewPrompt(legacy, later)).toBe(false);
+		expect(shouldShowReviewPrompt(watchGames(legacy, reviewPromptSwitchThreshold, later), later)).toBe(true);
+	});
+});
+
+describe('a user who went to the store', () => {
+	test('is never asked again, however long they keep watching', () => {
+		const state = watchGames(markReviewPromptReviewed(earnedReviewPromptState(), wellPast), 50, wellPast);
+
+		expect(shouldShowReviewPrompt(state, wellPast + reviewPromptRepeatGapMs * 10)).toBe(false);
+	});
+
+	test('is never asked again even after an earlier dismissal came due', () => {
+		const dueAgain = watchGames(markReviewPromptDismissed(earnedReviewPromptState(), wellPast), reviewPromptSwitchThreshold, wellPast);
+		const reviewed = markReviewPromptReviewed(dueAgain, wellPast + reviewPromptRepeatGapMs);
+
+		expect(shouldShowReviewPrompt(reviewed, wellPast + reviewPromptRepeatGapMs * 10)).toBe(false);
+	});
+});
+
+describe('a review prompt record coming back out of storage', () => {
+	test('keeps the dismissal and the games watched since', () => {
+		const dismissed = watchGames(markReviewPromptDismissed(earnedReviewPromptState(), wellPast), 2, wellPast);
 		const restored = normalizeReviewPromptState(JSON.parse(JSON.stringify(dismissed)));
 
 		expect(restored).toEqual(dismissed);
 		expect(shouldShowReviewPrompt(restored, wellPast + 1)).toBe(false);
-	});
-
-	test('is not re-armed by a record written before the counters existed', () => {
-		const legacy = normalizeReviewPromptState({ dismissedAt: 1_500_000 });
-
-		expect(legacy.dismissedAt).toBe(1_500_000);
-		expect(shouldShowReviewPrompt(legacy, 9_000_000)).toBe(false);
 	});
 });
 
