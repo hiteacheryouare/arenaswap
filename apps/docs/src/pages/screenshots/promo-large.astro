@@ -6,7 +6,7 @@ import ScreenshotPopup from '../../components/ScreenshotPopup';
 import ScreenshotCrests from '../../components/ScreenshotCrests.astro';
 import logoImg from '../../assets/full_logo_white_on_transparent.svg';
 import metsWalkoff from '../../assets/screenshots/mets-walkoff.jpg';
-const [detNym, sdMil] = metsNight.games;
+const [detNym] = metsNight.games;
 ---
 <!doctype html>
 <html lang='en' data-bs-theme='dark'>
@@ -45,7 +45,7 @@ const [detNym, sdMil] = metsNight.games;
 
 				<div class='popup-overlay'>
 					<div class='popup'>
-						<ScreenshotPopup entries={[{ game: detNym.game, excitementResult: detNym.excitementResult, tab: 'SNY' }, { game: sdMil.game, excitementResult: sdMil.excitementResult, tab: 'MLB.TV' }]} />
+						<ScreenshotPopup entries={[{ game: detNym.game, excitementResult: detNym.excitementResult, tab: 'SNY' }]} />
 					</div>
 				</div>
 			</div>
@@ -84,7 +84,7 @@ const [detNym, sdMil] = metsNight.games;
 			width: 100%;
 			height: 100%;
 			object-fit: cover;
-			filter: blur(12px) saturate(1.1);
+			filter: blur(7px) saturate(1.1);
 			transform: scale(1.08);
 		}
 
