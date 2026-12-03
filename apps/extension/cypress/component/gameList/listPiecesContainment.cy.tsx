@@ -8,7 +8,7 @@ import ReviewPromptBanner from '../../../entrypoints/popup/components/reviewProm
 import SuggestBanner from '../../../entrypoints/popup/components/suggestBanner';
 import SuggestView from '../../../entrypoints/popup/components/suggestView';
 import UpcomingDayPager from '../../../entrypoints/popup/components/upcomingDayPager';
-import UpcomingSearchTitle from '../../../entrypoints/popup/components/upcomingSearchTitle';
+import GameSearchTitle from '../../../entrypoints/popup/components/gameSearchTitle';
 import type { TabSuggestion } from '../../../utils/tabSuggestions';
 import { inEveryLocale, type shippedLocale } from '../../support/safetyNet/locales';
 import { mountInPopup, mountPopupView, popupSurface } from '../../support/safetyNet/mountInPopup';
@@ -91,9 +91,11 @@ describe('notices and headers containment', () => {
 	});
 });
 
+const noHandoff = { current: false };
+
 const SearchHarness = ({ initial }: { initial: string }) => {
 	const [query, setQuery] = useState<string | null>(initial);
-	return <UpcomingSearchTitle query={query} onQueryChange={setQuery} />;
+	return <GameSearchTitle title='Up Next' focusHandoffRef={noHandoff} query={query} onQueryChange={setQuery} />;
 };
 
 describe('Up Next controls containment', () => {
@@ -103,7 +105,7 @@ describe('Up Next controls containment', () => {
 	});
 
 	inEveryLocale('keeps the search title inside the popup with the field closed', locale => {
-		mountInPopup(<UpcomingSearchTitle query={null} onQueryChange={() => {}} />, locale);
+		mountInPopup(<GameSearchTitle title='Up Next' focusHandoffRef={noHandoff} query={null} onQueryChange={() => {}} />, locale);
 		cy.get(popupSurface).assertContained();
 	});
 

@@ -115,20 +115,20 @@ describe('main list containment', () => {
 	});
 
 	it('keeps an unbroken Up Next search inside the popup', () => {
-		mountPopupView(<View games={mixedSlate(slateSizes.many)} upcomingQuery={worstUserText.unbroken(200)} />);
-		cy.get('[data-testid="upcoming-search-empty"]').should('be.visible');
+		mountPopupView(<View games={mixedSlate(slateSizes.many)} searchQuery={worstUserText.unbroken(200)} />);
+		cy.get('[data-testid="game-search-empty"]').should('be.visible');
 		cy.get(popupSurface).assertContained(listOptions);
 	});
 
 	it('keeps a long Up Next search inside the popup', () => {
-		mountPopupView(<View games={mixedSlate(slateSizes.many)} upcomingQuery={'boston celtics philadelphia 76ers '.repeat(8)} />);
-		cy.get('[data-testid="upcoming-search-empty"]').should('be.visible');
+		mountPopupView(<View games={mixedSlate(slateSizes.many)} searchQuery={'boston celtics philadelphia 76ers '.repeat(8)} />);
+		cy.get('[data-testid="game-search-empty"]').should('be.visible');
 		cy.get(popupSurface).assertContained(listOptions);
 	});
 
 	it('keeps a long Up Next query inside the popup when the field is open', () => {
-		mountPopupView(<View games={mixedSlate(slateSizes.many)} upcomingQuery='' />);
-		cy.get('[data-testid="upcoming-search-input"]').type(worstUserText.unbroken(200), { delay: 0 });
+		mountPopupView(<View games={mixedSlate(slateSizes.many)} searchQuery='' />);
+		cy.get('[data-testid="game-search-input"]').type(worstUserText.unbroken(200), { delay: 0 });
 		cy.get(popupSurface).assertContained(listOptions);
 	});
 });

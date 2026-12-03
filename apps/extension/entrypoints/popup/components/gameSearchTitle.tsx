@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { i18n } from '#i18n';
 import { PopupSectionTitle } from '@arenaswap/ui/src/components/popupChrome';
 
-interface upcomingSearchTitleProps {
+interface gameSearchTitleProps {
+	title: string;
+	focusHandoffRef: RefObject<boolean>;
 	query: string | null;
 	onQueryChange: (query: string | null) => void;
 	first?: boolean;
@@ -10,13 +12,27 @@ interface upcomingSearchTitleProps {
 
 type searchMotion = 'expanding' | 'collapsing' | null;
 
-const upcomingSearchTitle = ({ query, onQueryChange, first }: upcomingSearchTitleProps) => {
+const gameSearchTitle = ({ title, focusHandoffRef, query, onQueryChange, first }: gameSearchTitleProps) => {
 	const open = query !== null;
+	const rootRef = useRef<HTMLDivElement>(null);
 	const fieldRef = useRef<HTMLLabelElement>(null);
 	const inputRef = useRef<HTMLInputElement>(null);
 	const openButtonRef = useRef<HTMLButtonElement>(null);
 	const [motion, setMotion] = useState<searchMotion>(null);
 	const focusAfterToggleRef = useRef(false);
+
+	useLayoutEffect(() => {
+		const root = rootRef.current;
+		const input = inputRef.current;
+		if (focusHandoffRef.current && input) {
+			input.focus();
+			input.setSelectionRange(input.value.length, input.value.length);
+		}
+		focusHandoffRef.current = false;
+		return () => {
+			focusHandoffRef.current = document.activeElement instanceof HTMLInputElement && Boolean(root?.contains(document.activeElement));
+		};
+	}, [focusHandoffRef]);
 
 	useEffect(() => {
 		if (!focusAfterToggleRef.current) return;
@@ -52,7 +68,7 @@ const upcomingSearchTitle = ({ query, onQueryChange, first }: upcomingSearchTitl
 	};
 
 	return (
-		<div className={`upcoming-search-title${first ? ' mt-1' : ''}${open && !motion ? ' upcoming-search-settled' : ''}`}>
+		<div ref={rootRef} className={`game-search-title${first ? ' mt-1' : ''}${open && !motion ? ' game-search-settled' : ''}`}>
 			<PopupSectionTitle
 				action={(
 					<button
@@ -62,30 +78,30 @@ const upcomingSearchTitle = ({ query, onQueryChange, first }: upcomingSearchTitl
 						onClick={expand}
 						tabIndex={open ? -1 : undefined}
 						aria-hidden={open || undefined}
-						title={i18n.t('main.upcomingSearchOpen')}
-						aria-label={i18n.t('main.upcomingSearchOpen')}
-						data-testid='upcoming-search-open'
+						title={i18n.t('main.gameSearchOpen')}
+						aria-label={i18n.t('main.gameSearchOpen')}
+						data-testid='game-search-open'
 					>
 						<i className='bi bi-search popup-settings-icon' aria-hidden='true' />
 					</button>
 				)}
 			>
-				{i18n.t('main.sectionUpNext')}
+				{title}
 			</PopupSectionTitle>
 			{open && (
 				<label
 					ref={fieldRef}
-					className={`form-control form-control-sm form-adorn upcoming-search${motion ? ` upcoming-search-${motion}` : ''}`}
+					className={`form-control form-control-sm form-adorn game-search${motion ? ` game-search-${motion}` : ''}`}
 					onAnimationEnd={() => {
 						if (motion === 'expanding') setMotion(null);
 					}}
-					data-testid='upcoming-search'
+					data-testid='game-search'
 				>
 					<span className='form-adorn-icon' aria-hidden='true'><i className='bi bi-search' /></span>
 					<input
 						ref={inputRef}
 						type='search'
-						className='form-ghost upcoming-search-input'
+						className='form-ghost game-search-input'
 						value={query}
 						onChange={e => onQueryChange(e.target.value)}
 						onKeyDown={e => {
@@ -93,18 +109,18 @@ const upcomingSearchTitle = ({ query, onQueryChange, first }: upcomingSearchTitl
 							e.preventDefault();
 							collapse();
 						}}
-						placeholder={i18n.t('main.upcomingSearchPlaceholder')}
-						aria-label={i18n.t('main.upcomingSearchPlaceholder')}
+						placeholder={i18n.t('main.gameSearchPlaceholder')}
+						aria-label={i18n.t('main.gameSearchPlaceholder')}
 						autoComplete='off'
-						data-testid='upcoming-search-input'
+						data-testid='game-search-input'
 					/>
 					<button
 						type='button'
 						className='btn btn-sm p-0 popup-settings-button'
 						onClick={collapse}
-						title={i18n.t('main.upcomingSearchClose')}
-						aria-label={i18n.t('main.upcomingSearchClose')}
-						data-testid='upcoming-search-close'
+						title={i18n.t('main.gameSearchClose')}
+						aria-label={i18n.t('main.gameSearchClose')}
+						data-testid='game-search-close'
 					>
 						<i className='bi bi-x-lg' aria-hidden='true' />
 					</button>
@@ -114,4 +130,4 @@ const upcomingSearchTitle = ({ query, onQueryChange, first }: upcomingSearchTitl
 	);
 };
 
-export default upcomingSearchTitle;
+export default gameSearchTitle;

@@ -537,10 +537,11 @@
 		"upcomingDayNavLabel": "Próximos partidos por día",
 		"upcomingPreviousDay": "Día anterior",
 		"upcomingNextDay": "Día siguiente",
-		"upcomingSearchOpen": "Buscar en A continuación",
-		"upcomingSearchPlaceholder": "Buscar equipos, ligas, cadenas…",
-		"upcomingSearchClose": "Cerrar búsqueda",
-		"upcomingSearchNoMatch": "Ningún partido coincide con \"{query}\" en este día.",
+		"gameSearchOpen": "Buscar partidos",
+		"gameSearchPlaceholder": "Buscar equipos, ligas, cadenas…",
+		"gameSearchClose": "Cerrar búsqueda",
+		"gameSearchNoMatch": "Ningún partido coincide con \"{query}\" en este día.",
+		"gameSearchNoMatchAnywhere": "Ningún partido coincide con \"{query}\".",
 		"enableToggleLabel": "Activar cambio automático"
 	},
 	"guide": {

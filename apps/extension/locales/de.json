@@ -537,10 +537,11 @@
 		"upcomingDayNavLabel": "Kommende Spiele nach Tag",
 		"upcomingPreviousDay": "Vorheriger Tag",
 		"upcomingNextDay": "Nächster Tag",
-		"upcomingSearchOpen": "Als Nächstes durchsuchen",
-		"upcomingSearchPlaceholder": "Teams, Ligen, Sender suchen…",
-		"upcomingSearchClose": "Suche schließen",
-		"upcomingSearchNoMatch": "Keine Spiele passen zu \"{query}\" an diesem Tag.",
+		"gameSearchOpen": "Spiele durchsuchen",
+		"gameSearchPlaceholder": "Teams, Ligen, Sender suchen…",
+		"gameSearchClose": "Suche schließen",
+		"gameSearchNoMatch": "Keine Spiele passen zu \"{query}\" an diesem Tag.",
+		"gameSearchNoMatchAnywhere": "Keine Spiele passen zu \"{query}\".",
 		"enableToggleLabel": "Automatisches Wechseln aktivieren"
 	},
 	"guide": {

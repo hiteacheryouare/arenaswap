@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode, RefObject } from 'react';
 import { i18n } from '#i18n';
 import type { Browser } from 'wxt/browser';
@@ -25,7 +25,7 @@ import NoticeReveal from './noticeReveal';
 import ReviewPromptBanner from './reviewPromptBanner';
 import SuggestBanner from './suggestBanner';
 import UpcomingDayPager from './upcomingDayPager';
-import UpcomingSearchTitle from './upcomingSearchTitle';
+import GameSearchTitle from './gameSearchTitle';
 import { offseasonReturnLine } from './leagueOffseasonLabel';
 import LeagueMark from '@arenaswap/ui/src/components/leagueMark';
 import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
@@ -43,6 +43,8 @@ import { revealCutTotalMs, revealDelayMs, revealMaxCards, revealModeForIndex, ty
 
 const emptyScoreMap = new Map<string, PowerScoreResult>();
 const emptyRevealOrder = new Map<string, number>();
+
+const narrowToQuery = (games: Game[], query: string | null) => (query ? games.filter(game => matchesGameQuery(game, query)) : games);
 
 interface gameSectionProps {
 	title: string;
@@ -69,6 +71,13 @@ interface gameSectionProps {
 	bodyClassName?: string;
 	dayNamedAbove?: boolean;
 	first?: boolean;
+}
+
+interface sectionCandidate {
+	key: string;
+	present: boolean;
+	matched: boolean;
+	props: Partial<gameSectionProps> & Pick<gameSectionProps, 'title' | 'games' | 'scoreMap'>;
 }
 
 interface mainViewProps {
@@ -106,8 +115,8 @@ interface mainViewProps {
 	scrollOffsetRef: RefObject<number>;
 	selectedDayKey: string | null;
 	onSelectDay: (dayKey: string | null) => void;
-	upcomingQuery?: string | null;
-	onUpcomingQueryChange?: (query: string | null) => void;
+	searchQuery?: string | null;
+	onSearchQueryChange?: (query: string | null) => void;
 	revealMode?: revealMode;
 	revealCut?: revealCut;
 	revealSkipping?: boolean;
@@ -229,8 +238,8 @@ const mainView = ({
 	scrollOffsetRef,
 	selectedDayKey,
 	onSelectDay,
-	upcomingQuery = null,
-	onUpcomingQueryChange = () => {},
+	searchQuery = null,
+	onSearchQueryChange = () => {},
 	leagueSchedules,
 	revealMode = 'none',
 	revealCut = 'poster',
@@ -278,10 +287,6 @@ const mainView = ({
 	const selectedDayIndex = resolveSelectedDayIndex(upcomingDays, selectedDayKey);
 	const selectedDay = upcomingDays[selectedDayIndex];
 	const daySlide = slideClassName(useSlideDirection(selectedDayIndex));
-	const shownDayGames = useMemo(
-		() => (upcomingQuery ? selectedDay?.games.filter(game => matchesGameQuery(game, upcomingQuery)) : selectedDay?.games) ?? [],
-		[selectedDay, upcomingQuery],
-	);
 	const [listShown, setListShown] = useState(!isLoading);
 	useEffect(() => {
 		if (!isLoading) setListShown(true);
@@ -295,7 +300,11 @@ const mainView = ({
 		() => liveGames.filter(g => !registeredGameIds.has(g.id)).toSorted(sortGames),
 		[liveGames, registeredGameIds, sortGames],
 	);
-	const upNextFirst = assignedLiveGames.length === 0 && unassignedLiveGames.length === 0;
+	const shownAssignedLiveGames = useMemo(() => narrowToQuery(assignedLiveGames, searchQuery), [assignedLiveGames, searchQuery]);
+	const shownUnassignedLiveGames = useMemo(() => narrowToQuery(unassignedLiveGames, searchQuery), [unassignedLiveGames, searchQuery]);
+	const shownDayGames = useMemo(() => narrowToQuery(selectedDay?.games ?? [], searchQuery), [selectedDay, searchQuery]);
+	const shownFinalGames = useMemo(() => narrowToQuery(finalGames, searchQuery), [finalGames, searchQuery]);
+	const searchFocusHandoffRef = useRef(false);
 
 	const revealPlanRef = useRef<Map<string, number> | null>(null);
 	const reveal = useMemo<cardRevealPlan>(() => {
@@ -347,6 +356,75 @@ const mainView = ({
 	const weatherPrefs: WeatherDisplayPrefs = {
 		temperatureUnit: prefs.temperatureUnit,
 	};
+
+	const sectionShared = {
+		groupByLeague: grouped,
+		leagueLogos,
+		favoriteTeamIds,
+		onToggleFavoriteTeam,
+		gameBoosts,
+		openTabs,
+		registry,
+		standbyStreamTabId,
+		onRegistryChange,
+		formatTabLabel,
+		onOpenGameDetail,
+		bettingPrefs,
+		weatherPrefs,
+		reveal,
+	};
+
+	const sectionCandidates: sectionCandidate[] = [];
+	if (!isLoading && !noLeaguesSelected) {
+		sectionCandidates.push(
+			{ key: 'active', present: assignedLiveGames.length > 0, matched: shownAssignedLiveGames.length > 0, props: { title: i18n.t('main.sectionActiveLiveTabs'), games: shownAssignedLiveGames, scoreMap } },
+			{ key: 'other', present: unassignedLiveGames.length > 0, matched: shownUnassignedLiveGames.length > 0, props: { title: i18n.t('main.sectionOtherLiveGames'), games: shownUnassignedLiveGames, scoreMap } },
+		);
+		if (prefs.showUpcomingGames && selectedDay) {
+			sectionCandidates.push({
+				key: 'upNext',
+				present: true,
+				matched: true,
+				props: {
+					title: i18n.t('main.sectionUpNext'),
+					games: shownDayGames,
+					scoreMap: emptyScoreMap,
+					dayNamedAbove: true,
+					bodyKey: selectedDay.key,
+					bodyClassName: daySlide,
+					afterTitle: (
+						<UpcomingDayPager
+							dayLabel={selectedDay.dateLabel}
+							index={selectedDayIndex}
+							total={upcomingDays.length}
+							onSelect={index => onSelectDay(upcomingDays[index]?.key ?? null)}
+						/>
+					),
+					emptyMessage: (
+						<div className='game-search-empty' data-testid='game-search-empty'>
+							{i18n.t('main.gameSearchNoMatch', { query: searchQuery?.trim() ?? '' })}
+						</div>
+					),
+				},
+			});
+		}
+		sectionCandidates.push({ key: 'final', present: finalGames.length > 0, matched: shownFinalGames.length > 0, props: { title: i18n.t('main.sectionFinal'), games: shownFinalGames, scoreMap: emptyScoreMap } });
+	}
+	const matchedSections = sectionCandidates.filter(section => section.matched);
+	const nothingMatchedSection = matchedSections.length === 0 ? sectionCandidates.find(section => section.present) : undefined;
+	const shownSections = nothingMatchedSection
+		? [{
+			...nothingMatchedSection,
+			props: {
+				...nothingMatchedSection.props,
+				emptyMessage: (
+					<div className='game-search-empty' data-testid='game-search-empty'>
+						{i18n.t('main.gameSearchNoMatchAnywhere', { query: searchQuery?.trim() ?? '' })}
+					</div>
+				),
+			},
+		}]
+		: matchedSections;
 
 	return (
 		<div
@@ -405,66 +483,18 @@ const mainView = ({
 			/>
 
 			{!isLoading && !noLeaguesSelected && prefs.proTipsEnabled && <ProTip context='main' />}
-			{!isLoading && !noLeaguesSelected && assignedLiveGames.length > 0 && gameSection({ title: i18n.t('main.sectionActiveLiveTabs'), games: assignedLiveGames, groupByLeague: grouped, scoreMap, leagueLogos, favoriteTeamIds, onToggleFavoriteTeam, gameBoosts, openTabs, registry, standbyStreamTabId, onRegistryChange, formatTabLabel, onOpenGameDetail, bettingPrefs, weatherPrefs, reveal, first: true })}
-			{!isLoading && !noLeaguesSelected && unassignedLiveGames.length > 0 && gameSection({ title: i18n.t('main.sectionOtherLiveGames'), games: unassignedLiveGames, groupByLeague: grouped, scoreMap, leagueLogos, favoriteTeamIds, onToggleFavoriteTeam, gameBoosts, openTabs, registry, standbyStreamTabId, onRegistryChange, formatTabLabel, onOpenGameDetail, bettingPrefs, weatherPrefs, reveal, first: assignedLiveGames.length === 0 })}
-			{!isLoading && !noLeaguesSelected && prefs.showUpcomingGames && selectedDay && gameSection({
-				title: i18n.t('main.sectionUpNext'),
-				heading: <UpcomingSearchTitle query={upcomingQuery} onQueryChange={onUpcomingQueryChange} first={upNextFirst} />,
-				games: shownDayGames,
-				groupByLeague: grouped,
-				scoreMap: emptyScoreMap,
-				leagueLogos,
-				favoriteTeamIds,
-				onToggleFavoriteTeam,
-				gameBoosts,
-				openTabs,
-				registry,
-				standbyStreamTabId,
-				onRegistryChange,
-				formatTabLabel,
-				onOpenGameDetail,
-				bettingPrefs,
-				weatherPrefs,
-				reveal,
-				dayNamedAbove: true,
-				bodyKey: selectedDay.key,
-				bodyClassName: daySlide,
-				afterTitle: (
-					<UpcomingDayPager
-						dayLabel={selectedDay.dateLabel}
-						index={selectedDayIndex}
-						total={upcomingDays.length}
-						onSelect={index => onSelectDay(upcomingDays[index]?.key ?? null)}
-					/>
-				),
-				emptyMessage: (
-					<div className='upcoming-search-empty' data-testid='upcoming-search-empty'>
-						{i18n.t('main.upcomingSearchNoMatch', { query: upcomingQuery?.trim() ?? '' })}
-					</div>
-				),
-				first: upNextFirst,
-			})}
-
-			{!isLoading && !noLeaguesSelected && finalGames.length > 0 && gameSection({
-				title: i18n.t('main.sectionFinal'),
-				games: finalGames,
-				groupByLeague: grouped,
-				scoreMap: emptyScoreMap,
-				leagueLogos,
-				favoriteTeamIds,
-				onToggleFavoriteTeam,
-				gameBoosts,
-				openTabs,
-				registry,
-				standbyStreamTabId,
-				onRegistryChange,
-				formatTabLabel,
-				onOpenGameDetail,
-				bettingPrefs,
-				weatherPrefs,
-				reveal,
-				first: upNextFirst && !(prefs.showUpcomingGames && selectedDay),
-			})}
+			{shownSections.map(({ key, props }, index) => (
+				<Fragment key={key}>
+					{gameSection({
+						...sectionShared,
+						...props,
+						first: index === 0,
+						heading: index === 0
+							? <GameSearchTitle title={props.title} focusHandoffRef={searchFocusHandoffRef} query={searchQuery} onQueryChange={onSearchQueryChange} first />
+							: undefined,
+					})}
+				</Fragment>
+			))}
 
 			<PopupFooter ready={listShown} holdMs={footerHoldMs} entrance={footerEntrance} />
 		</div>

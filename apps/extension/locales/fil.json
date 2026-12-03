@@ -537,10 +537,11 @@
 		"upcomingDayNavLabel": "Mga paparating na laro ayon sa araw",
 		"upcomingPreviousDay": "Nakaraang araw",
 		"upcomingNextDay": "Susunod na araw",
-		"upcomingSearchOpen": "Maghanap sa Susunod",
-		"upcomingSearchPlaceholder": "Maghanap ng team, liga, network…",
-		"upcomingSearchClose": "Isara ang paghahanap",
-		"upcomingSearchNoMatch": "Walang larong tumutugma sa \"{query}\" sa araw na ito.",
+		"gameSearchOpen": "Maghanap ng laro",
+		"gameSearchPlaceholder": "Maghanap ng team, liga, network…",
+		"gameSearchClose": "Isara ang paghahanap",
+		"gameSearchNoMatch": "Walang larong tumutugma sa \"{query}\" sa araw na ito.",
+		"gameSearchNoMatchAnywhere": "Walang larong tumutugma sa \"{query}\".",
 		"enableToggleLabel": "I-enable ang awtomatikong paglipat"
 	},
 	"guide": {

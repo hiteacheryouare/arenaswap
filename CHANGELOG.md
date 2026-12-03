@@ -33,6 +33,10 @@ The Polling header in the debug panel has a refresh button that fires every foll
 
 Tailwind is gone from the docs site: its colour and font tokens are now the Bootstrap tokens they were standing in for, and the few preflight resets that still showed live in `_reboot.scss`. Orange text uses the primary ink, so it reads at full contrast in light mode, and code finally renders in Lekton. Frames that restore the popup palette now get it all the way down, so the home page's chart tiles take the popup's grey.
 
+## One search for every game — 2026-12-01
+
+The magnifier now searches Live, Up Next and Final together, and the results keep their dividers. It sits on the top divider that still has matches, and the field keeps its focus when typing moves it down the list. Up Next still searches only the day you are paging.
+
 ## Upset watch reads ranks and standings when there's no line — 2026-11-30
 
 With no usable pregame line, Upset watch and Upset Rout now estimate the underdog from college poll ranks (unranked counts as 35th), March Madness seeds, or shrunk win rates from the league standings (NBA, NHL and WNBA tables are now fetched too; college uses the scoreboard's conference record, same conference only), with a per-league home edge. An unranked or much lower-ranked college home team leading a top-10 visitor late adds 3 on top, and the breakdown names teams by rank, seed, place or record instead of a chance the bettors never set.
