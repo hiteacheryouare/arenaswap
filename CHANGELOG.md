@@ -37,6 +37,10 @@ Tailwind is gone from the docs site: its colour and font tokens are now the Boot
 
 The magnifier now searches Live, Up Next and Final together, and the results keep their dividers. It sits on the top divider that still has matches, and the field keeps its focus when typing moves it down the list. Up Next still searches only the day you are paging.
 
+## Score-flash lights chase in team colours, then sign off — 2026-12-01
+
+When a favourite scores in December, each bulb on the strand now swaps between the scorer's primary and alternate colour on every flash, with neighbours always opposite, so the pattern marches along like a marquee. When the flash ends the strand goes dark, wipes on left to right in the scorer's primary, hangs there solid for a beat, then fades back to its December colours all at once before the resting twinkle resumes. The colour swap lands at the bottom of each dim (`holidayBulbChase` runs at twice the flash's period on `step-end`), and the sign-off ends on the last bulb's `animationend`, so its timing lives only in CSS.
+
 ## Game page pro tip sits above Game Info — 2026-12-01
 
 On the Overview tab the pro tip now renders just before the Game Info panel in all three layouts (pregame, live and final) instead of after it, above the charts. Each layout now holds its own copy, so a game crossing from pregame to live re-rolls the tip's 5% chance.

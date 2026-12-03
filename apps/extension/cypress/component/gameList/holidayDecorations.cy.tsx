@@ -1,6 +1,7 @@
 import GameDetailView from '../../../entrypoints/popup/components/gameDetailView';
 import HolidayLights from '../../../entrypoints/popup/components/holiday/holidayLights';
 import SetupView from '../../../entrypoints/popup/components/setupView';
+import { useState } from 'react';
 import type { Game, PowerScoreSnapshot, UserPreferences } from '@arenaswap/core/types';
 import { resolveDecorationDate } from '../../../utils/holidayDecorations';
 import { createDefaultUserPreferences } from '@arenaswap/core/constants';
@@ -580,6 +581,15 @@ describe('the lights and the content column', () => {
 	});
 });
 
+const firstBulbAnimation = () => cy.get('.holiday-bulb').first()
+	.then(([bulb]: JQuery<HTMLElement>) => bulb.getAnimations()[0] as CSSAnimation);
+
+const scrubChase = (ms: number) => cy.get('.holiday-bulb').each(([bulb]: JQuery<HTMLElement>) => {
+	const chase = bulb.getAnimations().find(animation => (animation as CSSAnimation).animationName === 'holidayBulbChase')!;
+	chase.pause();
+	chase.currentTime = ms;
+});
+
 describe('the lights celebrating a favourite', () => {
 	it('twinkles in the palette when nothing has happened', () => {
 		mountDetail(clear, december);
@@ -593,10 +603,37 @@ describe('the lights celebrating a favourite', () => {
 		cy.viewport(320, 560);
 		cy.mount(<HolidayLights flashColors={['#004C54', '#A5ACAF']} />);
 		cy.get('.holiday-lights').should('have.class', 'is-celebrating');
+		scrubChase(0);
 		cy.get('.holiday-bulb').should(([first, second]: JQuery<HTMLElement>) => {
 			expect(getComputedStyle(first).color, 'first bulb takes the primary').to.equal('rgb(0, 76, 84)');
 			expect(getComputedStyle(second!).color, 'second takes the alternate').to.equal('rgb(165, 172, 175)');
-			expect(getComputedStyle(first).animationDuration, 'and it flashes rather than shimmers').to.equal('0.5s');
+			expect(getComputedStyle(first).animationDuration, 'and it flashes rather than shimmers').to.equal('0.5s, 1s');
+		});
+	});
+
+	it('swaps every bulb to its other colour on each flash, so the pattern marches along the strand', () => {
+		cy.viewport(320, 560);
+		cy.mount(<HolidayLights flashColors={['#004C54', '#A5ACAF']} />);
+		scrubChase(250);
+		cy.get('.holiday-bulb').should(([first, second]: JQuery<HTMLElement>) => {
+			expect(getComputedStyle(first).color, 'the first bulb flashes the alternate').to.equal('rgb(165, 172, 175)');
+			expect(getComputedStyle(second!).color, 'while its neighbour flashes the primary').to.equal('rgb(0, 76, 84)');
+		});
+		scrubChase(750);
+		cy.get('.holiday-bulb').should(([first, second]: JQuery<HTMLElement>) => {
+			expect(getComputedStyle(first).color, 'then back to the primary').to.equal('rgb(0, 76, 84)');
+			expect(getComputedStyle(second!).color, 'and its neighbour back to the alternate').to.equal('rgb(165, 172, 175)');
+		});
+	});
+
+	it('swaps colour while the bulb is dimmest', () => {
+		cy.viewport(320, 560);
+		cy.mount(<HolidayLights flashColors={['#004C54', '#A5ACAF']} />);
+		cy.get('.holiday-bulb').first().then(([bulb]: JQuery<HTMLElement>) => {
+			const [flash, chase] = bulb.getAnimations() as CSSAnimation[];
+			const flashDim = Number(flash!.effect!.getTiming().duration) / 2;
+			const firstSwap = Number(chase!.effect!.getTiming().duration) / 4;
+			expect(firstSwap, 'the colour steps at the bottom of the first flash').to.equal(flashDim);
 		});
 	});
 
@@ -609,8 +646,6 @@ describe('the lights celebrating a favourite', () => {
 	});
 });
 
-const firstBulbAnimation = () => cy.get('.holiday-bulb').first()
-	.then(([bulb]: JQuery<HTMLElement>) => bulb.getAnimations()[0] as CSSAnimation);
 
 // Quirk: Chrome's own media emulation, because a `prefers-reduced-motion` block cannot be reached from
 // the page.
@@ -671,10 +706,99 @@ describe('the lights actually moving', () => {
 			expect(timing.iterations, 'and it never stops').to.equal(Infinity);
 		});
 	});
+
+	it('runs the colour chase alongside it', () => {
+		cy.viewport(320, 560);
+		cy.mount(<HolidayLights flashColors={['#004C54', '#A5ACAF']} />);
+		cy.get('.holiday-bulb').first().then(([bulb]: JQuery<HTMLElement>) => {
+			const chase = bulb.getAnimations()[1] as CSSAnimation;
+			expect(chase.animationName, 'the keyframes that swap the colours').to.equal('holidayBulbChase');
+			expect(chase.playState, 'and it is playing').to.equal('running');
+			expect(chase.effect!.getTiming().iterations, 'and it never stops').to.equal(Infinity);
+		});
+	});
 });
 
 // Quirk: Chrome's own media emulation, because a `prefers-reduced-motion` block cannot be reached from
 // the page. `animation: none` and a stylesheet that failed to load both read back as `0s`.
+const FlashThenRest = () => {
+	const [flashColors, setFlashColors] = useState<string[] | null>(['#004C54', '#A5ACAF']);
+	return (
+		<>
+			<button type='button' onClick={() => setFlashColors(null)}>end</button>
+			<HolidayLights flashColors={flashColors} />
+		</>
+	);
+};
+
+const endFlash = () => {
+	cy.viewport(320, 560);
+	cy.mount(<FlashThenRest />);
+	cy.contains('button', 'end').click();
+};
+
+const scrubFinale = (ms: number) => cy.get('.holiday-bulb').each(([bulb]: JQuery<HTMLElement>) => {
+	bulb.getAnimations().forEach(animation => {
+		animation.pause();
+		animation.currentTime = ms;
+	});
+});
+
+const bulbAt = (index: number) => cy.get('.holiday-bulb').eq(index);
+
+describe('the lights signing off after a celebration', () => {
+	it('does not sign off on a strand that never celebrated', () => {
+		mountDetail(clear, december);
+		cy.get('.holiday-lights').should('not.have.class', 'is-finishing');
+	});
+
+	it('goes dark and lights up left to right in the scorer\'s primary', () => {
+		endFlash();
+		cy.get('.holiday-lights').should('have.class', 'is-finishing').and('not.have.class', 'is-celebrating');
+		scrubFinale(150);
+		bulbAt(0).should(([bulb]: JQuery<HTMLElement>) => {
+			expect(getComputedStyle(bulb).opacity, 'the first bulb is lit').to.equal('1');
+			expect(getComputedStyle(bulb).color, 'in the primary').to.equal('rgb(0, 76, 84)');
+		});
+		bulbAt(8).should(([bulb]: JQuery<HTMLElement>) => {
+			expect(getComputedStyle(bulb).opacity, 'while the last is still dark').to.equal('0.1');
+			expect(getComputedStyle(bulb).color, 'waiting in the primary').to.equal('rgb(0, 76, 84)');
+		});
+	});
+
+	it('hangs there solid in the primary once the wipe reaches the end', () => {
+		endFlash();
+		scrubFinale(1500);
+		cy.get('.holiday-bulb').should('have.length', 9).each(([bulb]: JQuery<HTMLElement>) => {
+			expect(getComputedStyle(bulb).opacity, 'every bulb lit').to.equal('1');
+			expect(getComputedStyle(bulb).color, 'in the primary').to.equal('rgb(0, 76, 84)');
+		});
+	});
+
+	it('then changes the whole strand back to its December colours at once', () => {
+		endFlash();
+		scrubFinale(1950);
+		[0, 8].forEach(index => {
+			bulbAt(index).should(([bulb]: JQuery<HTMLElement>) => {
+				const color = getComputedStyle(bulb).color;
+				expect(color, `bulb ${index} has left the primary`).to.not.equal('rgb(0, 76, 84)');
+				expect(color, `but bulb ${index} is not home yet`).to.not.equal(index === 0 ? 'rgb(217, 3, 104)' : 'rgb(62, 155, 209)');
+			});
+		});
+	});
+
+	it('goes back to the resting twinkle once the last bulb has faded', () => {
+		endFlash();
+		cy.get('.holiday-bulb').each(([bulb]: JQuery<HTMLElement>) => {
+			bulb.getAnimations().forEach(animation => animation.finish());
+		});
+		cy.get('.holiday-lights').should('not.have.class', 'is-finishing');
+		bulbAt(0).should(([bulb]: JQuery<HTMLElement>) => {
+			expect((bulb.getAnimations()[0] as CSSAnimation).animationName).to.equal('holidayBulbTwinkle');
+		});
+	});
+});
+
 describe('the lights and a reader who asked for less motion', () => {
 	afterEach(() => {
 		cy.then(() => Cypress.automation('remote:debugger:protocol', {
@@ -697,6 +821,18 @@ describe('the lights and a reader who asked for less motion', () => {
 		cy.mount(<HolidayLights flashColors={['#004C54', '#A5ACAF']} />);
 		cy.get('.holiday-bulb').first().should(([bulb]: JQuery<HTMLElement>) => {
 			expect(bulb.getAnimations(), 'nothing left flashing').to.have.length(0);
+		});
+	});
+
+	it('skips the sign-off sweep too', () => {
+		emulateReducedMotion();
+		endFlash();
+		cy.get('.holiday-lights').should('have.class', 'is-finishing');
+		cy.get('.holiday-bulb').each(([bulb]: JQuery<HTMLElement>) => {
+			expect(bulb.getAnimations(), 'nothing sweeping').to.have.length(0);
+		});
+		bulbAt(0).should(([bulb]: JQuery<HTMLElement>) => {
+			expect(getComputedStyle(bulb).color, 'already back in its December colour').to.equal('rgb(217, 3, 104)');
 		});
 	});
 });

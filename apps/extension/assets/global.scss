@@ -659,7 +659,9 @@ $reveal-stage-bleed: 1px;
 
 	.is-celebrating {
 		.holiday-bulb {
-			animation: holidayBulbCelebrate m.$motion-urgent m.$motion-ease-in-out infinite;
+			animation:
+				holidayBulbCelebrate m.$motion-urgent m.$motion-ease-in-out infinite,
+				holidayBulbChase m.$motion-urgent * 2 step-end infinite;
 		}
 
 		.holiday-bulb-glass {
@@ -670,6 +672,30 @@ $reveal-stage-bleed: 1px;
 	@keyframes holidayBulbCelebrate {
 		0%, 100% { opacity: 1; }
 		50%      { opacity: 0.25; }
+	}
+
+	@keyframes holidayBulbChase {
+		0%, 75%, 100% { color: var(--bulb-color); }
+		25%           { color: var(--bulb-alternate); }
+	}
+
+	.is-finishing .holiday-bulb {
+		animation:
+			holidayBulbWipe m.$motion-instant m.$motion-ease both,
+			holidayBulbSettle m.$motion-deliberate m.$motion-ease-in-out both;
+		animation-delay:
+			calc(var(--bulb-index) * #{m.$motion-instant}),
+			calc(var(--bulb-count) * #{m.$motion-instant} + #{m.$motion-deliberate});
+	}
+
+	@keyframes holidayBulbWipe {
+		from { opacity: 0.1; }
+		to   { opacity: 1; }
+	}
+
+	@keyframes holidayBulbSettle {
+		from { color: var(--bulb-finale); }
+		to   { color: var(--bulb-color); }
 	}
 
 	.holiday-fall {
@@ -737,7 +763,8 @@ $reveal-stage-bleed: 1px;
 
 	@include m.reduced-motion {
 		.holiday-bulb,
-		.is-celebrating .holiday-bulb { animation: none; }
+		.is-celebrating .holiday-bulb,
+		.is-finishing .holiday-bulb { animation: none; }
 	}
 
 	.game-card-reveal {
