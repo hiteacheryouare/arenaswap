@@ -903,6 +903,7 @@ describe('lastSwitchTime reset on disable', () => {
 				successfulSwitchCount: 1,
 				firstSuccessfulSwitchAt: expect.any(Number),
 				dismissedAt: null,
+				switchesSinceDismissal: 0,
 				reviewedAt: null,
 			},
 		});
@@ -3160,6 +3161,96 @@ describe('college division filters', () => {
 			fetchReturnValue: { games: [baseballGame('in-conference', 'ecu'), baseballGame('elsewhere', 'lsu')], leagueLogos: {}, shedLeagues: [] },
 		});
 		expect(await idsIn()).toEqual(['in-conference']);
+	});
+});
+
+describe('turning a conference off', () => {
+	const ivyId = '22';
+	const ivyOn = { ncaab: { divisions: [], conferences: [ivyId], ranked: false, titleRounds: true } };
+	const ivyOff = { ncaab: { divisions: [], conferences: [], ranked: false, titleRounds: true } };
+	const tipOff = Date.UTC(2026, 11, 3, 0, 0, 0);
+	const ivyGame: Game = {
+		id: 'ivy',
+		league: 'ncaab' as LeagueId,
+		sportType: 'basketball',
+		status: 'pre',
+		startTime: new Date(tipOff).toISOString(),
+		homeTeam: { id: 'yale', name: 'Yale', abbreviation: 'YALE', score: 0, conferenceId: ivyId },
+		awayTeam: { id: 'penn', name: 'Penn', abbreviation: 'PENN', score: 0, conferenceId: ivyId },
+		period: 0,
+		clockSeconds: 0,
+	};
+	const withIvy = { games: [ivyGame], leagueLogos: {}, shedLeagues: [] };
+
+	const popupIds = async (): Promise<string[]> => {
+		const state = await sendMessage({ type: 'GET_STATE' }) as { games: Game[] };
+		return state.games.map(g => g.id);
+	};
+
+	const guideIds = async (): Promise<string[]> => {
+		const slate = await sendMessage({ type: 'GET_GUIDE_SLATE' }) as { games: Game[] };
+		return slate.games.map(g => g.id);
+	};
+
+	const turnIvyOff = () => {
+		const prefs = normalizeUserPreferences({ ...createDefaultUserPreferences(), enabledLeagues: ['ncaab'], enabled: false, collegeFilters: ivyOff });
+		storageSyncGet.mockResolvedValue({ prefs });
+		return sendMessage({ type: 'UPDATE_PREFS', prefs });
+	};
+
+	const loadWithIvy = () => loadBackground({
+		prefs: { enabledLeagues: ['ncaab' as LeagueId], enabled: false, collegeFilters: ivyOn },
+		initialSystemTime: tipOff - (6 * 60 * 60 * 1000),
+		fetchReturnValue: withIvy,
+	});
+
+	test('takes its game off the popup', async () => {
+		await loadWithIvy();
+		expect(await popupIds()).toEqual(['ivy']);
+
+		await turnIvyOff();
+
+		expect(await popupIds()).toEqual([]);
+	});
+
+	test('takes its game off the popup even when the refetch is refused', async () => {
+		await loadWithIvy();
+		expect(await popupIds()).toEqual(['ivy']);
+
+		fetchMock.mockResolvedValue({ games: [], leagueLogos: {}, shedLeagues: ['ncaab'] });
+		await turnIvyOff();
+
+		expect(await popupIds()).toEqual([]);
+	});
+
+	test('takes its game out of a guide that was already open', async () => {
+		await loadWithIvy();
+		expect(await guideIds()).toEqual(['ivy']);
+
+		await turnIvyOff();
+
+		expect(await guideIds()).toEqual([]);
+	});
+
+	test('takes its game out of the guide even when the refetch is refused', async () => {
+		await loadWithIvy();
+		expect(await guideIds()).toEqual(['ivy']);
+
+		fetchMock.mockResolvedValue({ games: [], leagueLogos: {}, shedLeagues: ['ncaab'] });
+		await turnIvyOff();
+
+		expect(await guideIds()).toEqual([]);
+	});
+
+	test('a poll does not bring it back into the guide', async () => {
+		await loadWithIvy();
+		expect(await guideIds()).toEqual(['ivy']);
+
+		await turnIvyOff();
+		jest.advanceTimersByTime(pollMaxEagerMs + 2000);
+		await drain(12);
+
+		expect(await guideIds()).toEqual([]);
 	});
 });
 

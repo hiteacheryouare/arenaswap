@@ -858,9 +858,16 @@ export default defineBackground(() => {
 		}));
 	};
 
+	const fetchScopeKey = (): string => JSON.stringify([prefs.enabledLeagues.toSorted(), collegeFetchKey()]);
+
 	const keepCollegeGames = (list: Game[]): Game[] => {
 		const favoriteTeamIds = new Set(prefs.favoriteTeamIds);
 		return filterCollegeGames(list, prefs.collegeFilters, collegeDirectories, game => isFavoriteTeamGame(game, favoriteTeamIds));
+	};
+
+	const keepInScope = (list: Game[]): Game[] => {
+		const enabledLeagues = new Set(prefs.enabledLeagues);
+		return keepCollegeGames(list.filter(game => enabledLeagues.has(game.league)));
 	};
 
 	const collegeGroupsFor = (leagueId: LeagueId): string[] => (
@@ -888,11 +895,13 @@ export default defineBackground(() => {
 			return;
 		}
 		try {
+			const askedFor = fetchScopeKey();
 			const result = await fetchFilteredGames(prefs.enabledLeagues, {
 				includeUpcoming: true,
 				upcomingDays: prefs.upcomingGamesDays,
 				includeFinal: prefs.keepFinalGames,
 			});
+			if (fetchScopeKey() !== askedFor) return;
 			if (prefs.enabledLeagues.length > 0 && result.shedLeagues.length === prefs.enabledLeagues.length) {
 				logWarn(`ESPN shed the whole slate (${result.shedLeagues.length} leagues); keeping what we have.`);
 				return;
@@ -934,11 +943,13 @@ export default defineBackground(() => {
 
 	const fetchGuideSlate = async (): Promise<GuideSlate> => {
 		try {
+			const askedFor = fetchScopeKey();
 			const result = await fetchFilteredGames(prefs.enabledLeagues, {
 				includeUpcoming: true,
 				upcomingDays: Math.max(prefs.upcomingGamesDays, guideMinUpcomingDays),
 				includeFinal: true,
 			});
+			if (fetchScopeKey() !== askedFor) return await fetchGuideSlate();
 			const outcome = resolveGuideSlate(guideSlate, result.games, prefs.enabledLeagues, result.shedLeagues);
 			holdGuideSlate(outcome);
 			noteGameEnds(result.games);
@@ -1497,11 +1508,20 @@ export default defineBackground(() => {
 
 	const applyPrefsChange = async ({ slateChanged, fetchScopeChanged }: prefsChange) => {
 		if (!slateChanged && !fetchScopeChanged) return;
-		if (fetchScopeChanged) await warmCollegeDirectories();
+		if (fetchScopeChanged) {
+			await warmCollegeDirectories();
+			guideSlate = keepInScope(guideSlate);
+			guideSlateAt = 0;
+			guideRetryAfter = 0;
+		}
 		await refreshSlate();
+		if (fetchScopeChanged) {
+			upcomingGames = keepInScope(upcomingGames);
+			retainedFinalGames = keepInScope(retainedFinalGames);
+		}
 		const enabledLeagues = new Set(prefs.enabledLeagues);
 		const live = fetchScopeChanged
-			? keepCollegeGames(games.filter(g => g.status === 'in' && enabledLeagues.has(g.league)))
+			? keepInScope(games.filter(g => g.status === 'in'))
 			: games.filter(g => g.status === 'in');
 		games = [...live, ...slateBeside(live, [...upcomingGames, ...liveRetainedFinals()])];
 		if (fetchScopeChanged) {
