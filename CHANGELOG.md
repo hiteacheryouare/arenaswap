@@ -5,6 +5,14 @@
 > git history hold everything else. An entry that wants more than that wants an issue or a source
 > comment instead. Do not match the length of whatever you see below; match this rule.
 
+## Up and Down scroll past the game detail tabs — 2026-12-03
+
+With a detail tab focused, Up and Down now scroll the popup instead of switching tabs, while Left, Right, Home and End still move along the strip. Bootstrap's tab plugin treats all four arrows the same on a horizontal strip, so `detailTabs` stops the vertical two at the list before the plugin sees them.
+
+## Dev tooling clears every audit advisory — 2026-12-03
+
+`npm audit` now reports nothing: root overrides pin `glob` ^14.0.7, `minimatch` ^11.0.10 and `tar` ^8.0.2, which the coverage chain (nyc, istanbul, jest) and the root `skills` CLI pulled in at affected versions. None of it ships in the extension or the site, and coverage reports and `skills` both still work on the new majors.
+
 ## Every dependency on its latest release — 2026-12-03
 
 Every direct dependency is on its newest release, including the two majors: `@vitejs/plugin-react` 6 in the film (it only dropped Babel options we never passed) and `satteri` 0.11 on the website (our three HAST plugins needed no change). Bootstrap stays on `6.0.0-alpha.2`, still the newest v6, and the `@webext-core/fake-browser` and `shell-quote` overrides are gone because wxt now asks for fake-browser 2 and nothing installs shell-quote. oxlint 1.96 flags helpers inside test `describe` blocks, so `unicorn/consistent-function-scoping` is off for tests, and the guide and backup page stop calling `new Date()` during render.
