@@ -5,8 +5,8 @@ Ang ArenaSwap ay isang libre at open-source na browser extension na nanonood ng 
 ━━━━━━━━━━━━━━━━━━━━━━
 PAANO ITO GUMAGANA
 ━━━━━━━━━━━━━━━━━━━━━━
-1. I-open ang mga stream mo. Buksan ang mga laro mo sa hiwalay na browser tabs. Gumagana ang ESPN+, Peacock, Paramount+, YouTube TV, Hulu, o kahit anong browser-based stream.
-2. I-assign ang bawat tab, isang beses lang. Buksan ang ArenaSwap popup, hanapin ang bawat live game sa listahan, at ikonekta ito sa tab nito gamit ang isang dropdown.
+1. I-open ang mga stream mo. Buksan ang mga laro mo sa hiwalay na browser tabs. Gumagana ang Peacock, Paramount+, YouTube TV, Hulu, o kahit anong browser-based stream.
+2. I-assign ang bawat tab, isang beses lang. Buksan ang ArenaSwap popup, hanapin ang bawat live game sa listahan, at ikonekta ito sa tab nito gamit ang isang dropdown. May nakabukas ka nang stream? Nakikita ng ArenaSwap ang mga tab na mukhang laro at nag-aalok na i-assign ang mga ito para sa iyo.
 3. Umalis ka na lang. Kokontinuously i-score ng ArenaSwap ang bawat live game at ililipat ka sa pinakamaganda. Nagche-check ito kada 12 segundo kapag tense na tense, at mas bihira kapag tahimik. Naka-unmute ang tamang tab, naka-mute ang iba, para lagi mong naririnig ang tamang broadcast.
 
 
@@ -22,31 +22,43 @@ Bawat live game ay nakakakuha ng 0–100 PowerScore na binubuo ng limang signal:
 - Pagbabago ng Lead: chaos ng nagpapalitang lead
 - Comeback Factor: mga team na umaahon mula sa malalim na butas
 
-Ang isang totoong exciting na laro ay umaakyat sa 80s at 90s. Ang isang blowout ay nananatiling mababa.
+Ang isang totoong exciting na laro ay umaakyat sa 80s at 90s. Sa default na Classic mode, nananatiling mababa ang isang blowout.
 
 Ang mga larong pumupunta sa commercial (inning breaks, pitching changes, TV timeouts) ay may penalty, at walang puntos ang halftimes, para hindi ka ma-switch papunta sa isang ad.
 
-Ipinapakita ng bawat card sa popup ang color-coded PowerScore bar para makita mo agad ang excitement level. I-open ang kahit anong laro para sa buong breakdown: live signal values, PowerScore sa paglipas ng panahon, team scores sa paglipas ng panahon, win probability, at mga component contribution chart.
+Ipinapakita ng bawat card sa popup ang color-coded PowerScore bar para makita mo agad ang excitement level. I-open ang kahit anong laro para sa buong breakdown: live signal values, PowerScore sa paglipas ng panahon, team scores sa paglipas ng panahon, win probability, at mga component contribution chart, pati na ang box score at standings.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 MGA SUPPORTED LEAGUE (31)
 ━━━━━━━━━━━━━━━━━━━━━━
 
-Kasama sa coverage ang Basketball, Football, Hockey, Baseball, at Softball sa antas propesyonal, kolehiyo, at Olympics. Kasama rito ang NBA at WNBA, ang NFL, ang NHL, ang MLB, pati na ang mga katapat nila sa kolehiyo at sa internasyonal na larangan. Kasama rin dito ang Soccer, mula sa mga North American club hanggang sa mga nangungunang liga sa Europe at ang mga malalaking internasyonal na torneo.
+Kasama sa coverage ang Basketball, Football, Hockey, Baseball, at Softball sa antas propesyonal, kolehiyo, at Olympics. Kasama rito ang NBA at WNBA, ang NFL, ang NHL, ang MLB, pati na ang mga katapat nila sa kolehiyo at sa internasyonal na larangan. Kasama rin dito ang Soccer, mula sa mga North American club hanggang sa mga nangungunang liga sa Europe at ang mga malalaking internasyonal na torneo. Puwedeng i-filter ang mga liga sa kolehiyo ayon sa division, conference, o Top 25.
 
 Panoorin lang ang mga sports na sinusubaybayan mo, o buksan lahat at hayaang hanapin ng ArenaSwap ang pinakamagandang laro sa buong mundo anumang oras.
+
+━━━━━━━━━━━━━━━━━━━━━━
+ANG GUIDE AT SUSUNOD
+━━━━━━━━━━━━━━━━━━━━━━
+
+Inilalatag ng Guide ang bawat laro sa iisang timeline at kinukulayan ang pinakamagandang oras ng araw para manood, para makapagplano ka sa magagandang window bago pa dumating ang mga ito. Magbukas ng laro mula roon para sa mga detalye, o bigyan ito ng Boost ng Laro bago magsimula.
+
+Ipinapakita ng Susunod ang mga laro hanggang 14 na araw bago, para makapag-assign ka ng tab bago ang kickoff. Iisang search lang ang sumasaklaw sa Live, Susunod, at Mga Tapos Na.
+
 
 ━━━━━━━━━━━━━━━━━━━━━━
 NAKA-TUNE SA'YO
 ━━━━━━━━━━━━━━━━━━━━━━
 
-- Sensitivity (1–7): gaano dapat kalaki ang score gap bago lumipat ang ArenaSwap.
+- Sensitivity (1–7): gaano dapat mas exciting ang ibang laro bago lumipat ang ArenaSwap. Mas mataas, mas maraming paglipat.
 - Switch Cooldown: pinakamaikling oras sa pagitan ng mga paglipat, para hindi ka ma-tab-flip habang tense pa ang possession.
 - Switch Delay: buffer para sa oras na naiiwan ang stream mo sa live data.
 - Favorite Team Bonus: extra na weight para sa mga larong may kasamang team na mahal mo. Suportado ang per-league favorites.
 - Game Boost: itaas nang manual ang PowerScore ng kahit anong laro para mas matagal itong manatili sa screen.
 - Mga Pro Tip: optional na in-app hints para ma-maximize mo ang extension.
 - Switch notifications: browser notifications sa tuwing may switch ang ArenaSwap.
+- Paglipat sa Break ng Laro: hinihintay munang umabot sa break ang larong iiwan mo bago lumipat. Naka-off bilang default.
+- Boss button: isang click, o Alt+Shift+X, para i-mute ang mga laro mo, i-pause ang auto-switching, at magbukas ng pahinang mukhang trabaho.
+- Theme: dark, light, o sundan ang system mo.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
@@ -62,7 +74,7 @@ MULTIVIEW
 
 Kapag dalawa o higit pa sa mga laro mo ang sabay na kapana-panabik, puwede silang ipakita ng ArenaSwap nang magkakasama sa iisang tab. Ang pinakakapana-panabik na laro ang may pinakamalaking box at tanging may tunog. Kapag isa na lang ang natira, babalik ka sa tab nito.
 
-- Kapana-panabik sa: ang PowerScore na kailangan ng laro para magkaroon ng box (65 bilang default). Kung mas mababa, mas madalas bumukas ang Multiview; kung mas mataas, para lang sa malalaking sandali.
+- Kapana-panabik sa: ang PowerScore na kailangan ng laro para magkaroon ng box (55 bilang default). Kung mas mababa, mas madalas bumukas ang Multiview; kung mas mataas, para lang sa malalaking sandali.
 - Ipakita: mga kapana-panabik na laro, o lahat ng larong na-assign-an mo ng tab.
 - Pinakamaraming box: kung ilang laro ang magbabahagi ng screen, mula 2 hanggang 8 (4 bilang default).
 
@@ -76,7 +88,7 @@ MGA SCORING MODE
 Piliin kung ano ang hinahanap ng PowerScore.
 
 - Classic: mga laro na dikit, huli na, at pabago-bago ang lamang. Ito ang default.
-- Blowouts: mga lopsided na laro, para sa gusto mong makitang tinatambakan ang isang team.
+- Blowouts: mga lopsided na laro, para sa gusto mong makitang tinatambakan ang isang team. Ilista ang mga rival mo at mauuna ang mga bugbog nila.
 - Fantasy: mga larong kasama ang mga fantasy player mo. Sakop ng mga roster ang NFL, NBA, WNBA, MLB, at NHL, hanggang 50 player.
 - Custom: ibang mode para sa bawat liga.
 

@@ -5,8 +5,8 @@ ArenaSwap é uma extensão de navegador gratuita e de código aberto que monitor
 ━━━━━━━━━━━━━━━━━━━━━━
 COMO FUNCIONA
 ━━━━━━━━━━━━━━━━━━━━━━
-1. Abre as tuas transmissões. Abre os teus jogos em separadores de navegador separados. ESPN+, Peacock, Paramount+, YouTube TV, Hulu ou qualquer outra transmissão baseada em navegador funciona.
-2. Associa cada separador uma vez. Abre o popup do ArenaSwap, encontra cada jogo em direto na lista e liga-o ao seu separador com um único menu suspenso.
+1. Abre as tuas transmissões. Abre os teus jogos em separadores de navegador separados. Peacock, Paramount+, YouTube TV, Hulu ou qualquer outra transmissão baseada em navegador funciona.
+2. Associa cada separador uma vez. Abre o popup do ArenaSwap, encontra cada jogo em direto na lista e liga-o ao seu separador com um único menu suspenso. Já tens transmissões abertas? O ArenaSwap identifica os separadores que parecem jogos e propõe-se associá-los por ti.
 3. Descontrai. ArenaSwap pontua continuamente cada jogo em direto e muda-te para o melhor. Verifica a cada 12 segundos quando a tensão sobe, e mais devagar nos momentos mais calmos. O separador certo fica com som, os outros ficam silenciados, para ouvires sempre a transmissão certa.
 
 
@@ -22,31 +22,43 @@ Cada jogo em direto recebe um PowerScore de 0 a 100 construído a partir de cinc
 - Mudanças de liderança: o caos de idas e vindas no marcador
 - Fator de recuperação: equipas a sair de um défice
 
-Um jogo verdadeiramente emocionante sobe para os 80 e 90. Uma goleada fica baixa.
+Um jogo verdadeiramente emocionante sobe para os 80 e 90. No modo Clássico predefinido, uma goleada fica baixa.
 
 Jogos que passam para publicidade (pausas entre entradas, trocas de lançador, descontos de tempo para a TV) recebem uma penalização, e o intervalo a meio do jogo não pontua, para nunca seres mudado para um intervalo publicitário.
 
-Cada cartão no popup mostra uma barra de PowerScore com código de cores para veres o nível de emoção rapidamente. Abre qualquer jogo para veres a análise completa: valores dos sinais em direto, PowerScore ao longo do tempo, marcadores ao longo do tempo, probabilidade de vitória e gráficos de contribuição de cada componente.
+Cada cartão no popup mostra uma barra de PowerScore com código de cores para veres o nível de emoção rapidamente. Abre qualquer jogo para veres a análise completa: valores dos sinais em direto, PowerScore ao longo do tempo, marcadores ao longo do tempo, probabilidade de vitória e gráficos de contribuição de cada componente, além do boxscore e da classificação.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 LIGAS SUPORTADAS (31)
 ━━━━━━━━━━━━━━━━━━━━━━
 
-A cobertura abrange basquetebol, futebol americano, hóquei, basebol e softbol nos níveis profissional, universitário e olímpico. Isso inclui a NBA e a WNBA, a NFL, a NHL e a MLB, além dos respetivos equivalentes universitários e internacionais. Também inclui futebol, desde clubes norte-americanos até às principais ligas europeias e às grandes competições internacionais.
+A cobertura abrange basquetebol, futebol americano, hóquei, basebol e softbol nos níveis profissional, universitário e olímpico. Isso inclui a NBA e a WNBA, a NFL, a NHL e a MLB, além dos respetivos equivalentes universitários e internacionais. Também inclui futebol, desde clubes norte-americanos até às principais ligas europeias e às grandes competições internacionais. As ligas universitárias podem ser filtradas por divisão, conferência ou pelo Top 25.
 
 Vê só os desportos que acompanhas, ou ativa tudo e deixa o ArenaSwap encontrar o melhor jogo do mundo a qualquer momento.
+
+━━━━━━━━━━━━━━━━━━━━━━
+O GUIA E A SEGUIR
+━━━━━━━━━━━━━━━━━━━━━━
+
+O Guia põe todos os jogos numa única linha cronológica e destaca a melhor parte do dia para ver, para planeares em torno das boas janelas antes de elas chegarem. Abre um jogo a partir dali para veres os detalhes, ou dá-lhe um Impulso do jogo antes de começar.
+
+A seguir lista jogos até 14 dias à frente, para associares separadores antes do arranque. Uma única pesquisa abrange Em direto, A seguir e Terminados.
+
 
 ━━━━━━━━━━━━━━━━━━━━━━
 AJUSTADO A TI
 ━━━━━━━━━━━━━━━━━━━━━━
 
-- Sensibilidade (1–7): quão grande a diferença de pontuação tem de ser antes de o ArenaSwap mudar.
+- Sensibilidade (1–7): quanto mais emocionante outro jogo tem de ser antes de o ArenaSwap mudar. Mais alto significa mais mudanças.
 - Tempo de espera entre mudanças: tempo mínimo entre mudanças, para nunca seres mudado de separador a meio de uma jogada.
 - Atraso de mudança: margem para quando a tua transmissão fica atrás dos dados em direto.
 - Bónus de equipa favorita: peso extra para jogos com equipas que te importam. Suporta favoritos por liga.
 - Impulso do jogo: aumenta manualmente o PowerScore de qualquer jogo para o manteres em ecrã mais tempo.
 - Dicas: sugestões opcionais dentro da aplicação para tirares o máximo partido da extensão.
 - Notificações de mudança: notificações do navegador sempre que o ArenaSwap faz uma mudança.
+- Mudança nas pausas: segura a mudança até o jogo que estás a deixar chegar a uma pausa na jogada. Desativado por predefinição.
+- Botão do chefe: um clique, ou Alt+Shift+X, silencia os teus jogos, pausa a mudança automática e abre uma página com ar de trabalho.
+- Tema: escuro, claro ou igual ao do teu sistema.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
@@ -62,7 +74,7 @@ MULTIVIEW
 
 Quando dois ou mais dos teus jogos estão emocionantes ao mesmo tempo, o ArenaSwap pode mostrá-los juntos num único separador. O jogo mais emocionante fica com o quadro maior e o único som. Quando sobra só um, voltas ao separador dele.
 
-- Emocionante a partir de: o PowerScore de que um jogo precisa para ganhar um quadro (65 por predefinição). Mais baixo abre o Multiview com mais frequência; mais alto reserva-o para os grandes momentos.
+- Emocionante a partir de: o PowerScore de que um jogo precisa para ganhar um quadro (55 por predefinição). Mais baixo abre o Multiview com mais frequência; mais alto reserva-o para os grandes momentos.
 - Mostrar: jogos emocionantes, ou todos os jogos a que atribuíste um separador.
 - Máximo de quadros: quantos jogos dividem o ecrã, de 2 a 8 (4 por predefinição).
 
@@ -76,7 +88,7 @@ MODOS DE PONTUAÇÃO
 Escolhe o que o PowerScore procura.
 
 - Clássico: jogos equilibrados, na reta final e cheios de reviravoltas. É o predefinido.
-- Goleadas: jogos desequilibrados, para quando queres ver uma equipa a passar por cima da outra.
+- Goleadas: jogos desequilibrados, para quando queres ver uma equipa a passar por cima da outra. Indica os teus rivais e as goleadas deles vêm primeiro.
 - Fantasy: jogos com os teus jogadores de Fantasy. Os plantéis cobrem NFL, NBA, WNBA, MLB e NHL, com até 50 jogadores.
 - Personalizado: um modo diferente para cada liga.
 

@@ -7,7 +7,7 @@
 
 ## Store listing, README and templates catch up with 3.0 — 2026-12-03
 
-The store description gains the Guide and Up Next, tab suggestions, content-aware switching, the boss button, themes, Rivals and college filters, and corrects the Multiview default to 55. The README picks up scoring modes, profiles, the boss button and themes, the issue templates offer Multiview and the backup page, and the tabs, storage and notifications justifications now match what the extension actually does. `name_long.txt` and `short_summary_chrome.txt` in every locale are now copies of the manifest's `extName` and `extDescription`, which is what browsers show.
+The store description in all 12 languages gains the Guide and Up Next, tab suggestions, content-aware switching, the boss button, themes, Rivals and college filters, and corrects the Multiview default to 55. The README picks up scoring modes, profiles, the boss button and themes, the issue templates offer Multiview and the backup page, and the tabs, storage and notifications justifications now match what the extension actually does, and a dozen Filipino UI strings that were still in English are translated. `name_long.txt` and `short_summary_chrome.txt` in every locale are now copies of the manifest's `extName` and `extDescription`, which is what browsers show.
 
 ## Up and Down scroll past the game detail tabs — 2026-12-03
 
