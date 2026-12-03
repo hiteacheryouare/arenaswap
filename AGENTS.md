@@ -1,5 +1,4 @@
 # ArenaSwap Agent Instructions
-For code style guidelines, read @.agents/CODESTYLE.md
 Before writing or editing any user-facing copy (locale strings, the docs site, store listings, READMEs), read `.agents/VOICE.md`.
 Before writing release notes, read `.agents/RELEASENOTES.md` (the `arenaswap-release` skill already does).
 
@@ -51,6 +50,7 @@ If this sounds familiar, it is. We are heavily inspired by the team at [Transit]
 - When opening PRs, Issues, etc via the GitHub API or any access you have to github, ALWAYS add the "robotic" label so we know it was assisted by agents.
 - To verify, run my "everything command": `npm run lint typecheck test test:e2e build build:edge build:firefox zip zip:edge zip:firefox`
 - And dont mention ESPN in any prose, marketing, copy, text, etc. Anywhere copy sits at 4 or below on the `.agents/VOICE.md` spectrum, say "our spies" and lean all the way into the joke. Above 4, say "our sources". VOICE.md lists the exceptions
+- This project uses the git flow workflow. We work on the `dev` branch and merge into `main` when ready to release. All dev PRs should be opened against `dev`. 
 
 
 ## UI Mistakes to Avoid:
