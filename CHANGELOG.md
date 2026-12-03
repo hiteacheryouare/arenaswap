@@ -5,6 +5,10 @@
 > git history hold everything else. An entry that wants more than that wants an issue or a source
 > comment instead. Do not match the length of whatever you see below; match this rule.
 
+## Every screenshot shows a real game — 2026-12-03
+
+The README shots, store pages 1–4, the flyers and the promo tiles are retaken from real 2026 games (Eagles at Cowboys on Thanksgiving, World Series Game 4, the Mets' walk-off, the national title game and more), replayed through the real extension at the moment each play happened, and two new store pages cover the Guide and game detail. Each page's photo is a CC0 or CC BY shot of the game on its card, credited in the frame and in `marketing/README.md`, and the card data lives in `screenshots/_data` as the extension's own exports. The screenshot pages also load the full icon set now, so the popup header's icons finally show up.
+
 ## Store listing, README and templates catch up with 3.0 — 2026-12-03
 
 The store description in all 12 languages gains the Guide and Up Next, tab suggestions, content-aware switching, the boss button, themes, Rivals and college filters, and corrects the Multiview default to 55. The README picks up scoring modes, profiles, the boss button and themes, the issue templates offer Multiview and the backup page, and the tabs, storage and notifications justifications now match what the extension actually does, and a dozen Filipino UI strings that were still in English are translated. `name_long.txt` and `short_summary_chrome.txt` in every locale are now copies of the manifest's `extName` and `extDescription`, which is what browsers show.

@@ -1,0 +1,661 @@
+{
+	"capturedAt": "2026-04-05T01:23:30.000Z",
+	"games": [
+		{
+			"game": {
+				"id": "401856599",
+				"league": "ncaab",
+				"sportType": "basketball",
+				"homeTeam": {
+					"id": "12",
+					"name": "Arizona Wildcats",
+					"nickname": "Wildcats",
+					"shortName": "Arizona",
+					"abbreviation": "ARIZ",
+					"score": 1,
+					"logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/12.png",
+					"color": "#CC0033",
+					"alternateColor": "#003366",
+					"record": "36-3",
+					"homeRecord": "16-1",
+					"conferenceRecord": "16-2",
+					"rank": 1,
+					"conferenceId": "8",
+					"onColorLogos": {
+						"primary": "https://a.espncdn.com/combiner/i?img=/guid/c845c06f-f087-b63d-1bcc-8013bd715b59/logos/primary_logo_on_primary_color.png&w=500&h=500",
+						"secondary": "https://a.espncdn.com/combiner/i?img=/guid/c845c06f-f087-b63d-1bcc-8013bd715b59/logos/primary_logo_on_secondary_color.png&w=500&h=500"
+					}
+				},
+				"awayTeam": {
+					"id": "130",
+					"name": "Michigan Wolverines",
+					"nickname": "Wolverines",
+					"shortName": "Michigan",
+					"abbreviation": "MICH",
+					"score": 7,
+					"logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/130.png",
+					"color": "#00274C",
+					"alternateColor": "#FFCB05",
+					"record": "36-3",
+					"homeRecord": "14-1",
+					"conferenceRecord": "19-1",
+					"rank": 1,
+					"conferenceId": "7",
+					"onColorLogos": {
+						"primary": "https://a.espncdn.com/combiner/i?img=/guid/c00151c6-cdd4-5aab-0130-37416052eb2a/logos/primary_logo_on_primary_color.png&w=500&h=500",
+						"secondary": "https://a.espncdn.com/combiner/i?img=/guid/c00151c6-cdd4-5aab-0130-37416052eb2a/logos/primary_logo_on_secondary_color.png&w=500&h=500"
+					}
+				},
+				"venueName": "Lucas Oil Stadium",
+				"venueLocation": "Indianapolis, IN",
+				"attendance": 72111,
+				"period": 1,
+				"clockSeconds": 1059,
+				"status": "in",
+				"startTime": "2026-04-05T01:19Z",
+				"broadcasts": [
+					"TBS",
+					"truTV",
+					"HBO Max"
+				],
+				"intermission": false,
+				"lastPlay": "Elliot Cadeau Steal.",
+				"lastPlayTeamId": "130",
+				"homeWinProbability": 0.307,
+				"lastPlayId": "401856599120414608",
+				"lastPlayType": "Steal",
+				"isPostseason": true,
+				"postseasonRound": 1,
+				"postseasonLabel": "Final Four",
+				"isPreseason": false,
+				"collegeTitleRound": true,
+				"collegeSeeded": true,
+				"neutralSite": true,
+				"collegeGroups": [
+					"50"
+				]
+			},
+			"excitementResult": {
+				"gameId": "401856599",
+				"total": 40,
+				"closeness": 14,
+				"lateGame": 0,
+				"momentum": 20,
+				"leadChanges": 0,
+				"comeback": 0,
+				"reason": "Wolverines on a 7–1 run. Up 6 in the 1st half",
+				"onBreak": false,
+				"breakPenalty": 0,
+				"signalsSubtotal": 34,
+				"favoriteBonus": 0,
+				"favoriteTeamCount": 0,
+				"gameBoost": 0,
+				"scoringOpportunityBoost": 0,
+				"postseasonBoost": 6,
+				"breakdown": {
+					"modeId": "classic",
+					"signals": [
+						{
+							"id": "closeness",
+							"points": 14,
+							"ceiling": 42,
+							"disabled": false
+						},
+						{
+							"id": "lateGame",
+							"points": 0,
+							"ceiling": 38,
+							"disabled": false
+						},
+						{
+							"id": "momentum",
+							"points": 20,
+							"ceiling": 38,
+							"disabled": false
+						},
+						{
+							"id": "leadChanges",
+							"points": 0,
+							"ceiling": 18,
+							"disabled": false
+						},
+						{
+							"id": "comeback",
+							"points": 0,
+							"ceiling": 20,
+							"disabled": false
+						}
+					],
+					"boosts": [
+						{
+							"id": "favoriteBoost",
+							"points": 0,
+							"meta": {
+								"teams": 0
+							}
+						},
+						{
+							"id": "gameBoost",
+							"points": 0
+						},
+						{
+							"id": "scoringOpportunity",
+							"points": 0,
+							"details": [
+								{
+									"key": "noScoringPosition"
+								}
+							]
+						},
+						{
+							"id": "goAheadRun",
+							"points": 0
+						},
+						{
+							"id": "twoMinuteDrill",
+							"points": 0
+						},
+						{
+							"id": "lastShot",
+							"points": 0
+						},
+						{
+							"id": "suddenDeath",
+							"points": 0
+						},
+						{
+							"id": "redCard",
+							"points": 0
+						},
+						{
+							"id": "noHitter",
+							"points": 0
+						},
+						{
+							"id": "upsetWatch",
+							"points": 0
+						},
+						{
+							"id": "stakes",
+							"points": 0
+						},
+						{
+							"id": "postseasonBoost",
+							"points": 6,
+							"details": [
+								{
+									"key": "postseasonRound",
+									"params": {
+										"round": 1
+									}
+								}
+							]
+						}
+					],
+					"reasons": [
+						{
+							"key": "run",
+							"params": {
+								"team": "Wolverines",
+								"scoredFor": 7,
+								"scoredAgainst": 1
+							}
+						},
+						{
+							"key": "state",
+							"params": {
+								"score": "up",
+								"team": "Wolverines",
+								"margin": 6,
+								"unit": "point",
+								"when": "half",
+								"period": 1
+							}
+						}
+					],
+					"frozen": false,
+					"scaledSubtotal": 34,
+					"signalCeiling": 156
+				}
+			}
+		},
+		{
+			"game": {
+				"id": "401803568",
+				"league": "nhl",
+				"sportType": "hockey",
+				"homeTeam": {
+					"id": "8",
+					"name": "Los Angeles Kings",
+					"nickname": "Kings",
+					"shortName": "Kings",
+					"abbreviation": "LA",
+					"score": 3,
+					"logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/la.png",
+					"color": "#121212",
+					"alternateColor": "#A2AAAD",
+					"record": "31-26-19",
+					"homeRecord": "11-17-9",
+					"onColorLogos": {
+						"primary": "https://a.espncdn.com/combiner/i?img=/guid/47ce4014-1c1f-c67f-bfe6-ec95d5f57a87/logos/primary_logo_on_primary_color.png&w=500&h=500",
+						"secondary": "https://a.espncdn.com/combiner/i?img=/guid/47ce4014-1c1f-c67f-bfe6-ec95d5f57a87/logos/primary_logo_on_secondary_color.png&w=500&h=500"
+					}
+				},
+				"awayTeam": {
+					"id": "21",
+					"name": "Toronto Maple Leafs",
+					"nickname": "Maple Leafs",
+					"shortName": "Maple Leafs",
+					"abbreviation": "TOR",
+					"score": 4,
+					"logo": "https://a.espncdn.com/i/teamlogos/nhl/500/scoreboard/tor.png",
+					"color": "#003E7E",
+					"alternateColor": "#FFFFFF",
+					"record": "32-31-14",
+					"homeRecord": "18-12-8",
+					"onColorLogos": {
+						"primary": "https://a.espncdn.com/combiner/i?img=/guid/5aa11fc5-b122-f21a-1ddb-a63c5b3dddee/logos/primary_logo_on_primary_color.png&w=500&h=500",
+						"secondary": "https://a.espncdn.com/combiner/i?img=/guid/5aa11fc5-b122-f21a-1ddb-a63c5b3dddee/logos/primary_logo_on_secondary_color.png&w=500&h=500"
+					}
+				},
+				"venueName": "crypto.com Arena",
+				"venueLocation": "Los Angeles, CA",
+				"attendance": 18145,
+				"period": 3,
+				"clockSeconds": 113,
+				"status": "in",
+				"startTime": "2026-04-04T23:00Z",
+				"broadcasts": [
+					"ESPN+",
+					"FanDuel SN SoCal"
+				],
+				"intermission": false,
+				"lastPlay": "Joel Armia Wrist Shot Wide Left",
+				"lastPlayTeamId": "8",
+				"lastPlayId": "401803568000008570",
+				"lastPlayType": "Missed",
+				"isPostseason": false,
+				"isPreseason": false,
+				"broadcastLogos": {
+					"ESPN+": {
+						"logo": "https://a.espncdn.com/guid/322a7e47-3cdb-3b5c-ab1b-678e1f2c27e5/logos/default.png",
+						"darkLogo": "https://a.espncdn.com/guid/322a7e47-3cdb-3b5c-ab1b-678e1f2c27e5/logos/default-dark.png"
+					}
+				}
+			},
+			"excitementResult": {
+				"gameId": "401803568",
+				"total": 72,
+				"closeness": 34,
+				"lateGame": 33,
+				"momentum": 0,
+				"leadChanges": 0,
+				"comeback": 0,
+				"reason": "Maple Leafs up 1 with 1:53 left. Maple Leafs were 36% to win before the game",
+				"onBreak": false,
+				"breakPenalty": 0,
+				"signalsSubtotal": 67,
+				"favoriteBonus": 0,
+				"favoriteTeamCount": 0,
+				"gameBoost": 0,
+				"scoringOpportunityBoost": 0,
+				"postseasonBoost": 0,
+				"breakdown": {
+					"modeId": "classic",
+					"signals": [
+						{
+							"id": "closeness",
+							"points": 34,
+							"ceiling": 42,
+							"disabled": false
+						},
+						{
+							"id": "lateGame",
+							"points": 33,
+							"ceiling": 38,
+							"disabled": false
+						},
+						{
+							"id": "momentum",
+							"points": 0,
+							"ceiling": 38,
+							"disabled": false
+						},
+						{
+							"id": "leadChanges",
+							"points": 0,
+							"ceiling": 18,
+							"disabled": false
+						},
+						{
+							"id": "comeback",
+							"points": 0,
+							"ceiling": 20,
+							"disabled": false
+						}
+					],
+					"boosts": [
+						{
+							"id": "favoriteBoost",
+							"points": 0,
+							"meta": {
+								"teams": 0
+							}
+						},
+						{
+							"id": "gameBoost",
+							"points": 0
+						},
+						{
+							"id": "scoringOpportunity",
+							"points": 0
+						},
+						{
+							"id": "goAheadRun",
+							"points": 0
+						},
+						{
+							"id": "twoMinuteDrill",
+							"points": 0
+						},
+						{
+							"id": "lastShot",
+							"points": 0
+						},
+						{
+							"id": "suddenDeath",
+							"points": 0
+						},
+						{
+							"id": "redCard",
+							"points": 0
+						},
+						{
+							"id": "noHitter",
+							"points": 0
+						},
+						{
+							"id": "upsetWatch",
+							"points": 5,
+							"details": [
+								{
+									"key": "underdogLeading",
+									"params": {
+										"team": "TOR",
+										"chance": 36,
+										"margin": 1
+									}
+								}
+							]
+						},
+						{
+							"id": "stakes",
+							"points": 0
+						},
+						{
+							"id": "postseasonBoost",
+							"points": 0,
+							"details": [
+								{
+									"key": "regularSeason"
+								}
+							]
+						}
+					],
+					"reasons": [
+						{
+							"key": "state",
+							"params": {
+								"score": "lead",
+								"team": "Maple Leafs",
+								"margin": 1,
+								"unit": "goal",
+								"when": "clock",
+								"clock": "1:53"
+							}
+						},
+						{
+							"key": "upset",
+							"params": {
+								"team": "Maple Leafs",
+								"chance": 36
+							}
+						}
+					],
+					"frozen": false,
+					"scaledSubtotal": 67,
+					"signalCeiling": 156
+				}
+			}
+		},
+		{
+			"game": {
+				"id": "401814808",
+				"league": "mlb",
+				"sportType": "baseball",
+				"homeTeam": {
+					"id": "29",
+					"name": "Arizona Diamondbacks",
+					"nickname": "Diamondbacks",
+					"shortName": "Diamondbacks",
+					"abbreviation": "ARI",
+					"score": 2,
+					"logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/ari.png",
+					"color": "#AA182C",
+					"alternateColor": "#000000",
+					"record": "3-5",
+					"homeRecord": "3-2",
+					"hits": 4,
+					"errors": 1,
+					"onColorLogos": {
+						"primary": "https://a.espncdn.com/combiner/i?img=/guid/43e14a76-ff66-49ed-24fc-2835932f99dd/logos/primary_logo_on_primary_color.png&w=500&h=500",
+						"secondary": "https://a.espncdn.com/combiner/i?img=/guid/43e14a76-ff66-49ed-24fc-2835932f99dd/logos/primary_logo_on_secondary_color.png&w=500&h=500"
+					}
+				},
+				"awayTeam": {
+					"id": "15",
+					"name": "Atlanta Braves",
+					"nickname": "Braves",
+					"shortName": "Braves",
+					"abbreviation": "ATL",
+					"score": 1,
+					"logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/atl.png",
+					"color": "#0C2340",
+					"alternateColor": "#BA0C2F",
+					"record": "6-2",
+					"homeRecord": "4-2",
+					"hits": 4,
+					"errors": 1,
+					"onColorLogos": {
+						"primary": "https://a.espncdn.com/combiner/i?img=/guid/122673a3-bf06-4432-6950-b8a32e52ac2e/logos/primary_logo_on_primary_color.png&w=500&h=500",
+						"secondary": "https://a.espncdn.com/combiner/i?img=/guid/122673a3-bf06-4432-6950-b8a32e52ac2e/logos/primary_logo_on_secondary_color.png&w=500&h=500"
+					}
+				},
+				"venueName": "Chase Field",
+				"venueLocation": "Phoenix, Arizona",
+				"attendance": 37457,
+				"period": 9,
+				"clockSeconds": 0,
+				"status": "in",
+				"startTime": "2026-04-04T23:15Z",
+				"broadcasts": [
+					"MLB.TV",
+					"Fox"
+				],
+				"intermission": false,
+				"topOfInning": true,
+				"inningBreak": false,
+				"baseRunners": {
+					"first": false,
+					"second": false,
+					"third": false
+				},
+				"bso": {
+					"balls": 1,
+					"strikes": 2,
+					"outs": 1
+				},
+				"atBat": {
+					"pitcher": {
+						"id": "35009",
+						"name": "Paul Sewald",
+						"headshot": "https://a.espncdn.com/i/headshots/mlb/players/full/35009.png",
+						"position": "RP",
+						"summary": "0.1 IP, 0 ER, 0 H"
+					},
+					"batter": {
+						"id": "33341",
+						"name": "Mike Yastrzemski",
+						"headshot": "https://a.espncdn.com/i/headshots/mlb/players/full/33341.png",
+						"jersey": "18",
+						"position": "LF",
+						"summary": "0-3"
+					}
+				},
+				"lastPlayTeamId": "15",
+				"lastPlayId": "4018148081601990099",
+				"lastPlayType": "End Batter/Pitcher",
+				"isPostseason": false,
+				"isPreseason": false,
+				"broadcastLogos": {
+					"MLB.TV": {
+						"logo": "https://a.espncdn.com/guid/0db644c3-9f87-37e7-9884-858c2ed45218/logos/default.png"
+					}
+				}
+			},
+			"excitementResult": {
+				"gameId": "401814808",
+				"total": 69,
+				"closeness": 33,
+				"lateGame": 36,
+				"momentum": 0,
+				"leadChanges": 0,
+				"comeback": 0,
+				"winProbabilityVariance": 0,
+				"reason": "Diamondbacks up 1 in the top of the 9th",
+				"onBreak": false,
+				"breakPenalty": 0,
+				"signalsSubtotal": 69,
+				"favoriteBonus": 0,
+				"favoriteTeamCount": 0,
+				"gameBoost": 0,
+				"scoringOpportunityBoost": 0,
+				"postseasonBoost": 0,
+				"breakdown": {
+					"modeId": "classic",
+					"signals": [
+						{
+							"id": "closeness",
+							"points": 33,
+							"ceiling": 42,
+							"disabled": false
+						},
+						{
+							"id": "lateGame",
+							"points": 36,
+							"ceiling": 38,
+							"disabled": false
+						},
+						{
+							"id": "momentum",
+							"points": 0,
+							"ceiling": 38,
+							"disabled": false
+						},
+						{
+							"id": "leadChanges",
+							"points": 0,
+							"ceiling": 18,
+							"disabled": false
+						},
+						{
+							"id": "comeback",
+							"points": 0,
+							"ceiling": 20,
+							"disabled": false
+						}
+					],
+					"boosts": [
+						{
+							"id": "favoriteBoost",
+							"points": 0,
+							"meta": {
+								"teams": 0
+							}
+						},
+						{
+							"id": "gameBoost",
+							"points": 0
+						},
+						{
+							"id": "scoringOpportunity",
+							"points": 0,
+							"details": [
+								{
+									"key": "basesEmpty"
+								}
+							]
+						},
+						{
+							"id": "goAheadRun",
+							"points": 0
+						},
+						{
+							"id": "twoMinuteDrill",
+							"points": 0
+						},
+						{
+							"id": "lastShot",
+							"points": 0
+						},
+						{
+							"id": "suddenDeath",
+							"points": 0
+						},
+						{
+							"id": "redCard",
+							"points": 0
+						},
+						{
+							"id": "noHitter",
+							"points": 0
+						},
+						{
+							"id": "upsetWatch",
+							"points": 0
+						},
+						{
+							"id": "stakes",
+							"points": 0
+						},
+						{
+							"id": "postseasonBoost",
+							"points": 0,
+							"details": [
+								{
+									"key": "regularSeason"
+								}
+							]
+						}
+					],
+					"reasons": [
+						{
+							"key": "state",
+							"params": {
+								"score": "lead",
+								"team": "Diamondbacks",
+								"margin": 1,
+								"unit": "run",
+								"when": "top",
+								"period": 9
+							}
+						}
+					],
+					"frozen": false,
+					"scaledSubtotal": 69,
+					"signalCeiling": 156
+				}
+			}
+		}
+	]
+}

@@ -42,3 +42,15 @@ code points (e.g. Python's `len()` on a decoded string, not on raw bytes).
   translating them buys nothing and adds a maintenance burden every time a permission changes.
 
 Neither directory is duplicated per locale.
+
+## Photo credits
+
+The screenshot pages in `apps/docs/src/pages/screenshots` use these photos from Wikimedia Commons, with the credit line printed inside each photo frame.
+
+| File | Commons file | Author | License |
+| --- | --- | --- | --- |
+| `mets-walkoff.jpg` | [File:The Mets celebrate Carson Benge's walk-off hit, May 13, 2026 (001).jpg](https://commons.wikimedia.org/wiki/File:The_Mets_celebrate_Carson_Benge%27s_walk-off_hit,_May_13,_2026_(001).jpg) | D. Benjamin Miller | CC0 |
+| `nfl-madrid.jpg` | [File:2026 NFL Madrid Game 2.jpg](https://commons.wikimedia.org/wiki/File:2026_NFL_Madrid_Game_2.jpg) | Badefa | CC0 |
+| `nwsl-final.jpg` | [File:Washington Spirit v. Kansas City Current Championship (55668164807).jpg](https://commons.wikimedia.org/wiki/File:Washington_Spirit_v._Kansas_City_Current_Championship_(55668164807).jpg) | Maryland GovPics | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `natty.jpg` | [File:MGC Final2-Uconn-UM 2026 2221.jpg](https://commons.wikimedia.org/wiki/File:MGC_Final2-Uconn-UM_2026_2221.jpg) | MGoBlog | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `final-four.jpg` | [File:MGC FF4-V-Zona 2026 0079.jpg](https://commons.wikimedia.org/wiki/File:MGC_FF4-V-Zona_2026_0079.jpg) | MGoBlog | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |

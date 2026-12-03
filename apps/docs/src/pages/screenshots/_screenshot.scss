@@ -2,6 +2,7 @@
 @use '@arenaswap/ui/src/game-card';
 @use '@arenaswap/ui/src/motion' as m;
 @use '@arenaswap/ui/src/fonts' with ($font-base-url: '/src/fonts');
+@use '@arenaswap/ui/src/icons' with ($font-dir: '/src/fonts');
 @layer reboot {
 	* {
 		box-sizing: border-box;
@@ -11,13 +12,6 @@
 }
 
 @layer custom {
-	@font-face {
-		font-family: 'bootstrap-icons';
-		src: url('/src/fonts/bootstrap-icons.woff2') format('woff2'),
-		     url('/src/fonts/bootstrap-icons.woff') format('woff');
-		font-display: block;
-	}
-
 	html, body {
 		width: 1280px;
 		height: 800px;
@@ -26,16 +20,6 @@
 		color: #fff;
 		font-family: 'DM Sans', system-ui, sans-serif;
 		-webkit-font-smoothing: antialiased;
-	}
-
-	.bi {
-		font-family: 'bootstrap-icons' !important;
-		font-style: normal;
-		font-weight: normal;
-		font-variant: normal;
-		text-transform: none;
-		line-height: 1;
-		display: inline-block;
 	}
 
 	.canvas {
@@ -138,7 +122,27 @@
 	.popup-header-right {
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: 12px;
+	}
+
+	.popup-header-icon {
+		color: #8b949e;
+		font-size: 0.9rem;
+		line-height: 1;
+	}
+
+	.fl-popup-anchor .popup-header-right {
+		gap: 6px;
+	}
+
+	.photo-credit {
+		position: absolute;
+		left: 14px;
+		bottom: 10px;
+		font-size: 9.5px;
+		line-height: 1;
+		color: rgba(255,255,255,0.55);
+		letter-spacing: 0.01em;
 	}
 
 	.popup-switch {

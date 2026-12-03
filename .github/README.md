@@ -45,7 +45,7 @@
 ArenaSwap watches every live game across 31 leagues and automatically switches your browser tab to the most exciting one. It runs on **PowerScore**, a real-time excitement algorithm built from closeness, late-game pressure, momentum, lead changes, and comebacks, with a mode for close games, one for blowouts, and one for your fantasy players.
 
 <div align="center">
-  <img src="../apps/extension/marketing/img/demo-live-games.png" alt="Live Games view" width="150">
+  <img src="../apps/extension/marketing/img/demo-live-games.png" alt="Active Tabs and Live Games, with a tab assigned to the top game" width="150">
   &nbsp;
   <img src="../apps/extension/marketing/img/demo-game-detail-nfl.png" alt="NFL game detail with drive chart and PowerScore Breakdown" width="150">
   &nbsp;
@@ -53,7 +53,7 @@ ArenaSwap watches every live game across 31 leagues and automatically switches y
   &nbsp;
   <img src="../apps/extension/marketing/img/demo-box-score.png" alt="Box score with scoring by inning and batting lines" width="150">
   &nbsp;
-  <img src="../apps/extension/marketing/img/demo-analytics.png" alt="PowerScore analytics over time" width="150">
+  <img src="../apps/extension/marketing/img/demo-analytics.png" alt="Win probability and PowerScore components over time" width="150">
 </div>
 
 ## Features
