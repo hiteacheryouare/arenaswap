@@ -69,8 +69,31 @@ describe('boostReason', () => {
 
 const substitutions = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]).toSorted();
 
+describe('an upset read from the table', () => {
+	const tableReason = (game: Game<string>, context: ScoringContext = {}) => {
+		const boost = scoreGame(game, context, { mode: 'classic' }).boosts.find(entry => entry.id === 'upsetWatch')!;
+		return boostReason({ ...boost, favoriteTeams: [], locale: 'en' }, english);
+	};
+
+	test('says where each team sits', () => {
+		expect(tableReason(hoops({}, { rank: 3 }, [61, 58]))).toBe('Unranked IOWA lead No. 3 SC by 3.');
+		expect(tableReason(hoops({}, { rank: 3 }, [58, 58]))).toBe('Unranked IOWA and No. 3 SC are tied.');
+		expect(tableReason(hoops({ seed: 5 }, { seed: 12 }, [58, 61], { league: 'ncaab', neutralSite: true, seasonType: 'postseason' }))).toBe('12-seed SC lead 5-seed IOWA by 3.');
+		expect(tableReason(lateCourt(101, 95), recordTable)).toBe('OKC (9-21) lead DEN (24-5) by 6.');
+		expect(tableReason(hoops({}, {}, [56, 58], { league: 'ncaab' }), conferenceTable)).toBe('IOWA (5-12 in conference) trail SC (15-2 in conference) by just 2.');
+		expect(tableReason(pitch({ clockSeconds: 80 * 60, homeTeam: { abbreviation: 'EVE', score: 1 } }), placeTable)).toBe('14th-place EVE lead 2nd-place LIV by 1.');
+	});
+
+	test('a label in the middle of the sentence keeps its case', () => {
+		const details = [{ key: 'tableUnderdogLeading', params: { team: 'SMU', other: 'TCU', margin: 1, teamLabel: 'ranked', teamValue: 25, otherLabel: 'unranked' } }];
+		expect(boostReason({ id: 'upsetWatch', details, favoriteTeams: [], locale: 'en' }, english)).toBe('No. 25 SMU lead unranked TCU by 1.');
+		expect(boostReason({ id: 'upsetWatch', details: [{ ...details[0]!, params: { ...details[0]!.params, otherLabel: 'mystery' } }], favoriteTeams: [] }, english)).toBeUndefined();
+	});
+});
+
 describe('boost detail strings', () => {
 	const needed = [...boostDetailKeys, 'joiner', 'favoriteOne', 'favoriteBoth', 'gameBoostSet',
+		'underdogSeed', 'underdogRanked', 'underdogUnranked', 'underdogPlace', 'underdogRecord', 'underdogConferenceRecord',
 		'postseasonFinal', 'postseasonSemifinal', 'postseasonQuarterfinal', 'postseasonEarlyRound'];
 
 	test.each(readdirSync(localesDir).filter(file => file.endsWith('.json')))('%s has every one, with the same substitutions as English', file => {
@@ -113,6 +136,17 @@ const rink = (home: number, extra: Partial<Game<string>> = {}) => live('hockey',
 const pitch = (extra: Partial<Game<string>>) => live('soccer', 'epl', 'EVE', 'LIV', { period: 2, clockSeconds: 70 * 60, ...extra });
 const court = (extra: Partial<Game<string>>) => live('basketball', 'nba', 'OKC', 'DEN', { period: 2, clockSeconds: 300, ...extra });
 const underdogLine = { pregameLine: { favorite: 'home' as const, spread: 10 } };
+const hoops = (home: Partial<Game<string>['homeTeam']>, away: Partial<Game<string>['awayTeam']>, scores: [number, number], extra: Partial<Game<string>> = {}) => live('basketball', 'ncaaw', 'IOWA', 'SC', {
+	period: 4, clockSeconds: 120, homeTeam: { abbreviation: 'IOWA', score: scores[0], ...home }, awayTeam: { abbreviation: 'SC', score: scores[1], ...away }, ...extra,
+});
+const lateCourt = (home: number, away: number) => court({ period: 4, clockSeconds: 120, homeTeam: { abbreviation: 'OKC', score: home }, awayTeam: { abbreviation: 'DEN', score: away } });
+const recordTable = { standings: { home: { wins: 9, played: 30, record: '9-21' }, away: { wins: 24, played: 29, record: '24-5' } } };
+const bareTable = { standings: { home: { wins: 9, played: 30 }, away: { wins: 24, played: 29 } } };
+const conferenceTable = { standings: {
+	home: { wins: 5, played: 17, record: '5-12', conference: true, table: 'sec' },
+	away: { wins: 15, played: 17, record: '15-2', conference: true, table: 'sec' },
+} };
+const placeTable = { standings: { home: { wins: 8, played: 30, place: 14, table: 'epl' }, away: { wins: 23, played: 30, place: 2, table: 'epl' } } };
 
 const everySituation: [Game<string>, ScoringContext][] = [
 	[bases(true, false, false), {}], [bases(false, true, false), {}], [bases(false, false, true), {}], [bases(true, true, false), {}],
@@ -157,6 +191,11 @@ const everySituation: [Game<string>, ScoringContext][] = [
 	[pitch({ period: 5, homeTeam: { abbreviation: 'EVE', score: 1, shootoutScore: 3 }, awayTeam: { abbreviation: 'LIV', score: 1, shootoutScore: 3 } }), {}],
 	[pitch({ period: 5, homeTeam: { abbreviation: 'EVE', score: 1, shootoutScore: 4 }, awayTeam: { abbreviation: 'LIV', score: 1, shootoutScore: 3 } }), {}],
 	[live('football', 'ncaaf', 'OSU', 'MICH', { period: 5 }), {}], [live('football', 'ncaaf', 'OSU', 'MICH', { period: 6 }), {}], [live('football', 'ncaaf', 'OSU', 'MICH', { period: 7 }), {}],
+	[hoops({}, { rank: 3 }, [61, 58]), {}], [hoops({}, { rank: 3 }, [58, 58]), {}], [hoops({}, { rank: 3 }, [56, 58]), {}],
+	[hoops({ seed: 5 }, { seed: 12 }, [58, 61], { league: 'ncaab', neutralSite: true, seasonType: 'postseason' }), {}],
+	[lateCourt(101, 95), recordTable], [lateCourt(101, 95), bareTable],
+	[hoops({}, {}, [61, 58], { league: 'ncaab' }), conferenceTable],
+	[pitch({ clockSeconds: 80 * 60, homeTeam: { abbreviation: 'EVE', score: 1 } }), placeTable],
 ];
 
 const scoredWithDetails = everySituation.flatMap(([game, context]) => [8, 0].flatMap(postseasonBoostPoints => {
@@ -173,7 +212,7 @@ describe('every sentence a boost can say', () => {
 	test.each(readdirSync(localesDir).filter(file => file.endsWith('.json')))('reads whole in %s, with every blank filled', file => {
 		const t = wxtTranslator(readLocale(file));
 		for (const boost of scoredWithDetails) {
-			const reason = boostReason({ ...boost, favoriteTeams: [] }, t);
+			const reason = boostReason({ ...boost, favoriteTeams: [], locale: file.replace('.json', '').replace('_', '-') }, t);
 			expect([boost.details, reason]).toEqual([boost.details, expect.stringMatching(/^(?!.*(undefined|NaN))[^{}]+$/)]);
 		}
 	});

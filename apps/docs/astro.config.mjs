@@ -4,7 +4,6 @@ import react from '@astrojs/react';
 import mdx from '@astrojs/mdx';
 import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
-import tailwindcss from '@tailwindcss/vite';
 import istanbul from 'vite-plugin-istanbul';
 import pkg from '../../package.json';
 import { localeCodes } from './src/i18n/locales.ts';
@@ -62,7 +61,7 @@ export default defineConfig({
 		},
 	},
 	vite: {
-		plugins: [tailwindcss(), ...coveragePlugins],
+		plugins: coveragePlugins,
 		css: {
 			postcss: {
 				plugins: [bootstrapTokenPrefix],

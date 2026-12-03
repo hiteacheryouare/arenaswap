@@ -1,0 +1,58 @@
+---
+import { Image } from 'astro:assets';
+import './_screenshot.scss';
+import nflDetail from '../../../../extension/marketing/img/demo-game-detail-nfl.png';
+import mlbDetail from '../../../../extension/marketing/img/demo-game-detail-mlb.png';
+import boxScore from '../../../../extension/marketing/img/demo-box-score.png';
+import analytics from '../../../../extension/marketing/img/demo-analytics.png';
+
+const shots = [
+	{ src: nflDetail, alt: 'Eagles at Cowboys with 11 seconds left, the drive on the field and the PowerScore breakdown' },
+	{ src: mlbDetail, alt: 'World Series Game 4 in the bottom of the 12th, with the pitcher, batter, count and runners' },
+	{ src: boxScore, alt: 'The final box score of World Series Game 4, scoring by inning and batting lines' },
+	{ src: analytics, alt: 'Win probability and PowerScore components over the last minutes of Eagles at Cowboys' },
+];
+---
+<!doctype html>
+<html lang='en' data-bs-theme='dark'>
+<head>
+	<meta charset='UTF-8' />
+	<meta name='robots' content='noindex' />
+	<title>Screenshot 12 — Dig Into Any Game.</title>
+</head>
+<body>
+	<div class='canvas'>
+		<h1 class='headline'>Dig Into Any Game<span class='dot'>.</span></h1>
+
+		<div class='stage detail-row' style='bottom:44px;'>
+			{shots.map(shot => (
+				<Image
+					class='detail-shot'
+					src={shot.src}
+					alt={shot.alt}
+					widths={[284, 568]}
+					sizes='284px'
+					loading='eager'
+				/>
+			))}
+		</div>
+	</div>
+
+	<style>
+		.detail-row {
+			display: flex;
+			gap: 20px;
+		}
+
+		.detail-shot {
+			display: block;
+			width: 284px;
+			height: auto;
+			border-radius: 14px;
+			box-shadow:
+				0 0 0 1px rgba(255,255,255,0.08),
+				0 24px 60px rgba(0,0,0,0.7);
+		}
+	</style>
+</body>
+</html>

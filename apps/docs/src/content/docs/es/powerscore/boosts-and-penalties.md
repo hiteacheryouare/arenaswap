@@ -1,5 +1,5 @@
 ---
-sourceHash: 'b8d43b70dd47'
+sourceHash: 'c0d0b03958a8'
 title: Impulsos y penalizaciones de PowerScore
 navLabel: Impulsos y penalizaciones
 description: Cada impulso y penalización que PowerScore 3 aplica sobre las señales de un modo, con la condición que activa cada uno, su máximo y los topes que comparten.
@@ -189,13 +189,23 @@ Cuando los dos equipos están sin hits, la racha mayor paga completa y la otra a
 
 ## Alerta de sorpresa
 
-Cualquier deporte. Necesita `context.pregameLine`, y tiene que ser la línea de antes del partido. Una línea en vivo se mueve con el marcador y borraría justo la sorpresa que quieres ver.
+Cualquier deporte. Lee primero `context.pregameLine`, y tiene que ser la línea de antes del partido. Una línea en vivo se mueve con el marcador y borraría justo la sorpresa que quieres ver.
+
+Sin línea, o con una que no dice qué tan grande es el favorito, calcula él mismo la probabilidad del sotanero:
+
+- **Ranking de encuesta o sembrado, en el college.** Cuando alguno de los dos equipos está en el top 25, se comparan los rankings, y un equipo sin ranking cuenta como el 35.º. En los torneos de basquetbol varonil y femenil se comparan los sembrados.
+- **Tabla de posiciones, en todo lo demás.** Porcentajes de victorias de `context.standings`, cada uno jalado hacia .500 por un número fijo de partidos según su liga (14 en la NBA, 70 en la MLB), para que un arranque de 3-0 no parezca una aplanadora. Los equipos universitarios comparan su récord de conferencia, y solo dentro de una misma conferencia. No paga nada hasta que los dos equipos hayan jugado lo suficiente: 5 partidos en la NBA, 25 en la MLB, 6 en las grandes ligas europeas.
+- El equipo local recibe la ventaja de local de su liga, salvo en sede neutral. Las competencias entre ligas (la Champions League, la Europa League, los Mundiales, los Juegos Olímpicos) no reciben estimación.
+
+Una línea de apuestas siempre gana sobre la estimación.
 
 Paga cuando el sotanero de antes del partido va ganando, está empatado o está a una anotación, una vez pasada la mitad del partido. Tres cosas fijan el número, hasta un máximo de 12:
 
 - **Momios.** Un partido de volado no paga nada. Mientras más largos los momios, más paga, y es completo para un candidato improbable. Las líneas de dinero funcionan en cualquier deporte, y un spread funciona para basquetbol y fútbol americano. Un empate en futbol cuenta como media sorpresa.
 - **Tiempo.** Nada antes de la mitad, la mitad a partir de la mitad y completo cuando el partido está avanzado (tres cuartos en basquetbol y fútbol americano, dos tercios en la mayoría de los demás deportes).
 - **Estado.** Completo cuando el sotanero va ganando, 80% cuando está empatado (70% en futbol) y la mitad cuando va perdiendo por una anotación o menos.
+
+En el college, un equipo local sin ranking o mucho peor rankeado (10 o más lugares abajo, y un equipo sin ranking cuenta como el 35.º) que va ganando tarde a un visitante del top 10 suma 3 más. Solo en temporada regular y en cancha propia. Es el único caso en el que la alerta de sorpresa paga más de 12.
 
 ### Sorpresa
 

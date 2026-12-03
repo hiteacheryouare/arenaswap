@@ -1,5 +1,5 @@
 ---
-sourceHash: 'b8d43b70dd47'
+sourceHash: 'c0d0b03958a8'
 title: Mga boost at penalty ng PowerScore
 navLabel: Mga boost at penalty
 description: Bawat boost at penalty na inilalapat ng PowerScore 3 sa ibabaw ng mga signal ng mode, kasama ang kondisyong nagpapagana sa bawat isa, ang maximum nito, at ang mga cap na pinagsasaluhan nila.
@@ -189,13 +189,23 @@ Kapag parehong walang hit ang dalawang team, buo ang bayad sa mas malaking bid a
 
 ## Upset watch
 
-Kahit anong sport. Kailangan ng `context.pregameLine`, at dapat ang line bago ang laro. Gumagalaw ang live na line kasabay ng score at buburahin nito mismo ang upset na sinusubukan mong makita.
+Kahit anong sport. Binabasa muna ang `context.pregameLine`, at dapat ang line bago ang laro. Gumagalaw ang live na line kasabay ng score at buburahin nito mismo ang upset na sinusubukan mong makita.
+
+Kung walang line, o kung ang line ay hindi nagsasabi kung gaano kalaki ang favorite, siya mismo ang nagtataya ng tsansa ng underdog:
+
+- **Poll rank o seed, sa college.** Kapag nasa top 25 ang alinman sa dalawang team, ikinukumpara ang mga rank, at ang unranked na team ay binibilang na ika-35. Sa men's at women's basketball tournament, seed ang ikinukumpara.
+- **Standings, sa lahat ng iba pa.** Win rate mula sa `context.standings`, bawat isa ay hinihila patungong .500 ng takdang bilang ng laro para sa liga nito (14 sa NBA, 70 sa MLB), para hindi magmukhang juggernaut ang 3-0 na simula. Conference record ang ikinukumpara ng mga college team, at sa loob lang ng iisang conference. Walang binabayaran hangga't hindi pa sapat ang laro ng dalawang team: 5 laro sa NBA, 25 sa MLB, 6 sa malalaking liga sa Europa.
+- Nakukuha ng home team ang home edge ng liga nito, maliban kung neutral site. Walang estimate ang mga kompetisyong sumasaklaw sa maraming liga (ang Champions League, ang Europa League, ang World Cup, ang Olympics).
+
+Laging panalo ang betting line sa estimate.
 
 Nagbabayad ito kapag lamang, tabla, o isang score lang ang layo ng pregame underdog, kapag lampas na sa gitna ang laro. Tatlong bagay ang nagtatakda ng number, hanggang sa maximum na 12:
 
 - **Odds.** Walang binabayaran ang laro na parang barya ang odds. Habang humahaba ang odds, mas malaki ang bayad, at buo ito para sa long shot. Gumagana ang moneyline sa anumang sport, at ang spread sa basketball at football. Ang draw sa soccer ay binibilang na kalahating upset.
 - **Oras.** Wala bago ang gitna, kalahati mula sa gitna, at buo kapag late na ang laro (tatlong kapat sa basketball at football, dalawang katlo sa karamihan ng ibang sport).
 - **Estado.** Buo kapag lamang ang underdog, 80% kapag tabla (70% sa soccer), at kalahati kapag nahuhuli ng isang score o mas kaunti.
+
+Sa college, ang unranked o mas mababa ang rank na home team (10 o higit na puwesto sa ibaba, at ang unranked ay binibilang na ika-35) na lamang nang late laban sa top-10 na bisita ay dagdag na 3. Regular season at home floor lang. Ito ang nag-iisang kaso kung saan lampas 12 ang bayad ng upset watch.
 
 ### Upset Rout
 

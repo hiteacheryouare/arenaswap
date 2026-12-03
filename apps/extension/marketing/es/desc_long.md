@@ -5,8 +5,8 @@ ArenaSwap es una extensión de navegador gratuita y de código abierto que obser
 ━━━━━━━━━━━━━━━━━━━━━━
 CÓMO FUNCIONA
 ━━━━━━━━━━━━━━━━━━━━━━
-1. Abre tus transmisiones. Abre tus partidos en pestañas separadas del navegador. ESPN+, Peacock, Paramount+, YouTube TV, Hulu o cualquier otra transmisión basada en navegador funciona.
-2. Asigna cada pestaña una vez. Abre el popup de ArenaSwap, busca cada partido en vivo en la lista y conéctalo a su pestaña con un solo menú desplegable.
+1. Abre tus transmisiones. Abre tus partidos en pestañas separadas del navegador. Peacock, Paramount+, YouTube TV, Hulu o cualquier otra transmisión basada en navegador funciona.
+2. Asigna cada pestaña una vez. Abre el popup de ArenaSwap, busca cada partido en vivo en la lista y conéctalo a su pestaña con un solo menú desplegable. ¿Ya tienes las transmisiones abiertas? ArenaSwap detecta las pestañas que parecen partidos y te ofrece asignarlas por ti.
 3. Despreocúpate. ArenaSwap puntúa continuamente cada partido en vivo y te cambia al mejor. Revisa hasta cada 12 segundos cuando las cosas se ponen tensas, y menos seguido en momentos más tranquilos. La pestaña correcta queda con sonido, y las demás se silencian para que siempre escuches la transmisión correcta.
 
 
@@ -22,31 +22,43 @@ Cada partido en vivo recibe un PowerScore de 0 a 100 construido a partir de cinc
 - Cambios de ventaja: el vaivén caótico del marcador
 - Factor de remontada: equipos que están saliendo de un déficit
 
-Un partido realmente emocionante sube a los 80 o 90. Una goleada se mantiene baja.
+Un partido realmente emocionante sube a los 80 o 90. En el modo Clásico, que es el predeterminado, una goleada se mantiene baja.
 
 Los partidos que se van a comerciales (pausas entre entradas, cambios de pitcher, tiempos fuera de TV) reciben una penalización y los entretiempos no puntúan, para que nunca te cambien a un corte comercial.
 
-Cada tarjeta en el popup muestra una barra de PowerScore codificada por color para que veas el nivel de emoción de un vistazo. Abre cualquier partido para ver el desglose completo: valores de señales en vivo, PowerScore a lo largo del tiempo, marcadores a lo largo del tiempo, probabilidad de victoria y gráficos de contribución de cada componente.
+Cada tarjeta en el popup muestra una barra de PowerScore codificada por color para que veas el nivel de emoción de un vistazo. Abre cualquier partido para ver el desglose completo: valores de señales en vivo, PowerScore a lo largo del tiempo, marcadores a lo largo del tiempo, probabilidad de victoria y gráficos de contribución de cada componente, además del boxscore y la tabla.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 LIGAS COMPATIBLES (31)
 ━━━━━━━━━━━━━━━━━━━━━━
 
-La cobertura abarca baloncesto, fútbol americano, hockey, béisbol y sóftbol a nivel profesional, universitario y olímpico. Eso incluye a la NBA y la WNBA, la NFL, la NHL y la MLB, además de sus equivalentes universitarios e internacionales en cada deporte. También incluye fútbol, desde clubes norteamericanos hasta las principales ligas europeas y los grandes torneos internacionales.
+La cobertura abarca baloncesto, fútbol americano, hockey, béisbol y sóftbol a nivel profesional, universitario y olímpico. Eso incluye a la NBA y la WNBA, la NFL, la NHL y la MLB, además de sus equivalentes universitarios e internacionales en cada deporte. También incluye fútbol, desde clubes norteamericanos hasta las principales ligas europeas y los grandes torneos internacionales. Las ligas universitarias se pueden acotar por división, conferencia o el Top 25.
 
 Mira solo los deportes que sigues, o actívalos todos y deja que ArenaSwap encuentre el mejor partido del mundo en cualquier momento.
+
+━━━━━━━━━━━━━━━━━━━━━━
+LA GUÍA Y A CONTINUACIÓN
+━━━━━━━━━━━━━━━━━━━━━━
+
+La Guía acomoda todos los partidos en una sola línea de tiempo y sombrea el mejor tramo del día para ver, así puedes planear en torno a las buenas ventanas antes de que lleguen. Abre un partido desde ahí para ver los detalles, o dale un Impulso del partido antes de que empiece.
+
+A continuación muestra partidos hasta con 14 días de anticipación, para que asignes pestañas antes del arranque. Una sola búsqueda cubre En vivo, A continuación y Finalizados.
+
 
 ━━━━━━━━━━━━━━━━━━━━━━
 AJUSTADO A TU MEDIDA
 ━━━━━━━━━━━━━━━━━━━━━━
 
-- Sensibilidad (1–7): qué tan grande debe ser la diferencia de puntaje antes de que ArenaSwap cambie.
+- Sensibilidad (1–7): cuánto más emocionante tiene que ser otro partido para que ArenaSwap cambie. Más alto significa más cambios.
 - Tiempo de espera entre cambios: tiempo mínimo entre cambios, para que nunca te cambien de pestaña a mitad de una jugada.
 - Retardo de cambio: margen para cuando tu transmisión va con retraso respecto a los datos en vivo.
 - Bonificación de equipo favorito: peso extra para los partidos con equipos que te importan. Se admite un favorito por liga.
 - Impulso del partido: sube manualmente el PowerScore de cualquier partido para mantenerlo en pantalla más tiempo.
 - Consejos: sugerencias opcionales dentro de la app para sacarle el máximo provecho a la extensión.
 - Notificaciones de cambio: notificaciones del navegador cada vez que ArenaSwap hace un cambio.
+- Cambio en pausas del juego: retiene un cambio hasta que el partido que dejas llegue a una pausa. Desactivado por defecto.
+- Viene el jefe: un clic, o Alt+Shift+X, silencia tus partidos, pausa el cambio automático y abre una página que parece trabajo.
+- Tema: oscuro, claro o el predeterminado del sistema.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
@@ -62,7 +74,7 @@ MULTIVIEW
 
 Cuando dos o más de tus partidos están emocionantes al mismo tiempo, ArenaSwap puede mostrarlos juntos en una sola pestaña. El partido más emocionante recibe el cuadro más grande y el único sonido. Cuando solo queda uno, vuelves a su pestaña.
 
-- Emocionante desde: el PowerScore que necesita un partido para ganarse un cuadro (65 por defecto). Más bajo abre Multiview más seguido; más alto lo reserva para los grandes momentos.
+- Emocionante desde: el PowerScore que necesita un partido para ganarse un cuadro (55 por defecto). Más bajo abre Multiview más seguido; más alto lo reserva para los grandes momentos.
 - Mostrar: partidos emocionantes, o todos los partidos a los que les asignaste una pestaña.
 - Máximo de cuadros: cuántos partidos comparten la pantalla, de 2 a 8 (4 por defecto).
 
@@ -76,7 +88,7 @@ MODOS DE PUNTUACIÓN
 Elige qué busca PowerScore.
 
 - Clásico: partidos cerrados, tardíos y con vaivenes. Es el modo por defecto.
-- Palizas: partidos desiguales, para cuando quieres ver a un equipo arrasar.
+- Palizas: partidos desiguales, para cuando quieres ver a un equipo arrasar. Nombra a tus rivales y sus palizas van primero.
 - Fantasy: partidos con tus jugadores de Fantasy. Las plantillas cubren la NFL, NBA, WNBA, MLB y NHL, hasta 50 jugadores.
 - Personalizado: un modo distinto para cada liga.
 

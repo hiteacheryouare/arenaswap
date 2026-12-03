@@ -15,6 +15,7 @@ export interface TeamState {
 	abbreviation?: string;
 	nickname?: string;
 	rank?: number;
+	seed?: number;
 	hits?: number;
 	errors?: number;
 	timeouts?: number;
@@ -56,6 +57,7 @@ export interface Game<League extends string = LeagueId> {
 	series?: SeriesState;
 	redCards?: RedCard[];
 	seasonType?: 'regular' | 'postseason';
+	neutralSite?: boolean;
 }
 
 export type PostseasonRound = 0 | 1 | 2 | 3;
@@ -211,6 +213,15 @@ export interface PregameLine {
 	drawMoneyline?: number;
 }
 
+export interface TeamStanding {
+	wins: number;
+	played: number;
+	place?: number;
+	table?: string;
+	record?: string;
+	conference?: boolean;
+}
+
 export type FantasyPosition = 'QB' | 'RB' | 'WR' | 'TE' | 'K' | 'DST' | 'P' | 'H' | 'player';
 
 export interface FantasyPlayerState {
@@ -236,6 +247,7 @@ export interface ScoringContext {
 	winProbability?: readonly WinProbabilityReading[] | readonly number[];
 	pregameLine?: PregameLine;
 	stakes?: Partial<Record<Side, TeamStakes>>;
+	standings?: Partial<Record<Side, TeamStanding>>;
 	powerPlay?: Side | boolean;
 	emptyNet?: Side | boolean;
 	recentLeadChanges?: { count: number; lastAt?: number };

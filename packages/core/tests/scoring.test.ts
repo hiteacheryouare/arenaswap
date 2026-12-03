@@ -106,7 +106,7 @@ describe('translating our sources\' game into the engine\'s', () => {
 		expect(soccer.homeTeam.nickname).toBe('Portland');
 	});
 
-	test('a bracket seed is not passed off as a poll ranking', () => {
+	test('a bracket seed is passed as a seed, not a poll ranking', () => {
 		const marchMadness: Partial<Game> = {
 			league: 'ncaab',
 			sportType: 'basketball',
@@ -117,8 +117,16 @@ describe('translating our sources\' game into the engine\'s', () => {
 		const polled = toScoringGame(chiefsBills(marchMadness));
 		expect(seeded.homeTeam.rank).toBeUndefined();
 		expect(seeded.awayTeam.rank).toBeUndefined();
+		expect(seeded.homeTeam.seed).toBe(3);
+		expect(seeded.awayTeam.seed).toBe(6);
+		expect(polled.homeTeam.seed).toBeUndefined();
 		expect(polled.homeTeam.rank).toBe(3);
 		expect(polled.awayTeam.rank).toBe(6);
+	});
+
+	test('a neutral site reaches the engine, and a home floor sends nothing', () => {
+		expect(toScoringGame(chiefsBills({ neutralSite: true })).neutralSite).toBe(true);
+		expect('neutralSite' in toScoringGame(chiefsBills())).toBe(false);
 	});
 
 	test('a baseball count hands the engine its outs and nothing else', () => {

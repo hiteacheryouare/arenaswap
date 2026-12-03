@@ -1,0 +1,167 @@
+---
+import { Image } from 'astro:assets';
+import './_screenshot.scss';
+import { metsNight } from './_data/moments';
+import ScreenshotPopup from '../../components/ScreenshotPopup';
+import ScreenshotCrests from '../../components/ScreenshotCrests.astro';
+import logoImg from '../../assets/full_logo_white_on_transparent.svg';
+import metsWalkoff from '../../assets/screenshots/mets-walkoff.jpg';
+const [detNym] = metsNight.games;
+---
+<!doctype html>
+<html lang='en' data-bs-theme='dark'>
+<head>
+	<meta charset='UTF-8' />
+	<meta name='robots' content='noindex' />
+	<title>Promo Tile — Never Miss the Moment</title>
+</head>
+<body>
+	<div class='canvas promo-canvas'>
+		<Image src={logoImg} alt='ArenaSwap' class='promo-logo' />
+		<h1 class='headline promo-headline'>Never Miss the Moment<span class='dot'>.</span></h1>
+
+		<div class='stage' style='bottom:-200px;'>
+			<div class='game-frame'>
+				<img
+					src={metsWalkoff.src}
+					alt='Live baseball game'
+					class='game-img'
+				/>
+				<div class='game-tint'></div>
+				<div class='photo-credit'>Photo: D. Benjamin Miller, CC0</div>
+				<div class='game-corners'>
+					<div class='corner-live'>
+						<span class='corner-live-dot'></span>
+						LIVE · BOTTOM 10TH
+					</div>
+					<div class='corner-score'>
+						<span class='team'>DET</span>
+						<span class='score'>2</span>
+						<span class='dash'>—</span>
+						<span class='score'>2</span>
+						<span class='team'>NYM</span>
+					</div>
+				</div>
+
+				<div class='popup-overlay'>
+					<div class='popup'>
+						<ScreenshotPopup entries={[{ game: detNym.game, excitementResult: detNym.excitementResult, tab: 'SNY' }]} />
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<style>
+		html, body, .promo-canvas { width: 1400px !important; height: 560px !important; }
+
+		.promo-logo {
+			position: relative;
+			z-index: 2;
+			display: block;
+			height: 48px;
+			width: auto;
+			margin: 36px auto 0;
+		}
+
+		.promo-headline {
+			padding-top: 14px;
+			font-size: 72px;
+		}
+
+		.game-frame {
+			position: relative;
+			width: 940px;
+			height: 540px;
+			border-radius: 16px;
+			overflow: hidden;
+			box-shadow:
+				0 0 0 1px rgba(255,255,255,0.1),
+				0 24px 60px rgba(0,0,0,0.6);
+		}
+
+		.game-img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			filter: blur(7px) saturate(1.1);
+			transform: scale(1.08);
+		}
+
+		.game-tint {
+			position: absolute;
+			inset: 0;
+			background:
+				linear-gradient(to bottom, rgba(0,0,0,0.15), rgba(0,0,0,0.45)),
+				radial-gradient(circle at 70% 60%, rgba(247,92,3,0.12), transparent 60%);
+		}
+
+		.game-corners {
+			position: absolute;
+			top: 22px;
+			left: 26px;
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+			color: #fff;
+		}
+
+		.corner-live {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			background: rgba(0,0,0,0.55);
+			backdrop-filter: blur(8px);
+			border: 1px solid rgba(255,255,255,0.1);
+			padding: 6px 12px;
+			border-radius: 999px;
+			font-size: 0.72rem;
+			font-weight: 700;
+			letter-spacing: 0.1em;
+			text-transform: uppercase;
+		}
+
+		.corner-live-dot {
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: #e53935;
+		}
+
+		.corner-score {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			background: rgba(0,0,0,0.55);
+			backdrop-filter: blur(8px);
+			border: 1px solid rgba(255,255,255,0.1);
+			padding: 8px 14px;
+			border-radius: 12px;
+			font-weight: 700;
+			letter-spacing: -0.01em;
+		}
+
+		.corner-score .team {
+			font-size: 0.85rem;
+			color: rgba(255,255,255,0.8);
+		}
+
+		.corner-score .score {
+			font-size: 1.3rem;
+			color: #fff;
+			font-variant-numeric: tabular-nums;
+		}
+
+		.corner-score .dash {
+			color: rgba(255,255,255,0.4);
+		}
+
+		.popup-overlay {
+			position: absolute;
+			right: 26px;
+			top: 26px;
+		}
+	</style>
+	<ScreenshotCrests />
+</body>
+</html>

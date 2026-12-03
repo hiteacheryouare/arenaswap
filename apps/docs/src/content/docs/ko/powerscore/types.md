@@ -1,5 +1,5 @@
 ---
-sourceHash: '52f64a17fb01'
+sourceHash: 'd57399994418'
 title: PowerScore TypeScript 타입
 description: Game, ScoringContext, ScoreOptions, PowerScore, 그리고 모드와 설정 타입의 모든 필드, 어떤 것이 선택 사항인지, 선택 필드가 없을 때 어떻게 되는지.
 section: powerscore
@@ -39,6 +39,7 @@ PowerScore 3의 타입은 세 그룹으로 나뉘어요. `scoreGame`에 넘기�
 | `redCards?` | [`RedCard[]`](#redcard) | 축구예요. 카드가 없어요. |
 | `seasonType?` | `'regular' \| 'postseason'` | 이 값이 그렇게 말하거나 `postseasonRound`가 설정돼 있으면 중요도는 경기를 포스트시즌으로 보고, 아니면 정규시즌으로 봐요. |
 | `postseasonRound?` | `0 \| 1 \| 2 \| 3` | 포스트시즌 부스트가 없어요. `0`은 우승 결정, `1`은 준결승, `2`는 8강, `3`은 그 이전이에요. |
+| `neutralSite?` | `boolean` | 홈 경기예요. 이변 주시가 순위나 순위표로 언더독을 추정할 때 홈팀에 해당 리그의 홈 어드밴티지를 줘요. |
 
 `SportId`는 1.x 호환을 위해 남겨둔, 더 이상 권장되지 않는 `LeagueId`의 별칭이에요. `LeagueId`를 쓰세요.
 
@@ -50,6 +51,7 @@ interface TeamState {
 	abbreviation?: string;
 	nickname?: string;
 	rank?: number;
+	seed?: number;
 	hits?: number;
 	errors?: number;
 	timeouts?: number;
@@ -62,6 +64,7 @@ interface TeamState {
 | `abbreviation` | `nickname`도 없을 때 이유에서 팀을 부르는 이름이고, 둘 다 없으면 `?`로 나와요. |
 | `nickname` | 이유에서 팀을 부르는 이름이에요. "Lakers", "Nittany Lions", 또는 "Portland" 같은 축구 클럽의 짧은 이름이에요. 없으면 `abbreviation`으로 대체돼요. |
 | `rank` | 랭킹에 없는 팀이에요. 토너먼트 시드도 넣지 마세요. 이건 1위가 가장 좋은 투표 순위예요. 중요도는 두 팀 모두에 필요해요. |
+| `seed` | 대진표 시드가 없어요. 남녀 대학 농구 토너먼트에서 배당이 없으면, 이변 주시가 두 시드를 비교해요. 다른 리그는 무시해요. |
 | `hits` | 야구와 소프트볼이에요. 안타 수가 없으니 노히터는 점수를 줄 수 없어요. `0`은 실제 값이에요. 무안타 팀이라는 뜻이에요. |
 | `errors` | 야구와 소프트볼이에요. 지금은 어떤 점수도 읽지 않아요. |
 | `timeouts` | 풋볼이에요. 투 미닛 드릴은 시계 관리에 중립 가중치를 써요. |
@@ -96,8 +99,9 @@ interface RedCard {
 | `history?` | [`ScoreSnapshot[]`](#scoresnapshot) | 3개가 들어 있기 전까지 모멘텀, 리드 변화, 추격은 0이에요. 오래된 것부터예요. |
 | `onBreak?` | `boolean` | 호출하는 쪽이 광고 시간을 감지했어요. `true`이면 시그널 소계에서 `breakPenalty`(15)를 빼요. 없으면 광고 시간 감점이 없어요. |
 | `winProbability?` | [`WinProbabilityReading[]`](#winprobabilityreading) 또는 `number[]` | 홈 팀의 승리 확률이고, 플레이마다 값이 하나씩, 오래된 것부터예요. 값 3개와 경기의 10분의 1이 지나 있어야 해요. 없으면 보정이 없어요. |
-| `pregameLine?` | [`PregameLine`](#pregameline) | 이변 주시와 이변 대승이 0점이에요. |
+| `pregameLine?` | [`PregameLine`](#pregameline) | 이변 주시와 이변 대승이 대신 `rank`, `seed`, `standings`로 언더독을 추정하고, 그것도 없으면 0점이에요. |
 | `stakes?` | `Partial<Record<'home' \| 'away', TeamStakes>>` | 순위 싸움 중요도가 없어요. [`TeamStakes`](#teamstakes)를 보세요. |
+| `standings?` | `Partial<Record<'home' \| 'away', TeamStanding>>` | 이변 주시의 순위표 추정이 없어요. 두 팀 모두 필요해요. [`TeamStanding`](#teamstanding)을 보세요. |
 | `powerPlay?` | `'home' \| 'away' \| boolean` | 득점 기회 부스트에 파워플레이가 없어요. 피드가 어느 팀인지 알려주면 그 쪽(side)을, 진행 중이라는 사실만 알려주면 `true`를 넣어요. |
 | `emptyNet?` | `'home' \| 'away' \| boolean` | 득점 기회 부스트에 빈 골대가 없어요. 피드가 연속 두 번의 폴링에서 보고한 뒤에만 설정하세요. |
 | `recentLeadChanges?` | `{ count: number; lastAt?: number }` | 폴링 사이에 뒤집힌 경우도 보는 피드 자체의 플레이 로그에서 센 리드 변화 횟수와 가장 최근 시각이에요. `history`가 보여주는 것보다 많이 세었을 때 써요. 리드 변화는 여전히 스냅샷 3개가 필요해요. |
@@ -161,6 +165,23 @@ interface TeamStakes {
 ```
 
 `canClinch`는 이 경기를 이기면 다른 일이 어떻게 되든 자리, 디비전, 우승 중 하나를 확정한다는 뜻이에요. `canBeEliminated`는 지면 팀이 경쟁에서 탈락한다는 뜻이에요. `inRace`는 아직 경쟁 중이라는 뜻이에요. 안전하지도 탈락하지도 않았어요. `nearLine`은 순위표의 어떤 선에서 몇 점 차 안에 있다는 뜻이에요.
+
+### TeamStanding
+
+한 팀이 어디에 서 있는지예요. 이변 주시는 배당이 없을 때 이걸 읽어요.
+
+```ts
+interface TeamStanding {
+	wins: number;
+	played: number;
+	place?: number;
+	table?: string;
+	record?: string;
+	conference?: boolean;
+}
+```
+
+`wins`는 무승부를 반 승으로 세고, `played`는 치른 경기 수예요. `place`는 순위표에서 팀의 자리이고, `table`은 그 순위표의 이름이에요. 같은 `table`에 있는 두 팀은 이유에서 순위로 부르고, 아니면 피드가 보여 주는 성적인 `record`(`'9-21'`)로 불러요. 성적이 대학 콘퍼런스 성적이면 `conference`를 설정하세요. 그러면 이변 주시는 두 팀이 같은 `table`을 쓸 때만 비교해요.
 
 ### FantasyPlayerState
 
@@ -288,6 +309,9 @@ interface ReasonFragment { key: string; params?: Record<string, string | number>
 | `upsetWatch` | `underdogLeading` | `team`, `chance`, `margin` | Our sources gave {team} a {chance}% chance before the game. They lead by {margin}. |
 | `upsetWatch` | `underdogLevel` | `team`, `chance` | Our sources gave {team} a {chance}% chance before the game. It's tied. |
 | `upsetWatch` | `underdogClose` | `team`, `chance`, `margin` | Our sources gave {team} a {chance}% chance before the game. They trail by just {margin}. |
+| `upsetWatch` | `tableUnderdogLeading` | `team`, `other`, `margin`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} lead {other} by {margin}. |
+| `upsetWatch` | `tableUnderdogLevel` | `team`, `other`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} and {other} are tied. |
+| `upsetWatch` | `tableUnderdogClose` | `team`, `other`, `margin`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} trail {other} by just {margin}. |
 | `stakes` | `seriesClinch` | `team` | A win and {team} takes the series. |
 | `stakes` | `seriesDecider` | `game` | Game {game}. Winner takes the series. |
 | `stakes` | `rankedMeeting` | `rank`, `team`, `otherRank`, `other` | No. {rank} {team} vs. No. {otherRank} {other}. |
@@ -301,6 +325,8 @@ interface ReasonFragment { key: string; params?: Record<string, string | number>
 | `postseasonBoost` | `postseasonRound` | `round` | 0 is the final, 1 a semifinal, 2 a quarterfinal, 3 an earlier round |
 | `postseasonBoost` | `regularSeason` | — | Regular season, so nothing extra here. |
 | `postseasonBoost` | `postseasonBoostOff` | — | Your postseason boost is set to 0 in Settings. |
+
+`tableUnderdog` 키에서는 `teamLabel`과 `otherLabel`이 각 팀을 어떻게 부를지 정해요. `seed`, `ranked`, `unranked`, `place`, `record`, `conferenceRecord`, `plain` 중 하나예요. 시드, 순위, 자리, 성적은 `teamValue`나 `otherValue`에 들어가고, `unranked`와 `plain`에는 값이 없어요. ArenaSwap은 이렇게 불러요. "12번 시드 {team}", "3위 {team}", "순위 밖 {team}", "14위 {team}", "{team}(9-21)", "{team}(콘퍼런스 5-12)", 아니면 팀 이름만요.
 
 ## PowerScoreMode
 

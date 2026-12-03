@@ -1,7 +1,7 @@
 import * as z from 'zod/mini';
 import { computeFantasyPoints, fantasySportOf } from 'powerscore';
-import type { FantasyPlayerState, PregameLine, ScoringContext, Side, TeamStakes } from 'powerscore';
-import { getHistoryWindowMsForGame, rosterInGame } from '@arenaswap/core';
+import type { FantasyPlayerState, PregameLine, ScoringContext, Side, TeamStakes, TeamStanding } from 'powerscore';
+import { getHistoryWindowMsForGame, isCollegeLeagueId, rosterInGame } from '@arenaswap/core';
 import type { BasketballSituation, BasketballTeamSituation, FantasyRosterEntry, FantasyScoringOverrides, Game, LeagueId } from '@arenaswap/core';
 import { boxScoreLineId, readFantasyBoxScore } from './fantasyBoxScore';
 
@@ -113,6 +113,7 @@ const StandingsEntrySchema = z.object({
 });
 
 interface StandingsNode {
+	name?: string;
 	standings?: { entries?: unknown[] };
 	children?: StandingsNode[];
 }
@@ -222,6 +223,66 @@ export const readStandingsStakes = (standings: unknown, league: LeagueId, sportT
 	return stakes;
 };
 
+const tableUpsetLeagues: ReadonlySet<LeagueId> = new Set<LeagueId>(['nba', 'wnba', 'nhl']);
+
+export const fetchesLeagueStandings = (league: LeagueId): boolean => hasStandingsRaces(league) || tableUpsetLeagues.has(league);
+
+const placeStat: Partial<Record<Game['sportType'], string>> = { soccer: 'rank' };
+const placedLeagues: Partial<Record<LeagueId, string>> = { nba: 'playoffSeed', wnba: 'playoffSeed' };
+
+const standingOf = (entry: StandingsEntry, league: LeagueId, sportType: Game['sportType'], table: string): TeamStanding | undefined => {
+	const wins = statOf(entry, 'wins');
+	if (wins === undefined) return undefined;
+	const ties = statOf(entry, 'ties') ?? 0;
+	const played = statOf(entry, 'gamesPlayed') ?? (wins + (statOf(entry, 'losses') ?? 0) + ties + (statOf(entry, 'otLosses') ?? 0));
+	const placeName = placedLeagues[league] ?? placeStat[sportType];
+	const place = placeName ? statOf(entry, placeName) : undefined;
+	return { wins: wins + ties / 2, played, table, ...(place !== undefined && place > 0 ? { place } : {}) };
+};
+
+export const readTeamStandings = (standings: unknown, league: LeagueId, sportType: Game['sportType']): Map<string, TeamStanding> => {
+	const teams = new Map<string, TeamStanding>();
+	if (typeof standings !== 'object' || standings === null) return teams;
+	const root = standings as StandingsNode;
+	const groups = root.children?.length ? root.children : [root];
+	groups.forEach((group, index) => {
+		const table = group.name ?? String(index);
+		for (const entry of tablesOf(group).flat()) {
+			const standing = standingOf(entry, league, sportType, table);
+			if (standing) teams.set(String(entry.team.id), standing);
+		}
+	});
+	return teams;
+};
+
+const parseRecord = (record: string | undefined): { wins: number; played: number } | undefined => {
+	const parts = record?.split('-').map(Number);
+	if (!parts || parts.length < 2 || parts.some(part => !Number.isInteger(part) || part < 0)) return undefined;
+	const [wins, losses, ties = 0] = parts as [number, number, number?];
+	return { wins: wins + ties / 2, played: wins + losses + ties };
+};
+
+const conferenceStanding = (team: Game['homeTeam']): TeamStanding | undefined => {
+	const parsed = parseRecord(team.conferenceRecord);
+	if (!parsed || !team.conferenceId) return undefined;
+	return { ...parsed, record: team.conferenceRecord!, conference: true, table: team.conferenceId };
+};
+
+const withRecord = (standing: TeamStanding | undefined, record: string | undefined): TeamStanding | undefined => (
+	standing && record ? { ...standing, record } : standing
+);
+
+const standingsFor = (game: Game, leagueStandings: Map<string, TeamStanding> | undefined): ScoringContext['standings'] => {
+	if (isCollegeLeagueId(game.league)) {
+		const home = conferenceStanding(game.homeTeam);
+		const away = conferenceStanding(game.awayTeam);
+		return home && away && home.table === away.table ? { home, away } : undefined;
+	}
+	const home = withRecord(leagueStandings?.get(game.homeTeam.id), game.homeTeam.record);
+	const away = withRecord(leagueStandings?.get(game.awayTeam.id), game.awayTeam.record);
+	return home && away ? { home, away } : undefined;
+};
+
 interface GameExtras {
 	pregameLine?: PregameLine;
 	boxLeadChanges: { ts: number; count: number }[];
@@ -250,6 +311,7 @@ export const createLiveExtras = () => {
 	const games = new Map<string, GameExtras>();
 	const forgotten = new Set<string>();
 	const stakesByLeague = new Map<LeagueId, Map<string, TeamStakes>>();
+	const standingsByLeague = new Map<LeagueId, Map<string, TeamStanding>>();
 	let roster: FantasyRosterEntry[] = [];
 	let fantasyScoring: FantasyScoringOverrides = {};
 
@@ -333,6 +395,7 @@ export const createLiveExtras = () => {
 
 	const ingestStandings = (league: LeagueId, sportType: Game['sportType'], standings: unknown) => {
 		stakesByLeague.set(league, readStandingsStakes(standings, league, sportType));
+		standingsByLeague.set(league, readTeamStandings(standings, league, sportType));
 	};
 
 	const fantasyFor = (game: Game, state: GameExtras | undefined): FantasyPlayerState[] => rosterInGame(roster, game).map(player => {
@@ -360,9 +423,11 @@ export const createLiveExtras = () => {
 		const homeStakes = leagueStakes?.get(game.homeTeam.id);
 		const awayStakes = leagueStakes?.get(game.awayTeam.id);
 		const leadChanges = state ? recentLeadChanges(game, state, now) : undefined;
+		const standings = standingsFor(game, standingsByLeague.get(game.league));
 		return {
 			...(state?.pregameLine ? { pregameLine: state.pregameLine } : {}),
 			...(homeStakes || awayStakes ? { stakes: { ...(homeStakes ? { home: homeStakes } : {}), ...(awayStakes ? { away: awayStakes } : {}) } } : {}),
+			...(standings ? { standings } : {}),
 			...(state?.powerPlay ? { powerPlay: true } : {}),
 			...(state && state.emptyNetPolls >= emptyNetConfirmPolls ? { emptyNet: true } : {}),
 			...(leadChanges ? { recentLeadChanges: leadChanges } : {}),

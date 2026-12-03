@@ -188,13 +188,23 @@ When both teams are hitless, the bigger bid pays in full and the other at half. 
 
 ## Upset watch
 
-Any sport. Needs `context.pregameLine`, and it has to be the line from before the game. A live line moves with the score and would erase the very upset you're trying to see.
+Any sport. Reads `context.pregameLine` first, and it has to be the line from before the game. A live line moves with the score and would erase the very upset you're trying to see.
+
+With no line, or one that doesn't say how big the favorite is, it estimates the underdog's chance itself:
+
+- **Poll rank or seed, in college.** When either team is in the top 25, the ranks are compared, with an unranked team counted as 35th. In the men's and women's basketball tournaments, the seeds are compared instead.
+- **Standings, everywhere else.** Win rates from `context.standings`, each pulled toward .500 by a set number of games for its league (14 in the NBA, 70 in MLB), so a 3-0 start doesn't read as a juggernaut. College teams compare conference records, and only inside one conference. Nothing pays until both teams have played enough: 5 games in the NBA, 25 in MLB, 6 in the big European leagues.
+- The home team gets its league's home edge, except at a neutral site. Cross-league competitions (the Champions League, the Europa League, World Cups, the Olympics) get no estimate.
+
+A betting line always wins over the estimate.
 
 It pays when the pregame underdog is leading, tied, or within one score, once the game is past halfway. Three things set the number, up to a maximum of 12:
 
 - **Odds.** A coin-flip game pays nothing. The longer the odds, the more it pays, and it's full for a long shot. Moneylines work in any sport, and a spread works for basketball and football. A draw in soccer counts as half an upset.
 - **Time.** Nothing before halfway, half from halfway, and full once the game is late (three quarters through in basketball and football, two thirds in most other sports).
 - **State.** Full when the underdog leads, 80% when it's tied (70% in soccer), and half when it trails by a score or less.
+
+In college, an unranked or much lower-ranked home team (10 or more places below, an unranked team counting as 35th) leading a top-10 visitor late adds 3 more. Regular season and home floors only. It's the one case where upset watch pays more than 12.
 
 ### Upset Rout
 

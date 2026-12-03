@@ -87,6 +87,12 @@ const detailTabs = ({ tabs, tabId, paneId }: detailTabsProps) => {
 			overflow.update();
 			settle();
 		};
+		// Quirk: The tab plugin treats Up and Down like Left and Right on this horizontal strip and blocks
+		// the scroll, so they stop at the list and the popup scrolls as it would anywhere else.
+		const keepVerticalArrows = (event: KeyboardEvent) => {
+			if (event.key === 'ArrowUp' || event.key === 'ArrowDown') event.stopPropagation();
+		};
+		list.addEventListener('keydown', keepVerticalArrows, { capture: true });
 		wrapper.addEventListener('click', pick);
 		wrapper.addEventListener('shown.bs.tab', refresh);
 		settle();
@@ -97,6 +103,7 @@ const detailTabs = ({ tabs, tabId, paneId }: detailTabsProps) => {
 		return () => {
 			cancelAnimationFrame(ready);
 			observer.disconnect();
+			list.removeEventListener('keydown', keepVerticalArrows, { capture: true });
 			wrapper.removeEventListener('click', pick);
 			wrapper.removeEventListener('shown.bs.tab', refresh);
 			overflow.dispose();

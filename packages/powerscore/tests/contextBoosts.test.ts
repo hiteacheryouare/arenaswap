@@ -1,5 +1,5 @@
 import { boostBucketCaps, boostPoints, scoreGame, signalPoints, underdogProbability } from '../src';
-import type { Game, PowerScore, PregameLine, ScoreSnapshot, ScoringContext, SeriesState, TeamStakes } from '../src';
+import type { Game, PowerScore, PregameLine, ScoreSnapshot, ScoringContext, SeriesState, TeamStakes, TeamStanding } from '../src';
 
 const classic = (game: Game<string>, context: ScoringContext = {}): PowerScore => scoreGame(game, context, { mode: 'classic' });
 
@@ -120,6 +120,125 @@ describe('upset watch', () => {
 		expect(rout(80, 101)).toBe(12);
 		expect(rout(90, 101)).toBe(0);
 		expect(rout(101, 80)).toBe(0);
+	});
+});
+
+const upsetDetail = (score: PowerScore, id = 'upsetWatch') => score.boosts.find(boost => boost.id === id)?.details?.[0];
+
+const hoops = (league: string, home: Partial<Game<string>['homeTeam']>, away: Partial<Game<string>['awayTeam']>, scores: [number, number], extra: Partial<Game<string>> = {}): Game<string> => ({
+	id: 'iowa-sc',
+	league,
+	sportType: 'basketball',
+	homeTeam: { abbreviation: 'IOWA', score: scores[0], ...home },
+	awayTeam: { abbreviation: 'SC', score: scores[1], ...away },
+	period: 4,
+	clockSeconds: 120,
+	status: 'in',
+	...extra,
+});
+
+const epl = (minute: number, home: number, away: number): Game<string> => ({
+	id: 'wol-ars',
+	league: 'epl',
+	sportType: 'soccer',
+	homeTeam: { abbreviation: 'WOL', score: home },
+	awayTeam: { abbreviation: 'ARS', score: away },
+	period: minute > 45 ? 2 : 1,
+	clockSeconds: minute * 60,
+	status: 'in',
+});
+
+const standing = (wins: number, played: number, extra: Partial<TeamStanding> = {}): TeamStanding => ({ wins, played, ...extra });
+
+describe('upset watch without a betting line', () => {
+	test('an unranked home side leading No. 3 late pays the upset and the court-storm kicker', () => {
+		const score = classic(hoops('ncaaw', {}, { rank: 3 }, [61, 58]));
+		expect(boostPoints(score, 'upsetWatch')).toBe(12);
+		expect(upsetDetail(score)).toEqual({
+			key: 'tableUnderdogLeading',
+			params: { team: 'IOWA', other: 'SC', margin: 3, teamLabel: 'unranked', otherLabel: 'ranked', otherValue: 3 },
+		});
+	});
+
+	test('the odds outrank the poll, but the court storm still comes', () => {
+		const homeFavored = classic(hoops('ncaaw', {}, { rank: 3 }, [61, 58]), { pregameLine: homeLaying(2) });
+		expect(boostPoints(homeFavored, 'upsetWatch')).toBe(3);
+		expect(upsetDetail(homeFavored)?.key).toBe('tableUnderdogLeading');
+	});
+
+	test('no court storm on a neutral floor, away from home, or before the end', () => {
+		expect(boostPoints(classic(hoops('ncaaw', {}, { rank: 3 }, [61, 58], { neutralSite: true })), 'upsetWatch')).toBe(11);
+		expect(boostPoints(classic(hoops('ncaaw', { rank: 3 }, {}, [58, 61])), 'upsetWatch')).toBe(12);
+		expect(boostPoints(classic(hoops('ncaaw', {}, { rank: 3 }, [61, 58], { period: 3, clockSeconds: 120 })), 'upsetWatch')).toBe(4);
+		expect(boostPoints(classic(hoops('ncaaw', {}, { rank: 18 }, [61, 58])), 'upsetWatch')).toBe(2);
+	});
+
+	test('two unranked teams outside a conference game have nothing to compare', () => {
+		expect(boostPoints(classic(hoops('ncaab', {}, {}, [61, 58])), 'upsetWatch')).toBe(0);
+	});
+
+	test('a 12-seed leading a 5-seed late in March is a real upset, not a long shot', () => {
+		const score = classic(hoops('ncaab', { seed: 5 }, { seed: 12 }, [58, 61], { neutralSite: true, seasonType: 'postseason' }));
+		expect(boostPoints(score, 'upsetWatch')).toBe(5);
+		expect(upsetDetail(score)?.params).toMatchObject({ team: 'SC', teamLabel: 'seed', teamValue: 12, otherLabel: 'seed', otherValue: 5 });
+	});
+
+	test('a seeded bowl or CFP game leaves seeds alone', () => {
+		const cfp: Game<string> = { ...gridiron({ period: 4, secs: 120, home: 17, away: 20 }), league: 'ncaaf', homeTeam: { abbreviation: 'UGA', score: 17, seed: 2 }, awayTeam: { abbreviation: 'IU', score: 20, seed: 11 } };
+		expect(boostPoints(classic(cfp), 'upsetWatch')).toBe(0);
+	});
+
+	test('a 9–21 side leading a 24–5 one late pays from the records, named by record across conferences', () => {
+		const standings = { home: standing(9, 30, { record: '9-21', place: 13, table: 'east' }), away: standing(24, 29, { record: '24-5', place: 1, table: 'west' }) };
+		const score = classic(court({ period: 4, secs: 120, home: 101, away: 95 }), { standings });
+		expect(boostPoints(score, 'upsetWatch')).toBe(7);
+		expect(upsetDetail(score)?.params).toMatchObject({ team: 'OKC', teamLabel: 'record', teamValue: '9-21', otherLabel: 'record', otherValue: '24-5' });
+	});
+
+	test('teams in one table are named by place', () => {
+		const standings = { home: standing(8, 30, { place: 14, table: 'epl' }), away: standing(23, 30, { place: 2, table: 'epl' }) };
+		const score = classic(epl(80, 1, 0), { standings });
+		expect(boostPoints(score, 'upsetWatch')).toBe(4);
+		expect(upsetDetail(score)).toEqual({
+			key: 'tableUnderdogLeading',
+			params: { team: 'WOL', other: 'ARS', margin: 1, teamLabel: 'place', teamValue: 14, otherLabel: 'place', otherValue: 2 },
+		});
+	});
+
+	test('an early-season table says nothing', () => {
+		const standings = { home: standing(0, 3, { place: 20, table: 'epl' }), away: standing(3, 3, { place: 1, table: 'epl' }) };
+		expect(boostPoints(classic(epl(80, 1, 0), { standings }), 'upsetWatch')).toBe(0);
+	});
+
+	test('conference records only compare inside one conference', () => {
+		const inConference = { home: standing(5, 17, { record: '5-12', conference: true, table: 'sec' }), away: standing(15, 17, { record: '15-2', conference: true, table: 'sec' }) };
+		const score = classic(hoops('ncaab', {}, {}, [61, 58]), { standings: inConference });
+		expect(boostPoints(score, 'upsetWatch')).toBe(6);
+		expect(upsetDetail(score)?.params).toMatchObject({ teamLabel: 'conferenceRecord', teamValue: '5-12' });
+		const acrossConferences = { ...inConference, away: { ...inConference.away, table: 'big12' } };
+		expect(boostPoints(classic(hoops('ncaab', {}, {}, [61, 58]), { standings: acrossConferences }), 'upsetWatch')).toBe(0);
+	});
+
+	test('cross-league cups get no table estimate', () => {
+		const standings = { home: standing(2, 20, { place: 19, table: 'x' }), away: standing(18, 20, { place: 1, table: 'x' }) };
+		expect(boostPoints(classic({ ...epl(80, 1, 0), league: 'ucl' }, { standings }), 'upsetWatch')).toBe(0);
+	});
+
+	test('a puck line alone falls back to the table', () => {
+		const rink: Game<string> = {
+			id: 'chi-col', league: 'nhl', sportType: 'hockey',
+			homeTeam: { abbreviation: 'CHI', score: 3 }, awayTeam: { abbreviation: 'COL', score: 2 },
+			period: 3, clockSeconds: 300, status: 'in',
+		};
+		const standings = { home: standing(8, 30), away: standing(22, 30) };
+		expect(boostPoints(classic(rink, { pregameLine: homeLaying(1.5), standings }), 'upsetWatch')).toBeGreaterThan(0);
+	});
+
+	test('Blowouts pays a table underdog running away with it', () => {
+		const standings = { home: standing(9, 30, { record: '9-21' }), away: standing(24, 29, { record: '24-5' }) };
+		const score = scoreGame(court({ period: 4, secs: 300, home: 120, away: 95 }), { standings }, { mode: 'blowouts' });
+		expect(boostPoints(score, 'upsetRout')).toBe(7);
+		expect(upsetDetail(score, 'upsetRout')?.key).toBe('tableUnderdogLeading');
 	});
 });
 

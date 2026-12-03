@@ -1,14 +1,13 @@
 ---
 import { Image } from 'astro:assets';
 import './_screenshot.scss';
-import ScreenshotCard from '../../components/ScreenshotCard';
+import { titleGame } from './_data/moments';
+import ScreenshotPopup from '../../components/ScreenshotPopup';
 import ScreenshotCrests from '../../components/ScreenshotCrests.astro';
-import logoImg from '../../assets/full_logo_white_on_transparent.svg';
 import iconImg from '../../assets/icon_white_on_transparent.svg';
-
 const tabs = [
 	{ name: 'Prime Video',     color: '#00A8E1', initial: 'P' },
-	{ name: 'NBA League Pass', color: '#1D428A', initial: 'N' },
+	{ name: 'HBO Max',         color: '#5822B4', initial: 'H' },
 	{ name: 'NFL+',            color: '#013369', initial: 'F' },
 	{ name: 'NHL.tv',          color: '#000000', initial: 'H' },
 	{ name: 'MLB.TV',          color: '#041E42', initial: 'M' },
@@ -16,30 +15,7 @@ const tabs = [
 	{ name: 'Peacock',         color: '#000000', initial: 'P' },
 ];
 
-const chiPhiGame = {
-	id: 'sc2-nba',
-	league: 'nba',
-	sportType: 'basketball',
-	awayTeam: { id: '4', name: 'Chicago Bulls', abbreviation: 'CHI', score: 65, logo: 'https://a.espncdn.com/i/teamlogos/nba/500/chi.png', color: '#CE1141', alternateColor: '#000000' },
-	homeTeam: { id: '20', name: 'Philadelphia 76ers', abbreviation: 'PHI', score: 68, logo: 'https://a.espncdn.com/i/teamlogos/nba/500/phi.png', color: '#006BB6', alternateColor: '#ED174C' },
-	period: 3, clockSeconds: 284, status: 'in',
-	venueName: 'Xfinity Mobile Arena · Philadelphia, PA',
-	broadcasts: ['NBA League Pass'],
-};
-const chiPhiScore = { gameId: 'sc2-nba', total: 84, closeness: 24, lateGame: 20, momentum: 20, leadChanges: 12, comeback: 8, reason: '' };
-
-const bosNyyGame = {
-	id: 'sc2-mlb',
-	league: 'mlb',
-	sportType: 'baseball',
-	awayTeam: { id: 'bos', name: 'Boston Red Sox', abbreviation: 'BOS', score: 3, logo: 'https://a.espncdn.com/i/teamlogos/mlb/500/bos.png', color: '#BD3039', alternateColor: '#0C2340' },
-	homeTeam: { id: 'nyy', name: 'New York Yankees', abbreviation: 'NYY', score: 2, logo: 'https://a.espncdn.com/i/teamlogos/mlb/500/nyy.png', color: '#003087', alternateColor: '#E4002C' },
-	period: 5, clockSeconds: 0, status: 'in',
-	topOfInning: true,
-	venueName: 'Fenway Park · Boston, MA',
-	broadcasts: ['MLB.TV'],
-};
-const bosNyyScore = { gameId: 'sc2-mlb', total: 71, closeness: 20, lateGame: 15, momentum: 18, leadChanges: 10, comeback: 8, reason: '' };
+const [connMich, housCol] = titleGame.games;
 ---
 <!doctype html>
 <html lang='en' data-bs-theme='dark'>
@@ -84,7 +60,7 @@ const bosNyyScore = { gameId: 'sc2-mlb', total: 71, closeness: 20, lateGame: 15,
 					</div>
 					<div class='url-bar'>
 						<i class='bi bi-lock-fill' style='color:#3fb950;font-size:0.7rem;'></i>
-						<span class='url-text'>watch.nba.com / live / chi-vs-phi</span>
+						<span class='url-text'>play.hbomax.com</span>
 					</div>
 					<div class='ext-row'>
 						<div class='puzzle-icon'><i class='bi bi-puzzle-fill'></i></div>
@@ -103,7 +79,7 @@ const bosNyyScore = { gameId: 'sc2-mlb', total: 71, closeness: 20, lateGame: 15,
 								<i class='bi bi-pause-fill'></i>
 								<i class='bi bi-volume-up-fill'></i>
 								<div class='progress-track'><div class='progress-fill'></div></div>
-								<span class='timecode'>Q3  4:44</span>
+								<span class='timecode'>2H  0:37</span>
 								<i class='bi bi-arrows-fullscreen'></i>
 							</div>
 						</div>
@@ -117,25 +93,7 @@ const bosNyyScore = { gameId: 'sc2-mlb', total: 71, closeness: 20, lateGame: 15,
 
 			<div class='popup-float'>
 				<div class='popup'>
-					<div class='popup-inner'>
-						<div class='popup-header'>
-							<Image src={logoImg} alt='ArenaSwap' class='popup-logo' />
-							<div class='popup-header-right'>
-								<i class='bi bi-gear-fill' style='color:#8b949e;font-size:0.9rem;'></i>
-								<div class='popup-switch'>
-									<div class='popup-switch-thumb'></div>
-								</div>
-							</div>
-						</div>
-
-						<div class='popup-section-title'>Active Tabs</div>
-
-						<div class='popup-league-label'>NBA</div>
-						<ScreenshotCard game={chiPhiGame} excitementResult={chiPhiScore} tabLabel='Tab 2: NBA League Pass' />
-
-						<div class='popup-league-label'>MLB</div>
-						<ScreenshotCard game={bosNyyGame} excitementResult={bosNyyScore} tabLabel='Tab 5: MLB.TV' />
-					</div>
+					<ScreenshotPopup entries={[{ game: connMich.game, excitementResult: connMich.excitementResult, tab: 'HBO Max' }, { game: housCol.game, excitementResult: housCol.excitementResult, tab: 'MLB.TV' }]} />
 				</div>
 			</div>
 		</div>
@@ -374,7 +332,6 @@ const bosNyyScore = { gameId: 'sc2-mlb', total: 71, closeness: 20, lateGame: 15,
 			height: 6px;
 			border-radius: 50%;
 			background: #fff;
-			animation: popup-live-pulse 1.5s ease-in-out infinite;
 		}
 
 		.player-bottom {
@@ -422,10 +379,6 @@ const bosNyyScore = { gameId: 'sc2-mlb', total: 71, closeness: 20, lateGame: 15,
 			bottom: 30px;
 			z-index: 5;
 			transform: rotate(-1deg);
-		}
-
-		.popup-float .popup {
-			width: 300px;
 		}
 	</style>
 	<ScreenshotCrests />

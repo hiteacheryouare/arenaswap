@@ -50,9 +50,9 @@ write to `dist/`, which the root config covers.
 `flex-shrink-0`. A naive sweep reported standalone `grow` in 16 files and `shrink-0` in 4; the real
 counts are 6 and **zero**. Match the class as a whole token instead, e.g.
 `grep -rnoE "className='[^']*'" … | grep -E "(=' *| )grow( |')"`.
-**Standing (not introduced by PR #18):** the extension has no Tailwind build (AGENTS.md: Tailwind is
-`apps/docs` only), and PR #18 removed a never-compiling `@import 'tailwindcss'` and rescued the
-Preflight rules that mattered (`.min-w-0` now lives in `global.scss:40`). Left behind as inert
+**Standing (not introduced by PR #18):** no app has a Tailwind build (the docs site dropped it
+2026-12-02), and PR #18 removed a never-compiling `@import 'tailwindcss'` and rescued the
+Preflight rules that mattered (`.min-w-0` now lives in `global.scss:40`). All gone by 2026-12-02 (a whole-token sweep finds none). Once left behind as inert
 classes: standalone `grow` (6 sites, onboarding/walkthrough/banner), and in
 `reviewPromptBanner.tsx` alone `mt-[0.08rem]`, `text-[0.72rem]`, `text-[0.62rem]`, `text-[0.65rem]`,
 `leading-tight`, `leading-snug`; plus `dark:bg-blue-950`/`dark:text-blue-100`/`dark:border-blue-800`

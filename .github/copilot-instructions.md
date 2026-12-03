@@ -1,1 +1,1 @@
-Please read @AGENTS.md
+Read AGENTS.md at the repository root before making any change, and the files it points to.

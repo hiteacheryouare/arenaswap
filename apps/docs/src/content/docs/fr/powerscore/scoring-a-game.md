@@ -1,5 +1,5 @@
 ---
-sourceHash: '958d2eeea81a'
+sourceHash: '1b5b4494f8cd'
 title: Calculer le score d'un match à partir de données en direct
 description: Fais correspondre ton propre flux à un objet Game, garde un historique du score entre les interrogations, active les bonus et les modes que tes données permettent, et ajoute des bonus de favori et manuels.
 section: powerscore
@@ -66,6 +66,7 @@ Chaque champ facultatif active la partie du moteur qui en a besoin. Omets-en un 
 | `series`, et `rank` pour chaque équipe | `game`, `game.homeTeam` | Enjeu : une série au bord du gouffre, deux équipes classées. |
 | `context.stakes` | `context` | Enjeu : une course de fin de saison. |
 | `pregameLine` | `context` | Alerte surprise. Utilise la ligne d'avant le match. |
+| `context.standings`, `seed` sur chaque équipe, `neutralSite` | `context`, `game.homeTeam`, `game` | L'alerte surprise quand il n'y a pas de ligne. |
 | `redCards` | `game` | Le bonus de carton rouge, soccer. |
 | `powerPlay`, `emptyNet` | `context` | L'occasion de marquer au hockey. |
 | `fantasy` | `context` | Le mode Fantasy. |

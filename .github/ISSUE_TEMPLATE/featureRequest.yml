@@ -24,6 +24,8 @@ body:
       options:
         - Popup (game list, cards, detail screen, settings)
         - Guide
+        - Multiview
+        - Scoring modes (Classic, Blowouts, Fantasy)
         - Tab switching
         - PowerScore signals, boosts or penalties
         - Leagues and sports coverage

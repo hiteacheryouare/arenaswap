@@ -1,5 +1,5 @@
 ---
-sourceHash: '52f64a17fb01'
+sourceHash: 'd57399994418'
 title: Tipos TypeScript do PowerScore
 description: Todos os campos de Game, ScoringContext, ScoreOptions, PowerScore e dos tipos de modo e de configuração, quais são opcionais e o que acontece quando um opcional falta.
 section: powerscore
@@ -39,6 +39,7 @@ O `Game` é genérico quanto ao id da liga: `Game<League extends string = League
 | `redCards?` | [`RedCard[]`](#redcard) | Futebol. Sem cartões. |
 | `seasonType?` | `'regular' \| 'postseason'` | O Em jogo trata o jogo como pós-temporada quando isto o diz ou `postseasonRound` está definido, e como época regular nos outros casos. |
 | `postseasonRound?` | `0 \| 1 \| 2 \| 3` | Sem impulso de pós-temporada. `0` decide o título, `1` é uma meia-final, `2` uns quartos de final e `3` qualquer coisa anterior. |
+| `neutralSite?` | `boolean` | Um jogo em casa. A atenção à surpresa dá à equipa da casa a vantagem de jogar em casa da sua liga quando estima o azarão a partir de rankings ou da classificação. |
 
 `SportId` é um alias descontinuado de `LeagueId`, mantido por compatibilidade com a 1.x. Usa `LeagueId`.
 
@@ -50,6 +51,7 @@ interface TeamState {
 	abbreviation?: string;
 	nickname?: string;
 	rank?: number;
+	seed?: number;
 	hits?: number;
 	errors?: number;
 	timeouts?: number;
@@ -62,6 +64,7 @@ interface TeamState {
 | `abbreviation` | Nomeia a equipa nas razões quando `nickname` também falta, e aparece como `?` quando faltam os dois. |
 | `nickname` | Como as razões chamam à equipa: "Lakers", "Nittany Lions" ou o nome curto de um clube de futebol como "Portland". Recorre a `abbreviation`. |
 | `rank` | A equipa não está classificada. Deixa-o de fora também para um cabeça de série de um quadro: é um ranking de votação, em que 1 é o melhor. O Em jogo precisa dele nas duas equipas. |
+| `seed` | Sem cabeça de série. Sem linha no torneio universitário de basquetebol masculino ou feminino, a atenção à surpresa compara as duas cabeças de série. As outras ligas ignoram-no. |
 | `hits` | Basebol e softbol. Sem contagem de batidas, por isso o no-hitter não pode pagar. `0` é um valor real: quer dizer uma equipa sem batidas. |
 | `errors` | Basebol e softbol. Não é lido por nenhuma pontuação atualmente. |
 | `timeouts` | Futebol americano. O ataque de dois minutos usa um peso neutro para o controlo do relógio. |
@@ -96,8 +99,9 @@ Tudo o que o próprio jogo não traz. Todos os campos são opcionais, e o `score
 | `history?` | [`ScoreSnapshot[]`](#scoresnapshot) | A dinâmica, as mudanças de liderança e o fator de remontada ficam a 0 até ter 3 entradas. Do mais antigo para o mais recente. |
 | `onBreak?` | `boolean` | Quem chama detetou uma pausa publicitária. `true` tira `breakPenalty` (15) ao subtotal dos sinais. Sem dedução por pausa quando ausente. |
 | `winProbability?` | [`WinProbabilityReading[]`](#winprobabilityreading) ou `number[]` | A probabilidade de vitória da equipa da casa, uma leitura por jogada, da mais antiga para a mais recente. Precisa de 3 leituras e de um décimo do jogo disputado. Sem modificador nos outros casos. |
-| `pregameLine?` | [`PregameLine`](#pregameline) | A atenção à surpresa e a Surpresa esmagadora (Upset Rout) pagam 0. |
+| `pregameLine?` | [`PregameLine`](#pregameline) | A atenção à surpresa e a Surpresa esmagadora (Upset Rout) estimam o azarão a partir de `rank`, `seed` ou `standings`, e sem eles pagam 0. |
 | `stakes?` | `Partial<Record<'home' \| 'away', TeamStakes>>` | Sem o que está em jogo numa corrida. Vê [`TeamStakes`](#teamstakes). |
+| `standings?` | `Partial<Record<'home' \| 'away', TeamStanding>>` | Sem estimativa pela classificação para a atenção à surpresa. As duas equipas precisam de uma. Vê [`TeamStanding`](#teamstanding). |
 | `powerPlay?` | `'home' \| 'away' \| boolean` | Sem superioridade numérica no impulso de oportunidade de marcar. Um lado quando o feed diz de quem, `true` quando só diz que há uma. |
 | `emptyNet?` | `'home' \| 'away' \| boolean` | Sem baliza vazia no impulso de oportunidade de marcar. Define-o só depois de o feed o ter reportado em duas consultas seguidas. |
 | `recentLeadChanges?` | `{ count: number; lastAt?: number }` | Mudanças de liderança contadas a partir do registo de jogadas do próprio feed, que vê as viragens entre consultas, com a hora da mais recente. Usado quando conta mais do que o `history` mostra. As Mudanças de liderança continuam a precisar dos 3 instantâneos. |
@@ -161,6 +165,23 @@ interface TeamStakes {
 ```
 
 `canClinch` quer dizer que ganhar este jogo garante um lugar, uma divisão ou um título aconteça o que acontecer. `canBeEliminated` quer dizer que perder tira a equipa da luta. `inRace` quer dizer que ainda está na luta, nem segura nem fora. `nearLine` é a poucos pontos de uma linha da tabela.
+
+### TeamStanding
+
+Onde está uma equipa. A atenção à surpresa lê isto quando não há linha de apostas.
+
+```ts
+interface TeamStanding {
+	wins: number;
+	played: number;
+	place?: number;
+	table?: string;
+	record?: string;
+	conference?: boolean;
+}
+```
+
+`wins` conta um empate como meia vitória, e `played` são os jogos disputados. `place` é a posição da equipa na sua tabela, e `table` dá nome a essa tabela. Duas equipas na mesma `table` são chamadas pela posição no motivo, e senão pelo `record`, o registo que o teu feed mostra (`'9-21'`). Define `conference` quando o registo for de uma conferência universitária: a atenção à surpresa só compara então as duas equipas se partilharem uma `table`.
 
 ### FantasyPlayerState
 
@@ -288,6 +309,9 @@ Os `details` num impulso dizem o que está a acontecer neste jogo pelo qual o im
 | `upsetWatch` | `underdogLeading` | `team`, `chance`, `margin` | Our sources gave {team} a {chance}% chance before the game. They lead by {margin}. |
 | `upsetWatch` | `underdogLevel` | `team`, `chance` | Our sources gave {team} a {chance}% chance before the game. It's tied. |
 | `upsetWatch` | `underdogClose` | `team`, `chance`, `margin` | Our sources gave {team} a {chance}% chance before the game. They trail by just {margin}. |
+| `upsetWatch` | `tableUnderdogLeading` | `team`, `other`, `margin`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} lead {other} by {margin}. |
+| `upsetWatch` | `tableUnderdogLevel` | `team`, `other`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} and {other} are tied. |
+| `upsetWatch` | `tableUnderdogClose` | `team`, `other`, `margin`, `teamLabel`, `teamValue`, `otherLabel`, `otherValue` | {team} trail {other} by just {margin}. |
 | `stakes` | `seriesClinch` | `team` | A win and {team} takes the series. |
 | `stakes` | `seriesDecider` | `game` | Game {game}. Winner takes the series. |
 | `stakes` | `rankedMeeting` | `rank`, `team`, `otherRank`, `other` | No. {rank} {team} vs. No. {otherRank} {other}. |
@@ -301,6 +325,8 @@ Os `details` num impulso dizem o que está a acontecer neste jogo pelo qual o im
 | `postseasonBoost` | `postseasonRound` | `round` | 0 is the final, 1 a semifinal, 2 a quarterfinal, 3 an earlier round |
 | `postseasonBoost` | `regularSeason` | — | Regular season, so nothing extra here. |
 | `postseasonBoost` | `postseasonBoostOff` | — | Your postseason boost is set to 0 in Settings. |
+
+Nas chaves `tableUnderdog`, `teamLabel` e `otherLabel` dizem como nomear cada equipa: `seed`, `ranked`, `unranked`, `place`, `record`, `conferenceRecord` ou `plain`. A cabeça de série, o ranking, o lugar ou o registo fica em `teamValue` ou `otherValue`, e `unranked` e `plain` não têm. O ArenaSwap nomeia-os “{team} (cabeça de série 12)”, “N.º 3 {team}”, “{team} (fora do ranking)”, “{team} (14.º lugar)”, “{team} (9-21)”, “{team} (5-12 na conferência)” ou só a equipa.
 
 ## PowerScoreMode
 

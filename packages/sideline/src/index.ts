@@ -6,7 +6,7 @@ export type { EspnTeamEntry } from './teamLogos';
 export { resetRequestSlots } from './requestPool';
 export { parseClockTenths, parseClockToSeconds, parseStoppageMinutes } from './gameClock';
 export { parseWinProbabilityReadings } from './winProbabilityReadings';
-export { createLiveExtras, hasStandingsRaces, readBasketballSituation, readBoxLeadChanges, readHockeySituation, readPregameLine, readStandingsStakes } from './liveExtras';
+export { createLiveExtras, fetchesLeagueStandings, hasStandingsRaces, readBasketballSituation, readBoxLeadChanges, readHockeySituation, readPregameLine, readStandingsStakes, readTeamStandings } from './liveExtras';
 export type { BasketballSituation, BasketballTeamSituation, LiveExtras } from './liveExtras';
 export { fantasyRulesRead, readFantasyBoxScore } from './fantasyBoxScore';
 export type { FantasyBoxScore } from './fantasyBoxScore';

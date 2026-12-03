@@ -205,6 +205,16 @@ describe('detail screen tab strip', () => {
 		cy.get('.gd-tabs .nav-link.active').should('have.text', en.detail.tabOverview);
 	});
 
+	it('leaves Up and Down to scroll the popup instead of switching tabs', () => {
+		mount(football);
+		cy.get('.gd-tabs [role="tab"]').eq(0).focus().trigger('keydown', { key: 'ArrowDown' });
+		cy.get('.gd-tabs .nav-link.active').should('have.text', en.detail.tabOverview);
+		cy.focused().trigger('keydown', { key: 'ArrowUp' });
+		cy.get('.gd-tabs .nav-link.active').should('have.text', en.detail.tabOverview);
+		cy.focused().trigger('keydown', { key: 'ArrowRight' });
+		cy.get('.gd-tabs .nav-link.active').should('have.text', en.box.heading);
+	});
+
 	// Quirk: The plugin sets `tabindex="-1"` on the tabs it is not on and leaves the attribute off the
 	// one it is, a button being focusable without it — so the property is what states the
 	// contract here, not the attribute.

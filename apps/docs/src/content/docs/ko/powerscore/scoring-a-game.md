@@ -1,5 +1,5 @@
 ---
-sourceHash: '958d2eeea81a'
+sourceHash: '1b5b4494f8cd'
 title: 라이브 데이터로 경기 점수 매기기
 description: 내 피드를 Game 객체에 매핑하고, 폴링마다 득점 기록을 유지하고, 데이터가 받쳐주는 부스트와 모드를 켜고, 응원팀 부스트와 수동 부스트를 더해요.
 section: powerscore
@@ -66,6 +66,7 @@ const score = scoreGame(toGame(event));
 | `series`, 그리고 각 팀의 `rank` | `game`, `game.homeTeam` | 중요도: 벼랑 끝 시리즈, 랭킹 팀끼리의 맞대결. |
 | `context.stakes` | `context` | 중요도: 시즌 막판 순위 싸움. |
 | `pregameLine` | `context` | 이변 주시. 경기 전 배당을 쓰세요. |
+| `context.standings`, 각 팀의 `seed`, `neutralSite` | `context`, `game.homeTeam`, `game` | 배당이 없을 때의 이변 주시. |
 | `redCards` | `game` | 레드카드 부스트, 축구. |
 | `powerPlay`, `emptyNet` | `context` | 하키의 득점 기회. |
 | `fantasy` | `context` | 판타지 모드. |

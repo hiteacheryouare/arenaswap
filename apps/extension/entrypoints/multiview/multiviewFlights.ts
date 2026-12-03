@@ -92,6 +92,8 @@ export const marginRun = (band: flightBand, page: flightArea, random: random): f
 const sides = ['left', 'right', 'top', 'bottom'] as const;
 const opposite = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' } as const;
 
+const clamp = (value: number, size: number) => Math.min(size - offscreen, Math.max(offscreen, value));
+
 export const crossing = (page: flightArea, random: random): flightPoint[] => {
 	const entrySide = pickFrom(random, sides);
 	const exitSide = pickFrom(random, [opposite[entrySide], opposite[entrySide], ...sides.filter(side => side !== entrySide && side !== opposite[entrySide])]);
@@ -109,7 +111,6 @@ export const crossing = (page: flightArea, random: random): flightPoint[] => {
 	const swing = Math.min(page.width, page.height) * between(random, 0.14, 0.3);
 	const turnCount = pickFrom(random, [2, 3, 3, 4]);
 	const flip = random() < 0.5 ? 1 : -1;
-	const clamp = (value: number, size: number) => Math.min(size - offscreen, Math.max(offscreen, value));
 
 	const turns = Array.from({ length: turnCount }, (_, index) => {
 		const t = (index + 1 + between(random, -0.25, 0.25)) / (turnCount + 1);

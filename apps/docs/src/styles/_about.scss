@@ -36,7 +36,7 @@
 
 	@keyframes about-score-pop {
 		30% {
-			color: var(--color-primary);
+			color: var(--as-primary-fg);
 			transform: scale(1.35);
 		}
 
@@ -180,7 +180,7 @@
 			opacity: 1;
 			box-shadow:
 				inset 0 0 0 1px color-mix(in srgb, #fff 18%, transparent),
-				0 0 0 2px var(--color-primary),
+				0 0 0 2px var(--as-primary-base),
 				0 1.25rem 3rem -1rem rgb(0 0 0 / 0.7);
 		}
 	}
@@ -205,7 +205,7 @@
 
 		b {
 			display: inline-block;
-			font-family: 'Geist', var(--font-sans);
+			font-family: 'Geist', var(--as-body-font-family);
 			font-size: calc(var(--tile) * 0.17);
 			font-weight: 700;
 			line-height: 1;
@@ -259,7 +259,7 @@
 	.about-shuffle-sound {
 		flex-shrink: 0;
 		font-size: 0.8rem;
-		color: var(--color-text);
+		color: var(--as-fg-body);
 	}
 
 	.about-shuffle-cursor {
@@ -310,7 +310,7 @@
 		font-weight: 800;
 		line-height: 0.9;
 		letter-spacing: -0.055em;
-		color: var(--color-text);
+		color: var(--as-fg-body);
 		text-wrap: balance;
 	}
 
@@ -324,7 +324,7 @@
 			font-size: clamp(1.5rem, 2.2vw, 2rem);
 			font-weight: 700;
 			letter-spacing: -0.025em;
-			color: var(--color-text);
+			color: var(--as-fg-body);
 			margin: 0;
 		}
 
@@ -349,7 +349,7 @@
 		cursor: pointer;
 
 		&:focus-visible {
-			outline: 2px solid var(--color-primary);
+			outline: 2px solid var(--as-primary-base);
 			outline-offset: 3px;
 		}
 	}

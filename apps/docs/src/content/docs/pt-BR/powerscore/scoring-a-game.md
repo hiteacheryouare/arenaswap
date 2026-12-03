@@ -1,5 +1,5 @@
 ---
-sourceHash: '958d2eeea81a'
+sourceHash: '1b5b4494f8cd'
 title: Pontue um jogo com dados ao vivo
 description: Mapeie o seu próprio feed num objeto Game, guarde um histórico de placar entre as consultas, ligue os impulsos e os modos que os seus dados sustentam e some impulsos de favorito e manuais.
 section: powerscore
@@ -66,6 +66,7 @@ Cada campo opcional liga a parte do motor que precisa dele. Deixe um de fora e e
 | `series` e `rank` em cada time | `game`, `game.homeTeam` | Em jogo: uma série à beira do fim, dois times ranqueados. |
 | `context.stakes` | `context` | Em jogo: uma disputa de fim de temporada. |
 | `pregameLine` | `context` | Alerta de zebra. Use a linha de antes do jogo. |
+| `context.standings`, `seed` em cada time, `neutralSite` | `context`, `game.homeTeam`, `game` | Alerta de zebra quando não há linha. |
 | `redCards` | `game` | O impulso de cartão vermelho, no futebol. |
 | `powerPlay`, `emptyNet` | `context` | A oportunidade de pontuar do hóquei. |
 | `fantasy` | `context` | O modo Fantasy. |

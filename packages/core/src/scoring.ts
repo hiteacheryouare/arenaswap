@@ -26,6 +26,7 @@ const toTeamState = (team: Team, sportType: Game['sportType'], seeded: boolean):
 	...(team.abbreviation ? { abbreviation: team.abbreviation } : {}),
 	...(reasonName(team, sportType) ? { nickname: reasonName(team, sportType)! } : {}),
 	...(team.rank !== undefined && !seeded ? { rank: team.rank } : {}),
+	...(team.rank !== undefined && seeded ? { seed: team.rank } : {}),
 	...(team.timeouts !== undefined ? { timeouts: team.timeouts } : {}),
 	...(team.hits !== undefined ? { hits: team.hits } : {}),
 	...(team.errors !== undefined ? { errors: team.errors } : {}),
@@ -71,6 +72,7 @@ export const toScoringGame = (game: Game): ScoringGame => {
 		seasonType: game.isPostseason ? 'postseason' : 'regular',
 		...(game.series?.kind === 'playoff' ? { series: { homeWins: game.series.homeWins, awayWins: game.series.awayWins, bestOf: game.series.bestOf } } : {}),
 		...(game.redCardEvents ? { redCards: toRedCards(game) } : {}),
+		...(game.neutralSite ? { neutralSite: true } : {}),
 	};
 };
 

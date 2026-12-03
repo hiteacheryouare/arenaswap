@@ -1,5 +1,5 @@
 ---
-sourceHash: 'b8d43b70dd47'
+sourceHash: 'c0d0b03958a8'
 title: Impulsos e penalizações do PowerScore
 navLabel: Impulsos e penalizações
 description: Todos os impulsos e penalizações que o PowerScore 3 aplica por cima dos sinais de um modo, com a condição que ativa cada um, o seu máximo e os limites que partilham.
@@ -189,13 +189,23 @@ Quando as duas equipas estão sem batidas, a tentativa maior paga por inteiro e 
 
 ## Atenção à surpresa
 
-Qualquer desporto. Precisa de `context.pregameLine`, e tem de ser a linha de antes do jogo. Uma linha em direto mexe-se com o marcador e apagaria justamente a surpresa que queres ver.
+Qualquer desporto. Lê primeiro `context.pregameLine`, e tem de ser a linha de antes do jogo. Uma linha em direto mexe-se com o marcador e apagaria justamente a surpresa que queres ver.
+
+Sem linha, ou com uma que não diz o tamanho do favorito, estima ele próprio as hipóteses do azarão:
+
+- **Ranking de votação ou cabeça de série, no college.** Quando uma das equipas está no top 25, os rankings são comparados, e uma equipa sem ranking conta como a 35.ª. Nos torneios de basquetebol masculino e feminino, comparam-se as cabeças de série.
+- **Classificação, em todo o resto.** Taxas de vitórias de `context.standings`, cada uma puxada para .500 por um número fixo de jogos da sua liga (14 na NBA, 70 na MLB), para que um arranque de 3-0 não pareça um rolo compressor. As equipas universitárias comparam o registo de conferência, e só dentro da mesma conferência. Nada paga até as duas equipas terem jogado o suficiente: 5 jogos na NBA, 25 na MLB, 6 nas grandes ligas europeias.
+- A equipa da casa recebe a vantagem de jogar em casa da sua liga, exceto em campo neutro. As competições entre ligas (a Liga dos Campeões, a Liga Europa, os Campeonatos do Mundo, os Jogos Olímpicos) ficam sem estimativa.
+
+Uma linha de apostas ganha sempre à estimativa.
 
 Paga quando o azarão pré-jogo está a ganhar, empatado ou a uma pontuação de distância, depois de o jogo passar a metade. Três coisas definem o número, até um máximo de 12:
 
 - **Probabilidades.** Um jogo de moeda ao ar não paga nada. Quanto mais longas as probabilidades, mais paga, e é completo para um tiro no escuro. As moneylines funcionam em qualquer desporto e um spread funciona para basquetebol e futebol americano. Um empate no futebol conta como meia surpresa.
 - **Tempo.** Nada antes de metade, metade a partir de metade e completo quando o jogo já vai tarde (três quartos no basquetebol e no futebol americano, dois terços na maioria dos outros desportos).
 - **Estado.** Completo quando o azarão ganha, 80% quando está empatado (70% no futebol) e metade quando perde por uma pontuação ou menos.
+
+No college, uma equipa da casa sem ranking ou muito pior classificada (10 ou mais lugares abaixo, e uma equipa sem ranking conta como a 35.ª) que está a ganhar no fim do jogo a uma visitante do top 10 soma mais 3. Só na época regular e em campo próprio. É o único caso em que a atenção à surpresa paga mais de 12.
 
 ### Surpresa esmagadora (Upset Rout)
 

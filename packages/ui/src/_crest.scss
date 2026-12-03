@@ -15,7 +15,7 @@
 	.crest-initials { font-size: 30cqmin; }
 	.crest > .bi { font-size: 80cqmin; }
 
-	// The `.crest` ancestor is needed: both the extension's own reset and Tailwind's preflight set
+	// The `.crest` ancestor is needed: both the extension's own reset and the site's reboot set
 	// `img { height: auto }`, and in the extension that reset loads after this file.
 	.crest > img {
 		position:      absolute;

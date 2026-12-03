@@ -18,7 +18,7 @@
 		}
 
 		h2, h3, h4 {
-			color: var(--color-text);
+			color: var(--as-fg-body);
 			letter-spacing: -0.03em;
 			line-height: 1.2;
 			margin-block: 2.4rem 0;
@@ -40,7 +40,7 @@
 		}
 
 		strong {
-			color: var(--color-text);
+			color: var(--as-fg-body);
 			font-weight: 600;
 		}
 
@@ -51,14 +51,14 @@
 		}
 
 		code {
-			font-family: var(--font-mono);
+			font-family: var(--as-font-mono);
 			font-size: 0.9em;
 			color: var(--as-accent-ink);
 			overflow-wrap: anywhere;
 		}
 
 		pre {
-			background: var(--color-card);
+			background: var(--as-bg-1);
 			border: 1px solid var(--as-border-muted);
 			border-radius: 0.4rem;
 			padding: 0.9rem 1rem;
@@ -73,8 +73,8 @@
 
 		blockquote {
 			padding-inline-start: 1.1rem;
-			border-inline-start: 2px solid var(--color-primary);
-			color: var(--color-muted);
+			border-inline-start: 2px solid var(--as-primary-base);
+			color: var(--as-fg-3);
 		}
 
 		ul {
@@ -129,7 +129,7 @@
 		}
 
 		th {
-			color: var(--color-text);
+			color: var(--as-fg-body);
 			font-weight: 600;
 		}
 	}

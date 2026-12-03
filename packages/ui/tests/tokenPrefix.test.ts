@@ -37,8 +37,8 @@ describe('prefixing Bootstrap tokens', () => {
 		expect(compile(once.prop, once.value)).toEqual(once);
 	});
 
-	test('stays out of stylesheets that are not Sass, such as the site Tailwind entry', () => {
-		expect(compile('--fg-body', 'var(--fg-body)', 'tailwind.css')).toEqual({ prop: '--fg-body', value: 'var(--fg-body)' });
+	test('stays out of stylesheets that are not Sass', () => {
+		expect(compile('--fg-body', 'var(--fg-body)', 'vendor.css')).toEqual({ prop: '--fg-body', value: 'var(--fg-body)' });
 	});
 
 	test('reaches Astro component styles, which arrive with a query string', () => {

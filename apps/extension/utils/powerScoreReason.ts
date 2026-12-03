@@ -69,7 +69,7 @@ const scoreKeys: Record<string, string> = {
 	upGoals: 'powerScore.reasonScoreUpGoals',
 };
 
-const ordinalFor = (n: unknown, locale: string): string => (locale.toLowerCase().startsWith('en') ? ordinal(Number(n)) : String(n));
+export const ordinalFor = (n: unknown, locale: string): string => (locale.toLowerCase().startsWith('en') ? ordinal(Number(n)) : String(n));
 
 const lastMinutes = (p: params, t: translate) => t('powerScore.reasonLastMinutes', Number(p.minutes));
 

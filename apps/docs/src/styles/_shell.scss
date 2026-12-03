@@ -16,7 +16,7 @@
 
 	.page-lede {
 		font-size: clamp(1.0625rem, 1.3vw, 1.2rem);
-		color: var(--color-muted);
+		color: var(--as-fg-3);
 		line-height: 1.6;
 		margin: 1.25rem 0 0;
 		max-width: 56ch;
@@ -42,7 +42,7 @@
 		h2 {
 			font-size: 0.95rem;
 			font-weight: 600;
-			color: var(--color-text);
+			color: var(--as-fg-body);
 			margin: 1.75rem 0 0.5rem;
 
 			&:first-child {
@@ -59,12 +59,12 @@
 		a {
 			display: block;
 			font-size: 0.85rem;
-			color: var(--color-muted);
+			color: var(--as-fg-3);
 			padding: 0.28rem 0;
 			text-decoration: none;
 
 			&:hover {
-				color: var(--color-text);
+				color: var(--as-fg-body);
 			}
 
 			&[aria-current='page'] {
@@ -81,7 +81,7 @@
 		text-decoration: none;
 
 		&:hover {
-			color: var(--color-text);
+			color: var(--as-fg-body);
 		}
 
 		&[aria-current='page'] {
@@ -129,7 +129,7 @@
 
 		p {
 			font-size: 0.925rem;
-			color: var(--color-muted);
+			color: var(--as-fg-3);
 			line-height: 1.65;
 			margin: 0.4rem 0 0;
 		}
@@ -152,7 +152,7 @@
 		a {
 			font-size: 0.9rem;
 			font-weight: 600;
-			color: var(--color-text);
+			color: var(--as-fg-body);
 			text-decoration: none;
 
 			&:hover {
@@ -224,7 +224,7 @@
 		text-decoration: none;
 
 		&:hover {
-			color: var(--color-text);
+			color: var(--as-fg-body);
 		}
 	}
 
@@ -248,7 +248,7 @@
 
 	.release-summary {
 		font-size: 1.05rem;
-		color: var(--color-muted);
+		color: var(--as-fg-3);
 		line-height: 1.7;
 		margin: 1.2rem auto 0;
 		max-width: 62ch;
@@ -290,16 +290,16 @@
 			line-height: 1.5;
 			color: $text-subtle;
 			padding: 0.35rem 0 0.35rem 0.8rem;
-			border-left: 1px solid var(--color-border);
+			border-left: 1px solid var(--as-border-color);
 			text-decoration: none;
 			transition: color m.$motion-quick m.$motion-ease, border-color m.$motion-quick m.$motion-ease;
 
 			&:hover {
-				color: var(--color-text);
+				color: var(--as-fg-body);
 			}
 
 			&.is-current {
-				color: var(--color-text);
+				color: var(--as-fg-body);
 				border-left-color: var(--as-accent-ink);
 			}
 		}
@@ -317,7 +317,7 @@
 		a {
 			font-size: 0.9rem;
 			font-weight: 600;
-			color: var(--color-text);
+			color: var(--as-fg-body);
 			text-decoration: none;
 
 			&:hover {
@@ -389,7 +389,7 @@
 
 		p {
 			font-size: 0.925rem;
-			color: var(--color-muted);
+			color: var(--as-fg-3);
 			line-height: 1.65;
 			margin: 0.4rem 0 0;
 			max-width: 70ch;
@@ -462,7 +462,7 @@
 			font-weight: 700;
 			letter-spacing: -0.02em;
 			line-height: 1.25;
-			color: var(--color-text);
+			color: var(--as-fg-body);
 			box-shadow: none;
 		}
 
@@ -473,7 +473,7 @@
 
 		> p {
 			font-size: 1.0625rem;
-			color: var(--color-muted);
+			color: var(--as-fg-3);
 			line-height: 1.7;
 			margin: 0 0 1.75rem;
 			max-width: 44rem;
@@ -533,7 +533,7 @@
 
 	.docs-hub-lede {
 		font-size: 1rem;
-		color: var(--color-muted);
+		color: var(--as-fg-3);
 		line-height: 1.6;
 		margin: 0.85rem 0 0;
 		max-width: 34ch;
@@ -572,7 +572,7 @@
 		font-weight: 600;
 		letter-spacing: -0.02em;
 		line-height: 1.3;
-		color: var(--color-text);
+		color: var(--as-fg-body);
 		transition: color m.$motion-quick m.$motion-ease;
 	}
 
@@ -581,12 +581,12 @@
 		margin-top: 0.4rem;
 		font-size: 0.925rem;
 		line-height: 1.6;
-		color: var(--color-muted);
+		color: var(--as-fg-3);
 	}
 
 	.docs-hub-empty {
 		font-size: 0.9rem;
-		color: var(--color-muted);
+		color: var(--as-fg-3);
 		margin: 0;
 	}
 
@@ -680,7 +680,7 @@
 
 	.release-version {
 		margin: 0;
-		font-family: 'Geist', var(--font-sans);
+		font-family: 'Geist', var(--as-body-font-family);
 		font-size: 2.5rem;
 		font-weight: 700;
 		font-variant-numeric: tabular-nums;
@@ -690,7 +690,7 @@
 
 		.is-latest & {
 			font-size: clamp(3rem, 6vw, 4.5rem);
-			color: var(--color-text);
+			color: var(--as-fg-body);
 		}
 	}
 
@@ -706,7 +706,7 @@
 		margin: 0.35rem 0 0;
 
 		a {
-			color: var(--color-text);
+			color: var(--as-fg-body);
 			text-decoration: none;
 
 			&:hover {
@@ -724,7 +724,7 @@
 
 	.release-row-summary {
 		font-size: 0.975rem;
-		color: var(--color-muted);
+		color: var(--as-fg-3);
 		line-height: 1.65;
 		margin: 0.6rem 0 0;
 		max-width: 60ch;
@@ -807,7 +807,7 @@
 		font-size: 1.35rem;
 		font-weight: 700;
 		letter-spacing: -0.03em;
-		color: var(--color-text);
+		color: var(--as-fg-body);
 		margin: 0;
 	}
 
@@ -841,7 +841,7 @@
 
 		p {
 			font-size: 0.875rem;
-			color: var(--color-muted);
+			color: var(--as-fg-3);
 			line-height: 1.6;
 			margin: 0.35rem 0 0;
 
@@ -851,12 +851,20 @@
 		}
 
 		.credit-licence {
-			color: var(--color-muted);
+			color: var(--as-fg-3);
 		}
 	}
 
 	.credit-prose {
 		margin-top: clamp(3rem, 6vw, 4.5rem);
+	}
+
+	.licence-link {
+		text-decoration-color: transparent;
+
+		&:hover {
+			text-decoration-color: currentcolor;
+		}
 	}
 
 	@media (max-width: 1199.98px) {

@@ -129,7 +129,7 @@ const LivePowerScores = ({ strings, ui }: { strings: Strings; ui?: Record<string
 		if (loading) {
 			return (
 				<div className='feature-card'>
-					<div className='spinner-border text-[var(--color-primary)]' role='status' aria-label={strings.loading}></div>
+					<div className='spinner-border fg-primary' role='status' aria-label={strings.loading}></div>
 				</div>
 			);
 		}

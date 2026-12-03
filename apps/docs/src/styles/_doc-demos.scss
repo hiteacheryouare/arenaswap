@@ -17,7 +17,7 @@
 		margin-block: 2rem;
 		font-size: 1rem;
 		line-height: 1.5;
-		color: var(--color-text);
+		color: var(--as-fg-body);
 	}
 
 	.doc-demo-body {
@@ -37,7 +37,7 @@
 			scrollbar-width: thin;
 
 			&:focus-visible {
-				outline: 2px solid var(--color-primary);
+				outline: 2px solid var(--as-primary-base);
 				outline-offset: 2px;
 			}
 
@@ -433,13 +433,13 @@
 		justify-content: space-between;
 		gap: 0.75rem;
 		font-size: 0.72rem;
-		color: var(--color-muted);
+		color: var(--as-fg-3);
 	}
 
 	.doc-demo-notification-title {
 		margin-top: 0.1rem;
 		font-weight: 600;
-		color: var(--color-text);
+		color: var(--as-fg-body);
 	}
 
 	.doc-demo-notification-message {
@@ -574,7 +574,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.4rem;
-		color: var(--color-muted);
+		color: var(--as-fg-3);
 	}
 
 	.doc-demo-keys-combo {
@@ -590,7 +590,7 @@
 		border-bottom-width: 3px;
 		border-radius: 0.4rem;
 		background: var(--as-bg-body);
-		color: var(--color-text);
+		color: var(--as-fg-body);
 		font-family: inherit;
 		font-size: 0.875rem;
 		font-weight: 600;
@@ -599,7 +599,7 @@
 	}
 
 	.doc-demo-keys-plus {
-		color: var(--color-muted);
+		color: var(--as-fg-3);
 	}
 
 	// ─── Multiview ───────────────────────────────────────────────────────────────

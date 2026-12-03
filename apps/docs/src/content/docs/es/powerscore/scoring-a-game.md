@@ -1,5 +1,5 @@
 ---
-sourceHash: '958d2eeea81a'
+sourceHash: '1b5b4494f8cd'
 title: Califica un partido con datos en vivo
 description: Mapea tu propio feed a un objeto Game, conserva un historial del marcador entre consultas, activa los impulsos y modos que tus datos permitan y agrega impulsos de favorito y manuales.
 section: powerscore
@@ -66,6 +66,7 @@ Cada campo opcional activa la parte del motor que lo necesita. Omite uno y esa p
 | `series`, y `rank` en cada equipo | `game`, `game.homeTeam` | En juego: una serie al borde, dos equipos clasificados. |
 | `context.stakes` | `context` | En juego: una carrera de fin de temporada. |
 | `pregameLine` | `context` | Alerta de sorpresa. Usa la línea de antes del partido. |
+| `context.standings`, `seed` en cada equipo, `neutralSite` | `context`, `game.homeTeam`, `game` | Alerta de sorpresa cuando no hay línea. |
 | `redCards` | `game` | El impulso de tarjeta roja, en futbol. |
 | `powerPlay`, `emptyNet` | `context` | La oportunidad de anotar del hockey. |
 | `fantasy` | `context` | El modo Fantasy. |

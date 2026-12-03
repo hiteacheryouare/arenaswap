@@ -143,21 +143,17 @@ Split components when they become difficult to understand or maintain.
 
 # Styling
 
-## Which systems are available where
+## One system everywhere
 
-**Tailwind is only compiled in `apps/docs`.** It is wired there through
-`@tailwindcss/vite` in `astro.config.mjs`, reading a `.css` entry.
+**Both apps and `packages/ui` are Bootstrap 6 + SCSS.** There is no Tailwind build
+anywhere in the repo, so a Tailwind class (`grow`, `text-[…]`, `decoration-*`) does
+not fail loudly: it silently does nothing. Do not reintroduce Tailwind. The docs
+site carried it until December 2026; its theme tokens became Bootstrap tokens and
+the parts of its preflight reset that mattered live in `apps/docs/src/styles/_reboot.scss`.
 
-**`apps/extension` is Bootstrap + SCSS only.** It has no Tailwind build step, so a
-Tailwind class written into the popup does not fail loudly — it silently does
-nothing. The app previously carried an `@import 'tailwindcss'` inside a `.scss`
-file, which Sass inlined as raw uncompiled source: it produced lightningcss
-warnings and ~18KB of dead CSS while generating zero utilities. Do not
-reintroduce it. Tailwind cannot be driven from Sass at all; v4 expects a plain
-`.css` entry processed by its own plugin.
-
-Anything shared out of `packages/ui` renders in both apps, so style it with
-Bootstrap utilities or SCSS — those are the systems both apps actually have.
+Bootstrap 6 renamed some utilities you may reach for from memory: text colour is
+`.fg-*` (`fg-primary`, `fg-body`), and state variants are prefixed classes such as
+`hover:underline-opacity-100`. Check the compiled CSS before assuming a utility exists.
 
 ## Priority Order
 
@@ -185,11 +181,8 @@ Customize through Bootstrap variable overrides whenever possible.
 For spacing, typography, layout, responsive behavior, colour and sizing, prefer
 chaining utility classes over introducing custom styles.
 
-In `apps/extension` and `packages/ui`, that means **Bootstrap's** utilities
-(`d-flex`, `gap-2`, `flex-shrink-0`, `text-truncate`, `fs-5`, …).
-
-In `apps/docs`, Tailwind utilities are available and compiled, including
-arbitrary values such as `text-[0.6rem]` or `w-[3.5rem]`.
+That means **Bootstrap's** utilities (`d-flex`, `gap-2`, `flex-shrink-0`,
+`text-truncate`, `fs-5`, …), in every app.
 
 ---
 
@@ -209,9 +202,7 @@ Typical acceptable cases include:
 
 Only `.scss` files are permitted.
 
-Do not create application `.css` files, except the Tailwind entry file in
-`apps/docs` (`src/styles/tailwind.css`), which Tailwind v4 requires, and the
-shared Tailwind theme it imports from `packages/ui/src/tailwind.css`.
+Do not create application `.css` files.
 
 ---
 
@@ -219,7 +210,7 @@ shared Tailwind theme it imports from `packages/ui/src/tailwind.css`.
 
 Bootstrap 6 is configured once, in `packages/ui/src/_bootstrap.scss`, which owns
 every Sass token map. Apps configure only its scalars (`$body-font-size`,
-`$radius`, `$font-sizes`, `$link-hover-color`); passing a token map from an app
+`$radius`, `$font-sizes`, `$link-hover-color`, `$font-mono`); passing a token map from an app
 replaces the theme's instead of merging with it.
 
 - **Tokens are `--as-*`.** A PostCSS plugin (`packages/ui/src/bootstrapTokenPrefix.ts`,
@@ -227,17 +218,17 @@ replaces the theme's instead of merging with it.
   `var(--as-fg-body)`, not `var(--fg-body)`. The few tokens Bootstrap's JS reads
   (`--bs-range-fill`, `--bs-breakpoint-*`) keep `--bs-`.
   `packages/ui/tests/tokenNames.test.ts` fails on a token nobody declares.
+  Never give one of our own tokens a name Bootstrap also declares (`--font-mono`,
+  `--border-color`): the plugin prefixes it, and every `var()` silently reads
+  Bootstrap's value instead of ours.
 - **Our CSS goes in `@layer custom`.** Bootstrap layers everything and its
   utilities are not `!important`; `custom` sits between its components and its
   utilities, so a Bootstrap utility class still beats our rules. Element resets go
-  in `@layer reboot` instead, so a class keeps beating them. On the docs site
-  Tailwind is layered under all of Bootstrap (`tailwind.css` declares the order),
-  so where the two share a class name, Bootstrap's wins.
+  in `@layer reboot` instead, so a class keeps beating them.
 - **Colour modes.** Every colour token is a `light-dark()` pair from
   `packages/ui/src/_theme.scss`. Dark is the default; light is
   `data-bs-theme='light'` on `<html>`, set from the Theme setting. Write one rule
-  against the token, not a light-mode patch. Do not write Tailwind `dark:`
-  variants.
+  against the token, not a light-mode patch.
 
 ---
 

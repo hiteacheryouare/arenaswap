@@ -1,5 +1,5 @@
 ---
-sourceHash: '958d2eeea81a'
+sourceHash: '1b5b4494f8cd'
 title: Calcola una partita da dati in diretta
 description: Mappa il tuo feed su un oggetto Game, conserva lo storico dei punteggi tra le interrogazioni, attiva i boost e le modalità che i tuoi dati supportano e aggiungi boost preferita e manuale.
 section: powerscore
@@ -66,6 +66,7 @@ Ogni campo facoltativo attiva la parte del motore che ne ha bisogno. Lasciane fu
 | `series`, e `rank` su ogni squadra | `game`, `game.homeTeam` | In palio: una serie al limite, due squadre in classifica. |
 | `context.stakes` | `context` | In palio: una corsa a fine stagione. |
 | `pregameLine` | `context` | Allarme sorpresa. Usa la quota di prima della partita. |
+| `context.standings`, `seed` su ogni squadra, `neutralSite` | `context`, `game.homeTeam`, `game` | Allarme sorpresa quando non c'è una quota. |
 | `redCards` | `game` | Il boost del cartellino rosso, calcio. |
 | `powerPlay`, `emptyNet` | `context` | L'opportunità di segnare dell'hockey. |
 | `fantasy` | `context` | La modalità Fantasy. |

@@ -1,5 +1,5 @@
 ---
-sourceHash: 'b8d43b70dd47'
+sourceHash: 'c0d0b03958a8'
 title: Les bonus et pénalités de PowerScore
 navLabel: Bonus et pénalités
 description: Chaque bonus et chaque pénalité que PowerScore 3 applique par-dessus les signaux d'un mode, avec la condition qui déclenche chacun, son maximum, et les plafonds qu'ils partagent.
@@ -189,13 +189,23 @@ Quand les deux équipes n'ont aucun coup sûr, la plus grosse tentative verse en
 
 ## Alerte surprise
 
-N'importe quel sport. Demande `context.pregameLine`, et ce doit être la ligne d'avant le match. Une ligne en direct bouge avec le score et effacerait la surprise même que tu essaies de voir.
+N'importe quel sport. Lit d'abord `context.pregameLine`, et ce doit être la ligne d'avant le match. Une ligne en direct bouge avec le score et effacerait la surprise même que tu essaies de voir.
+
+Sans ligne, ou avec une ligne qui ne dit pas à quel point le favori est favori, elle estime elle-même les chances de l'outsider :
+
+- **Classement des sondages ou tête de série, à l'université.** Quand l'une des deux équipes est dans le top 25, on compare les rangs, et une équipe non classée compte pour la 35e. Dans les tournois de basketball masculin et féminin, on compare plutôt les têtes de série.
+- **Classement, partout ailleurs.** Les taux de victoires de `context.standings`, chacun ramené vers .500 d'un nombre fixe de matchs selon sa ligue (14 en NBA, 70 en MLB), pour qu'un départ à 3-0 ne passe pas pour un rouleau compresseur. Les équipes universitaires comparent leurs bilans de conférence, et seulement au sein d'une même conférence. Rien ne verse tant que les deux équipes n'ont pas assez joué : 5 matchs en NBA, 25 en MLB, 6 dans les grands championnats européens.
+- L'équipe à domicile reçoit l'avantage du terrain de sa ligue, sauf sur terrain neutre. Les compétitions entre ligues (la Ligue des champions, la Ligue Europa, les Coupes du monde, les Jeux olympiques) n'ont pas d'estimation.
+
+Une ligne de paris l'emporte toujours sur l'estimation.
 
 Elle verse quand l'outsider d'avant-match mène, est à égalité ou est à un score, une fois le match passé la mi-match. Trois choses fixent le nombre, jusqu'à un maximum de 12 :
 
 - **Cotes.** Un match à pile ou face ne verse rien. Plus la cote est longue, plus il verse, et c'est plein pour un très gros outsider. Les moneylines marchent dans n'importe quel sport, et un écart marche pour le basketball et le football américain. Un nul au soccer compte comme une demi-surprise.
 - **Temps.** Rien avant la mi-match, la moitié à partir de la mi-match, et plein dès que le match est tardif (aux trois quarts au basketball et au football américain, aux deux tiers dans la plupart des autres sports).
 - **État.** Plein quand l'outsider mène, 80 % quand c'est égal (70 % au soccer), et la moitié quand il est mené d'un score ou moins.
+
+À l'université, une équipe à domicile non classée ou très en dessous (10 places ou plus plus bas, une équipe non classée comptant pour la 35e) qui mène tard face à un visiteur du top 10 ajoute 3 de plus. Saison régulière et terrains à domicile seulement. C'est le seul cas où l'alerte surprise verse plus de 12.
 
 ### Surprise
 
