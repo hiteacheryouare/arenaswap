@@ -1,5 +1,5 @@
 ---
-sourceHash: 'b18e9c069326'
+sourceHash: '05db2454ebc8'
 title: Utiliser Multiview
 description: Regarde tes matchs les plus palpitants côte à côte dans un seul onglet, avec le son du meilleur. Active-le et choisis quand il s'ouvre.
 section: extension
@@ -15,6 +15,7 @@ faq:
 ---
 
 import Demo from '../../../../components/docs/Demo.astro';
+import DocPhoto from '../../../../components/docs/DocPhoto.astro';
 
 Multiview met tes matchs palpitants sur un seul écran, pour que tu arrêtes de choisir entre eux. Le match le plus palpitant a la plus grande case et le son.
 
@@ -45,6 +46,8 @@ Trois paramètres sous **Multiview** en décident :
 - **Afficher** choisit qui a une case. **Matchs palpitants** n'affiche que les matchs à ton seuil ou au-dessus. **Tous mes matchs** affiche chaque match qui a un onglet.
 - **Max de cases** limite le nombre de matchs affichés en même temps, de 2 à 8. La valeur par défaut est 4. Si plus de matchs se qualifient, les PowerScores les plus hauts obtiennent les cases.
 
+<DocPhoto name='multiview-five' />
+
 Multiview s'ouvre quand au moins deux de tes matchs atteignent ton seuil **Palpitant dès**. Il respecte ton **Délai entre les changements** et ton **Délai de changement**, comme n'importe quel autre changement. [Contrôler quand ArenaSwap change d'onglet](/arenaswap/docs/extension/switching-and-sensitivity/) couvre les deux.
 
 Dès qu'un match est palpitant et qu'un autre est à 10 points de ton seuil **Palpitant dès**, un onglet Multiview en sourdine s'ouvre à la fin de ta barre d'onglets et commence à charger ces matchs. Si le deuxième match retombe, l'onglet reste 2 minutes au cas où il reviendrait. Ferme cet onglet et Multiview attend la fin de ton Délai entre les changements avant de réessayer.
@@ -54,6 +57,8 @@ Dès qu'un match est palpitant et qu'un autre est à 10 points de ton seuil **Pa
 ArenaSwap place l'onglet Multiview à côté de ton match, ou en ouvre un nouveau à cet endroit, et t'y emmène. Avec les notifications activées, tu reçois une notification **Basculé → Multiview**.
 
 La plus grande case, en haut à gauche, revient au match le plus palpitant, et c'est la seule avec du son. Les autres matchs se rangent autour. Tes onglets de match restent ouverts et en sourdine en arrière-plan.
+
+<DocPhoto name='multiview-four' />
 
 ## Quand il se ferme
 

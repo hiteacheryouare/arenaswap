@@ -655,6 +655,10 @@
 			"Oeste"
 		]
 	},
+	"docPhotos": {
+		"multiviewFour": "Um separador Multiview com quatro jogos de basquetebol universitário. Ole Miss em Virginia Tech tem a caixa grande à esquerda e o som. Duke em Florida, Syracuse em Oklahoma e Texas em Louisville estão empilhados à direita.",
+		"multiviewFive": "Um separador Multiview com cinco jogos de basquetebol universitário. Wake Forest em LSU tem a caixa grande, em cima à esquerda, e o som. Ole Miss em Virginia Tech e Duke em Florida estão empilhados à direita, e Syracuse em Oklahoma e Texas em Louisville ficam em baixo."
+	},
 	"ui": {
 		"gameCard": {
 			"live": "EM DIRETO",

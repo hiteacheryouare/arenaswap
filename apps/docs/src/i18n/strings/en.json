@@ -655,6 +655,10 @@
 			"West"
 		]
 	},
+	"docPhotos": {
+		"multiviewFour": "A Multiview tab with four college basketball games. Ole Miss at Virginia Tech has the big box on the left and the sound. Duke at Florida, Syracuse at Oklahoma and Texas at Louisville are stacked on the right.",
+		"multiviewFive": "A Multiview tab with five college basketball games. Wake Forest at LSU has the big box, top left, and the sound. Ole Miss at Virginia Tech and Duke at Florida are stacked on the right, and Syracuse at Oklahoma and Texas at Louisville sit along the bottom."
+	},
 	"ui": {
 		"gameCard": {
 			"live": "LIVE",

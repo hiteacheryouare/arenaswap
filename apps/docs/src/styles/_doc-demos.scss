@@ -602,6 +602,16 @@
 		color: var(--as-fg-3);
 	}
 
+	.doc-photo {
+		margin-block: 2rem;
+
+		img {
+			display: block;
+			width: 100%;
+			border: 1px solid var(--as-border-muted);
+		}
+	}
+
 	// ─── Multiview ───────────────────────────────────────────────────────────────
 	.doc-demo-multiview {
 		@include airbrush.tokens;

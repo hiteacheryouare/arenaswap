@@ -1,5 +1,5 @@
 ---
-sourceHash: 'b18e9c069326'
+sourceHash: '05db2454ebc8'
 title: 如何使用 Multiview
 description: 在一个浏览器标签页里并排观看最精彩的比赛，声音来自最好看的那一场。打开它，再选择何时启动。
 section: extension
@@ -15,6 +15,7 @@ faq:
 ---
 
 import Demo from '../../../../components/docs/Demo.astro';
+import DocPhoto from '../../../../components/docs/DocPhoto.astro';
 
 Multiview 把您的精彩比赛放到同一个屏幕上，您不用再在它们之间做选择。最精彩的比赛占最大的一格，还有声音。
 
@@ -45,6 +46,8 @@ Multiview 把您的精彩比赛放到同一个屏幕上，您不用再在它们�
 - **显示**决定哪些比赛能得到一格。**精彩比赛**只显示达到或超过您所设分数的比赛，**我的所有比赛**显示每一场已分配标签页的比赛。
 - **最多分格数**限制同时出现的比赛数量，范围是 2 到 8，默认是 4。如果符合条件的更多，PowerScore 最高的几场得到分格。
 
+<DocPhoto name='multiview-five' />
+
 当您的比赛中至少有两场达到**精彩度达到**的分数时，Multiview 就会打开。它和其他任何切换一样，遵守您的**切换冷却**和**切换延迟**。这两项见[控制 ArenaSwap 何时切换](/arenaswap/docs/extension/switching-and-sensitivity/)。
 
 一旦有一场比赛精彩、另一场比赛的分数距离您的**精彩度达到**不到 10 分，一个静音的 Multiview 标签页就会在标签栏末尾打开，并开始加载这些比赛。如果第二场比赛的分数掉下去，这个标签页会保留 2 分钟，以防它回升。关掉这个标签页，Multiview 会先等完您的切换冷却，再重新尝试。
@@ -54,6 +57,8 @@ Multiview 把您的精彩比赛放到同一个屏幕上，您不用再在它们�
 ArenaSwap 会把 Multiview 标签页移到您的比赛旁边，或在那里新开一个，并带您过去。打开通知后，您会收到一条**已切换 → Multiview** 通知。
 
 左上角最大的一格属于最精彩的比赛，也只有它有声音。其他比赛排在它周围。您的比赛标签页仍在后台开着，处于静音状态。
+
+<DocPhoto name='multiview-four' />
 
 ## 它何时关闭
 

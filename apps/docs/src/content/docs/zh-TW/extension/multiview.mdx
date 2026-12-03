@@ -1,5 +1,5 @@
 ---
-sourceHash: 'b18e9c069326'
+sourceHash: '05db2454ebc8'
 title: 如何使用 Multiview
 description: 在同一個瀏覽器分頁並排觀看最精彩的比賽，聲音來自最好看的那一場。開啟它，並選擇何時啟動。
 section: extension
@@ -15,6 +15,7 @@ faq:
 ---
 
 import Demo from '../../../../components/docs/Demo.astro';
+import DocPhoto from '../../../../components/docs/DocPhoto.astro';
 
 Multiview 把你的精彩比賽放在同一個畫面，你不用再在它們之間做選擇。最精彩的比賽拿到最大的格子，也拿到聲音。
 
@@ -45,6 +46,8 @@ Multiview 把你的精彩比賽放在同一個畫面，你不用再在它們之�
 - **顯示** 決定哪些比賽能有格子。**精彩比賽** 只顯示達到或超過你設定分數的比賽。**我的所有比賽** 顯示每一場有指派分頁的比賽。
 - **最多分格數** 限制同時顯示的比賽數量，範圍 2 到 8，預設是 4。符合條件的比賽比較多時，PowerScore 最高的拿到格子。
 
+<DocPhoto name='multiview-five' />
+
 至少有兩場你的比賽達到 **精彩度達到** 的分數時，Multiview 就會開啟。它跟其他切換一樣，遵守你的 **切換冷卻** 和 **切換延遲**。兩者的說明請見[控制 ArenaSwap 切換的時機](/arenaswap/docs/extension/switching-and-sensitivity/)。
 
 當有一場比賽已經精彩，另一場離你的 **精彩度達到** 分數只差 10 分以內時，一個靜音的 Multiview 分頁會在你分頁列的最後面開啟，並開始載入這些比賽。如果第二場的分數掉回去，這個分頁會再保留 2 分鐘，以防它又回升。你自己關掉那個分頁的話，Multiview 會等完你的切換冷卻才再試一次。
@@ -54,6 +57,8 @@ Multiview 把你的精彩比賽放在同一個畫面，你不用再在它們之�
 ArenaSwap 會把 Multiview 分頁移到你的比賽旁邊，或在那裡開一個新的，並帶你過去。開著通知的話，你會收到 **已切換 → Multiview** 的通知。
 
 左上角最大的格子屬於最精彩的比賽，也是唯一有聲音的。其他比賽排在它周圍。你的比賽分頁仍然開著，在背景靜音。
+
+<DocPhoto name='multiview-four' />
 
 ## 關閉時
 

@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import './_screenshot.scss';
+import multiviewFourGames from '../../assets/multiview/multiviewFourGames.jpg';
+---
+<!doctype html>
+<html lang='en' data-bs-theme='dark'>
+<head>
+	<meta charset='UTF-8' />
+	<meta name='robots' content='noindex' />
+	<title>Screenshot 10 — Can't Pick? Watch Them All.</title>
+</head>
+<body>
+	<div class='canvas'>
+		<div class='bottom-glow'></div>
+
+		<h1 class='headline multiview-headline'>Can't Pick? Watch Them All<span class='dot'>.</span></h1>
+
+		<div class='over-glow'></div>
+
+		<div class='stage' style='bottom:60px;'>
+			<Image
+				class='multiview-frame'
+				src={multiviewFourGames}
+				alt='Multiview with four college basketball games on one screen'
+				widths={[1180, 2360]}
+				sizes='1180px'
+				loading='eager'
+			/>
+		</div>
+	</div>
+
+	<style>
+		.multiview-headline {
+			font-size: 76px;
+		}
+
+		.multiview-frame {
+			display: block;
+			width: 1180px;
+			height: auto;
+			border-radius: 14px;
+			box-shadow:
+				0 0 0 1px rgba(255,255,255,0.1),
+				0 24px 80px rgba(0,0,0,0.7);
+		}
+	</style>
+</body>
+</html>

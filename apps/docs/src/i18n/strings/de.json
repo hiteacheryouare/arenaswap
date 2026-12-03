@@ -655,6 +655,10 @@
 			"West"
 		]
 	},
+	"docPhotos": {
+		"multiviewFour": "Ein Multiview-Tab mit vier College-Basketballspielen. Ole Miss bei Virginia Tech hat die große Box links und den Ton. Duke bei Florida, Syracuse bei Oklahoma und Texas bei Louisville sind rechts übereinander gestapelt.",
+		"multiviewFive": "Ein Multiview-Tab mit fünf College-Basketballspielen. Wake Forest bei LSU hat die große Box oben links und den Ton. Ole Miss bei Virginia Tech und Duke bei Florida sind rechts gestapelt, Syracuse bei Oklahoma und Texas bei Louisville liegen unten."
+	},
 	"ui": {
 		"gameCard": {
 			"live": "LIVE",

@@ -422,6 +422,24 @@
 		}
 	}
 
+	.multiview-photo {
+		display: none;
+		width: 100%;
+		height: auto;
+		border-radius: 1rem;
+		box-shadow: 0 0 0 1px var(--as-border-subtle), 0 40px 120px -30px rgb(0 0 0 / 0.85);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.multiview-demo {
+			display: none;
+		}
+
+		.multiview-photo {
+			display: block;
+		}
+	}
+
 	.band-leagues {
 		overflow-x: clip;
 	}

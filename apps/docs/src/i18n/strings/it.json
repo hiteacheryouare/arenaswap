@@ -655,6 +655,10 @@
 			"Centro"
 		]
 	},
+	"docPhotos": {
+		"multiviewFour": "Una scheda Multiview con quattro partite di basket universitario. Ole Miss at Virginia Tech ha il riquadro grande a sinistra e l'audio. Duke at Florida, Syracuse at Oklahoma e Texas at Louisville sono impilate a destra.",
+		"multiviewFive": "Una scheda Multiview con cinque partite di basket universitario. Wake Forest at LSU ha il riquadro grande, in alto a sinistra, e l'audio. Ole Miss at Virginia Tech e Duke at Florida sono impilate a destra, Syracuse at Oklahoma e Texas at Louisville stanno in basso."
+	},
 	"ui": {
 		"gameCard": {
 			"live": "DIRETTA",

@@ -1,5 +1,5 @@
 ---
-sourceHash: 'b18e9c069326'
+sourceHash: '05db2454ebc8'
 title: Cómo usar Multiview
 description: Mira tus partidos más emocionantes lado a lado en una sola pestaña del navegador, con el sonido del mejor. Actívalo y elige cuándo se abre.
 section: extension
@@ -15,6 +15,7 @@ faq:
 ---
 
 import Demo from '../../../../components/docs/Demo.astro';
+import DocPhoto from '../../../../components/docs/DocPhoto.astro';
 
 Multiview pone tus partidos emocionantes en una sola pantalla, para que dejes de elegir entre ellos. El partido más emocionante recibe el cuadro más grande y el sonido.
 
@@ -45,6 +46,8 @@ Tres ajustes en **Multiview** lo deciden:
 - **Mostrar** elige quién recibe un cuadro. **Partidos emocionantes** muestra solo los partidos que están en tu puntuación o por encima. **Todos mis partidos** muestra cada partido que tenga una pestaña.
 - **Máximo de cuadros** limita cuántos partidos aparecen a la vez, de 2 a 8. El valor predeterminado es 4. Si califican más, los PowerScore más altos se quedan con los cuadros.
 
+<DocPhoto name='multiview-five' />
+
 Multiview se abre cuando al menos dos de tus partidos llegan a tu puntuación de **Emocionante desde**. Respeta tu **Tiempo de espera entre cambios** y tu **Retardo de cambio**, igual que cualquier otro cambio. [Cómo controlar cuándo ArenaSwap cambia](/arenaswap/docs/extension/switching-and-sensitivity/) explica ambos.
 
 Cuando un partido es emocionante y otro está a 10 puntos de tu puntuación de **Emocionante desde**, se abre una pestaña de Multiview en silencio al final de tu barra de pestañas y empieza a cargar esos partidos. Si el segundo partido baja, la pestaña se queda 2 minutos por si vuelve a subir. Cierra esa pestaña y Multiview espera tu Tiempo de espera entre cambios antes de intentarlo de nuevo.
@@ -54,6 +57,8 @@ Cuando un partido es emocionante y otro está a 10 puntos de tu puntuación de *
 ArenaSwap mueve la pestaña de Multiview junto a tu partido, o abre una nueva ahí, y te lleva a ella. Con las notificaciones activadas, recibes una notificación **Cambiado → Multiview**.
 
 El cuadro más grande, arriba a la izquierda, es del partido más emocionante y es el único con sonido. Los demás partidos se acomodan a su alrededor. Tus pestañas de partidos siguen abiertas y silenciadas en segundo plano.
+
+<DocPhoto name='multiview-four' />
 
 ## Cuándo se cierra
 

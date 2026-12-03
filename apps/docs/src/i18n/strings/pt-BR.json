@@ -655,6 +655,10 @@
 			"Oeste"
 		]
 	},
+	"docPhotos": {
+		"multiviewFour": "Uma aba do Multiview com quatro jogos de basquete universitário. Ole Miss at Virginia Tech tem a caixa grande à esquerda e o som. Duke at Florida, Syracuse at Oklahoma e Texas at Louisville estão empilhados à direita.",
+		"multiviewFive": "Uma aba do Multiview com cinco jogos de basquete universitário. Wake Forest at LSU tem a caixa grande, no alto à esquerda, e o som. Ole Miss at Virginia Tech e Duke at Florida estão empilhados à direita, e Syracuse at Oklahoma e Texas at Louisville ficam embaixo."
+	},
 	"ui": {
 		"gameCard": {
 			"live": "AO VIVO",

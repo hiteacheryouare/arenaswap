@@ -655,6 +655,10 @@
 			"서부"
 		]
 	},
+	"docPhotos": {
+		"multiviewFour": "대학 농구 경기 네 개가 있는 Multiview 탭. 왼쪽의 큰 칸은 Ole Miss at Virginia Tech이고 소리가 나와요. 오른쪽에는 Duke at Florida, Syracuse at Oklahoma, Texas at Louisville이 위아래로 쌓여 있어요.",
+		"multiviewFive": "대학 농구 경기 다섯 개가 있는 Multiview 탭. 왼쪽 위의 큰 칸은 Wake Forest at LSU이고 소리가 나와요. 오른쪽에는 Ole Miss at Virginia Tech와 Duke at Florida가, 아래에는 Syracuse at Oklahoma와 Texas at Louisville이 있어요."
+	},
 	"ui": {
 		"gameCard": {
 			"live": "LIVE",

@@ -655,6 +655,10 @@
 			"Ouest"
 		]
 	},
+	"docPhotos": {
+		"multiviewFour": "Un onglet Multiview avec quatre matchs de basket universitaire. Ole Miss à Virginia Tech occupe la grande case à gauche et a le son. Duke à Florida, Syracuse à Oklahoma et Texas à Louisville sont empilés à droite.",
+		"multiviewFive": "Un onglet Multiview avec cinq matchs de basket universitaire. Wake Forest à LSU occupe la grande case, en haut à gauche, et a le son. Ole Miss à Virginia Tech et Duke à Florida sont empilés à droite, Syracuse à Oklahoma et Texas à Louisville en bas."
+	},
 	"ui": {
 		"gameCard": {
 			"live": "EN DIRECT",

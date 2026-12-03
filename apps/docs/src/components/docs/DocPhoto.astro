@@ -1,0 +1,24 @@
+---
+import { Image } from 'astro:assets';
+import multiviewFiveGames from '../../assets/multiview/multiviewFiveGames.jpg';
+import multiviewFourGames from '../../assets/multiview/multiviewFourGames.jpg';
+import { currentLocale, useTranslations } from '../../i18n/ui';
+
+export type DocPhotoName = 'multiview-four' | 'multiview-five';
+
+interface Props {
+	name: DocPhotoName;
+}
+
+const photos = {
+	'multiview-four': { src: multiviewFourGames, alt: 'docPhotos.multiviewFour' },
+	'multiview-five': { src: multiviewFiveGames, alt: 'docPhotos.multiviewFive' },
+} as const;
+
+const { name } = Astro.props;
+const t = useTranslations(currentLocale(Astro.currentLocale));
+const photo = photos[name];
+---
+<figure class='doc-photo'>
+	<Image src={photo.src} alt={t(photo.alt)} widths={[720, 1440, 2000]} sizes='(min-width: 48rem) 46rem, 100vw' />
+</figure>

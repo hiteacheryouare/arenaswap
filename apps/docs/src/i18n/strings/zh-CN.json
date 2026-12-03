@@ -655,6 +655,10 @@
 			"西部"
 		]
 	},
+	"docPhotos": {
+		"multiviewFour": "一个 Multiview 标签页，里面有四场大学篮球赛。左边的大框是 Ole Miss at Virginia Tech，并且有声音。右边从上到下是 Duke at Florida、Syracuse at Oklahoma 和 Texas at Louisville。",
+		"multiviewFive": "一个 Multiview 标签页，里面有五场大学篮球赛。左上角的大框是 Wake Forest at LSU，并且有声音。右边是 Ole Miss at Virginia Tech 和 Duke at Florida，下方是 Syracuse at Oklahoma 和 Texas at Louisville。"
+	},
 	"ui": {
 		"gameCard": {
 			"live": "直播",

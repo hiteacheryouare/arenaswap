@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import Crest from '@arenaswap/ui/src/components/crest';
+import multiviewFourGames from '../../assets/multiview/multiviewFourGames.jpg';
 import CrestSettle from '../CrestSettle.astro';
 import { multiviewGames } from './multiviewGames';
 import { currentLocale, useTranslations } from '../../i18n/ui';
@@ -46,6 +48,14 @@ const base = import.meta.env.BASE_URL;
 				</div>
 			))}
 		</div>
+
+		<Image
+			class='multiview-photo'
+			src={multiviewFourGames}
+			alt={t('home.multiview.label')}
+			widths={[720, 1440]}
+			sizes='(min-width: 62rem) 40rem, 100vw'
+		/>
 	</div>
 </section>
 

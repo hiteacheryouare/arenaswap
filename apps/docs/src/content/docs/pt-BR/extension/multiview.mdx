@@ -1,5 +1,5 @@
 ---
-sourceHash: 'b18e9c069326'
+sourceHash: '05db2454ebc8'
 title: Como usar o Multiview
 description: Assista aos seus jogos mais emocionantes lado a lado em uma só aba do navegador, com o som do melhor deles. Ative e escolha quando ele abre.
 section: extension
@@ -15,6 +15,7 @@ faq:
 ---
 
 import Demo from '../../../../components/docs/Demo.astro';
+import DocPhoto from '../../../../components/docs/DocPhoto.astro';
 
 O Multiview coloca seus jogos emocionantes em uma tela só, para você parar de escolher entre eles. O jogo mais emocionante ganha o maior quadro e o som.
 
@@ -45,6 +46,8 @@ Três configurações em **Multiview** decidem isso:
 - **Mostrar** escolhe quem ganha um quadro. **Jogos emocionantes** mostra só os jogos com pontuação igual ou acima da sua. **Todos os meus jogos** mostra todos os jogos que têm uma aba.
 - **Máximo de quadros** limita quantos jogos aparecem de uma vez, de 2 a 8. O padrão é 4. Se mais jogos se qualificarem, os quadros vão para os maiores PowerScores.
 
+<DocPhoto name='multiview-five' />
+
 O Multiview abre quando pelo menos dois dos seus jogos alcançam o valor de **Emocionante a partir de**. Ele segue o seu **Cooldown entre trocas** e o seu **Atraso de troca**, como qualquer outra troca. [Controlando quando o ArenaSwap troca](/arenaswap/docs/extension/switching-and-sensitivity/) explica os dois.
 
 Quando um jogo está emocionante e outro está a até 10 pontos do seu valor de **Emocionante a partir de**, uma aba silenciada do Multiview abre no fim da sua fileira de abas e começa a carregar esses jogos. Se o segundo jogo esfriar, a aba fica por 2 minutos, caso ele volte. Feche essa aba e o Multiview espera passar o seu Cooldown entre trocas antes de tentar de novo.
@@ -54,6 +57,8 @@ Quando um jogo está emocionante e outro está a até 10 pontos do seu valor de 
 O ArenaSwap move a aba do Multiview para perto do seu jogo, ou abre uma nova ali, e te leva até ela. Com as notificações ativadas, você recebe uma notificação **Trocado → Multiview**.
 
 O maior quadro, no canto superior esquerdo, é do jogo mais emocionante, e é o único com som. Os outros jogos se organizam ao redor dele. As abas dos seus jogos continuam abertas e silenciadas ao fundo.
+
+<DocPhoto name='multiview-four' />
 
 ## Quando ele fecha
 

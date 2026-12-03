@@ -33,6 +33,10 @@ The Polling header in the debug panel has a refresh button that fires every foll
 
 Tailwind is gone from the docs site: its colour and font tokens are now the Bootstrap tokens they were standing in for, and the few preflight resets that still showed live in `_reboot.scss`. Orange text uses the primary ink, so it reads at full contrast in light mode, and code finally renders in Lekton. Frames that restore the popup palette now get it all the way down, so the home page's chart tiles take the popup's grey.
 
+## Real Multiview photos on the site, the store and the README — 2026-12-02
+
+Two real Multiview captures (a 1+3 lineup and a 5-game grid) now sit on the Multiview help page in every locale, on a new store screenshot (page 10, exported as `10.png` and `10-1280x800.png`), under the README's popup shots, and in the homepage band in place of the clips for reduced-motion visitors. Their alt text lives under `docPhotos` in the site strings, because the translation test needs every MDX component tag to match English byte for byte.
+
 ## Multiview wears an ArenaSwap watermark — 2026-12-02
 
 The Multiview tab now shows the stacked wordmark at half opacity, like a channel watermark, in the first free spot it fits: the right gutter, the bottom gutter, or the bottom-right grid cell that 5 and 7 boxes leave empty. It never sits on a stream; when nothing fits (4 boxes in a typical window) it hides, and it re-measures on every resize and lineup change.

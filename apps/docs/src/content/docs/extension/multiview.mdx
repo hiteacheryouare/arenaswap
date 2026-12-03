@@ -14,6 +14,7 @@ faq:
 ---
 
 import Demo from '../../../components/docs/Demo.astro';
+import DocPhoto from '../../../components/docs/DocPhoto.astro';
 
 Multiview puts your exciting games on one screen, so you stop choosing between them. The most exciting game gets the biggest box and the sound.
 
@@ -44,6 +45,8 @@ Three settings under **Multiview** decide it:
 - **Show** picks who gets a box. **Exciting games** shows only the games at or above your score. **All my games** shows every game with a tab.
 - **Most boxes** caps how many games appear at once, from 2 to 8. The default is 4. If more qualify, the highest PowerScores get the boxes.
 
+<DocPhoto name='multiview-five' />
+
 Multiview opens when at least two of your games reach your **Exciting at** score. It follows your **Switch cooldown** and **Switch delay**, just like any other switch. [Controlling when ArenaSwap switches](/arenaswap/docs/extension/switching-and-sensitivity/) covers both.
 
 Once one game is exciting and another is within 10 points of your **Exciting at** score, a muted Multiview tab opens at the end of your tab strip and starts loading those games. If the second game drops back, the tab stays for 2 minutes in case it comes back. Close that tab and Multiview waits out your Switch cooldown before it tries again.
@@ -53,6 +56,8 @@ Once one game is exciting and another is within 10 points of your **Exciting at*
 ArenaSwap moves the Multiview tab next to your game, or opens a new one there, and takes you to it. With notifications on, you get a **Switched → Multiview** notification.
 
 The biggest box, top left, belongs to the most exciting game, and it's the only one with sound. The other games line up around it. Your game tabs stay open and muted in the background.
+
+<DocPhoto name='multiview-four' />
 
 ## When it closes
 

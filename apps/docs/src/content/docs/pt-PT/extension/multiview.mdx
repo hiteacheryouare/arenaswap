@@ -1,5 +1,5 @@
 ---
-sourceHash: 'b18e9c069326'
+sourceHash: '05db2454ebc8'
 title: Como usar o Multiview
 description: Vê os teus jogos mais emocionantes lado a lado num só separador do navegador, com o som do melhor. Ativa-o e escolhe quando abre.
 section: extension
@@ -15,6 +15,7 @@ faq:
 ---
 
 import Demo from '../../../../components/docs/Demo.astro';
+import DocPhoto from '../../../../components/docs/DocPhoto.astro';
 
 O Multiview põe os teus jogos emocionantes num só ecrã, para deixares de ter de escolher entre eles. O jogo mais emocionante fica com a caixa maior e o som.
 
@@ -45,6 +46,8 @@ Três definições em **Multiview** decidem isso:
 - **Mostrar** escolhe quem recebe uma caixa. **Jogos emocionantes** mostra apenas os jogos iguais ou acima da tua pontuação. **Todos os meus jogos** mostra todos os jogos com separador.
 - **Máximo de quadros** limita quantos jogos aparecem ao mesmo tempo, de 2 a 8. A predefinição é 4. Se mais jogos se qualificarem, as caixas vão para os PowerScores mais altos.
 
+<DocPhoto name='multiview-five' />
+
 O Multiview abre quando pelo menos dois dos teus jogos chegam à pontuação de **Emocionante a partir de**. Respeita o teu **Tempo de espera entre mudanças** e o teu **Atraso de mudança**, como qualquer outra mudança. [Controlar quando o ArenaSwap muda](/arenaswap/docs/extension/switching-and-sensitivity/) explica ambos.
 
 Quando um jogo está emocionante e outro está a 10 pontos da tua pontuação de **Emocionante a partir de**, um separador do Multiview silenciado abre no fim da tua barra de separadores e começa a carregar esses jogos. Se o segundo jogo recuar, o separador fica 2 minutos, caso ele volte. Fecha esse separador e o Multiview espera o teu Tempo de espera entre mudanças antes de tentar outra vez.
@@ -54,6 +57,8 @@ Quando um jogo está emocionante e outro está a 10 pontos da tua pontuação de
 O ArenaSwap põe o separador do Multiview junto ao teu jogo, ou abre lá um novo, e leva-te até ele. Com as notificações ativas, recebes uma notificação **Mudado → Multiview**.
 
 A caixa maior, em cima à esquerda, pertence ao jogo mais emocionante e é a única com som. Os outros jogos alinham-se à volta. Os separadores dos teus jogos ficam abertos e silenciados em segundo plano.
+
+<DocPhoto name='multiview-four' />
 
 ## Quando fecha
 

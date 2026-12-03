@@ -655,6 +655,10 @@
 			"Kanluran"
 		]
 	},
+	"docPhotos": {
+		"multiviewFour": "Isang Multiview tab na may apat na laro ng college basketball. Ang Ole Miss sa Virginia Tech ang may malaking box sa kaliwa at may tunog. Nakasalansan sa kanan ang Duke sa Florida, Syracuse sa Oklahoma at Texas sa Louisville.",
+		"multiviewFive": "Isang Multiview tab na may limang laro ng college basketball. Ang Wake Forest sa LSU ang may malaking box, sa itaas na kaliwa, at may tunog. Nakasalansan sa kanan ang Ole Miss sa Virginia Tech at Duke sa Florida, at nasa ibaba ang Syracuse sa Oklahoma at Texas sa Louisville."
+	},
 	"ui": {
 		"gameCard": {
 			"live": "LIVE",

@@ -54,6 +54,9 @@ ArenaSwap watches every live game across 31 leagues and automatically switches y
   <img src="../apps/extension/marketing/img/demo-box-score.png" alt="Box score with scoring by inning and batting lines" width="150">
   &nbsp;
   <img src="../apps/extension/marketing/img/demo-analytics.png" alt="Win probability and PowerScore components over time" width="150">
+  <br />
+  <br />
+  <img src="../apps/docs/src/assets/multiview/multiviewFourGames.jpg" alt="Multiview with four college basketball games on one screen, and the sound on the biggest one" width="790">
 </div>
 
 ## Features

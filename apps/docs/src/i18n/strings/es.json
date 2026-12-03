@@ -655,6 +655,10 @@
 			"Oeste"
 		]
 	},
+	"docPhotos": {
+		"multiviewFour": "Una pestaña de Multiview con cuatro partidos de baloncesto universitario. Ole Miss vs. Virginia Tech tiene la caja grande a la izquierda y el sonido. Duke vs. Florida, Syracuse vs. Oklahoma y Texas vs. Louisville están apilados a la derecha.",
+		"multiviewFive": "Una pestaña de Multiview con cinco partidos de baloncesto universitario. Wake Forest vs. LSU tiene la caja grande, arriba a la izquierda, y el sonido. Ole Miss vs. Virginia Tech y Duke vs. Florida están apilados a la derecha, y Syracuse vs. Oklahoma y Texas vs. Louisville van abajo."
+	},
 	"ui": {
 		"gameCard": {
 			"live": "EN VIVO",

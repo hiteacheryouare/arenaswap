@@ -1,5 +1,5 @@
 ---
-sourceHash: 'b18e9c069326'
+sourceHash: '05db2454ebc8'
 title: So nutzt du Multiview
 description: Schau deine spannendsten Spiele nebeneinander in einem Browser-Tab, mit Ton vom besten. Schalte es ein und bestimme, wann es sich öffnet.
 section: extension
@@ -15,6 +15,7 @@ faq:
 ---
 
 import Demo from '../../../../components/docs/Demo.astro';
+import DocPhoto from '../../../../components/docs/DocPhoto.astro';
 
 Multiview bringt deine spannenden Spiele auf einen Bildschirm, damit du nicht mehr zwischen ihnen wählen musst. Das spannendste Spiel bekommt die größte Box und den Ton.
 
@@ -45,6 +46,8 @@ Drei Einstellungen unter **Multiview** entscheiden darüber:
 - **Anzeigen** legt fest, wer eine Box bekommt. **Spannende Spiele** zeigt nur Spiele ab deinem Wert. **Alle meine Spiele** zeigt jedes Spiel mit einem Tab.
 - **Max. Boxen** begrenzt, wie viele Spiele gleichzeitig erscheinen, von 2 bis 8. Der Standard ist 4. Qualifizieren sich mehr, bekommen die höchsten PowerScores die Boxen.
 
+<DocPhoto name='multiview-five' />
+
 Multiview öffnet sich, wenn mindestens zwei deiner Spiele deinen Wert bei **Spannend ab** erreichen. Es hält sich an deinen **Wechsel-Cooldown** und deine **Wechselverzögerung**, genau wie jeder andere Wechsel. Beides behandelt [So steuerst du, wann ArenaSwap wechselt](/arenaswap/docs/extension/switching-and-sensitivity/).
 
 Sobald ein Spiel spannend ist und ein anderes höchstens 10 Punkte unter deinem Wert bei **Spannend ab** liegt, öffnet sich am Ende deiner Tab-Leiste ein stummer Multiview-Tab und beginnt, diese Spiele zu laden. Fällt das zweite Spiel zurück, bleibt der Tab 2 Minuten, falls es wiederkommt. Schließt du diesen Tab, wartet Multiview deinen Wechsel-Cooldown ab, bevor es es erneut versucht.
@@ -54,6 +57,8 @@ Sobald ein Spiel spannend ist und ein anderes höchstens 10 Punkte unter deinem 
 ArenaSwap schiebt den Multiview-Tab neben dein Spiel oder öffnet dort einen neuen und bringt dich hin. Sind Benachrichtigungen an, bekommst du eine Meldung **Gewechselt → Multiview**.
 
 Die größte Box links oben gehört dem spannendsten Spiel, und nur sie hat Ton. Die anderen Spiele reihen sich um sie herum. Deine Spiel-Tabs bleiben im Hintergrund offen und stumm.
+
+<DocPhoto name='multiview-four' />
 
 ## Wann es sich schließt
 
