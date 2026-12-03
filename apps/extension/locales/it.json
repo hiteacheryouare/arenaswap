@@ -1472,35 +1472,44 @@
 			"t2": "Clicca su qualsiasi riquadro partita per vedere il dettaglio del suo PowerScore.",
 			"t3": "Segui più sport? Attiva altre leghe nelle Impostazioni per cambiare tra tutte insieme.",
 			"t4": "Le giraffe e i ricci sono fantastici. Anche guardare tutte le partite insieme lo è.",
-			"t6": "Attiva le notifiche di cambio nelle Impostazioni per ricevere un avviso ogni volta che ArenaSwap cambia la tua scheda.",
-			"t7": "Guardi sulla TV? Premi {shortcut} e ogni cambio resta a schermo intero."
+			"t6": "Troppe notifiche di cambio? Disattivale nelle Impostazioni e ArenaSwap cambia senza fiatare.",
+			"t7": "Guardi sulla TV? Premi {shortcut} e ogni cambio resta a schermo intero.",
+			"t8": "Voglia di una batosta? Imposta \"Cosa cerca il PowerScore\" su \"Senso unico\" nelle Impostazioni.",
+			"t9": "Imposta \"Cosa cerca il PowerScore\" su \"Fantasy\" e le partite con i tuoi giocatori salgono in lista.",
+			"t10": "Con \"Senso unico\", aggiungi i tuoi \"Rivali\" nelle Impostazioni e non ti perderai nemmeno una delle loro batoste."
 		},
 		"main": {
 			"t0": "Metti una stella sulle tue squadre preferite per fissare le loro partite in cima alla lista.",
 			"t1": "Assegna una scheda dal menu a tendina accanto a ogni partita così ArenaSwap sa dove cambiare.",
 			"t2": "Vince il cambio il PowerScore più alto. Tieni d'occhio la barra su ogni riquadro.",
-			"t3": "Attiva \"Mostra le partite in arrivo\" nelle Impostazioni per assegnare le schede prima che la partita inizi.",
+			"t3": "Scegli subito una scheda per una partita in \"A seguire\" e ArenaSwap potrà passarci appena inizia.",
 			"t4": "Ancora nessuna partita in diretta? La Modalità demo nelle Impostazioni ne mette in scena alcune per vedere ArenaSwap all'opera.",
-			"t5": "Standby Stream passa al tuo stream di riserva quando nessuna partita è emozionante. Attivalo nelle Impostazioni."
-		},
-		"setup": {
-			"t0": "Abbassa il tempo di attesa tra i cambi per cambiare più in fretta in un finale caotico.",
-			"t1": "Alza il boost squadra preferita e le partite della tua squadra vincono più cambi.",
-			"t2": "Alza il ritardo di cambio per avere un attimo prima che la scheda cambi davvero.",
-			"t3": "La Modalità demo riproduce partite preparate, così puoi regolare le impostazioni senza aspettarne una vera.",
-			"t4": "La sensibilità di cambio stabilisce quanto vantaggio di PowerScore serve prima che ArenaSwap cambi.",
-			"t5": "Il boost postseason dà più peso alle partite di playoff e di campionato, così i momenti più grandi vincono più cambi.",
-			"t6": "Usa la sezione Segnali PowerScore per disattivare qualsiasi segnale non ti interessi."
+			"t5": "Standby Stream passa al tuo stream di riserva quando nessuna partita è emozionante. Attivalo nelle Impostazioni.",
+			"t6": "Abbassa il tempo di attesa tra i cambi nelle Impostazioni per cambiare più in fretta in un finale caotico.",
+			"t7": "Alza il boost squadra preferita nelle Impostazioni e le partite della tua squadra vincono più cambi.",
+			"t8": "Alza il ritardo di cambio nelle Impostazioni per avere un attimo prima che la scheda cambi davvero.",
+			"t9": "La sensibilità di cambio, nelle Impostazioni, stabilisce quanto vantaggio di PowerScore serve prima che ArenaSwap cambi.",
+			"t10": "Il boost postseason, nelle Impostazioni, dà più peso alle partite di playoff e di campionato, così i momenti più grandi vincono più cambi.",
+			"t11": "Usa la sezione \"Segnali PowerScore\" nelle Impostazioni per spegnere i segnali che non ti interessano.",
+			"t12": "Sta arrivando il capo? L'icona con cappello e occhiali, in alto, silenzia tutte le partite e apre la tua pagina di copertura.",
+			"t13": "L'icona del calendario, in alto, apre la \"Guida\" con il momento migliore per guardare oggi.",
+			"t14": "Due partite che si scaldano insieme? Attiva Multiview nelle Impostazioni e guardale entrambe a schermo diviso.",
+			"t15": "Attiva \"Cambio nelle pause\" e ArenaSwap aspetta una pausa nel gioco prima di cambiare.",
+			"t16": "Imposta \"Quando una partita termina\" su \"Chiudi la scheda\" e le partite finite si tolgono di mezzo da sole.",
+			"t17": "Crea un profilo per ogni tipo di serata: uno per la domenica fantasy e uno per la March Madness.",
+			"t18": "Guardi solo una conference? Sceglila in \"Division e conference universitarie\", in Impostazioni → Leghe.",
+			"t19": "Cerca per squadra, lega o emittente per trovare subito qualsiasi partita."
 		},
 		"detail": {
-			"t0": "Il PowerScore combina equilibrio, pressione negli ultimi minuti, momentum, sorpassi e rimonte. Poi applica un boost o una penalità di volatilità in base a quanto oscilla la probabilità di vittoria.",
-			"t1": "Pausa pubblicitaria? PowerScore penalizza la partita finché il gioco non riprende, così ArenaSwap non ti sposta mai in uno spot.",
+			"t0": "Il PowerScore in modalità Classica combina equilibrio, pressione negli ultimi minuti, momentum, sorpassi e rimonte, poi aggiunge o toglie punti in base a quanto oscilla la probabilità di vittoria.",
+			"t1": "Pausa pubblicitaria? Fuori dalla modalità Fantasy, PowerScore penalizza la partita finché il gioco non riprende, così ArenaSwap non ti sposta mai in uno spot.",
 			"t2": "Le partite 0–0 subiscono un piccolo calo di PowerScore negli sport in cui lo 0–0 non è emozionante.",
 			"t3": "Passa il cursore sui grafici per esaminare momenti specifici della partita.",
 			"t4": "Una squadra preferita nell'incontro aggiunge punti bonus al PowerScore.",
-			"t5": "Il PowerScore cresce con l'andare avanti della partita. Un incontro equilibrato fin dall'inizio sale verso la sirena finale.",
-			"t6": "In parità nell'ultimo minuto? PowerScore anticipa un probabile overtime così non ti perdi mai la sirena.",
-			"t7": "Attiva le quote scommesse nelle Impostazioni per vedere le linee in diretta accanto al PowerScore di ogni partita."
+			"t5": "Il PowerScore cresce con l'andare avanti della partita. Un incontro equilibrato fin dall'inizio sale verso il finale.",
+			"t6": "In parità nell'ultimo minuto? In modalità Classica il PowerScore la valuta già come un overtime, così sei lì prima che inizi.",
+			"t7": "Attiva \"Mostra scommesse e quote\" nelle Impostazioni per vedere la linea di ogni partita.",
+			"t8": "Quando una partita ha la scheda \"Classifica\", aprila per vedere dove si trovano le due squadre."
 		}
 	},
 	"reviewPrompt": {

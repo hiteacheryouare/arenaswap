@@ -1472,35 +1472,44 @@
 			"t2": "Haz clic en cualquier tarjeta de partido para ver el desglose de su PowerScore.",
 			"t3": "¿Mezclas deportes? Activa más ligas en Ajustes para cambiar entre todas a la vez.",
 			"t4": "Las jirafas y los erizos son geniales. Ver todos los partidos a la vez también.",
-			"t6": "Activa las notificaciones de cambio en Ajustes para recibir una alerta cada vez que ArenaSwap cambie de pestaña.",
-			"t7": "¿Viendo en la tele? Presiona {shortcut} y cada cambio sigue en pantalla completa."
+			"t6": "¿Demasiadas notificaciones de cambio? Apágalas en Ajustes y ArenaSwap cambia sin decir palabra.",
+			"t7": "¿Viendo en la tele? Presiona {shortcut} y cada cambio sigue en pantalla completa.",
+			"t8": "¿Ganas de una paliza? Pon \"Qué busca el PowerScore\" en \"Palizas\" en Ajustes.",
+			"t9": "Pon \"Qué busca el PowerScore\" en \"Fantasy\" y los partidos con tus jugadores suben en la lista.",
+			"t10": "En \"Palizas\", añade tus \"Rivales\" en Ajustes y no te perderás ni una de sus palizas."
 		},
 		"main": {
 			"t0": "Marca tus equipos favoritos para fijar sus partidos al principio de la lista.",
 			"t1": "Asigna una pestaña desde el menú desplegable junto a cada partido para que ArenaSwap sepa a dónde cambiar.",
 			"t2": "Gana el cambio el PowerScore más alto. Fíjate en la barra de cada tarjeta.",
-			"t3": "Activa \"Mostrar próximos partidos\" en Ajustes para asignar pestañas antes de que empiece el partido.",
+			"t3": "Elige ya una pestaña para un partido de \"A continuación\" y ArenaSwap podrá cambiar a ella en cuanto empiece.",
 			"t4": "¿Todavía no hay partidos en vivo? El Modo demostración en Ajustes monta unos cuantos para que veas a ArenaSwap en acción.",
-			"t5": "Standby Stream cambia a tu transmisión de respaldo cuando ningún partido está emocionante. Actívalo en Ajustes."
-		},
-		"setup": {
-			"t0": "Baja el tiempo de espera entre cambios para cambiar más rápido en un final caótico.",
-			"t1": "Sube el impulso de equipo favorito y los partidos de tu equipo ganan más cambios.",
-			"t2": "Sube el retardo de cambio para tener un instante antes de que la pestaña cambie de verdad.",
-			"t3": "El Modo demostración reproduce partidos guionizados para que ajustes todo sin esperar a uno real.",
-			"t4": "La sensibilidad de cambio define cuánta ventaja de PowerScore hace falta antes de que ArenaSwap cambie.",
-			"t5": "El impulso de postemporada da más peso a los playoffs y campeonatos, para que los grandes momentos ganen más cambios.",
-			"t6": "Usa la sección Señales de PowerScore para desactivar las que no te interesen."
+			"t5": "Standby Stream cambia a tu transmisión de respaldo cuando ningún partido está emocionante. Actívalo en Ajustes.",
+			"t6": "Baja el tiempo de espera entre cambios en Ajustes para cambiar más rápido en un final caótico.",
+			"t7": "Sube el impulso de equipo favorito en Ajustes y los partidos de tu equipo ganan más cambios.",
+			"t8": "Sube el retardo de cambio en Ajustes para tener un instante antes de que la pestaña cambie de verdad.",
+			"t9": "La sensibilidad de cambio, en Ajustes, define cuánta ventaja de PowerScore hace falta antes de que ArenaSwap cambie.",
+			"t10": "El impulso de postemporada, en Ajustes, da más peso a los playoffs y campeonatos, para que los grandes momentos ganen más cambios.",
+			"t11": "Usa la sección \"Señales del PowerScore\" en Ajustes para apagar las que no te interesen.",
+			"t12": "¿Viene el jefe? El icono del sombrero y las gafas, arriba, silencia todos los partidos y abre tu página señuelo.",
+			"t13": "El icono del calendario, arriba, abre la \"Guía\" con la mejor hora para ver partidos hoy.",
+			"t14": "¿Dos partidos al rojo vivo a la vez? Activa Multiview en Ajustes y míralos los dos en pantalla dividida.",
+			"t15": "Activa \"Cambio en pausas del juego\" y ArenaSwap espera a una pausa en el juego antes de cambiar.",
+			"t16": "Pon \"Cuando un partido finaliza\" en \"Cerrar la pestaña\" y los partidos terminados se limpian solos.",
+			"t17": "Crea un perfil para cada tipo de noche: uno para el domingo de fantasy y otro para la Locura de Marzo.",
+			"t18": "¿Solo ves una conferencia? Elígela en \"Divisiones y conferencias universitarias\", en Ajustes → Ligas.",
+			"t19": "Busca por equipo, liga o cadena para encontrar cualquier partido rápido."
 		},
 		"detail": {
-			"t0": "El PowerScore combina igualdad, presión de la recta final, racha, cambios de ventaja y remontadas. Luego aplica un impulso o penalización de volatilidad según cuánto oscile la probabilidad de victoria.",
-			"t1": "¿Corte comercial? PowerScore le baja puntos al partido hasta que se reanude el juego, así ArenaSwap nunca te cambia a un anuncio.",
+			"t0": "El PowerScore clásico combina igualdad, presión de la recta final, racha, cambios de ventaja y remontadas, y luego suma o resta puntos según cuánto oscile la probabilidad de victoria.",
+			"t1": "¿Corte comercial? Fuera de Fantasy, PowerScore le baja puntos al partido hasta que se reanude el juego, así ArenaSwap nunca te cambia a un anuncio.",
 			"t2": "Los partidos 0–0 reciben una pequeña penalización de PowerScore en los deportes donde el 0–0 no es emocionante.",
 			"t3": "Pasa el cursor sobre las gráficas para inspeccionar momentos concretos del partido.",
 			"t4": "Un equipo favorito en el enfrentamiento suma puntos extra al PowerScore.",
-			"t5": "El PowerScore crece a medida que avanza el partido. Un duelo reñido temprano se dispara hacia el pitido final.",
-			"t6": "¿Empate en el último minuto? El PowerScore anticipa una probable prórroga para que nunca te pierdas el pitido final.",
-			"t7": "Activa las cuotas en Ajustes para ver las líneas en vivo junto al PowerScore de cada partido."
+			"t5": "El PowerScore crece a medida que avanza el partido. Un duelo reñido temprano se dispara hacia el final.",
+			"t6": "¿Empate en el último minuto? El PowerScore clásico ya lo puntúa como prórroga, así que estás ahí antes de que empiece.",
+			"t7": "Activa \"Mostrar apuestas y cuotas\" en Ajustes para ver la línea de cada partido.",
+			"t8": "Cuando un partido tiene la pestaña \"Tabla\", ábrela para ver en qué puesto está cada equipo."
 		}
 	},
 	"reviewPrompt": {

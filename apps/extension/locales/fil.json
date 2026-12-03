@@ -1472,35 +1472,44 @@
 			"t2": "I-click ang kahit anong game card para tingnan ang PowerScore breakdown nito.",
 			"t3": "Naghahalo ng sports? I-enable ang extra na liga sa Mga Setting para makapaglipat sa lahat ng ito nang sabay.",
 			"t4": "Astig ang mga giraffe at hedgehog. Ganun din ang panonood ng lahat ng laro nang sabay.",
-			"t6": "I-on ang switch notifications sa Mga Setting para makatanggap ng alerto tuwing may binabago ang ArenaSwap na tab.",
-			"t7": "Nanonood sa TV? Pindutin ang {shortcut} at mananatiling full screen ang bawat switch."
+			"t6": "Masyadong maingay ang switch notifications? I-off ang mga ito sa Mga Setting at tahimik na lilipat ang ArenaSwap.",
+			"t7": "Nanonood sa TV? Pindutin ang {shortcut} at mananatiling full screen ang bawat switch.",
+			"t8": "Gusto ng blowout? Itakda ang \"Ano ang hinahanap ng PowerScore\" sa \"Blowouts\" sa Mga Setting.",
+			"t9": "Itakda ang \"Ano ang hinahanap ng PowerScore\" sa \"Fantasy\" at aakyat sa listahan ang mga laro ng mga player mo.",
+			"t10": "Sa Blowouts, idagdag ang \"Mga Rival\" mo sa Mga Setting at hindi mo mamimiss ni isa sa mga blowout nila."
 		},
 		"main": {
 			"t0": "I-star ang mga paborito mong team para i-pin ang kanilang mga laro sa taas ng listahan.",
 			"t1": "Mag-assign ng tab mula sa dropdown sa tabi ng bawat laro para malaman ng ArenaSwap kung saan lilipat.",
 			"t2": "Ang mas mataas na PowerScore ang nananalo sa swap. Bantayan ang bar sa bawat card.",
-			"t3": "I-on ang \"Ipakita ang mga paparating na laro\" sa Mga Setting para maunang mag-assign ng tab bago pa magsimula ang laro.",
+			"t3": "Pumili na ng tab para sa larong nasa \"Susunod\" at makakalipat dito ang ArenaSwap sa mismong simula nito.",
 			"t4": "Wala pang live na laro? Magse-set up ang Demo Mode sa Mga Setting ng ilan para makita mong gumagana ang ArenaSwap.",
-			"t5": "Lumilipat ang Standby Stream sa backup stream mo kapag walang exciting na laro. I-enable ito sa Mga Setting."
-		},
-		"setup": {
-			"t0": "Babaan ang Cooldown ng Paglipat para mas mabilis lumipat sa magulong finish.",
-			"t1": "Itaas ang Boost ng Paboritong Team at mas madalas manalo sa swap ang mga laro ng team mo.",
-			"t2": "Taasan ang Delay ng Paglipat para may saglit ka bago talaga magbago ang tab.",
-			"t3": "Nagpapatakbo ang Demo Mode ng mga scripted na laro, kaya mata-tune mo ang settings mo nang hindi naghihintay ng totoong laro.",
-			"t4": "Itinatakda ng Sensitivity ng Paglipat kung gaano kalaking PowerScore lead ang kailangan bago lumipat ang ArenaSwap.",
-			"t5": "Binibigyan ng Boost sa Postseason ng extra weight ang mga playoff at championship game, kaya mas maraming switch ang napapanalunan ng pinakamalalaking sandali.",
-			"t6": "Gamitin ang seksyon ng PowerScore Signals para i-disable ang kahit anong signal na hindi mahalaga sa'yo."
+			"t5": "Lumilipat ang Standby Stream sa backup stream mo kapag walang exciting na laro. I-enable ito sa Mga Setting.",
+			"t6": "Babaan ang Cooldown ng Paglipat sa Mga Setting para mas mabilis lumipat sa magulong finish.",
+			"t7": "Itaas ang Boost ng Paboritong Team sa Mga Setting at mas madalas manalo sa swap ang mga laro ng team mo.",
+			"t8": "Taasan ang Delay ng Paglipat sa Mga Setting para may saglit ka bago talaga magbago ang tab.",
+			"t9": "Itinatakda ng Sensitivity ng Paglipat sa Mga Setting kung gaano kalaking PowerScore lead ang kailangan bago lumipat ang ArenaSwap.",
+			"t10": "Binibigyan ng Boost sa Postseason sa Mga Setting ng extra weight ang mga playoff at championship game, kaya mas maraming switch ang napapanalunan ng pinakamalalaking sandali.",
+			"t11": "Gamitin ang seksyon ng \"PowerScore Signals\" sa Mga Setting para i-off ang kahit anong signal na hindi mahalaga sa'yo.",
+			"t12": "Paparating ang boss? Ang icon na may sombrero at salamin sa itaas ay nagmi-mute ng lahat ng laro at nagbubukas ng decoy page mo.",
+			"t13": "Binubuksan ng icon ng kalendaryo sa itaas ang \"Guide\", kasama ang pinakamagandang oras para manood ngayon.",
+			"t14": "Dalawang laro ang sabay na umiinit? I-on ang Multiview sa Mga Setting at panoorin ang dalawa sa split screen.",
+			"t15": "I-on ang \"Paglipat sa Break ng Laro\" at maghihintay ang ArenaSwap ng pahinga sa laro bago lumipat.",
+			"t16": "Itakda ang \"Kapag natapos ang laro\" sa \"Isara ang tab\" at kusang maglilinis ang mga tapos na laro.",
+			"t17": "Gumawa ng profile para sa bawat uri ng gabi: isa para sa fantasy Sunday at isa para sa March Madness.",
+			"t18": "Isang conference lang ba ang pinapanood mo? Piliin ito sa \"Mga division at conference sa college\" sa Mga Setting → Mga Liga.",
+			"t19": "Maghanap ayon sa team, liga o network para mabilis makita ang kahit anong laro."
 		},
 		"detail": {
-			"t0": "Pinaghahalo ng PowerScore ang kalapitan ng score, pressure sa huling yugto, momentum, pagbabago ng lead, at comeback. Pagkatapos, inilalapat nito ang volatility boost o penalty base sa kung gaano ka-swing ang win probability.",
-			"t1": "Commercial break? Binabawasan ng PowerScore ang puntos ng game hanggang bumalik ang laro, kaya hindi ka kailanman ililipat ng ArenaSwap sa isang ad.",
+			"t0": "Pinaghahalo ng Classic PowerScore ang kalapitan ng score, pressure sa huling yugto, momentum, pagbabago ng lead, at comeback, tapos nagdadagdag o nagbabawas ng puntos batay sa kung gaano ka-swing ang win probability.",
+			"t1": "Commercial break? Sa labas ng Fantasy, binabawasan ng PowerScore ang puntos ng game hanggang bumalik ang laro, kaya hindi ka kailanman ililipat ng ArenaSwap sa isang ad.",
 			"t2": "Nakakakuha ng maliit na PowerScore hit ang mga 0–0 na laro sa mga sports kung saan hindi exciting ang 0–0.",
 			"t3": "I-hover ang mga chart para tingnan ang mga partikular na sandali sa laro.",
 			"t4": "Ang paboritong team sa matchup ay nagdadagdag ng bonus points sa PowerScore.",
-			"t5": "Tumataas ang PowerScore habang tumatagal ang laro. Ang maagang close na laro ay unti-unting umiinit papunta sa final buzzer.",
-			"t6": "Tied sa huling minuto? Nagbibigay na ng advance boost ang PowerScore sa posibleng overtime para hindi mo mamiss ang buzzer.",
-			"t7": "I-enable ang betting odds sa Mga Setting para makita ang live na lines kasabay ng PowerScore ng bawat laro."
+			"t5": "Tumataas ang PowerScore habang tumatagal ang laro. Ang maagang close na laro ay unti-unting umiinit papunta sa dulo.",
+			"t6": "Tied sa huling minuto? Ini-score na ito ng Classic PowerScore na parang overtime, kaya nandiyan ka na bago pa ito magsimula.",
+			"t7": "I-on ang \"Ipakita ang betting at odds\" sa Mga Setting para makita ang line sa bawat laro.",
+			"t8": "Kapag may \"Standings\" tab ang laro, buksan ito para makita kung nasaan ang dalawang team."
 		}
 	},
 	"reviewPrompt": {

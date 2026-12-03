@@ -1472,35 +1472,44 @@
 			"t2": "Clica em qualquer cartão de jogo para ver a análise do PowerScore.",
 			"t3": "Misturas desportos? Ativa ligas extra nas Definições para mudar entre todas de uma vez.",
 			"t4": "Girafas e ouriços são fixes. Ver todos os jogos ao mesmo tempo também.",
-			"t6": "Ativa as notificações de mudança nas Definições para receberes um alerta sempre que o ArenaSwap mudar de separador.",
-			"t7": "A ver na TV? Carrega em {shortcut} e todas as mudanças ficam em ecrã inteiro."
+			"t6": "Notificações de mudança a mais? Desliga-as nas Definições e o ArenaSwap muda sem dizer uma palavra.",
+			"t7": "A ver na TV? Carrega em {shortcut} e todas as mudanças ficam em ecrã inteiro.",
+			"t8": "Apetece uma goleada? Põe \"O que o PowerScore procura\" em \"Goleadas\" nas Definições.",
+			"t9": "Põe \"O que o PowerScore procura\" em \"Fantasy\" e os jogos com os teus jogadores sobem na lista.",
+			"t10": "Em \"Goleadas\", adiciona os teus \"Rivais\" nas Definições e não perdes nenhuma das goleadas deles."
 		},
 		"main": {
 			"t0": "Marca as tuas equipas favoritas para fixar os seus jogos no topo da lista.",
 			"t1": "Associa um separador no menu pendente junto a cada jogo para que ArenaSwap saiba para onde mudar.",
 			"t2": "O PowerScore mais alto ganha a mudança. Fica de olho na barra de cada cartão.",
-			"t3": "Ativa \"Mostrar jogos futuros\" nas Definições para pré-associar separadores antes de o jogo começar.",
+			"t3": "Escolhe já um separador para um jogo em \"A seguir\" e o ArenaSwap pode mudar para ele assim que o jogo começar.",
 			"t4": "Ainda sem jogos em direto? O Modo de demonstração nas Definições prepara alguns para veres o ArenaSwap a funcionar.",
-			"t5": "O Standby Stream muda para a tua transmissão de reserva quando nenhum jogo está emocionante. Ativa-o nas Definições."
-		},
-		"setup": {
-			"t0": "Reduz o tempo de espera entre mudanças para mudar mais depressa num final caótico.",
-			"t1": "Aumenta o impulso de equipa favorita e os jogos da tua equipa vão ganhar mais mudanças.",
-			"t2": "Aumenta o atraso de mudança para teres um instante antes de o separador mudar mesmo.",
-			"t3": "O Modo de demonstração corre jogos com guião, para ajustares as definições sem esperar por um jogo a sério.",
-			"t4": "A sensibilidade de mudança define quanta vantagem de PowerScore é precisa antes de ArenaSwap mudar.",
-			"t5": "O impulso de pós-temporada dá mais peso a playoffs e finais, para que os grandes momentos ganhem mais mudanças.",
-			"t6": "Usa a secção Sinais PowerScore para desativar os que não te interessam."
+			"t5": "O Standby Stream muda para a tua transmissão de reserva quando nenhum jogo está emocionante. Ativa-o nas Definições.",
+			"t6": "Reduz o tempo de espera entre mudanças nas Definições para mudar mais depressa num final caótico.",
+			"t7": "Aumenta o impulso de equipa favorita nas Definições e os jogos da tua equipa vão ganhar mais mudanças.",
+			"t8": "Aumenta o atraso de mudança nas Definições para teres um instante antes de o separador mudar mesmo.",
+			"t9": "A sensibilidade de mudança, nas Definições, define quanta vantagem de PowerScore é precisa antes de ArenaSwap mudar.",
+			"t10": "O impulso de pós-temporada, nas Definições, dá mais peso a playoffs e finais, para que os grandes momentos ganhem mais mudanças.",
+			"t11": "Usa a secção \"Sinais do PowerScore\" nas Definições para desligar os que não te interessam.",
+			"t12": "O chefe vem aí? O ícone do chapéu e dos óculos, no topo, silencia todos os jogos e abre a tua página de disfarce.",
+			"t13": "O ícone do calendário, no topo, abre o \"Guia\" com a melhor hora para ver hoje.",
+			"t14": "Dois jogos a aquecer ao mesmo tempo? Ativa o Multiview nas Definições e vê os dois em ecrã dividido.",
+			"t15": "Ativa \"Mudança nas pausas\" e o ArenaSwap espera por uma pausa no jogo antes de mudar.",
+			"t16": "Põe \"Quando um jogo termina\" em \"Fechar o separador\" e os jogos terminados arrumam-se sozinhos.",
+			"t17": "Cria um perfil para cada tipo de noite: um para o domingo de fantasy e outro para a Loucura de Março.",
+			"t18": "Só segues uma conferência? Escolhe-a em \"Divisões e conferências universitárias\", em Definições → Ligas.",
+			"t19": "Pesquisa por equipa, liga ou canal para encontrares qualquer jogo depressa."
 		},
 		"detail": {
-			"t0": "O PowerScore combina equilíbrio, pressão da fase final, dinâmica, mudanças de liderança e remontadas. Depois aplica um impulso ou penalização de volatilidade com base em quanto a probabilidade de vitória oscila.",
-			"t1": "Intervalo publicitário? PowerScore penaliza o jogo até ser retomado, para que ArenaSwap nunca te mude para um anúncio.",
+			"t0": "O PowerScore Clássico combina equilíbrio, pressão da fase final, dinâmica, mudanças de liderança e remontadas, e depois soma ou tira pontos conforme a probabilidade de vitória oscila.",
+			"t1": "Intervalo publicitário? Fora do Fantasy, PowerScore penaliza o jogo até ser retomado, para que ArenaSwap nunca te mude para um anúncio.",
 			"t2": "Jogos 0–0 sofrem uma pequena penalização de PowerScore nos desportos em que o 0–0 não é emocionante.",
 			"t3": "Passa o cursor sobre os gráficos para inspecionar momentos específicos do jogo.",
 			"t4": "Uma equipa favorita no confronto adiciona pontos bónus ao PowerScore.",
-			"t5": "O PowerScore cresce à medida que o jogo avança. Um jogo equilibrado no início dispara em direção ao apito final.",
-			"t6": "Empate no último minuto? O PowerScore antecipa um provável prolongamento para nunca perderes o apito final.",
-			"t7": "Ativa as odds de apostas nas Definições para ver as linhas em direto ao lado do PowerScore de cada jogo."
+			"t5": "O PowerScore cresce à medida que o jogo avança. Um jogo equilibrado no início dispara em direção ao final.",
+			"t6": "Empate no último minuto? O PowerScore Clássico já pontua como prolongamento, por isso estás lá antes de começar.",
+			"t7": "Ativa \"Mostrar apostas e odds\" nas Definições para ver a linha de cada jogo.",
+			"t8": "Quando um jogo tem o separador \"Classificação\", abre-o para ver onde estão as duas equipas."
 		}
 	},
 	"reviewPrompt": {

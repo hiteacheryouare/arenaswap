@@ -1472,35 +1472,44 @@
 			"t2": "Clique em qualquer card de jogo pra ver a análise do PowerScore.",
 			"t3": "Misturando esportes? Ative ligas extras nas Configurações pra trocar entre todas de uma vez.",
 			"t4": "Girafas e ouriços são demais. Ver todos os jogos ao mesmo tempo também.",
-			"t6": "Ative as notificações de troca nas Configurações pra receber um alerta toda vez que o ArenaSwap mudar de aba.",
-			"t7": "Assistindo na TV? Aperte {shortcut} e toda troca continua em tela cheia."
+			"t6": "Notificação de troca demais? Desligue nas Configurações e o ArenaSwap troca sem dizer uma palavra.",
+			"t7": "Assistindo na TV? Aperte {shortcut} e toda troca continua em tela cheia.",
+			"t8": "Quer ver um atropelo? Coloque \"O que o PowerScore procura\" em \"Atropelos\" nas Configurações.",
+			"t9": "Coloque \"O que o PowerScore procura\" em \"Fantasy\" e os jogos com seus jogadores sobem na lista.",
+			"t10": "Em \"Atropelos\", adicione seus \"Rivais\" nas Configurações e você não perde nenhum atropelo deles."
 		},
 		"main": {
 			"t0": "Marque seus times favoritos pra fixar seus jogos no topo da lista.",
 			"t1": "Atribua uma aba no menu suspenso ao lado de cada jogo para que ArenaSwap saiba pra onde trocar.",
 			"t2": "O PowerScore mais alto ganha a troca. Fique de olho na barra de cada card.",
-			"t3": "Ative \"Mostrar jogos futuros\" nas Configurações pra pré-atribuir abas antes do jogo começar.",
+			"t3": "Escolha agora uma aba para um jogo em \"A seguir\" e o ArenaSwap pode trocar pra ela assim que o jogo começar.",
 			"t4": "Ainda sem jogos ao vivo? O Modo demonstração nas Configurações monta alguns pra você ver o ArenaSwap em ação.",
-			"t5": "O Standby Stream troca para a sua transmissão reserva quando nenhum jogo está emocionante. Ative nas Configurações."
-		},
-		"setup": {
-			"t0": "Reduza o cooldown entre trocas pra trocar mais rápido num final caótico.",
-			"t1": "Aumente o impulso de time favorito e os jogos do seu time vão ganhar mais trocas.",
-			"t2": "Aumente o atraso de troca pra ter um instante antes da aba mudar de verdade.",
-			"t3": "O Modo demonstração roda jogos roteirizados, pra você ajustar as configurações sem esperar um jogo de verdade.",
-			"t4": "A sensibilidade de troca define quanta vantagem de PowerScore é preciso antes de ArenaSwap trocar.",
-			"t5": "O impulso de pós-temporada dá mais peso a playoffs e finais, pra que os grandes momentos ganhem mais trocas.",
-			"t6": "Use a seção Sinais de PowerScore pra desativar os que não te interessam."
+			"t5": "O Standby Stream troca para a sua transmissão reserva quando nenhum jogo está emocionante. Ative nas Configurações.",
+			"t6": "Reduza o cooldown entre trocas nas Configurações pra trocar mais rápido num final caótico.",
+			"t7": "Aumente o impulso de time favorito nas Configurações e os jogos do seu time vão ganhar mais trocas.",
+			"t8": "Aumente o atraso de troca nas Configurações pra ter um instante antes da aba mudar de verdade.",
+			"t9": "A sensibilidade de troca, nas Configurações, define quanta vantagem de PowerScore é preciso antes de ArenaSwap trocar.",
+			"t10": "O impulso de pós-temporada, nas Configurações, dá mais peso a playoffs e finais, pra que os grandes momentos ganhem mais trocas.",
+			"t11": "Use a seção \"Sinais do PowerScore\" nas Configurações pra desligar os que não te interessam.",
+			"t12": "O chefe vem vindo? O ícone de chapéu e óculos no topo silencia todos os jogos e abre sua página de disfarce.",
+			"t13": "O ícone de calendário no topo abre o \"Guia\", com o melhor horário pra assistir hoje.",
+			"t14": "Dois jogos esquentando ao mesmo tempo? Ative o Multiview nas Configurações e assista aos dois em tela dividida.",
+			"t15": "Ative \"Troca nas pausas\" e o ArenaSwap espera uma pausa no jogo antes de trocar.",
+			"t16": "Coloque \"Quando um jogo termina\" em \"Fechar a aba\" e os jogos encerrados se arrumam sozinhos.",
+			"t17": "Crie um perfil pra cada tipo de noite: um pro domingo de fantasy e outro pra Loucura de Março.",
+			"t18": "Só acompanha uma conferência? Escolha em \"Divisões e conferências universitárias\", em Configurações → Ligas.",
+			"t19": "Pesquise por time, liga ou emissora pra achar qualquer jogo rápido."
 		},
 		"detail": {
-			"t0": "O PowerScore combina equilíbrio, pressão da fase final, dinâmica, mudanças de liderança e viradas. Depois aplica um impulso ou penalidade de volatilidade com base em quanto a probabilidade de vitória oscila.",
-			"t1": "Intervalo comercial? PowerScore desconta pontos do jogo até a partida voltar, então ArenaSwap nunca te leva para um anúncio.",
+			"t0": "O PowerScore Clássico combina equilíbrio, pressão da fase final, dinâmica, mudanças de liderança e viradas, e depois soma ou tira pontos conforme a probabilidade de vitória oscila.",
+			"t1": "Intervalo comercial? Fora do Fantasy, PowerScore desconta pontos do jogo até a partida voltar, então ArenaSwap nunca te leva para um anúncio.",
 			"t2": "Jogos 0–0 sofrem uma pequena penalidade de PowerScore nos esportes em que o 0–0 não é emocionante.",
 			"t3": "Passe o cursor sobre os gráficos pra inspecionar momentos específicos do jogo.",
 			"t4": "Um time favorito no confronto adiciona pontos bônus ao PowerScore.",
-			"t5": "O PowerScore cresce à medida que o jogo avança. Um jogo equilibrado no início dispara em direção ao apito final.",
-			"t6": "Empate no último minuto? O PowerScore antecipa uma provável prorrogação pra você nunca perder o apito final.",
-			"t7": "Ative as odds nas Configurações pra ver as linhas ao vivo ao lado do PowerScore de cada jogo."
+			"t5": "O PowerScore cresce à medida que o jogo avança. Um jogo equilibrado no início dispara em direção ao final.",
+			"t6": "Empate no último minuto? O PowerScore Clássico já pontua como prorrogação, então você chega antes de começar.",
+			"t7": "Ative \"Mostrar apostas e odds\" nas Configurações pra ver a linha de cada jogo.",
+			"t8": "Quando um jogo tem a aba \"Tabela\", abra pra ver onde os dois times estão."
 		}
 	},
 	"reviewPrompt": {

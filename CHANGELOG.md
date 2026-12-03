@@ -37,6 +37,10 @@ Tailwind is gone from the docs site: its colour and font tokens are now the Boot
 
 The magnifier now searches Live, Up Next and Final together, and the results keep their dividers. It sits on the top divider that still has matches, and the field keeps its focus when typing moves it down the list. Up Next still searches only the day you are paging.
 
+## Pro tips catch up with the product — 2026-12-01
+
+Pro tips now cover the boss button, the Guide, Multiview, scoring modes, Rivals, profiles and more, and the stale ones name the real setting labels and their current defaults. The `setup` tip pool had not rendered anywhere since Settings was split in May, so its tips moved into the main screen's pool and the context is gone. A tip that only holds in one scoring mode names that mode.
+
 ## Upset watch reads ranks and standings when there's no line — 2026-11-30
 
 With no usable pregame line, Upset watch and Upset Rout now estimate the underdog from college poll ranks (unranked counts as 35th), March Madness seeds, or shrunk win rates from the league standings (NBA, NHL and WNBA tables are now fetched too; college uses the scoreboard's conference record, same conference only), with a per-league home edge. An unranked or much lower-ranked college home team leading a top-10 visitor late adds 3 on top, and the breakdown names teams by rank, seed, place or record instead of a chance the bettors never set.

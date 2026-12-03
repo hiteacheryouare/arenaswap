@@ -1472,35 +1472,44 @@
 			"t2": "Auf eine Spielkarte klicken, um zu sehen, wie sich ihr PowerScore zusammensetzt.",
 			"t3": "Mehrere Sportarten? Weitere Ligen in den Einstellungen aktivieren, damit ArenaSwap zwischen allen wechselt.",
 			"t4": "Giraffen und Igel sind toll. Alle Spiele gleichzeitig zu sehen auch.",
-			"t6": "Wechselbenachrichtigungen in den Einstellungen aktivieren, um bei jedem Tab-Wechsel durch ArenaSwap eine Meldung zu erhalten.",
-			"t7": "Du schaust auf dem Fernseher? Drück {shortcut} und jeder Wechsel bleibt im Vollbild."
+			"t6": "Nerven die Wechselbenachrichtigungen? Schalte sie in den Einstellungen aus, und ArenaSwap wechselt wortlos.",
+			"t7": "Du schaust auf dem Fernseher? Drück {shortcut} und jeder Wechsel bleibt im Vollbild.",
+			"t8": "Lust auf einen Kantersieg? Stell \"Worauf der PowerScore achtet\" in den Einstellungen auf \"Kantersiege\".",
+			"t9": "Stell \"Worauf der PowerScore achtet\" auf \"Fantasy\", und Spiele mit deinen Spielern rutschen in der Liste nach oben.",
+			"t10": "Im Modus \"Kantersiege\": Füg deine \"Rivalen\" in den Einstellungen hinzu, und du verpasst keine ihrer Klatschen."
 		},
 		"main": {
 			"t0": "Lieblingsteams markieren, um ihre Spiele oben in der Liste zu fixieren.",
 			"t1": "Einen Tab über das Dropdown neben jedem Spiel zuweisen, damit ArenaSwap weiß, wohin es wechseln soll.",
 			"t2": "Der höhere PowerScore gewinnt den Wechsel. Achte auf den Balken auf jeder Karte.",
-			"t3": "\"Bevorstehende Spiele anzeigen\" in den Einstellungen aktivieren, um Tabs vor Spielbeginn zuzuweisen.",
+			"t3": "Weise jetzt einem Spiel unter \"Als Nächstes\" einen Tab zu, und ArenaSwap wechselt dorthin, sobald es losgeht.",
 			"t4": "Noch keine Live-Spiele? Der Demo-Modus in den Einstellungen inszeniert ein paar, damit du ArenaSwap bei der Arbeit zusehen kannst.",
-			"t5": "Standby Stream wechselt auf deinen Reserve-Stream, wenn kein Spiel spannend ist. Aktivieren kannst du ihn in den Einstellungen."
-		},
-		"setup": {
-			"t0": "Den Wechsel-Cooldown senken, um bei einem chaotischen Finish schneller zu wechseln.",
-			"t1": "Den Lieblingsteam-Boost erhöhen, und die Spiele deines Teams gewinnen mehr Wechsel.",
-			"t2": "Die Wechselverzögerung erhöhen, um einen Moment zu haben, bevor der Tab wirklich wechselt.",
-			"t3": "Der Demo-Modus spielt geskriptete Spiele ab, damit du deine Einstellungen justieren kannst, ohne auf ein echtes zu warten.",
-			"t4": "Die Wechselempfindlichkeit legt fest, wie groß der PowerScore-Vorsprung sein muss, bevor ArenaSwap wechselt.",
-			"t5": "Der Postseason-Boost gibt Playoff- und Meisterschaftsspielen mehr Gewicht, damit die größten Momente öfter den Wechsel gewinnen.",
-			"t6": "Im Abschnitt PowerScore-Signale lassen sich einzelne Signale deaktivieren."
+			"t5": "Standby Stream wechselt auf deinen Reserve-Stream, wenn kein Spiel spannend ist. Aktivieren kannst du ihn in den Einstellungen.",
+			"t6": "Den Wechsel-Cooldown in den Einstellungen senken, um bei einem chaotischen Finish schneller zu wechseln.",
+			"t7": "Den Lieblingsteam-Boost in den Einstellungen erhöhen, und die Spiele deines Teams gewinnen mehr Wechsel.",
+			"t8": "Die Wechselverzögerung in den Einstellungen erhöhen, um einen Moment zu haben, bevor der Tab wirklich wechselt.",
+			"t9": "Die Wechselempfindlichkeit in den Einstellungen legt fest, wie groß der PowerScore-Vorsprung sein muss, bevor ArenaSwap wechselt.",
+			"t10": "Der Postseason-Boost in den Einstellungen gibt Playoff- und Meisterschaftsspielen mehr Gewicht, damit die größten Momente öfter den Wechsel gewinnen.",
+			"t11": "Im Abschnitt \"PowerScore-Signale\" der Einstellungen lassen sich Signale ausschalten, die dich nicht interessieren.",
+			"t12": "Chef im Anmarsch? Das Symbol mit Hut und Brille oben schaltet alle Spiele stumm und öffnet deine Tarnseite.",
+			"t13": "Das Kalendersymbol oben öffnet den \"Guide\" mit dem besten Zeitpunkt zum Zuschauen heute.",
+			"t14": "Zwei Spiele heizen sich gleichzeitig auf? Aktiviere Multiview in den Einstellungen und schau beide im geteilten Bildschirm.",
+			"t15": "Aktiviere \"Wechsel bei Spielpause\", und ArenaSwap wartet auf eine Unterbrechung im Spiel, bevor es wechselt.",
+			"t16": "Stell \"Wenn ein Spiel endet\" auf \"Tab schließen\", und beendete Spiele räumen sich selbst auf.",
+			"t17": "Leg für jede Art von Abend ein Profil an: eins für den Fantasy-Sonntag, eins für die March Madness.",
+			"t18": "Du schaust nur eine Conference? Wähle sie unter \"College-Divisionen und -Conferences\" in Einstellungen → Ligen.",
+			"t19": "Suche nach Team, Liga oder Sender, um jedes Spiel schnell zu finden."
 		},
 		"detail": {
-			"t0": "Der PowerScore kombiniert Ausgeglichenheit, Schlussdruck, Schwung, Führungswechsel und Comebacks. Dann wendet er einen Volatilitätsboost oder eine -strafe an, je nachdem, wie stark die Siegwahrscheinlichkeit schwankt.",
-			"t1": "Werbepause? PowerScore zieht dem Spiel Punkte ab, bis es weitergeht, damit ArenaSwap dich nie in einen Werbeblock schaltet.",
+			"t0": "Der klassische PowerScore kombiniert Ausgeglichenheit, Schlussdruck, Schwung, Führungswechsel und Comebacks und gibt dann Punkte dazu oder zieht welche ab, je nachdem, wie stark die Siegwahrscheinlichkeit schwankt.",
+			"t1": "Werbepause? Außerhalb von Fantasy zieht der PowerScore dem Spiel Punkte ab, bis es weitergeht, damit ArenaSwap dich nie in einen Werbeblock schaltet.",
 			"t2": "0:0-Spiele erhalten einen kleinen PowerScore-Abzug in Sportarten, in denen 0:0 nicht spannend ist.",
 			"t3": "Über die Diagramme hovern, um spezifische Spielmomente zu inspizieren.",
 			"t4": "Ein Lieblingsteam im Spiel fügt dem PowerScore Bonuspunkte hinzu.",
-			"t5": "Der PowerScore wächst mit dem Spielverlauf. Ein enges frühes Spiel steigert sich zum Schlusspfiff hin.",
-			"t6": "Gleichstand in der Schlussminute? PowerScore boostet wahrscheinliche Verlängerungen vorab, damit du die Schlusssirene nie verpasst.",
-			"t7": "Wettquoten in den Einstellungen aktivieren, um Live-Quoten neben dem PowerScore jedes Spiels zu sehen."
+			"t5": "Der PowerScore wächst mit dem Spielverlauf. Ein enges frühes Spiel steigert sich dem Ende entgegen.",
+			"t6": "Gleichstand in der Schlussminute? Der klassische PowerScore bewertet das schon wie eine Verlängerung, damit du da bist, bevor sie beginnt.",
+			"t7": "Aktiviere \"Wetten & Quoten anzeigen\" in den Einstellungen, um bei jedem Spiel die Quote zu sehen.",
+			"t8": "Hat ein Spiel den Tab \"Tabelle\", öffne ihn, um zu sehen, wo beide Teams stehen."
 		}
 	},
 	"reviewPrompt": {

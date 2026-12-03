@@ -1472,35 +1472,44 @@
 			"t2": "Clique sur n'importe quelle fiche de match pour voir comment son PowerScore se construit.",
 			"t3": "Tu mixes les sports ? Active plus de ligues dans Paramètres pour alterner entre toutes à la fois.",
 			"t4": "Les girafes et les hérissons, c'est cool. Regarder tous les matchs à la fois aussi.",
-			"t6": "Active les notifications de changement dans Paramètres pour recevoir une alerte à chaque fois qu'ArenaSwap change d'onglet.",
-			"t7": "Tu regardes sur la télé ? Appuie sur {shortcut} et chaque changement reste en plein écran."
+			"t6": "Trop de notifications de changement ? Coupe-les dans Paramètres et ArenaSwap change sans un mot.",
+			"t7": "Tu regardes sur la télé ? Appuie sur {shortcut} et chaque changement reste en plein écran.",
+			"t8": "Envie d'une raclée ? Mets « Ce que cherche le PowerScore » sur « Raclées » dans Paramètres.",
+			"t9": "Mets « Ce que cherche le PowerScore » sur « Fantasy » et les matchs de tes joueurs remontent dans la liste.",
+			"t10": "Avec « Raclées », ajoute tes « Rivaux » dans Paramètres et tu ne rateras aucune de leurs raclées."
 		},
 		"main": {
 			"t0": "Mets une étoile sur tes équipes favorites pour épingler leurs matchs en haut de la liste.",
 			"t1": "Associe un onglet depuis le menu déroulant à côté de chaque match pour qu'ArenaSwap sache où aller.",
 			"t2": "Le PowerScore le plus élevé remporte le changement. Surveille la barre sur chaque fiche.",
-			"t3": "Active « Afficher les matchs à venir » dans Paramètres pour associer des onglets avant le début du match.",
+			"t3": "Choisis dès maintenant un onglet pour un match de « À suivre » et ArenaSwap pourra basculer dessus à la seconde où il commence.",
 			"t4": "Pas encore de matchs en direct ? Le Mode démo dans Paramètres en met quelques-uns en scène pour voir ArenaSwap à l'œuvre.",
-			"t5": "Standby Stream bascule sur ton flux de secours quand aucun match n'est palpitant. Active-le dans Paramètres."
-		},
-		"setup": {
-			"t0": "Baisse le délai entre les changements pour basculer plus vite dans une fin de match folle.",
-			"t1": "Monte le bonus d'équipe favorite et les matchs de ton équipe décrochent plus de changements.",
-			"t2": "Augmente le délai de changement pour avoir un instant avant que l'onglet bascule vraiment.",
-			"t3": "Le Mode démo joue des matchs scénarisés, pour régler tes paramètres sans attendre un vrai match.",
-			"t4": "La sensibilité de changement fixe l'avance de PowerScore nécessaire avant qu'ArenaSwap bascule.",
-			"t5": "Le bonus de playoffs donne plus de poids aux playoffs et aux finales, pour que les grands moments remportent plus de changements.",
-			"t6": "Utilise la section Signaux PowerScore pour désactiver ceux qui ne t'intéressent pas."
+			"t5": "Standby Stream bascule sur ton flux de secours quand aucun match n'est palpitant. Active-le dans Paramètres.",
+			"t6": "Baisse le délai entre les changements dans Paramètres pour basculer plus vite dans une fin de match folle.",
+			"t7": "Monte le bonus d'équipe favorite dans Paramètres et les matchs de ton équipe décrochent plus de changements.",
+			"t8": "Augmente le délai de changement dans Paramètres pour avoir un instant avant que l'onglet bascule vraiment.",
+			"t9": "La sensibilité de changement, dans Paramètres, fixe l'avance de PowerScore nécessaire avant qu'ArenaSwap bascule.",
+			"t10": "Le bonus de playoffs, dans Paramètres, donne plus de poids aux playoffs et aux finales, pour que les grands moments remportent plus de changements.",
+			"t11": "Utilise la section « Signaux PowerScore » dans Paramètres pour couper ceux qui ne t'intéressent pas.",
+			"t12": "Le boss arrive ? L'icône chapeau et lunettes, en haut, coupe le son de tous les matchs et ouvre ta page leurre.",
+			"t13": "L'icône calendrier, en haut, ouvre le « Guide » avec le meilleur moment pour regarder aujourd'hui.",
+			"t14": "Deux matchs qui chauffent en même temps ? Active Multiview dans Paramètres et regarde les deux en écran partagé.",
+			"t15": "Active « Changement aux pauses » et ArenaSwap attend une pause dans le jeu avant de basculer.",
+			"t16": "Mets « Quand un match se termine » sur « Fermer l'onglet » et les matchs finis se rangent tout seuls.",
+			"t17": "Crée un profil pour chaque type de soirée : un pour le dimanche fantasy, un pour la March Madness.",
+			"t18": "Tu ne suis qu'une conférence ? Choisis-la dans « Divisions et conférences universitaires », sous Paramètres → Ligues.",
+			"t19": "Cherche par équipe, ligue ou chaîne pour trouver n'importe quel match vite."
 		},
 		"detail": {
-			"t0": "PowerScore combine l'écart serré, la pression de fin de match, l'élan, les changements de tête et les remontées. Il applique ensuite un bonus ou une pénalité de volatilité selon les oscillations de la probabilité de victoire.",
-			"t1": "Pause pub ? PowerScore pénalise le match jusqu'à la reprise du jeu, pour qu'ArenaSwap ne te bascule jamais sur une pub.",
+			"t0": "Le PowerScore classique combine l'écart serré, la pression de fin de match, l'élan, les changements de tête et les remontées, puis ajoute ou retire des points selon les oscillations de la probabilité de victoire.",
+			"t1": "Pause pub ? Hors Fantasy, PowerScore pénalise le match jusqu'à la reprise du jeu, pour qu'ArenaSwap ne te bascule jamais sur une pub.",
 			"t2": "Les matchs 0–0 subissent une légère pénalité de PowerScore dans les sports où le 0–0 n'est pas palpitant.",
 			"t3": "Passe la souris sur les graphiques pour inspecter des moments précis du match.",
 			"t4": "Une équipe favorite dans la rencontre ajoute des points bonus au PowerScore.",
-			"t5": "Le PowerScore grandit au fil du match. Un match serré en début de rencontre monte en flèche vers la sirène finale.",
-			"t6": "Égalité dans la dernière minute ? PowerScore anticipe une probable prolongation pour que tu ne rates jamais le buzzer.",
-			"t7": "Active les cotes dans Paramètres pour voir les lignes en direct à côté du PowerScore de chaque match."
+			"t5": "Le PowerScore grandit au fil du match. Un match serré dès le début monte en flèche jusqu'à la fin.",
+			"t6": "Égalité dans la dernière minute ? Le PowerScore classique la note déjà comme une prolongation, donc tu es là avant qu'elle commence.",
+			"t7": "Active « Afficher les paris et les cotes » dans Paramètres pour voir la ligne de chaque match.",
+			"t8": "Quand un match a un onglet « Classement », ouvre-le pour voir où se situent les deux équipes."
 		}
 	},
 	"reviewPrompt": {

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { i18n } from '#i18n';
 import fullScreenShortcut from '../../../utils/fullScreenShortcut';
 
-type proTipContext = 'main' | 'setup' | 'detail' | 'general';
+type proTipContext = 'main' | 'detail' | 'general';
 
 interface proTipProps {
 	context?: proTipContext;
@@ -18,6 +18,9 @@ const tipsByContext: Record<proTipContext, string[]> = {
 		i18n.t('proTip.general.t4'),
 		i18n.t('proTip.general.t6'),
 		i18n.t('proTip.general.t7', { shortcut: fullScreenShortcut() }),
+		i18n.t('proTip.general.t8'),
+		i18n.t('proTip.general.t9'),
+		i18n.t('proTip.general.t10'),
 	],
 	main: [
 		i18n.t('proTip.main.t0'),
@@ -26,15 +29,20 @@ const tipsByContext: Record<proTipContext, string[]> = {
 		i18n.t('proTip.main.t3'),
 		i18n.t('proTip.main.t4'),
 		i18n.t('proTip.main.t5'),
-	],
-	setup: [
-		i18n.t('proTip.setup.t0'),
-		i18n.t('proTip.setup.t1'),
-		i18n.t('proTip.setup.t2'),
-		i18n.t('proTip.setup.t3'),
-		i18n.t('proTip.setup.t4'),
-		i18n.t('proTip.setup.t5'),
-		i18n.t('proTip.setup.t6'),
+		i18n.t('proTip.main.t6'),
+		i18n.t('proTip.main.t7'),
+		i18n.t('proTip.main.t8'),
+		i18n.t('proTip.main.t9'),
+		i18n.t('proTip.main.t10'),
+		i18n.t('proTip.main.t11'),
+		i18n.t('proTip.main.t12'),
+		i18n.t('proTip.main.t13'),
+		i18n.t('proTip.main.t14'),
+		i18n.t('proTip.main.t15'),
+		i18n.t('proTip.main.t16'),
+		i18n.t('proTip.main.t17'),
+		i18n.t('proTip.main.t18'),
+		i18n.t('proTip.main.t19'),
 	],
 	detail: [
 		i18n.t('proTip.detail.t0'),
@@ -45,6 +53,7 @@ const tipsByContext: Record<proTipContext, string[]> = {
 		i18n.t('proTip.detail.t5'),
 		i18n.t('proTip.detail.t6'),
 		i18n.t('proTip.detail.t7'),
+		i18n.t('proTip.detail.t8'),
 	],
 };
 
