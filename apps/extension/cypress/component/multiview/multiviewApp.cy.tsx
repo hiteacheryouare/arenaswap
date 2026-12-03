@@ -17,6 +17,9 @@ const games: Game[] = [
 	makeGame('g2', { league: 'nfl', sportType: 'football', awayTeam: team('nyj', 'NYJ', '#125740'), homeTeam: team('cle', 'CLE', '#FF3C00') }),
 	makeGame('g3', { league: 'nhl', sportType: 'hockey', awayTeam: team('bos', 'BOS', '#FFB81C'), homeTeam: team('tor', 'TOR', '#00205B') }),
 	makeGame('g4', { league: 'nba', sportType: 'basketball', awayTeam: team('lal', 'LAL', '#552583'), homeTeam: team('gsw', 'GSW', '#1D428A') }),
+	makeGame('g5', { league: 'nba', sportType: 'basketball', awayTeam: team('bos', 'BOS', '#007A33'), homeTeam: team('mia', 'MIA', '#98002E') }),
+	makeGame('g6', { league: 'nhl', sportType: 'hockey', awayTeam: team('edm', 'EDM', '#041E42'), homeTeam: team('cgy', 'CGY', '#C8102E') }),
+	makeGame('g7', { league: 'nfl', sportType: 'football', awayTeam: team('gb', 'GB', '#203731'), homeTeam: team('chi', 'CHI', '#0B162A') }),
 ];
 
 const streamPage = (label: string, color: string) => `data:text/html,${encodeURIComponent(
@@ -24,7 +27,7 @@ const streamPage = (label: string, color: string) => `data:text/html,${encodeURI
 )}`;
 
 const lineupOf = (count: number, featuredGameId = 'g1', solo = false): MultiviewLineup => ({
-	boxes: games.slice(0, count).map((game, index) => ({ gameId: game.id, url: streamPage(game.awayTeam.abbreviation, ['#1b2a41', '#3a1f2b', '#1f3a2b', '#2b2b3a'][index]) })),
+	boxes: games.slice(0, count).map((game, index) => ({ gameId: game.id, url: streamPage(game.awayTeam.abbreviation, ['#1b2a41', '#3a1f2b', '#1f3a2b', '#2b2b3a', '#3a2b1f', '#1f2b3a', '#2b3a1f'][index]) })),
 	featuredGameId,
 	solo,
 	games: games.slice(0, count),
@@ -106,6 +109,17 @@ const play = (gameId: string, frameId: number) => cy.get<multiviewHandle>('@mult
 });
 
 const shownBoxes = () => cy.get('.multiview-box');
+
+const overlaps = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+const watermarkOffPictures = () => cy.get('.multiview-watermark').should(([watermark]) => {
+	if (getComputedStyle(watermark).visibility !== 'visible') return;
+	const boxes = [...document.querySelectorAll('.multiview-box:not(.multiview-box-hidden)')].map(box => box.getBoundingClientRect());
+	const spot = watermark.getBoundingClientRect();
+	expect(boxes.filter(box => overlaps(spot, box)), 'boxes under the watermark').to.have.length(0);
+	expect(spot.right).to.be.at.most(window.innerWidth);
+	expect(spot.bottom).to.be.at.most(window.innerHeight);
+});
 
 const offAir = (gameId: string) => cy.get(`[data-game-id="${gameId}"]`).should('have.attr', 'data-on-air', 'false')
 	.find('.multiview-off-air').should('not.have.class', 'multiview-off-air-gone');
@@ -285,6 +299,60 @@ describe('Multiview page', () => {
 			const grid = $grid[0].getBoundingClientRect();
 			expect(grid.width, 'only the gaps are left').to.be.closeTo((columns - 1) * gap, 0.5);
 			expect(grid.height).to.be.at.least(0);
+		});
+	});
+
+	it('puts the wordmark in the empty space below two boxes', () => {
+		mountMultiview(lineupOf(2));
+		cy.get('.multiview-watermark').should('be.visible').and('have.attr', 'src', '/images/full_logo_white_on_transparent.svg');
+		watermarkOffPictures();
+		cy.get('.multiview-grid').then(([grid]) => {
+			cy.get('.multiview-watermark').should(([watermark]) => {
+				expect(watermark.getBoundingClientRect().top).to.be.above(grid.getBoundingClientRect().bottom);
+				expect(window.innerWidth - watermark.getBoundingClientRect().right).to.be.closeTo(16, 1);
+			});
+		});
+	});
+
+	it('keeps the watermark off every picture, or out of sight, for every box count and window shape', () => {
+		const windows: [number, number][] = [[1280, 720], [1920, 960], [1000, 720], [1440, 1000], [1120, 630]];
+		mountMultiview(lineupOf(1));
+		for (const count of [1, 2, 3, 4, 5, 6, 7]) {
+			cy.get<multiviewHandle>('@multiview').then(handle => handle.update(lineupOf(count)));
+			for (const [width, height] of windows) {
+				cy.viewport(width, height);
+				shownBoxes().should('have.length', count);
+				watermarkOffPictures();
+			}
+		}
+	});
+
+	it('hides the watermark when four boxes leave no room around them', () => {
+		mountMultiview(lineupOf(4));
+		cy.get('.multiview-watermark').should('have.css', 'visibility', 'hidden');
+	});
+
+	it('hides the watermark rather than squeezing it into a gutter too narrow for it', () => {
+		mountMultiview(lineupOf(2));
+		cy.viewport(1120, 630);
+		cy.get('.multiview-watermark').should('be.visible');
+		cy.get<multiviewHandle>('@multiview').then(handle => handle.update(lineupOf(1)));
+		shownBoxes().should('have.length', 1);
+		cy.get('.multiview-watermark').should('have.css', 'visibility', 'hidden');
+	});
+
+	it('moves the watermark into the free grid cell when the window leaves no gutter', () => {
+		mountMultiview(lineupOf(5));
+		cy.viewport(1000, 720);
+		cy.get('.multiview-watermark').should('be.visible');
+		watermarkOffPictures();
+		cy.get('.multiview-grid').then(([grid]) => {
+			cy.get('.multiview-watermark').should(([watermark]) => {
+				const spot = watermark.getBoundingClientRect();
+				const area = grid.getBoundingClientRect();
+				expect(area.right - spot.right).to.be.closeTo(16, 1);
+				expect(area.bottom - spot.bottom).to.be.closeTo(16, 1);
+			});
 		});
 	});
 

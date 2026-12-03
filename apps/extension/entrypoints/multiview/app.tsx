@@ -5,7 +5,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { browser } from 'wxt/browser';
 import MultiviewBackdrop from './multiviewBackdrop';
 import MultiviewBox from './multiviewBox';
-import { multiviewGridFor, placeBoxes } from './multiviewLayout';
+import MultiviewWatermark from './multiviewWatermark';
+import { leavesCornerEmpty, multiviewGridFor, placeBoxes } from './multiviewLayout';
 import useBoxFrames from './useBoxFrames';
 import useBoxMoves from './useBoxMoves';
 import useBoxQueue from './useBoxQueue';
@@ -84,6 +85,7 @@ const App = () => {
 	return (
 		<main className='multiview'>
 			<MultiviewBackdrop grid={gridRef} />
+			<MultiviewWatermark grid={gridRef} boxCount={visibleIds.length} cornerEmpty={leavesCornerEmpty(visibleIds.length)} />
 			<div ref={gridRef} className='multiview-grid' style={{ '--multiview-columns': grid.columns, '--multiview-rows': grid.rows } as CSSProperties}>
 				{boxes.map(box => {
 					const placement = placements.get(box.gameId);

@@ -1,4 +1,4 @@
-import { multiviewGridFor, placeBoxes } from '../entrypoints/multiview/multiviewLayout';
+import { leavesCornerEmpty, multiviewGridFor, placeBoxes } from '../entrypoints/multiview/multiviewLayout';
 
 const ids = (count: number) => Array.from({ length: count }, (_, index) => `g${index}`);
 
@@ -68,5 +68,20 @@ describe('multiview layout', () => {
 			{ column: '2', row: '3' },
 			{ column: '3', row: '3' },
 		]);
+	});
+});
+
+describe('leavesCornerEmpty', () => {
+	test('is true only for the counts that leave the bottom-right cell free', () => {
+		const counts = [1, 2, 3, 4, 5, 6, 7, 8].filter(leavesCornerEmpty);
+		expect(counts).toEqual([5, 7]);
+	});
+
+	test('matches the cell the rail never reaches', () => {
+		for (const count of [5, 7]) {
+			const { columns, rows } = multiviewGridFor(count);
+			const taken = [...placeBoxes(ids(count), 'g0').values()];
+			expect(taken).not.toContainEqual({ column: String(columns), row: String(rows) });
+		}
 	});
 });

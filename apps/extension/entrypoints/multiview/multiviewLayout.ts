@@ -18,6 +18,11 @@ export const multiviewGridFor = (count: number): multiviewGrid => {
 	return { columns: 4, rows: 4, span: 3 };
 };
 
+export const leavesCornerEmpty = (count: number): boolean => {
+	const { columns, rows, span } = multiviewGridFor(count);
+	return columns * rows - span * span > count - 1;
+};
+
 const railCells = ({ columns, rows, span }: multiviewGrid): gridPlacement[] => {
 	const cells: gridPlacement[] = [];
 	for (let row = 1; row <= span; row++) cells.push({ column: String(columns), row: String(row) });

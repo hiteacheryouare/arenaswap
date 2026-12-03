@@ -33,6 +33,10 @@ The Polling header in the debug panel has a refresh button that fires every foll
 
 Tailwind is gone from the docs site: its colour and font tokens are now the Bootstrap tokens they were standing in for, and the few preflight resets that still showed live in `_reboot.scss`. Orange text uses the primary ink, so it reads at full contrast in light mode, and code finally renders in Lekton. Frames that restore the popup palette now get it all the way down, so the home page's chart tiles take the popup's grey.
 
+## Multiview wears an ArenaSwap watermark — 2026-12-02
+
+The Multiview tab now shows the stacked wordmark at half opacity, like a channel watermark, in the first free spot it fits: the right gutter, the bottom gutter, or the bottom-right grid cell that 5 and 7 boxes leave empty. It never sits on a stream; when nothing fits (4 boxes in a typical window) it hides, and it re-measures on every resize and lineup change.
+
 ## The review prompt comes back after five months — 2026-12-02
 
 Dismissing the review prompt no longer retires it for good: once 150 days have passed and ArenaSwap has switched tabs 3 more times, it shows again, and every dismissal restarts that clock. Only pressing the review button ends the cycle. Dismissals saved before this change count, so `switchesSinceDismissal` starts at 0 for them rather than re-arming the prompt on update day.

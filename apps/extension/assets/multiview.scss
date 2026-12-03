@@ -349,6 +349,16 @@
 		transform: translate(-50%, -50%);
 	}
 
+	.multiview-watermark {
+		position: absolute;
+		width: auto;
+		height: 1.5rem;
+		visibility: hidden;
+		opacity: 0.5;
+		pointer-events: none;
+		user-select: none;
+	}
+
 	.multiview-closed {
 		padding: 2rem;
 		color: var(--as-fg-body);
