@@ -11,6 +11,9 @@ interface VenueImage {
 	rel?: string[];
 }
 
+// Quirk: SoFi Stadium's outside photo is the interior photo again, byte for byte, so the Inside / Outside toggle flipped between two copies of one picture. Its id is listed here to keep only the interior.
+const outsideRepeatsInsideVenueIds = new Set(['7065']);
+
 const imageHost = 'https://a.espncdn.com';
 const photoWidth = 640;
 
@@ -20,10 +23,11 @@ const resized = (href: string | undefined): string | undefined => {
 };
 
 export const parseVenueDetails = (data: unknown, sportType: SportType | undefined): VenueDetails | null => {
-	const venue = (data as { gameInfo?: { venue?: { images?: unknown; grass?: unknown } } })?.gameInfo?.venue;
+	const venue = (data as { gameInfo?: { venue?: { id?: unknown; images?: unknown; grass?: unknown } } })?.gameInfo?.venue;
 	const images = Array.isArray(venue?.images) ? venue.images as VenueImage[] : [];
 	const interior = resized(images.find(image => image.rel?.includes('interior'))?.href);
-	const main = resized(images.find(image => !image.rel?.includes('interior'))?.href);
+	const outsideRepeatsInside = interior !== undefined && outsideRepeatsInsideVenueIds.has(String(venue?.id));
+	const main = outsideRepeatsInside ? undefined : resized(images.find(image => !image.rel?.includes('interior'))?.href);
 	const surface = sportType === 'football' && typeof venue?.grass === 'boolean'
 		? (venue.grass ? 'grass' : 'turf')
 		: undefined;

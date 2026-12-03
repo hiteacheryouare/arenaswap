@@ -25,6 +25,10 @@ With a detail tab focused, Up and Down now scroll the popup instead of switching
 
 Every direct dependency is on its newest release, including the two majors: `@vitejs/plugin-react` 6 in the film (it only dropped Babel options we never passed) and `satteri` 0.11 on the website (our three HAST plugins needed no change). Bootstrap stays on `6.0.0-alpha.2`, still the newest v6, and the `@webext-core/fake-browser` and `shell-quote` overrides are gone because wxt now asks for fake-browser 2 and nothing installs shell-quote. oxlint 1.96 flags helpers inside test `describe` blocks, so `unicorn/consistent-function-scoping` is off for tests, and the guide and backup page stop calling `new Date()` during render.
 
+## SoFi Stadium no longer offers an Inside and Outside photo that match — 2026-12-03
+
+ESPN's outside photo of SoFi Stadium is the inside photo again, so the toggle on the game's info card flipped between two copies of one picture. SoFi now shows its single photo with no toggle; the id sits in `venueParse.ts`, ready for any other venue that turns out to do the same.
+
 ## Turning a conference or league off clears its games right away — 2026-12-02
 
 A change to the leagues or college filters now prunes every list the worker holds (Up Next, kept finals, and the guide's 10-minute cache, which it also expires), so a refused or failed refetch can no longer leave the old games on screen (#253). A slate or guide fetch that started under the old settings is thrown away when it lands, so a quick on-off toggle can't put games back.

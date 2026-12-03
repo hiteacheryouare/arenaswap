@@ -27,6 +27,25 @@ describe('parseVenueDetails', () => {
 		});
 	});
 
+	it('keeps one photo for SoFi Stadium, whose outside photo is its inside photo', () => {
+		const sofi = {
+			gameInfo: {
+				venue: {
+					id: '7065',
+					grass: false,
+					images: [
+						{ href: 'https://a.espncdn.com/i/venues/nfl/day/7065.jpg', rel: ['full', 'day'] },
+						{ href: 'https://a.espncdn.com/i/venues/nfl/day/interior/7065.jpg', rel: ['full', 'day', 'interior'] },
+					],
+				},
+			},
+		};
+		expect(parseVenueDetails(sofi, 'football')).toEqual({
+			photos: { interior: 'https://a.espncdn.com/combiner/i?img=/i/venues/nfl/day/interior/7065.jpg&w=640' },
+			surface: 'turf',
+		});
+	});
+
 	it('names the surface for football only', () => {
 		expect(parseVenueDetails(arena, 'basketball')).toEqual({
 			photos: { main: 'https://a.espncdn.com/combiner/i?img=/i/venues/nba/day/1949.jpg&w=640' },
