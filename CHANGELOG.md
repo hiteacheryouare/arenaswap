@@ -37,6 +37,10 @@ Tailwind is gone from the docs site: its colour and font tokens are now the Boot
 
 The magnifier now searches Live, Up Next and Final together, and the results keep their dividers. It sits on the top divider that still has matches, and the field keeps its focus when typing moves it down the list. Up Next still searches only the day you are paging.
 
+## Game page pro tip sits above Game Info — 2026-12-01
+
+On the Overview tab the pro tip now renders just before the Game Info panel in all three layouts (pregame, live and final) instead of after it, above the charts. Each layout now holds its own copy, so a game crossing from pregame to live re-rolls the tip's 5% chance.
+
 ## Pro tips catch up with the product — 2026-12-01
 
 Pro tips now cover the boss button, the Guide, Multiview, scoring modes, Rivals, profiles and more, and the stale ones name the real setting labels and their current defaults. The `setup` tip pool had not rendered anywhere since Settings was split in May, so its tips moved into the main screen's pool and the context is gone. A tip that only holds in one scoring mode names that mode.

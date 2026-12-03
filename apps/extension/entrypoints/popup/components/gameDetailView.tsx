@@ -252,6 +252,7 @@ const gameDetailView = ({
 		{isFinal ? (
 			<>
 				<FantasyPlayersPanel game={game} roster={fantasyRoster} boxScore={boxScore} />
+				{proTipsEnabled && <ProTip context='detail' />}
 				<GameInfoPanel game={game} bettingPrefs={bettingPrefs} weatherPrefs={weatherPrefs} gameDurationMins={gameDurationMins} venue={venue} />
 			</>
 		) : isPreGame ? (
@@ -269,6 +270,7 @@ const gameDetailView = ({
 				/>
 				<PregameStats game={game} />
 				<FantasyPlayersPanel game={game} roster={fantasyRoster} boxScore={boxScore} />
+				{proTipsEnabled && <ProTip context='detail' />}
 				<GameInfoPanel game={game} bettingPrefs={bettingPrefs} weatherPrefs={weatherPrefs} tickets={tickets} venue={venue} />
 			</>
 		) : (
@@ -302,11 +304,10 @@ const gameDetailView = ({
 
 				<GameBoostInput gameId={game.id} currentBoost={currentBoost} onSetGameBoost={onSetGameBoost} />
 
+				{proTipsEnabled && <ProTip context='detail' />}
 				<GameInfoPanel game={game} bettingPrefs={bettingPrefs} weatherPrefs={weatherPrefs} venue={venue} />
 			</>
 		)}
-
-		{proTipsEnabled && <ProTip context='detail' />}
 
 		{chartsCoverGame && orderedPowerScoreHistory.length > 0 && (
 			<GameDetailChart title={i18n.t('detail.chartPowerScoreTitle')} option={powerScoreOption} />
