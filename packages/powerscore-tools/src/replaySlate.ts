@@ -60,6 +60,11 @@ const scorers: Scorer[] = [v2Scorer, ...modes.map(mode => createV3Scorer(mode))]
 
 const historyWindowOf = (gameId: string, frame: Frame) => getHistoryWindowMsForGame(frame.games.get(gameId) ?? { sportType: 'basketball' });
 
+const isCold = (moment: { ts: number; flipTo: string }, frame: Frame) => {
+	const seen = frame.firstSeen.get(moment.flipTo);
+	return seen === undefined || moment.ts - seen < historyWindowOf(moment.flipTo, frame);
+};
+
 const formatTime = (ts: number): string => new Date(ts).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
 
 const main = async () => {
@@ -95,10 +100,6 @@ const main = async () => {
 		return found && ts - found.ts <= maxLabelLagMs ? found : undefined;
 	};
 
-	const isCold = (moment: { ts: number; flipTo: string }, frame: Frame) => {
-		const seen = frame.firstSeen.get(moment.flipTo);
-		return seen === undefined || moment.ts - seen < historyWindowOf(moment.flipTo, frame);
-	};
 	let coldSkipped = 0;
 	const scorable = labels.filter(moment => {
 		const frame = frameAt(moment.ts);

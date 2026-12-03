@@ -328,7 +328,7 @@ const App = () => {
 							holidayBuntingEnabled: prefs.holidayBuntingEnabled,
 							holidayFireworksEnabled: prefs.holidayFireworksEnabled,
 						}}
-						decorationDate={resolveDecorationDate(new Date(), 'real')}
+						decorationDate={resolveDecorationDate(new Date(now), 'real')}
 						lastUpdatedAt={live?.leagueLastGoodAt[selectedGame.league]}
 						disabledSignals={prefs.disabledSignals}
 						favoriteTeamIds={favoriteTeamIds}

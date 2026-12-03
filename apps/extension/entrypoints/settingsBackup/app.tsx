@@ -64,6 +64,7 @@ const App = () => {
 	const [problem, setProblem] = useState<importProblem | null>(null);
 	const [exportFailed, setExportFailed] = useState(false);
 	const [applying, setApplying] = useState(false);
+	const [today] = useState(() => new Date());
 	const [done, setDone] = useState(false);
 	const [dragging, setDragging] = useState(false);
 	const [pickerKey, setPickerKey] = useState(0);
@@ -196,7 +197,7 @@ const App = () => {
 								<i className='bi bi-download me-2' aria-hidden='true' />
 								{i18n.t('backup.exportButton')}
 							</button>
-							<p className='backup-hint mt-2 mb-0'>{i18n.t('backup.exportFileHint', { fileName: settingsFileName(exportName, new Date()) })}</p>
+							<p className='backup-hint mt-2 mb-0'>{i18n.t('backup.exportFileHint', { fileName: settingsFileName(exportName, today) })}</p>
 							{exportFailed && <p className='backup-problem mt-3 mb-0' role='alert'>{i18n.t('backup.exportFailed')}</p>}
 						</section>
 

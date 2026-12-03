@@ -25,6 +25,10 @@
 			"rules": { "no-console": "off" }
 		},
 		{
+			"files": ["**/tests/**", "**/cypress/**", "**/*.test.ts", "**/*.cy.tsx"],
+			"rules": { "unicorn/consistent-function-scoping": "off" }
+		},
+		{
 			"files": ["packages/powerscore/src/**", "packages/core/src/**"],
 			"rules": { "arenaswap/no-comments": ["error", { "allowJsDoc": true }] }
 		}
