@@ -33,6 +33,10 @@ With no usable pregame line, Upset watch and Upset Rout now estimate the underdo
 
 A local oxlint JS plugin, `arenaswap/no-comments` in `scripts/oxlint/arenaswap.mjs`, fails any JS/TS comment that isn't a tool directive, a license header, a JSDoc type in plain JS, `@generated`, JSDoc in powerscore/core `src`, or a note starting with `Quirk:` about a platform, feed or vendor behaviour the code can't express. The existing 564 flagged groups were resolved (361 prefixed, the rest deleted, code untouched), and the plugin file is a global dependency in turbo and Lattice so editing it busts the lint cache.
 
+## AGENTS.md says when to read VOICE.md and RELEASENOTES.md — 2026-11-30
+
+`AGENTS.md` now sends agents to `.agents/VOICE.md` before writing any user-facing copy (locale strings, the docs site, store listings, READMEs) and to `.agents/RELEASENOTES.md` before release notes, where it used to say only "for how copy should sound". Both are plain paths rather than `@` imports, so they load when needed instead of in every session.
+
 ## Crests that vanish into their own team colour get ESPN's art for it — 2026-11-30
 
 A dark-ground crest that fails `crestReadsOn` against its own primary or alternate colour (Montana's maroon Griz on Montana maroon, UTEP, Wake Forest, Portland Fire) is now replaced by ESPN's `primary_logo_on_primary_color` or `_on_secondary_color` art, which comes in on the same weekly `/teams` fetch as the mono marks. Every crest that already reads keeps the Apple-matched dark variant, and the mono-mark cache is versioned so stores written before it are fetched again.
@@ -125,6 +129,10 @@ Sideline's 1,228-line `apiClient.ts` is now a request pool, day windows, event p
 
 Twenty one-line popup files that only re-exported `@arenaswap/ui` components are gone, and their importers point at the ui package; `flipScore` and `gameCardShared` stay because a Cypress stub and the uncommitted `popupFooter.jsx` still import through them. Core drops dead exports and the powerscore passthroughs nobody imported, and copy-pasted helpers (`isPlainRecord`, `normalizeTimestamp`, `isSameLocalDay`, `prefersReducedMotion`, the factor labels, the walkthrough crest) each live in one place now.
 
+## A test keeps ui's English fallback strings in step with en.json — 2026-11-24
+
+`defaultStringsParity.test.ts` compares every English fallback string in `packages/ui` with the extension's `en.json`, joining plural forms the way the fallbacks store them. A string edited in one place and forgotten in the other now fails the unit tests, so change both together.
+
 ## Dev's CI goes green on Linux — 2026-11-25
 
 The Multiview half-minute test waits for both boxes to start before fast-forwarding, the light-speed sign wraps where Linux has no German hyphenation, component tests ignore the browser's harmless ResizeObserver loop warning, and the containment net prints every violation in full and no longer flags a 1–2px sideways scroll when nothing overhangs the root. Together with the re-sort test fix, every CI check that was red on `dev` passes.
@@ -172,6 +180,10 @@ The About hero now fills the screen, with the headline landing word by word over
 ## The website deploys from CI instead of committed HTML — 2026-11-19
 
 The docs site now builds to the gitignored `apps/docs/dist`, and the Deploy Docs workflow ships it to GitHub Pages with `upload-pages-artifact` and `deploy-pages` instead of committing `docs/` back to `mega`, so local test and typecheck runs no longer rewrite tracked files. PR screenshots go to the hidden `refs/assets/pr` ref through `scripts/prAssets.sh`, which clones never download. Pages' source setting must be "GitHub Actions" for the deploy to succeed.
+
+## PR screenshots go to a hidden ref — 2026-11-19
+
+`scripts/prAssets.sh` pushes images to `refs/assets/pr` on origin through a throwaway index and prints `raw.githubusercontent.com` links pinned to that commit, so it never touches `HEAD` or the working tree. Screenshots used to be committed to `.proposal/` and deleted in the next commit, which left 66 MB of GIFs and PNGs in history, and `git clone` doesn't fetch refs outside `refs/heads`.
 
 ## The volatility term scores recent swings, not the whole game — 2026-11-19
 
@@ -489,6 +501,26 @@ A long tab title in the tab picker ran under its arrow, because Bootstrap 6 make
 
 The worker now applies settings synced from another browser without a restart, drops a switched-off league's late answers, leaves a finished game alone while it's on screen in any window, and drops a queued switch when the Standby Stream tab changes. Saved prefs are normalised on load (Classic signals, cooldown and delay steps, damaged league lists), and boost inputs save once you stop typing or close the popup.
 
+## An open popup stops bringing back tabs the worker let go — 2026-11-03
+
+The popup reads the tab registry once when it opens and sends the whole list back on every change, so a tab that closed in the meantime could return to the registry. The worker's `UPDATE_REGISTRY` handler now keeps only tabs that are still open, and the popup follows registry changes in session storage while it's open.
+
+## Setup forgets favorites from leagues you unticked — 2026-11-03
+
+Picking favorite teams and then unticking their league in setup used to save those favorites anyway; finishing setup now keeps only favorites whose league is still selected. Fantasy roster edits queue behind the popup's pending prefs save (`prefsSyncRef`) so they can't interleave with a profile switch, and settings files carry `multiviewOnboardingDone` beside the Standby flag, with older files importing it as false.
+
+## Dates and prices follow the popup's language — 2026-11-03
+
+The ticket price in Game Info, the dates in recent form and the offseason return date now format in the language the popup is showing instead of the browser's. A popup set to German inside an English browser used to print English month names and number formats.
+
+## The signal bars and practice sliders get names for screen readers — 2026-11-03
+
+Each bar in the PowerScore breakdown is labelled with its signal's name, and the walkthrough's practice sliders are labelled by their captions and announce the value shown beside them. Chart tooltips now HTML-escape series names and the leading team's abbreviation, since ECharts renders tooltip text as markup.
+
+## Slider labels and pre-game leaders make room for long text — 2026-11-03
+
+Slider labels in settings wrap beside their values instead of colliding with them in long translations, and the pre-game leaders' team column grows to fit five-letter abbreviations without wrapping. The tab picker opens scrolled to the tab you already picked, the round name beside the postseason boost stops picking up the bold of its points, and the favorite team tip says a boosted team's games win more switches instead of promising a sure thing.
+
 ## A comeback that takes the lead counts — 2026-11-03
 
 PowerScore paid less for a comeback that flipped the lead than for one that only tied it, and nothing once the new lead matched the old deficit. It now pays the full comeback up to a close lead and the old amount once the game turns into a rout, and a blowout with no known period no longer earns timing points.
@@ -589,6 +621,10 @@ Content-aware switching is now off by default, and its tooltip warns that waitin
 
 The website is redesigned around the store art: a pure black page, DM Sans Title Case headlines ending on the orange full stop, and a grainy airbrushed glow rising off the floor under the hero, the closing install, the PowerScore hero and the 404, with new home sections for Multiview (four new Commons clips), Standby Stream and "Free. Private. Open." and every headline rewritten in the store-art voice across all 12 languages. The brand lives in `packages/ui/src/_airbrush.scss`, which the backup and Multiview tabs now use too, and its tokens are declared unlayered on `html:root` because Bootstrap's own `:root` tokens come out of the build unlayered and beat anything in `@layer custom`; the popup keeps its palette, and the site's popup demos restore it with `popup-tokens`.
 
+## Three hero crests stop vanishing into their own cards — 2026-10-28
+
+Minnesota State, Northern Arizona and Hawai'i draw their crests in their primary colour, so on a hero demo card painted in it the crest disappeared; `heroGames.ts` now plays those three in their alternate colours. Minnesota State still plays in gold in today's hero for this reason.
+
 ## Two exciting games? Watch both in Multiview — 2026-10-27
 
 On Chrome and Edge, when two or more registered games reach the threshold (65 by default, the sports analyst's pick), ArenaSwap switches you to a Multiview tab over a looping brand backdrop, where every game's box shows a team-colour card with both crests until its stream plays (and again if it stalls); the top game gets the big box and the only sound, marked by a speaker in its bar and an orange outline, boxes slide into their new places when the lead changes, and you go back to its own tab when it's down to one. Chrome won't start video in a tab that has never been on screen and pauses muted video in hidden ones, so Multiview opens in front and silences its other boxes by volume rather than mute; the first time it's turned on, a two-step animated guide explains it and the browser's permission prompt (the minifier had been flattening its animations to nothing), and the Firefox build has none of it because AMO forbids relaxing security headers (#230).
@@ -620,6 +656,10 @@ The Signals chart's key and bars now follow the mode of the game's newest readin
 ## "Starts soon" gets the pregame jitters — 2026-10-22
 
 When a game's countdown hits zero before the game goes live, the detail hero now shows one random pregame line, picked when the view opens, in place of "Starts soon": 42 shared lines plus six to eight for the game's sport (`startsSoon.*` in the locales). A Cypress spec fails any line, in any language, that wraps past two lines in the hero; it waits for DM Sans first, because the narrower fallback font let long lines pass. The sticky bar keeps "Starts soon" because its slot can't fit a sentence, and `startsSoonMessageCounts` in `popupHelpers.ts` has to match the locale files, which a Jest test checks.
+
+## `readableInkOn` is now `readableOnBlack` — 2026-10-22
+
+The ink picker in `@arenaswap/chromatic` was renamed, and the crest fill and the football field's end zone marks call it by the new name. Despite the name it still returns whichever of its two inks reads better on any background it's given, not only black.
 
 ## Profiles — 2026-10-21
 
@@ -701,6 +741,10 @@ The suggestion banner only offers games that are live or start later today in yo
 
 The dark pin is gone from `useTheme`, so the tour comes up light for anyone who picked Light (first-run still opens dark, since nothing is stored yet), and its logos, washes and boost inks switch with the theme; light mode uses each boost's darker `ink` so it stays legible on white. The tour's last step and its watching ring had gone blank in both themes because they still read `--bs-primary`, which Bootstrap 6 no longer declares.
 
+## The stylesheets sit one level deep for the layer wrapper — 2026-10-17
+
+Every rule in our SCSS moved one tab in, inside an `@at-root` block, so the Bootstrap 6 commit could turn that block into `@layer custom` without re-indenting about 9,000 lines beside real edits, and all six entry stylesheets compiled byte-identical before and after. The commit is listed in `.git-blame-ignore-revs`, which GitHub reads on its own; locally, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once for `git blame` to skip it.
+
 ## Bootstrap 6 — 2026-10-16
 
 Everything moves to `bootstrap@6.0.0-alpha.1`, pinned exactly so each beta is a deliberate bump: the theme is `light-dark()` token pairs, our CSS sits in Bootstrap's `custom` cascade layer, and a PostCSS pass (`tokenPrefix.ts`) keeps the `--as-` prefix that v6 dropped; v6 compiles without Sass deprecation warnings, so the `quietDeps` silencer is gone. Crests and headshots are now avatars that fall back to team colour and initials, and selects, switches, sliders, the breakdown, the guide and site drawers, the detail tabs, the onboarding steps and the docs prose all run on v6's own components. `tokenNames.test.ts` fails on any `--as-` token nobody declares, which is where a renamed token in the next prerelease will show up.
@@ -748,6 +792,10 @@ A club our sources send without a logo, or whose logo fails to load (the London 
 ## A top-to-bottom QA sweep — 2026-10-12
 
 Code review, coverage, translation and sports-rules passes over the extension and its packages fixed 80 issues and 262 translations. The bigger ones: team pickers were missing 562 college football teams, a game boost marked every live game as stalled, standby ignored the cooldown in one direction and enforced it in the other, and suspended soccer matches read as finished and closed their tabs. Hockey now reads SO for a shootout and 2OT in the playoffs, quarter breaks say "End of Q1" instead of "Intermission", and 262 translation fixes landed across 11 languages.
+
+## The docs build cache sees every workspace manifest — 2026-10-11
+
+The licences page reads every workspace's `package.json`, so the docs build's turbo inputs now include all of them and a dependency bump anywhere invalidates the cached site instead of shipping a stale licences page. The film build likewise rebuilds when the Cypress `fakeBrowser.ts` it borrows changes.
 
 ## The films are their own workspace — 2026-10-11
 
@@ -857,6 +905,10 @@ The swap arrows, the stream glow and every camera push are gone: the popup holds
 
 The "No leagues picked" notice on the league picker now shows above the sport groups instead of below them, so it's visible without scrolling to the bottom of the list.
 
+## The films carry full BT.709 tags — 2026-10-05
+
+The film renders only tagged a colour matrix, so players read the primaries and transfer as unknown; a `setparams` filter now tags all three as BT.709. Rendering the same frames twice showed the confetti can land a frame apart between runs, so the film README no longer promises byte-identical output.
+
 ## Three films of a real Saturday night — 2026-10-05
 
 `npm run film` renders 15, 30 and 60-second ads in 16:9 and 9:16 from Saturday, October 3, replaying the recorded slate through the real popup, the real PowerScore engine and the shipped switch rule, so every score, switch and burst of confetti on screen happened. The popup runs inside headless Chrome on a virtual clock with every CSS animation scrubbed to it, and the soundtrack is synthesized in `scripts/film/audio`; `scripts/film/README.md` covers rebuilding, retiming and translating them.
@@ -895,6 +947,10 @@ Checked against the London game's real box score: a defense's takeaways are now 
 ## Quieter boost shading, livelier player search — 2026-10-04
 
 The bands that shade boost moments on the PowerScore chart no longer print the boost's name inside the chart (hovering still names it), and the Fantasy roster search shows one of the game list's own loading lines while it looks for players instead of a fixed message, drawn once per search so a screen reader isn't handed a new one on every keystroke.
+
+## SECURITY.md, the README and the bug report form catch up — 2026-10-04
+
+The supported-versions footnote in `SECURITY.md` now counts Firefox and Edge installs alongside Chrome's, and the README's feature list says "our sources" instead of naming the scoreboard API. The bug report form's version placeholder reads 3.0.0.
 
 ## Everything is 3.0.0 — 2026-10-04
 
@@ -1008,6 +1064,10 @@ Before a game starts, a Matchup tab shows each team's last five results, how the
 
 The guide's Best time to watch band now goes mostly by how many games are on at once, since that's when ArenaSwap is most useful, instead of by how late in their games they are. Late game counts for a quarter of each game's weight, enough to pick the end of a stretch where the same games run all afternoon but never enough to beat a moment with more games on.
 
+## The Guide's best-time window holds still — 2026-10-02
+
+Once the best window was under way it printed from the current minute, so "3:47 PM–4:17 PM" crept forward and said PM twice; it now snaps outward to five minutes and is formatted with `Intl`'s `formatRange`, as "3:45 – 4:20 PM" or "15:45–16:20". The Guide's times and day pager follow the display language through the popup's `LocaleContext`, and a bar's tooltip joins its teams with the locale's `guide.at` instead of a hard-coded "@".
+
 ## The debug panel matches the rest of the popup — 2026-10-02
 
 The heart's hidden debug panel no longer sits in its own fixed-height scroll box, where a three-column league grid wider than the popup gave it a sideways scrollbar. It now flows with the popup's scroll and is laid out like the settings pages, with Bootstrap-icon section headings, label and value rows, plain coloured mode words in place of badges, PowerScore progress bars, and theme colours so it follows light mode.
@@ -1044,6 +1104,42 @@ Tip-off and the final whistle no longer throw you back to Overview, the overview
 
 The notices above the list share one surface that reads in both themes, Retry and Refresh show they're working, the no-games joke stays quiet when the load failed, and Up Next cards drop the day the pager already names. Cards stop twitching and blinking (tabular PowerScore figures, a still live dot, a glow that eases between team colours, one delay label instead of two), the star gets a 24px target, final cards lose the stale betting line, and the period label, the timeouts plural and every date now speak the popup's language. The shared Translator in `packages/ui` takes a plural count the way the extension's `i18n.t` does, and overtime reads OT, 2OT, 3OT to match the box score.
 
+## Switch notifications replace each other instead of piling up — 2026-10-02
+
+Switch and Standby Stream notifications now share one id, so each one replaces the last instead of a long night leaving a separate entry for every switch in the OS notification centre. Chrome, Edge and Firefox all replace a showing notification when another arrives under its id, so anything new that notifies on a switch should reuse `switchNotificationId`.
+
+## The popup, onboarding and the Standby Stream guide open in place — 2026-10-02
+
+The popup's first view and onboarding no longer slide in sideways as if you had navigated to them, and the Standby Stream guide no longer sits blank for half a second waiting on a logo fade it doesn't have; its second page also gains a Back button. Onboarding's step 2 Next now moves on before the rosters load, with only the newest roster request allowed to land, a failed roster fetch offers Retry alone, and the tour previews up to four of your own enabled leagues with a translated LIVE. The tour keeps its slide, because it always opens from a button.
+
+## The popup tells the page its language — 2026-10-02
+
+The popup now sets `<html lang>` from `displayLocale` before it renders, so screen readers read German, Japanese or Korean strings with the right voice, and `text-uppercase` and hyphenation follow that language. The Guide uses the same helper, so a language we don't ship is tagged as the English it falls back to.
+
+## The review prompt waits behind tab suggestions — 2026-10-02
+
+The review prompt stays away while there are tab suggestions to review, because the two notices stacked above the first game pushed the first live card off a 560px popup. It comes back once the suggestions are dealt with.
+
+## Focus rings and two light-mode stragglers use the real colours — 2026-10-02
+
+A keyboard-focused game card now rings in `bs.$primary` instead of a Tailwind orange, the breakdown's help icons and game boost field focus in orange rather than indigo, and those help icons now clear 3:1 on the light card. The "pick your leagues" heading and the toast close button follow the light theme instead of staying white.
+
+## Loading lines end in one ellipsis, and the league buttons say what they do — 2026-10-02
+
+Every loading line, the hyperdrive and Ludicrous Speed lines and the tour's watching caption (118 strings per locale) ended in three full stops in eight locales, and now end in "…" as the CJK locales already did. The per-sport league buttons read Select all and Clear instead of "all" and "none" in every locale, and the 0–0 pro tip's scorelines get an en dash.
+
+## A postponed game's poster stops counting down — 2026-10-02
+
+The pre-game poster always drew the start countdown, so a postponed game showed "Postponed" over a clock still ticking toward the old start, or "Starts soon" once that time had passed. The countdown now steps aside whenever there's a status to show, the rule the sticky bar already followed.
+
+## The win probability tooltip lists the away team first — 2026-10-02
+
+The chart declared its series home first, so hovering listed the teams in the reverse of the legend and hero; the tooltip now reads away then home. Game Info's weather line joins with the same bullet as the networks row, and the box score's Show all button carries `aria-expanded`.
+
+## The footer heart gets a plain cursor, and the score roll times its cleanup — 2026-10-02
+
+The footer heart that hides the debug panel was styled with Tailwind classes the extension never compiles, so it showed a pointer cursor that invited clicks; a `.popup-signature-heart` rule now sets its cursor, reset and margins. `FlipScore` removes the outgoing digit on `motionDuration.base`, the 240ms the roll itself runs on, instead of a literal 350ms.
+
 ## The website sweats the small stuff — 2026-10-02
 
 A polish pass over the docs site: buttons keep their colour when pressed and show a focus ring, the top nav marks where you are, wide tables scroll on phones, anchors land below the fixed header, docs links keep you in your language, the frame around the English docs and release notes is translated in all 12 locales with dates formatted per locale, and headlines balance their line breaks. The site's own copy no longer names its data source outside the legal pages, and the fine print, small dates, skip link, Escape-to-close menu and a 180px touch icon bring it up to AA. In-article links are rewritten by a Sätteri hast plugin in `src/lib/relativeDocLinks.ts`, since Astro 7's default Markdown processor ignores `rehypePlugins`.
@@ -1051,6 +1147,26 @@ A polish pass over the docs site: buttons keep their colour when pressed and sho
 ## The contribution docs describe this repo again — 2026-10-02
 
 CONTRIBUTING.md had drifted into describing Firebase, an apps/web workspace and a ban on the Jest and Cypress suites the repo actually runs; it now matches the real workspaces, tooling, everything command, 12-locale rule and robotic label, with its governance voice unchanged. The issue templates are now issue forms, joined by a translation form and a pull request template, and Code of Conduct reports go to a channel that exists.
+
+## The share image fits link previews — 2026-10-02
+
+`social-card.png` is now 1200×630 (about 1.91:1) instead of 1400×560, so Facebook, LinkedIn, iMessage and X previews stop cropping its sides. The popup in it shows today's team-coloured cards and was rendered from the fixed store screenshot 1, so its small print no longer names our sources.
+
+## Every store screenshot page gets a fresh export — 2026-10-02
+
+All nine screenshot pages are exported again into `marketing/img` at 1280×800 and 2x, and pages 6 to 9 get PNGs for the first time; page 5 exports as `4-5`, since `5.png` is the wordmark. The pages were fixed first: crests use the abbreviation paths our sources send instead of numeric ids whose dark variants 404, a small `ScreenshotCrests` script settles each crest so team initials stop showing through, the tabs and network lines name real broadcasters, and page 5 says scores come from our sources.
+
+## The English store name has its space back — 2026-10-02
+
+The English extension and store name read "MarchMadness", the only one of twelve locales that ran the words together. With the space it is 64 characters, inside the 75 the stores allow.
+
+## The site stops moving things it shouldn't — 2026-10-02
+
+`.feature-card` no longer lifts on hover, since none of its uses are clickable, and the landing page's live dot no longer pulses. The PowerScore headline's rotating league is `aria-hidden`, so screen readers hear the sentence it settles on instead of twelve league names, and the orange dots skip decimals and version numbers and now paint the ideographic full stop in the Japanese and Chinese headlines.
+
+## The site's page heads and the 2.0 release note fill their gaps — 2026-10-02
+
+Every page gains `theme-color`, `og:site_name`, `og:image` dimensions and an `og:locale` in the `language_TERRITORY` form Open Graph expects (en_US rather than en), and a release note's lead image gets its size from the PNG header at build time, so the text under it stops jumping. The 2.0.0 note's sections are `##` so the side outline lists them, two unreferenced images and a stray `.gitkeep` leave `public/`, the scroll-reveal stagger runs off the motion scale with one observer instead of two, and an island whose site bundle lacks a card string falls back to the shared English.
 
 ## Cards glide when the order changes — 2026-10-02
 
