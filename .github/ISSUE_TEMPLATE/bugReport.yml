@@ -23,6 +23,8 @@ body:
         - Popup (game list, cards, detail screen, settings)
         - Guide
         - Onboarding or tour
+        - Multiview (Chrome and Edge)
+        - Settings backup or profiles
         - Tab switching or background service worker
         - PowerScore (packages/powerscore)
         - Game data or scores (packages/sideline)

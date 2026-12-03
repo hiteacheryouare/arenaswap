@@ -10,8 +10,8 @@ originals:
 
 | File | Feeds | Limit |
 | --- | --- | --- |
-| `name_long.txt` | Chrome Web Store listing title | 75 characters max — this is also the hard cap on the manifest `name` field, so a name that fits here also fits there |
-| `short_summary_chrome.txt` | Chrome Web Store short description | 132 characters max |
+| `name_long.txt` | Store listing title; a copy of `extName` in `apps/extension/locales/<locale>.json`, which is what every browser shows | 75 characters max, the manifest `name` cap |
+| `short_summary_chrome.txt` | Chrome Web Store short description; a copy of `extDescription` in the same locale file | 132 characters max |
 | `short_summary_edge_ff.txt` | Edge / Firefox short description | no hard cap; keep it near the English length (~200 characters) |
 | `desc_long.md` | The full store description, all stores | 16,000 characters max |
 

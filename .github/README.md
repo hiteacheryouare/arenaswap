@@ -42,7 +42,7 @@
 
 ---
 
-ArenaSwap watches every live game across 31 leagues and automatically switches your browser tab to the most exciting one. It runs on **PowerScore**, a real-time excitement algorithm built from closeness, momentum, lead changes, late-game pressure, and comebacks.
+ArenaSwap watches every live game across 31 leagues and automatically switches your browser tab to the most exciting one. It runs on **PowerScore**, a real-time excitement algorithm built from closeness, late-game pressure, momentum, lead changes, and comebacks, with a mode for close games, one for blowouts, and one for your fantasy players.
 
 <div align="center">
   <img src="../apps/extension/marketing/img/demo-live-games.png" alt="Live Games view" width="150">
@@ -60,6 +60,7 @@ ArenaSwap watches every live game across 31 leagues and automatically switches y
 
 - **Auto-Switch:** Switches to the best live game and unmutes it
 - **PowerScore:** Real-time 0–100 excitement score built from five signals and a set of boosts and penalties; switch off a signal you disagree with
+- **Scoring modes:** Classic for close, late, swinging games; Blowouts for beatdowns (name your rivals and theirs come first); Fantasy for games with your players in them, up to 50 across the NFL, NBA, WNBA, MLB, and NHL; Custom for a different mode per league
 - **Guide:** A full-day timeline of every game with a heat curve, so you can see the good windows before they arrive
 - **Game detail:** Box score, standings, win probability, and PowerScore charted over time, plus the live at-bat, drive, and latest play
 - **Tab suggestions:** Spots the game streams already open in your tabs and offers to assign them for you
@@ -67,10 +68,13 @@ ArenaSwap watches every live game across 31 leagues and automatically switches y
 - **Game Boost:** Add points to a game's PowerScore so it wins more switches
 - **Standby Stream:** A backup stream, like a highlight show or pregame, for when no game is exciting
 - **Multiview:** Split screen when two or more games are exciting at once (Chrome and Edge)
-- **Leagues & Favorites:** Enable any of 31 leagues across 6 sports; star your teams for a built-in PowerScore bonus
-- **Tuning:** Sensitivity, switch cooldown, switch delay, postseason weighting, and optional switch notifications
+- **Leagues & Favorites:** Enable any of 31 leagues across 6 sports, each one staked out by our spies; star your teams for a built-in PowerScore bonus
+- **Tuning:** Sensitivity, switch cooldown, switch delay, content-aware switching (waits for a break in play), postseason boost, and optional switch notifications
+- **Profiles & backup:** Keep one setup for football Sundays and another for playoff basketball, then export any of them as a file to move to another browser
+- **Boss button:** One click, or Alt+Shift+X, mutes your games, pauses auto-switching, and opens a page that looks like work
+- **Light and dark:** Follows your system, or stays on the one you pick
 - **12 languages:** English, Spanish, French, German, Italian, Portuguese (BR and PT), Japanese, Korean, Filipino, and Chinese (Simplified and Traditional)
-- **Private by default:** No account, no tracking, no ads. Scores come straight from our sources (public scoreboards, no binoculars required); everything else runs locally
+- **Private by default:** No account, no tracking, no ads. Nothing about what you watch is sent anywhere
 
 ## Development
 

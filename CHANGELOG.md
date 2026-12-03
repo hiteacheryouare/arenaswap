@@ -5,6 +5,10 @@
 > git history hold everything else. An entry that wants more than that wants an issue or a source
 > comment instead. Do not match the length of whatever you see below; match this rule.
 
+## Store listing, README and templates catch up with 3.0 — 2026-12-03
+
+The store description gains the Guide and Up Next, tab suggestions, content-aware switching, the boss button, themes, Rivals and college filters, and corrects the Multiview default to 55. The README picks up scoring modes, profiles, the boss button and themes, the issue templates offer Multiview and the backup page, and the tabs, storage and notifications justifications now match what the extension actually does. `name_long.txt` and `short_summary_chrome.txt` in every locale are now copies of the manifest's `extName` and `extDescription`, which is what browsers show.
+
 ## Up and Down scroll past the game detail tabs — 2026-12-03
 
 With a detail tab focused, Up and Down now scroll the popup instead of switching tabs, while Left, Right, Home and End still move along the strip. Bootstrap's tab plugin treats all four arrows the same on a horizontal strip, so `detailTabs` stops the vertical two at the list before the plugin sees them.

@@ -32,3 +32,8 @@ liga-mx
 olympics
 softball
 world-baseball-classic
+wnba
+premier-league
+world-cup
+college-basketball
+split-screen
