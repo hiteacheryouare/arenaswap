@@ -466,6 +466,56 @@ describe('GET_STATE with forceRefresh', () => {
 	});
 });
 
+describe('REFRESH_SCOREBOARDS from the debug panel', () => {
+	const polledLeagues = () => fetchMock.mock.calls
+		.flatMap((args: unknown[]) => (Array.isArray(args[0]) ? args[0] as string[] : []));
+
+	const liveGame: Game = {
+		id: 'g1',
+		league: 'nba' as LeagueId,
+		sportType: 'basketball',
+		status: 'in',
+		homeTeam: { id: 'h', name: 'Home', abbreviation: 'HOM', score: 5 },
+		awayTeam: { id: 'a', name: 'Away', abbreviation: 'AWY', score: 4 },
+		period: 4,
+		clockSeconds: 60,
+	};
+
+	test('polls every followed league right away', async () => {
+		await loadBackground({ prefs: { enabledLeagues: ['nba' as LeagueId, 'nhl' as LeagueId] } });
+
+		await sendMessage({ type: 'REFRESH_SCOREBOARDS' });
+
+		expect(polledLeagues()).toEqual(expect.arrayContaining(['nba', 'nhl']));
+	});
+
+	test('leaves every league polling on its own schedule afterwards', async () => {
+		await loadBackground({ prefs: { enabledLeagues: ['nba' as LeagueId] } });
+		await sendMessage({ type: 'REFRESH_SCOREBOARDS' });
+
+		fetchMock.mockClear();
+		jest.advanceTimersByTime(pollIntervalMs * 2 + 5_000);
+		await drain();
+
+		expect(polledLeagues()).toContain('nba');
+	});
+
+	test('reads the fresh scores without switching tabs', async () => {
+		await loadBackground({
+			prefs: { enabled: true, enabledLeagues: ['nba' as LeagueId], cooldownSeconds: 0, sensitivity: 7, switchDelaySeconds: 0, notificationsEnabled: false },
+			tabRegistry: [{ gameId: 'g1', tabId: 2 }],
+			openTabIds: [1, 2],
+			activeTabId: 1,
+		});
+		fetchMock.mockResolvedValue({ games: [liveGame], leagueLogos: {}, shedLeagues: [] });
+
+		await sendMessage({ type: 'REFRESH_SCOREBOARDS' });
+
+		expect((await sendMessage({ type: 'GET_DEBUG_STATE' }) as { liveGameCount: number }).liveGameCount).toBe(1);
+		expect(tabsUpdate).not.toHaveBeenCalledWith(2, { active: true });
+	});
+});
+
 describe('win probability polling', () => {
 	const liveGame: Game = {
 		id: 'g1',

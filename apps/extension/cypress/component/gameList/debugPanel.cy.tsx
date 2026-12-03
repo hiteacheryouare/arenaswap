@@ -31,12 +31,22 @@ const debugState = (now: number): DebugState => ({
 
 const emptyArea = { get: () => Promise.resolve({}) };
 
+let sentTypes: string[] = [];
+let finishRefresh: () => void = () => {};
+
+const answer = ({ type }: { type: string }) => {
+	sentTypes.push(type);
+	if (type === 'REFRESH_SCOREBOARDS') return new Promise<void>(resolve => { finishRefresh = resolve; });
+	return Promise.resolve(debugState(Date.now()));
+};
+
 const installBrowser = () => {
+	sentTypes = [];
 	(window as unknown as Record<string, unknown>).browser = {
 		runtime: {
 			id: 'arenaswap-test',
 			getManifest: () => ({ version: '3.0.0', manifest_version: 3, permissions: ['tabs', 'declarativeNetRequestWithHostAccess'] }),
-			sendMessage: () => Promise.resolve(debugState(Date.now())),
+			sendMessage: answer,
 			getPlatformInfo: () => Promise.resolve({ os: 'mac', arch: 'arm' }),
 		},
 		storage: { sync: emptyArea, local: emptyArea, session: emptyArea },
@@ -89,6 +99,20 @@ describe('the debug panel', () => {
 			expect(text).to.contain('## Permissions\nMultiview access: Granted');
 			expect(text).to.contain('NHL: dormant · 300.0s · no good poll yet · 2 failed');
 			expect(text).to.contain('## Storage\nSync: 0 keys');
+		});
+	});
+
+	it('polls every league on demand and reloads the panel once it lands', () => {
+		openPanel();
+		cy.get('button[aria-label="Poll every league now"]').click();
+		cy.get('button[aria-label="Poll every league now"]').should('be.disabled');
+		cy.wrap(sentTypes).should('include', 'REFRESH_SCOREBOARDS').then(() => {
+			const loadsBefore = sentTypes.filter(type => type === 'GET_DEBUG_STATE').length;
+			finishRefresh();
+			cy.get('button[aria-label="Poll every league now"]').should('not.be.disabled');
+			cy.wrap(sentTypes).should(types => {
+				expect(types.filter(type => type === 'GET_DEBUG_STATE').length).to.be.greaterThan(loadsBefore);
+			});
 		});
 	});
 });

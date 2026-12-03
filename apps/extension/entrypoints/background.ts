@@ -1305,6 +1305,12 @@ export default defineBackground(() => {
 		}
 	};
 
+	const pollEveryLeagueNow = async () => {
+		stopLeaguePolling();
+		await Promise.all(prefs.enabledLeagues.map(leagueId => tickLeague(leagueId, false)
+			.catch(err => logWarn(`The ${leagueId} poll hit a snag.`, err))));
+	};
+
 	const refreshScores = async (allowTabSwitch = true): Promise<void> => {
 		if (inFlightRefresh) return inFlightRefresh;
 		inFlightRefresh = tick(allowTabSwitch).finally(() => {
@@ -1658,6 +1664,10 @@ export default defineBackground(() => {
 					leagueFailures: Object.fromEntries(leagueFailureCounts),
 				};
 			});
+		}
+
+		if (msg.type === 'REFRESH_SCOREBOARDS') {
+			return stateReady.then(() => (demoMode ? refreshScores(false) : pollEveryLeagueNow()));
 		}
 
 		if (msg.type === 'GET_GUIDE_SLATE') {

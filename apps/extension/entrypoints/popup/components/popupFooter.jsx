@@ -64,11 +64,12 @@ const DRow = ({ label, value, wide }) => (
 	</div>
 );
 
-const Section = ({ title, icon, children }) => (
+const Section = ({ title, icon, action, children }) => (
 	<section className='debug-section'>
 		<div className='fw-bold popup-section-label'>
 			<i className={`bi bi-${icon}`} />
 			{title}
+			{action}
 		</div>
 		{children}
 	</section>
@@ -81,6 +82,7 @@ const popupFooter = ({ ready = true, holdMs = 0, entrance = 'fade' }) => {
 	const [showDebug, setShowDebug] = useState(false);
 	const [debug, setDebug] = useState(null);
 	const [copyLabel, setCopyLabel] = useState('Copy all');
+	const [refreshing, setRefreshing] = useState(false);
 	const debugPanel = useRef(null);
 	const copyTimer = useRef(null);
 	const heartClicks = useRef(0);
@@ -159,6 +161,13 @@ const popupFooter = ({ ready = true, holdMs = 0, entrance = 'fade' }) => {
 		copyTimer.current = setTimeout(() => setCopyLabel('Copy all'), 2000);
 	};
 
+	const refreshScoreboards = async () => {
+		setRefreshing(true);
+		await attempt(() => browser.runtime.sendMessage({ type: 'REFRESH_SCOREBOARDS' }), null);
+		await loadDebug();
+		setRefreshing(false);
+	};
+
 	useEffect(() => () => {
 		clearTimeout(heartTimer.current);
 		clearTimeout(copyTimer.current);
@@ -201,7 +210,22 @@ const popupFooter = ({ ready = true, holdMs = 0, entrance = 'fade' }) => {
 
 					{bg ? (
 						<>
-							<Section title='Polling' icon='arrow-repeat'>
+							<Section
+								title='Polling'
+								icon='arrow-repeat'
+								action={(
+									<button
+										type='button'
+										className='btn btn-link p-0 ms-auto fg-secondary debug-refresh'
+										onClick={refreshScoreboards}
+										disabled={refreshing}
+										aria-label='Poll every league now'
+										title='Poll every league now'
+									>
+										<i className='bi bi-arrow-clockwise' />
+									</button>
+								)}
+							>
 								<div className='debug-row'>
 									<span className='debug-label'>Mode</span>
 									<span className='debug-value'><ModeText mode={bg.demoMode ? 'demo' : 'live'} /></span>

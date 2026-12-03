@@ -25,6 +25,10 @@ With a detail tab focused, Up and Down now scroll the popup instead of switching
 
 Every direct dependency is on its newest release, including the two majors: `@vitejs/plugin-react` 6 in the film (it only dropped Babel options we never passed) and `satteri` 0.11 on the website (our three HAST plugins needed no change). Bootstrap stays on `6.0.0-alpha.2`, still the newest v6, and the `@webext-core/fake-browser` and `shell-quote` overrides are gone because wxt now asks for fake-browser 2 and nothing installs shell-quote. oxlint 1.96 flags helpers inside test `describe` blocks, so `unicorn/consistent-function-scoping` is off for tests, and the guide and backup page stop calling `new Date()` during render.
 
+## The debug panel can poll every league on demand — 2026-12-02
+
+The Polling header in the debug panel has a refresh button that fires every followed league's scoreboard poll at once (`REFRESH_SCOREBOARDS`), then reloads the panel. Each league reschedules itself from that poll, and the fresh scores never switch tabs on their own; the next regular poll makes that call. In demo mode it ticks the simulator instead.
+
 ## The website runs on Bootstrap alone — 2026-12-02
 
 Tailwind is gone from the docs site: its colour and font tokens are now the Bootstrap tokens they were standing in for, and the few preflight resets that still showed live in `_reboot.scss`. Orange text uses the primary ink, so it reads at full contrast in light mode, and code finally renders in Lekton. Frames that restore the popup palette now get it all the way down, so the home page's chart tiles take the popup's grey.

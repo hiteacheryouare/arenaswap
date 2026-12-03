@@ -469,6 +469,10 @@ export interface GetDebugStateMessage {
 	type: 'GET_DEBUG_STATE';
 }
 
+export interface RefreshScoreboardsMessage {
+	type: 'REFRESH_SCOREBOARDS';
+}
+
 export interface GetGuideSlateMessage {
 	type: 'GET_GUIDE_SLATE';
 	force?: boolean;
@@ -523,6 +527,7 @@ export type ExtensionMessage =
 	| SetStandbyStreamTabMessage
 	| BossButtonMessage
 	| GetDebugStateMessage
+	| RefreshScoreboardsMessage
 	| GetGuideSlateMessage
 	| GuideSlateUpdatedMessage
 	| GetMultiviewMessage

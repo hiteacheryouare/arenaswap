@@ -2583,6 +2583,27 @@
 		.debug-copy {
 			--as-btn-font-size: 1em;
 		}
+
+		.debug-refresh {
+			--as-btn-font-size: 1em;
+			line-height: 1;
+
+			.bi {
+				display: inline-block;
+			}
+
+			&:disabled .bi {
+				animation: debugRefreshSpin 0.8s linear infinite;
+			}
+		}
+	}
+
+	@keyframes debugRefreshSpin {
+		to { transform: rotate(360deg); }
+	}
+
+	@include m.reduced-motion {
+		.popup-debug-panel .debug-refresh:disabled .bi { animation: none; }
 	}
 
 	$signature-colors: #fdb913, #f36f21, #c9234a, #645faa, #0089cf, #0db14b;
