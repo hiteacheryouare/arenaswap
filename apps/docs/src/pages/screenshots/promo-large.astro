@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import './_screenshot.scss';
 import { metsNight } from './_data/moments';
-import ScreenshotCard from '../../components/ScreenshotCard';
+import ScreenshotPopup from '../../components/ScreenshotPopup';
 import ScreenshotCrests from '../../components/ScreenshotCrests.astro';
 import logoImg from '../../assets/full_logo_white_on_transparent.svg';
 import metsWalkoff from '../../assets/screenshots/mets-walkoff.jpg';
@@ -45,26 +45,7 @@ const [detNym, sdMil] = metsNight.games;
 
 				<div class='popup-overlay'>
 					<div class='popup'>
-						<div class='popup-inner'>
-							<div class='popup-header'>
-								<Image src={logoImg} alt='ArenaSwap' class='popup-logo' />
-								<div class='popup-header-right'>
-									<i class='bi bi-incognito popup-header-icon'></i>
-									<i class='bi bi-calendar-week popup-header-icon'></i>
-									<i class='bi bi-question-circle popup-header-icon'></i>
-									<i class='bi bi-gear-fill popup-header-icon'></i>
-									<div class='popup-switch'>
-										<div class='popup-switch-thumb'></div>
-									</div>
-								</div>
-							</div>
-
-							<div class='popup-section-title'>Active Tabs</div>
-
-							<div class='popup-league-label'>MLB</div>
-							<ScreenshotCard game={detNym.game} excitementResult={detNym.excitementResult} tabLabel='Tab 1: SNY' />
-							<ScreenshotCard game={sdMil.game} excitementResult={sdMil.excitementResult} tabLabel='Tab 2: MLB.TV' />
-						</div>
+						<ScreenshotPopup entries={[{ game: detNym.game, excitementResult: detNym.excitementResult, tab: 'SNY' }, { game: sdMil.game, excitementResult: sdMil.excitementResult, tab: 'MLB.TV' }]} />
 					</div>
 				</div>
 			</div>
@@ -145,7 +126,6 @@ const [detNym, sdMil] = metsNight.games;
 			height: 8px;
 			border-radius: 50%;
 			background: #e53935;
-			animation: popup-live-pulse 1.5s ease-in-out infinite;
 		}
 
 		.corner-score {

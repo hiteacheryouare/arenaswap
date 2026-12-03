@@ -7,7 +7,7 @@
 
 ## Every screenshot shows a real game — 2026-12-03
 
-The README shots, store pages 1–4, the flyers and the promo tiles are retaken from real 2026 games (Eagles at Cowboys on Thanksgiving, World Series Game 4, the Mets' walk-off, the national title game and more), replayed through the real extension at the moment each play happened, and two new store pages cover the Guide and game detail. Each page's photo is a CC0 or CC BY shot of the game on its card, credited in the frame and in `marketing/README.md`, and the card data lives in `screenshots/_data` as the extension's own exports. The screenshot pages also load the full icon set now, so the popup header's icons finally show up.
+The README shots, store pages 1–4, the flyers and the promo tiles are retaken from real 2026 games (Eagles at Cowboys on Thanksgiving, World Series Game 4, the Mets' walk-off, the national title game and more), replayed through the real extension at the moment each play happened, and two new store pages cover the Guide and game detail. Each page's photo is a CC0 or CC BY shot of the game on its card, credited in the frame and in `marketing/README.md`, and the card data lives in `screenshots/_data` as the extension's own exports. Every popup in those pages is drawn by the real popup's own header, title bar, league tiles and tab picker, in the order the real list sorts them, so the frames can't drift from what the extension shows.
 
 ## Store listing, README and templates catch up with 3.0 — 2026-12-03
 

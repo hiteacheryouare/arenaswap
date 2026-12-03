@@ -2,7 +2,7 @@
 import './_screenshot.scss';
 import { Image } from 'astro:assets';
 import { finalFour } from './_data/moments';
-import ScreenshotCard from '../../components/ScreenshotCard';
+import ScreenshotPopup from '../../components/ScreenshotPopup';
 import ScreenshotCrests from '../../components/ScreenshotCrests.astro';
 import logoImg from '../../assets/full_logo_white_on_transparent.svg';
 import finalFourPhoto from '../../assets/screenshots/final-four.jpg';
@@ -67,25 +67,7 @@ import finalFourPhoto from '../../assets/screenshots/final-four.jpg';
 
 				<div class='fl-popup-anchor'>
 					<div class='popup'>
-						<div class='popup-inner'>
-							<div class='popup-header'>
-								<Image src={logoImg} alt='ArenaSwap' class='popup-logo' />
-								<div class='popup-header-right'>
-									<i class='bi bi-incognito popup-header-icon'></i>
-									<i class='bi bi-calendar-week popup-header-icon'></i>
-									<i class='bi bi-question-circle popup-header-icon'></i>
-									<i class='bi bi-gear-fill popup-header-icon'></i>
-									<div class='popup-switch'><div class='popup-switch-thumb'></div></div>
-								</div>
-							</div>
-							<div class='popup-section-title'>Active Tabs</div>
-							<div class='popup-league-label'>NCAA BASKETBALL</div>
-							<ScreenshotCard game={finalFour.games[0].game} excitementResult={finalFour.games[0].excitementResult} tabLabel='Tab 2: TBS' />
-							<div class='popup-league-label'>NHL</div>
-							<ScreenshotCard game={finalFour.games[1].game} excitementResult={finalFour.games[1].excitementResult} tabLabel='Tab 3: FanDuel Sports Network' />
-							<div class='popup-league-label'>MLB</div>
-							<ScreenshotCard game={finalFour.games[2].game} excitementResult={finalFour.games[2].excitementResult} tabLabel='Tab 4: MLB.TV' />
-						</div>
+						<ScreenshotPopup entries={[{ game: finalFour.games[0].game, excitementResult: finalFour.games[0].excitementResult, tab: 'TBS' }, { game: finalFour.games[1].game, excitementResult: finalFour.games[1].excitementResult, tab: 'FanDuel Sports Network' }]} />
 					</div>
 				</div>
 			</div>
@@ -284,7 +266,6 @@ import finalFourPhoto from '../../assets/screenshots/final-four.jpg';
 		.fl-live-dot {
 			width: 5px; height: 5px;
 			border-radius: 50%; background: #fff;
-			animation: popup-live-pulse 1.5s ease-in-out infinite;
 		}
 
 		.fl-popup-anchor {

@@ -2,9 +2,8 @@
 import { Image } from 'astro:assets';
 import './_screenshot.scss';
 import { titleGame } from './_data/moments';
-import ScreenshotCard from '../../components/ScreenshotCard';
+import ScreenshotPopup from '../../components/ScreenshotPopup';
 import ScreenshotCrests from '../../components/ScreenshotCrests.astro';
-import logoImg from '../../assets/full_logo_white_on_transparent.svg';
 const [connMich, housCol] = titleGame.games;
 ---
 <!doctype html>
@@ -44,8 +43,8 @@ const [connMich, housCol] = titleGame.games;
 							<span>MLB.TV</span>
 						</div>
 						<div class='bg-tab'>
-							<div class='favicon-mini' style='background:#000;'>H</div>
-							<span>NHL.tv</span>
+							<div class='favicon-mini' style='background:#FF0000;'>Y</div>
+							<span>YouTube TV</span>
 						</div>
 					</div>
 				</div>
@@ -53,52 +52,8 @@ const [connMich, housCol] = titleGame.games;
 
 			<div class='popup-stage'>
 				<div class='popup popup-large'>
-					<div class='popup-inner'>
-						<div class='popup-header'>
-							<Image src={logoImg} alt='ArenaSwap' class='popup-logo' />
-							<div class='popup-header-right'>
-								<i class='bi bi-incognito popup-header-icon'></i>
-								<i class='bi bi-calendar-week popup-header-icon'></i>
-								<i class='bi bi-question-circle popup-header-icon'></i>
-								<i class='bi bi-gear-fill popup-header-icon'></i>
-								<div class='popup-switch'>
-									<div class='popup-switch-thumb'></div>
-								</div>
-							</div>
-						</div>
-
-						<div class='popup-section-title'>Active Tabs</div>
-
-						<div class='popup-league-label'>NCAA BASKETBALL</div>
-						<ScreenshotCard game={connMich.game} excitementResult={connMich.excitementResult} tabLabel='Tab 2: HBO Max' />
-
-						<div class='popup-league-label'>MLB</div>
-						<ScreenshotCard game={housCol.game} excitementResult={housCol.excitementResult} tabLabel='Assign a tab' />
-					</div>
+					<ScreenshotPopup entries={[{ game: connMich.game, excitementResult: connMich.excitementResult, tab: 'HBO Max' }, { game: housCol.game, excitementResult: housCol.excitementResult, menu: [{ title: 'Prime Video' }, { title: 'HBO Max', league: connMich.game.league, inUse: true }, { title: 'MLB.TV', league: housCol.game.league }, { title: 'YouTube TV' }] }]} />
 				</div>
-
-				<div class='menu show menu-fake'>
-					<div class='menu-item disabled'>
-						<i class='bi bi-1-circle'></i>
-						<span>Tab 1: Prime Video</span>
-						<span class='in-use'>(in use)</span>
-					</div>
-					<div class='menu-item disabled'>
-						<i class='bi bi-2-circle'></i>
-						<span>Tab 2: HBO Max</span>
-						<span class='in-use'>(in use)</span>
-					</div>
-					<div class='menu-item selected'>
-						<i class='bi bi-3-circle-fill'></i>
-						<span>Tab 5: MLB.TV</span>
-						<i class='bi bi-check2 menu-item-check'></i>
-					</div>
-					<div class='menu-item'>
-						<i class='bi bi-4-circle'></i>
-						<span>Tab 6: NHL.tv</span>
-					</div>
-				</div>
-
 			</div>
 		</div>
 	</div>
@@ -175,92 +130,23 @@ const [connMich, housCol] = titleGame.games;
 			position: absolute;
 			left: 50%;
 			top: 30px;
-			transform: translateX(-50%) scale(0.82);
+			transform: translateX(-50%) scale(0.92);
 			transform-origin: top center;
-			width: 360px;
+			width: 320px;
+			overflow: visible;
 			box-shadow:
 				0 0 0 1px rgba(255,255,255,0.08),
 				0 32px 80px rgba(0, 0, 0, 0.7),
 				0 0 80px rgba(247, 92, 3, 0.25);
 		}
 
-		.menu-fake {
-			display: block;
-			position: absolute;
-			left: calc(50% + 160px);
-			top: 340px;
-			width: 240px;
-			background: #ffffff;
-			border: 1px solid #d1d5db;
-			border-radius: 8px;
-			box-shadow:
-				0 12px 32px rgba(0,0,0,0.4),
-				0 0 0 1px rgba(0,0,0,0.04);
-			padding: 6px;
-			font-family: 'DM Sans', sans-serif;
-			z-index: 8;
-			transition: none;
+		.popup-large :global(.screenshot-popup.popup-container) {
+			overflow: visible;
 		}
 
-		.menu-fake::before {
-			content: '';
-			position: absolute;
-			top: 18px;
-			left: -7px;
-			width: 12px;
-			height: 12px;
-			background: #ffffff;
-			border-left: 1px solid #d1d5db;
-			border-bottom: 1px solid #d1d5db;
-			transform: rotate(45deg);
-		}
-
-		.menu-item {
-			display: flex;
-			align-items: center;
-			gap: 8px;
-			padding: 8px 10px;
-			border-radius: 5px;
-			font-size: 0.78rem;
-			color: #1f2937;
-			font-weight: 500;
-			white-space: normal;
-		}
-
-		.menu-item i.bi {
-			color: #6b7280;
-			font-size: 0.95rem;
-			flex-shrink: 0;
-		}
-
-		.menu-item span {
-			flex: 1;
-		}
-
-		.menu-item.disabled {
-			color: #9ca3af;
-		}
-
-		.menu-item.disabled .in-use {
-			font-size: 0.65rem;
-			color: #d1d5db;
-			font-weight: 500;
-		}
-
-		.menu-item.selected {
-			background: rgba(247,92,3,0.1);
-			color: #F75C03;
-			font-weight: 700;
-		}
-
-		.menu-item.selected i.bi {
-			color: #F75C03;
-		}
-
-		.menu-item i.menu-item-check {
-			align-self: center;
-			margin-block-start: 0;
-			font-size: 1rem;
+		.popup-large :global(.select-dropdown-menu.show) {
+			top: auto;
+			bottom: calc(100% + 4px);
 		}
 
 	</style>
