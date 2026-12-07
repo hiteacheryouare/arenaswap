@@ -1,4 +1,8 @@
 @use '@arenaswap/ui/src/motion' as m;
+
+@function bar-scaled($length) {
+	@return calc(#{$length} * var(--guide-bar-scale, 1));
+}
 @layer custom {
 	$guide-bg: var(--as-bg-body);
 	$guide-surface: var(--as-bg-1);
@@ -12,8 +16,7 @@
 	$guide-ink-faint: var(--as-faint);
 	$guide-rule: var(--guide-rule);
 	$guide-gridline: var(--guide-gridline);
-	$guide-row-height: 30px;
-	$guide-ruler-height: 2.5rem;
+	$guide-ruler-height: var(--guide-ruler-height, 40px);
 
 	:root {
 		--guide-bar-live: #2d333b;
@@ -32,7 +35,7 @@
 	}
 
 	.guide-page {
-		min-height: 100vh;
+		height: 100vh;
 		background: $guide-bg;
 		color: $guide-ink;
 		display: flex;
@@ -110,14 +113,10 @@
 		flex: 1;
 		min-width: 0;
 		overflow: auto;
-		display: flex;
-		align-items: stretch;
 	}
 
 	.guide-canvas {
 		position: relative;
-		flex-shrink: 0;
-		min-height: 100%;
 		display: flex;
 		flex-direction: column;
 	}
@@ -259,12 +258,7 @@
 		}
 	}
 
-	.guide-group-tail {
-		flex: 1;
-	}
-
-	.guide-league,
-	.guide-gutter-tail {
+	.guide-league {
 		position: sticky;
 		left: 0;
 		z-index: 5;
@@ -316,7 +310,7 @@
 	.guide-group-rows {
 		flex: 1;
 		min-width: 0;
-		padding: 0.4rem 0;
+		padding: var(--guide-group-padding, 0.4rem) 0;
 	}
 
 	.guide-row {
@@ -334,7 +328,6 @@
 
 	.guide-bar {
 		position: absolute;
-		top: 4px;
 		right: 0;
 		z-index: 2;
 		display: block;
@@ -342,7 +335,7 @@
 		border: 0;
 		background: none;
 		color: $guide-ink;
-		font-size: 0.72rem;
+		font-size: bar-scaled(0.72rem);
 		white-space: nowrap;
 		text-align: left;
 		pointer-events: none;
@@ -410,8 +403,8 @@
 
 	.guide-bar-live {
 		flex-shrink: 0;
-		width: 6px;
-		height: 6px;
+		width: bar-scaled(6px);
+		height: bar-scaled(6px);
 		border-radius: 50%;
 		background: #e53935;
 	}
@@ -448,23 +441,23 @@
 		left: var(--guide-gutter, 168px);
 		display: flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: bar-scaled(0.4rem);
 		width: max-content;
-		max-width: var(--guide-bar-width);
+		max-width: 100%;
 		height: 100%;
-		padding: 0 0.65rem;
+		padding: 0 bar-scaled(0.65rem);
 		overflow: clip;
 	}
 
 	.guide-bar-side {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.3rem;
+		gap: bar-scaled(0.3rem);
 	}
 
 	.guide-bar-time,
 	.guide-bar-status .game-status-clock {
-		font-size: 0.7rem;
+		font-size: bar-scaled(0.7rem);
 	}
 
 	.guide-bar-time {
@@ -474,10 +467,10 @@
 	.guide-bar-status {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.2rem;
-		margin-left: 0.15rem;
+		gap: bar-scaled(0.2rem);
+		margin-left: bar-scaled(0.15rem);
 		color: $guide-ink-dim;
-		font-size: 0.68rem;
+		font-size: bar-scaled(0.68rem);
 		font-weight: 600;
 	}
 
@@ -490,14 +483,14 @@
 	}
 
 	.guide-bar-status .inning-half-icon {
-		font-size: 0.55rem;
+		font-size: bar-scaled(0.55rem);
 	}
 
 	.guide-bar-score {
 		font-family: 'Geist', 'DM Sans', system-ui, sans-serif;
 		font-variant-numeric: tabular-nums;
 		font-weight: 700;
-		font-size: 0.78rem;
+		font-size: bar-scaled(0.78rem);
 		min-width: 1.4ch;
 	}
 
@@ -510,9 +503,9 @@
 	}
 
 	.guide-bar-network {
-		margin-left: 0.15rem;
+		margin-left: bar-scaled(0.15rem);
 		color: $guide-ink-dim;
-		font-size: 0.66rem;
+		font-size: bar-scaled(0.66rem);
 	}
 
 	.guide-crest-disc {
@@ -520,8 +513,8 @@
 		align-items: center;
 		justify-content: center;
 		flex-shrink: 0;
-		width: 1.15rem;
-		height: 1.15rem;
+		width: bar-scaled(1.15rem);
+		height: bar-scaled(1.15rem);
 		border-radius: 999px;
 		overflow: hidden;
 		box-shadow: 0 0 0 1px color-mix(in srgb, var(--as-overlay) 25%, transparent);
@@ -533,7 +526,7 @@
 	}
 
 	.guide-crest {
-		--as-avatar-size: 0.85rem;
+		--as-avatar-size: #{bar-scaled(0.85rem)};
 	}
 
 	.guide-crest-disc .guide-crest {
@@ -553,8 +546,8 @@
 
 	.guide-bar-star {
 		color: $guide-accent;
-		font-size: 0.6rem;
-		margin-left: 0.1rem;
+		font-size: bar-scaled(0.6rem);
+		margin-left: bar-scaled(0.1rem);
 	}
 	.guide-drawer {
 		flex: 0 0 calc(320px + 1px);

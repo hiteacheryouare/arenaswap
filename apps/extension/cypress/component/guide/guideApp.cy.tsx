@@ -27,6 +27,14 @@ const eagles = game('nfl-eagles', 'nfl', '2026-09-13T17:00:00Z', {
 const niners = game('nfl-niners', 'nfl', '2026-09-13T20:25:00Z');
 const sixers = game('nba-sixers', 'nba', '2026-09-14T23:00:00Z');
 
+const shortDay = [
+	game('nba-early', 'nba', '2026-09-13T17:00:00Z'),
+	game('nba-late', 'nba', '2026-09-13T19:30:00Z'),
+	game('nhl-one', 'nhl', '2026-09-13T17:00:00Z'),
+	game('nhl-two', 'nhl', '2026-09-13T17:00:00Z'),
+	game('nfl-night', 'nfl', '2026-09-13T18:00:00Z'),
+];
+
 const slateOf = (games: Game[]): GuideSlate => ({ games, leagueLogos: {}, monoLogos: {}, gameBoosts: {}, endTimes: {} });
 
 interface MountOptions {
@@ -35,6 +43,7 @@ interface MountOptions {
 	slateFault?: 'rejects' | 'refused';
 	atMs?: number;
 	state?: Partial<BackgroundState>;
+	size?: [number, number];
 }
 
 interface guideHandle {
@@ -48,9 +57,9 @@ interface guideHandle {
 	slateRequests: () => number;
 }
 
-const mountGuide = ({ deferSlate = false, games = [eagles, niners, sixers], slateFault, atMs = now, state }: MountOptions = {}) => {
+const mountGuide = ({ deferSlate = false, games = [eagles, niners, sixers], slateFault, atMs = now, state, size = [1280, 800] }: MountOptions = {}) => {
 	cy.clock(atMs, ['Date', 'setInterval', 'clearInterval']);
-	cy.viewport(1280, 800);
+	cy.viewport(...size);
 
 	const sentMessages: { type: string;[key: string]: unknown }[] = [];
 	const listeners: ((message: unknown) => void)[] = [];
@@ -126,7 +135,7 @@ const mountGuide = ({ deferSlate = false, games = [eagles, niners, sixers], slat
 };
 
 const openFirstGame = () => {
-	cy.get('.guide-bar-shape').first().click();
+	cy.get('.guide-bar-content').first().click();
 	cy.get('.guide-drawer').should('exist');
 };
 
@@ -310,7 +319,7 @@ describe('the guide page', () => {
 
 		cy.get('body').trigger('keydown', { key: 'Escape' });
 		cy.get('.guide-drawer[data-closing="true"]').should('exist');
-		cy.get('.guide-bar-shape').eq(1).click();
+		cy.get('.guide-bar-content').eq(1).click();
 
 		cy.get('.guide-drawer').should('exist').and('not.have.attr', 'data-closing');
 		cy.get('.guide-drawer').contains('nfl-niners Home').should('exist');
@@ -356,7 +365,7 @@ describe('the guide page', () => {
 
 	it('offers no tab picker on a scheduled game, and closes rather than going back', () => {
 		mountGuide();
-		cy.get("[data-game-id='nfl-niners'] .guide-bar-shape").click();
+		cy.get("[data-game-id='nfl-niners'] .guide-bar-content").click();
 		cy.get('.guide-drawer .gd-setup').should('exist');
 		cy.get('.guide-drawer select').should('not.exist');
 		cy.get('.guide-drawer .game-detail-back-button').should('contain.text', 'Close').find('.bi-x-lg').should('exist');
@@ -373,7 +382,7 @@ describe('the guide page', () => {
 
 	it('saves a star pressed on the drawer poster and tells the background', () => {
 		mountGuide();
-		cy.get("[data-game-id='nfl-niners'] .guide-bar-shape").click();
+		cy.get("[data-game-id='nfl-niners'] .guide-bar-content").click();
 		cy.get('.guide-drawer .gd-poster-star').first().click();
 
 		cy.get('.guide-drawer .gd-poster-star').first().should('have.attr', 'data-favorited', 'true');
@@ -387,5 +396,43 @@ describe('the guide page', () => {
 		mountGuide({ games: [sixers], atMs: tomorrow });
 		cy.get('.guide-bar').should('have.length', 1);
 		cy.get('.popup-no-games-wrap').should('not.exist');
+	});
+	it('stretches a short day to fill the tab across and down', () => {
+		mountGuide({ games: shortDay, size: [1600, 900] });
+		cy.get('.guide-scroller').should(([scroller]: JQuery<HTMLElement>) => {
+			const canvas = scroller!.querySelector('.guide-canvas')!.getBoundingClientRect();
+			expect(scroller!.scrollWidth, 'nothing to scroll sideways').to.be.at.most(scroller!.clientWidth);
+			expect(scroller!.scrollHeight, 'nothing to scroll down').to.be.at.most(scroller!.clientHeight);
+			expect(canvas.width, 'the hours reach the right edge').to.be.closeTo(scroller!.clientWidth, 1);
+			expect(canvas.height, 'the rows reach the bottom').to.be.closeTo(scroller!.clientHeight, 2);
+		});
+		cy.get('.guide-bar').first().should(([bar]: JQuery<HTMLElement>) => {
+			expect(bar!.getBoundingClientRect().height, 'bars grow with their rows').to.be.closeTo(22 * 2, 0.5);
+			expect(parseFloat(getComputedStyle(bar!).fontSize), 'text grows too').to.be.closeTo(0.72 * 16 * 2, 0.5);
+		});
+	});
+
+	it('stops the bars at twice their size on a light day, centred in rows that still fill the tab', () => {
+		mountGuide({ games: [eagles, niners], size: [1000, 900] });
+		cy.get('.guide-bar').should('have.length', 2).each(($bar: JQuery<HTMLElement>) => {
+			const row = $bar[0]!.closest('.guide-row')!.getBoundingClientRect();
+			const bar = $bar[0]!.getBoundingClientRect();
+			expect(row.height, 'the rows still fill the height').to.be.greaterThan(30 * 5);
+			expect(bar.height).to.be.closeTo(22 * 2, 0.5);
+			expect(parseFloat(getComputedStyle($bar[0]!).fontSize)).to.be.closeTo(0.72 * 16 * 2, 0.5);
+			expect(bar.top - row.top, 'centred in its row').to.be.closeTo(row.bottom - bar.bottom, 1);
+		});
+	});
+
+	it('holds the grid at its size while the drawer is open beside it', () => {
+		mountGuide({ games: shortDay, size: [1600, 900] });
+		cy.get('.guide-bar-shape').first().then(([shape]: JQuery<HTMLElement>) => {
+			const before = shape!.getBoundingClientRect().width;
+			cy.get('.guide-bar-content').first().click();
+			cy.get('.guide-drawer').should('exist');
+			cy.get('.guide-bar-shape').first().should(([after]: JQuery<HTMLElement>) => {
+				expect(after!.getBoundingClientRect().width).to.be.closeTo(before, 0.5);
+			});
+		});
 	});
 });

@@ -9,7 +9,7 @@ const mountEdge = ({ game, now, endedAt }: timeEdge) => {
 	cy.mount(
 		<div className='guide-page'>
 			<div className='guide-scroller'>
-				<GuideGrid bars={[bar]} band={null} leagueLogos={{}} now={now} minPlotPx={900} onOpen={cy.stub()} />
+				<GuideGrid bars={[bar]} band={null} leagueLogos={{}} now={now} onOpen={cy.stub()} />
 			</div>
 		</div>,
 	);

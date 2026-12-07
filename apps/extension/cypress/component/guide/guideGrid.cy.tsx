@@ -46,6 +46,20 @@ const mountGrid = (bars: guideBar[], showBand = true, width = 1280, nowValue: nu
 	);
 };
 
+const mountPage = (bars: guideBar[], width: number, height: number) => {
+	cy.viewport(width, height);
+	cy.mount(
+		<div className='guide-page'>
+			<header className='guide-header' />
+			<div className='guide-main'>
+				<div className='guide-scroller'>
+					<GuideGrid bars={bars} band={null} leagueLogos={{}} now={null} onOpen={() => {}} />
+				</div>
+			</div>
+		</div>,
+	);
+};
+
 describe('the guide grid', () => {
 	it('draws one bar per game', () => {
 		mountGrid(nflSunday());
@@ -366,16 +380,26 @@ describe('the guide grid', () => {
 		});
 	});
 
-	it('fills the width it is given on a short day', () => {
-		cy.viewport(1600, 800);
-		cy.mount(
-			<div className='guide-page'>
-				<div className='guide-scroller'>
-					<GuideGrid bars={[bar('only', 'nfl', '2026-09-14T00:00:00Z')]} band={null} leagueLogos={{}} now={null} minPlotPx={1600 - gutterPx} onOpen={() => {}} />
-				</div>
-			</div>,
-		);
-		cy.get('.guide-canvas').invoke('outerWidth').should('be.at.least', 1600);
+	it('scrolls inside the tab both ways once a day outgrows it, with the ruler and leagues pinned', () => {
+		const busy = Array.from({ length: 30 }, (_, i) => bar(`busy-${i}`, i % 2 ? 'nba' : 'nfl', new Date(Date.parse('2026-09-13T16:00:00Z') + i * 20 * 60_000).toISOString()));
+		mountPage(busy, 1000, 600);
+		cy.get('.guide-scroller').should(([scroller]) => {
+			const root = document.documentElement;
+			expect(root.scrollHeight, 'the tab itself does not scroll').to.be.at.most(root.clientHeight);
+			expect(scroller!.scrollHeight).to.be.greaterThan(scroller!.clientHeight);
+			expect(scroller!.scrollWidth).to.be.greaterThan(scroller!.clientWidth);
+			expect(scroller!.getBoundingClientRect().bottom).to.be.at.most(600 + 0.5);
+		});
+		cy.get('.guide-scroller').scrollTo(300, 250);
+		cy.get('.guide-scroller').should(([scroller]) => {
+			const top = scroller!.getBoundingClientRect().top;
+			const left = scroller!.getBoundingClientRect().left;
+			const ruler = scroller!.querySelector('.guide-ruler')!.getBoundingClientRect();
+			expect(ruler.top, 'the hour ruler stays on top').to.be.closeTo(top, 0.5);
+			expect(ruler.height, 'the rows do not squash the ruler').to.be.closeTo(40, 0.5);
+			expect(document.elementFromPoint(left + 400, ruler.top + ruler.height / 2)!.closest('.guide-ruler'), 'no bar paints over the ruler').to.not.equal(null);
+			expect(scroller!.querySelector('.guide-league')!.getBoundingClientRect().left, 'league names stay on the left').to.be.closeTo(left, 0.5);
+		});
 	});
 
 	it('marks the game the drawer is showing', () => {

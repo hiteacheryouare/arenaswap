@@ -3,7 +3,7 @@ import { makeGame } from '../cypress/support/fixtures';
 import { everyTimeEdge, timeEdges } from '../cypress/support/safetyNet/timeEdges';
 import { gameEndTimes, recordGameEnds, type gameEndRecords } from '../utils/gameEndTimes';
 import { buildBar, buildHeatCurve, resolveRunMinutes } from '../entrypoints/guide/guideHeat';
-import { axisBounds, fillAxis, hourMarks } from '../entrypoints/guide/guideLayout';
+import { axisBounds, hourMarks } from '../entrypoints/guide/guideLayout';
 
 const minute = 60_000;
 const hour = 60 * minute;
@@ -102,13 +102,9 @@ describe('the axis', () => {
 		expect(toMs).toBeGreaterThan(Date.parse('2026-10-11T06:00:00Z'));
 	});
 
-	test('never shortens a long day when it is stretched to fill a wide screen', () => {
-		const bounds = { fromMs: Date.parse('2026-10-11T12:00:00Z'), toMs: Date.parse('2026-10-12T04:00:00Z') };
-		expect(fillAxis(bounds, 400).toMs).toBe(bounds.toMs);
-	});
-
 	test('lands its last hour mark on its own end', () => {
-		const filled = fillAxis({ fromMs: Date.parse('2026-10-11T17:00:00Z'), toMs: Date.parse('2026-10-11T19:00:00Z') }, 1500);
-		expect(hourMarks(filled.fromMs, filled.toMs).at(-1)).toBe(filled.toMs);
+		const [bar] = barsAt([nfl('pre')], Date.parse('2026-10-11T12:00:00Z'));
+		const { fromMs, toMs } = axisBounds([bar!])!;
+		expect(hourMarks(fromMs, toMs).at(-1)).toBe(toMs);
 	});
 });

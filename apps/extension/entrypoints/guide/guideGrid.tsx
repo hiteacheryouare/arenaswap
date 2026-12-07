@@ -16,7 +16,7 @@ import type { guideBand, guideBar } from './guideHeat';
 import type { teamSide } from '../popup/scoreConfettiHelpers';
 import useEdgeClipping from './useEdgeClipping';
 import type { ResolvedTheme } from '@arenaswap/core/types';
-import { axisBounds, barHeight, fillAxis, groupByLeague, gutterPx, hourMarks, msToPx, rowHeight } from './guideLayout';
+import { axisBounds, barHeight, fitToViewport, groupByLeague, groupPaddingPx, gutterPx, hourMarks, msToPx, rowHeight, rulerHeightPx, type guideViewport } from './guideLayout';
 
 const useFormatTime = () => {
 	const locale = useDisplayLocale();
@@ -29,9 +29,11 @@ const railStyle = (game: Game): CSSProperties => {
 	return { '--guide-left': left, '--guide-right': right } as CSSProperties;
 };
 
-const bandBox = (band: guideBand, fromMs: number): CSSProperties => {
-	const left = msToPx(band.fromMs, fromMs);
-	return { left: `${left}px`, width: `${Math.max(msToPx(band.toMs, fromMs) - left, 8)}px` };
+type axisToPx = (ms: number) => number;
+
+const bandBox = (band: guideBand, toPx: axisToPx): CSSProperties => {
+	const left = toPx(band.fromMs);
+	return { left: `${left}px`, width: `${Math.max(toPx(band.toMs) - left, 8)}px` };
 };
 
 const guideBarSurface: Record<ResolvedTheme, string> = { dark: '#21262d', light: '#e7ebf0' };
@@ -74,18 +76,20 @@ const BarStatus = ({ game, startMs }: { game: Game; startMs: number }) => {
 
 interface guideBarProps {
 	bar: guideBar;
-	fromMs: number;
+	toPx: axisToPx;
+	top: number;
+	height: number;
 	selected: boolean;
 	onOpen: (gameId: string) => void;
 	mono?: Record<string, TeamMonoMarks>;
 	theme: ResolvedTheme;
 }
 
-const GuideBar = ({ bar, fromMs, selected, onOpen, mono, theme }: guideBarProps) => {
+const GuideBar = ({ bar, toPx, top, height, selected, onOpen, mono, theme }: guideBarProps) => {
 	const formatTime = useFormatTime();
 	const { game } = bar;
-	const left = msToPx(bar.startMs, fromMs);
-	const width = Math.max(msToPx(bar.endMs, fromMs) - left, 24);
+	const left = toPx(bar.startMs);
+	const width = Math.max(toPx(bar.endMs) - left, 24);
 	const { awayTeam: away, homeTeam: home } = game;
 	const scored = game.status !== 'pre' && game.disruption !== 'postponed' && game.disruption !== 'canceled';
 	const decided = game.status === 'post' && !game.disruption && away.score !== home.score;
@@ -100,7 +104,7 @@ const GuideBar = ({ bar, fromMs, selected, onOpen, mono, theme }: guideBarProps)
 			data-status={game.status}
 			data-game-id={game.id}
 			data-selected={selected ? 'true' : undefined}
-			style={{ left: `${left}px`, height: `${barHeight}px`, '--guide-bar-width': `${width}px`, ...railStyle(game) } as CSSProperties}
+			style={{ left: `${left}px`, top: `${top}px`, height: `${height}px`, '--guide-bar-width': `${width}px`, ...railStyle(game) } as CSSProperties}
 			onClick={() => onOpen(game.id)}
 			title={`${away.name} ${i18n.t('guide.at')} ${home.name} \u00b7 ${formatTime(bar.startMs)}`}
 		>
@@ -125,7 +129,7 @@ const GuideGrid = ({
 	leagueLogos,
 	monoLogos = {},
 	now,
-	minPlotPx = 0,
+	viewport = null,
 	selectedGameId = null,
 	onOpen,
 	theme = 'dark',
@@ -135,7 +139,7 @@ const GuideGrid = ({
 	leagueLogos: LeagueLogoMap;
 	monoLogos?: TeamMonoLogoMap;
 	now: number | null;
-	minPlotPx?: number;
+	viewport?: guideViewport | null;
 	selectedGameId?: string | null;
 	onOpen: (gameId: string) => void;
 	theme?: ResolvedTheme;
@@ -145,19 +149,31 @@ const GuideGrid = ({
 	useEdgeClipping(canvasRef);
 	const bounds = axisBounds(bars);
 	if (!bounds) return null;
-	const { fromMs, toMs } = fillAxis(bounds, minPlotPx);
+	const { fromMs, toMs } = bounds;
 	const marks = hourMarks(fromMs, toMs);
 	const groups = groupByLeague(bars);
-	const nowLeft = now !== null && now >= fromMs && now <= toMs ? msToPx(now, fromMs) : null;
+	const scale = fitToViewport(bounds, groups, viewport);
+	const toPx: axisToPx = ms => msToPx(ms, fromMs, scale.pxPerMinute);
+	const rowPx = rowHeight * scale.rowScale;
+	const barPx = barHeight * scale.barScale;
+	const barTop = (rowPx - barPx) / 2;
+	const nowLeft = now !== null && now >= fromMs && now <= toMs ? toPx(now) : null;
+	const canvasStyle = {
+		width: `${gutterPx + toPx(toMs)}px`,
+		'--guide-gutter': `${gutterPx}px`,
+		'--guide-ruler-height': `${rulerHeightPx}px`,
+		'--guide-group-padding': `${groupPaddingPx}px`,
+		'--guide-bar-scale': scale.barScale,
+	} as CSSProperties;
 
 	return (
-		<div ref={canvasRef} className='guide-canvas' style={{ width: `${gutterPx + msToPx(toMs, fromMs)}px`, '--guide-gutter': `${gutterPx}px` } as CSSProperties}>
+		<div ref={canvasRef} className='guide-canvas' style={canvasStyle}>
 			<div className='guide-ruler'>
 				<div className='guide-ruler-corner' />
 				<div className='guide-ruler-track'>
-					{band && <div className='guide-ruler-band' style={bandBox(band, fromMs)} aria-hidden='true' />}
+					{band && <div className='guide-ruler-band' style={bandBox(band, toPx)} aria-hidden='true' />}
 					{marks.map(mark => (
-						<span key={mark} className='guide-ruler-mark' style={{ left: `${msToPx(mark, fromMs)}px` }}>
+						<span key={mark} className='guide-ruler-mark' style={{ left: `${toPx(mark)}px` }}>
 							<span className='guide-ruler-label'>{formatTime(mark)}</span>
 						</span>
 					))}
@@ -167,9 +183,9 @@ const GuideGrid = ({
 			<div className='guide-body'>
 				<div className='guide-underlay' aria-hidden='true'>
 					{marks.map(mark => (
-						<span key={mark} className='guide-gridline' style={{ left: `${msToPx(mark, fromMs)}px` }} />
+						<span key={mark} className='guide-gridline' style={{ left: `${toPx(mark)}px` }} />
 					))}
-					{band && <div className='guide-band' style={bandBox(band, fromMs)} />}
+					{band && <div className='guide-band' style={bandBox(band, toPx)} />}
 				</div>
 
 				{groups.map(group => (
@@ -189,17 +205,13 @@ const GuideGrid = ({
 						</div>
 						<div className='guide-group-rows'>
 							{group.bars.map(bar => (
-								<div key={bar.game.id} className='guide-row' style={{ height: `${rowHeight}px` }}>
-									<GuideBar bar={bar} fromMs={fromMs} selected={bar.game.id === selectedGameId} onOpen={onOpen} mono={monoLogos[group.league]} theme={theme} />
+								<div key={bar.game.id} className='guide-row' style={{ height: `${rowPx}px` }}>
+									<GuideBar bar={bar} toPx={toPx} top={barTop} height={barPx} selected={bar.game.id === selectedGameId} onOpen={onOpen} mono={monoLogos[group.league]} theme={theme} />
 								</div>
 							))}
 						</div>
 					</div>
 				))}
-
-				<div className='guide-group guide-group-tail' aria-hidden='true'>
-					<div className='guide-gutter-tail' />
-				</div>
 
 				{nowLeft !== null && (
 					<div className='guide-overlay' aria-hidden='true'>

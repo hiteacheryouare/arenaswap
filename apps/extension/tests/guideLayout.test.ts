@@ -2,7 +2,7 @@ import type { Game, LeagueId } from '@arenaswap/core/types';
 import { leagueConfigs } from '@arenaswap/core/constants';
 import { buildBar, type guideBar } from '../entrypoints/guide/guideHeat';
 import { groupByDate } from '../utils/gameGroups';
-import { axisBounds, defaultDayKey, fillAxis, groupByLeague, gutterPx, hourMarks, minutesToPx, msToPx, nowLinePlotShare, plotWidthOf, pxPerMinute } from '../entrypoints/guide/guideLayout';
+import { axisBounds, defaultDayKey, fitToViewport, groupByLeague, groupPaddingPx, gutterPx, hourMarks, maxBarScale, minutesToPx, msToPx, naturalScale, nowLinePlotShare, plotWidthOf, pxPerMinute, rowHeight, rulerHeightPx } from '../entrypoints/guide/guideLayout';
 
 const at = (iso: string) => new Date(iso).getTime();
 const now = at('2026-09-13T12:00:00Z');
@@ -56,18 +56,46 @@ describe('axis bounds', () => {
 	});
 });
 
-describe('filling the width', () => {
-	const bounds = { fromMs: at('2026-09-13T23:00:00Z'), toMs: at('2026-09-14T02:00:00Z') };
+describe('trimming the axis to the slate', () => {
+	test('ends within the hour after the last game wraps up, however wide the tab is', () => {
+		const last = bar('late', 'nba', '2026-09-14T01:30:00Z');
+		const { toMs } = axisBounds([bar('early', 'nba', '2026-09-13T23:00:00Z'), last])!;
+		expect(toMs - last.endMs).toBeGreaterThanOrEqual(30 * 60_000);
+		expect(toMs - last.endMs).toBeLessThan(90 * 60_000);
+	});
+});
 
-	test('runs a short evening out to the edge of the tab in whole hours', () => {
-		const filled = fillAxis(bounds, 1000);
-		expect(msToPx(filled.toMs, filled.fromMs)).toBeGreaterThanOrEqual(1000);
-		expect((filled.toMs - filled.fromMs) % (60 * 60_000)).toBe(0);
-		expect(filled.fromMs).toBe(bounds.fromMs);
+describe('fitting the tab', () => {
+	const evening = [bar('a', 'nba', '2026-09-13T23:00:00Z'), bar('b', 'nba', '2026-09-14T01:30:00Z'), bar('c', 'nfl', '2026-09-14T00:00:00Z')];
+	const bounds = axisBounds(evening)!;
+	const groups = groupByLeague(evening);
+	const plotMinutes = (bounds.toMs - bounds.fromMs) / 60_000;
+
+	test('stretches the hours across the width left of the league column, closing gridline included', () => {
+		const { pxPerMinute: stretched } = fitToViewport(bounds, groups, { width: 2000, height: 600 });
+		expect(gutterPx + plotMinutes * stretched + 1).toBeCloseTo(2000, 6);
 	});
 
-	test('leaves a day already wider than the tab alone', () => {
-		expect(fillAxis(bounds, 200)).toEqual(bounds);
+	test('grows the rows until the leagues reach the bottom of the tab', () => {
+		const { rowScale } = fitToViewport(bounds, groups, { width: 2000, height: 600 });
+		const fixed = rulerHeightPx + groups.length * 2 * groupPaddingPx + (groups.length - 1);
+		expect(fixed + evening.length * rowHeight * rowScale).toBeGreaterThan(598);
+		expect(fixed + evening.length * rowHeight * rowScale).toBeLessThanOrEqual(600);
+	});
+
+	test('grows the bars with the rows, up to twice their size', () => {
+		expect(fitToViewport(bounds, groups, { width: 2000, height: 200 }).barScale).toBeCloseTo(fitToViewport(bounds, groups, { width: 2000, height: 200 }).rowScale, 9);
+		const light = fitToViewport(bounds, groups, { width: 2000, height: 2000 });
+		expect(light.rowScale).toBeGreaterThan(maxBarScale);
+		expect(light.barScale).toBe(maxBarScale);
+	});
+
+	test('never shrinks a day that is already bigger than the tab', () => {
+		expect(fitToViewport(bounds, groups, { width: 300, height: 100 })).toEqual(naturalScale);
+	});
+
+	test('draws at its natural size until the tab has been measured', () => {
+		expect(fitToViewport(bounds, groups, null)).toEqual(naturalScale);
 	});
 });
 

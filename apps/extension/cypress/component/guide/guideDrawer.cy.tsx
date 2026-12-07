@@ -36,6 +36,13 @@ describe('the guide detail drawer', () => {
 		});
 	});
 
+	it('stays against the right edge of the tab when the grid beside it is narrow', () => {
+		mountDrawer();
+		cy.get('.guide-drawer').should(([drawer]: JQuery<HTMLElement>) => {
+			expect(drawer!.getBoundingClientRect().right).to.be.closeTo(1280, 0.5);
+		});
+	});
+
 	it('keeps the width the detail screen is designed against', () => {
 		mountDrawer();
 		cy.get('.guide-drawer .popup-container').then(([inner]: JQuery<HTMLElement>) => {

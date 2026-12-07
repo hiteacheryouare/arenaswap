@@ -22,7 +22,7 @@ import { fullLogoSrc, useTheme } from '../../utils/theme';
 import { bandLabel } from './guideFormat';
 import GuideGrid from './guideGrid';
 import { buildBar, buildHeatCurve } from './guideHeat';
-import { msToPx, axisBounds, defaultDayKey, gutterPx, plotWidthOf, nowLinePlotShare } from './guideLayout';
+import { msToPx, axisBounds, defaultDayKey, gutterPx, plotWidthOf, nowLinePlotShare, type guideViewport } from './guideLayout';
 import { displayLocale } from '../../utils/displayLocale';
 
 const setGameBoost = (gameId: string, boost: number) => {
@@ -44,7 +44,6 @@ const App = () => {
 	const [slateFailed, setSlateFailed] = useState(false);
 	const [live, setLive] = useState<BackgroundState | null>(null);
 	const [loadingMessage] = useState(getRandomLoadingMessage);
-	const [plotWidthPx, setPlotWidthPx] = useState(0);
 	const [showBand, setShowBand] = useState(true);
 	const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
 	const [selectedDayKey, setSelectedDayKey] = useState<string | null>(null);
@@ -52,6 +51,8 @@ const App = () => {
 	const drawerRef = useRef<HTMLDialogElement | null>(null);
 	const [now, setNow] = useState(() => Date.now());
 	const scrollerRef = useRef<HTMLDivElement | null>(null);
+	const mainRef = useRef<HTMLDivElement | null>(null);
+	const [viewport, setViewport] = useState<guideViewport | null>(null);
 	const hasScrolledToNow = useRef(false);
 
 	const loadSlate = useCallback(async (force = false) => {
@@ -215,10 +216,18 @@ const App = () => {
 	}, [bars, now, showingToday]);
 
 	const hasBars = bars.length > 0;
-	useEffect(() => {
+	useLayoutEffect(() => {
+		const main = mainRef.current;
 		const scroller = scrollerRef.current;
-		if (!hasBars || !scroller) return;
-		const observer = new ResizeObserver(() => setPlotWidthPx(plotWidthOf(scroller.clientWidth)));
+		if (!hasBars || !main || !scroller) return;
+		const measure = () => {
+			const width = main.clientWidth - (scroller.offsetWidth - scroller.clientWidth);
+			const height = main.clientHeight - (scroller.offsetHeight - scroller.clientHeight);
+			setViewport(previous => (previous?.width === width && previous.height === height ? previous : { width, height }));
+		};
+		measure();
+		const observer = new ResizeObserver(measure);
+		observer.observe(main);
 		observer.observe(scroller);
 		return () => observer.disconnect();
 	}, [hasBars]);
@@ -283,11 +292,11 @@ const App = () => {
 				)}
 			</header>
 
-			<div className='guide-main'>
+			<div className='guide-main' ref={mainRef}>
 			{hasBars ? (
 				<div className='guide-scroller' ref={scrollerRef}>
 					<GuideGrid bars={bars} band={showBand ? band : null} leagueLogos={leagueLogos}
-					monoLogos={monoLogos} now={showingToday ? now : null} minPlotPx={plotWidthPx}
+					monoLogos={monoLogos} now={showingToday ? now : null} viewport={viewport}
 					selectedGameId={selectedGameId} onOpen={openGame} theme={theme} />
 				</div>
 			) : (
