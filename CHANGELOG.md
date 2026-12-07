@@ -9,7 +9,7 @@
 
 ## Three agents get their descriptions back — 2026-12-07
 
-`content-writer`, `i18n-polyglot-translator` and `sports-analyst-consultant` again spell out the work they cover, from store listings and human-facing changelog prose to regional register and the rulebook of every league. The wording follows the team's `ArenaSwap's <role>. Use for... Not for...` shape and says where each one stops, so a hand-off reaches the right agent.
+`content-writer`, `i18n-polyglot-translator` and `sports-analyst-consultant` now carry forward their detailed working guidance inside the current agent format, including claim verification, localization quality checks, sports edge cases, and specialist hand-offs. Conflicting legacy directions were reconciled with the repo's fixed 12 locales, current product glossary, and source-of-truth rules.
 
 ## Section headings draw in when a section shows up — 2026-12-06
 
