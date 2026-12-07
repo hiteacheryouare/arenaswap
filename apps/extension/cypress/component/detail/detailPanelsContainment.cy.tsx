@@ -36,6 +36,23 @@ describe('game info panel containment', () => {
 	}
 });
 
+describe('betting odds table containment', () => {
+	const odds: Game['odds'] = {
+		provider: { name: 'Caesars Sportsbook' },
+		away: { spread: { line: '+45.5', price: '-1100' }, moneyline: '+2500' },
+		home: { spread: { line: '-45.5', price: '+750' }, moneyline: '-10000' },
+		over: { line: '231.5', price: '-1100' },
+		under: { line: '231.5', price: '+750' },
+		draw: '+2500',
+	};
+	inEveryLocale('keeps the widest prices and labels inside the table', locale => {
+		const game = { ...worstCaseGames[0].game, odds };
+		mountInPopup(<GameInfoPanel game={game} bettingPrefs={{ bettingEnabled: true }} weatherPrefs={{ temperatureUnit: 'F' }} />, locale);
+		cy.get('.game-odds-table').assertContained();
+		cy.get(popupSurface).assertContained();
+	});
+});
+
 const leaders = (side: string, value: string) => ([
 	{ category: 'passingyards', fallbackLabel: 'PYDS', player: `${side} ${longPlayer}`, value },
 	{ category: 'rushingyards', fallbackLabel: 'RYDS', player: `${side} ${longPlayer}`, value },

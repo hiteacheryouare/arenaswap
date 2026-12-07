@@ -7,6 +7,7 @@ import { collegeBaseballLeagues, gradePostseason, readEventHeadline } from './po
 import { isAbandonedStatus, isCanceledStatus, readDelayKind, readDisruption, readDoubleheader, readForfeitWinner, readMakeupDate, readPostponedReason } from './disruption';
 import { detailClock, parseBroadcastLogos, parseConference, parseGoalEvents } from './scoreboardExtras';
 import { parseScoreboard } from './espnSchemas';
+import { hasOddsMarkets, parseOddsMarkets } from './oddsMarkets';
 import type {
 	EspnCompetition,
 	EspnCompetitor,
@@ -111,8 +112,9 @@ const parseOdds = (competition: EspnCompetition): GameOdds | undefined => {
 		provider: providerName
 			? { name: providerName, logoUrl: providerLogoUrl, darkLogoUrl: providerDarkLogoUrl }
 			: undefined,
+		...parseOddsMarkets(raw),
 	};
-	if (!parsed.details && parsed.overUnder === undefined && !parsed.provider) return undefined;
+	if (!parsed.details && parsed.overUnder === undefined && !parsed.provider && !hasOddsMarkets(parsed)) return undefined;
 	return parsed;
 };
 

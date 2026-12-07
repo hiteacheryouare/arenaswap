@@ -512,3 +512,118 @@ describe('Game Info spacing', () => {
 		});
 	});
 });
+
+const houPitOdds: Game['odds'] = {
+	details: 'HOU -2.5',
+	overUnder: 36.5,
+	provider: { name: 'DraftKings' },
+	away: { spread: { line: '-2.5', price: '-103' }, moneyline: '-130' },
+	home: { spread: { line: '+2.5', price: '-116' }, moneyline: '+110' },
+	over: { line: '36.5', price: '-111' },
+	under: { line: '36.5', price: '-108' },
+};
+
+const houPit: Game = {
+	...liveGame,
+	id: 'hou-pit',
+	status: 'pre',
+	period: 0,
+	clockSeconds: 0,
+	odds: houPitOdds,
+	awayTeam: { id: '34', name: 'Houston Texans', abbreviation: 'HOU', score: 0 },
+	homeTeam: { id: '23', name: 'Pittsburgh Steelers', abbreviation: 'PIT', score: 0 },
+};
+
+const cellText = (row: number, column: number) => cy.get('.game-odds-table tbody tr').eq(row).children().eq(column);
+
+const mountOdds = (game: Game, { bettingEnabled = true, locale = 'en' } = {}) => {
+	cy.mount(
+		<LocaleContext.Provider value={locale}>
+			<GameInfoPanel game={game} bettingPrefs={{ bettingEnabled }} weatherPrefs={{ temperatureUnit: 'F' }} />
+		</LocaleContext.Provider>,
+	);
+};
+
+describe('betting odds table', () => {
+	beforeEach(() => {
+		cy.viewport(320, 560);
+	});
+
+	it('gives each team a row with its spread, total and moneyline', () => {
+		mountOdds(houPit);
+		cy.get('.game-odds-panel .game-info-heading').should('have.text', en.detail.oddsHeading);
+		cy.get('.game-odds-table thead th').then(headers => [...headers].map(th => th.textContent))
+			.should('deep.equal', [en.detail.oddsSpread, en.detail.oddsTotal, en.detail.oddsMoneyline]);
+		cellText(0, 0).should('have.text', 'HOU');
+		cellText(0, 1).should('have.text', '-2.5-103');
+		cellText(0, 2).should('have.text', 'O 36.5-111');
+		cellText(0, 3).should('have.text', '-130');
+		cellText(1, 0).should('have.text', 'PIT');
+		cellText(1, 1).should('have.text', '+2.5-116');
+		cellText(1, 2).should('have.text', 'U 36.5-108');
+		cellText(1, 3).should('have.text', '+110');
+		cy.get('.game-odds-credit').should('contain.text', 'Odds provided by').and('contain.text', 'DraftKings');
+	});
+
+	it('stacks the price under the line', () => {
+		mountOdds(houPit);
+		cy.get('.game-odds-table tbody tr').first().find('td').first().within(() => {
+			cy.get('.game-odds-line').then(([line]: JQuery<HTMLElement>) => {
+				cy.get('.game-odds-price').should(([price]: JQuery<HTMLElement>) => {
+					expect(price.getBoundingClientRect().top).to.be.at.least(line.getBoundingClientRect().bottom - 1);
+				});
+			});
+		});
+	});
+
+	it('takes the line out of the Game Info rows', () => {
+		mountOdds(houPit);
+		cy.get('.game-info-row').should('have.length', 2);
+		cy.get('.game-info-panel').first().should('not.contain.text', 'O/U').and('not.contain.text', en.detail.infoLine);
+	});
+
+	it('puts the teams in the same order as the hero', () => {
+		mountOdds({ ...houPit, league: 'epl', sportType: 'soccer' });
+		cellText(0, 0).should('have.text', 'PIT');
+		cellText(0, 3).should('have.text', '+110');
+		cellText(0, 2).should('have.text', 'O 36.5-111');
+		cellText(1, 0).should('have.text', 'HOU');
+		cellText(1, 3).should('have.text', '-130');
+	});
+
+	it('adds a draw row for soccer', () => {
+		mountOdds({ ...houPit, league: 'epl', sportType: 'soccer', odds: { ...houPitOdds, draw: '+295' } });
+		cy.get('.game-odds-table tbody tr').should('have.length', 3);
+		cellText(2, 0).should('have.text', en.detail.oddsDraw);
+		cellText(2, 3).should('have.text', '+295');
+	});
+
+	it('marks a missing market instead of leaving a hole', () => {
+		mountOdds({ ...houPit, odds: { ...houPitOdds, over: undefined, under: undefined } });
+		cellText(0, 2).should('have.text', '–');
+		cellText(1, 2).should('have.text', '–');
+	});
+
+	it('writes the lines in the display locale', () => {
+		mountOdds(houPit, { locale: 'de' });
+		cellText(0, 1).find('.game-odds-line').should('have.text', '-2,5');
+		cellText(1, 1).find('.game-odds-line').should('have.text', '+2,5');
+		cellText(0, 2).find('.game-odds-line').should('have.text', 'O 36,5');
+	});
+
+	it('keeps the single line row when there are no per-team prices', () => {
+		mountOdds({ ...houPit, odds: { details: 'HOU -2.5', overUnder: 36.5 } });
+		cy.get('.game-odds-table').should('not.exist');
+		cy.get('.game-info-row').last().should('contain.text', 'HOU -2.5 • O/U 36.5');
+	});
+
+	it('hides the table when betting display is off', () => {
+		mountOdds(houPit, { bettingEnabled: false });
+		cy.get('.game-odds-panel').should('not.exist');
+	});
+
+	it('still shows the table when Game Info has nothing else to say', () => {
+		mountOdds({ ...houPit, venueName: undefined, broadcasts: undefined, weather: undefined });
+		cy.get('.game-info-panel').should('have.length', 1).and('have.class', 'game-odds-panel');
+	});
+});

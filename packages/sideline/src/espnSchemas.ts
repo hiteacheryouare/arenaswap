@@ -247,10 +247,32 @@ const EspnOddsProviderSchema = z.object({
 	logos: z.optional(z.array(EspnOddsProviderLogoSchema)),
 });
 
+const EspnOddsQuoteSchema = z.object({
+	line: z.optional(z.string()),
+	odds: z.optional(z.string()),
+});
+
+const EspnOddsMarketSideSchema = z.optional(z.object({
+	close: z.optional(EspnOddsQuoteSchema),
+}));
+
 const EspnCompetitionOddsSchema = z.object({
 	details: z.optional(z.string()),
 	overUnder: z.optional(z.union([z.number(), z.string()])),
 	provider: z.optional(EspnOddsProviderSchema),
+	moneyline: z.catch(z.optional(z.object({
+		home: EspnOddsMarketSideSchema,
+		away: EspnOddsMarketSideSchema,
+		draw: EspnOddsMarketSideSchema,
+	})), undefined),
+	pointSpread: z.catch(z.optional(z.object({
+		home: EspnOddsMarketSideSchema,
+		away: EspnOddsMarketSideSchema,
+	})), undefined),
+	total: z.catch(z.optional(z.object({
+		over: EspnOddsMarketSideSchema,
+		under: EspnOddsMarketSideSchema,
+	})), undefined),
 });
 
 // Quirk: `type` is `'event'` on every round-bearing note sampled; zod strips undeclared keys, so it

@@ -24,6 +24,7 @@ export { emptyMatchup, hasMatchupContent, parseInjuries, parseMatchup, parseRece
 export { emptyLineups, hasLineups, parseLineups } from './lineupParse';
 export type { LineupPlayer, Lineups, TeamLineup } from './lineupParse';
 export { parseVenueDetails } from './venueParse';
+export { hasOddsMarkets } from './oddsMarkets';
 export type { VenueDetails } from './venueParse';
 export type { FormResult, InjuryEntry, Matchup, Paired, StatComparison, TicketLink } from './matchupParse';
 export { injuryStatusByType, injuryStatusOrder, seasonStatSpecsFor } from './matchupSpecs';
