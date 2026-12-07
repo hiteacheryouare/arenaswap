@@ -9,6 +9,10 @@
 
 The game detail screen now shows a Betting Odds table with each team's spread, total and moneyline and the price on each, plus a Draw row for soccer, in the same team order as the hero (#260). `parseOddsMarkets` reads the current line from the scoreboard's `pointSpread`, `total` and `moneyline` markets, and a game that only sends the summary line keeps the old single Line row.
 
+## Agents drive Cypress through `tap` — 2026-12-04
+
+Cypress's `cypress-tap` skill is installed and pinned in `skills-lock.json`, and `npm run cypress:agent -- start|stop|status` gives each agent its own hidden `cypress open --headless` session to run specs and read the app through `cypress tap`. Every session claims a numbered slot with its own Vite cache (`ARENASWAP_VITE_CACHE_DIR`) and is stopped by its process group, so concurrent agents never share a deps cache and a stopped session leaves no Chrome behind.
+
 ## The Guide grows to fill the tab — 2026-12-04
 
 On a day smaller than the tab, the Guide now stretches its hours across the full width and its rows down the full height, with bars, text and crests growing alongside up to twice their size, instead of padding the grid with empty hours and blank space. The page is now exactly the tab's height, so a day too big for the tab scrolls inside the grid both ways with the hour ruler and league names pinned, and opening the detail panel leaves the grid's size alone.

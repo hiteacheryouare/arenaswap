@@ -19,6 +19,7 @@
 		"test:e2e": "turbo run test:e2e",
 		"typecheck": "turbo run typecheck",
 		"lint": "turbo run lint",
+		"cypress:agent": "bash scripts/cypressAgent.sh",
 		"powerscore:replay": "npm run replay -w @arenaswap/powerscore-tools --",
 		"powerscore:simulate": "npm run simulate -w @arenaswap/powerscore-tools --",
 		"powerscore:record": "npm run record -w @arenaswap/powerscore-tools --",

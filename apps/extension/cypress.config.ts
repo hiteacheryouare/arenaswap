@@ -15,6 +15,8 @@ const specGroup = process.env.ARENASWAP_SPEC_GROUP;
 const specFolder = (testingType: 'component' | 'e2e') => (specGroup ? `cypress/${testingType}/${specGroup}` : `cypress/${testingType}`);
 const screenshotsFolder = (testingType: 'component' | 'e2e') => (specGroup ? `cypress/screenshots/${testingType}/${specGroup}` : 'cypress/screenshots');
 
+const viteCacheDir = process.env.ARENASWAP_VITE_CACHE_DIR ?? (specGroup ? root(`node_modules/.vite/cypress-component-${specGroup}`) : undefined);
+
 const coverageTarget = process.env.ARENASWAP_COVERAGE_TARGET;
 
 // Quirk: vite-plugin-istanbul ships ESM only, and this config is loaded as CommonJS, so it cannot be
@@ -33,7 +35,7 @@ export default defineConfig({
 			framework: 'react',
 			bundler: 'vite',
 			viteConfig: async () => ({
-				...(specGroup ? { cacheDir: root(`node_modules/.vite/cypress-component-${specGroup}`) } : {}),
+				...(viteCacheDir ? { cacheDir: viteCacheDir } : {}),
 				define: {
 					__ARENASWAP_BUILD__: JSON.stringify({ builtAt: Date.UTC(2026, 9, 3, 19, 30), timeZone: 'America/New_York', environment: 'Cypress' }),
 				},
