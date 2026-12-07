@@ -95,7 +95,236 @@ const noComments = {
 	},
 };
 
+const isThisParameter = (parameter) => parameter.type === 'TSThisParameter'
+	|| (parameter.type === 'Identifier' && parameter.name === 'this');
+
+const isMethodFunction = (node) => node.parent.type === 'MethodDefinition'
+	|| node.parent.type === 'TSAbstractMethodDefinition'
+	|| (node.parent.type === 'Property' && (node.parent.method || node.parent.kind !== 'init'));
+
+const isPropertyName = (node) => (node.parent.type === 'MemberExpression' && node.parent.property === node && !node.parent.computed)
+	|| (node.parent.type === 'Property' && node.parent.key === node && !node.parent.computed);
+
+const siblingStatements = (node) => {
+	const container = node.parent.type === 'ExportNamedDeclaration' || node.parent.type === 'ExportDefaultDeclaration'
+		? node.parent.parent
+		: node.parent;
+	return (container.body?.body ?? container.body ?? []).map((statement) => statement.declaration ?? statement);
+};
+
+const hasOverloadSignatures = (node) => node.id !== null
+	&& node.type === 'FunctionDeclaration'
+	&& siblingStatements(node).some((statement) => statement.type === 'TSDeclareFunction' && statement.id?.name === node.id.name);
+
+const sitsWhereArrowParses = (node) => {
+	const { parent } = node;
+	switch (parent.type) {
+		case 'VariableDeclarator':
+			return parent.init === node;
+		case 'CallExpression':
+		case 'NewExpression':
+			return parent.arguments.includes(node);
+		case 'Property':
+			return parent.value === node;
+		case 'AssignmentExpression':
+			return parent.right === node;
+		case 'ConditionalExpression':
+			return parent.test !== node;
+		case 'ReturnStatement':
+		case 'ArrayExpression':
+		case 'ArrowFunctionExpression':
+			return true;
+		default:
+			return false;
+	}
+};
+
+const canBecomeArrow = (node, needsOwnThis) => node.type === 'FunctionExpression'
+	&& sitsWhereArrowParses(node)
+	&& node.id === null
+	&& !needsOwnThis
+	&& !node.generator
+	&& !node.typeParameters;
+
+const noFunctionKeyword = {
+	meta: {
+		type: 'suggestion',
+		fixable: 'code',
+		docs: { description: 'Write functions as arrow functions. Keep `function` for generators and functions that need their own `this`.' },
+		schema: [],
+	},
+	create: (context) => {
+		const { sourceCode } = context;
+		const scopes = [];
+
+		const markOwnThis = () => {
+			if (scopes.length > 0) {
+				scopes.at(-1).needsOwnThis = true;
+			}
+		};
+
+		const enter = (node) => {
+			const hasThisParameter = Boolean(node.thisParam) || node.params.some(isThisParameter);
+			scopes.push({ needsOwnThis: hasThisParameter });
+		};
+
+		const exit = (node) => {
+			const { needsOwnThis } = scopes.pop();
+			if (node.generator || needsOwnThis || isMethodFunction(node) || hasOverloadSignatures(node)) {
+				return;
+			}
+			context.report({
+				node,
+				message: 'Write this as an arrow function. `function` is only for generators and functions that need their own `this`.',
+				fix: canBecomeArrow(node, needsOwnThis)
+					? (fixer) => {
+						const keyword = sourceCode.getTokens(node).find((token) => token.value === 'function');
+						const afterKeyword = sourceCode.getTokenAfter(keyword);
+						const brace = sourceCode.getFirstToken(node.body);
+						const beforeBrace = sourceCode.getTokenBefore(brace);
+						const removeKeyword = fixer.removeRange([keyword.range[0], afterKeyword.range[0]]);
+						if (beforeBrace.loc.end.line !== brace.loc.start.line) {
+							return [removeKeyword, fixer.insertTextAfter(beforeBrace, ' =>')];
+						}
+						const spaced = /\s/.test(sourceCode.text[brace.range[0] - 1]);
+						return [removeKeyword, fixer.insertTextBefore(brace, spaced ? '=> ' : ' => ')];
+					}
+					: null,
+			});
+		};
+
+		return {
+			FunctionDeclaration: enter,
+			'FunctionDeclaration:exit': exit,
+			FunctionExpression: enter,
+			'FunctionExpression:exit': exit,
+			ThisExpression: markOwnThis,
+			MetaProperty: (node) => {
+				if (node.meta.name === 'new') {
+					markOwnThis();
+				}
+			},
+			Identifier: (node) => {
+				if (node.name === 'arguments' && !isPropertyName(node)) {
+					markOwnThis();
+				}
+			},
+		};
+	},
+};
+
+const isDoubleQuoted = (node, raw) => raw.startsWith('"')
+	&& !raw.includes('\'')
+	&& node.parent.type !== 'ImportAttribute'
+	&& !(node.parent.type === 'ExpressionStatement' && node.parent.directive);
+
+const quotes = {
+	meta: {
+		type: 'suggestion',
+		fixable: 'code',
+		docs: { description: 'Use single quotes for strings, including JSX attributes.' },
+		schema: [],
+	},
+	create: (context) => ({
+		Literal: (node) => {
+			if (typeof node.value !== 'string') {
+				return;
+			}
+			const raw = context.sourceCode.getText(node);
+			if (!isDoubleQuoted(node, raw)) {
+				return;
+			}
+			context.report({
+				node,
+				message: 'Use single quotes.',
+				fix: (fixer) => {
+					const body = raw.slice(1, -1);
+					const unescaped = node.parent.type === 'JSXAttribute' ? body : body.replaceAll('\\"', '"');
+					return fixer.replaceText(node, `'${unescaped}'`);
+				},
+			});
+		},
+	}),
+};
+
+const alwaysTerminated = new Set([
+	'ExpressionStatement',
+	'ReturnStatement',
+	'ThrowStatement',
+	'BreakStatement',
+	'ContinueStatement',
+	'DebuggerStatement',
+	'DoWhileStatement',
+	'ImportDeclaration',
+	'ExportAllDeclaration',
+	'TSTypeAliasDeclaration',
+	'TSImportEqualsDeclaration',
+	'TSExportAssignment',
+	'TSNamespaceExportDeclaration',
+	'TSDeclareFunction',
+	'PropertyDefinition',
+	'AccessorProperty',
+	'TSAbstractPropertyDefinition',
+	'TSAbstractAccessorProperty',
+	'TSAbstractMethodDefinition',
+]);
+
+const blockExportDefaults = new Set(['FunctionDeclaration', 'ClassDeclaration', 'TSInterfaceDeclaration']);
+
+const isLoopHead = (node) => (node.parent.type === 'ForStatement' && node.parent.init === node)
+	|| ((node.parent.type === 'ForInStatement' || node.parent.type === 'ForOfStatement') && node.parent.left === node);
+
+const needsSemicolon = (node) => {
+	switch (node.type) {
+		case 'VariableDeclaration':
+			return !isLoopHead(node);
+		case 'ExportNamedDeclaration':
+			return !node.declaration;
+		case 'ExportDefaultDeclaration':
+			return !blockExportDefaults.has(node.declaration.type);
+		default:
+			return alwaysTerminated.has(node.type);
+	}
+};
+
+const semi = {
+	meta: {
+		type: 'suggestion',
+		fixable: 'code',
+		docs: { description: 'End statements with a semicolon.' },
+		schema: [],
+	},
+	create: (context) => {
+		const { sourceCode } = context;
+		const check = (node) => {
+			if (!needsSemicolon(node)) {
+				return;
+			}
+			const last = sourceCode.getLastToken(node);
+			if (last.value === ';') {
+				return;
+			}
+			context.report({
+				loc: last.loc,
+				message: 'Missing semicolon.',
+				fix: (fixer) => fixer.insertTextAfter(last, ';'),
+			});
+		};
+		return Object.fromEntries([
+			...alwaysTerminated,
+			'VariableDeclaration',
+			'ExportNamedDeclaration',
+			'ExportDefaultDeclaration',
+		].map((type) => [type, check]));
+	},
+};
+
 export default {
 	meta: { name: 'arenaswap' },
-	rules: { 'no-comments': noComments },
+	rules: {
+		'no-comments': noComments,
+		'no-function-keyword': noFunctionKeyword,
+		quotes,
+		semi,
+	},
 };

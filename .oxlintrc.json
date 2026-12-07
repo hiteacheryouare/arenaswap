@@ -17,7 +17,13 @@
 		"react/react-in-jsx-scope": "off",
 		"jsx-a11y/prefer-tag-over-role": "off",
 		"no-new": "off",
-		"arenaswap/no-comments": "error"
+		"func-style": ["error", "expression"],
+		"prefer-arrow-callback": "error",
+		"unicorn/filename-case": ["off", { "case": "camelCase" }],
+		"arenaswap/no-comments": "error",
+		"arenaswap/no-function-keyword": "error",
+		"arenaswap/quotes": "error",
+		"arenaswap/semi": "error"
 	},
 	"overrides": [
 		{

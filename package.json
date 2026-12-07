@@ -16,6 +16,7 @@
 		"zip:edge": "turbo run zip:edge",
 		"zip:all": "turbo run zip zip:firefox zip:edge",
 		"test": "turbo run test",
+		"test:oxlint": "node --test scripts/oxlint",
 		"test:e2e": "turbo run test:e2e",
 		"typecheck": "turbo run typecheck",
 		"lint": "turbo run lint",

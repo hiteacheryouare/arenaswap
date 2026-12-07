@@ -49,7 +49,10 @@
 		// `test`, `test:component` and the extension's `test:e2e` have no scripts: they only gather the
 		// suites below, so each suite keeps its own cache entry. `test:e2e` stays out of `test`.
 		"test": {
-			"dependsOn": ["test:unit", "test:component"]
+			"dependsOn": ["test:unit", "test:component", "//#test:oxlint"]
+		},
+		"//#test:oxlint": {
+			"inputs": ["scripts/oxlint/**", ".oxlintrc.json"]
 		},
 		"test:unit": {
 			"dependsOn": ["^build"],
