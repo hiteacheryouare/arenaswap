@@ -3,18 +3,18 @@
 	$font-mono: "'Lekton', ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace",
 );
 @use '@arenaswap/ui/src/icons' with ($font-dir: '/src/fonts');
-@use '@arenaswap/ui/src/game-card';
+@use '@arenaswap/ui/src/gameCard';
 @use '@arenaswap/ui/src/popup';
-@use '@arenaswap/ui/src/game-detail';
+@use '@arenaswap/ui/src/gameDetail';
 @use '@arenaswap/ui/src/fonts' with ($font-base-url: '/src/fonts');
 @use 'reboot';
 @use 'site';
 
 @use 'bands';
-@use 'browser-hero';
-@use 'step-demos';
+@use 'browserHero';
+@use 'stepDemos';
 @use 'shell';
 @use 'prose';
-@use 'doc-demos';
+@use 'docDemos';
 @use 'powerscore';
 @use 'about';

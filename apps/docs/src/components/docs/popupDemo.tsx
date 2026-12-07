@@ -4,7 +4,7 @@ import LeagueMark from '@arenaswap/ui/src/components/leagueMark';
 import { PopupHeader, PopupSectionTitle } from '@arenaswap/ui/src/components/popupChrome';
 import { useT } from '@arenaswap/ui/src/components/i18nContext';
 import { liveEntries } from './demoGames';
-import DemoTabSlot from './DemoTabSlot';
+import DemoTabSlot from './demoTabSlot';
 import { islandTranslator, TranslationContext } from '../../i18n/islandStrings';
 
 const noop = () => {};

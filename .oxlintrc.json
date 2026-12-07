@@ -19,7 +19,7 @@
 		"no-new": "off",
 		"func-style": ["error", "expression"],
 		"prefer-arrow-callback": "error",
-		"unicorn/filename-case": ["off", { "case": "camelCase" }],
+		"unicorn/filename-case": ["error", { "case": "camelCase" }],
 		"arenaswap/no-comments": "error",
 		"arenaswap/no-function-keyword": "error",
 		"arenaswap/quotes": "error",
@@ -29,6 +29,10 @@
 		{
 			"files": ["apps/film/**", "packages/powerscore-tools/**"],
 			"rules": { "no-console": "off" }
+		},
+		{
+			"files": ["apps/docs/src/pages/screenshots/promo-*.astro"],
+			"rules": { "unicorn/filename-case": "off" }
 		},
 		{
 			"files": ["**/tests/**", "**/cypress/**", "**/*.test.ts", "**/*.cy.tsx"],

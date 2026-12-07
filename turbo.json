@@ -52,7 +52,7 @@
 			"dependsOn": ["test:unit", "test:component", "//#test:oxlint"]
 		},
 		"//#test:oxlint": {
-			"inputs": ["scripts/oxlint/**", ".oxlintrc.json"]
+			"inputs": ["scripts/oxlint/**", ".oxlintrc.json", "**/*.scss", "**/*.astro"]
 		},
 		"test:unit": {
 			"dependsOn": ["^build"],

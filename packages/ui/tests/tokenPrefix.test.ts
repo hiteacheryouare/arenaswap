@@ -42,7 +42,7 @@ describe('prefixing Bootstrap tokens', () => {
 	});
 
 	test('reaches Astro component styles, which arrive with a query string', () => {
-		expect(compile('--fg-body', '1', 'Nav.astro?astro&type=style&index=0&lang.scss').prop).toBe('--as-fg-body');
+		expect(compile('--fg-body', '1', 'nav.astro?astro&type=style&index=0&lang.scss').prop).toBe('--as-fg-body');
 	});
 
 	test('renames registered properties', () => {

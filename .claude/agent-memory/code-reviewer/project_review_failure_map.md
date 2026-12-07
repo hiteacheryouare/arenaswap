@@ -26,7 +26,7 @@ well tested.
   unscaled point scale. Check monotonicity: turning a signal off, or any renormalization, should not
   silently move scores for games that signal never contributed to.
 - **Poll cadence ↔ history window coupling is a known past incident** (count-capped history +
-  fast polls hid recent events, so excitement was self-defeating). `packages/powerscore/tests/polling-coupling.test.ts`
+  fast polls hid recent events, so excitement was self-defeating). `packages/powerscore/tests/pollingCoupling.test.ts`
   guards it. Any change to history trimming or `historyWindowMs` needs to keep that invariant.
 - **Already enforced, so never report it:** oxlint (`npm run lint`), `tsc --noEmit` per package
   (typechecks clean today), jest via @swc/jest. Tabs/CRLF/single quotes come from

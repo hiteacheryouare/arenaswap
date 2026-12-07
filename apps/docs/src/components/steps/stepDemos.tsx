@@ -10,8 +10,8 @@ import { useT } from '@arenaswap/ui/src/components/i18nContext';
 import { TranslationContext, islandTranslator } from '../../i18n/islandStrings';
 import { heroGames, heroTickCount } from '../hero/heroGames';
 import { scoreBoardAt } from '../hero/heroTimeline';
-import StepBrowser from './StepBrowser';
-import type { StepTab } from './StepBrowser';
+import StepBrowser from './stepBrowser';
+import type { StepTab } from './stepBrowser';
 import { assignGameIndex, framesAt, loopHoldMs, stepBeats, stepPlayingAt } from './stepBeats';
 import type { CursorFrame, CursorSpot } from './stepBeats';
 

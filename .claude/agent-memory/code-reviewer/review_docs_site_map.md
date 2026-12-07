@@ -20,7 +20,7 @@ components, but each app still keeps its own copy of the things around it. Every
   `.ps-hero-card` and `.notfound-card` (airbrush `popup-tokens`), `--as-*` reads the popup palette.
 - **"Compute, don't hardcode" is the house rule for any PowerScore number on the site.**
   `BrowserHero`, `PopupDemo` and `DetailCharts` all call the real `computePowerScore`, and
-  `SettingsBand.astro` imports the real defaults from `@arenaswap/core/constants`. Any component
+  `settingsBand.astro` imports the real defaults from `@arenaswap/core/constants`. Any component
   that writes a signal ceiling or a score as a literal is drifting by construction — check literals
   against `scoreMaxCloseness/LateGame/Momentum/LeadChanges/Comeback` in
   `packages/powerscore/src/constants.ts` before approving.

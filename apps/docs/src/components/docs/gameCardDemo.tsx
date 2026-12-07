@@ -3,7 +3,7 @@ import type { LeagueId } from '@arenaswap/core/types';
 import GameCard from '@arenaswap/ui/src/components/gameCard';
 import LeagueMark from '@arenaswap/ui/src/components/leagueMark';
 import { celticsKnicks, chiefsBills, michiganOhioState } from './demoGames';
-import DemoTabSlot from './DemoTabSlot';
+import DemoTabSlot from './demoTabSlot';
 import { islandTranslator, TranslationContext } from '../../i18n/islandStrings';
 
 export type GameCardDemoStatus = 'live' | 'upcoming' | 'final';
