@@ -185,6 +185,10 @@ export class MockGameSimulator {
 					details: 'PSU -6.5',
 					overUnder: 48.5,
 					provider: { name: 'Draft Kings', logoUrl: 'https://a.espncdn.com/i/betting/Draftkings_Light.svg' },
+					away: { spread: { line: '-6.5', price: '-110' }, moneyline: '-250' },
+					home: { spread: { line: '+6.5', price: '-110' }, moneyline: '+205' },
+					over: { line: '48.5', price: '-112' },
+					under: { line: '48.5', price: '-108' },
 				},
 			},
 			{

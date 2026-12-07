@@ -144,10 +144,25 @@ export interface GameOddsProvider {
 	darkLogoUrl?: string;
 }
 
+export interface GameOddsQuote {
+	line?: string;
+	price?: string;
+}
+
+export interface GameOddsSide {
+	spread?: GameOddsQuote;
+	moneyline?: string;
+}
+
 export interface GameOdds {
 	details?: string;
 	overUnder?: number;
 	provider?: GameOddsProvider;
+	away?: GameOddsSide;
+	home?: GameOddsSide;
+	over?: GameOddsQuote;
+	under?: GameOddsQuote;
+	draw?: string;
 }
 
 export interface Game {

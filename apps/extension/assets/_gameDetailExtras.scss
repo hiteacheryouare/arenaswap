@@ -1,4 +1,66 @@
+@use '@arenaswap/ui/src/game-card' as gc;
+
 @layer custom {
+
+	.table.game-odds-table {
+		--as-table-color:        var(--as-fg-body);
+		--as-table-border-color: var(--as-bg-2);
+		table-layout:  fixed;
+		margin-bottom: 0;
+
+		th,
+		td {
+			text-align:     center;
+			vertical-align: middle;
+		}
+
+		thead th {
+			font-size:   0.54rem;
+			font-weight: 600;
+			color:       var(--as-fg-3);
+		}
+
+		tbody tr:last-child > * { border-bottom: 0; }
+	}
+
+	.table.game-odds-table .game-odds-team {
+		width:       3.4rem;
+		text-align:  left;
+		font-size:   0.62rem;
+		font-weight: 700;
+		overflow:    hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.game-odds-line,
+	.game-odds-price {
+		display:     block;
+		white-space: nowrap;
+		@include gc.scoreboard-figures;
+	}
+
+	.game-odds-line {
+		font-size: 0.56rem;
+		color:     var(--as-fg-3);
+	}
+
+	.game-odds-price {
+		font-size:   0.64rem;
+		font-weight: 600;
+		color:       var(--as-fg-body);
+	}
+
+	.game-odds-credit {
+		display:     flex;
+		align-items: center;
+		gap:         0.25rem;
+		margin-top:  0.24rem;
+		padding-top: 0.24rem;
+		border-top:  1px solid var(--as-bg-2);
+		font-size:   0.54rem;
+		color:       var(--as-faint);
+	}
 
 	.game-info-networks .network-logo {
 		height:         0.85rem;

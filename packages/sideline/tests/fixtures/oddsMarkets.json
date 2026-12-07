@@ -1,0 +1,278 @@
+[
+	{
+		"event": "HOU @ PIT",
+		"odds": {
+			"provider": {
+				"id": "100",
+				"name": "DraftKings",
+				"priority": 1,
+				"displayName": "DraftKings"
+			},
+			"details": "HOU -2.5",
+			"overUnder": 36.5,
+			"spread": 2.5,
+			"awayTeamOdds": {
+				"favorite": true,
+				"underdog": false,
+				"favoriteAtOpen": true
+			},
+			"homeTeamOdds": {
+				"favorite": false,
+				"underdog": true,
+				"favoriteAtOpen": false
+			},
+			"moneyline": {
+				"displayName": "Moneyline",
+				"shortDisplayName": "ML",
+				"home": {
+					"close": {
+						"odds": "+110"
+					},
+					"open": {
+						"odds": "-102"
+					}
+				},
+				"away": {
+					"close": {
+						"odds": "-130"
+					},
+					"open": {
+						"odds": "-118"
+					}
+				}
+			},
+			"pointSpread": {
+				"displayName": "Spread",
+				"shortDisplayName": "Spread",
+				"home": {
+					"close": {
+						"line": "+2.5",
+						"odds": "-116"
+					},
+					"open": {
+						"line": "+1.5",
+						"odds": "-115"
+					}
+				},
+				"away": {
+					"close": {
+						"line": "-2.5",
+						"odds": "-103"
+					},
+					"open": {
+						"line": "-1.5",
+						"odds": "-105"
+					}
+				}
+			},
+			"total": {
+				"displayName": "Total",
+				"shortDisplayName": "Total",
+				"over": {
+					"close": {
+						"line": "o36.5",
+						"odds": "-111"
+					},
+					"open": {
+						"line": "o41.5",
+						"odds": "-110"
+					}
+				},
+				"under": {
+					"close": {
+						"line": "u36.5",
+						"odds": "-108"
+					},
+					"open": {
+						"line": "u41.5",
+						"odds": "-110"
+					}
+				}
+			}
+		}
+	},
+	{
+		"event": "WPG @ ANA",
+		"odds": {
+			"provider": {
+				"id": "100",
+				"name": "DraftKings",
+				"priority": 1,
+				"displayName": "DraftKings"
+			},
+			"details": "ANA -155",
+			"overUnder": 6.5,
+			"spread": -1.5,
+			"awayTeamOdds": {
+				"favorite": false,
+				"underdog": true,
+				"favoriteAtOpen": false
+			},
+			"homeTeamOdds": {
+				"favorite": true,
+				"underdog": false,
+				"favoriteAtOpen": true
+			},
+			"moneyline": {
+				"displayName": "Moneyline",
+				"shortDisplayName": "ML",
+				"home": {
+					"close": {
+						"odds": "-155"
+					},
+					"open": {
+						"odds": "-142"
+					}
+				},
+				"away": {
+					"close": {
+						"odds": "+130"
+					},
+					"open": {
+						"odds": "+120"
+					}
+				}
+			},
+			"pointSpread": {
+				"displayName": "Spread",
+				"shortDisplayName": "Spread",
+				"home": {
+					"close": {
+						"line": "-1.5",
+						"odds": "+164"
+					},
+					"open": {
+						"line": "-1.5",
+						"odds": "+170"
+					}
+				},
+				"away": {
+					"close": {
+						"line": "+1.5",
+						"odds": "-198"
+					},
+					"open": {
+						"line": "+1.5",
+						"odds": "-205"
+					}
+				}
+			},
+			"total": {
+				"displayName": "Total",
+				"shortDisplayName": "Total",
+				"over": {
+					"close": {
+						"line": "o6.5",
+						"odds": "-130"
+					},
+					"open": {
+						"line": "o6.5",
+						"odds": "-135"
+					}
+				},
+				"under": {
+					"close": {
+						"line": "u6.5",
+						"odds": "+110"
+					},
+					"open": {
+						"line": "u6.5",
+						"odds": "+114"
+					}
+				}
+			}
+		}
+	},
+	{
+		"event": "FEY @ VFK",
+		"odds": {
+			"overUnder": 3.5,
+			"provider": {
+				"id": "100",
+				"name": "DraftKings",
+				"priority": 1,
+				"displayName": "DraftKings"
+			},
+			"drawOdds": {
+				"moneyLine": 295
+			},
+			"total": {
+				"displayName": "Total",
+				"shortDisplayName": "Total",
+				"over": {
+					"open": {
+						"line": "o3.5",
+						"odds": "-115"
+					},
+					"close": {
+						"line": "o3.5",
+						"odds": "-110"
+					}
+				},
+				"under": {
+					"open": {
+						"line": "u3.5",
+						"odds": "-115"
+					},
+					"close": {
+						"line": "u3.5",
+						"odds": "-115"
+					}
+				}
+			},
+			"pointSpread": {
+				"displayName": "Spread",
+				"shortDisplayName": "Spread",
+				"home": {
+					"open": {
+						"line": "+0.5",
+						"odds": "-185"
+					},
+					"close": {
+						"line": "-0.5",
+						"odds": "+130"
+					}
+				},
+				"away": {
+					"open": {
+						"line": "-0.5",
+						"odds": "+120"
+					},
+					"close": {
+						"line": "+0.5",
+						"odds": "-180"
+					}
+				}
+			},
+			"moneyline": {
+				"displayName": "Moneyline",
+				"shortDisplayName": "ML",
+				"home": {
+					"open": {
+						"odds": "+160"
+					},
+					"close": {
+						"odds": "+145"
+					}
+				},
+				"away": {
+					"open": {
+						"odds": "+135"
+					},
+					"close": {
+						"odds": "+160"
+					}
+				},
+				"draw": {
+					"open": {
+						"odds": "+285"
+					},
+					"close": {
+						"odds": "+295"
+					}
+				}
+			},
+			"details": "VFK +145"
+		}
+	}
+]
