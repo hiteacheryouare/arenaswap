@@ -1,42 +1,17 @@
 ---
 name: project-platform-floor
-description: RESOLVED 2026-08-19 — the manifest floor now matches the APIs the popup uses (Chrome 110 / Firefox 115). Keep checking new ES built-ins against that floor.
+description: The manifest floor is Chrome 110 / Firefox 121; new ES built-ins and CSS features must be checked against it because no tool does
 metadata:
   type: project
 ---
 
-**This was a recurring finding across several reviews and it is now FIXED.** As of the 2.0 branch
-(`dev`, PR #18), `apps/extension/wxt.config.ts` sets `minimum_chrome_version: '110'` (guarded with
-`browser === 'firefox' ? {} : {...}` because AMO's linter rejects the Chrome-only key) and
-`browser_specific_settings.gecko.strict_min_version: '115.0'`. The comment above the manifest names
-both drivers — `Array.prototype.toSorted` and `browser.storage.session` — and states that
-`vite.build.target` down-levels syntax rather than polyfilling built-ins.
+Rewritten 2026-12-06 from `apps/extension/wxt.config.ts`: `minimum_chrome_version: '110'` (omitted on Firefox because AMO rejects it) and `gecko.strict_min_version: '121.0'`. The old Firefox 115 floor is gone. Do NOT open the floor as a finding; report it closed.
 
-Do **not** open this as a finding again. Report it as closed if it comes up.
+**Why it still needs a check:** there is no `core-js`, `browserslist` or `preset-env`, and `vite.build.target` down-levels syntax, not built-ins. A new ES built-in typechecks, lints, builds and passes Cypress (current Chrome) while throwing on the minimum.
 
-**What still needs checking on every popup diff:** there is no `core-js`, no `browserslist`, and no
-`preset-env` anywhere in the repo, so a new ES built-in still typechecks, lints, builds, and passes
-Cypress (current Chrome) while throwing on the declared minimum.
-- Safe: `findLastIndex` (Chrome 97 / FF 104), `toSorted` (Chrome 110 / FF 115 — now inside the floor;
-  12 call sites in popup code as of PR #18).
-- Verify before approving: anything newer than Chrome 110 / Firefox 115. `Object.groupBy` and
-  `Array.prototype.with` are Chrome 117+/FF 119+ and would be **outside** the floor. As of PR #18
-  there are zero `toReversed`/`toSpliced`/`Object.groupBy`/`Array.prototype.with` call sites.
+**How to apply:**
+- Safe: `findLastIndex` (Chrome 97 / FF 104), `toSorted` (110 / 115). Verify first: `Object.groupBy`, `Array.prototype.with` (Chrome 117+ / FF 119+, outside the Chrome floor).
+- CSS counts: `:has()` is Chrome 105 / Firefox 121, now inside both floors (`.game-card:has(.dropdown-menu.show)` uses it). `inert` is Chrome 102 / FF 112; React 19 renders `inert={false}` as nothing.
+- `storage.session` quota is 1 MB before Chrome 112 and 10 MB after, with a Chrome 110 floor: growth in mirrored state has a ceiling on 110–111.
+- Canvas in the background: `OffscreenCanvas` Firefox 105, `createImageBitmap` resize options Firefox 98; `resizeQuality` is Firefox 149 and is silently ignored before that, so the crest colour sampler can differ between Chrome and Firefox under the same calibration key. Name it when thresholds are tight.
 - Raising the floor is two manifest lines, not a polyfill.
-
-**The `storage.session` quota is the live version of this problem.** Chrome's `storage.session`
-QUOTA_BYTES is 1 MB before Chrome 112 and 10 MB from 112 on — and the declared floor is 110. So any
-growth in what `background.ts` mirrors into session storage has a real ceiling on Chrome 110-111.
-See [[project-extension-runtime-footguns]].
-
-**CSS features count too, not just ES built-ins.** `:has()` is Chrome 105 but **Firefox 121**, so on the declared
-Firefox 115 floor a `:has()` rule is silently dropped. `.game-card:has(.dropdown-menu.show)` (bootstrap.scss) already
-depends on it (cosmetic z-index). Anything that puts a *focus indicator* or other required affordance behind `:has()`
-needs an `@supports not selector(:has(*))` fallback or a different mechanism (flagged on PR #209, 2026-10-09).
-`inert` is Chrome 102 / Firefox 112 — inside the floor; React 19 renders `inert={false}` as nothing.
-
-**Canvas/bitmap APIs in the background (checked on PR #216, 2026-10-11, against MDN BCD):** `OffscreenCanvas` is
-Firefox 105, `createImageBitmap` `resizeWidth`/`resizeHeight` are Firefox 98, all inside the floor. But
-`resizeQuality` is **Firefox 149** — on 115-148 it is silently ignored and Firefox downsamples with its default
-filter, so pixel-sampling code (the crest colour sampler) can give Chrome and Firefox different answers under the
-same calibration key. Low risk for share-of-pixels maths, worth naming when thresholds are tight.

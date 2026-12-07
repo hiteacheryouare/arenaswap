@@ -23,6 +23,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           turbo-cache-key: checks
+      - run: node scripts/agentsSync.mjs --check
       - run: npx turbo run lint typecheck --continue
 
   unit:

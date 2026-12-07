@@ -19,7 +19,8 @@
 		"test:oxlint": "node --test scripts/oxlint",
 		"test:e2e": "turbo run test:e2e",
 		"typecheck": "turbo run typecheck",
-		"lint": "turbo run lint",
+		"lint": "node scripts/agentsSync.mjs --check && turbo run lint",
+		"agents:sync": "node scripts/agentsSync.mjs",
 		"cypress:agent": "bash scripts/cypressAgent.sh",
 		"powerscore:replay": "npm run replay -w @arenaswap/powerscore-tools --",
 		"powerscore:simulate": "npm run simulate -w @arenaswap/powerscore-tools --",
@@ -40,8 +41,10 @@
 		"@swc/jest": "^0.2.39",
 		"oxlint": "^1.96.0",
 		"rolldown": "^1.4.0",
+		"skills": "^1.10.0",
 		"turbo": "^2.11.13",
-		"typescript": "^7.0.2"
+		"typescript": "^7.0.2",
+		"yaml": "^2.9.1"
 	},
 	"overrides": {
 		"glob": "^14.0.7",
@@ -53,9 +56,6 @@
 		"npm": ">=11.0.0"
 	},
 	"packageManager": "npm@12.1.0",
-	"dependencies": {
-		"skills": "^1.10.0"
-	},
 	"allowScripts": {
 		"cypress": true,
 		"@swc/core": false,

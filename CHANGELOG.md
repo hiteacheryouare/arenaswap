@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Agents start from a clean slate — 2026-12-06
+
+`AGENTS.md`, `CONTRIBUTING.md`, the Code of Conduct and `VOICE.md` were rewritten from scratch: agents own implementation and ask only on product calls, `CONTRIBUTING.md` is the one binding rulebook, and the voice spectrum reads as a feel rather than a score. The team (product, UI, platform, PowerScore, sports, copy and translation) is defined once in `.agents/agents/` and `npm run agents:sync` generates the Claude and Codex versions, which `npm run lint` checks for drift; a workflow now applies the `robotic` label to anything carrying the AI note.
+
 ## Every file we name is camelCase — 2026-12-06
 
 The 74 PascalCase and kebab-case components, SCSS partials and test files are now camelCase (`GameCardDemo.tsx` is `gameCardDemo.tsx`, `_game-card.scss` is `_gameCard.scss`) and lint's `unicorn/filename-case` keeps them there, with `scripts/oxlint/fileNames.test.mjs` covering the SCSS and Astro files oxlint never reads. The screenshot routes `promo-v3`, `promo-large` and `promo-v3-badges` keep their names because the names are their URLs, and the translated docs' `sourceHash` values were refreshed for the import paths that changed.

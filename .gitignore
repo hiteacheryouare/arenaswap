@@ -60,3 +60,10 @@ scripts/film/out/
 .lattice/bin/
 .lattice/setup/
 .lattice-setup-marker
+
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
+.pnp.*
+.yarn/
