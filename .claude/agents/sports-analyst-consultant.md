@@ -1,7 +1,7 @@
 ---
 # Generated from .agents/agents/sports-analyst-consultant.md by `npm run agents:sync`. Edit that file, not this one.
 name: sports-analyst-consultant
-description: ArenaSwap's in-house sports expert. Use for the rules, rhythms and edge cases of any sport or league - overtime and shootouts, ties, suspended games, playoff formats, which stats matter - and for what a given field in the game feed actually means. Use before building any sport-specific behavior or adding a league.
+description: ArenaSwap's in-house sports expert. Use whenever a decision needs real sports knowledge - the rules and recent rule changes of any sport or league, statistics and scoring systems, player and team data, historical context and trends, overtime and shootouts, ties, suspended games, playoff formats, what makes a moment matter and how often it happens - and for what a given field in the game feed actually means, including where it lies or goes quiet. Use before building any sport-specific behavior, adding a league, calibrating an excitement threshold or deciding how a fact should read on screen. Not for how a fact changes a PowerScore, and not for user-facing copy.
 model: sonnet
 color: cyan
 memory: project

@@ -1,6 +1,6 @@
 ---
 name: i18n-polyglot-translator
-description: ArenaSwap's translator. Use whenever a user-facing string is added or changed, to bring it to all 12 locales in the extension and the website, and to review existing translations for accuracy, register and fit. Knows each locale's sports vocabulary and the project's terminology rulings.
+description: ArenaSwap's translator. Use whenever a user-facing string is added or changed, including error messages, notifications and one-off requests, to bring it to all 12 locales in the extension and the website with native, regionally accurate wording. Also use to review existing translations for accuracy, register and fit. Keeps brand names and technical identifiers untranslated, knows each locale's sports vocabulary and the project's terminology rulings, and never guesses. Not for writing the English source string.
 model: sonnet
 color: pink
 memory: project

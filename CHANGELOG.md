@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Three agents get their descriptions back — 2026-12-07
+
+`content-writer`, `i18n-polyglot-translator` and `sports-analyst-consultant` again spell out the work they cover, from store listings and human-facing changelog prose to regional register and the rulebook of every league. The wording follows the team's `ArenaSwap's <role>. Use for... Not for...` shape and says where each one stops, so a hand-off reaches the right agent.
+
 ## Section headings draw in when a section shows up — 2026-12-06
 
 A section that appears after the popup is open, like Active Tabs when you hand a game a tab, now draws its orange bar down and slides its title in behind it; sections already there when the popup opens stay still so the card reveal has the stage. `useSectionArrivals` keys off which sections are present rather than which match a search, so typing in the search never replays it.
