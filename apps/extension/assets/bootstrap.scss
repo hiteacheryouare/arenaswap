@@ -558,6 +558,44 @@
 		visibility: hidden;
 	}
 
+	.section-arriving .popup-section-title {
+		position:          relative;
+		border-left-color: transparent;
+
+		&::before {
+			content:          '';
+			position:         absolute;
+			inset-block:      0;
+			left:             -3px;
+			width:            3px;
+			background:       bs.$primary;
+			transform-origin: top;
+			animation:        sectionArriveBar m.$motion-base m.$motion-ease both;
+		}
+
+		> .popup-section-title-text {
+			display:   inline-block;
+			animation: sectionArriveTitle m.$motion-base m.$motion-ease m.$motion-snap both;
+		}
+
+		@include m.reduced-motion {
+			&::before { animation: none; }
+			> .popup-section-title-text { animation-name: sectionArriveFade; }
+		}
+	}
+
+	@keyframes sectionArriveBar {
+		from { scale: 1 0; }
+	}
+
+	@keyframes sectionArriveTitle {
+		from { opacity: 0; translate: -0.375rem 0; }
+	}
+
+	@keyframes sectionArriveFade {
+		from { opacity: 0; }
+	}
+
 	// The title's line box is 1.2rem at a 1.5 line height.
 	.game-search {
 		justify-self: end;

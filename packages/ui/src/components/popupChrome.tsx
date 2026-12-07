@@ -100,7 +100,7 @@ export const PopupHeader = ({
 
 export const PopupSectionTitle = ({ children, first, action }: { children: string; first?: boolean; action?: ReactNode }) => (
 	<div className={`popup-section-title${first ? ' mt-1' : ''}${action ? ' d-flex align-items-center gap-2' : ''}`}>
-		{children}
+		<span className='popup-section-title-text'>{children}</span>
 		{action}
 	</div>
 );

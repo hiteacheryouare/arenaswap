@@ -31,6 +31,7 @@ import LeagueMark from '@arenaswap/ui/src/components/leagueMark';
 import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
 import useReorderGlide from '@arenaswap/ui/src/components/useReorderGlide';
 import useSlideDirection, { slideClassName } from '../useSlideDirection';
+import useSectionArrivals from '../useSectionArrivals';
 import { buildFinalComparator, buildLeagueRank, buildLiveComparator, buildUpcomingComparator, isInUpcomingWindow } from '../../../utils/gameOrdering';
 import { groupByDate, groupByLeague, resolveSelectedDayIndex } from '../../../utils/gameGroups';
 import { getRandomLoadingMessage } from '../../../utils/loadingMessages';
@@ -71,6 +72,8 @@ interface gameSectionProps {
 	bodyClassName?: string;
 	dayNamedAbove?: boolean;
 	first?: boolean;
+	arriving?: boolean;
+	onArrived?: () => void;
 }
 
 interface sectionCandidate {
@@ -148,6 +151,8 @@ const gameSection = ({
 	bodyClassName,
 	dayNamedAbove,
 	first,
+	arriving,
+	onArrived,
 }: gameSectionProps) => {
 	const card = (game: Game) => (
 		<div key={game.id} data-glide-key={game.id} {...prefetchOnIntent(game)}>
@@ -180,7 +185,12 @@ const gameSection = ({
 	);
 
 	return (
-		<div className='mt-3'>
+		<div
+			className={`mt-3${arriving ? ' section-arriving' : ''}`}
+			onAnimationEnd={event => {
+				if (arriving && (event.target as Element).classList.contains('popup-section-title-text')) onArrived?.();
+			}}
+		>
 			{heading ?? <PopupSectionTitle first={first}>{title}</PopupSectionTitle>}
 			{afterTitle}
 			<div key={bodyKey} className={bodyClassName}>
@@ -425,6 +435,10 @@ const mainView = ({
 			},
 		}]
 		: matchedSections;
+	const sectionArrivals = useSectionArrivals(
+		sectionCandidates.filter(section => section.present).map(section => section.key),
+		listShown && prefsLoaded,
+	);
 
 	return (
 		<div
@@ -489,6 +503,8 @@ const mainView = ({
 						...sectionShared,
 						...props,
 						first: index === 0,
+						arriving: sectionArrivals.arriving.has(key),
+						onArrived: () => sectionArrivals.settle(key),
 						heading: index === 0
 							? <GameSearchTitle title={props.title} focusHandoffRef={searchFocusHandoffRef} query={searchQuery} onQueryChange={onSearchQueryChange} first />
 							: undefined,

@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Section headings draw in when a section shows up — 2026-12-06
+
+A section that appears after the popup is open, like Active Tabs when you hand a game a tab, now draws its orange bar down and slides its title in behind it; sections already there when the popup opens stay still so the card reveal has the stage. `useSectionArrivals` keys off which sections are present rather than which match a search, so typing in the search never replays it.
+
 ## Agents start from a clean slate — 2026-12-06
 
 `AGENTS.md`, `CONTRIBUTING.md`, the Code of Conduct and `VOICE.md` were rewritten from scratch: agents own implementation and ask only on product calls, `CONTRIBUTING.md` is the one binding rulebook, and the voice spectrum reads as a feel rather than a score. The team (product, UI, platform, PowerScore, sports, copy and translation) is defined once in `.agents/agents/` and `npm run agents:sync` generates the Claude and Codex versions, which `npm run lint` checks for drift; a workflow now applies the `robotic` label to anything carrying the AI note.

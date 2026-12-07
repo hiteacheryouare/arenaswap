@@ -793,3 +793,57 @@ describe('mainView reorder glide', () => {
 		cy.get('[data-glide-key]').each($glide => expect($glide[0]!.getAnimations()).to.have.length(0));
 	});
 });
+const emulateReducedMotion = (on: boolean) => Cypress.automation('remote:debugger:protocol', {
+	command: 'Emulation.setEmulatedMedia',
+	params: { features: on ? [{ name: 'prefers-reduced-motion', value: 'reduce' }] : [] },
+});
+
+const tabAssignedFrames = [
+	{ games: [makeGame('top'), makeGame('picked')] },
+	{ games: [makeGame('top'), makeGame('picked')], registry: [{ gameId: 'picked', tabId: 1 }] },
+];
+const headingTitle = (title: string) => cy.contains('.popup-section-title', title);
+const barAnimationOf = (title: string) => headingTitle(title).then($title => getComputedStyle($title[0]!, '::before').animationName);
+
+describe('mainView section headings arriving', () => {
+	afterEach(() => {
+		cy.wrap(emulateReducedMotion(false));
+	});
+
+	it('holds still for the sections already there when the popup opens', () => {
+		cy.mount(<SteppingMainView frames={tabAssignedFrames} />);
+		headingTitle('Live Games').should('exist');
+		cy.get('.section-arriving').should('not.exist');
+		cy.get('.popup-section-title-text').should('have.css', 'animation-name', 'none');
+	});
+
+	it('draws the bar, then slides the title in, when Active Tabs shows up', () => {
+		cy.mount(<SteppingMainView frames={tabAssignedFrames} />);
+		cy.get('[data-testid="fake-next"]').click();
+
+		barAnimationOf('Active Tabs').should('equal', 'sectionArriveBar');
+		headingTitle('Active Tabs').find('.popup-section-title-text')
+			.should('have.css', 'animation-name', 'sectionArriveTitle')
+			.and('have.css', 'animation-delay', '0.14s');
+		headingTitle('Live Games').find('.popup-section-title-text').should('have.css', 'animation-name', 'none');
+	});
+
+	it('goes back to the plain heading once the title lands', () => {
+		cy.mount(<SteppingMainView frames={tabAssignedFrames} />);
+		cy.get('[data-testid="fake-next"]').click();
+		cy.get('.section-arriving').should('exist');
+
+		cy.document().then(doc => doc.getAnimations().forEach(animation => animation.finish()));
+		cy.get('.section-arriving').should('not.exist');
+		headingTitle('Active Tabs').should('not.have.css', 'border-left-color', 'rgba(0, 0, 0, 0)');
+	});
+
+	it('only fades the title in under reduced motion', () => {
+		cy.wrap(emulateReducedMotion(true));
+		cy.mount(<SteppingMainView frames={tabAssignedFrames} />);
+		cy.get('[data-testid="fake-next"]').click();
+
+		barAnimationOf('Active Tabs').should('equal', 'none');
+		headingTitle('Active Tabs').find('.popup-section-title-text').should('have.css', 'animation-name', 'sectionArriveFade');
+	});
+});
