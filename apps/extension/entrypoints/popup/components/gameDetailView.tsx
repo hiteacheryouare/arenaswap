@@ -231,6 +231,7 @@ const gameDetailView = ({
 	const shellRef = useRef<HTMLDivElement>(null);
 	const heroRef = useRef<HTMLDivElement>(null);
 	const [heroScrolledAway, setHeroScrolledAway] = useState(false);
+	const [heroMorphId, barMorphId] = heroScrolledAway ? [undefined, game.id] : [game.id, undefined];
 
 	useEffect(() => {
 		const root = shellRef.current;
@@ -361,7 +362,7 @@ const gameDetailView = ({
 	return (
 		<div className='popup-container game-detail-shell' ref={shellRef}>
 			{decorations.falling && <HolidayFall kind={decorations.falling} theme={theme} />}
-			<DetailStickyBar game={game} status={status} compact={heroScrolledAway} monoLogos={monoLogos} dismiss={dismiss} onBack={onBack} theme={theme} />
+			<DetailStickyBar game={game} status={status} compact={heroScrolledAway} monoLogos={monoLogos} dismiss={dismiss} onBack={onBack} theme={theme} morphGameId={barMorphId} />
 			{decorations.lights && <HolidayLights flashColors={scoreFlash} />}
 
 			<div ref={heroRef} className={heroClassName}>
@@ -378,6 +379,7 @@ const gameDetailView = ({
 						homeColor={homeAccent}
 						favoriteTeamIds={favoriteTeamIds}
 						onToggleFavoriteTeam={onToggleFavoriteTeam}
+						morphGameId={heroMorphId}
 					/>
 				) : (
 					<DetailHero
@@ -393,6 +395,7 @@ const gameDetailView = ({
 						homeColor={homeAccent}
 						basketballSituation={basketballSituation}
 						possession={possession}
+						morphGameId={heroMorphId}
 					/>
 				)}
 				{decorations.fireworks && <HolidayFireworks volley={fireworkVolley} />}

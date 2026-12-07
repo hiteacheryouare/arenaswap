@@ -1,5 +1,6 @@
 import type { Team } from '@arenaswap/core/types';
 import BonusMark from './bonusMark';
+import GameMorph from './gameMorph';
 import { useT } from './i18nContext';
 import OnColorCrest from './onColorCrest';
 import TimeoutDots from './timeoutDots';
@@ -13,14 +14,18 @@ interface detailTeamPillProps {
 	bonus?: 'bonus' | 'double';
 	bonusSlot?: boolean;
 	seeded?: boolean;
+	side: 'away' | 'home';
+	morphGameId?: string;
 }
 
-const detailTeamPill = ({ team, position, record, color, timeoutMax, bonus, bonusSlot = false, seeded = false }: detailTeamPillProps) => {
+const detailTeamPill = ({ team, position, record, color, timeoutMax, bonus, bonusSlot = false, seeded = false, side, morphGameId }: detailTeamPillProps) => {
 	const t = useT();
 	return (
 		<div className={`game-detail-team-wrap is-${position}`}>
 			<span className={`game-detail-team-logo-shell is-bare gd-area-${position}-crest`}>
-				<OnColorCrest team={team} surface={color} className='game-detail-team-logo' fallback='blank' />
+				<GameMorph gameId={morphGameId} part={`${side}-crest`}>
+					<OnColorCrest team={team} surface={color} className='game-detail-team-logo' fallback='blank' />
+				</GameMorph>
 			</span>
 			<div className={`game-detail-team-name gd-area-${position}-label`}>
 				{team.rank !== undefined && (

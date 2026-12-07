@@ -9,6 +9,10 @@
 
 The game detail screen now shows a Betting Odds table with each team's spread, total and moneyline and the price on each, plus a Draw row for soccer, in the same team order as the hero (#260). `parseOddsMarkets` reads the current line from the scoreboard's `pointSpread`, `total` and `moneyline` markets, and a game that only sends the summary line keeps the old single Line row.
 
+## Cards morph into their game page — 2026-12-05
+
+Opening a game flies its card, logos, scores and clock into the detail page's top section, and Back flies them home (from the sticky bar's small logos when you've scrolled down), while everything else cross-fades over 240ms. It's React's `<ViewTransition>` via `gameMorph.tsx`, with both view shells sharing the `popup-view` name so the morph layers stack above the cross-fade; Firefox 121–143, which has no view transitions, keeps the old slide. The popup header now collapses in a microtask after the commit instead of a `useEffect`, because the snapshot could catch it still tall over a scrolled list and land the logos 19px low.
+
 ## Agents drive Cypress through `tap` — 2026-12-04
 
 Cypress's `cypress-tap` skill is installed and pinned in `skills-lock.json`, and `npm run cypress:agent -- start|stop|status` gives each agent its own hidden `cypress open --headless` session to run specs and read the app through `cypress tap`. Every session claims a numbered slot with its own Vite cache (`ARENASWAP_VITE_CACHE_DIR`) and is stopped by its process group, so concurrent agents never share a deps cache and a stopped session leaves no Chrome behind.

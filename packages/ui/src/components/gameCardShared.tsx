@@ -7,6 +7,7 @@ import type { Game, LeagueId, Team } from '@arenaswap/core/types';
 import type { BettingDisplayPrefs } from './gameCardTypes';
 import { matchupSurface, resolveTeamColorPair } from '@arenaswap/chromatic';
 import OnColorCrest from './onColorCrest';
+import GameMorph from './gameMorph';
 import HoverTooltip from './hoverTooltip';
 import NetworkList from './networkList';
 import { useDisplayLocale, useT } from './i18nContext';
@@ -130,6 +131,7 @@ export const TeamColumn = ({
 	timeoutsMax,
 	interactive = true,
 	seeded = false,
+	morphGameId,
 }: {
 	team: Team;
 	leagueId: LeagueId;
@@ -140,12 +142,15 @@ export const TeamColumn = ({
 	timeoutsMax?: number;
 	interactive?: boolean;
 	seeded?: boolean;
+	morphGameId?: string;
 }) => {
 	const t = useT();
 	const placeholder = isPlaceholderTeam(team);
 	return (
 		<div className={`d-flex flex-column align-items-center gap-1 team-column is-${side}`}>
-			<OnColorCrest team={team} surface={surface} className='team-crest' fallback={placeholder ? 'blank' : undefined} />
+			<GameMorph gameId={morphGameId} part={`${side}-crest`}>
+				<OnColorCrest team={team} surface={surface} className='team-crest' fallback={placeholder ? 'blank' : undefined} />
+			</GameMorph>
 			<span className='fw-bold text-center text-nowrap team-abbreviation'>
 				{team.rank !== undefined && (
 					<span className='team-rank' title={seeded ? t('gameCard.teamSeed', { seed: team.rank }) : t('gameCard.teamRank', { rank: team.rank })}>

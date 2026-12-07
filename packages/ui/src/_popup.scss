@@ -98,6 +98,33 @@ $glow-height: 240px;
 		}
 	}
 
+	// Card ↔ detail arrives on the gameMorph.tsx morph instead; browsers without view transitions keep the slide.
+	@supports (view-transition-name: none) {
+		.popup-view-shell.is-morph-arrival {
+			animation: none;
+		}
+	}
+
+	::view-transition-group(*),
+	::view-transition-old(*),
+	::view-transition-new(*) {
+		animation-duration: m.$motion-base;
+		animation-timing-function: m.$motion-ease;
+	}
+
+	::view-transition-group(.game-morph-surface) {
+		overflow: clip;
+		border-radius: 0.5rem;
+	}
+
+	@include m.reduced-motion {
+		::view-transition-group(*),
+		::view-transition-old(*),
+		::view-transition-new(*) {
+			animation: none;
+		}
+	}
+
 	.popup-section-title {
 		font-family: bs.$font-family-base;
 		font-size: 1.2rem;

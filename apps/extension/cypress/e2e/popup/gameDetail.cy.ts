@@ -137,3 +137,97 @@ describe('returning from a game detail screen', () => {
 		cy.get('.popup-container').should('have.prop', 'scrollTop', 0);
 	});
 });
+
+describe('card ↔ detail morph', () => {
+	const allParts = ['surface', 'away-crest', 'home-crest', 'away-score', 'home-score', 'status'];
+
+	const holdViewTransitions = () => cy.document().then(doc => {
+		const style = doc.createElement('style');
+		style.textContent = '::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-play-state: paused !important; }';
+		doc.head.append(style);
+	});
+
+	const transitionPseudo = (animation: Animation) => (animation.effect as KeyframeEffect | null)?.pseudoElement ?? '';
+
+	const morphedParts = (doc: Document, gameId: string) => doc.getAnimations()
+		.map(transitionPseudo)
+		.map(pseudo => pseudo.match(new RegExp(`^::view-transition-group\\(game-${gameId}-(.+)\\)$`))?.[1])
+		.filter(part => part !== undefined);
+
+	const expectMorph = (parts: string[]) => cy.document().should(doc => {
+		expect(morphedParts(doc, sixersThunder.id)).to.have.members(parts);
+	});
+
+	const transitionAnimations = (doc: Document) => doc.getAnimations()
+		.filter(animation => transitionPseudo(animation).startsWith('::view-transition'));
+
+	const finishMorph = () => cy.document()
+		.should(doc => expect(transitionAnimations(doc)).not.to.be.empty)
+		.then(doc => {
+			for (const animation of transitionAnimations(doc)) animation.finish();
+		});
+
+	beforeEach(() => {
+		cy.openPopup({ ...onboarded, state: liveState(), tabs: openTabs });
+		holdViewTransitions();
+	});
+
+	it('flies the card, logos, scores and clock into the detail page', () => {
+		openDetail(sixersThunder.awayTeam.abbreviation);
+		expectMorph(allParts);
+		finishMorph();
+		cy.get('.game-detail-shell').should('exist');
+	});
+
+	it('flies them back into the card', () => {
+		openDetail(sixersThunder.awayTeam.abbreviation);
+		finishMorph();
+		cy.get('.game-detail-shell').should('exist');
+
+		cy.get('.game-detail-back-button').click();
+		expectMorph(allParts);
+		finishMorph();
+		cy.contains('.popup-section-title', 'Live Games').should('be.visible');
+	});
+
+	it('flies back from the top bar when the detail page is scrolled down', () => {
+		openDetail(sixersThunder.awayTeam.abbreviation);
+		finishMorph();
+		cy.document().then(doc => {
+			const roomToScroll = doc.createElement('style');
+			roomToScroll.textContent = '.game-detail-shell::after { content: \'\'; display: block; height: 800px; }';
+			doc.head.append(roomToScroll);
+		});
+		cy.get('.game-detail-shell').scrollTo('bottom');
+		cy.get('.gd-bar-compact').should('have.class', 'is-visible');
+
+		cy.get('.game-detail-back-button').click();
+		expectMorph(allParts.filter(part => part !== 'surface'));
+		finishMorph();
+		cy.contains('.popup-section-title', 'Live Games').should('be.visible');
+	});
+});
+
+describe('card ↔ detail morph landing', () => {
+	it('hands the list over already settled, so a scrolled-away card is aimed at where it lands', () => {
+		cy.openPopup({ ...onboarded, state: { ...liveState(), games: [...liveState().games, ...['a', 'b', 'c', 'd'].map(id => makeGame(`extra-${id}`))] }, tabs: openTabs });
+		cy.get('.popup-container').scrollTo(0, 500);
+		cy.get('.game-card').eq(3).click({ scrollBehavior: false });
+		cy.get('.game-detail-shell').should('exist');
+
+		cy.document().then(doc => {
+			const handedOver: number[] = [];
+			const startViewTransition = doc.startViewTransition.bind(doc);
+			cy.stub(doc, 'startViewTransition').callsFake((update: ViewTransitionUpdateCallback) => {
+				const transition = startViewTransition(update);
+				void transition.updateCallbackDone.then(() => {
+					handedOver.push(doc.querySelector<HTMLElement>('.popup-header')?.offsetHeight ?? 0);
+				});
+				return transition;
+			});
+			cy.get('.game-detail-back-button').click();
+			cy.wrap(handedOver).should('have.length', 1);
+			cy.get('.popup-header').should($header => expect($header[0].offsetHeight).to.equal(handedOver[0]));
+		});
+	});
+});

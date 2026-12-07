@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import { leagueLabels, resolveLeagueLogoUrl } from '@arenaswap/core/constants';
 import type { LeagueId, LeagueLogoMap } from '@arenaswap/core/types';
@@ -15,17 +15,29 @@ const usePopupHeaderCollapse = (scroller?: RefObject<HTMLElement | null>) => {
 	const headerRef = useRef<HTMLDivElement>(null);
 	const wordmarkRef = useRef<SVGSVGElement>(null);
 
-	useEffect(() => {
-		const node = scroller?.current;
-		const svg = wordmarkRef.current;
-		const bar = headerRef.current;
-		if (!node || !svg || !bar) return;
-		return driveWordmarkCollapse({
-			svg,
-			bar,
-			scroller: node,
-			onScroll: top => bar.style.setProperty('--lifted', top > liftedFrom ? '1' : '0'),
+	useLayoutEffect(() => {
+		let stop: (() => void) | undefined;
+		let disposed = false;
+		// Quirk: The list attaches its scroller ref and restores its scroll in the parent's layout phase,
+		// after this one, and a view transition snapshots the page right after the commit. The microtask
+		// lands between the two, so the header is posed for the restored offset before the card morph
+		// measures the list.
+		queueMicrotask(() => {
+			const node = scroller?.current;
+			const svg = wordmarkRef.current;
+			const bar = headerRef.current;
+			if (disposed || !node || !svg || !bar) return;
+			stop = driveWordmarkCollapse({
+				svg,
+				bar,
+				scroller: node,
+				onScroll: top => bar.style.setProperty('--lifted', top > liftedFrom ? '1' : '0'),
+			});
 		});
+		return () => {
+			disposed = true;
+			stop?.();
+		};
 	}, [scroller]);
 
 	return { headerRef, wordmarkRef };

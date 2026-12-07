@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState, ViewTransition } from 'react';
 import useSWR from 'swr';
 import { createDefaultUserPreferences, normalizeUserPreferences, withCollegeFilter } from '@arenaswap/core/constants';
 import type { FantasyRosterEntry } from '@arenaswap/core';
@@ -21,6 +21,7 @@ import { popupConfettiStage } from './popupConfettiStage';
 import useOpenReveal from './useOpenReveal';
 import useLeagueLogoCache from './useLeagueLogoCache';
 import useToast from './useToast';
+import useMorphArrival from './useMorphArrival';
 import useSlideDirection from './useSlideDirection';
 import useBossShortcut from './useBossShortcut';
 import useMultiviewToggle from './useMultiviewToggle';
@@ -91,6 +92,7 @@ export default () => {
 	const [navigated, setNavigated] = useState(false);
 	if (!navigated && view !== 'main') setNavigated(true);
 	const viewSlide = useSlideDirection(view === 'main' ? 0 : 1);
+	const morphArrival = useMorphArrival(view);
 	const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
 	const [selectedDayKey, setSelectedDayKey] = useState<string | null>(null);
 	const [searchQuery, setSearchQuery] = useState<string | null>(null);
@@ -248,8 +250,10 @@ export default () => {
 		if (view !== 'detail' || !selectedGameId) return;
 		const selectedGameExists = games.some(game => game.id === selectedGameId);
 		if (selectedGameExists) return;
-		setSelectedGameId(null);
-		setView('main');
+		startTransition(() => {
+			setSelectedGameId(null);
+			setView('main');
+		});
 	}, [games, selectedGameId, view]);
 
 	const afterPendingSaves = () => saveQueueRef.current.catch(() => {});
@@ -468,8 +472,14 @@ export default () => {
 	};
 
 	const openGameDetail = (gameId: string) => {
-		setSelectedGameId(gameId);
-		setView('detail');
+		startTransition(() => {
+			setSelectedGameId(gameId);
+			setView('detail');
+		});
+	};
+
+	const closeGameDetail = () => {
+		startTransition(() => setView('main'));
 	};
 
 	const persistReviewPromptState = (nextState: ReviewPromptState) => {
@@ -537,193 +547,195 @@ export default () => {
 		<div className='popup-root'>
 			<canvas ref={confettiCanvasRef} className='popup-confetti-canvas' aria-hidden='true' />
 			<ToastContainer toasts={toasts} onDismiss={dismissToast} onPause={pauseToast} onResume={resumeToast} />
-			<div key={view} className={`popup-view-shell${navigated ? '' : ' is-opening-view'}${viewSlide === 'back' ? ' is-returning' : ''}`}>
-				{view === 'setup' && (
-					<SetupView
-						prefs={prefs}
-						prefsLoaded={prefsLoaded}
-						demoMode={demoMode}
-						demoSeason={demoSeason}
-						leagueLogos={leagueLogos}
-						leagueSchedules={leagueSchedules}
-						favoriteTeamIds={favoriteTeamIds}
-						standbyStreamTabId={standbyStreamTabId}
-						standbyTabElsewhere={standbyTabElsewhere}
-						standbyOnboardingDone={standbyOnboardingDone}
-						openTabs={openTabs}
-						registry={registry}
-						formatTabLabel={tab => formatTabLabel(tab, openTabs)}
-						onClose={closeSetup}
-						onSensitivityChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, sensitivity: val as UserPreferences['sensitivity'] }))}
-						onCooldownChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, cooldownSeconds: val }))}
-						onSwitchDelayChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, switchDelaySeconds: val }))}
-						onToggleContentAwareSwitching={() => persistPrefs(currentPrefs => ({ ...currentPrefs, contentAwareSwitching: !currentPrefs.contentAwareSwitching }))}
-						onFavoriteTeamBonusChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, favoriteTeamBonusPoints: val }))}
-						onToggleFavoriteTeam={toggleFavoriteTeam}
-						rivalTeamIds={rivalTeamIds}
-						onToggleRivalTeam={toggleRivalTeam}
-						onToggleLeague={onToggleLeague}
-						onToggleSport={onToggleSport}
-						onReorderLeague={onReorderLeague}
-						onResetLeagueOrder={onResetLeagueOrder}
-						onCollegeFilterChange={onCollegeFilterChange}
-						onToggleGroupByLeague={() => persistPrefs(currentPrefs => ({ ...currentPrefs, groupByLeague: !currentPrefs.groupByLeague }))}
-						onToggleShowUpcoming={() => persistPrefs(currentPrefs => ({ ...currentPrefs, showUpcomingGames: !currentPrefs.showUpcomingGames }))}
-						onToggleKeepFinalGames={() => persistPrefs(currentPrefs => ({ ...currentPrefs, keepFinalGames: !currentPrefs.keepFinalGames }))}
-						onFinishedTabActionChange={action => persistPrefs(currentPrefs => ({ ...currentPrefs, finishedTabAction: action }))}
-						onThemeChange={choice => persistPrefs(currentPrefs => ({ ...currentPrefs, theme: choice }))}
-						onUpcomingGamesDaysChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, upcomingGamesDays: val }))}
-						onToggleProTips={() => persistPrefs(currentPrefs => ({ ...currentPrefs, proTipsEnabled: !currentPrefs.proTipsEnabled }))}
-						onToggleNotifications={() => persistPrefs(currentPrefs => ({ ...currentPrefs, notificationsEnabled: !currentPrefs.notificationsEnabled }))}
-						bossShortcut={bossShortcut}
-						onBossDecoyChange={url => persistPrefs(currentPrefs => ({ ...currentPrefs, bossDecoyUrl: url }))}
-						onToggleDemo={() => {
-							const next = !demoMode;
-							setDemoMode(next);
-							void browser.runtime.sendMessage({ type: 'SET_DEMO_MODE', enabled: next } satisfies ExtensionMessage);
-						}}
-						onDemoSeasonChange={season => {
-							setDemoSeason(season);
-							void browser.storage.local.set({ demoSeason: season });
-						}}
-						onToggleStandbyStream={() => persistPrefs(currentPrefs => ({ ...currentPrefs, standbyStreamEnabled: !currentPrefs.standbyStreamEnabled }))}
-						onStandbyThresholdChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, standbyStreamThreshold: val }))}
-						onSetStandbyTab={onSetStandbyTab}
-						onStandbyOnboardingDone={onStandbyOnboardingDone}
-						multiviewAvailable={multiviewToggle.available}
-						multiviewOn={multiviewToggle.on}
-						multiviewOnboardingDone={multiviewOnboardingDone}
-						onMultiviewOnboardingDone={onMultiviewOnboardingDone}
-						onToggleMultiview={multiviewToggle.toggle}
-						onMultiviewThresholdChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, multiviewThreshold: val }))}
-						onMultiviewGamesChange={choice => persistPrefs(currentPrefs => ({ ...currentPrefs, multiviewGames: choice }))}
-						onMultiviewMaxBoxesChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, multiviewMaxBoxes: val }))}
-						onToggleBetting={() => persistPrefs(currentPrefs => ({ ...currentPrefs, bettingEnabled: !currentPrefs.bettingEnabled }))}
-						onToggleTemperatureUnit={() => persistPrefs(currentPrefs => ({ ...currentPrefs, temperatureUnit: nextTemperatureUnit(currentPrefs.temperatureUnit, currentPrefs.romerUnlocked) }))}
-						onUnlockRomer={() => persistPrefs(currentPrefs => ({ ...currentPrefs, romerUnlocked: true, temperatureUnit: 'Ro' }))}
-						onToggleOpenReveal={() => persistPrefs(currentPrefs => ({ ...currentPrefs, openRevealEnabled: !currentPrefs.openRevealEnabled }))}
-						onToggleHolidayDecorations={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayDecorationsEnabled: !currentPrefs.holidayDecorationsEnabled }))}
-						onToggleHolidaySnow={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidaySnowEnabled: !currentPrefs.holidaySnowEnabled }))}
-						onToggleHolidayLights={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayLightsEnabled: !currentPrefs.holidayLightsEnabled }))}
-						onToggleHolidayLeaves={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayLeavesEnabled: !currentPrefs.holidayLeavesEnabled }))}
-						onToggleHolidayChristmas={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayChristmasEnabled: !currentPrefs.holidayChristmasEnabled }))}
-						onToggleHolidayBunting={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayBuntingEnabled: !currentPrefs.holidayBuntingEnabled }))}
-						onToggleHolidayFireworks={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayFireworksEnabled: !currentPrefs.holidayFireworksEnabled }))}
-						onPostseasonBoostChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, postseasonBoostPoints: val }))}
-						onToggleSignal={onToggleSignal}
-						onToggleModeSignal={(mode, signal) => persistPrefs(currentPrefs => toggleModeSignal(currentPrefs, mode, signal))}
-						onScoringModeChange={mode => persistPrefs(currentPrefs => ({ ...currentPrefs, scoringMode: mode }))}
-						onLeagueModeChange={(league, mode) => persistPrefs(currentPrefs => ({ ...currentPrefs, leagueModes: withLeagueMode(currentPrefs.leagueModes, league, mode) }))}
-						onFantasyBlendChange={value => persistPrefs(currentPrefs => ({ ...currentPrefs, fantasyBlend: value }))}
-						onFantasyRuleChange={(sport, rule, points) => persistPrefs(currentPrefs => ({ ...currentPrefs, fantasyScoring: withFantasyRule(currentPrefs.fantasyScoring, sport, rule, points) }))}
-						onFantasyRulesReset={sport => persistPrefs(currentPrefs => ({ ...currentPrefs, fantasyScoring: withoutFantasySport(currentPrefs.fantasyScoring, sport) }))}
-						fantasyRoster={fantasyRoster}
-						onFantasyRosterChange={onFantasyRosterChange}
-						profiles={profiles}
-						profilesBusy={profilesBusy}
-						profileActions={profileActions}
-					/>
-				)}
-				{view === 'main' && (
-					<MainView
-						prefs={prefs}
-						prefsLoaded={prefsLoaded}
-						isLoading={isLoading || !settled}
-						hasError={Boolean(error && !data) || slateUnvouchable}
-						onRefresh={() => mutate(() => fetchState(true), { revalidate: false })}
-						games={games}
-						scores={scores}
-						leagueLogos={leagueLogos}
-						leagueSchedules={leagueSchedules}
-						registry={registry}
-						favoriteTeamIds={favoriteTeamIds}
-						gameBoosts={gameBoosts}
-						openTabs={openTabs}
-						standbyStreamTabId={standbyStreamTabId}
-						onStandbyStream={onStandbyStream}
-						heldSwitch={heldSwitch}
-						onOpenGameDetail={openGameDetail}
-						onOpenSetup={openSetup}
-						suggestionCount={suggestions.length}
-						onReviewSuggestions={() => setView('suggest')}
-						onDismissSuggestions={onDismissSuggestions}
-						onStartWalkthrough={() => setWalkthroughActive(true)}
-						onOpenGuide={openGuide}
-						showReviewPrompt={shouldShowReviewPrompt(reviewPromptState)}
-						onToggleEnabled={() => persistPrefs(currentPrefs => ({ ...currentPrefs, enabled: !currentPrefs.enabled }))}
-						onBossButton={pressBossButton}
-						bossShortcut={bossShortcut}
-						onDismissReviewPrompt={dismissReviewPrompt}
-						onLeaveReview={leaveReview}
-						onToggleFavoriteTeam={toggleFavoriteTeam}
-						onRegistryChange={onRegistryChange}
-						formatTabLabel={tab => formatTabLabel(tab, openTabs)}
-						scrollOffsetRef={mainScrollOffset}
-						selectedDayKey={selectedDayKey}
-						onSelectDay={setSelectedDayKey}
-						searchQuery={searchQuery}
-						onSearchQueryChange={setSearchQuery}
-						revealMode={revealMode}
-						revealCut={revealCut}
-						revealSkipping={revealSkipping}
-					/>
-				)}
-				{view === 'suggest' && (
-					<SuggestView
-						suggestions={suggestions}
-						games={games}
-						openTabs={openTabs}
-						formatTabLabel={tab => formatTabLabel(tab, openTabs)}
-						onApply={onApplySuggestions}
-						onBack={() => setView('main')}
-					/>
-				)}
-				{view === 'detail' && selectedGame && (
-					<GameDetailView
-						game={selectedGame}
-						excitementResult={selectedScore}
-						scoreHistory={selectedScoreHistory}
-						powerScoreHistory={selectedPowerScoreHistory}
-						proTipsEnabled={prefs.proTipsEnabled}
-						gameBoosts={gameBoosts}
-						bettingPrefs={{
-							bettingEnabled: prefs.bettingEnabled,
-						}}
-						weatherPrefs={{
-							temperatureUnit: prefs.temperatureUnit,
-						}}
-						decorationPrefs={{
-							holidayDecorationsEnabled: prefs.holidayDecorationsEnabled,
-							holidaySnowEnabled: prefs.holidaySnowEnabled,
-							holidayLightsEnabled: prefs.holidayLightsEnabled,
-							holidayLeavesEnabled: prefs.holidayLeavesEnabled,
-							holidayChristmasEnabled: prefs.holidayChristmasEnabled,
-							holidayBuntingEnabled: prefs.holidayBuntingEnabled,
-							holidayFireworksEnabled: prefs.holidayFireworksEnabled,
-						}}
-						decorationDate={resolveDecorationDate(new Date(), demoMode ? demoSeason : 'real')}
-						lastUpdatedAt={data?.leagueLastGoodAt[selectedGame.league]}
-						disabledSignals={prefs.disabledSignals}
-						fantasyRoster={fantasyRoster}
-						favoriteTeamIds={favoriteTeamIds}
-						openTabs={openTabs}
-						registry={registry}
-						standbyStreamTabId={standbyStreamTabId}
-						onToggleFavoriteTeam={toggleFavoriteTeam}
-						onRegistryChange={onRegistryChange}
-						formatTabLabel={tab => formatTabLabel(tab, openTabs)}
-						onSetGameBoost={onSetGameBoost}
-						onBack={() => setView('main')}
-						theme={theme}
-					/>
-				)}
-				{view === 'detail' && !selectedGame && (
-					<div className='popup-container d-flex flex-column justify-content-center align-items-center gap-3'>
-						<div className='fw-bold fg-body'>{i18n.t('app.gameDetailsUnavailable')}</div>
-						<button type='button' className='btn btn-sm btn-solid theme-primary' onClick={() => setView('main')}>{i18n.t('app.backToGames')}</button>
-					</div>
-				)}
-			</div>
+			<ViewTransition key={view} name='popup-view' default='none' share='auto'>
+				<div className={`popup-view-shell${navigated ? '' : ' is-opening-view'}${viewSlide === 'back' ? ' is-returning' : ''}${morphArrival ? ' is-morph-arrival' : ''}`}>
+					{view === 'setup' && (
+						<SetupView
+							prefs={prefs}
+							prefsLoaded={prefsLoaded}
+							demoMode={demoMode}
+							demoSeason={demoSeason}
+							leagueLogos={leagueLogos}
+							leagueSchedules={leagueSchedules}
+							favoriteTeamIds={favoriteTeamIds}
+							standbyStreamTabId={standbyStreamTabId}
+							standbyTabElsewhere={standbyTabElsewhere}
+							standbyOnboardingDone={standbyOnboardingDone}
+							openTabs={openTabs}
+							registry={registry}
+							formatTabLabel={tab => formatTabLabel(tab, openTabs)}
+							onClose={closeSetup}
+							onSensitivityChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, sensitivity: val as UserPreferences['sensitivity'] }))}
+							onCooldownChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, cooldownSeconds: val }))}
+							onSwitchDelayChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, switchDelaySeconds: val }))}
+							onToggleContentAwareSwitching={() => persistPrefs(currentPrefs => ({ ...currentPrefs, contentAwareSwitching: !currentPrefs.contentAwareSwitching }))}
+							onFavoriteTeamBonusChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, favoriteTeamBonusPoints: val }))}
+							onToggleFavoriteTeam={toggleFavoriteTeam}
+							rivalTeamIds={rivalTeamIds}
+							onToggleRivalTeam={toggleRivalTeam}
+							onToggleLeague={onToggleLeague}
+							onToggleSport={onToggleSport}
+							onReorderLeague={onReorderLeague}
+							onResetLeagueOrder={onResetLeagueOrder}
+							onCollegeFilterChange={onCollegeFilterChange}
+							onToggleGroupByLeague={() => persistPrefs(currentPrefs => ({ ...currentPrefs, groupByLeague: !currentPrefs.groupByLeague }))}
+							onToggleShowUpcoming={() => persistPrefs(currentPrefs => ({ ...currentPrefs, showUpcomingGames: !currentPrefs.showUpcomingGames }))}
+							onToggleKeepFinalGames={() => persistPrefs(currentPrefs => ({ ...currentPrefs, keepFinalGames: !currentPrefs.keepFinalGames }))}
+							onFinishedTabActionChange={action => persistPrefs(currentPrefs => ({ ...currentPrefs, finishedTabAction: action }))}
+							onThemeChange={choice => persistPrefs(currentPrefs => ({ ...currentPrefs, theme: choice }))}
+							onUpcomingGamesDaysChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, upcomingGamesDays: val }))}
+							onToggleProTips={() => persistPrefs(currentPrefs => ({ ...currentPrefs, proTipsEnabled: !currentPrefs.proTipsEnabled }))}
+							onToggleNotifications={() => persistPrefs(currentPrefs => ({ ...currentPrefs, notificationsEnabled: !currentPrefs.notificationsEnabled }))}
+							bossShortcut={bossShortcut}
+							onBossDecoyChange={url => persistPrefs(currentPrefs => ({ ...currentPrefs, bossDecoyUrl: url }))}
+							onToggleDemo={() => {
+								const next = !demoMode;
+								setDemoMode(next);
+								void browser.runtime.sendMessage({ type: 'SET_DEMO_MODE', enabled: next } satisfies ExtensionMessage);
+							}}
+							onDemoSeasonChange={season => {
+								setDemoSeason(season);
+								void browser.storage.local.set({ demoSeason: season });
+							}}
+							onToggleStandbyStream={() => persistPrefs(currentPrefs => ({ ...currentPrefs, standbyStreamEnabled: !currentPrefs.standbyStreamEnabled }))}
+							onStandbyThresholdChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, standbyStreamThreshold: val }))}
+							onSetStandbyTab={onSetStandbyTab}
+							onStandbyOnboardingDone={onStandbyOnboardingDone}
+							multiviewAvailable={multiviewToggle.available}
+							multiviewOn={multiviewToggle.on}
+							multiviewOnboardingDone={multiviewOnboardingDone}
+							onMultiviewOnboardingDone={onMultiviewOnboardingDone}
+							onToggleMultiview={multiviewToggle.toggle}
+							onMultiviewThresholdChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, multiviewThreshold: val }))}
+							onMultiviewGamesChange={choice => persistPrefs(currentPrefs => ({ ...currentPrefs, multiviewGames: choice }))}
+							onMultiviewMaxBoxesChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, multiviewMaxBoxes: val }))}
+							onToggleBetting={() => persistPrefs(currentPrefs => ({ ...currentPrefs, bettingEnabled: !currentPrefs.bettingEnabled }))}
+							onToggleTemperatureUnit={() => persistPrefs(currentPrefs => ({ ...currentPrefs, temperatureUnit: nextTemperatureUnit(currentPrefs.temperatureUnit, currentPrefs.romerUnlocked) }))}
+							onUnlockRomer={() => persistPrefs(currentPrefs => ({ ...currentPrefs, romerUnlocked: true, temperatureUnit: 'Ro' }))}
+							onToggleOpenReveal={() => persistPrefs(currentPrefs => ({ ...currentPrefs, openRevealEnabled: !currentPrefs.openRevealEnabled }))}
+							onToggleHolidayDecorations={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayDecorationsEnabled: !currentPrefs.holidayDecorationsEnabled }))}
+							onToggleHolidaySnow={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidaySnowEnabled: !currentPrefs.holidaySnowEnabled }))}
+							onToggleHolidayLights={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayLightsEnabled: !currentPrefs.holidayLightsEnabled }))}
+							onToggleHolidayLeaves={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayLeavesEnabled: !currentPrefs.holidayLeavesEnabled }))}
+							onToggleHolidayChristmas={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayChristmasEnabled: !currentPrefs.holidayChristmasEnabled }))}
+							onToggleHolidayBunting={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayBuntingEnabled: !currentPrefs.holidayBuntingEnabled }))}
+							onToggleHolidayFireworks={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayFireworksEnabled: !currentPrefs.holidayFireworksEnabled }))}
+							onPostseasonBoostChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, postseasonBoostPoints: val }))}
+							onToggleSignal={onToggleSignal}
+							onToggleModeSignal={(mode, signal) => persistPrefs(currentPrefs => toggleModeSignal(currentPrefs, mode, signal))}
+							onScoringModeChange={mode => persistPrefs(currentPrefs => ({ ...currentPrefs, scoringMode: mode }))}
+							onLeagueModeChange={(league, mode) => persistPrefs(currentPrefs => ({ ...currentPrefs, leagueModes: withLeagueMode(currentPrefs.leagueModes, league, mode) }))}
+							onFantasyBlendChange={value => persistPrefs(currentPrefs => ({ ...currentPrefs, fantasyBlend: value }))}
+							onFantasyRuleChange={(sport, rule, points) => persistPrefs(currentPrefs => ({ ...currentPrefs, fantasyScoring: withFantasyRule(currentPrefs.fantasyScoring, sport, rule, points) }))}
+							onFantasyRulesReset={sport => persistPrefs(currentPrefs => ({ ...currentPrefs, fantasyScoring: withoutFantasySport(currentPrefs.fantasyScoring, sport) }))}
+							fantasyRoster={fantasyRoster}
+							onFantasyRosterChange={onFantasyRosterChange}
+							profiles={profiles}
+							profilesBusy={profilesBusy}
+							profileActions={profileActions}
+						/>
+					)}
+					{view === 'main' && (
+						<MainView
+							prefs={prefs}
+							prefsLoaded={prefsLoaded}
+							isLoading={isLoading || !settled}
+							hasError={Boolean(error && !data) || slateUnvouchable}
+							onRefresh={() => mutate(() => fetchState(true), { revalidate: false })}
+							games={games}
+							scores={scores}
+							leagueLogos={leagueLogos}
+							leagueSchedules={leagueSchedules}
+							registry={registry}
+							favoriteTeamIds={favoriteTeamIds}
+							gameBoosts={gameBoosts}
+							openTabs={openTabs}
+							standbyStreamTabId={standbyStreamTabId}
+							onStandbyStream={onStandbyStream}
+							heldSwitch={heldSwitch}
+							onOpenGameDetail={openGameDetail}
+							onOpenSetup={openSetup}
+							suggestionCount={suggestions.length}
+							onReviewSuggestions={() => setView('suggest')}
+							onDismissSuggestions={onDismissSuggestions}
+							onStartWalkthrough={() => setWalkthroughActive(true)}
+							onOpenGuide={openGuide}
+							showReviewPrompt={shouldShowReviewPrompt(reviewPromptState)}
+							onToggleEnabled={() => persistPrefs(currentPrefs => ({ ...currentPrefs, enabled: !currentPrefs.enabled }))}
+							onBossButton={pressBossButton}
+							bossShortcut={bossShortcut}
+							onDismissReviewPrompt={dismissReviewPrompt}
+							onLeaveReview={leaveReview}
+							onToggleFavoriteTeam={toggleFavoriteTeam}
+							onRegistryChange={onRegistryChange}
+							formatTabLabel={tab => formatTabLabel(tab, openTabs)}
+							scrollOffsetRef={mainScrollOffset}
+							selectedDayKey={selectedDayKey}
+							onSelectDay={setSelectedDayKey}
+							searchQuery={searchQuery}
+							onSearchQueryChange={setSearchQuery}
+							revealMode={revealMode}
+							revealCut={revealCut}
+							revealSkipping={revealSkipping}
+						/>
+					)}
+					{view === 'suggest' && (
+						<SuggestView
+							suggestions={suggestions}
+							games={games}
+							openTabs={openTabs}
+							formatTabLabel={tab => formatTabLabel(tab, openTabs)}
+							onApply={onApplySuggestions}
+							onBack={() => setView('main')}
+						/>
+					)}
+					{view === 'detail' && selectedGame && (
+						<GameDetailView
+							game={selectedGame}
+							excitementResult={selectedScore}
+							scoreHistory={selectedScoreHistory}
+							powerScoreHistory={selectedPowerScoreHistory}
+							proTipsEnabled={prefs.proTipsEnabled}
+							gameBoosts={gameBoosts}
+							bettingPrefs={{
+								bettingEnabled: prefs.bettingEnabled,
+							}}
+							weatherPrefs={{
+								temperatureUnit: prefs.temperatureUnit,
+							}}
+							decorationPrefs={{
+								holidayDecorationsEnabled: prefs.holidayDecorationsEnabled,
+								holidaySnowEnabled: prefs.holidaySnowEnabled,
+								holidayLightsEnabled: prefs.holidayLightsEnabled,
+								holidayLeavesEnabled: prefs.holidayLeavesEnabled,
+								holidayChristmasEnabled: prefs.holidayChristmasEnabled,
+								holidayBuntingEnabled: prefs.holidayBuntingEnabled,
+								holidayFireworksEnabled: prefs.holidayFireworksEnabled,
+							}}
+							decorationDate={resolveDecorationDate(new Date(), demoMode ? demoSeason : 'real')}
+							lastUpdatedAt={data?.leagueLastGoodAt[selectedGame.league]}
+							disabledSignals={prefs.disabledSignals}
+							fantasyRoster={fantasyRoster}
+							favoriteTeamIds={favoriteTeamIds}
+							openTabs={openTabs}
+							registry={registry}
+							standbyStreamTabId={standbyStreamTabId}
+							onToggleFavoriteTeam={toggleFavoriteTeam}
+							onRegistryChange={onRegistryChange}
+							formatTabLabel={tab => formatTabLabel(tab, openTabs)}
+							onSetGameBoost={onSetGameBoost}
+							onBack={closeGameDetail}
+							theme={theme}
+						/>
+					)}
+					{view === 'detail' && !selectedGame && (
+						<div className='popup-container d-flex flex-column justify-content-center align-items-center gap-3'>
+							<div className='fw-bold fg-body'>{i18n.t('app.gameDetailsUnavailable')}</div>
+							<button type='button' className='btn btn-sm btn-solid theme-primary' onClick={closeGameDetail}>{i18n.t('app.backToGames')}</button>
+						</div>
+					)}
+				</div>
+			</ViewTransition>
 		</div>
 		</StaleLeaguesProvider>
 		</TranslationContext.Provider>
