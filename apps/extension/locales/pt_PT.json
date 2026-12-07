@@ -606,7 +606,7 @@
 		"oddsHeading": "Odds de apostas",
 		"oddsSpread": "Handicap",
 		"oddsTotal": "Total",
-		"oddsMoneyline": "Vencedor",
+		"oddsMoneyline": "Resultado",
 		"oddsDraw": "Empate",
 		"oddsOver": "Mais {line}",
 		"oddsUnder": "Menos {line}",

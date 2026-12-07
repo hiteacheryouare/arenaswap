@@ -1,5 +1,6 @@
 import { i18n } from '#i18n';
-import type { Game, GameOdds, GameOddsQuote, Team } from '@arenaswap/core/types';
+import type { Game, GameOdds, GameOddsQuote } from '@arenaswap/core/types';
+import { isHomeFirst } from '@arenaswap/core/constants';
 import { OddsProvider, teamsInOrder } from '@arenaswap/ui/src/components/gameCardShared';
 import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
 
@@ -31,13 +32,16 @@ const QuoteCell = ({ line, price }: { line?: string; price?: string }) => (
 const OddsTable = ({ game, odds, dark }: oddsTableProps) => {
 	const locale = useDisplayLocale();
 	const [first, second] = teamsInOrder(game);
-	const sideOf = (team: Team) => (team.id === game.awayTeam.id ? odds.away : odds.home);
+	const [firstSide, secondSide] = isHomeFirst(game) ? [odds.home, odds.away] : [odds.away, odds.home];
+	const summaryTotal: GameOddsQuote | undefined = odds.overUnder === undefined ? undefined : { line: String(odds.overUnder) };
+	const over = odds.over ?? summaryTotal;
+	const under = odds.under ?? summaryTotal;
 	const totalLine = (total: GameOddsQuote | undefined, key: 'detail.oddsOver' | 'detail.oddsUnder') => (
 		total?.line ? i18n.t(key, { line: formatLine(total.line, locale, false) }) : undefined
 	);
 	const teamRows = [
-		{ team: first, total: odds.over, totalText: totalLine(odds.over, 'detail.oddsOver') },
-		{ team: second, total: odds.under, totalText: totalLine(odds.under, 'detail.oddsUnder') },
+		{ key: 'first', team: first, side: firstSide, total: over, totalText: totalLine(over, 'detail.oddsOver') },
+		{ key: 'second', team: second, side: secondSide, total: under, totalText: totalLine(under, 'detail.oddsUnder') },
 	];
 
 	return (
@@ -54,11 +58,10 @@ const OddsTable = ({ game, odds, dark }: oddsTableProps) => {
 					</tr>
 				</thead>
 				<tbody>
-					{teamRows.map(({ team, total, totalText }) => {
-						const side = sideOf(team);
+					{teamRows.map(({ key, team, side, total, totalText }) => {
 						const spreadLine = side?.spread?.line;
 						return (
-							<tr key={team.id}>
+							<tr key={key}>
 								<th scope='row' className='game-odds-team'>{team.abbreviation}</th>
 								<QuoteCell line={spreadLine && formatLine(spreadLine, locale, true)} price={side?.spread?.price} />
 								<QuoteCell line={totalText} price={total?.price} />

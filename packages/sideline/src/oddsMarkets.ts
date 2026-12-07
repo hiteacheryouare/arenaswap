@@ -2,14 +2,20 @@ import type { GameOdds, GameOddsQuote, GameOddsSide } from '@arenaswap/core';
 import type { EspnCompetition } from './espnSchemas';
 
 type EspnOdds = NonNullable<NonNullable<EspnCompetition['odds']>[number]>;
-type EspnQuote = { line?: string; odds?: string } | undefined;
+type EspnQuote = { line?: string; odds?: string | number } | undefined;
 
 type OddsMarkets = Pick<GameOdds, 'away' | 'home' | 'over' | 'under' | 'draw'>;
 
 const clean = (value: string | undefined): string | undefined => value?.trim() || undefined;
 
+const americanPrice = (value: string | number | undefined): string | undefined => {
+	if (typeof value !== 'number') return clean(value);
+	if (!Number.isFinite(value)) return undefined;
+	return value > 0 ? `+${value}` : String(value);
+};
+
 const quote = (raw: EspnQuote, line: string | undefined): GameOddsQuote | undefined => {
-	const price = clean(raw?.odds);
+	const price = americanPrice(raw?.odds);
 	if (!line && !price) return undefined;
 	return { ...(line && { line }), ...(price && { price }) };
 };
@@ -21,7 +27,7 @@ const totalQuote = (raw: EspnQuote): GameOddsQuote | undefined => (
 
 const side = (spread: EspnQuote, moneyline: EspnQuote): GameOddsSide | undefined => {
 	const parsedSpread = quote(spread, clean(spread?.line));
-	const parsedMoneyline = clean(moneyline?.odds);
+	const parsedMoneyline = americanPrice(moneyline?.odds);
 	if (!parsedSpread && !parsedMoneyline) return undefined;
 	return { ...(parsedSpread && { spread: parsedSpread }), ...(parsedMoneyline && { moneyline: parsedMoneyline }) };
 };
@@ -32,7 +38,7 @@ export const parseOddsMarkets = (raw: EspnOdds): OddsMarkets => {
 		home: side(raw.pointSpread?.home?.close, raw.moneyline?.home?.close),
 		over: totalQuote(raw.total?.over?.close),
 		under: totalQuote(raw.total?.under?.close),
-		draw: clean(raw.moneyline?.draw?.close?.odds),
+		draw: americanPrice(raw.moneyline?.draw?.close?.odds),
 	};
 	return Object.fromEntries(Object.entries(markets).filter(([, value]) => value !== undefined)) as OddsMarkets;
 };

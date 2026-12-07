@@ -37,13 +37,23 @@ describe('odds markets', () => {
 		});
 	});
 
+	test('reads quotes that arrive as numbers', () => {
+		expect(parseOddsMarkets({
+			moneyline: { home: { close: { odds: 110 } }, away: { close: { odds: -130 } } },
+			pointSpread: { away: { close: { line: '-2.5', odds: -103 } } },
+		})).toEqual({
+			away: { spread: { line: '-2.5', price: '-103' }, moneyline: '-130' },
+			home: { moneyline: '+110' },
+		});
+	});
+
 	test('returns nothing when the feed sends only the summary line', () => {
 		expect(parseOddsMarkets({ details: 'KC -3.5', overUnder: 47.5 })).toEqual({});
 	});
 
 	test('a malformed market costs only that market', () => {
 		const event = structuredClone(scoreboardEvent);
-		event.competitions[0]!.odds[0]!.total = { over: { close: { line: 36.5 } } } as never;
+		event.competitions[0]!.odds[0]!.total = { over: { close: { line: ['36.5'] } } } as never;
 		const [game] = parseScoreboardEvents({ events: [event] }, 'nfl');
 		expect(game?.odds?.away?.moneyline).toBe('-130');
 		expect(game?.odds?.over).toBeUndefined();

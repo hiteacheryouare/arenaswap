@@ -606,7 +606,7 @@
 		"oddsHeading": "Cotes des paris",
 		"oddsSpread": "Handicap",
 		"oddsTotal": "Total",
-		"oddsMoneyline": "Vainqueur",
+		"oddsMoneyline": "Résultat",
 		"oddsDraw": "Nul",
 		"oddsOver": "Plus {line}",
 		"oddsUnder": "Moins {line}",

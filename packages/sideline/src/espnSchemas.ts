@@ -248,8 +248,8 @@ const EspnOddsProviderSchema = z.object({
 });
 
 const EspnOddsQuoteSchema = z.object({
-	line: z.optional(z.string()),
-	odds: z.optional(z.string()),
+	line: z.optional(espnNumericText),
+	odds: z.optional(z.union([z.string(), z.number()])),
 });
 
 const EspnOddsMarketSideSchema = z.optional(z.object({

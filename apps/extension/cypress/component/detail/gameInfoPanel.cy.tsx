@@ -599,9 +599,15 @@ describe('betting odds table', () => {
 	});
 
 	it('marks a missing market instead of leaving a hole', () => {
-		mountOdds({ ...houPit, odds: { ...houPitOdds, over: undefined, under: undefined } });
+		mountOdds({ ...houPit, odds: { ...houPitOdds, over: undefined, under: undefined, overUnder: undefined } });
 		cellText(0, 2).should('have.text', '–');
 		cellText(1, 2).should('have.text', '–');
+	});
+
+	it('fills the total from the summary line when that market is missing', () => {
+		mountOdds({ ...houPit, odds: { ...houPitOdds, over: undefined, under: undefined, overUnder: 36.5 } });
+		cellText(0, 2).should('have.text', 'O 36.5');
+		cellText(1, 2).should('have.text', 'U 36.5');
 	});
 
 	it('writes the lines in the display locale', () => {

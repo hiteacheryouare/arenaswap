@@ -605,7 +605,7 @@
 		"infoLine": "盘口",
 		"oddsHeading": "投注赔率",
 		"oddsSpread": "让分",
-		"oddsTotal": "大小分",
+		"oddsTotal": "大小",
 		"oddsMoneyline": "独赢",
 		"oddsDraw": "平局",
 		"oddsOver": "大 {line}",
