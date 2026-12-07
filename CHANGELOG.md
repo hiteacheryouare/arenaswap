@@ -9,6 +9,10 @@
 
 The game detail screen now shows a Betting Odds table with each team's spread, total and moneyline and the price on each, plus a Draw row for soccer, in the same team order as the hero (#260). `parseOddsMarkets` reads the current line from the scoreboard's `pointSpread`, `total` and `moneyline` markets, and a game that only sends the summary line keeps the old single Line row.
 
+## Docs card demos lose the square behind each crest — 2026-12-03
+
+The static game card demos on the help pages showed a faint white square behind both crests. A static page never runs the crest's load check, so the card's loading wash (a `background-image`) stayed on, and the demo override only cleared `background-color`; it now clears both.
+
 ## Every screenshot shows a real game — 2026-12-03
 
 The README shots, store pages 1–4, the flyers and the promo tiles are retaken from real 2026 games (Eagles at Cowboys on Thanksgiving, World Series Game 4, the Mets' walk-off, the national title game and more), replayed through the real extension at the moment each play happened, and two new store pages cover the Guide and game detail. Each page's photo is a CC0 or CC BY shot of the game on its card, credited in the frame and in `marketing/README.md`, and the card data lives in `screenshots/_data` as the extension's own exports. Every popup in those pages is drawn by the real popup's own header, title bar, league tiles and tab picker, in the order the real list sorts them, at its real 320px width and scaled to fit so no frame or image edge clips it.
