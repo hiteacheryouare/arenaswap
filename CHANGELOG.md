@@ -7,9 +7,9 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
-## Three agents get their descriptions back — 2026-12-07
+## Three agents get their original prompts back — 2026-12-07
 
-`content-writer`, `i18n-polyglot-translator` and `sports-analyst-consultant` now carry forward their detailed working guidance inside the current agent format, including claim verification, localization quality checks, sports edge cases, and specialist hand-offs. Conflicting legacy directions were reconciled with the repo's fixed 12 locales, current product glossary, and source-of-truth rules.
+`content-writer`, `i18n-polyglot-translator` and `sports-analyst-consultant` carry their pre-reset descriptions, examples and bodies again, ported into `.agents/agents/` with the team's hand-off and Reference sections added. Only lines the reset made untrue changed: the fixed 12 locales (an fr-CA example now treats a new locale as a product call), renamed site files, the blog that became docs articles, and the voice range read as a feel rather than a score.
 
 ## Section headings draw in when a section shows up — 2026-12-06
 
