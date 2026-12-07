@@ -1,28 +1,22 @@
 ---
 name: review-i18n-contract
-description: How to verify i18n in apps/extension during review — every user-facing string goes through i18n.t, keys live in locales/en.json, 12 locales ship
+description: How to verify i18n in apps/extension during review: every user-facing string goes through i18n.t, keys live in locales/en.json, 12 locales ship, ui has its own defaultStrings guard
 metadata:
   type: project
 ---
 
-Every user-facing string in `apps/extension` must go through `i18n.t('<dotted.key>')`, with the key defined in `apps/extension/locales/en.json` (nested JSON, dotted access) and mirrored across all 12 shipped locales. `apps/extension/.wxt/i18n/structure.d.ts` is generated and lists every valid key plus its substitution count.
+Updated 2026-12-06.
 
-**Why:** 12 locales ship, and untranslated literals show up as English text sitting next to translated text in the same view — most visibly for `fr`, `ja`, `zh_CN`, `zh_TW`, where even short labels like `gameCard.live` ("EN DIRECT" / "ライブ" / "直播") differ.
+Every user-facing string in `apps/extension` goes through `i18n.t('<dotted.key>')` with the key defined in `apps/extension/locales/en.json` (nested JSON, dotted access) and mirrored across all 12 shipped locales. `apps/extension/.wxt/i18n/structure.d.ts` is generated and lists every valid key with its substitution count.
 
-**How to apply:** during review, extract dotted string literals from changed components and diff them against a flattened `locales/en.json` — cheap and catches typo'd keys. Then separately grep the changed files for bare uppercase/English literals in JSX text, `title=`, and `aria-label=`; those are the ones the key check cannot see. Numeric substitution arrays (`i18n.t('x.step', [1, 8])`) are the established pattern and are fine — do not flag them. `PowerScore` is untranslated in every locale, so hardcoding that one word is harmless.
+**Why:** 12 locales ship, and untranslated literals show up as English next to translated text, most visibly in `fr`, `ja`, `zh_CN`, `zh_TW` (`gameCard.live` is "EN DIRECT" / "ライブ" / "直播").
+
+**How to apply:**
+- Extract dotted string literals from changed components and diff them against a flattened `locales/en.json` (catches typo'd keys). Then grep changed files for bare English literals in JSX text, `title=` and `aria-label=`; the key check can't see those. Numeric substitution arrays (`i18n.t('x.step', [1, 8])`) are the established pattern: don't flag them. `PowerScore` (and `Standby Stream`, `ArenaSwap`) are untranslated in every locale, so hardcoding them is harmless.
+- `i18n.t(plainMessageKey variable)` costs ~12 s of tsc per call; use `translate` from `settingsCatalog`.
+- **`packages/ui` has its own key guard:** `packages/ui/tests/defaultStrings.test.ts` scans every `t(...)` in ui src and FAILS when the first argument holds no quoted dotted-key literal (ternaries of literals are fine). An "index into a key table" refactor (`t(keys[i]!)`) breaks jest and drops the keys from the `components/defaultStrings.ts` fallback check (caught 2026-10-29 on the baseDiamond bitmask change; reverted). Run that file whenever a ui `t()` call moves.
+- **`pt_PT.json` spelling:** modern post-Agreement forms ("Ativa", "atualização", "direto"; `gameCard.live` is `EM DIRETO`). Do not flag "Ativado"/"Atualiza". Re-grep `git show HEAD:apps/extension/locales/pt_PT.json` before raising spelling.
+- **Filipino and Italian often keep English** (fil: "Scoring mode", "Fantasy roster", "Settings file"; it: "On"/"Off"). A same-as-English check flags them; they read as loanword choices. Check `.agents/agents/i18n-polyglot-translator/reference/` (`register-and-brand-terms.md`) before calling one a miss.
+- Locale files are CRLF + tabs and end in CRLF; `fr_FR`/`fr_CA` are not valid extension locale codes (see the translator's `locale-mechanics.md`).
 
 Related: [[review-popup-failure-map]]
-
-**`packages/ui` has its own key guard:** `packages/ui/tests/defaultStrings.test.ts` scans every `t(...)` in ui src
-and *fails* when the first argument holds no quoted dotted-key literal (ternaries of literals are fine). So any
-"index into a key table" refactor (`t(keys[i]!)`) breaks jest and also drops those keys from the defaultStrings
-fallback check. Caught 2026-10-29 on the baseDiamond bitmask change (reverted); run that one file whenever a ui `t()` call moves.
-
-**`pt_PT.json` spelling: CORRECTED 2026-10-21.** An earlier note said pt_PT used pre-1990-Agreement
-spelling ("Actualizar", "directo"). At HEAD e9d15c29 it uses the modern forms throughout ("Ativa" x6,
-"atualização" x4, "Desativado" x4, zero "actual-"/"activ-" hits). Do not flag "Ativado"/"Atualiza" in new
-pt_PT strings. Re-grep `git show HEAD:apps/extension/locales/pt_PT.json` before raising spelling at all.
-
-**Filipino and Italian often keep English** (fil: "Scoring mode", "Fantasy roster", "Onboarding", "Settings file";
-it: "On"/"Off"). A same-as-English check flags them; they read as loanword choices. Check
-`.claude/agent-memory/i18n-polyglot-translator/` for the term list before calling one a miss.

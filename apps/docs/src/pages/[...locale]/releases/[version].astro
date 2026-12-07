@@ -1,9 +1,9 @@
 ---
 import { render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
-import Shell from '../../../layouts/Shell.astro';
-import PageToc from '../../../components/PageToc.astro';
-import UntranslatedNotice from '../../../components/UntranslatedNotice.astro';
+import Shell from '../../../layouts/shell.astro';
+import PageToc from '../../../components/pageToc.astro';
+import UntranslatedNotice from '../../../components/untranslatedNotice.astro';
 import { defaultLocale, localePath, localeRoutesFor, type LocaleCode } from '../../../i18n/locales';
 import { useTranslations } from '../../../i18n/ui';
 import formatReleaseDate from '../../../lib/releaseDate';

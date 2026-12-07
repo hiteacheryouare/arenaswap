@@ -23,6 +23,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           turbo-cache-key: checks
+      - run: node scripts/agentsSync.mjs --check
       - run: npx turbo run lint typecheck --continue
 
   unit:
@@ -34,7 +35,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           turbo-cache-key: unit
-      - run: npx turbo run test:unit test:specGroups
+      - run: npx turbo run test:unit test:specGroups //#test:oxlint
 
   # One job per Cypress group (apps/extension/turbo.json). test:specGroups fails if a group is
   # missing here, so a new group cannot be skipped by CI.

@@ -19,7 +19,7 @@ gets one copy of core (logger, `leagueConfigMap`) — verified in the popup, bac
 hash of its files, so editing sideline source changes the extension's build/test hash (verified by dry run).
 
 **How to apply:** for any future package move, prove "no duplicated module state" cheaply: build base and head
-in throwaway worktrees ([[reference-worktree-node-modules-clone]] — add relative symlinks under
+in throwaway worktrees (clone each `node_modules` with `cp -Rc`, no install, and add relative symlinks under
 `node_modules/@arenaswap/` for workspaces the shared checkout's branch lacks), then count a unique core string
 such as the logger's `ArenaSwap:` prefix per chunk, and compare chunk sizes. Test-count parity: sum Jest totals
 across the packages on both sides.

@@ -5,7 +5,7 @@ metadata:
   type: project
 ---
 
-Checked 2026-10-04 against the slates a–d scorecard. A probe that bundles the replay's own modules
+Checked 2026-10-04 against the slates a–d scorecard. Raw recordings are gitignored and, as of 2026-12-06, live in `scripts/powerscore/recordings/` (the tool's default `packages/powerscore-tools/recordings/` is empty or absent), so pass `--recording`. A probe that bundles the replay's own modules
 into the scratchpad (rolldown → node) reproduces the reported numbers exactly and runs in ~6 s, so
 measuring a finding's effect is cheap; do it instead of arguing about it.
 

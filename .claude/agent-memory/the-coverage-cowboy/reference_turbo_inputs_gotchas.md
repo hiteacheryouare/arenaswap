@@ -5,9 +5,10 @@ metadata:
   type: reference
 ---
 
-- Explicit `inputs` globs (`$TURBO_ROOT$/apps/**/*.ts`) do NOT honor .gitignore: they hashed node_modules, dist, .output, .wxt, .astro. Negate them explicitly (see packages/ui/turbo.json). `$TURBO_DEFAULT$` does honor it.
-- A package with no `build` script still gets a `<NONEXISTENT>` build task whose hash covers its files, and dependents' `^build` hash includes it. So packages/ui edits reach extension tests.
-- Package turbo.json files can define brand-new tasks, not just override root ones.
+- Explicit `inputs` globs (`$TURBO_ROOT$/apps/**/*.ts`) do NOT honor `.gitignore`: they hashed `node_modules`, `dist`, `.output`, `.wxt`, `.astro`. Negate them explicitly (see `packages/ui/turbo.json`, which negates `node_modules`, `dist`, `coverage`, `docs`, `temporary` and dot-folders). `$TURBO_DEFAULT$` does honor it.
+- A package with no `build` script still gets a `<NONEXISTENT>` build task whose hash covers its files, and dependents' `^build` hash includes it. So `packages/ui` edits reach extension tests.
+- Package `turbo.json` files can define brand-new tasks, not just override root ones.
 - Proving isolation without running anything: `turbo run <tasks> --dry=json` before and after appending one byte to a file, then diff task hashes. Cache status is useless in the shared checkout because other sessions keep committing.
+- "Fresh" results after a cached run mean `-- --force`; a cached green hides breakage.
 
-Related: [[project-turbo-test-groups]], [[project_docs_coverage_harness]].
+Related: [[project-turbo-test-groups]], [[project-docs-coverage-harness]]

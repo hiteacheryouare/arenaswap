@@ -15,10 +15,10 @@
 	),
 );
 @use '@arenaswap/ui/src/icons';
-@use '@arenaswap/ui/src/game-card' as gc;
+@use '@arenaswap/ui/src/gameCard' as gc;
 @use '@arenaswap/ui/src/motion' as m;
 @use '@arenaswap/ui/src/popup';
-@use '@arenaswap/ui/src/game-detail';
+@use '@arenaswap/ui/src/gameDetail';
 @use 'collegeFilter';
 @use 'gameDetailExtras';
 @use 'multiviewGuide';

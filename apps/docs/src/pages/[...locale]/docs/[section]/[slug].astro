@@ -1,11 +1,11 @@
 ---
 import { render } from 'astro:content';
-import Shell from '../../../../layouts/Shell.astro';
-import DocsNav from '../../../../components/DocsNav.astro';
+import Shell from '../../../../layouts/shell.astro';
+import DocsNav from '../../../../components/docsNav.astro';
 import { docPath, docSlug, docsSectionCopy, getSectionDocs, type DocsSection } from '../../../../lib/docs';
 import { getOriginals, localizeEntry } from '../../../../lib/localizedContent';
-import PageToc from '../../../../components/PageToc.astro';
-import UntranslatedNotice from '../../../../components/UntranslatedNotice.astro';
+import PageToc from '../../../../components/pageToc.astro';
+import UntranslatedNotice from '../../../../components/untranslatedNotice.astro';
 import { defaultLocale, localePath, localeRoutesFor } from '../../../../i18n/locales';
 import { useTranslations } from '../../../../i18n/ui';
 

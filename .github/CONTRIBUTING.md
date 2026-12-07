@@ -1,342 +1,158 @@
-# ArenaSwap Contribution Guidelines
+# Contributing to ArenaSwap
 
+These guidelines govern every contribution to the ArenaSwap repository, whether written by a person, by an AI agent, or by both. They are mandatory. A contribution that does not comply with them will not be merged.
 
-This document defines the mandatory standards for contributing to the ArenaSwap monorepo, which contains:
-- `apps/extension`: the WXT browser extension for Chrome, Firefox and Edge
-- `apps/docs`: the Astro website (docs, PowerScore reference, releases, FAQ and legal pages, in 12 locales)
-- `apps/film`: the 15, 30 and 60 second ad films, rendered headless from the built popup and a recorded Saturday of games
-- `packages/chromatic`: the colour science behind team colours, ink contrast and crest reads, shared by the extension and the website
-- `packages/core`: the extension engine (game model, scoring, polling cadence, preferences)
-- `packages/powerscore`: the PowerScore live sports excitement algorithm, published to npm as `powerscore`
-- `packages/powerscore-tools`: the PowerScore calibration harness (slate recorder, replay, distribution simulator, live validator)
-- `packages/sideline`: the data layer, which fetches and parses scoreboards, summaries, standings, box scores, teams and logos from our sources
-- `packages/ui`: React components and styles shared by the extension and the website
+## 1. The Repository
 
-This project operates under a centralized governance model, strict architectural standards, a controlled branching system (feature/* → dev → mega), and explicit formatting and dependency rules.
+The repository is a monorepo containing:
 
-Non-compliant contributions will be rejected.
+- `apps/extension`: the ArenaSwap browser extension for Chrome, Firefox and Edge
+- `apps/docs`: the ArenaSwap website, in 12 locales
+- `apps/film`: the advertising films, rendered from the shipped popup
+- `packages/core`: the extension engine
+- `packages/sideline`: the data layer
+- `packages/ui`: components and styles shared by the extension and the website
+- `packages/chromatic`: the color science shared by the extension and the website
+- `packages/powerscore`: the PowerScore algorithm, published to npm as `powerscore`
+- `packages/powerscore-tools`: the PowerScore calibration harness
 
-Method / Reasoning
+## 2. Governance
 
-These guidelines exist to:
-- Preserve long-term extensibility
-- Protect production stability for extension users across three browser stores
-- Maintain deterministic Turbo builds
-- Prevent architectural decay
-- Enforce formatting and style uniformity
-- Protect the website deployed from `mega`
-- Safeguard the integrity of the published `powerscore` npm package
+ArenaSwap is owned by Lattice & Company.
 
-This is not a consensus-driven repository. Final authority rests with maintainers.
+Ryan Mullin serves as Lead Developer and is vested with sole and final authority over the project's product direction, technical decisions, releases and contributor access. This authority is not subject to vote, consensus or appeal, except as the Lead Developer may permit.
 
+Contributing to the repository confers no governance rights.
 
-## Governance Model
+## 3. Branches and Releases
 
-This repository operates under centralized maintainership.
-- **Owner:** Lattice & Company
-- **Primary Maintainer:** Ryan Mullin
+The repository follows git flow:
 
-Maintainers retain unilateral authority over:
-- Merge approvals
-- Branch protections
-- Release timing
-- npm publishing
-- Browser store submissions
-- Website deployment
-- Contributor access
+- `mega` is the production branch. Pushing to it redeploys the website.
+- `dev` is the integration branch.
 
-Contribution does not grant governance rights.
+All pull requests shall target `dev`. Direct commits and merges into `mega` are prohibited.
 
-## Branching Policy (Mandatory)
+`dev` is promoted to `mega` only by the Lead Developer or a person the Lead Developer has designated, and only when the full verification command passes, the pre-release QA checklist in the `arenaswap-release` skill has been completed by hand, and no regression in behavior, performance or architecture is known.
 
-### Branch Hierarchy
+If `mega` is compromised, the offending change shall be reverted immediately, corrected on `dev`, re-verified and promoted again. Hotfix authority rests with the Lead Developer.
 
-The repository uses a controlled branching structure:
-- mega → Production-ready branch
-- dev → Integration branch
-- `feature/*` , `fix/*` , `refactor/*` → Individual development branches
+## 4. Development Environment
 
+Contributors should use the latest release of Node.js wherever possible. The supported range is declared in the `engines` field of the root `package.json`.
 
-### Required Merge Flow
-
-All work must follow:
-
-`feature/* → dev → mega`
-
-Direct merges into mega are prohibited.
-
-Pull Requests must target dev.
-
-
-### Feature Branch Rules
-
-Feature branches must:
-- Be created from dev
-- Be singular in scope
-- Avoid unrelated changes
-- Remain focused and clean
-
-Naming examples:
-
-- `feature/add-more-sports`
-- `fix/scoreboard-parsing`
-- `refactor/ui-refactor`
-
-
-### Promotion to mega
-
-dev may only be merged into mega when:
-- Lint passes
-- Type checking passes
-- Unit, component and end-to-end tests pass
-- Full Turbo build succeeds for Chrome, Firefox and Edge
-- Manual QA checklist completed
-- No runtime regressions
-- No performance degradation
-- No architectural violations
-
-Promotion is typically performed solely by Ryan Mullin.
-
-Pushing to mega redeploys the website through `.github/workflows/docs.yml`.
-
-This is not a voting process.
-
-
-### Emergency Policy
-
-If mega is compromised:
-- Immediate revert
-- Root cause identification
-- Patch in dev
-- Re-validation
-- Controlled re-promotion
-
-Hotfix authority remains with maintainers.
-
-
-## Development Setup
-
-Prerequisites
-- Node `^22.9.0 || ^24.0.0 || >=26.0.0`
-- npm 11 or newer (the repository pins `npm@12.1.0` through `packageManager`)
-- No global installs unless unavoidable
-
-Install
+ArenaSwap is a pure Node.js and npm project. Contributors may use another package manager or runtime, such as pnpm, Yarn or Bun, provided that no lockfile, configuration file or other artifact of that tool is committed to the repository. `package-lock.json` is the only lockfile.
 
 ```bash
 npm install
-```
-
-Development (Turbo)
-
-```bash
 npm run dev
 ```
 
 Load `apps/extension/.output/chrome-mv3-dev/` as an unpacked extension.
 
-## Verification (Mandatory)
+## 5. Verification
 
-Every pull request must pass the full verification command, run from the repository root:
+Every pull request shall pass the full verification command, run from the repository root:
 
 ```bash
 npm run lint typecheck test test:e2e build build:edge build:firefox zip zip:edge zip:firefox
 ```
 
-Run it from the root. Running workspace type checks from inside a subfolder can trip path-casing errors.
+During development, contributors may run only the tasks their change affects.
 
-The website builds to `apps/docs/dist`, which is gitignored. The Deploy Docs workflow publishes it to GitHub Pages after CI passes on `mega`.
+## 6. Code Standards
 
-## Formatting & Code Standards (Non-Negotiable)
+The linter enforces the code style, including arrow functions only, camelCase file names, single quotes, semicolons, interfaces over type aliases and the comment policy. `npm run lint` is the authority on style, and its rules shall not be disabled to land a change.
 
-Linting is enforced with oxlint, configured in `.oxlintrc.json` at the repository root. The full code style lives in `.agents/CODESTYLE.md`.
+The following standards are not enforced by tooling and are equally binding:
 
-Mandatory rules:
-- Tabs for indentation
-- CRLF line endings (enforced by `.gitattributes`)
-- Single quotes '
-- Semicolons required
-- camelCase naming for all identifiers
-- camelCase file names, except files whose names are required by a framework or tool (`package.json`, `wxt.config.ts`, `AGENTS.md`, …)
-- Interfaces over object `type` aliases
+- The extension, the website and `packages/ui` are styled with Bootstrap and SCSS. Tailwind, alternative CSS frameworks and external UI libraries are prohibited.
+- Shared components belong in `packages/ui`. No other component library shall be created.
+- Every surface shall support light and dark themes.
+- Motion shall use the shared tokens in `packages/ui` and shall respect reduced motion.
+- Business logic belongs outside components wherever practical.
 
-## Function Declaration Policy
+## 7. Scope of Changes
 
-Allowed:
+A change shall contain only what its stated purpose requires. Refactors that the change depends on are in scope. Unrelated cleanup, speculative abstractions, and features built for anticipated rather than present needs are not; such work belongs in a separate pull request or issue. Contributors shall not build what is not yet needed.
 
-```js
-const myFunction = () => {
-	// body
-};
-
-export default () => {
-	// component
-};
-```
-
-Forbidden:
-
-```js
-function myFunction() {}
-export default function MyComponent() {}
-```
-
-Arrow functions only, unless the language, runtime or framework requires otherwise.
-
-## Application Standards (apps/extension, apps/docs, packages/ui)
-
-### Framework
-- React for the extension popup, the Guide and the website's interactive islands
-- Astro for the website
-- TypeScript for business logic, helpers and complex components
-- JavaScript for small, simple components
-
-### Component Size
-- Split a component when it gets hard to follow
-- Move business logic out of components whenever practical
-- Keep components focused and maintainable
-
-
-### Styling Policy (Mandatory)
-- `apps/extension`, `apps/docs` and `packages/ui` → Bootstrap components and utilities, plus SCSS
-- There is no Tailwind build anywhere. A Tailwind class does nothing.
-- The popup, `packages/ui` and the website support both light and dark themes
-- Motion uses the shared tokens in `packages/ui/src/_motion.scss` and `packages/ui/src/motion.ts`, and respects reduced motion
-- `.scss` only (no `.sass`, no application `.css`)
-
-### Prohibited:
-- External UI libraries (MUI, Chakra, shadcn, headlessui, etc.)
-- Alternative CSS frameworks
-- Custom component libraries outside `packages/ui`
-
-
-## Internationalization (Mandatory)
+## 8. Internationalization
 
 The extension and the website ship in 12 locales: de, en, es, fil, fr, it, ja, ko, pt_BR, pt_PT, zh_CN and zh_TW.
 
-- Every user-facing string goes through i18n. No hard-coded copy.
-- A new or changed string must be updated in all 12 locale files in the same pull request.
-- Extension strings live in `apps/extension/locales/`. Website strings live in `apps/docs/src/i18n/strings/`.
+- Every user-facing string shall go through the localization system. Hard-coded copy is prohibited.
+- A new or changed string shall be updated in all 12 locales in the same pull request.
 
+## 9. Dependencies
 
-## Dependency Philosophy
+Dependencies shall be local to the project, declared in a `package.json`, and removable by deleting `node_modules`. CDN imports, URL-based imports and reliance on globally installed tools are prohibited.
 
-Local-first, project-scoped dependency management only.
+A new dependency requires the Lead Developer's approval. Mature, well-maintained packages are preferred over new or niche ones.
 
-Allowed:
-- Local npm installs
-- Tangible node_modules
+## 10. Testing
 
-Prohibited:
-- CDN imports
-- URL-based package imports
-- Forced remote coupling
-- Global-only dependency reliance
+- Unit tests use Jest, through `@swc/jest`.
+- Component and end-to-end tests use Cypress, organized in one folder per feature area. `test:specGroups` reports what a new folder must register.
+- No other test framework shall be introduced. `scripts/oxlint/` is the one exception: its tests check the custom lint rules with oxlint's `RuleTester`, and the SCSS and Astro file names oxlint cannot read, on Node's built-in `node:test` runner.
+- Coverage is reported, never enforced by a threshold. A test that fails because the code under test is wrong stays failing until the code is fixed; it shall not be skipped or weakened.
 
-Prefer mature, well-supported packages over niche ones.
+Behavior that depends on live games shall also be tested by hand against live games before release.
 
-> [!WARNING]
-If it cannot be deleted with rm -rf, it does not belong here.
+## 11. Pull Requests
 
+Every pull request shall:
 
-## Testing Policy
+- target `dev`
+- pass the full verification command
+- add an entry to `CHANGELOG.md`, following the rule at the top of that file
+- update all 12 locales for any user-facing string
+- include screenshots of any visible change, uploaded with `scripts/prAssets.sh` and never committed to the branch
 
-The test stack:
-- **Jest** (through `@swc/jest`) for unit tests in every package and in `apps/extension` (`npm run test:unit` inside any package)
-- **Cypress component tests** for popup and shared UI components, in one folder per feature area under `apps/extension/cypress/component/`
-- **Cypress end-to-end tests** against a built popup and the website, in feature folders under `apps/extension/cypress/e2e/`
+The Lead Developer may close any pull request without merging it.
 
-From the repository root, `npm test` runs every unit suite and every component folder, and `npm run test:e2e` runs every end-to-end suite. End-to-end stays outside `npm test`. Each Cypress folder is its own cached task, so only the folders your change touches run again. To run one, use `npx turbo run test:component:settings` or `npx turbo run test:e2e:tabs`. `npx cypress open` in `apps/extension` still lists every spec.
+## 12. Commits
 
-A new spec goes in the folder for its feature area. A new folder needs four things: a `test:component:<folder>` or `test:e2e:<folder>` task with its inputs in `apps/extension/turbo.json`, the matching script in `apps/extension/package.json`, its name in that task's umbrella (`test:component` or `test:e2e`), and an entry in the CI matrix. `test:specGroups` fails until they agree, and it fails when a spec loads a file its folder's inputs leave out.
+- Titles are short, plain English sentences. Conventional-commit prefixes such as `feat:` are not used. Emoji and GIFs are permitted, if not encouraged.
+- A body is required whenever the reason for a change is not evident from the diff. It explains why, and references the issues and pull requests involved. It does not list the files changed.
 
-Do not introduce another test framework.
+## 13. The PowerScore Package
 
-Manual testing is still required for anything that touches live games. Maintainers hand-test against real games before release.
+`powerscore` is a public package, and its exported API is a contract with the people who depend on it.
 
-If a change breaks functionality:
-- Revert
-- Attempt alternative solution
-- Keep it simple
+- Releases shall follow semantic versioning.
+- A breaking change to the exported API requires a new major version and a "Migrating from" section in the package README.
+- The workspace package shall never be replaced by, or "upgraded" to, the published one.
 
-## Pull Request Requirements
+## 14. AI-Assisted Contributions
 
-All PRs must:
-- Target `dev`
-- Pass the full verification command
-- Add an entry to `CHANGELOG.md`: two or three sentences under one heading, nothing else
-- Update all 12 locales for any user-facing string
-- Include screenshots for visible UI changes. `scripts/prAssets.sh <folder> <files…>` uploads them and prints links to paste; never commit them to the branch
-- Remain focused in scope
-- Avoid opportunistic refactors
+Contributions written with the help of an AI agent are welcome under the following conditions:
 
-PRs, issues and comments written with an AI agent must carry the `robotic` label and open with:
+- The person who opens a pull request, issue or comment is accountable for every line of it, whoever or whatever wrote it.
+- Agents are bound by these guidelines and by `AGENTS.md`.
+- Pull requests, issues and comments written with an agent shall open with this note:
 
-```md
-> [!NOTE]
-> This content was created by an AI agent acting on behalf of <your name>.
-```
+  ```md
+  > [!NOTE]
+  > This content was created by an AI agent acting on behalf of <your name>.
+  ```
 
-PRs may be closed without merge.
+  The `robotic` label is applied automatically to anything that carries it.
+- Bulk or unreviewed agent-generated pull requests are prohibited.
 
-Maintainer decisions are final.
-
-
-## Commit Policy
-
-Commit frequently.
-
-### Commit Title
-- Short
-- Clear
-- Plain English, no `feat:` / `fix:` prefixes
-- Emoji permitted
-
-### Commit Body
-
-Must be:
-- Detailed
-- Explicit
-- Long-form
-- Reference issues, PRs, contributors, files changed
-
-Superficial commit messages will be rejected.
-
-
-## Prohibited Contributions
+## 15. Prohibited Contributions
 
 The following will be rejected:
-- Overengineering
-- Magic abstractions
-- Dependency creep
-- Additional testing frameworks
-- External UI libraries
-- Raw CSS overuse
-- Hardcoded architecture
-- oxlint violations
-- Hard-coded, untranslated copy
-- Breaking light or dark mode
-- Direct mega merges
 
-Repeated violations may result in access removal.
+- overengineering, magic abstractions and dependency creep
+- additional test frameworks, external UI libraries or alternative CSS frameworks
+- untranslated, hard-coded copy
+- changes that break light or dark mode
+- direct changes to `mega`
 
+Repeated violations may result in the removal of repository access.
 
-## Stability Philosophy
-- mega protects production users and npm consumers.
-- dev absorbs risk.
-- Feature branches isolate change.
-- Architecture is preserved deliberately.
+## 16. Final Authority
 
-This structure is enforced.
+Lattice & Company and the Lead Developer reserve full discretion over branch protection, merge approval, release timing, contributor access and these guidelines, which may be amended at any time.
 
-
-## Final Authority Clause
-
-ArenaSwap and its maintainers reserve full discretion over:
-- Branch protections
-- Merge approvals
-- Release timing
-- Contributor access
-- Policy modification
-
-Participation in this repository constitutes acceptance of these guidelines.
+Participation in this repository constitutes acceptance of these guidelines and of the [Code of Conduct](CODE_OF_CONDUCT.md).

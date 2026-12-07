@@ -1,0 +1,93 @@
+---
+import Wordmark from '@arenaswap/ui/src/components/wordmark';
+import InstallCta from './installCta.astro';
+import LanguageSwitcher from './languageSwitcher.astro';
+import ThemeToggle from './themeToggle.astro';
+import { localePath, stripLocale } from '../i18n/locales';
+import { currentLocale, useTranslations } from '../i18n/ui';
+
+interface Props {
+	hasLocalizedUrls?: boolean;
+}
+
+const { hasLocalizedUrls = true } = Astro.props;
+
+const locale = currentLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+
+const links = [
+	{ path: '', label: t('nav.home') },
+	{ path: 'about/', label: t('nav.about') },
+	{ path: 'powerscore/', label: t('nav.powerscore') },
+	{ path: 'docs/', label: t('nav.docs') },
+	{ path: 'releases/', label: t('nav.releases') },
+	{ path: 'faq/', label: t('nav.faq') },
+];
+const legal = { path: 'legal/', label: t('nav.legal') };
+
+const current = stripLocale(Astro.url.pathname);
+const currentFor = (path: string) => {
+	if (current === path) return 'page';
+	return path !== '' && current.startsWith(path) ? 'true' : undefined;
+};
+---
+<header id="site-header" class="site-header">
+	<nav class="site-nav">
+		<div class="container">
+			<div class="nav-row">
+				<a class="nav-logo" href={localePath(locale)}>
+					<Wordmark />
+				</a>
+
+				<ul class="nav-desktop-links">
+					{links.map(link => <li><a href={localePath(locale, link.path)} aria-current={currentFor(link.path)}>{link.label}</a></li>)}
+				</ul>
+
+				<div class="nav-end">
+					<ThemeToggle />
+					<LanguageSwitcher hasLocalizedUrls={hasLocalizedUrls} />
+					<InstallCta class="nav-cta-desktop" />
+					<button type="button" class="nav-hamburger" id="nav-toggle" aria-label={t('nav.openMenu')} aria-controls="nav-drawer" aria-expanded="false" data-bs-toggle="drawer" data-bs-target="#nav-drawer">
+						<span class="ham-bar"></span>
+						<span class="ham-bar"></span>
+						<span class="ham-bar"></span>
+					</button>
+				</div>
+
+			</div>
+		</div>
+	</nav>
+
+	<dialog class="drawer drawer-top nav-drawer" id="nav-drawer" aria-label={t('nav.menu')}>
+		<div class="drawer-body">
+			<ul>
+				{[...links, legal].map(link => <li><a href={localePath(locale, link.path)} aria-current={currentFor(link.path)}>{link.label}</a></li>)}
+			</ul>
+			<div class="nav-drawer-cta">
+				<InstallCta class="d-block text-center" />
+			</div>
+			<LanguageSwitcher variant='list' hasLocalizedUrls={hasLocalizedUrls} />
+		</div>
+	</dialog>
+</header>
+
+<script>
+import { Drawer } from 'bootstrap/dist/js/bootstrap.bundle.min.js';
+import driveWordmarkCollapse from '@arenaswap/ui/src/components/wordmarkCollapse';
+
+const toggle = document.getElementById('nav-toggle');
+const drawer = document.getElementById('nav-drawer');
+const header = document.getElementById('site-header');
+
+// Quirk: Bootstrap's Drawer opens, closes on Escape and hands focus back to the button, but leaves the
+// button's own state alone.
+drawer?.addEventListener('show.bs.drawer', () => toggle?.setAttribute('aria-expanded', 'true'));
+drawer?.addEventListener('hide.bs.drawer', () => toggle?.setAttribute('aria-expanded', 'false'));
+
+drawer?.querySelectorAll('a').forEach(a => {
+	a.addEventListener('click', () => Drawer.getOrCreateInstance(drawer).hide());
+});
+
+const mark = header?.querySelector('.nav-logo svg') as SVGSVGElement | null;
+if (header && mark) driveWordmarkCollapse({ svg: mark, bar: header });
+</script>

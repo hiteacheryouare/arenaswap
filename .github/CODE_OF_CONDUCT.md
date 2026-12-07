@@ -1,162 +1,70 @@
-# ArenaSwap — Community Code of Conduct
+# Code of Conduct
 
-**Project**: ArenaSwap
+## 1. Our Standard
 
-**Owner**: Lattice & Company
+Sports are for everyone, and so is ArenaSwap.
 
-**Maintainers**: Ryan Mullin (Primary Maintainer)
+Contributions are judged on their merit alone, never on who wrote them. Discrimination and harassment of any kind are not tolerated.
 
-**Scope**: All project spaces, primarily the ArenaSwap GitHub repository, including issues, pull requests, discussions, commits, documentation, the ArenaSwap website, the `powerscore` npm package, and related communications.
+## 2. Scope
 
-## Purpose
+This Code applies in every ArenaSwap project space: the repository and its issues, pull requests, discussions and commit messages; the ArenaSwap website; the `powerscore` package page; and any communication made on the project's behalf. Conduct outside these spaces falls within scope when it directly affects the project.
 
-ArenaSwap exists to build and maintain:
-- The ArenaSwap browser extension for Chrome, Firefox and Edge
-- The ArenaSwap core engine and shared UI packages
-- The PowerScore algorithm, published to npm as `powerscore`
-- The ArenaSwap website and its documentation
+## 3. Expected Conduct
 
-This project is merit-driven and output-oriented. The objective is high-quality code and maintainable systems — not social experimentation.
+Participants shall:
 
+- direct criticism at code, design and decisions, never at people
+- accept review feedback professionally
+- keep discussion relevant to the project
+- communicate clearly and concisely
+- respect the decisions of the Lead Developer
 
-## Scope of Application
+## 4. Prohibited Conduct
 
-This Code of Conduct applies to:
-- GitHub Issues
-- Pull Requests
-- Commit Messages
-- Discussions
-- Documentation and the ArenaSwap website
-- The `powerscore` npm package page
-- Project-linked communication channels
-- Any public interaction representing ArenaSwap.
+The following are prohibited:
 
-Private behavior outside project spaces is outside scope unless it directly affects project operations.
+- harassment, intimidation or sustained hostility toward any person
+- discriminatory language or conduct
+- spam and low-effort disruption
+- repeated bad-faith argument, or deliberately derailing a discussion
+- sabotage of code, infrastructure or data
+- publishing another person's private information
+- attempts to coerce maintainers or manipulate project decisions
 
+Political and ideological discussion is permitted only where it bears directly on platform policy, legal risk, content moderation or deployment. Any other such discussion will be removed.
 
-## Standards of Conduct
+## 5. Enforcement
 
-### Expected Behavior
+The Lead Developer enforces this Code, with the authority set out in the Governance section of the [contribution guidelines](CONTRIBUTING.md). Enforcement may include, in any order and without prior warning:
 
-Contributors are expected to:
-- Provide technically sound contributions
-- Engage in criticism focused on code and architecture
-- Accept review feedback professionally
-- Keep discussions relevant to the project
-- Maintain clarity and efficiency in communication
-- Respect maintainer decisions
+1. removal of content
+2. a public or private warning
+3. temporary suspension from the project
+4. a permanent ban
+5. revocation of organizational permissions
 
-Competence and contribution quality are valued above all else.
+The following result in immediate and permanent removal:
 
+- threats of violence
+- doxxing
+- attempts to exploit a security vulnerability
+- deliberate destruction of data
+- harassment that continues after a warning
+- bad-faith attempts to damage the project's reputation
 
+## 6. Reporting
 
-## Prohibited Conduct
+Report a violation privately to the Lead Developer, using the contact details on [Ryan Mullin's GitHub profile](https://github.com/hiteacheryouare). Report attempts to exploit a security vulnerability through a [private security advisory](https://github.com/hiteacheryouare/arenaswap/security/advisories/new), as described in the [security policy](SECURITY.md). Do not report a violation in a public issue.
 
-The following behaviors are prohibited:
-- Personal harassment or sustained hostility
-- Targeted abuse toward contributors
-- Spam or low-effort disruption
-- Repeated bad-faith arguments
-- Deliberate derailing of technical discussions
-- Intentional sabotage of code or infrastructure
-- Publishing private contributor information
-- Attempts to coerce maintainers
-- Excessive drama or social manipulation
+A report should include links, screenshots and enough context to act on. Anonymous reports may not be actionable.
 
+## 7. Appeals
 
-## Political & Ideological Discussion
+An enforcement decision may be appealed once, through the same contact details. Appeals are decided by the Lead Developer alone, and the decision on appeal is final.
 
-Political discussion is permitted only if directly relevant to:
-- Platform policy compliance
-- Legal risk
-- Content moderation rules
-- Deployment constraints
+## 8. Contributions
 
-Unrelated ideological debate will be removed.
+By contributing, you agree that your contribution may be modified, rewritten or rejected without explanation, and that the project may change direction at any time.
 
-
-## Meritocracy Statement
-
-This project operates as a meritocracy.
-- Contributions are evaluated on quality, correctness, performance, security, maintainability, and usefulness.
-- No contributor is evaluated based on personal identity characteristics.
-- No quotas, preferences, or symbolic representation systems are used.
-
-The best technical contribution wins.
-
-
-## Governance & Enforcement
-
-### Authority
-
-Primary enforcement authority: Ryan Mullin
-
-Ryan reserves full discretion in:
-- Merging or rejecting contributions
-- Locking issues
-- Removing comments
-- Revoking repository access
-- Blocking users
-
-There is no voting system.
-
-### Enforcement Model
-
-Enforcement may include:
-1. Comment removal
-2. Warning (public or private)
-3. Temporary suspension from contribution
-4. Permanent ban
-5. Revocation of organizational permissions
-
-Some violations may bypass warnings entirely.
-
-### Zero-Tolerance Violations
-
-Immediate permanent removal may occur for:
-- Threats
-- Doxxing
-- Security exploitation attempts
-- Deliberate data destruction
-- Repeated harassment after warning
-- Bad-faith attempts to damage project reputation
-
-### Appeals
-
-Appeals may be submitted by contacting Ryan through the contact details on Ryan's GitHub profile ([@hiteacheryouare](https://github.com/hiteacheryouare)).
-
-Appeals are reviewed solely by Ryan.
-Decisions after appeal are final.
-
-## Contributor Expectations
-
-By submitting a contribution, you agree that:
-- Your contribution may be modified or rejected without explanation.
-- Maintainers may rewrite, refactor, or remove your code.
-- You do not gain governance rights through contribution.
-- The project may change direction at any time.
-
-## Reporting Violations
-
-To report misconduct:
-- Contact Ryan directly, using the contact details on Ryan's GitHub profile ([@hiteacheryouare](https://github.com/hiteacheryouare))
-- For security exploitation attempts, use a private [security advisory](https://github.com/hiteacheryouare/arenaswap/security/advisories/new) instead, as described in [SECURITY.md](SECURITY.md)
-
-Do not report misconduct in a public issue.
-
-Reports should include:
-- Links
-- Screenshots
-- Context
-
-Anonymous reports may not be actionable.
-
-## Final Authority Clause
-
-ArenaSwap and its maintainers reserve the right to:
-- Remove any content
-- Revoke contributor status
-- Restrict participation
-- Modify this Code of Conduct at any time
-
-Participation in this project constitutes acceptance of this Code.
+Participation in any project space constitutes acceptance of this Code.

@@ -247,7 +247,7 @@ describe('resolveFieldDiagram', () => {
 	});
 
 	describe('the drive bar', () => {
-		test("measures a home drive as the ground it has taken toward the away end zone", () => {
+		test('measures a home drive as the ground it has taken toward the away end zone', () => {
 			const diagram = resolveFieldDiagram(makeGame({
 				yardLine: 94, driveStartYardLine: 25, possessionTeamId: 'phi',
 			}))!;

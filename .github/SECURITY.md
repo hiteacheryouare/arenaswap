@@ -6,13 +6,15 @@ The ArenaSwap project takes security seriously. This policy describes our suppor
 
 ## Supported Versions
 
-Security updates are provided for the following versions:
+Security updates are provided for the following versions of the ArenaSwap extension and the `powerscore` package:
 
 | Version | Status |
 | --- | --- |
-| Latest published | ✅ Actively supported |
-| Prior versions in active use* | ✅ Actively supported |
-| Versions with no active users | ❌ Not supported |
+| Extension, latest published | ✅ Actively supported |
+| Extension, prior versions in active use* | ✅ Actively supported |
+| Extension, versions with no active users | ❌ Not supported |
+| `powerscore` on npm, latest major | ✅ Actively supported |
+| `powerscore` on npm, older majors | ❌ Not supported |
 
 *Active use is determined by install statistics from the Chrome Web Store, Firefox Add-ons and Microsoft Edge Add-ons. Once a version has been fully replaced through automatic browser updates, it is no longer eligible for security fixes.
 

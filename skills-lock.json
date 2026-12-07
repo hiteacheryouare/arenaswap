@@ -6,42 +6,6 @@
       "skillPath": "skills/cypress-tap/SKILL.md",
       "source": "cypress-io/ai-toolkit",
       "sourceType": "github"
-    },
-    "domain-modeling": {
-      "computedHash": "",
-      "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github"
-    },
-    "grill-with-docs": {
-      "computedHash": "",
-      "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
-      "source": "mattpocock/skills",
-      "sourceType": "github"
-    },
-    "turborepo": {
-      "computedHash": "",
-      "skillPath": "skills/turborepo/SKILL.md",
-      "source": "vercel/turborepo",
-      "sourceType": "github"
-    },
-    "vercel-react-best-practices": {
-      "computedHash": "",
-      "skillPath": "skills/react-best-practices/SKILL.md",
-      "source": "vercel-labs/agent-skills",
-      "sourceType": "github"
-    },
-    "visual-plan": {
-      "computedHash": "",
-      "skillPath": "skills/visual-plan/SKILL.md",
-      "source": "builderio/skills",
-      "sourceType": "github"
-    },
-    "wxt-browser-extensions": {
-      "computedHash": "",
-      "skillPath": "skills/.experimental/wxt-browser-extensions/SKILL.md",
-      "source": "pproenca/dot-skills",
-      "sourceType": "github"
     }
   },
   "version": 2

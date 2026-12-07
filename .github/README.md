@@ -42,7 +42,9 @@
 
 ---
 
-ArenaSwap watches every live game across 31 leagues and automatically switches your browser tab to the most exciting one. It runs on **PowerScore**, a real-time excitement algorithm built from closeness, late-game pressure, momentum, lead changes, and comebacks, with a mode for close games, one for blowouts, and one for your fantasy players.
+ArenaSwap is a suite of tools for watching sports online. It follows every live game across 31 leagues, scores each one with **PowerScore**, and switches your browser to the most exciting game you can watch on the subscriptions you already have.
+
+PowerScore rates a game from 0 to 100 using closeness, late-game pressure, momentum, lead changes and comebacks. It has a mode for close games, one for blowouts and one for your fantasy players.
 
 <div align="center">
   <img src="../apps/extension/marketing/img/demo-live-games.png" alt="Active Tabs and Live Games, with a tab assigned to the top game" width="150">
@@ -81,7 +83,7 @@ ArenaSwap watches every live game across 31 leagues and automatically switches y
 
 ## Development
 
-**Requires:** Node.js `^22.9 || ^24 || >=26`, npm 11+
+**Requires:** Node.js `^22.9 || ^24 || >=26` (the latest release is recommended) and npm 11 or newer.
 
 ```bash
 git clone https://github.com/hiteacheryouare/arenaswap
@@ -95,16 +97,18 @@ Load `apps/extension/.output/chrome-mv3-dev/` as an unpacked extension in your b
 | Command | Description |
 |---|---|
 | `npm run dev` | Chrome dev server with hot reload |
-| `npm run build:all` | Production build for Chrome, Firefox, and Edge |
+| `npm run build:all` | Production build for Chrome, Firefox and Edge |
 | `npm run zip:all` | Zip all three for store submission |
 | `npm test` | Unit and component tests |
 | `npm run test:e2e` | End-to-end tests against a built popup |
 | `npm run lint` | Lint every workspace |
 | `npm run typecheck` | Type-check every workspace |
 
+Before contributing, read the [contribution guidelines](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). To report a vulnerability, follow the [security policy](SECURITY.md).
+
 ## Architecture
 
-Turborepo monorepo:
+A monorepo of npm workspaces:
 
 ```
 apps/
