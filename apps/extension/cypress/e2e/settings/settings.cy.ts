@@ -213,7 +213,8 @@ describe('the theme setting', () => {
 		cy.get('button.popup-settings-button[aria-label="Tour"]').click();
 
 		cy.get('.walkthrough-skip').should('be.visible');
-		cy.get('img.arenaswap-logo').should('have.attr', 'src', '/images/full_logo_black.svg');
+		cy.get('.walkthrough-header-frame svg.arenaswap-logo').should('be.visible');
+		cy.get('.popup-container').should('have.css', 'background-color', 'rgb(255, 255, 255)');
 		html().should('have.attr', 'data-bs-theme', 'light');
 	});
 

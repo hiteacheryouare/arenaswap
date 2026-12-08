@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The tour is rebuilt on the real popup — 2026-12-08
+
+The nine-step tour now runs on the shipped components with demo data: real cards replaying a real Spurs at Nuggets fourth quarter, the real header, settings and tab picker, all of them toys that save nothing. PowerScore is introduced by a canvas film (`walkthroughFilm.ts` is a pure function of time and the Next/Back cues) where five lines braid into a beam, hit a glass prism and split, and each Next dives into one ray until its color fills the popup; the buttons and stepper restyle from whichever ray is under them. Boosts & Penalties and Watch It Work are their own steps again, and reduced motion gets stills throughout.
+
 ## Three agents get their original prompts back — 2026-12-07
 
 `content-writer`, `i18n-polyglot-translator` and `sports-analyst-consultant` carry their pre-reset descriptions, examples and bodies again, ported into `.agents/agents/` with the team's hand-off and Reference sections added. Only lines the reset made untrue changed: the fixed 12 locales (an fr-CA example now treats a new locale as a product call), renamed site files, the blog that became docs articles, and the voice range read as a feel rather than a score.

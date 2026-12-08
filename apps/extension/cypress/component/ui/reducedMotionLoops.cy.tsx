@@ -12,9 +12,6 @@ const loops = [
 	['a Ludicrous Speed letter slamming down', 'ludicrous-speed-letter'],
 	['the Ludicrous Speed announcement rattling', 'ls-text shout announce'],
 	['GO slamming in', 'ls-text shout go'],
-	['the orbit ring', 'powerscore-orbit-ring animating'],
-	['the active orbit dot', 'powerscore-orbit-dot active'],
-	['the bloom sweeping in', 'ps-bloom-overlay ps-bloom-blooming'],
 ] as const;
 
 describe('looping animations under reduced motion', () => {
