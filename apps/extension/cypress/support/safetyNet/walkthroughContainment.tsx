@@ -3,6 +3,7 @@ import { shippedLocales, withLocale } from './locales';
 import { popupSurface, popupViewport } from './mountInPopup';
 
 const primaryButton = '.btn-solid.theme-primary:not(:disabled)';
+const walkthroughBleeds = ['.walkthrough-switch-watch', '.walkthrough-film-layer'];
 
 const halfway = Math.ceil(shippedLocales.length / 2);
 
@@ -16,7 +17,7 @@ export default (half: 'first' | 'second') => {
 			cy.mount(withLocale(locale, <WalkthroughView onComplete={onComplete} leagues={['nba', 'nfl', 'nhl', 'mlb']} scoringMode='classic' />));
 			const pressNextUnderBloom = () => cy.get(primaryButton).last().click({ force: true });
 			const walk = (remaining: number): void => {
-				cy.get(popupSurface).assertContained();
+				cy.get(popupSurface).assertContained({ bleeds: walkthroughBleeds });
 				if (remaining === 0) return;
 				cy.get('body').then(() => {
 					if (onComplete.called) return;

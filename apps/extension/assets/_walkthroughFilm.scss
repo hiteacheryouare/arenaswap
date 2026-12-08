@@ -1,0 +1,115 @@
+@mixin film-button($bg, $ink) {
+	@each $state in '', 'hover-', 'active-' {
+		--as-btn-#{$state}bg:           #{$bg};
+		--as-btn-#{$state}color:        #{$ink};
+		--as-btn-#{$state}border-color: transparent;
+	}
+}
+
+@layer custom {
+	.walkthrough-film {
+		isolation:    isolate;
+		overflow:     hidden;
+		color-scheme: dark;
+		background:   #0d1117;
+
+		> .walkthrough-film-chrome {
+			position: relative;
+			z-index:  2;
+		}
+	}
+
+	.walkthrough-film-canvas {
+		position: absolute;
+		inset:    0;
+		z-index:  0;
+		width:    100%;
+		height:   100%;
+	}
+
+	.walkthrough-film-narration {
+		position: absolute;
+		right:    1.5rem;
+		bottom:   4.375rem;
+		left:     1.5rem;
+		z-index:  1;
+	}
+
+	.walkthrough-film-line {
+		position:   absolute;
+		right:      0;
+		bottom:     0;
+		left:       0;
+		color:      rgb(255 255 255 / 0.8);
+		text-align: center;
+		text-wrap:  pretty;
+		opacity:    0;
+	}
+
+	.walkthrough-film-cards {
+		position:       absolute;
+		inset:          0;
+		z-index:        1;
+		pointer-events: none;
+		mask-image:     linear-gradient(transparent 2.25rem, #000 4.5rem, #000 29.375rem, transparent 31.625rem);
+	}
+
+	.walkthrough-film-card {
+		position:         absolute;
+		top:              9.375rem;
+		right:            1.625rem;
+		left:             1.625rem;
+		transform-origin: 8.375rem 8.125rem;
+	}
+
+	.walkthrough-film-name {
+		margin:         0 0 0.75rem;
+		font-size:      1.875rem;
+		font-weight:    750;
+		line-height:    1.04;
+		letter-spacing: -0.03em;
+		color:          inherit;
+		text-wrap:      balance;
+		overflow-wrap:  anywhere;
+	}
+
+	.walkthrough-film-body {
+		font-size:   0.9375rem;
+		font-weight: 450;
+		line-height: 1.55;
+		text-wrap:   pretty;
+	}
+
+	[data-stepper-on] {
+		.flow-stepper .stepper-item::before {
+			background-color: color-mix(in srgb, var(--film-stepper-ink) 22%, transparent);
+		}
+
+		.flow-stepper .stepper-item.active::before {
+			background-color: color-mix(in srgb, var(--film-stepper-ink) 50%, transparent);
+			color:            var(--film-stepper-fill);
+		}
+
+		.flow-stepper .stepper-item.is-current::before {
+			background-color: var(--film-stepper-ink);
+		}
+
+		.walkthrough-skip {
+			color: var(--film-stepper-ink);
+		}
+	}
+
+	[data-buttons-on] .walkthrough-step-actions {
+		.theme-primary {
+			@include film-button(var(--film-buttons-ink), var(--film-buttons-fill));
+		}
+
+		.theme-accent {
+			@include film-button(color-mix(in srgb, var(--film-buttons-ink) 16%, transparent), var(--film-buttons-ink));
+		}
+	}
+
+	.popup-view-shell:has(.walkthrough-film) .walkthrough-skip {
+		color-scheme: dark;
+	}
+}

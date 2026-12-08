@@ -1,5 +1,4 @@
 import WalkthroughView from '../../../entrypoints/popup/components/walkthrough/walkthroughView';
-import { lastPowerScoreSubStep } from '../../../entrypoints/popup/components/walkthrough/walkthroughStepPowerScore';
 import de from '../../../locales/de.json';
 import en from '../../../locales/en.json';
 import es from '../../../locales/es.json';
@@ -15,20 +14,41 @@ import zhTW from '../../../locales/zh_TW.json';
 
 const locales = { de, en, es, fil, fr, it: itLocale, ja, ko, pt_BR: ptBR, pt_PT: ptPT, zh_CN: zhCN, zh_TW: zhTW };
 
-const finishPowerScoreTour = () => {
-	for (let i = 0; i <= lastPowerScoreSubStep(); i++) cy.get('button.btn-solid.theme-primary').last().click();
+const primary = 'button.btn-solid.theme-primary';
+const maxClicks = 40;
+
+const nextUntil = (title: string, clicks = 0): void => {
+	cy.get('body').then($body => {
+		if ($body.find('[data-step-title]').text() === title) return;
+		expect(clicks, `clicks before reaching "${title}"`).to.be.lessThan(maxClicks);
+		cy.get(primary).last().click({ force: true });
+		nextUntil(title, clicks + 1);
+	});
 };
 
-const walkToStepThree = () => {
-	cy.contains('button', 'Next').click();
-	finishPowerScoreTour();
+const walkTo = (title: string) => {
+	cy.mount(<WalkthroughView onComplete={() => {}} />);
+	nextUntil(title);
 };
+
+const stepTitles = [
+	en.stepToggle.title,
+	en.stepTabAssign.title,
+	en.stepAutoSwitch.title,
+	en.stepGameDetail.title,
+	en.stepSettings.title,
+	en.stepFullScreen.title,
+	en.stepReAccess.title,
+];
 
 describe('walkthroughView step navigation', () => {
-	it('opens on step 1 — toggle', () => {
+	it('opens on step 1 with the real popup header', () => {
 		cy.mount(<WalkthroughView onComplete={() => {}} />);
 		cy.contains('Step 1 of 9').should('exist');
-		cy.contains('Turning It On & Off').should('exist');
+		cy.contains(en.stepToggle.title).should('exist');
+		cy.get('.popup-header svg.arenaswap-logo').should('exist');
+		cy.get('.popup-header .popup-settings-button').should('have.length', 4).and('be.disabled');
+		cy.get('.popup-header .popup-settings-button[aria-label="' + en.main.tourButton + '"]').should('exist');
 	});
 
 	it('advances to step 2 when Next is clicked', () => {
@@ -45,219 +65,70 @@ describe('walkthroughView step navigation', () => {
 		cy.contains('Step 1 of 9').should('exist');
 	});
 
-	it('navigates through step 2 PowerScore sub-steps and progress dots', () => {
-		cy.clock();
+	it('walks every step in order, one stepper position at a time', () => {
+		cy.mount(<WalkthroughView onComplete={() => {}} />);
+		const positions: number[] = [];
+		const record = () => cy.get('.flow-stepper .stepper-item.is-current').then($current => {
+			positions.push($current.index() + 1);
+		});
+		record();
+		stepTitles.slice(1).forEach(title => {
+			nextUntil(title);
+			record();
+		});
+		cy.then(() => {
+			expect(positions.at(0)).to.equal(1);
+			expect(positions.at(-1)).to.equal(9);
+			expect(new Set(positions).size).to.equal(stepTitles.length);
+			expect(positions).to.deep.equal(positions.toSorted((a, b) => a - b));
+		});
+	});
+
+	it('reaches step 3 from step 2 and returns to its last sub-step', () => {
+		walkTo(en.stepTabAssign.title);
+		cy.contains('Step 4 of 9').should('exist');
+		cy.contains('button', 'Back').click();
+		cy.contains('Step 3 of 9').should('exist');
+		cy.get(primary).last().click({ force: true });
+		cy.contains('Step 4 of 9').should('exist');
+	});
+
+	it('goes back from step 3 onto the last PowerScore sub-step', () => {
 		cy.mount(<WalkthroughView onComplete={() => {}} />);
 		cy.contains('button', 'Next').click();
-		cy.contains('See What Counts').should('exist');
-
-		cy.get('.powerscore-progress-dot').eq(1).click();
-		cy.tick(600);
-		cy.get('.ps-bloom-overlay.ps-bloom-visible').should('exist');
-		cy.contains('Closeness').should('exist');
-		cy.contains('How close the score is').should('exist');
-
-		cy.get('.ps-bloom-overlay').click();
-		cy.tick(400);
-		cy.get('.ps-bloom-overlay').should('not.exist');
-
-		cy.get('.powerscore-progress-dot').eq(11).click();
-		cy.contains('Postseason Boost').should('exist');
-
-		cy.contains('button', 'Back').click();
-		cy.contains('Scoring Opportunity').should('exist');
-	});
-
-	it('advances to step 3 (tab-assign) after completing step 2', () => {
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		walkToStepThree();
-		cy.contains('Step 3 of 9').should('exist');
-		cy.contains('Link Tabs to Games').should('exist');
-	});
-
-	it('goes back to step 2 from step 3', () => {
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		walkToStepThree();
+		const atStepThree = (clicks = 0): void => {
+			cy.get('body').then($body => {
+				if ($body.text().includes('Step 3 of 9')) return;
+				expect(clicks).to.be.lessThan(maxClicks);
+				cy.get(primary).last().click({ force: true });
+				atStepThree(clicks + 1);
+			});
+		};
+		atStepThree();
 		cy.contains('button', 'Back').click();
 		cy.contains('Step 2 of 9').should('exist');
-		cy.contains('Postseason Boost').should('exist');
-	});
-
-	it('advances to step 4 (auto-switch demo)', () => {
-		cy.clock();
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		walkToStepThree();
-		cy.contains('button', 'Next').click();
-		cy.contains('Step 4 of 9').should('exist');
-		cy.contains('Watch It Work').should('exist');
-	});
-
-	it('goes back to step 3 from step 4', () => {
-		cy.clock();
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		walkToStepThree();
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Back').click();
+		cy.get(primary).last().click({ force: true });
 		cy.contains('Step 3 of 9').should('exist');
 	});
 
-	it('step 4 Next button is disabled until animation completes', () => {
-		cy.clock();
+	it('puts Watch It Work after linking tabs and drops Leagues & Favorites', () => {
 		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		walkToStepThree();
-		cy.contains('button', 'Next').click();
-		cy.get('button.btn-solid.theme-primary').last().should('be.disabled');
-		cy.tick(2500);
-		cy.contains('KC').should('exist');
-		cy.contains('BUF').should('exist');
-		cy.contains('76ers').should('not.exist');
-		cy.get('button.btn-solid.theme-primary').last().should('not.be.disabled');
-	});
-
-	it('advances to step 5 after step 4 animation', () => {
-		cy.clock();
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		walkToStepThree();
-		cy.contains('button', 'Next').click();
-		cy.tick(2500);
-		cy.get('button.btn-solid.theme-primary').last().click();
-		cy.contains('Step 5 of 9').should('exist');
-		cy.contains('Going Full Screen').should('exist');
-	});
-
-	it('step 5 switches the game while the screen stays filled', () => {
-		cy.clock();
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		walkToStepThree();
-		cy.contains('button', 'Next').click();
-		cy.tick(2500);
-		cy.get('button.btn-solid.theme-primary').last().click();
-		cy.contains('NYG').should('exist');
-		cy.tick(1600);
-		cy.contains('BUF').should('exist');
-		cy.contains('NYG').should('not.exist');
-	});
-
-	it('advances to step 6 (settings)', () => {
-		cy.clock();
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		walkToStepThree();
-		cy.contains('button', 'Next').click();
-		cy.tick(2500);
-		cy.get('button.btn-solid.theme-primary').last().click();
-		cy.contains('button', 'Next').click();
-		cy.contains('Step 6 of 9').should('exist');
-		cy.contains('Tune It Your Way').should('exist');
-	});
-
-	it('goes back to step 4 from step 5', () => {
-		cy.clock();
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		walkToStepThree();
-		cy.contains('button', 'Next').click();
-		cy.tick(2500);
-		cy.get('button.btn-solid.theme-primary').last().click();
-		cy.contains('button', 'Back').click();
-		cy.contains('Step 4 of 9').should('exist');
-	});
-
-	it('advances to step 7 (game detail)', () => {
-		cy.clock();
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		walkToStepThree();
-		cy.contains('button', 'Next').click();
-		cy.tick(2500);
-		cy.get('button.btn-solid.theme-primary').last().click();
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Next').click();
-		cy.contains('Step 7 of 9').should('exist');
-		cy.contains(en.stepGameDetail.title).should('exist');
-	});
-
-	it('goes back to step 6 from step 7', () => {
-		cy.clock();
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		walkToStepThree();
-		cy.contains('button', 'Next').click();
-		cy.tick(2500);
-		cy.get('button.btn-solid.theme-primary').last().click();
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Back').click();
-		cy.contains('Step 6 of 9').should('exist');
-	});
-
-	it('step 7 tap reveals PowerScore breakdown preview', () => {
-		cy.clock();
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		walkToStepThree();
-		cy.contains('button', 'Next').click();
-		cy.tick(2500);
-		cy.get('button.btn-solid.theme-primary').last().click();
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Next').click();
-		cy.contains('PowerScore Breakdown').should('not.exist');
-		cy.get('[role="button"]').first().click();
-		cy.contains('PowerScore Breakdown').should('exist');
-	});
-
-	it('advances to step 8 (leagues & favorites)', () => {
-		cy.clock();
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		walkToStepThree();
-		cy.contains('button', 'Next').click();
-		cy.tick(2500);
-		cy.get('button.btn-solid.theme-primary').last().click();
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Next').click();
-		cy.contains('Step 8 of 9').should('exist');
-		cy.contains('Leagues & Favorites').should('exist');
-	});
-
-	it('step 8 tab switcher shows leagues and favorites content', () => {
-		cy.clock();
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		walkToStepThree();
-		cy.contains('button', 'Next').click();
-		cy.tick(2500);
-		cy.get('button.btn-solid.theme-primary').last().click();
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Next').click();
-		cy.contains('Leagues').should('exist');
-		cy.contains('Favorites').should('exist');
-		cy.contains('button', 'Favorites').click();
-		cy.contains('Philadelphia Eagles').should('exist');
-	});
-
-	it('advances to step 9 (re-access tour)', () => {
-		cy.clock();
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		walkToStepThree();
-		cy.contains('button', 'Next').click();
-		cy.tick(2500);
-		cy.get('button.btn-solid.theme-primary').last().click();
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Next').click();
-		cy.contains('Step 9 of 9').should('exist');
-		cy.contains('Coming Back Here').should('exist');
+		const seen: string[] = [];
+		stepTitles.slice(1).forEach(title => {
+			nextUntil(title);
+			cy.get('[data-step-title]').then($title => { seen.push($title.text()); });
+		});
+		cy.then(() => {
+			expect(seen).to.not.include('Leagues & Favorites');
+			expect(seen).to.deep.equal(stepTitles.slice(1));
+		});
 	});
 
 	it('finishes the tour from step 9 without a second finish screen', () => {
-		cy.clock();
 		const spy = cy.spy().as('onComplete');
 		cy.mount(<WalkthroughView onComplete={spy} />);
-		walkToStepThree();
-		cy.contains('button', 'Next').click();
-		cy.tick(2500);
-		cy.get('button.btn-solid.theme-primary').last().click();
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Next').click();
+		nextUntil(en.stepReAccess.title);
+		cy.contains('Step 9 of 9').should('exist');
 		cy.contains('button', 'Done').click();
 		cy.get('@onComplete').should('have.been.calledOnce');
 	});
@@ -265,15 +136,10 @@ describe('walkthroughView step navigation', () => {
 
 describe('walkthroughView settings preview', () => {
 	it('previews the leagues picked in onboarding', () => {
-		cy.clock();
 		cy.mount(<WalkthroughView onComplete={() => {}} leagues={['epl', 'mls']} />);
-		walkToStepThree();
-		cy.contains('button', 'Next').click();
-		cy.tick(2500);
-		cy.get('button.btn-solid.theme-primary').last().click();
-		cy.contains('button', 'Next').click();
-		cy.get('.badge.theme-primary').then(badges => [...badges].map(badge => badge.textContent))
-			.should('deep.equal', ['EPL', 'MLS']);
+		nextUntil(en.stepSettings.title);
+		cy.get('.league-toggle-row input[type="checkbox"]').then(boxes => [...boxes].map(box => box.id))
+			.should('deep.equal', ['wt-league-epl', 'wt-league-mls']);
 	});
 });
 
@@ -325,98 +191,27 @@ describe('walkthroughView skip', () => {
 });
 
 describe('walkthroughView step 1 interactive demo', () => {
+	it('keeps the header buttons inert and the switch live', () => {
+		cy.mount(<WalkthroughView onComplete={() => {}} />);
+		cy.get('#wt-toggle-demo').should('not.be.disabled').and('be.checked');
+		cy.get('.popup-header .popup-settings-button').each($button => expect($button).to.have.prop('disabled', true));
+	});
+
 	it('shows active status by default', () => {
 		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		cy.contains('ArenaSwap is switching for you').should('exist');
+		cy.contains(en.stepToggle.statusActive).should('exist');
 	});
 
 	it('toggles to paused when the demo checkbox is unchecked', () => {
 		cy.mount(<WalkthroughView onComplete={() => {}} />);
 		cy.get('#wt-toggle-demo').uncheck();
-		cy.contains('ArenaSwap is paused').should('exist');
+		cy.contains(en.stepToggle.statusPaused).should('exist');
 	});
 
 	it('toggles back to active when re-checked', () => {
 		cy.mount(<WalkthroughView onComplete={() => {}} />);
 		cy.get('#wt-toggle-demo').uncheck();
 		cy.get('#wt-toggle-demo').check();
-		cy.contains('ArenaSwap is switching for you').should('exist');
-	});
-});
-
-const ringGeometry = () => cy.get('.powerscore-orbit-ring').then(([ring]: JQuery<HTMLElement>) => {
-	const box = ring.getBoundingClientRect();
-	const centreX = box.left + box.width / 2;
-	const centreY = box.top + box.height / 2;
-	return [...ring.querySelectorAll<HTMLElement>('.powerscore-orbit-dot')].map(dot => {
-		const dotBox = dot.getBoundingClientRect();
-		const dx = dotBox.left + dotBox.width / 2 - centreX;
-		const dy = dotBox.top + dotBox.height / 2 - centreY;
-		return { angle: (Math.atan2(dy, dx) * 180) / Math.PI, distance: Math.hypot(dx, dy) };
-	});
-});
-
-const openSignals = () => {
-	cy.clock();
-	cy.contains('button', 'Next').click();
-	cy.get('.powerscore-progress-dot').eq(1).click();
-};
-
-const expectRing = (angles: number[]) => ringGeometry().then(dots => {
-	expect(dots).to.have.length(angles.length);
-	dots.forEach((dot, index) => {
-		const off = Math.abs(((dot.angle - angles[index]! + 540) % 360) - 180);
-		expect(off, `dot ${index} angle`).to.be.at.most(0.5);
-		expect(Math.abs(dot.distance - 50), `dot ${index} radius`).to.be.at.most(0.5);
-	});
-});
-
-describe('walkthroughView PowerScore signals by scoring mode', () => {
-	it('keeps Classic\'s five dots 72° apart, starting at the top', () => {
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		openSignals();
-		expectRing([-90, -18, 54, 126, 198]);
-		cy.get('.powerscore-progress-dot').should('have.length', 12);
-	});
-
-	it('shows Classic for a reader on Custom', () => {
-		cy.mount(<WalkthroughView onComplete={() => {}} scoringMode='custom' />);
-		openSignals();
-		expectRing([-90, -18, 54, 126, 198]);
-	});
-
-	it('spaces Blowouts\' four signals a quarter turn apart and walks through them', () => {
-		cy.mount(<WalkthroughView onComplete={() => {}} scoringMode='blowouts' />);
-		openSignals();
-		expectRing([-90, 0, 90, 180]);
-		cy.get('.powerscore-progress-dot').should('have.length', 11);
-		cy.tick(600);
-		cy.get('.ps-bloom-overlay.ps-bloom-visible').should('contain', 'Margin');
-		cy.get('.ps-bloom-overlay').click();
-		cy.tick(400);
-		cy.get('.powerscore-progress-dot').eq(4).click();
-		cy.tick(600);
-		cy.get('.ps-bloom-overlay.ps-bloom-visible').should('contain', 'Piling on');
-		cy.get('.ps-bloom-overlay').click();
-		cy.tick(400);
-		cy.get('.powerscore-progress-dot').eq(5).click();
-		cy.contains('Commercial Break Penalty').should('exist');
-	});
-
-	it('spaces Fantasy\'s three signals a third of a turn apart', () => {
-		cy.mount(<WalkthroughView onComplete={() => {}} scoringMode='fantasy' />);
-		openSignals();
-		expectRing([-90, 30, 150]);
-		cy.get('.powerscore-progress-dot').should('have.length', 10);
-	});
-
-	it('comes back from step 3 onto the last boost, whatever the signal count', () => {
-		cy.mount(<WalkthroughView onComplete={() => {}} scoringMode='blowouts' />);
-		cy.contains('button', 'Next').click();
-		for (let i = 0; i < 11; i++) cy.get('button.btn-solid.theme-primary').last().click();
-		cy.contains('Step 3 of 9').should('exist');
-		cy.contains('button', 'Back').click();
-		cy.contains('Postseason Boost').should('exist');
-		cy.get('.powerscore-progress-dot').last().should('have.attr', 'aria-current', 'step');
+		cy.contains(en.stepToggle.statusActive).should('exist');
 	});
 });

@@ -1,161 +1,87 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { i18n } from '#i18n';
-import { matchupSurfaceStyle, powerScoreColor } from '@arenaswap/ui/src/components/gameCardShared';
-import { signalColors } from '@arenaswap/ui/src/components/signalColors';
+import { scoreMaxTotal } from '@arenaswap/core/constants';
+import type { LeagueId } from '@arenaswap/core/types';
+import GameCard from '@arenaswap/ui/src/components/gameCard';
+import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
+import LeagueMark from '@arenaswap/ui/src/components/leagueMark';
+import { capitalizeReason, speakReason } from '../../../../utils/powerScoreReason';
 import FlowStepper from '../flowStepper';
-import WalkthroughTeamLogo from './walkthroughTeamLogo';
+import GameBoostInput from '../gameBoostInput';
+import PowerScoreBreakdown from '../powerScoreBreakdown';
 import focusStepTitle from '../stepTitleFocus';
+import { detailFrame, mainGameState } from './walkthroughDemoState';
 
 interface walkthroughStepGameDetailProps {
 	onNext: () => void;
 	onBack: () => void;
 }
 
-const mockPsScore = 71;
-const mockPsMax = 100;
-const mockPsColor = powerScoreColor(mockPsScore, mockPsMax);
-
-const eaglesColor = '#004C54';
-const giantsColor = '#0B2265';
-const LOGO_EAGLES = 'https://a.espncdn.com/i/teamlogos/nfl/500/phi.png';
-const LOGO_GIANTS = 'https://a.espncdn.com/i/teamlogos/nfl/500/nyg.png';
+const noop = () => {};
+const noFavorites = new Set<string>();
+const noLeagueLogos = {} as Record<LeagueId, string>;
+const bettingOff = { bettingEnabled: false };
 
 const walkthroughStepGameDetail = ({ onNext, onBack }: walkthroughStepGameDetailProps) => {
-	const [tapped, setTapped] = useState(false);
+	const [opened, setOpened] = useState(false);
+	const [boost, setBoost] = useState(0);
+	const locale = useDisplayLocale();
+	const { game, result } = useMemo(() => mainGameState(detailFrame, boost), [boost]);
+	const total = result.total;
+	const spoken = speakReason(result, i18n.t, locale ?? 'en');
 
 	return (
 		<div className='popup-container d-flex flex-column'>
-			<FlowStepper step={7} total={9} className='pt-5 pb-3' />
+			<FlowStepper step={6} total={9} className='pt-5 pb-3' />
 
 			<div className='fw-bold fs-lg text-center mb-1 popup-step-title' role='heading' aria-level={1} tabIndex={-1} ref={focusStepTitle} data-step-title>{i18n.t('stepGameDetail.title')}</div>
 			<div className='fg-secondary small text-center mb-5 lh-md'>
 				{i18n.t('stepGameDetail.subtitle')}
 			</div>
 
-			<div className='position-relative mb-5'>
-				<div
-					role='button'
-					tabIndex={0}
-					className='game-card is-team-colored motion-outline'
-					style={{
-						...matchupSurfaceStyle(eaglesColor, giantsColor),
-						cursor: 'pointer',
-						outline: tapped ? `2px solid ${mockPsColor}` : '2px dashed color-mix(in srgb, var(--as-overlay) 20%, transparent)',
-					}}
-					onClick={() => setTapped(true)}
-					onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') setTapped(true); }}
-				>
-					<div className='d-flex align-items-center gap-1 fw-bold text-uppercase live-status-label mb-1'>
-						<span className='live-dot' />
-						{i18n.t('gameCard.live')}
-					</div>
+			<GameCard
+				game={game}
+				excitementResult={result}
+				favoriteTeamIds={noFavorites}
+				onToggleFavoriteTeam={noop}
+				onOpenGameDetail={() => setOpened(true)}
+				bettingPrefs={bettingOff}
+				leagueSlot={<LeagueMark league={game.league} logos={noLeagueLogos} />}
+			/>
 
-					<div className='d-flex align-items-center justify-content-center game-card-matchup'>
-						<div className='d-flex flex-column align-items-center gap-1 team-column is-away'>
-							<WalkthroughTeamLogo className='team-crest-28' abbr='PHI' color={eaglesColor} logoUrl={LOGO_EAGLES} />
-							<span className='fw-bold text-center text-nowrap team-abbreviation'>PHI</span>
-						</div>
-						<div className='d-flex flex-column align-items-center game-card-center'>
-							<div className='game-score-row'>
-								<span className='fw-bold lh-1 game-score-value'>21</span>
-								<span className='game-score-sep' aria-hidden='true' />
-								<span className='fw-bold lh-1 game-score-value'>17</span>
-							</div>
-							<span className='game-clock'>2:14</span>
-							<span className='game-period'>{i18n.t('gameCard.periodQuarter', { count: '4' })}</span>
-						</div>
-						<div className='d-flex flex-column align-items-center gap-1 team-column is-home'>
-							<WalkthroughTeamLogo className='team-crest-28' abbr='NYG' color={giantsColor} logoUrl={LOGO_GIANTS} />
-							<span className='fw-bold text-center text-nowrap team-abbreviation'>NYG</span>
-						</div>
-					</div>
-
-					<div className='d-flex align-items-center gap-3 game-card-ps-bar-row'>
-						<span className='game-card-ps-label'>PowerScore</span>
-						<div className='progress flex-grow-1 game-card-ps-progress'>
-							<div
-								className='progress-bar'
-								role='progressbar'
-								style={{ width: `${(mockPsScore / mockPsMax) * 100}%`, backgroundColor: mockPsColor }}
-								aria-valuenow={mockPsScore}
-								aria-valuemin={0}
-								aria-valuemax={mockPsMax}
-							/>
-						</div>
-						<span className='game-card-ps-score'>
-							{mockPsScore} / {mockPsMax}
-						</span>
-					</div>
-				</div>
-
-				{!tapped && (
-					<div
-						className='position-absolute top-50 start-50 translate-middle text-center pe-none'
-						style={{ zIndex: 2 }}
-					>
-						<span
-							className='badge rounded-pill fw-semibold px-5 py-3'
-							style={{
-								backgroundColor: 'rgba(0,0,0,0.75)',
-								color: '#fff',
-								fontSize: '0.72rem',
-								backdropFilter: 'blur(4px)',
-								border: '1px solid rgba(255,255,255,0.15)',
-							}}
-						>
-							<i className='bi bi-cursor-fill me-1' />
-							{i18n.t('stepGameDetail.tapHint')}
-						</span>
-					</div>
-				)}
-			</div>
-
-			{tapped ? (
-				<div
-					className='border border-subtle-accent rounded p-3 mb-5'
-					style={{ fontSize: '0.72rem' }}
-				>
-					<div className='fw-semibold fg-body mb-3' style={{ fontSize: '0.8rem' }}>
-						<i className='bi bi-bar-chart-line fg-primary me-1' />
-						{i18n.t('stepGameDetail.detailPreviewTitle')}
-					</div>
-					<div className='d-flex flex-column gap-1'>
-						{[
-							{ label: i18n.t('stepGameDetail.signalCloseness'), val: 18, color: signalColors.closeness },
-							{ label: i18n.t('stepGameDetail.signalLateGame'), val: 22, color: signalColors.lateGame },
-							{ label: i18n.t('stepGameDetail.signalMomentum'), val: 14, color: signalColors.momentum },
-							{ label: i18n.t('stepGameDetail.signalLeadChanges'), val: 9, color: signalColors.leadChanges },
-							{ label: i18n.t('stepGameDetail.signalComeback'), val: 8, color: signalColors.comeback },
-						].map(({ label, val, color }) => (
-							<div key={label} className='d-flex align-items-center gap-3'>
-								<span className='fg-secondary' style={{ minWidth: '5.5rem' }}>{label}</span>
-								<div className='flex-grow-1 progress' style={{ height: '6px' }}>
-									<div
-										className='progress-bar'
-										style={{ width: `${(val / 30) * 100}%`, backgroundColor: color }}
-									/>
-								</div>
-								<span style={{ color: `light-dark(var(--as-fg-body), ${color})`, minWidth: '2rem', textAlign: 'right' }}>{val}</span>
-							</div>
-						))}
-					</div>
-					<p className='fg-secondary mt-3 mb-0' style={{ fontSize: '0.68rem' }}>
-						{i18n.t('stepGameDetail.detailPreviewCaption')}
+			{opened ? (
+				<>
+					<PowerScoreBreakdown
+						closeness={result.closeness}
+						lateGame={result.lateGame}
+						momentum={result.momentum}
+						leadChanges={result.leadChanges}
+						comeback={result.comeback}
+						winProbabilityVariance={result.winProbabilityVariance}
+						signalsSubtotal={result.signalsSubtotal ?? 0}
+						breakPenalty={result.breakPenalty ?? 0}
+						hasBreaks={false}
+						favoriteBonus={result.favoriteBonus ?? 0}
+						currentBoost={result.gameBoost ?? boost}
+						scoringOpportunityBoost={result.scoringOpportunityBoost ?? 0}
+						postseasonBoost={result.postseasonBoost ?? 0}
+						totalLabel={i18n.t('detail.totalLabel', { total, max: scoreMaxTotal })}
+						reason={spoken ? capitalizeReason(spoken, locale ?? 'en') : undefined}
+						breakdown={result.breakdown}
+						sportType={game.sportType}
+					/>
+					<GameBoostInput gameId={game.id} currentBoost={boost} onSetGameBoost={(_, points) => setBoost(points)} />
+					<p className='fg-secondary small lh-md mt-3'>
+						{i18n.t('stepGameDetail.bodyAfterTap')}
 					</p>
-				</div>
+				</>
 			) : (
-				<p className='fg-secondary small lh-md'>
+				<p className='fg-secondary small lh-md mt-1'>
 					{i18n.t('stepGameDetail.body')}
 				</p>
 			)}
 
-			{tapped && (
-				<p className='fg-secondary small lh-md'>
-					{i18n.t('stepGameDetail.bodyAfterTap')}
-				</p>
-			)}
-
-			<div className='d-flex gap-3 mt-auto'>
+			<div className='d-flex gap-3 mt-auto pt-5'>
 				<button type='button' className='btn btn-solid theme-accent flex-grow-1' onClick={onBack}>
 					<i className='bi bi-arrow-left' /> {i18n.t('stepGameDetail.back')}
 				</button>
