@@ -317,6 +317,69 @@ describe('Game search across sections', () => {
 	});
 });
 
+const dodgers = team('19', 'Los Angeles Dodgers', 'LAD');
+const yankees = team('10', 'New York Yankees', 'NYY');
+const ohioState = team('194', 'Ohio State Buckeyes', 'OSU');
+const oregon = team('2483', 'Oregon Ducks', 'ORE');
+
+const titleSlate: Game[] = [
+	pre('world-series', dodgers, yankees, 0, { league: 'mlb', sportType: 'baseball', isPostseason: true, postseasonLabel: 'World Series - Game 6' }),
+	pre('rose-bowl', oregon, ohioState, 0, { league: 'ncaaf', sportType: 'football', isPostseason: true, postseasonLabel: 'Rose Bowl Game' }),
+	pre('east-semis', celtics, knicks, 0, { isPostseason: true, postseasonLabel: 'East Semifinals - Game 5' }),
+	pre('regular', lakers, sixers, 0),
+];
+
+const titlePrefs: UserPreferences = { ...prefs, enabledLeagues: ['nba', 'mlb', 'ncaaf'] };
+
+const search = (query: string) => cy.get('[data-testid="game-search-input"]').clear().type(query);
+
+describe('Game search by the title in the card corner', () => {
+	it('finds the title in the corner of the card', () => {
+		mount(titleSlate, titlePrefs);
+		cards().should('have.length', 4);
+		openSearch();
+		search('world series');
+		cards().should('have.length', 1);
+		cy.get('[data-testid="game-card-world-series"]').should('exist');
+
+		search('bowl');
+		cards().should('have.length', 1);
+		cy.get('[data-testid="game-card-rose-bowl"]').should('exist');
+
+		search('semifinals');
+		cards().should('have.length', 1);
+		cy.get('[data-testid="game-card-east-semis"]').should('exist');
+	});
+
+	it('finds every postseason game by "playoffs", even when its title names only the round', () => {
+		mount(titleSlate, titlePrefs);
+		openSearch();
+		search('playoffs');
+		cards().should('have.length', 3);
+		cy.get('[data-testid="game-card-regular"]').should('not.exist');
+
+		search('knicks playoffs');
+		cards().should('have.length', 1);
+		cy.get('[data-testid="game-card-east-semis"]').should('exist');
+	});
+
+	it('finds the translated preseason and doubleheader labels the card shows', () => {
+		mount([
+			pre('spring', dodgers, yankees, 0, { league: 'mlb', sportType: 'baseball', isPreseason: true }),
+			pre('nightcap', yankees, dodgers, 0, { league: 'mlb', sportType: 'baseball', doubleheaderGame: 2 }),
+			pre('regular', lakers, sixers, 0),
+		], titlePrefs);
+		openSearch();
+		search('spring training');
+		cards().should('have.length', 1);
+		cy.get('[data-testid="game-card-spring"]').should('exist');
+
+		search('game 2 of 2');
+		cards().should('have.length', 1);
+		cy.get('[data-testid="game-card-nightcap"]').should('exist');
+	});
+});
+
 const fieldAnimation = (field: HTMLElement) => field.getAnimations()[0] as CSSAnimation | undefined;
 
 describe('Up Next search motion', () => {

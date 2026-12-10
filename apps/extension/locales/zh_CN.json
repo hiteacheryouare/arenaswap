@@ -542,6 +542,7 @@
 		"gameSearchClose": "关闭搜索",
 		"gameSearchNoMatch": "当天没有与「{query}」匹配的比赛",
 		"gameSearchNoMatchAnywhere": "没有与「{query}」匹配的比赛",
+		"gameSearchPostseasonTerms": "季后赛 playoffs",
 		"enableToggleLabel": "启用自动切换"
 	},
 	"guide": {

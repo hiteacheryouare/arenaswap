@@ -542,6 +542,7 @@
 		"gameSearchClose": "検索を閉じる",
 		"gameSearchNoMatch": "この日に「{query}」に一致する試合はありません",
 		"gameSearchNoMatchAnywhere": "「{query}」に一致する試合はありません",
+		"gameSearchPostseasonTerms": "プレーオフ プレイオフ ポストシーズン playoffs",
 		"enableToggleLabel": "自動切り替えを有効にする"
 	},
 	"guide": {

@@ -542,6 +542,7 @@
 		"gameSearchClose": "검색 닫기",
 		"gameSearchNoMatch": "이날 \"{query}\"에 맞는 경기가 없어요",
 		"gameSearchNoMatchAnywhere": "\"{query}\"에 맞는 경기가 없어요",
+		"gameSearchPostseasonTerms": "플레이오프 포스트시즌 playoffs",
 		"enableToggleLabel": "자동 전환 활성화"
 	},
 	"guide": {

@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Search finds the title in the corner of the card — 2026-12-10
+
+The game search on the main list now matches whatever the card shows in its top corner, so "world series", "bowl" or "spring training" find those games. Every postseason game also answers to "playoffs" (and its word in each locale, from `main.gameSearchPostseasonTerms`), even when its label names only the round; `seasonLabelText` is the one source for that corner text, shared by the card and the search.
+
 ## The PowerScore film drops its prism — 2026-12-10
 
 The five lines in the tour's PowerScore film now merge into one white line that fans straight back out into the five rays, with no glass prism in between, and each ray starts white so the split reads as the one line coming apart. The whole film runs slower and its two captions are larger and brighter; a mode other than Classic gets its note under the second caption once the lines split.

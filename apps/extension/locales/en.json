@@ -542,6 +542,7 @@
 		"gameSearchClose": "Close search",
 		"gameSearchNoMatch": "No games match \"{query}\" on this day.",
 		"gameSearchNoMatchAnywhere": "No games match \"{query}\".",
+		"gameSearchPostseasonTerms": "playoffs postseason",
 		"enableToggleLabel": "Enable auto-switching"
 	},
 	"guide": {

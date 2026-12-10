@@ -542,6 +542,7 @@
 		"gameSearchClose": "Cerrar búsqueda",
 		"gameSearchNoMatch": "Ningún partido coincide con \"{query}\" en este día.",
 		"gameSearchNoMatchAnywhere": "Ningún partido coincide con \"{query}\".",
+		"gameSearchPostseasonTerms": "playoffs postemporada liguilla",
 		"enableToggleLabel": "Activar cambio automático"
 	},
 	"guide": {

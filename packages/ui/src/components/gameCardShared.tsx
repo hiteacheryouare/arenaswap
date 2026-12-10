@@ -204,13 +204,13 @@ const doubleheaderLabel = (game: Game, t: Translator): string | undefined => {
 	return t(game.isMakeup ? 'gameCard.doubleheaderMakeup' : 'gameCard.doubleheaderGame', { game: game.doubleheaderGame });
 };
 
+export const seasonLabelText = (game: Game, t: Translator, locale?: string): string | undefined => game.postseasonLabel
+	?? (game.isPreseason ? t(game.league === 'mlb' ? 'gameCard.springTraining' : 'gameCard.preseason') : undefined)
+	?? (isResumedGame(game) ? t('gameCard.resumedFrom', { date: formatStartDay(game.startTime!, locale) }) : undefined)
+	?? doubleheaderLabel(game, t);
+
 export const SeasonLabel = ({ game }: { game: Game }) => {
-	const t = useT();
-	const locale = useDisplayLocale();
-	const label = game.postseasonLabel
-		?? (game.isPreseason ? t(game.league === 'mlb' ? 'gameCard.springTraining' : 'gameCard.preseason') : undefined)
-		?? (isResumedGame(game) ? t('gameCard.resumedFrom', { date: formatStartDay(game.startTime!, locale) }) : undefined)
-		?? doubleheaderLabel(game, t);
+	const label = seasonLabelText(game, useT(), useDisplayLocale());
 	return label ? <span className='game-postseason-label'>{label}</span> : null;
 };
 

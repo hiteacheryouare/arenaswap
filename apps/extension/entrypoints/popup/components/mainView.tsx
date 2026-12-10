@@ -28,7 +28,8 @@ import UpcomingDayPager from './upcomingDayPager';
 import GameSearchTitle from './gameSearchTitle';
 import { offseasonReturnLine } from './leagueOffseasonLabel';
 import LeagueMark from '@arenaswap/ui/src/components/leagueMark';
-import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
+import { useDisplayLocale, useT } from '@arenaswap/ui/src/components/i18nContext';
+import { seasonLabelText } from '@arenaswap/ui/src/components/gameCardShared';
 import useReorderGlide from '@arenaswap/ui/src/components/useReorderGlide';
 import useSlideDirection, { slideClassName } from '../useSlideDirection';
 import useSectionArrivals from '../useSectionArrivals';
@@ -39,13 +40,13 @@ import type { BettingDisplayPrefs, WeatherDisplayPrefs } from './gameCardTypes';
 import useRestoredScroll from '../useRestoredScroll';
 import useGlowScrollFade from '../useGlowScrollFade';
 import { prefetchOnIntent } from './prefetchIntent';
-import { matchesGameQuery } from '../../../utils/gameSearch';
+import { matchesGameQuery, type GameSearchLabels } from '../../../utils/gameSearch';
 import { revealCutTotalMs, revealDelayMs, revealMaxCards, revealModeForIndex, type cardRevealPlan, type revealCut, type revealMode } from '../cardReveal';
 
 const emptyScoreMap = new Map<string, PowerScoreResult>();
 const emptyRevealOrder = new Map<string, number>();
 
-const narrowToQuery = (games: Game[], query: string | null) => (query ? games.filter(game => matchesGameQuery(game, query)) : games);
+const narrowToQuery = (games: Game[], query: string | null, labels: GameSearchLabels) => (query ? games.filter(game => matchesGameQuery(game, query, labels)) : games);
 
 interface gameSectionProps {
 	title: string;
@@ -310,10 +311,15 @@ const mainView = ({
 		() => liveGames.filter(g => !registeredGameIds.has(g.id)).toSorted(sortGames),
 		[liveGames, registeredGameIds, sortGames],
 	);
-	const shownAssignedLiveGames = useMemo(() => narrowToQuery(assignedLiveGames, searchQuery), [assignedLiveGames, searchQuery]);
-	const shownUnassignedLiveGames = useMemo(() => narrowToQuery(unassignedLiveGames, searchQuery), [unassignedLiveGames, searchQuery]);
-	const shownDayGames = useMemo(() => narrowToQuery(selectedDay?.games ?? [], searchQuery), [selectedDay, searchQuery]);
-	const shownFinalGames = useMemo(() => narrowToQuery(finalGames, searchQuery), [finalGames, searchQuery]);
+	const t = useT();
+	const searchLabels = useMemo<GameSearchLabels>(() => ({
+		seasonLabel: game => seasonLabelText(game, t, locale),
+		postseasonTerms: i18n.t('main.gameSearchPostseasonTerms'),
+	}), [t, locale]);
+	const shownAssignedLiveGames = useMemo(() => narrowToQuery(assignedLiveGames, searchQuery, searchLabels), [assignedLiveGames, searchQuery, searchLabels]);
+	const shownUnassignedLiveGames = useMemo(() => narrowToQuery(unassignedLiveGames, searchQuery, searchLabels), [unassignedLiveGames, searchQuery, searchLabels]);
+	const shownDayGames = useMemo(() => narrowToQuery(selectedDay?.games ?? [], searchQuery, searchLabels), [selectedDay, searchQuery, searchLabels]);
+	const shownFinalGames = useMemo(() => narrowToQuery(finalGames, searchQuery, searchLabels), [finalGames, searchQuery, searchLabels]);
 	const searchFocusHandoffRef = useRef(false);
 
 	const revealPlanRef = useRef<Map<string, number> | null>(null);

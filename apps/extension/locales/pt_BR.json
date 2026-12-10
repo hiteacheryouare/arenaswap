@@ -542,6 +542,7 @@
 		"gameSearchClose": "Fechar busca",
 		"gameSearchNoMatch": "Nenhum jogo corresponde a \"{query}\" neste dia.",
 		"gameSearchNoMatchAnywhere": "Nenhum jogo corresponde a \"{query}\".",
+		"gameSearchPostseasonTerms": "playoffs eliminatórias",
 		"enableToggleLabel": "Ativar troca automática"
 	},
 	"guide": {
