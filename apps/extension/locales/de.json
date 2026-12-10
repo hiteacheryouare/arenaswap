@@ -542,6 +542,7 @@
 		"gameSearchClose": "Suche schließen",
 		"gameSearchNoMatch": "Keine Spiele passen zu \"{query}\" an diesem Tag.",
 		"gameSearchNoMatchAnywhere": "Keine Spiele passen zu \"{query}\".",
+		"gameSearchPostseasonTerms": "playoffs postseason endrunde",
 		"enableToggleLabel": "Automatisches Wechseln aktivieren"
 	},
 	"guide": {

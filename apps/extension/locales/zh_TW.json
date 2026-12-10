@@ -542,6 +542,7 @@
 		"gameSearchClose": "關閉搜尋",
 		"gameSearchNoMatch": "當天沒有與「{query}」相符的比賽",
 		"gameSearchNoMatchAnywhere": "沒有與「{query}」相符的比賽",
+		"gameSearchPostseasonTerms": "季後賽 playoffs",
 		"enableToggleLabel": "啟用自動切換"
 	},
 	"guide": {

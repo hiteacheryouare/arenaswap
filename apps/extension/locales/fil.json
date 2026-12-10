@@ -542,6 +542,7 @@
 		"gameSearchClose": "Isara ang paghahanap",
 		"gameSearchNoMatch": "Walang larong tumutugma sa \"{query}\" sa araw na ito.",
 		"gameSearchNoMatchAnywhere": "Walang larong tumutugma sa \"{query}\".",
+		"gameSearchPostseasonTerms": "playoffs postseason",
 		"enableToggleLabel": "I-enable ang awtomatikong paglipat"
 	},
 	"guide": {

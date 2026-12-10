@@ -1,5 +1,5 @@
 import type { Game, Team } from '@arenaswap/core/types';
-import { matchesGameQuery } from '../utils/gameSearch';
+import { matchesGameQuery, type GameSearchLabels } from '../utils/gameSearch';
 
 const team = (name: string, abbreviation: string, extra: Partial<Team> = {}): Team => (
 	{ id: abbreviation, name, abbreviation, score: 0, ...extra }
@@ -66,5 +66,31 @@ describe('matchesGameQuery', () => {
 		const onTnt = game({ broadcasts: ['TNT'] });
 		expect(matchesGameQuery(onTnt, 'boston tnt')).toBe(true);
 		expect(matchesGameQuery(onTnt, 'boston peacock')).toBe(false);
+	});
+	describe('with the corner labels', () => {
+		const labels: GameSearchLabels = { seasonLabel: g => g.postseasonLabel ?? (g.isPreseason ? 'Spring Training' : undefined), postseasonTerms: 'playoffs postseason' };
+
+		test('finds the title in the top corner of the card', () => {
+			const worldSeries = game({ league: 'mlb', sportType: 'baseball', isPostseason: true, postseasonLabel: 'World Series - Game 6' });
+			expect(matchesGameQuery(worldSeries, 'world series', labels)).toBe(true);
+			expect(matchesGameQuery(worldSeries, 'game 6', labels)).toBe(true);
+			const bowl = game({ league: 'ncaaf', sportType: 'football', isPostseason: true, postseasonLabel: 'Cheez-It Citrus Bowl' });
+			expect(matchesGameQuery(bowl, 'bowl', labels)).toBe(true);
+			expect(matchesGameQuery(bowl, 'citrus', labels)).toBe(true);
+			expect(matchesGameQuery(game({ isPreseason: true, league: 'mlb' }), 'spring', labels)).toBe(true);
+			expect(matchesGameQuery(game(), 'bowl', labels)).toBe(false);
+		});
+
+		test('finds every postseason game by "playoffs", even when its label names only the round', () => {
+			const semis = game({ isPostseason: true, postseasonLabel: 'East Semifinals - Game 5' });
+			expect(matchesGameQuery(semis, 'playoffs', labels)).toBe(true);
+			expect(matchesGameQuery(semis, 'playoff', labels)).toBe(true);
+			expect(matchesGameQuery(semis, 'celtics postseason', labels)).toBe(true);
+			expect(matchesGameQuery(game(), 'playoffs', labels)).toBe(false);
+		});
+
+		test('leaves the labels out when none are given', () => {
+			expect(matchesGameQuery(game({ isPostseason: true, postseasonLabel: 'NBA Finals' }), 'finals')).toBe(false);
+		});
 	});
 });

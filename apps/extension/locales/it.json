@@ -542,6 +542,7 @@
 		"gameSearchClose": "Chiudi ricerca",
 		"gameSearchNoMatch": "Nessuna partita corrisponde a \"{query}\" in questo giorno.",
 		"gameSearchNoMatchAnywhere": "Nessuna partita corrisponde a \"{query}\".",
+		"gameSearchPostseasonTerms": "playoffs spareggi postseason",
 		"enableToggleLabel": "Attiva il cambio automatico"
 	},
 	"guide": {
