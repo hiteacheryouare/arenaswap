@@ -1215,9 +1215,8 @@
 	},
 	"stepPowerScore": {
 		"title": "Kilalanin ang PowerScore",
-		"filmGather": "Limang magkakaibang bagay ang nagpapaganda ng live na laro, at binabantayan silang lahat ng ArenaSwap.",
-		"filmMerge": "Pinagsasama ng PowerScore ang lima sa iisang rating mula 0 hanggang 100, at sinusundan ng tab mo ang larong may pinakamataas.",
-		"filmSplit": "Ito ang hinahanap ng bawat isa.",
+		"filmGather": "Maraming salik ang nagsasabi kung kapana-panabik ba ang isang laro o hindi.",
+		"filmMerge": "Pinagsasama ng PowerScore ang lahat ng salik na ito sa iisang score mula 0 hanggang 100 na tumatantiya kung gaano kapana-panabik ang isang laro.",
 		"modeNote": "Ito ang limang signal na ginagamit ng Classic mode, at iba ang tingin ng {mode} mode sa mga laro.",
 		"rayLateGame": "Mas tumataas ang halaga ng dikit na laro habang bumababa ang oras, dahil mas mabigat ang bawat possession kapag kaunti na lang ang oras para baguhin ang resulta.",
 		"rayLeadChanges": "Binibilang ang bawat pagpalit ng lead, dahil walang makakahula pa kung paano matatapos ang laro na paulit-ulit na nababaligtad.",

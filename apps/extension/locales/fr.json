@@ -1215,9 +1215,8 @@
 	},
 	"stepPowerScore": {
 		"title": "Découvre le PowerScore",
-		"filmGather": "Cinq choses différentes rendent un match en direct captivant, et ArenaSwap les surveille toutes.",
-		"filmMerge": "PowerScore fond les cinq en une seule note de 0 à 100, et ton onglet suit le match qui a la meilleure.",
-		"filmSplit": "Voici ce que cherche chacun d'eux.",
+		"filmGather": "De nombreux facteurs indiquent si un match est passionnant ou non.",
+		"filmMerge": "PowerScore fond tous ces facteurs en une seule note de 0 à 100 qui estime à quel point un match est passionnant.",
 		"modeNote": "Ce sont les cinq signaux du mode Classique, et le mode {mode} regarde les matchs à sa façon.",
 		"rayLateGame": "Un match serré prend de la valeur à mesure que le chrono descend, car chaque possession pèse plus quand il reste moins de temps pour changer le résultat.",
 		"rayLeadChanges": "Chaque fois que la tête change de main, ça compte, car personne ne peut encore prédire l'issue d'un match qui n'arrête pas de basculer.",

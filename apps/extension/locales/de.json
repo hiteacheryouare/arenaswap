@@ -1215,9 +1215,8 @@
 	},
 	"stepPowerScore": {
 		"title": "Lern den PowerScore kennen",
-		"filmGather": "Fünf verschiedene Dinge machen ein Live-Spiel sehenswert, und ArenaSwap behält alle im Blick.",
-		"filmMerge": "PowerScore verdreht alle fünf zu einer einzigen Wertung von 0 bis 100, und dein Tab folgt dem Spiel mit dem höchsten Wert.",
-		"filmSplit": "So schaut jedes einzelne hin.",
+		"filmGather": "Viele Faktoren zeigen, ob ein Spiel spannend ist oder nicht.",
+		"filmMerge": "PowerScore verdichtet alle diese Faktoren zu einer Wertung von 0 bis 100, die ungefähr zeigt, wie spannend ein Spiel ist.",
 		"modeNote": "Das sind die fünf Signale des Klassisch-Modus, und der Modus {mode} betrachtet Spiele auf seine eigene Art.",
 		"rayLateGame": "Ein knappes Spiel wird wertvoller, je weiter die Uhr runterläuft, denn jeder Ballbesitz zählt mehr, wenn weniger Zeit bleibt, das Ergebnis noch zu drehen.",
 		"rayLeadChanges": "Jedes Mal, wenn die Führung wechselt, zählt das, denn bei einem Spiel, das immer wieder kippt, kann noch niemand den Sieger vorhersagen.",

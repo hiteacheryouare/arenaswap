@@ -39,9 +39,9 @@ const rayCopy = {
 	comeback: () => i18n.t('stepPowerScore.rayComeback'),
 } as const satisfies Record<filmSignalId, () => string>;
 
-const narrationAt = [0, filmTiming.braid + 100, filmTiming.split];
-const fadeInMs = 450;
-const fadeOutMs = 300;
+const narrationWindows = [[500, filmTiming.blend], [filmTiming.blend + 350, Number.POSITIVE_INFINITY]] as const;
+const fadeInMs = 700;
+const fadeOutMs = 450;
 const stillTime = filmTiming.settled + 3000;
 const restingCue = (signal: number): FilmCue[] => [{ at: Number.NEGATIVE_INFINITY, signal }];
 
@@ -52,8 +52,7 @@ const ease = (t: number) => {
 };
 
 const narrationOpacity = (t: number, index: number) => {
-	const start = narrationAt[index]! + 300;
-	const end = narrationAt[index + 1] ?? Number.POSITIVE_INFINITY;
+	const [start, end] = narrationWindows[index]!;
 	return Math.min(ease((t - start) / fadeInMs), 1 - ease((t - end) / fadeOutMs));
 };
 
@@ -81,6 +80,7 @@ const walkthroughStepPowerScore = ({ onNext, onBack, initialSubStep = 0, modeId 
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const titleRef = useRef<HTMLDivElement>(null);
 	const narrationRefs = useRef<(HTMLParagraphElement | null)[]>([]);
+	const modeNoteRef = useRef<HTMLSpanElement>(null);
 	const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 	const probes = useRef({ buttons: filmHeight - 29, stepper: 60 });
 	const cues = useRef<FilmCue[]>(startAt > 0 ? restingCue(startAt - 1) : []);
@@ -102,7 +102,8 @@ const walkthroughStepPowerScore = ({ onNext, onBack, initialSubStep = 0, modeId 
 		if (!canvas || !stage || !context) return;
 		drawFilm(context, t, cam, canvas.width / filmWidth);
 
-		if (titleRef.current) titleRef.current.style.opacity = String(1 - ease((t - filmTiming.titleOut) / 500));
+		if (titleRef.current) titleRef.current.style.opacity = String(1 - ease((t - filmTiming.titleOut) / 600));
+		if (modeNoteRef.current) modeNoteRef.current.style.opacity = String(still ? 1 : ease((t - filmTiming.split) / fadeInMs));
 		const veil = narrationVeil(cam);
 		narrationRefs.current.forEach((line, index) => {
 			if (!line) return;
@@ -189,7 +190,7 @@ const walkthroughStepPowerScore = ({ onNext, onBack, initialSubStep = 0, modeId 
 	const handleNext = () => (subStep === lastPowerScoreSubStep ? onNext() : go(subStep + 1));
 	const handleBack = () => (subStep === 0 ? onBack() : go(subStep - 1));
 
-	const narration = [i18n.t('stepPowerScore.filmGather'), i18n.t('stepPowerScore.filmMerge'), i18n.t('stepPowerScore.filmSplit')];
+	const narration = [i18n.t('stepPowerScore.filmGather'), i18n.t('stepPowerScore.filmMerge')];
 	const modeNote = modeId === 'classic' ? null : i18n.t('stepPowerScore.modeNote', { mode: translate(modePresentation[modeId].nameKey) });
 
 	return (
@@ -209,9 +210,9 @@ const walkthroughStepPowerScore = ({ onNext, onBack, initialSubStep = 0, modeId 
 
 			<div className='walkthrough-film-narration' aria-hidden={subStep !== 0}>
 				{narration.map((line, index) => (
-					<p key={index} ref={node => { narrationRefs.current[index] = node; }} className='walkthrough-film-line small lh-md mb-0'>
+					<p key={index} ref={node => { narrationRefs.current[index] = node; }} className='walkthrough-film-line mb-0'>
 						{line}
-						{index === 2 && modeNote && <span className='d-block mt-1'>{modeNote}</span>}
+						{index === narration.length - 1 && modeNote && <span ref={modeNoteRef} className='walkthrough-film-note d-block mt-2'>{modeNote}</span>}
 					</p>
 				))}
 			</div>

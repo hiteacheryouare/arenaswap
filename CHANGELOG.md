@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The PowerScore film drops its prism — 2026-12-10
+
+The five lines in the tour's PowerScore film now merge into one white line that fans straight back out into the five rays, with no glass prism in between, and each ray starts white so the split reads as the one line coming apart. The whole film runs slower and its two captions are larger and brighter; a mode other than Classic gets its note under the second caption once the lines split.
+
 ## The tour is rebuilt on the real popup — 2026-12-08
 
 The nine-step tour now runs on the shipped components with demo data: real cards replaying a real Spurs at Nuggets fourth quarter, the real header, settings and tab picker, all of them toys that save nothing. PowerScore is introduced by a canvas film (`walkthroughFilm.ts` is a pure function of time and the Next/Back cues) where five lines braid into a beam, hit a glass prism and split, and each Next dives into one ray until its color fills the popup; the buttons and stepper restyle from whichever ray is under them. Boosts & Penalties and Watch It Work are their own steps again, and reduced motion gets stills throughout.

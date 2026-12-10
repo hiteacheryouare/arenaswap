@@ -33,7 +33,7 @@ const nextButton = () => cy.get('button.theme-primary');
 const backButton = () => cy.get('button.theme-accent');
 const shell = () => cy.get('.popup-view-shell');
 const card = (signal: string) => cy.get(`.walkthrough-film-card[data-signal="${signal}"]`);
-const narrationLine = (index: number, options?: Partial<Cypress.Timeoutable>) => cy.get('.walkthrough-film-line', options).eq(index);
+const narrationLine = (index: number, options?: Partial<Cypress.Timeoutable>) => cy.get('.walkthrough-film-line', options).eq(index, options);
 
 const settledOn = (signal: string) => {
 	card(signal).should('be.visible').and($card => expect(Number($card.css('opacity'))).to.be.greaterThan(0.99));
@@ -64,7 +64,7 @@ describe('walkthroughStepPowerScore', () => {
 		mountStep();
 		cy.contains('[data-step-title]', en.stepPowerScore.title).should('be.visible');
 		narrationLine(0).should('contain.text', en.stepPowerScore.filmGather).and($line => expect(Number($line.css('opacity'))).to.be.greaterThan(0.9));
-		narrationLine(1, { timeout: filmTiming.braid + 2000 }).should($line => expect(Number($line.css('opacity'))).to.be.greaterThan(0.9));
+		narrationLine(1, { timeout: filmTiming.blend + 3000 }).should('contain.text', en.stepPowerScore.filmMerge).and($line => expect(Number($line.css('opacity'))).to.be.greaterThan(0.9));
 		shell().should('not.have.attr', 'data-buttons-on');
 	});
 
@@ -103,14 +103,14 @@ describe('walkthroughStepPowerScore', () => {
 		cy.get('.walkthrough-film-card[data-signal="closeness"]').should('not.be.visible');
 	});
 
-	it('pulls back out to the prism when going back from the first ray', () => {
+	it('pulls back out to the split when going back from the first ray', () => {
 		mountStep();
 		nextButton().click();
 		settledOn('lateGame');
 		backButton().click();
 		shell().should('not.have.attr', 'data-buttons-on');
 		card('lateGame').should('not.be.visible');
-		narrationLine(2).should('contain.text', en.stepPowerScore.filmSplit).and($line => expect(Number($line.css('opacity'))).to.be.greaterThan(0.9));
+		narrationLine(1).should('contain.text', en.stepPowerScore.filmMerge).and($line => expect(Number($line.css('opacity'))).to.be.greaterThan(0.9));
 		backButton().click();
 		cy.get('@back').should('have.been.calledOnce');
 	});
@@ -123,7 +123,7 @@ describe('walkthroughStepPowerScore', () => {
 
 	it('notes the mode when the reader scores with a different one', () => {
 		mountStep({ modeId: 'blowouts' });
-		narrationLine(2).should('contain.text', 'Blowouts');
+		narrationLine(1).find('.walkthrough-film-note').should('contain.text', 'Blowouts');
 	});
 
 	it('lets go of the button colors when it leaves', () => {
