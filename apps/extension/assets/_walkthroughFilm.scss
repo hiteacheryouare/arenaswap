@@ -36,14 +36,25 @@
 	}
 
 	.walkthrough-film-line {
-		position:   absolute;
-		right:      0;
-		bottom:     0;
-		left:       0;
-		color:      rgb(255 255 255 / 0.8);
-		text-align: center;
-		text-wrap:  pretty;
-		opacity:    0;
+		position:    absolute;
+		right:       0;
+		bottom:      0;
+		left:        0;
+		font-size:   1.0625rem;
+		font-weight: 500;
+		line-height: 1.5;
+		color:       rgb(255 255 255 / 0.94);
+		text-align:  center;
+		text-wrap:   balance;
+		text-shadow: 0 0 0.25rem #0d1117, 0 0 1rem #0d1117;
+		opacity:     0;
+	}
+
+	.walkthrough-film-note {
+		font-size:   0.9375rem;
+		font-weight: 450;
+		color:       rgb(255 255 255 / 0.72);
+		opacity:     0;
 	}
 
 	.walkthrough-film-cards {
@@ -74,9 +85,9 @@
 	}
 
 	.walkthrough-film-body {
-		font-size:   0.9375rem;
-		font-weight: 450;
-		line-height: 1.55;
+		font-size:   1rem;
+		font-weight: 500;
+		line-height: 1.5;
 		text-wrap:   pretty;
 	}
 

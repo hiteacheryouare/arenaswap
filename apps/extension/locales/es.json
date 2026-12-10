@@ -1215,9 +1215,8 @@
 	},
 	"stepPowerScore": {
 		"title": "Conoce el PowerScore",
-		"filmGather": "Cinco cosas distintas hacen que valga la pena ver un partido en vivo, y ArenaSwap las vigila todas.",
-		"filmMerge": "PowerScore junta las cinco en una sola calificación de 0 a 100, y tu pestaña sigue al partido que mejor califique.",
-		"filmSplit": "Esto es lo que busca cada una.",
+		"filmGather": "Hay muchos factores que indican si un partido es emocionante o no.",
+		"filmMerge": "PowerScore junta todos estos factores en una calificación de 0 a 100 que aproxima qué tan emocionante es un partido.",
 		"modeNote": "Estas son las cinco señales que usa el modo Clásico, y el modo {mode} mira los partidos a su manera.",
 		"rayLateGame": "Un partido cerrado vale más conforme corre el reloj, porque cada posesión pesa más cuando queda menos tiempo para cambiar el resultado.",
 		"rayLeadChanges": "Cada vez que la ventaja cambia de manos cuenta, porque nadie puede adivinar cómo va a terminar un partido que no deja de voltearse.",

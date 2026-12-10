@@ -1215,9 +1215,8 @@
 	},
 	"stepPowerScore": {
 		"title": "Meet PowerScore",
-		"filmGather": "Five different things make a live game worth watching, and ArenaSwap keeps an eye on all of them.",
-		"filmMerge": "PowerScore twists all five into a single rating from 0 to 100, and your tab follows whichever game rates highest.",
-		"filmSplit": "Here's what each one is looking for.",
+		"filmGather": "There are many factors that can indicate whether a game is exciting or not.",
+		"filmMerge": "PowerScore blends all these factors into one score from 0–100 that approximates how exciting a game is.",
 		"modeNote": "These are the five signals Classic mode uses, and {mode} mode looks at games its own way.",
 		"rayLateGame": "A close game gets more valuable as the clock runs down, because every possession matters more when there's less time left to change the result.",
 		"rayLeadChanges": "Every time the lead switches hands it counts, because a game that keeps flipping is one nobody can call yet.",

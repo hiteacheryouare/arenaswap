@@ -1215,9 +1215,8 @@
 	},
 	"stepPowerScore": {
 		"title": "认识 PowerScore",
-		"filmGather": "让一场直播比赛值得看的因素有五个，ArenaSwap 会把它们全都盯着。",
-		"filmMerge": "PowerScore 把这五个因素拧成一个 0 到 100 的评分，您的标签页会跟着评分最高的比赛走。",
-		"filmSplit": "下面看看每一项各自在看什么。",
+		"filmGather": "有很多因素可以显示一场比赛是否精彩。",
+		"filmMerge": "PowerScore 把所有这些因素合成一个 0 到 100 的评分，大致反映一场比赛有多精彩。",
 		"modeNote": "这是经典模式使用的五项信号，而{mode}模式看比赛的方式不一样。",
 		"rayLateGame": "胶着的比赛会随着时间流逝而更有价值，因为留给改写结果的时间越少，每一次进攻就越重要。",
 		"rayLeadChanges": "每当领先权易手就会计入这一项，因为一场不断翻盘的比赛，谁也还猜不出结局。",

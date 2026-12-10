@@ -1215,9 +1215,8 @@
 	},
 	"stepPowerScore": {
 		"title": "Conhece o PowerScore",
-		"filmGather": "Cinco coisas diferentes fazem um jogo em direto valer a pena, e o ArenaSwap vigia todas elas.",
-		"filmMerge": "O PowerScore entrança as cinco numa única nota de 0 a 100, e o teu separador segue o jogo com a nota mais alta.",
-		"filmSplit": "É isto que cada uma procura.",
+		"filmGather": "Muitos fatores indicam se um jogo está emocionante ou não.",
+		"filmMerge": "O PowerScore junta todos estes fatores numa nota de 0 a 100 que estima quão emocionante está um jogo.",
 		"modeNote": "Estes são os cinco sinais do modo Clássico, e o modo {mode} olha para os jogos à sua maneira.",
 		"rayLateGame": "Um jogo equilibrado vale mais à medida que o relógio avança, porque cada posse pesa mais quando resta menos tempo para mudar o resultado.",
 		"rayLeadChanges": "Cada vez que a liderança muda de mãos conta, porque ninguém consegue adivinhar o final de um jogo que não para de virar.",

@@ -1215,9 +1215,8 @@
 	},
 	"stepPowerScore": {
 		"title": "Scopri il PowerScore",
-		"filmGather": "Cinque cose diverse rendono una partita in diretta da guardare, e ArenaSwap le tiene d'occhio tutte.",
-		"filmMerge": "PowerScore le intreccia tutte e cinque in un unico punteggio da 0 a 100, e la tua scheda segue la partita che ottiene il più alto.",
-		"filmSplit": "Ecco cosa cerca ciascuno.",
+		"filmGather": "Molti fattori indicano se una partita è emozionante oppure no.",
+		"filmMerge": "PowerScore fonde tutti questi fattori in un unico punteggio da 0 a 100 che stima quanto è emozionante una partita.",
 		"modeNote": "Questi sono i cinque segnali della modalità Classica, e la modalità {mode} guarda le partite a modo suo.",
 		"rayLateGame": "Una partita equilibrata vale di più man mano che il tempo scorre, perché ogni possesso pesa di più quando resta meno tempo per cambiare il risultato.",
 		"rayLeadChanges": "Ogni volta che il vantaggio passa di mano conta, perché nessuno può ancora prevedere come finirà una partita che continua a ribaltarsi.",
