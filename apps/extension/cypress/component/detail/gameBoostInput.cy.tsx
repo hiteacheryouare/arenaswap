@@ -4,7 +4,7 @@ import { captionContrast, contrastRatio } from '../../support/contrast';
 describe('GameBoostInput', () => {
 	it('draws a focus ring that reads on the card', () => {
 		cy.mount(<GameBoostInput gameId='g1' currentBoost={0} onSetGameBoost={() => {}} />);
-		cy.get('input[type="number"]').then(([input]: JQuery<HTMLInputElement>) => {
+		cy.get('input[type="number"]').then(([input]: JQuery<HTMLElement>) => {
 			const resting = getComputedStyle(input!).borderColor;
 			cy.wrap(input).focus().should(([focused]: JQuery<HTMLElement>) => {
 				const ring = getComputedStyle(focused!).borderColor;
