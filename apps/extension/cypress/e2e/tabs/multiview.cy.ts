@@ -56,17 +56,9 @@ const plays = (gameId: string, frameId: number, href: string) => world().then(as
 describe('Multiview', () => {
 	afterEach(expectHealthyBackground);
 
-	it('opens on the exciting registered games and says so', () => {
-		boot();
-		play(30_000);
-		world().should(live => {
-			expect(live.activeTabId(), 'tab in front').to.equal(multiviewTabId(live));
-			expect(live.notifications.at(-1)).to.deep.include({ title: 'Switched → Multiview' });
-		});
-	});
-
-	it('gives each game its own box showing that game\'s tab, and starts one box per site at a time', () => {
+	it('opens on the exciting games, says so, and gives each its own box showing that game\'s tab, starting one box per site at a time', () => {
 		openMultiview();
+		world().then(live => live.notifications.at(-1)).should('deep.include', { title: 'Switched → Multiview' });
 		cy.get('.multiview-box').should('have.length', 3);
 		cy.get(`iframe[name="${gameIds.epl}"]`).should('have.attr', 'src', streams.epl);
 		cy.get('iframe[src^="https://stream.test/"]').should('have.length', 1).then($first => {

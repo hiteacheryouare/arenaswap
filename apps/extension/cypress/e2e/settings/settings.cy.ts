@@ -7,24 +7,27 @@ const openGroup = (id: string) => cy.get(`#settingsGroup-${id}`).click();
 describe('settings round-trip', () => {
 	beforeEach(() => cy.openPopup({ ...onboarded, state: liveState() }));
 
-	it('reaches the settings index from the games list and back again', () => {
+	it('navigates the settings index and its groups, and back', () => {
 		openSettings();
+		cy.get('.settings-index-row').should('have.length', 7);
+
+		openGroup('switching');
+		cy.get('#sensitivity-range').should('exist');
+
+		cy.get('button.setup-header').click();
 		cy.get('.settings-index-row').should('have.length', 7);
 
 		cy.get('button.setup-header').click();
 		cy.contains('.popup-section-title', 'Live Games').should('be.visible');
 	});
 
-	it('drills into a group and returns to the index', () => {
+	it('stores a sensitivity change, and says settings were saved only when something changed', () => {
 		openSettings();
 		openGroup('switching');
-		cy.get('#sensitivity-range').should('exist');
-
 		cy.get('button.setup-header').click();
-		cy.get('.settings-index-row').should('have.length', 7);
-	});
+		cy.get('button.setup-header').click();
+		cy.get('.toast').should('not.exist');
 
-	it('persists a sensitivity change to storage and the background', () => {
 		openSettings();
 		openGroup('switching');
 		cy.get('#sensitivity-range').setInputValue(7);
@@ -35,47 +38,27 @@ describe('settings round-trip', () => {
 			expect(background.storage.sync.has('prefs')).to.equal(true);
 			expect(background.storage.local.has('prefs')).to.equal(true);
 		});
-	});
-
-	it('says settings were saved only when something changed', () => {
-		openSettings();
-		openGroup('switching');
-		cy.get('button.setup-header').click();
-		cy.get('button.setup-header').click();
-		cy.get('.toast').should('not.exist');
-
-		openSettings();
-		openGroup('switching');
-		cy.get('#sensitivity-range').setInputValue(2);
 		cy.get('button.setup-header').click();
 		cy.get('button.setup-header').click();
 		cy.contains('.toast', 'Settings saved').should('be.visible');
 	});
 
-	it('survives a close and reopen with the stored prefs', () => {
-		openSettings();
-		openGroup('display');
-		cy.get('#upcomingToggle').should('be.checked').uncheck({ force: true });
-
-		cy.background().its('prefs').then(prefs => {
-			cy.openPopup({ ...onboarded, state: liveState(), sync: { prefs } });
-			openSettings();
-			openGroup('display');
-			cy.get('#upcomingToggle').should('not.be.checked');
-		});
-	});
-
-	it('stops the opening animation from the next open onwards', () => {
+	it('keeps the display toggles off across a reopen, with no opening animation', () => {
 		cy.get('.game-card-reveal-stage').should('exist');
 
 		openSettings();
 		openGroup('display');
+		cy.get('#upcomingToggle').should('be.checked').uncheck({ force: true });
 		cy.get('#openRevealToggle').should('be.checked').uncheck({ force: true });
 
 		cy.background().its('prefs').then(prefs => {
 			cy.openPopup({ ...onboarded, state: liveState(), sync: { prefs } });
 			cy.contains('.popup-section-title', 'Live Games').should('be.visible');
 			cy.get('.game-card-reveal-stage').should('not.exist');
+			openSettings();
+			openGroup('display');
+			cy.get('#upcomingToggle').should('not.be.checked');
+			cy.get('#openRevealToggle').should('not.be.checked');
 		});
 	});
 
@@ -160,13 +143,9 @@ describe('the theme setting', () => {
 		});
 	});
 
-	it('opens dark for somebody who has never touched it', () => {
+	it('opens dark, switches to light, saves it, and leaves a copy for the next open', () => {
 		cy.openPopup({ ...onboarded, state: liveState() });
 		html().should('have.attr', 'data-bs-theme', 'dark');
-	});
-
-	it('switches to light, saves it, and leaves a copy for the next open', () => {
-		cy.openPopup({ ...onboarded, state: liveState() });
 		pickTheme('light');
 
 		html().should('have.attr', 'data-bs-theme', 'light');
@@ -175,7 +154,7 @@ describe('the theme setting', () => {
 		cy.get('body').should('have.css', 'background-color', 'rgb(255, 255, 255)');
 	});
 
-	it('follows the system, including when it changes while the popup is open', () => {
+	it('follows the system while the popup is open, and stops once a fixed theme is picked', () => {
 		cy.openPopup({ ...onboarded, state: liveState() });
 		pickTheme('system');
 		html().should('have.attr', 'data-bs-theme', 'dark');
@@ -184,6 +163,10 @@ describe('the theme setting', () => {
 		html().should('have.attr', 'data-bs-theme', 'light');
 
 		cy.then(() => flipScheme(false));
+		html().should('have.attr', 'data-bs-theme', 'dark');
+
+		chooseTheme('dark');
+		cy.then(() => flipScheme(true));
 		html().should('have.attr', 'data-bs-theme', 'dark');
 	});
 
@@ -216,51 +199,5 @@ describe('the theme setting', () => {
 		cy.get('.walkthrough-header-frame svg.arenaswap-logo').should('be.visible');
 		cy.get('.popup-container').should('have.css', 'background-color', 'rgb(255, 255, 255)');
 		html().should('have.attr', 'data-bs-theme', 'light');
-	});
-
-	it('stops listening to the system once a fixed theme is picked', () => {
-		cy.openPopup({ ...onboarded, state: liveState() });
-		pickTheme('system');
-		chooseTheme('dark');
-
-		cy.then(() => flipScheme(true));
-		html().should('have.attr', 'data-bs-theme', 'dark');
-	});
-});
-
-describe('profiles', () => {
-	beforeEach(() => cy.openPopup({ ...onboarded, state: liveState() }));
-
-	const newFreshProfile = (name: string) => {
-		openSettings();
-		openGroup('backup');
-		cy.get('#profileNew').click();
-		cy.get('#profileName').clear().type(name);
-		cy.get('#profileFresh').click();
-		cy.contains('Step 1 of 2').should('be.visible');
-		cy.contains('Which sports do you watch?').should('be.visible');
-	};
-
-	it('starts a fresh profile at the league picker and lands on its games', () => {
-		newFreshProfile('Weekend');
-		cy.contains('button', 'Next').click();
-		cy.contains('Step 2 of 2', { timeout: 15_000 }).should('be.visible');
-		cy.contains('button', 'Done').click();
-
-		cy.contains('.toast', 'Switched to Weekend.').should('be.visible');
-		cy.contains('.popup-section-title', 'Live Games').should('be.visible');
-		cy.background().should(background => {
-			expect(background.prefs?.enabledLeagues).to.have.members(['nba', 'nfl', 'nhl', 'mlb']);
-			expect(background.storage.sync.get('activeProfile')).to.have.property('name', 'Weekend');
-		});
-	});
-
-	it('backs out of a fresh profile by deleting it and putting the old setup back', () => {
-		newFreshProfile('Weekend');
-		cy.contains('button', 'Back').click();
-		openGroup('backup');
-		cy.get('#profileSwitch-main').should('have.attr', 'aria-current', 'true');
-		cy.contains('[id^="profileSwitch-"]', 'Weekend').should('not.exist');
-		cy.background().its('prefs.enabledLeagues').should('deep.equal', onboardedPrefs().enabledLeagues);
 	});
 });

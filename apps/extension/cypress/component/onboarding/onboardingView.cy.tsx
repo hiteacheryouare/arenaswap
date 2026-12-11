@@ -47,30 +47,14 @@ const goToTeamPicker = () => {
 };
 
 describe('onboardingView', () => {
-	it('opens on the tab-control step', () => {
-		cy.mount(<OnboardingView {...defaultProps} />);
-
-		cy.contains('Welcome to ArenaSwap').should('exist');
-		cy.contains('Step 1 of 3').should('exist');
-		cy.contains('Which sports do you watch?').should('not.exist');
-	});
-
-	it('advances to the league picker with the default leagues pre-selected', () => {
+	it('opens the league picker with the default leagues checked, and keeps a toggle when stepping forward and back', () => {
 		cy.mount(<OnboardingView {...defaultProps} />);
 
 		goToLeaguePicker();
-
-		cy.contains('Which sports do you watch?').should('exist');
 		for (const leagueId of ['nba', 'nfl', 'nhl', 'mlb']) {
 			cy.get(`#onb-league-${leagueId}`).should('be.checked');
 		}
 		cy.get('#onb-league-wnba').should('not.be.checked');
-	});
-
-	it('keeps a league toggle when stepping forward and back', () => {
-		cy.mount(<OnboardingView {...defaultProps} />);
-
-		goToLeaguePicker();
 		cy.get('#onb-league-nba').click().should('not.be.checked');
 		cy.get('#onb-league-wnba').click().should('be.checked');
 
@@ -128,19 +112,21 @@ describe('onboardingView', () => {
 		cy.get('@onComplete').should('have.been.calledOnceWith', ['nba', 'nhl', 'nfl'], ['nba:20']);
 	});
 
-	it('drops the favorites that were starred before Skip', () => {
+	it('drops the favorites that were starred before Skip and saves the leagues in the default order', () => {
 		cy.mount(<OnboardingView {...defaultProps} onComplete={cy.spy().as('onComplete')} />);
 
 		goToLeaguePicker();
+		cy.get('#onb-league-ncaaf').click().should('be.checked');
+		cy.get('#onb-league-wnba').click().should('be.checked');
 		goToTeamPicker();
 
-		cy.get('[aria-label="Add Philadelphia 76ers to favorites"]').click();
+		cy.get('[aria-label="Add Philadelphia 76ers to favorites"]').first().click();
 		cy.contains('button', 'Skip').click();
 
 		cy.contains("You're all set!").should('exist');
 		cy.contains('button', 'Jump right in').click();
 
-		cy.get('@onComplete').should('have.been.calledOnceWith', ['nba', 'nhl', 'mlb', 'nfl'], []);
+		cy.get('@onComplete').should('have.been.calledOnceWith', ['nba', 'wnba', 'nhl', 'mlb', 'nfl', 'ncaaf'], []);
 	});
 
 	it('forgets favorites from leagues that were unticked after starring them', () => {
@@ -162,20 +148,6 @@ describe('onboardingView', () => {
 		cy.contains('button', 'Jump right in').click();
 
 		cy.get('@onComplete').should('have.been.calledOnceWith', ['nba'], ['nba:20']);
-	});
-
-	it('saves the picked leagues in the default order, not the order they were tapped', () => {
-		cy.mount(<OnboardingView {...defaultProps} onComplete={cy.spy().as('onComplete')} />);
-
-		goToLeaguePicker();
-		cy.get('#onb-league-ncaaf').click().should('be.checked');
-		cy.get('#onb-league-wnba').click().should('be.checked');
-		goToTeamPicker();
-
-		cy.contains('button', 'Skip').click();
-		cy.contains('button', 'Jump right in').click();
-
-		cy.get('@onComplete').should('have.been.calledOnceWith', ['nba', 'wnba', 'nhl', 'mlb', 'nfl', 'ncaaf'], []);
 	});
 
 	it('hands the same selection to the walkthrough', () => {

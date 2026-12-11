@@ -49,21 +49,12 @@ describe('Standby Stream', () => {
 		world().then(live => live.notifications.at(-1)).should('deep.include', { title: 'Switched → Standby Stream', message: 'Nothing\'s exciting right now.' });
 	});
 
-	it('says so in the popup while it is parked', () => {
+	it('shows the banner while parked, then leaves the standby tab for the game that heats back up, and the banner goes with it', () => {
 		bootWithStandby(blowouts);
 		play(30_000);
 		watching(channelTab);
-
 		openPopup();
 		standbyBanner().should('be.visible').and('contain.text', 'On Standby Stream until something heats up');
-	});
-
-	it('leaves the standby tab for the game that heats back up, and the banner goes with it', () => {
-		bootWithStandby(blowouts);
-		play(30_000);
-		watching(channelTab);
-		openPopup();
-		standbyBanner().should('be.visible');
 
 		world().then(live => { live.events = slate({ wnba: blowouts.wnba, nhl: { home: 6, away: 6, clockSeconds: 210 } }); });
 		play(30_000);

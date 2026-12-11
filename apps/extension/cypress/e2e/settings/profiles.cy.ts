@@ -53,6 +53,8 @@ describe('profiles', () => {
 
 		cy.contains('.toast', 'Switched to Weekend.').should('be.visible');
 		world().its('storage.sync').invoke('get', 'activeProfile').should('have.property', 'name', 'Weekend');
+		cy.contains('.popup-section-title', 'Live Games').should('be.visible');
+		world().its('storage.sync').invoke('get', 'prefs').its('enabledLeagues').should('have.members', ['nba', 'nfl', 'nhl', 'mlb']);
 		world().its('storage.sync').invoke('get', 'prefs').its('enabledLeagues').then(leagues => workerFollows(leagues as string[]));
 	});
 

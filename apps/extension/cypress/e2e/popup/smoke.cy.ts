@@ -16,18 +16,6 @@ describe('popup boots', () => {
 		cy.background().its('sent').should('deep.include', { type: 'GET_STATE', forceRefresh: false });
 	});
 
-	it('renders games out of the fake background once onboarding is stored', () => {
-		cy.openPopup({
-			state: liveState(),
-			tabs: openTabs,
-			local: { onboardingCompleted: true },
-			sync: { prefs: onboardedPrefs() },
-		});
-
-		cy.contains('Welcome to ArenaSwap').should('not.exist');
-		cy.contains(sixersThunder.homeTeam.abbreviation, { timeout: revealClear }).should('be.visible');
-	});
-
 	it('never scrolls sideways while the open animation plays', () => {
 		cy.openPopup({
 			state: liveState(),

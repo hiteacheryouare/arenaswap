@@ -23,6 +23,7 @@ const teamsPayload = {
 };
 
 const stubTeamsFetch = () => cy.window().then(win => {
+	if ('restore' in win.fetch) return;
 	cy.stub(win, 'fetch').callsFake(() => Promise.resolve({ ok: true, json: () => Promise.resolve(teamsPayload) } as unknown as Response));
 });
 

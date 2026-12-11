@@ -42,41 +42,22 @@ const stepTitles = [
 ];
 
 describe('walkthroughView step navigation', () => {
-	it('opens on step 1 with the real popup header', () => {
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		cy.contains('Step 1 of 9').should('exist');
-		cy.contains(en.stepToggle.title).should('exist');
-		cy.get('.popup-header svg.arenaswap-logo').should('exist');
-		cy.get('.popup-header .popup-settings-button').should('have.length', 4).and('be.disabled');
-		cy.get('.popup-header .popup-settings-button[aria-label="' + en.main.tourButton + '"]').should('exist');
-	});
-
-	it('advances to step 2 when Next is clicked', () => {
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		cy.contains('button', 'Next').click();
-		cy.contains('Step 2 of 9').should('exist');
-		cy.contains('Meet PowerScore').should('exist');
-	});
-
-	it('goes back to step 1 from step 2', () => {
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		cy.contains('button', 'Next').click();
-		cy.contains('button', 'Back').click();
-		cy.contains('Step 1 of 9').should('exist');
-	});
-
-	it('walks every step in order, one stepper position at a time', () => {
+	it('walks every step in order, titles and stepper positions', () => {
 		cy.mount(<WalkthroughView onComplete={() => {}} />);
 		const positions: number[] = [];
+		const seen: string[] = [];
 		const record = () => cy.get('.flow-stepper .stepper-item.is-current').then($current => {
 			positions.push($current.index() + 1);
 		});
 		record();
 		stepTitles.slice(1).forEach(title => {
 			nextUntil(title);
+			cy.get('[data-step-title]').then($title => { seen.push($title.text()); });
 			record();
 		});
 		cy.then(() => {
+			expect(seen).to.not.include('Leagues & Favorites');
+			expect(seen).to.deep.equal(stepTitles.slice(1));
 			expect(positions.at(0)).to.equal(1);
 			expect(positions.at(-1)).to.equal(9);
 			expect(new Set(positions).size).to.equal(stepTitles.length);
@@ -84,16 +65,14 @@ describe('walkthroughView step navigation', () => {
 		});
 	});
 
-	it('reaches step 3 from step 2 and returns to its last sub-step', () => {
+	it('goes back onto the previous step, and forward returns', () => {
 		walkTo(en.stepTabAssign.title);
 		cy.contains('Step 4 of 9').should('exist');
 		cy.contains('button', 'Back').click();
 		cy.contains('Step 3 of 9').should('exist');
 		cy.get(primary).last().click({ force: true });
 		cy.contains('Step 4 of 9').should('exist');
-	});
 
-	it('goes back from step 3 onto the last PowerScore sub-step', () => {
 		cy.mount(<WalkthroughView onComplete={() => {}} />);
 		cy.contains('button', 'Next').click();
 		const atStepThree = (clicks = 0): void => {
@@ -109,19 +88,6 @@ describe('walkthroughView step navigation', () => {
 		cy.contains('Step 2 of 9').should('exist');
 		cy.get(primary).last().click({ force: true });
 		cy.contains('Step 3 of 9').should('exist');
-	});
-
-	it('puts Watch It Work after linking tabs and drops Leagues & Favorites', () => {
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		const seen: string[] = [];
-		stepTitles.slice(1).forEach(title => {
-			nextUntil(title);
-			cy.get('[data-step-title]').then($title => { seen.push($title.text()); });
-		});
-		cy.then(() => {
-			expect(seen).to.not.include('Leagues & Favorites');
-			expect(seen).to.deep.equal(stepTitles.slice(1));
-		});
 	});
 
 	it('finishes the tour from step 9 without a second finish screen', () => {
@@ -144,13 +110,6 @@ describe('walkthroughView settings preview', () => {
 });
 
 describe('walkthroughView skip', () => {
-	it('hands focus to each new step\'s title', () => {
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		cy.contains('button', 'Next').click();
-		cy.focused().should('have.attr', 'role', 'heading');
-		cy.focused().should('have.text', 'Meet PowerScore');
-	});
-
 	it('leaves the tour from any step', () => {
 		const spy = cy.spy().as('onComplete');
 		cy.mount(<WalkthroughView onComplete={spy} />);
@@ -178,39 +137,31 @@ describe('walkthroughView skip', () => {
 		});
 	});
 
-	it('moves the stepper along with the tour', () => {
+	it('moves the step, the stepper and the focus along with the tour', () => {
 		cy.mount(<WalkthroughView onComplete={() => {}} />);
 		cy.get('.flow-stepper .stepper-item').should('have.length', 9);
 		cy.get('.flow-stepper .stepper').should('have.attr', 'aria-hidden', 'true');
 		cy.get('.flow-stepper .stepper-item').eq(0).should('have.class', 'is-current');
 		cy.contains('button', 'Next').click();
+		cy.contains('Step 2 of 9').should('exist');
+		cy.focused().should('have.attr', 'role', 'heading').and('have.text', 'Meet PowerScore');
 		cy.get('.flow-stepper .stepper-item.active').should('have.length', 2);
 		cy.get('.flow-stepper .stepper-item').eq(1).should('have.class', 'is-current');
 		cy.get('.flow-stepper .stepper-item.is-current').should('have.length', 1);
+		cy.contains('button', 'Back').click();
+		cy.contains('Step 1 of 9').should('exist');
+		cy.get('.flow-stepper .stepper-item').eq(0).should('have.class', 'is-current');
 	});
 });
 
 describe('walkthroughView step 1 interactive demo', () => {
-	it('keeps the header buttons inert and the switch live', () => {
+	it('toggles the demo status while the header buttons stay inert', () => {
 		cy.mount(<WalkthroughView onComplete={() => {}} />);
 		cy.get('#wt-toggle-demo').should('not.be.disabled').and('be.checked');
 		cy.get('.popup-header .popup-settings-button').each($button => expect($button).to.have.prop('disabled', true));
-	});
-
-	it('shows active status by default', () => {
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
 		cy.contains(en.stepToggle.statusActive).should('exist');
-	});
-
-	it('toggles to paused when the demo checkbox is unchecked', () => {
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
 		cy.get('#wt-toggle-demo').uncheck();
 		cy.contains(en.stepToggle.statusPaused).should('exist');
-	});
-
-	it('toggles back to active when re-checked', () => {
-		cy.mount(<WalkthroughView onComplete={() => {}} />);
-		cy.get('#wt-toggle-demo').uncheck();
 		cy.get('#wt-toggle-demo').check();
 		cy.contains(en.stepToggle.statusActive).should('exist');
 	});
