@@ -32,15 +32,11 @@ describe('goal scorers', () => {
 		});
 		cy.get('.gd-scorers-side.is-right').should('have.text', 'Gboho 52\'');
 		cy.get('.gd-scorers-side.is-left').should('have.attr', 'aria-label', 'Everton goals');
-	});
 
-	it('folds a long list into the last line', () => {
 		const goals: GoalEvent[] = ['Mbappé', 'Vinícius', 'Bellingham', 'Rodrygo', 'Valverde'].map((player, index) => ({ teamId: '368', minute: 10 + index * 15, player }));
 		mountInPopup(hero({ ...everton, goalEvents: goals }));
 		cy.get('.gd-scorers-side.is-left li').should('have.length', 4).last().should('have.text', '+2 more');
-	});
 
-	it('draws nothing in a goalless game', () => {
 		mountInPopup(hero({ ...everton, goalEvents: undefined }));
 		cy.get('.gd-scorers').should('not.exist');
 	});
