@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { LocaleContext, TranslationContext } from '@arenaswap/ui/src/components/i18nContext';
 import { i18n, setStubLocale } from '#i18n';
+import { resetSharedModules } from './freshWorld';
 import de from '../../../locales/de.json';
 import en from '../../../locales/en.json';
 import es from '../../../locales/es.json';
@@ -74,6 +75,7 @@ export const inEveryLocale = (title: string, body: (locale: shippedLocale) => vo
 		});
 		for (const locale of shippedLocales) {
 			cy.then(() => {
+				resetSharedModules();
 				sweep = { folder: locale.folder, misfits };
 				body(locale);
 			});
