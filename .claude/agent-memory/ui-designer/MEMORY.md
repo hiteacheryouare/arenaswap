@@ -1,0 +1,1 @@
+- [Popup height budget](reference_popup_height_budget.md) — 2 real cards + tour chrome overflow 560px; stage cards zoom 0.8, flexible field, caption sizers

@@ -1,0 +1,1 @@
+- [Update-time traps](update_time_traps.md) — update wipes storage.session (stranded mutes, empty registry); 3.0 perms warn-free; matchOriginAsFallback Chrome 119
