@@ -18,6 +18,7 @@ const useFavoriteScoreConfetti = ({ games, favoriteTeamIds, stage, onMainView = 
 	const confettiLoadPromiseRef = useRef<Promise<confettiInstance> | null>(null);
 	const snapshotSeededRef = useRef(false);
 	const previousLiveSnapshotsRef = useRef(buildLiveGameSnapshots([]));
+	const pendingFrameRef = useRef<number | null>(null);
 
 	const ensureConfettiInstance = useCallback(async (): Promise<confettiInstance> => {
 		if (confettiInstanceRef.current) return confettiInstanceRef.current;
@@ -56,33 +57,53 @@ const useFavoriteScoreConfetti = ({ games, favoriteTeamIds, stage, onMainView = 
 			favoriteTeamIds,
 		);
 		previousLiveSnapshotsRef.current = nextLiveSnapshots;
-		const canvas = confettiCanvasRef.current;
-		if (!onMainView || bursts.length === 0 || !canvas) return;
+		if (!onMainView || document.hidden || bursts.length === 0) return;
 
-		const visible = stage.visibleArea();
-		if (!visible) return;
-		const canvasBox = canvas.getBoundingClientRect();
-		for (const burst of bursts) {
-			const team = stage.locateTeam(burst.gameId, burst.side);
-			if (!team) continue;
-			launchBurst({
-				...launchFromTeam(team, visible, canvasBox),
-				particleCount: burst.particleCount,
-				spread: burst.spread,
-				colors: burst.colors,
-				startVelocity: 40,
-				scalar: 1,
-				disableForReducedMotion: true,
-			});
-		}
+		// Quirk: a window can stop painting without reporting itself hidden, so bursts wait for a frame and a newer score replaces any still waiting.
+		if (pendingFrameRef.current !== null) cancelAnimationFrame(pendingFrameRef.current);
+		pendingFrameRef.current = requestAnimationFrame(() => {
+			pendingFrameRef.current = null;
+			const canvas = confettiCanvasRef.current;
+			const visible = stage.visibleArea();
+			if (!canvas || !visible) return;
+			const canvasBox = canvas.getBoundingClientRect();
+			for (const burst of bursts) {
+				const team = stage.locateTeam(burst.gameId, burst.side);
+				if (!team) continue;
+				launchBurst({
+					...launchFromTeam(team, visible, canvasBox),
+					particleCount: burst.particleCount,
+					spread: burst.spread,
+					colors: burst.colors,
+					startVelocity: 40,
+					scalar: 1,
+					disableForReducedMotion: true,
+				});
+			}
+		});
 	}, [games, favoriteTeamIds, stage, onMainView, launchBurst]);
 
+	const clearConfetti = useCallback(() => {
+		if (pendingFrameRef.current !== null) cancelAnimationFrame(pendingFrameRef.current);
+		pendingFrameRef.current = null;
+		confettiInstanceRef.current?.reset();
+	}, []);
+
 	useEffect(() => {
-		if (!onMainView) confettiInstanceRef.current?.reset();
-	}, [onMainView]);
+		if (!onMainView) clearConfetti();
+	}, [onMainView, clearConfetti]);
+
+	useEffect(() => {
+		const clearWhenHidden = () => {
+			if (document.hidden) clearConfetti();
+		};
+		document.addEventListener('visibilitychange', clearWhenHidden);
+		return () => document.removeEventListener('visibilitychange', clearWhenHidden);
+	}, [clearConfetti]);
 
 	useEffect(() => {
 		return () => {
+			if (pendingFrameRef.current !== null) cancelAnimationFrame(pendingFrameRef.current);
 			if (!confettiInstanceRef.current) return;
 			confettiInstanceRef.current.reset();
 			confettiInstanceRef.current = null;

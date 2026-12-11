@@ -74,6 +74,11 @@ const scrollListTo = (scrollTop: number) => cy.get('.popup-container').then($scr
 	$scroller[0]!.scrollTop = scrollTop;
 });
 
+const setPageHidden = (hidden: boolean) => cy.document().then(doc => {
+	Object.defineProperty(doc, 'hidden', { configurable: true, get: () => hidden });
+	doc.dispatchEvent(new Event('visibilitychange'));
+});
+
 const openSettings = () => cy.get('button.popup-settings-button[aria-label="Settings"]').click();
 
 describe('confetti when a favorite team scores', () => {
@@ -145,6 +150,18 @@ describe('confetti when a favorite team scores', () => {
 				expect(center.y, 'y').to.be.within(headerBottom, headerBottom + oneFrameOfFlight);
 			});
 		});
+	});
+
+	it('stays quiet for baskets scored while the screen was locked, even after unlocking', () => {
+		setPageHidden(true);
+		favoriteScores(110);
+		favoriteScores(113);
+		cy.contains('.game-card', '113').should('exist');
+		setPageHidden(false);
+		expectNoConfetti();
+
+		favoriteScores(116);
+		expectConfetti();
 	});
 
 	it('stays quiet for a basket scored while settings were open, even on the way back', () => {

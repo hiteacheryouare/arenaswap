@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Confetti no longer piles up behind a locked screen — 2026-12-10
+
+A favorite team's scores while the popup or Guide is hidden (screen locked, window covered) no longer queue confetti that all goes off at once on return; hiding clears the canvas and those scores are skipped. Bursts also wait for the next painted frame and a newer score replaces one still waiting, because a window can stop painting without reporting itself hidden.
+
 ## Search finds the title in the corner of the card — 2026-12-10
 
 The game search on the main list now matches whatever the card shows in its top corner, so "world series", "bowl" or "spring training" find those games. Every postseason game also answers to "playoffs" (and its word in each locale, from `main.gameSearchPostseasonTerms`), even when its label names only the round; `seasonLabelText` is the one source for that corner text, shared by the card and the search.
