@@ -39,30 +39,25 @@ describe('the games that almost never happen', () => {
 		cy.get(popupSurface).assertContained({ exempt: ['.menu'] });
 	});
 
-	for (const { game, label, expected } of rareGames.filter(rare => rare.expected)) {
-		it(`labels ${label} the way it ended`, () => {
-			mountInPopup(rareCards());
-			if (expected?.status) card(game.id).find('.final-status-label').should('have.text', expected.status);
-			if (expected?.period) card(game.id).find('.game-period').first().should('have.text', expected.period);
-		});
-	}
+	it('reads the way rare games ended', () => {
+		mountInPopup(rareCards());
+		card('rare-gold-2ot').find('.game-period').first().should('have.text', '2OT');
+		card('rare-postponed').find('.final-status-label').should('have.text', 'Postponed');
+		card('rare-ncaaw').find('.game-period').first().should('have.text', 'Q3');
+		card('rare-stoppage').find('.game-clock').should('have.text', "90+7'");
+	});
 
-	for (const id of ['rare-152-148', 'rare-152-8', 'rare-73-0', 'rare-25-4']) {
-		it(`keeps the score separator centred on the card for ${id.replace('rare-', '')}`, () => {
-			mountInPopup(rareCards());
+	it('keeps the score separator centred on the card for every score width', () => {
+		mountInPopup(rareCards());
+		for (const id of ['rare-152-148', 'rare-152-8', 'rare-73-0', 'rare-25-4']) {
 			card(id).find('.game-card-matchup').then(([matchup]) => {
 				const box = matchup.getBoundingClientRect();
 				card(id).find('.game-score-sep').then(([separator]) => {
 					const sep = separator.getBoundingClientRect();
 					const offset = (sep.left + (sep.width / 2)) - (box.left + (box.width / 2));
-					expect(Math.abs(offset), `separator is ${offset.toFixed(1)}px off centre`).to.be.at.most(1);
+					expect(Math.abs(offset), `${id} separator is ${offset.toFixed(1)}px off centre`).to.be.at.most(1);
 				});
 			});
-		});
-	}
-
-	it("says 90+7' deep in stoppage time", () => {
-		mountInPopup(rareCards());
-		card('rare-stoppage').find('.game-clock').should('have.text', "90+7'");
+		}
 	});
 });

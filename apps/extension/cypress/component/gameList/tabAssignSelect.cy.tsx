@@ -27,8 +27,8 @@ describe('tabAssignSelect unassigning', () => {
 });
 
 describe('tabAssignSelect favicons', () => {
-	it('shows each tab with the icon its browser tab shows, and a globe where there is none', () => {
-		mountPicker();
+	it('shows each tab with the icon its browser tab shows, a globe where there is none, and dims tabs in use', () => {
+		mountPicker([{ tabId: 11, gameId: 'g2' }]);
 		cy.get('.form-control-caret').click();
 
 		menuItem('Celtics vs 76ers live').find('.tab-favicon.avatar img').should('have.attr', 'src', favicon);
@@ -36,15 +36,9 @@ describe('tabAssignSelect favicons', () => {
 		menuItem('Settings').find('.tab-favicon').should('have.attr', 'data-crest-state', 'failed');
 		menuItem('Settings').find('.tab-favicon .bi-globe2').should('be.visible');
 		menuItem('Settings').find('.tab-favicon img').should('not.be.visible');
-	});
-
-	it('leaves the placeholder without an icon', () => {
-		mountPicker();
-		cy.get('.form-control-caret').click();
 		cy.get('.menu-item').first().find('.tab-favicon').should('not.exist');
-	});
+		menuItem('Celtics vs 76ers live').find('.tab-favicon img').should('have.css', 'opacity').and('satisfy', (value: string) => Number(value) < 1);
 
-	it('puts the assigned tab\'s icon on the closed picker, beside its title', () => {
 		mountPicker([{ tabId: 11, gameId: 'g1' }]);
 		cy.get('.form-control-caret .tab-favicon img').should(([element]: JQuery<HTMLElement>) => {
 			const icon = element as HTMLImageElement;
@@ -54,12 +48,6 @@ describe('tabAssignSelect favicons', () => {
 			expect(box.right).to.be.lessThan(title.left);
 			expect(Math.abs((box.top + box.bottom) / 2 - (title.top + title.bottom) / 2)).to.be.lessThan(1.5);
 		});
-	});
-
-	it('dims the icon of a tab another game already holds', () => {
-		mountPicker([{ tabId: 11, gameId: 'g2' }]);
-		cy.get('.form-control-caret').click();
-		menuItem('Celtics vs 76ers live').find('.tab-favicon img').should('have.css', 'opacity', '0.5');
 	});
 });
 

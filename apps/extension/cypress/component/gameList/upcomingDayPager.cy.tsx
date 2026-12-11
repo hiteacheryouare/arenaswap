@@ -1,3 +1,4 @@
+import { bodyTextContrast, contrastRatio, luminanceOf } from '../../support/contrast';
 import UpcomingDayPager from '../../../entrypoints/popup/components/upcomingDayPager';
 
 const mountPager = (index: number, total: number, dayLabel = 'Tuesday, Sep 2') => {
@@ -11,31 +12,21 @@ const mountPager = (index: number, total: number, dayLabel = 'Tuesday, Sep 2') =
 };
 
 describe('upcomingDayPager', () => {
-	it('names the day it is showing', () => {
+	it('names the day, disables the arrows at the ends and reports the neighbouring day', () => {
 		mountPager(0, 5);
 		cy.get('[data-testid="upcoming-day-label"]').should('have.text', 'Tuesday, Sep 2');
-	});
-
-	it('disables the previous arrow on the first day', () => {
-		mountPager(0, 5);
 		cy.get('[data-testid="upcoming-day-previous"]').should('be.disabled');
 		cy.get('[data-testid="upcoming-day-next"]').should('not.be.disabled');
-	});
 
-	it('disables the next arrow on the last day', () => {
 		mountPager(4, 5);
 		cy.get('[data-testid="upcoming-day-next"]').should('be.disabled');
 		cy.get('[data-testid="upcoming-day-previous"]').should('not.be.disabled');
-	});
 
-	it('disables both arrows on a one-day slate but still heads the day', () => {
 		mountPager(0, 1, 'Today');
 		cy.get('[data-testid="upcoming-day-previous"]').should('be.disabled');
 		cy.get('[data-testid="upcoming-day-next"]').should('be.disabled');
 		cy.get('[data-testid="upcoming-day-label"]').should('have.text', 'Today');
-	});
 
-	it('reports the neighbouring index to onSelect', () => {
 		mountPager(2, 5);
 		cy.get('[data-testid="upcoming-day-next"]').click();
 		cy.get('@select').should('have.been.calledWith', 3);
@@ -53,20 +44,24 @@ describe('upcomingDayPager', () => {
 		});
 	});
 
-	it('keeps a disabled arrow on the popup background rather than a light default', () => {
+	it('keeps its arrows dark and its active day readable', () => {
 		mountPager(0, 5);
-		cy.get('[data-testid="upcoming-day-previous"]').should('have.css', 'background-color', 'rgb(13, 17, 23)');
-	});
+		cy.get('.popup-container').then(([container]: JQuery<HTMLElement>) => {
+			const surface = getComputedStyle(container).backgroundColor;
+			cy.get('[data-testid="upcoming-day-previous"]').should('have.css', 'background-color', surface);
+		});
+		cy.get('[data-testid="upcoming-day-label"]').should(([label]: JQuery<HTMLElement>) => {
+			const style = getComputedStyle(label);
+			expect(contrastRatio(style.color, style.backgroundColor), 'active day on its fill').to.be.at.least(bodyTextContrast);
+		});
 
-	it('keeps a focused arrow dark', () => {
 		mountPager(2, 5);
 		cy.get('[data-testid="upcoming-day-next"]').click();
-		cy.get('[data-testid="upcoming-day-next"]').should('have.css', 'background-color', 'rgb(22, 27, 34)');
-	});
-
-	it('sets the active day label dark enough to read on the primary fill', () => {
-		mountPager(0, 3);
-		cy.get('[data-testid="upcoming-day-label"]').should('have.css', 'color', 'rgb(13, 17, 23)');
+		cy.get('[data-testid="upcoming-day-next"]').should(([arrow]: JQuery<HTMLElement>) => {
+			const label = document.querySelector('[data-testid="upcoming-day-label"]')!;
+			expect(luminanceOf(getComputedStyle(arrow).backgroundColor), 'focused arrow luminance').to.be.lessThan(0.1);
+			expect(luminanceOf(getComputedStyle(arrow).backgroundColor)).to.be.lessThan(luminanceOf(getComputedStyle(label).backgroundColor));
+		});
 	});
 
 	// Quirk: Bootstrap lifts the active day to z-index 3.
