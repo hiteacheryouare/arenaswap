@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Scores land from the opening roll without a jump — 2026-12-10
+
+Card scores are DM Sans on purpose now. `.game-score-value` asked for Geist, but `FlipScore` keeps its digits in an inner span that the reboot's `*` rule set to DM Sans, so the Box Score roll (which copies the score's font) rolled in Geist and snapped narrower when it handed over; Geist's wider digits also push three-digit scores into the crests. Component tests stub `FlipScore` as a plain span, so they had only ever measured Geist; `ui/flipScore.cy.tsx` checks the real one.
+
 ## Confetti no longer piles up behind a locked screen — 2026-12-10
 
 A favorite team's scores while the popup or Guide is hidden (screen locked, window covered) no longer queue confetti that all goes off at once on return; hiding clears the canvas and those scores are skipped. Bursts also wait for the next painted frame and a newer score replaces one still waiting, because a window can stop painting without reporting itself hidden.
