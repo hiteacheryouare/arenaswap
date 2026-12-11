@@ -135,15 +135,12 @@ describe('settings backup', () => {
 		expect((await loadSettingsProfile(activeId)).prefs.enabledLeagues).toEqual([]);
 	});
 
-	test('says why a file was turned away', () => {
+	test('says why a file was turned away or refused', () => {
 		expect(parseSettingsFile('{"format": "arenaswap-se')).toEqual({ ok: false, problem: 'unreadable' });
 		expect(parseSettingsFile('{"bookmarks": []}')).toEqual({ ok: false, problem: 'notOurs' });
 		expect(parseSettingsFile(JSON.stringify({ format: 'arenaswap-settings' }))).toEqual({ ok: false, problem: 'notOurs' });
 		expect(parseSettingsFile(JSON.stringify({ format: 'arenaswap-settings', version: settingsFileVersion + 1, profile: {} })))
 			.toEqual({ ok: false, problem: 'tooNew' });
-	});
-
-	test('refuses a file with the settings cut out of it', () => {
 		expect(parseSettingsFile(truncated({ name: 'main' }))).toEqual({ ok: false, problem: 'notOurs' });
 		expect(parseSettingsFile(truncated({ prefs: createDefaultUserPreferences() }))).toEqual({ ok: false, problem: 'notOurs' });
 		expect(parseSettingsFile(truncated({ prefs: createDefaultUserPreferences(), fantasyRoster: [] })).ok).toBe(true);

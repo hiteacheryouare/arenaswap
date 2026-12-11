@@ -17,29 +17,20 @@ describe('what the league pickers can draw without asking ESPN', () => {
 describe('how long a fetched set of league logos is kept', () => {
 	const fresh = { fetchedAt: 1_000_000, logos: { nba: 'https://example/nba.png' }, schedules: {} };
 
-	it('keeps it for the week after it was written', () => {
+	it('keeps it for the week and lets go afterwards, treating a stamp from the future as stale', () => {
 		expect(isLeagueLogoCacheFresh(fresh, fresh.fetchedAt)).toBe(true);
 		expect(isLeagueLogoCacheFresh(fresh, fresh.fetchedAt + leagueLogoCacheTtlMs - 1)).toBe(true);
-	});
-
-	it('lets it go once the week is up', () => {
 		expect(isLeagueLogoCacheFresh(fresh, fresh.fetchedAt + leagueLogoCacheTtlMs)).toBe(false);
-	});
-
-	it('treats a stamp from the future as stale rather than as fresh forever', () => {
 		expect(isLeagueLogoCacheFresh(fresh, fresh.fetchedAt - 1)).toBe(false);
 	});
 
-	it('rejects anything that is not the shape it wrote', () => {
+	it('rejects anything that is not the shape it wrote, or a copy written before it carried schedules', () => {
 		expect(isLeagueLogoCacheFresh(undefined, 1_000_000)).toBe(false);
 		expect(isLeagueLogoCacheFresh(null, 1_000_000)).toBe(false);
 		expect(isLeagueLogoCacheFresh('nope', 1_000_000)).toBe(false);
 		expect(isLeagueLogoCacheFresh({ logos: {} }, 1_000_000)).toBe(false);
 		expect(isLeagueLogoCacheFresh({ fetchedAt: 1_000_000 }, 1_000_000)).toBe(false);
 		expect(isLeagueLogoCacheFresh({ fetchedAt: Number.NaN, logos: {} }, 1_000_000)).toBe(false);
-	});
-
-	it('refetches a copy written before it carried schedules', () => {
 		expect(isLeagueLogoCacheFresh({ fetchedAt: 1_000_000, logos: {} }, 1_000_000)).toBe(false);
 	});
 });

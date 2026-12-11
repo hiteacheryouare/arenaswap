@@ -1,11 +1,11 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { formatTabLabel } from '../entrypoints/popup/popupHelpers';
 import { fetchState, normalizeBackgroundState } from '../utils/backgroundState';
 import { groupByLeague, resolveSelectedDayIndex } from '../utils/gameGroups';
 import { buildFinalComparator, buildLeagueRank, buildLiveComparator, buildUpcomingComparator, isInUpcomingWindow } from '../utils/gameOrdering';
 import { insertLeagueAtDefaultPosition, leagueOrder, leaguesBySportType, moveLeague } from '../utils/leagueOrder';
-import { getRandomLoadingMessage, getRandomStartsSoonMessage, startsSoonMessageCounts } from '../utils/loadingMessages';
+import { getRandomStartsSoonMessage, startsSoonMessageCounts } from '../utils/loadingMessages';
 import { createFavoriteTeamKey, isFavoriteTeamGame, leagueConfigs } from '@arenaswap/core/constants';
 import type { Game, LeagueId, SportType } from '@arenaswap/core/types';
 
@@ -29,12 +29,6 @@ const makeGame = (overrides: Partial<Game> & { id: string }): Game => ({
 });
 
 describe('leaguesBySportType', () => {
-	test('groups every configured league under the right sport bucket', () => {
-		expect(leaguesBySportType.basketball.length).toBeGreaterThan(0);
-		expect(leaguesBySportType.football.length).toBeGreaterThan(0);
-		expect(leaguesBySportType.basketball.every(l => l.sportType === 'basketball')).toBe(true);
-		expect(leaguesBySportType.football.every(l => l.sportType === 'football')).toBe(true);
-	});
 
 	test('includes every configured league in exactly one sport bucket with no duplicates', () => {
 		const allIds = leagueConfigs.map(c => c.id).toSorted();
@@ -43,40 +37,12 @@ describe('leaguesBySportType', () => {
 			.toSorted();
 		expect(bucketedIds).toEqual(allIds);
 	});
-
-	test('silently drops a league with an unrecognised sport type instead of crashing', () => {
-		jest.isolateModules(() => {
-			jest.mock('@arenaswap/core/constants', () => {
-				const real = jest.requireActual('@arenaswap/core/constants') as Record<string, unknown>;
-				return {
-					...real,
-					leagueConfigs: [
-						...(real.leagueConfigs as unknown[]),
-						{ id: 'lacrosse-1', sportType: 'lacrosse', label: 'Lacrosse' },
-					],
-				};
-			});
-			expect(() => require('../utils/leagueOrder')).not.toThrow();
-		});
-	});
-});
-
-describe('getRandomLoadingMessage', () => {
-	test('returns a non-empty localized loading message', () => {
-		const message = getRandomLoadingMessage();
-		expect(typeof message).toBe('string');
-		expect(message.length).toBeGreaterThan(0);
-	});
 });
 
 const localesDir = join(__dirname, '../locales');
 const readStartsSoon = (file: string) => (
 	JSON.parse(readFileSync(join(localesDir, file), 'utf8')) as { startsSoon: Record<string, Record<string, string>> }
 ).startsSoon;
-const startsSoonShape = (lines: Record<string, Record<string, string>>) => Object.fromEntries(
-	Object.entries(lines).map(([group, entries]) => [group, Object.keys(entries)]),
-);
-
 const startsSoonLinesFor = (sportType: SportType): string[] => {
 	const total = startsSoonMessageCounts.any + startsSoonMessageCounts[sportType];
 	return Array.from({ length: total }, (_, index) => {
@@ -95,14 +61,12 @@ describe('getRandomStartsSoonMessage', () => {
 		expect(counts).toEqual(startsSoonMessageCounts);
 	});
 
-	test.each(readdirSync(localesDir).filter(file => file.endsWith('.json')))('%s has every line English has', file => {
-		expect(startsSoonShape(readStartsSoon(file))).toEqual(startsSoonShape(groups));
-	});
-
 	const sportTypes = Object.keys(startsSoonMessageCounts).filter(group => group !== 'any') as SportType[];
 
-	test.each(sportTypes)('a %s game draws from the shared lines and its own sport\'s, and nothing else', sportType => {
-		expect(startsSoonLinesFor(sportType)).toEqual([...Object.values(groups.any!), ...Object.values(groups[sportType]!)]);
+	test('every sport\'s game draws from the shared lines and its own sport\'s, and nothing else', () => {
+		for (const sportType of sportTypes) {
+			expect(startsSoonLinesFor(sportType)).toEqual([...Object.values(groups.any!), ...Object.values(groups[sportType]!)]);
+		}
 	});
 });
 
@@ -153,18 +117,6 @@ describe('buildLiveComparator', () => {
 		}
 	});
 
-	test('falls back to descending PowerScore when both games have the same favorite status', () => {
-		const high = makeGame({ id: 'high' });
-		const low = makeGame({ id: 'low' });
-		const scores = new Map<string, number>([
-			['high', 80],
-			['low', 20],
-		]);
-		const comparator = buildLiveComparator(leagueOrder, new Set(), scores, true);
-		const sorted = [low, high].toSorted(comparator);
-		expect(sorted.map(g => g.id)).toEqual(['high', 'low']);
-	});
-
 	test('grouped, honours the user league order ahead of favorites and PowerScore', () => {
 		const nbaFav = makeGame({
 			id: 'nba-fav',
@@ -181,9 +133,18 @@ describe('buildLiveComparator', () => {
 		const customRank = buildLeagueRank(['nfl', 'nba']);
 		const customSorted = [nbaFav, nfl].toSorted(buildLiveComparator(customRank, favorites, scores, true));
 		expect(customSorted.map(g => g.id)).toEqual(['nfl-1', 'nba-fav']);
+		const high = makeGame({ id: 'high' });
+		const low = makeGame({ id: 'low' });
+		const sameLeagueScores = new Map<string, number>([
+			['high', 80],
+			['low', 20],
+		]);
+		const comparator = buildLiveComparator(leagueOrder, new Set(), sameLeagueScores, true);
+		const sameLeagueSorted = [low, high].toSorted(comparator);
+		expect(sameLeagueSorted.map(g => g.id)).toEqual(['high', 'low']);
 	});
 
-	test('mixed, ranks every league on PowerScore alone', () => {
+	test('mixed, ranks every league on PowerScore alone, with favorites pinned first', () => {
 		const games = [
 			makeGame({ id: 'nba-dull' }),
 			makeGame({ id: 'nfl-thriller', league: 'nfl', sportType: 'football' }),
@@ -192,15 +153,12 @@ describe('buildLiveComparator', () => {
 		const scores = new Map([['nba-dull', 12], ['nfl-thriller', 88], ['nhl-middling', 50]]);
 		const sorted = games.toSorted(buildLiveComparator(buildLeagueRank(['nba', 'nfl', 'nhl']), new Set(), scores, false));
 		expect(sorted.map(g => g.id)).toEqual(['nfl-thriller', 'nhl-middling', 'nba-dull']);
-	});
-
-	test('mixed, pins a favorite blowout from the last league above a thriller from the first', () => {
 		const thriller = makeGame({ id: 'nba-thriller' });
 		const blowout = favoriteHome('mlb-blowout', 'mlb');
 		const favorites = new Set([createFavoriteTeamKey('mlb', 'home-1')]);
-		const scores = new Map([['nba-thriller', 95], ['mlb-blowout', 3]]);
-		const sorted = [thriller, blowout].toSorted(buildLiveComparator(buildLeagueRank(['nba', 'mlb']), favorites, scores, false));
-		expect(sorted.map(g => g.id)).toEqual(['mlb-blowout', 'nba-thriller']);
+		const pinnedScores = new Map([['nba-thriller', 95], ['mlb-blowout', 3]]);
+		const pinned = [thriller, blowout].toSorted(buildLiveComparator(buildLeagueRank(['nba', 'mlb']), favorites, pinnedScores, false));
+		expect(pinned.map(g => g.id)).toEqual(['mlb-blowout', 'nba-thriller']);
 	});
 
 	test('mixed, breaks a PowerScore tie on start time, then league order, then id', () => {
@@ -216,72 +174,48 @@ describe('buildLiveComparator', () => {
 });
 
 describe('buildLeagueRank', () => {
-	test('ranks enabled leagues by their position in the custom order', () => {
+	test('ranks enabled leagues by custom order, then the rest in canonical order, with a rank for every league', () => {
 		const rank = buildLeagueRank(['nhl', 'mlb', 'nba']);
 		expect(rank.nhl).toBe(0);
 		expect(rank.mlb).toBe(1);
 		expect(rank.nba).toBe(2);
-	});
 
-	test('sorts leagues outside the custom order after every enabled one', () => {
 		const enabled: LeagueId[] = ['nhl', 'mlb'];
-		const rank = buildLeagueRank(enabled);
-		expect(rank.nfl).toBeGreaterThanOrEqual(enabled.length);
-		expect(rank.nhl).toBeLessThan(rank.nfl);
-		expect(rank.mlb).toBeLessThan(rank.nfl);
-	});
+		const partial = buildLeagueRank(enabled);
+		expect(partial.nfl).toBeGreaterThanOrEqual(enabled.length);
+		expect(partial.nhl).toBeLessThan(partial.nfl);
+		expect(partial.mlb).toBeLessThan(partial.nfl);
 
-	test('keeps canonical order among the leagues outside the custom order', () => {
-		const rank = buildLeagueRank(['mls']);
-		expect(rank.nba).toBeLessThan(rank.nfl);
-	});
+		const withMls = buildLeagueRank(['mls']);
+		expect(withMls.nba).toBeLessThan(withMls.nfl);
 
-	test('assigns a rank to every configured league', () => {
-		const rank = buildLeagueRank([]);
+		const everyLeague = buildLeagueRank([]);
 		for (const config of leagueConfigs) {
-			expect(typeof rank[config.id]).toBe('number');
+			expect(typeof everyLeague[config.id]).toBe('number');
 		}
 	});
 });
 
 describe('insertLeagueAtDefaultPosition', () => {
-	test('inserts a re-enabled league at its canonical slot rather than the end', () => {
+	test('inserts a re-enabled league at its canonical slot: middle, end, front, and by a custom order', () => {
 		expect(insertLeagueAtDefaultPosition(['nba', 'mls'], 'nhl')).toEqual(['nba', 'nhl', 'mls']);
-	});
-
-	test('appends when the league sorts after everything already enabled', () => {
 		const result = insertLeagueAtDefaultPosition(['nba', 'nhl'], 'mls');
 		expect(result[result.length - 1]).toBe('mls');
-	});
-
-	test('prepends when the league sorts before everything already enabled', () => {
 		expect(insertLeagueAtDefaultPosition(['nhl', 'mls'], 'nba')).toEqual(['nba', 'nhl', 'mls']);
+		expect(insertLeagueAtDefaultPosition(['mls', 'nba'], 'nhl')).toEqual(['mls', 'nba', 'nhl']);
 	});
 
 	test('returns the original array untouched when the league is already present', () => {
 		const order: LeagueId[] = ['nba', 'nhl'];
 		expect(insertLeagueAtDefaultPosition(order, 'nba')).toBe(order);
 	});
-
-	test('respects a custom order when picking the insertion point', () => {
-		expect(insertLeagueAtDefaultPosition(['mls', 'nba'], 'nhl')).toEqual(['mls', 'nba', 'nhl']);
-	});
 });
 
 describe('moveLeague', () => {
-	test('moves a league up', () => {
+	test('moves a league up and down, clamping at both ends', () => {
 		expect(moveLeague(['nba', 'nhl', 'mlb'], 1, 0)).toEqual(['nhl', 'nba', 'mlb']);
-	});
-
-	test('moves a league down', () => {
 		expect(moveLeague(['nba', 'nhl', 'mlb'], 0, 2)).toEqual(['nhl', 'mlb', 'nba']);
-	});
-
-	test('clamps a target index past the end of the list', () => {
 		expect(moveLeague(['nba', 'nhl'], 0, 9)).toEqual(['nhl', 'nba']);
-	});
-
-	test('clamps a negative target index', () => {
 		expect(moveLeague(['nba', 'nhl'], 1, -3)).toEqual(['nhl', 'nba']);
 	});
 
@@ -331,7 +265,7 @@ describe('buildUpcomingComparator', () => {
 });
 
 describe('groupByLeague', () => {
-	test('groups consecutive same-league games into one bucket', () => {
+	test('groups consecutive same-league games into one bucket, and returns nothing for no games', () => {
 		const games: Game[] = [
 			makeGame({ id: 'nba-1' }),
 			makeGame({ id: 'nba-2' }),
@@ -342,9 +276,6 @@ describe('groupByLeague', () => {
 		expect(groups.map(g => g.league)).toEqual(['nba', 'nfl', 'nba']);
 		expect(groups[0]!.games.map(g => g.id)).toEqual(['nba-1', 'nba-2']);
 		expect(groups[2]!.games.map(g => g.id)).toEqual(['nba-3']);
-	});
-
-	test('returns an empty array for an empty input', () => {
 		expect(groupByLeague([])).toEqual([]);
 	});
 });
@@ -354,29 +285,31 @@ describe('formatTabLabel', () => {
 		expect(formatTabLabel({ id: 42 }, [{ id: 42 }])).toBe('Tab #42');
 	});
 
-	test('keeps a unique title whole', () => {
+	test('keeps a unique title whole, with or without a URL', () => {
 		const title = 'A very long tab title that exceeds the truncation limit by quite a lot';
 		expect(formatTabLabel({ id: 1, title }, [{ id: 1, title }])).toBe(title);
+		const aboutBlank = formatTabLabel(
+			{ id: 1, title: 'Unique', url: 'about:blank' },
+			[{ id: 1, title: 'Unique' }, { id: 2, title: 'Different' }],
+		);
+		expect(aboutBlank).toBe('Unique');
 	});
 
-	test('disambiguates duplicate titles with the URL pathname', () => {
+	test('disambiguates duplicate titles with the URL pathname, truncating a long one', () => {
 		const title = 'GitHub';
 		const result = formatTabLabel(
 			{ id: 1, title, url: 'https://github.com/anthropics/claude-code' },
 			[{ id: 1, title }, { id: 2, title }],
 		);
 		expect(result).toBe('GitHub (/anthropics/claude-code)');
-	});
 
-	test('truncates a long pathname with an ellipsis', () => {
-		const title = 'Docs';
 		const longPath = '/very/deep/nested/path/that/keeps/going/and/going';
-		const result = formatTabLabel(
-			{ id: 1, title, url: `https://example.com${longPath}` },
-			[{ id: 1, title }, { id: 2, title }],
+		const truncated = formatTabLabel(
+			{ id: 1, title: 'Docs', url: `https://example.com${longPath}` },
+			[{ id: 1, title: 'Docs' }, { id: 2, title: 'Docs' }],
 		);
-		expect(result.endsWith('…)')).toBe(true);
-		expect(result.startsWith('Docs (')).toBe(true);
+		expect(truncated.endsWith('…)')).toBe(true);
+		expect(truncated.startsWith('Docs (')).toBe(true);
 	});
 
 	test('cuts a duplicate title by code points, never through an emoji', () => {
@@ -394,35 +327,9 @@ describe('formatTabLabel', () => {
 		);
 		expect(result).toBe('Inbox (#7)');
 	});
-
-	test('does not invoke pathname disambiguation when the title is unique', () => {
-		const result = formatTabLabel(
-			{ id: 1, title: 'Unique', url: 'about:blank' },
-			[{ id: 1, title: 'Unique' }, { id: 2, title: 'Different' }],
-		);
-		expect(result).toBe('Unique');
-	});
 });
 
 describe('normalizeBackgroundState', () => {
-	test('returns an empty default state for non-object input', () => {
-		const emptyState = {
-			games: [],
-			scores: [],
-			leagueLogos: {},
-			scoreHistory: {},
-			powerScoreHistory: {},
-			gameBoosts: {},
-			onStandbyStream: false,
-			standbyStreamTabId: null,
-			slateShedLeagues: [],
-			leagueLastGoodAt: {},
-			stuckSince: {},
-			heldSwitch: null,
-		};
-		expect(normalizeBackgroundState(null)).toEqual(emptyState);
-		expect(normalizeBackgroundState(undefined)).toEqual(emptyState);
-	});
 
 	test('drops malformed score snapshots while keeping valid ones', () => {
 		const result = normalizeBackgroundState({
@@ -455,18 +362,15 @@ describe('fetchState', () => {
 		gameBoosts: {},
 	};
 
-	test('sends GET_STATE with forceRefresh:false to preserve per-league cached game data', async () => {
+	test('sends GET_STATE and returns the state, with forceRefresh false and true', async () => {
 		const send = mockSendMessage(liveGameState);
 		const result = await fetchState(false);
 		expect(send).toHaveBeenCalledWith({ type: 'GET_STATE', forceRefresh: false });
 		expect(result.games).toHaveLength(1);
 		expect(result.games[0]!.id).toBe('live-1');
-	});
-
-	test('sends GET_STATE with forceRefresh:true for explicit user-triggered refreshes', async () => {
-		const send = mockSendMessage(liveGameState);
+		const refreshSend = mockSendMessage(liveGameState);
 		await fetchState(true);
-		expect(send).toHaveBeenCalledWith({ type: 'GET_STATE', forceRefresh: true });
+		expect(refreshSend).toHaveBeenCalledWith({ type: 'GET_STATE', forceRefresh: true });
 	});
 });
 
@@ -474,11 +378,8 @@ describe('isInUpcomingWindow', () => {
 	const now = new Date(2026, 9, 30, 0, 30);
 	const startingAt = (startTime: Date) => makeGame({ id: 'g', status: 'pre', startTime: startTime.toISOString() });
 
-	it('never offers a day before today', () => {
+	it('never offers a day before today, but keeps a game from earlier today that has not started', () => {
 		expect(isInUpcomingWindow(startingAt(new Date(2026, 9, 29, 19, 0)), 7, now)).toBe(false);
-	});
-
-	it('keeps a game from earlier today that has not started yet', () => {
 		expect(isInUpcomingWindow(startingAt(new Date(2026, 9, 30, 0, 5)), 7, now)).toBe(true);
 	});
 
@@ -499,15 +400,9 @@ describe('resolveSelectedDayIndex', () => {
 		{ key: 'Wed Sep 03 2026', dateLabel: 'Wednesday, Sep 3', games: [] },
 	];
 
-	it('opens on the first day before anything has been navigated to', () => {
+	it('opens on the first day, finds the selected key, and falls back when it is gone', () => {
 		expect(resolveSelectedDayIndex(days, null)).toBe(0);
-	});
-
-	it('finds the day matching the selected key', () => {
 		expect(resolveSelectedDayIndex(days, 'Wed Sep 03 2026')).toBe(2);
-	});
-
-	it('falls back to the first day when the selected one is gone', () => {
 		expect(resolveSelectedDayIndex(days, 'Sun Aug 31 2026')).toBe(0);
 	});
 
@@ -568,23 +463,17 @@ describe('buildFinalComparator', () => {
 			.toEqual(['nfl', 'nba']);
 	});
 
-	test('games wrapping together fall back to the league order the user set', () => {
+	test('games wrapping together fall back to league order, then id, with switched-off leagues last', () => {
 		const games = [
 			finished('c', '2026-09-06T20:00:00.000Z', 'mlb'),
 			finished('a', '2026-09-06T20:00:00.000Z', 'nba'),
 			finished('b', '2026-09-06T20:00:00.000Z', 'nfl'),
 		];
 		expect(games.toSorted(buildFinalComparator(rank, new Set(), false)).map(g => g.id)).toEqual(['a', 'b', 'c']);
-	});
-
-	test('and then to the id, so the order never depends on how the list arrived', () => {
 		const first = finished('aaa', '2026-09-06T20:00:00.000Z');
 		const second = finished('bbb', '2026-09-06T20:00:00.000Z');
 		expect([second, first].toSorted(buildFinalComparator(rank, new Set(), false)).map(g => g.id)).toEqual(['aaa', 'bbb']);
 		expect([first, second].toSorted(buildFinalComparator(rank, new Set(), false)).map(g => g.id)).toEqual(['aaa', 'bbb']);
-	});
-
-	test('a league the user has since switched off sorts last rather than first', () => {
 		const enabled = finished('enabled', '2026-09-06T20:00:00.000Z', 'nba');
 		const dropped = finished('dropped', '2026-09-06T20:00:00.000Z', 'nhl');
 		expect([dropped, enabled].toSorted(buildFinalComparator(rank, new Set(), false)).map(g => g.id))

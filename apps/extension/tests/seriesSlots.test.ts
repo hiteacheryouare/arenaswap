@@ -10,12 +10,9 @@ const pending = (): SeriesEvent => ({ statusType: { completed: false } });
 const kinds = (...args: Parameters<typeof seriesSlots>) => seriesSlots(...args).map(slot => slot.kind);
 
 describe('seriesSlots', () => {
-	test('marks the games a sweep made unnecessary', () => {
+	test('marks the games a sweep or a decided best-of-seven made unnecessary', () => {
 		expect(kinds({ type: 'playoff', totalCompetitions: 3, events: [won('19'), won('19')] }))
 			.toEqual(['won', 'won', 'notNeeded']);
-	});
-
-	test('marks every leftover game once a best-of-seven is decided', () => {
 		expect(kinds({ type: 'playoff', totalCompetitions: 7, events: [won('23'), won('23'), won('10'), won('23'), won('23')] }))
 			.toEqual(['won', 'won', 'won', 'won', 'won', 'notNeeded', 'notNeeded']);
 	});
@@ -43,12 +40,9 @@ describe('seriesSlots', () => {
 			.toEqual(['won', 'won', 'upcoming']);
 	});
 
-	test('keeps the winner of each game in the order played', () => {
+	test('keeps the winner of each game in the order played, and a game without one', () => {
 		expect(seriesSlots({ type: 'playoff', totalCompetitions: 3, events: [pending(), won('5'), won('17')] }))
 			.toEqual([{ kind: 'won', teamId: '5' }, { kind: 'won', teamId: '17' }, { kind: 'upcoming' }]);
-	});
-
-	test('draws a game with no recorded winner without counting it toward a clinch', () => {
 		expect(seriesSlots({ type: 'playoff', totalCompetitions: 3, events: [won('19'), { statusType: { completed: true } }] }))
 			.toEqual([{ kind: 'won', teamId: '19' }, { kind: 'won', teamId: undefined }, { kind: 'upcoming' }]);
 	});

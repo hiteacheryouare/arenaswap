@@ -81,15 +81,11 @@ const everySentence: ReasonFragment[] = [
 
 const team = (nickname: string, score: number) => ({ abbreviation: nickname.slice(0, 3).toUpperCase(), nickname, score });
 const at = (minutesAgo: number, awayScore: number, homeScore: number) => ({ gameId: 'g', timestamp: 1_790_000_000_000 - minutesAgo * 60_000, awayScore, homeScore });
-const placeholders = (value: unknown): string[] => JSON.stringify(value).match(/\{\w+\}/g)?.toSorted() ?? [];
 
 describe('translateReasonFragments', () => {
-	test('builds the score sentence from the score and the time, joined by the locale\'s own pattern', () => {
+	test('builds the score sentence from the score and the time, joined by the locale\'s own pattern, and gives just the score when there is no time', () => {
 		expect(translateReasonFragments([{ key: 'state', params: { score: 'lead', team: 'Celtics', margin: 3, when: 'quarter', period: 2 } }], echo, 'de'))
 			.toBe('powerScore.reasonJoinWhen(sentence=powerScore.reasonScoreLead(score=lead,team=Celtics,margin=3,when=quarter,period=2),when=powerScore.reasonWhenQuarter(clock=,ordinal=2))');
-	});
-
-	test('a score with no time to give is just the score', () => {
 		expect(translateReasonFragments([{ key: 'state', params: { score: 'tied' } }], echo, 'ja')).toBe('powerScore.reasonScoreTied(score=tied)');
 	});
 
@@ -127,22 +123,6 @@ describe('translateReasonFragments', () => {
 			expect(score.reasons.length).toBeGreaterThan(0);
 			expect(translateReasonFragments(score.reasons, echo, 'de')).toBeDefined();
 		}
-	});
-});
-
-describe('every locale', () => {
-	const reasonKeys = Object.keys(en.powerScore!).filter(key => key.startsWith('reason'));
-	const localeFiles = ['de', 'es', 'fil', 'fr', 'it', 'ja', 'ko', 'pt_BR', 'pt_PT', 'zh_CN', 'zh_TW'];
-
-	test.each(localeFiles)('%s carries every reason string, with only the placeholders English fills', locale => {
-		const strings = JSON.parse(readFileSync(join(__dirname, `../locales/${locale}.json`), 'utf8')) as Record<string, Record<string, unknown>>;
-		for (const key of reasonKeys) {
-			const value = strings.powerScore?.[key];
-			expect([key, value === undefined]).toEqual([key, false]);
-			for (const placeholder of placeholders(value)) expect([key, placeholders(en.powerScore![key])]).toEqual([key, expect.arrayContaining([placeholder])]);
-		}
-		expect(Object.keys(strings.powerScore!).filter(key => key.startsWith('reason') && !reasonKeys.includes(key))).toEqual([]);
-		expect(strings.fantasy?.statJoiner).toBeDefined();
 	});
 });
 

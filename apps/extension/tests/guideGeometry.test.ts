@@ -21,19 +21,11 @@ const barsAt = (games: Game[], now: number) => games.map(game => buildBar(game, 
 describe('a final the guide never saw end', () => {
 	const { game, now } = timeEdges.endsEarly;
 
-	test('is not drawn ending after the present', () => {
-		const bar = buildBar(game, false, now);
-		expect(bar!.endMs).toBeLessThanOrEqual(now);
-	});
-
-	test('does not push the axis past the half hour after the present', () => {
+	test('is bounded by now: not drawn ending after the present, no axis past the half hour after it, no best window', () => {
 		const bar = buildBar(game, false, now)!;
+		expect(bar.endMs).toBeLessThanOrEqual(now);
 		const { toMs } = axisBounds([bar])!;
 		expect(toMs).toBeLessThanOrEqual(Math.ceil((now + 30 * minute) / hour) * hour);
-	});
-
-	test('on a day of results only, no best window is offered', () => {
-		const bar = buildBar(game, false, now)!;
 		const { band } = buildHeatCurve([bar], { weightFavorites: false, favoriteBonusPoints: 0, notBeforeMs: now });
 		expect(band).toBeNull();
 	});

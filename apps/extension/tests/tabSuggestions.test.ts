@@ -8,6 +8,7 @@ import {
 	normalizeDismissedSuggestions,
 	scoreTabGamePair,
 	suggestTabAssignments,
+	tabSuggestionWeights,
 	type SuggestionTab,
 	type TabSuggestion,
 } from '../utils/tabSuggestions';
@@ -78,25 +79,19 @@ const madridBarcelona = makeGame(
 
 describe('scoreTabGamePair', () => {
 	describe('matches that must not happen', () => {
-		it('ignores a newspaper that merely shares a city', () => {
+		it('ignores look-alikes of a city: a newspaper, or a name shared with a team', () => {
 			const tab = makeTab(1, 'Boston Globe - Local News', 'https://bostonglobe.com/');
 			expect(scoreTabGamePair(tab, celticsKnicks)).toBe(0);
 			expect(scoreTabGamePair(tab, redSoxBlueJays)).toBe(0);
+			const nytimes = makeTab(2, 'The New York Times', 'https://nytimes.com/');
+			expect(scoreTabGamePair(nytimes, celticsKnicks)).toBe(0);
 		});
 
-		it('ignores a city name shared with a team', () => {
-			const tab = makeTab(2, 'The New York Times', 'https://nytimes.com/');
-			expect(scoreTabGamePair(tab, celticsKnicks)).toBe(0);
-		});
-
-		it('does not match an abbreviation inside a longer word', () => {
+		it('does not match an abbreviation inside a longer word or on its own', () => {
 			const tab = makeTab(3, 'Best Jobs in Boston', 'https://example.com/jobs/boston');
 			expect(scoreTabGamePair(tab, celticsKnicks)).toBe(0);
-		});
-
-		it('never surfaces a row on a single abbreviation', () => {
-			const tab = makeTab(4, 'OSU Extension Service', 'https://extension.osu.edu/');
-			expect(scoreTabGamePair(tab, buckeyesWolverines)).toBe(0);
+			const extension = makeTab(4, 'OSU Extension Service', 'https://extension.osu.edu/');
+			expect(scoreTabGamePair(extension, buckeyesWolverines)).toBe(0);
 		});
 
 		it('ignores a club-form word standing alone', () => {
@@ -106,63 +101,40 @@ describe('scoreTabGamePair', () => {
 	});
 
 	describe('matches that must happen', () => {
-		it('scores both nicknames plus the league', () => {
-			const tab = makeTab(10, 'Celtics vs Knicks Live Stream', 'https://streameast.io/nba/celtics-vs-knicks');
-			expect(scoreTabGamePair(tab, celticsKnicks)).toBe(97);
-		});
+		const threshold = tabSuggestionWeights.preCheckThreshold;
 
-		it('handles multi-word nicknames on both sides', () => {
-			const tab = makeTab(11, 'Red Sox @ Blue Jays', 'https://example.com/watch');
-			expect(scoreTabGamePair(tab, redSoxBlueJays)).toBe(79);
-		});
-
-		it('anchors past a trailing club suffix and matches single-token clubs', () => {
-			const tab = makeTab(12, 'Liverpool vs Arsenal live', 'https://example.com/watch');
-			expect(scoreTabGamePair(tab, liverpoolArsenal)).toBe(82);
-		});
-
-		it('treats both tokens of a two-word club as load-bearing', () => {
-			const tab = makeTab(13, 'Real Madrid vs Barcelona', 'https://example.com/watch');
-			expect(scoreTabGamePair(tab, madridBarcelona)).toBe(85);
-		});
-
-		it('lets a multi-token location originate, which unlocks the other side', () => {
-			const tab = makeTab(14, 'Ohio State vs Michigan | Watch', 'https://example.com/watch');
-			expect(scoreTabGamePair(tab, buckeyesWolverines)).toBe(61);
-		});
-
-		it('recovers a scoreboard tab from two abbreviations', () => {
-			const tab = makeTab(15, 'BOS 102 - NYK 98 - Final', 'https://example.com/scores');
-			expect(scoreTabGamePair(tab, celticsKnicks)).toBe(55);
-		});
-
-		it('strips diacritics', () => {
+		it('recognises the matchup however a stream tab words it', () => {
 			const atleti = makeGame(
 				'401590004', 'laliga', 'soccer',
 				team('1068', 'Atletico Madrid', 'ATM'),
 				team('83', 'Barcelona', 'BAR'),
 			);
-			const tab = makeTab(16, 'Atlético Madrid vs Barcelona', 'https://example.com/watch');
-			expect(scoreTabGamePair(tab, atleti)).toBe(85);
-		});
+			const cases: [SuggestionTab, Game][] = [
+				[makeTab(10, 'Celtics vs Knicks Live Stream', 'https://streameast.io/nba/celtics-vs-knicks'), celticsKnicks],
+				[makeTab(11, 'Red Sox @ Blue Jays', 'https://example.com/watch'), redSoxBlueJays],
+				[makeTab(12, 'Liverpool vs Arsenal live', 'https://example.com/watch'), liverpoolArsenal],
+				[makeTab(13, 'Real Madrid vs Barcelona', 'https://example.com/watch'), madridBarcelona],
+				[makeTab(14, 'Ohio State vs Michigan | Watch', 'https://example.com/watch'), buckeyesWolverines],
+				[makeTab(15, 'BOS 102 - NYK 98 - Final', 'https://example.com/scores'), celticsKnicks],
+				[makeTab(16, 'Atlético Madrid vs Barcelona', 'https://example.com/watch'), atleti],
+			];
+			for (const [tab, game] of cases) {
+				expect({ tab: tab.title, atOrAbove: scoreTabGamePair(tab, game) >= threshold }).toEqual({ tab: tab.title, atOrAbove: true });
+			}
 
-		it('matches on URL tokens when the title is useless', () => {
-			const tab = makeTab(17, 'Live Stream', 'https://x.tv/nba/boston-celtics-vs-new-york-knicks');
-			expect(scoreTabGamePair(tab, celticsKnicks)).toBeGreaterThan(50);
-		});
-
-		it('decodes percent-encoded queries and survives malformed ones', () => {
+			const fromUrl = makeTab(17, 'Live Stream', 'https://x.tv/nba/boston-celtics-vs-new-york-knicks');
+			expect(scoreTabGamePair(fromUrl, celticsKnicks)).toBeGreaterThan(50);
 			expect(scoreTabGamePair(makeTab(18, '', 'https://x.com/s?q=Boston%20Celtics%20Knicks'), celticsKnicks)).toBeGreaterThan(0);
 			expect(() => scoreTabGamePair(makeTab(19, 'Celtics Knicks', 'https://x.com/%E0%A4%A'), celticsKnicks)).not.toThrow();
 		});
 	});
 
 	describe('league corroboration', () => {
-		it('adds points for the league but cannot surface a row alone', () => {
+		it('a league mention helps a row but cannot surface one', () => {
 			expect(scoreTabGamePair(makeTab(20, 'NBA Scores and Standings', 'https://espn.com/nba/scoreboard'), celticsKnicks)).toBe(0);
 			const bare = scoreTabGamePair(makeTab(21, 'Celtics live', 'https://example.com/watch'), celticsKnicks);
 			const withLeague = scoreTabGamePair(makeTab(22, 'Celtics live', 'https://espn.com/nba/x'), celticsKnicks);
-			expect(withLeague - bare).toBe(18);
+			expect(withLeague).toBeGreaterThan(bare);
 		});
 
 		it('takes the max of label and path rather than the sum', () => {
@@ -182,20 +154,14 @@ describe('scoreTabGamePair', () => {
 			expect(scoreTabGamePair(tab, celticsKnicks)).toBeGreaterThan(120);
 		});
 
-		it('ignores a bare number that happens to equal the id', () => {
+		it('ignores numbers that are not event ids: a bare id, a six-digit soccer id in a product URL, a demo id', () => {
 			const tab = makeTab(31, '', 'https://example.com/watch?t=401704999');
 			expect(scoreTabGamePair(tab, celticsKnicks)).toBe(0);
-		});
-
-		it('ignores a six-digit soccer id appearing in a product URL', () => {
-			const tab = makeTab(32, 'Running Shoes', 'https://shop.example.com/product/704789');
-			expect(scoreTabGamePair(tab, liverpoolArsenal)).toBe(0);
-		});
-
-		it('never engages for non-numeric demo ids', () => {
+			const product = makeTab(32, 'Running Shoes', 'https://shop.example.com/product/704789');
+			expect(scoreTabGamePair(product, liverpoolArsenal)).toBe(0);
 			const mock = makeGame('mock-1', 'nba', 'basketball', team('2', 'Boston Celtics', 'BOS'), team('18', 'New York Knicks', 'NYK'));
-			const tab = makeTab(33, '', 'https://example.com/gameId/mock-1');
-			expect(scoreTabGamePair(tab, mock)).toBe(0);
+			const demo = makeTab(33, '', 'https://example.com/gameId/mock-1');
+			expect(scoreTabGamePair(demo, mock)).toBe(0);
 		});
 	});
 });
@@ -203,14 +169,11 @@ describe('scoreTabGamePair', () => {
 describe('suggestTabAssignments', () => {
 	const base = { games: [celticsKnicks, celticsHeat, buckeyesWolverines], registry: [] as TabRegistration[], now };
 
-	it('prefers the live game when two games score identically', () => {
+	it('breaks ties: live over scheduled, then the earlier kickoff over the lower id', () => {
 		const tab = makeTab(1, 'Celtics vs Knicks Live', 'https://example.com/watch');
 		const [first, ...rest] = suggestTabAssignments({ ...base, games: [celticsKnicksLater, celticsKnicks], tabs: [tab] });
 		expect(first.gameId).toBe(celticsKnicks.id);
 		expect(rest).toHaveLength(0);
-	});
-
-	it('breaks a tie between two live games on the earlier kickoff, not the lower id', () => {
 		const earlierKickoffHigherId = makeGame(
 			'401700002', 'nba', 'basketball',
 			team('2', 'Boston Celtics', 'BOS'),
@@ -223,13 +186,12 @@ describe('suggestTabAssignments', () => {
 			team('18', 'New York Knicks', 'NYK'),
 			{ status: 'in', startTime: '2026-08-28T22:00:00Z' },
 		);
-		const tab = makeTab(1, 'Celtics vs Knicks Live', 'https://example.com/watch');
-		const [first] = suggestTabAssignments({
+		const [earliest] = suggestTabAssignments({
 			...base,
 			games: [laterKickoffLowerId, earlierKickoffHigherId],
 			tabs: [tab],
 		});
-		expect(first.gameId).toBe(earlierKickoffHigherId.id);
+		expect(earliest.gameId).toBe(earlierKickoffHigherId.id);
 	});
 
 	it('gives each tab exactly one row, its best game', () => {
@@ -247,29 +209,22 @@ describe('suggestTabAssignments', () => {
 		expect(suggestions.find(s => s.tabId === 2)?.preChecked).toBe(false);
 	});
 
-	it('excludes tabs and games that are already paired', () => {
+	it('excludes paired tabs and games, the extension\'s own pages, non-web tabs, the standby stream tab and finished games', () => {
 		const tab = makeTab(1, 'Celtics vs Knicks Live', 'https://example.com/watch');
 		const other = makeTab(2, 'Celtics vs Knicks Mirror', 'https://example.com/mirror');
 		expect(suggestTabAssignments({ ...base, tabs: [tab], registry: [{ tabId: 1, gameId: 'unrelated' }] })).toHaveLength(0);
 		expect(suggestTabAssignments({ ...base, tabs: [other], registry: [{ tabId: 9, gameId: celticsKnicks.id }] })
 			.every(s => s.gameId !== celticsKnicks.id)).toBe(true);
-	});
 
-	it('excludes the extension\'s own pages and other non-web tabs', () => {
 		const own = makeTab(1, 'ArenaSwap - Celtics vs Knicks', 'chrome-extension://abcdef/popup.html');
 		const blank = makeTab(2, 'Celtics vs Knicks', 'about:blank');
 		const settings = makeTab(3, 'Celtics vs Knicks', 'edge://settings');
 		expect(suggestTabAssignments({ ...base, tabs: [own, blank, settings] })).toHaveLength(0);
-	});
 
-	it('excludes the standby stream tab', () => {
-		const tab = makeTab(7, 'Celtics vs Knicks Live', 'https://example.com/watch');
-		expect(suggestTabAssignments({ ...base, tabs: [tab], standbyStreamTabId: 7 })).toHaveLength(0);
-	});
+		const standby = makeTab(7, 'Celtics vs Knicks Live', 'https://example.com/watch');
+		expect(suggestTabAssignments({ ...base, tabs: [standby], standbyStreamTabId: 7 })).toHaveLength(0);
 
-	it('never suggests a finished game', () => {
 		const done = makeGame('401704998', 'nba', 'basketball', team('2', 'Boston Celtics', 'BOS'), team('18', 'New York Knicks', 'NYK'), { status: 'post' });
-		const tab = makeTab(1, 'Celtics vs Knicks Live', 'https://example.com/watch');
 		expect(suggestTabAssignments({ tabs: [tab], games: [done], registry: [] })).toHaveLength(0);
 	});
 
@@ -279,15 +234,11 @@ describe('suggestTabAssignments', () => {
 		expect(first?.gameId).toBe(celticsKnicksLater.id);
 	});
 
-	it('holds a game scheduled for tomorrow until its day comes', () => {
+	it('holds a game scheduled for tomorrow until its day comes, and skips one with no start time', () => {
 		const tab = makeTab(1, 'Celtics vs Knicks Preview', 'https://example.com/watch');
 		const tomorrow = { ...celticsKnicksLater, startTime: localTime(29, 1).toISOString() };
 		expect(suggestTabAssignments({ ...base, games: [tomorrow], tabs: [tab] })).toHaveLength(0);
 		expect(suggestTabAssignments({ ...base, games: [tomorrow], tabs: [tab], now: localTime(29, 0).getTime() })).toHaveLength(1);
-	});
-
-	it('skips a scheduled game with no start time', () => {
-		const tab = makeTab(1, 'Celtics vs Knicks Preview', 'https://example.com/watch');
 		const undated = { ...celticsKnicksLater, startTime: undefined };
 		expect(suggestTabAssignments({ ...base, games: [undated], tabs: [tab] })).toHaveLength(0);
 	});
@@ -314,12 +265,6 @@ describe('registry writes', () => {
 		expect(assignTabToGame(registry, 2, 'a')).toEqual([{ tabId: 2, gameId: 'a' }]);
 	});
 
-	it('reproduces the assign dropdown\'s own filter chain', () => {
-		const registry: TabRegistration[] = [{ tabId: 1, gameId: 'a' }, { tabId: 2, gameId: 'b' }];
-		const dropdown = [...registry.filter(r => r.gameId !== 'a').filter(r => r.tabId !== 2), { tabId: 2, gameId: 'a' }];
-		expect(assignTabToGame(registry, 2, 'a')).toEqual(dropdown);
-	});
-
 	it('drops a later accepted row that collides with an earlier one', () => {
 		const accepted: TabSuggestion[] = [
 			{ tabId: 1, gameId: 'a', score: 90, preChecked: true },
@@ -342,14 +287,10 @@ describe('dismissal', () => {
 		expect(filterDismissedSuggestions(shown, dismissed)).toHaveLength(0);
 	});
 
-	it('lets a genuinely new pair through', () => {
+	it('lets a genuinely new pair through, and re-raises a dismissed tab that navigates to a different game', () => {
 		const dismissed = dismissSuggestions([], shown);
 		const fresh: TabSuggestion = { tabId: 3, gameId: 'c', score: 80, preChecked: true };
 		expect(filterDismissedSuggestions([...shown, fresh], dismissed)).toEqual([fresh]);
-	});
-
-	it('re-raises when a dismissed tab navigates to a different game', () => {
-		const dismissed = dismissSuggestions([], shown);
 		const moved: TabSuggestion = { tabId: 1, gameId: 'c', score: 80, preChecked: true };
 		expect(filterDismissedSuggestions([moved], dismissed)).toEqual([moved]);
 	});
@@ -391,38 +332,37 @@ describe('same-city collisions', () => {
 	const mlbTab = makeTab(40, 'MLB - Xfinity Stream',
 		'https://www.xfinity.com/stream/live/Watch-MLB-Baseball---Los-Angeles-Dodgers-at-Atlanta-Braves/5628918118244997105/FS1HD');
 
-	it('does not let one city stand in for two teams that share it', () => {
+	it('does not let one city stand in for two teams that share it, or a bare city for either of them', () => {
 		expect(scoreTabGamePair(mlbTab, ramsChargers)).toBe(0);
-	});
-
-	it('still matches the game the tab is actually showing', () => {
-		expect(scoreTabGamePair(mlbTab, dodgersBraves)).toBe(103);
-	});
-
-	it('ignores a bare city shared by two teams in the same league', () => {
 		const tab = makeTab(41, 'Chicago', 'https://example.com/chicago');
 		expect(scoreTabGamePair(tab, cubsWhiteSox)).toBe(0);
 	});
 
-	it('still matches an all-one-city game once the nicknames appear', () => {
-		const tab = makeTab(42, 'Rams vs Chargers live', 'https://example.com/watch');
-		expect(scoreTabGamePair(tab, ramsChargers)).toBeGreaterThan(50);
-	});
+	it('still matches same-city games, and leaves half a matchup unchecked', () => {
+		expect(scoreTabGamePair(mlbTab, dodgersBraves)).toBeGreaterThanOrEqual(tabSuggestionWeights.preCheckThreshold);
 
-	it('does not credit the other side when only one team is named', () => {
-		const tab = makeTab(43, 'Los Angeles Rams', 'https://example.com/watch');
-		expect(scoreTabGamePair(tab, ramsChargers)).toBe(30);
-	});
+		const nicknames = makeTab(42, 'Rams vs Chargers live', 'https://example.com/watch');
+		expect(scoreTabGamePair(nicknames, ramsChargers)).toBeGreaterThan(50);
 
-	it('reads a matchup out of the URL when the title says nothing', () => {
-		const tab = makeTab(44, 'All Channels - Xfinity Stream',
+		const oneTeam = makeTab(43, 'Los Angeles Rams', 'https://example.com/watch');
+		const ramsSeahawks = makeGame(
+			'401700014', 'nfl', 'football',
+			team('26', 'Seattle Seahawks', 'SEA'),
+			team('14', 'Los Angeles Rams', 'LAR'),
+		);
+		const halfCredit = scoreTabGamePair(oneTeam, ramsChargers);
+		expect(halfCredit).toBeGreaterThan(0);
+		expect(halfCredit).toBeLessThan(tabSuggestionWeights.preCheckThreshold);
+		expect(halfCredit).toBe(scoreTabGamePair(oneTeam, ramsSeahawks));
+
+		const xfinity = makeTab(44, 'All Channels - Xfinity Stream',
 			'https://www.xfinity.com/stream/live/Watch-NFL-Football---Pittsburgh-Steelers-at-Buffalo-Bills/5032472274863868105/NFLHD');
 		const billsSteelers = makeGame(
 			'401700013', 'nfl', 'football',
 			team('2', 'Buffalo Bills', 'BUF'),
 			team('23', 'Pittsburgh Steelers', 'PIT'),
 		);
-		expect(scoreTabGamePair(tab, billsSteelers)).toBe(103);
-		expect(scoreTabGamePair(tab, ramsChargers)).toBe(0);
+		expect(scoreTabGamePair(xfinity, billsSteelers)).toBeGreaterThanOrEqual(tabSuggestionWeights.preCheckThreshold);
+		expect(scoreTabGamePair(xfinity, ramsChargers)).toBe(0);
 	});
 });

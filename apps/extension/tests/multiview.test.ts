@@ -97,7 +97,7 @@ describe('multiview', () => {
 		expect(deps.reveal).toHaveBeenCalledWith(multiviewTabId, expect.objectContaining({ boxes: [{ gameId: 'a', url: 'https://stream.example/a' }, { gameId: 'b', url: 'https://stream.example/b' }] }));
 	});
 
-	test('keeps a warm tab through its grace when the games drift apart, then closes it', async () => {
+	test('keeps a warm tab through its grace when the games drift apart, then closes it, and starts the grace over when they close in again', async () => {
 		const deps = createDeps();
 		const multiview = createMultiview(deps);
 		await multiview.update(pass({ scores: closing }));
@@ -111,17 +111,15 @@ describe('multiview', () => {
 		expect(deps.removeTab).toHaveBeenCalledWith(multiviewTabId);
 		expect(deps.forbidFrames).toHaveBeenCalledWith(multiviewTabId);
 		expect(multiview.tabId()).toBeNull();
-	});
 
-	test('starts the grace over when the games close in again', async () => {
-		const deps = createDeps();
-		const multiview = createMultiview(deps);
-		await multiview.update(pass({ scores: closing }));
-		await multiview.update(pass({ scores: cooled, now: 110_000 }));
-		await multiview.update(pass({ scores: closing, now: 150_000 }));
-		await multiview.update(pass({ scores: cooled, now: 160_000 }));
-		await multiview.update(pass({ scores: cooled, now: 110_000 + multiviewWarmupGraceMs + 1 }));
-		expect(deps.removeTab).not.toHaveBeenCalled();
+		const againDeps = createDeps();
+		const again = createMultiview(againDeps);
+		await again.update(pass({ scores: closing }));
+		await again.update(pass({ scores: cooled, now: 110_000 }));
+		await again.update(pass({ scores: closing, now: 150_000 }));
+		await again.update(pass({ scores: cooled, now: 160_000 }));
+		await again.update(pass({ scores: cooled, now: 110_000 + multiviewWarmupGraceMs + 1 }));
+		expect(againDeps.removeTab).not.toHaveBeenCalled();
 	});
 
 	test('counts the wait for a first stream from when the tab is shown, not from the warm-up', async () => {
@@ -194,7 +192,7 @@ describe('multiview', () => {
 		expect(multiview.tabId()).toBe(multiviewTabId);
 	});
 
-	test('holds through the cooldown when the second game cools off before the streams load', async () => {
+	test('holds through the cooldown when the second game cools off before the streams load, and does not go solo past it until a stream has played', async () => {
 		const deps = createDeps();
 		const multiview = await openMultiview(deps);
 
@@ -202,20 +200,17 @@ describe('multiview', () => {
 		expect(multiview.lineupFor(multiviewTabId)).toMatchObject({ boxes: [{ gameId: 'a' }, { gameId: 'b' }], solo: false });
 		expect(deps.leaveTo).not.toHaveBeenCalled();
 		expect(deps.removeTab).not.toHaveBeenCalled();
+
+		const laterDeps = createDeps();
+		const later = await openMultiview(laterDeps);
+		await later.update(pass({ scores: cooled, activeTabId: multiviewTabId, now: 150_000 }));
+		expect(later.lineupFor(multiviewTabId)?.solo).toBe(false);
+		await later.markReady(multiviewTabId, ['b']);
+		await later.update(pass({ scores: cooled, activeTabId: multiviewTabId, now: 151_000 }));
+		expect(later.lineupFor(multiviewTabId)?.solo).toBe(true);
 	});
 
-	test('does not go solo past the cooldown until a stream has played', async () => {
-		const deps = createDeps();
-		const multiview = await openMultiview(deps);
-
-		await multiview.update(pass({ scores: cooled, activeTabId: multiviewTabId, now: 150_000 }));
-		expect(multiview.lineupFor(multiviewTabId)?.solo).toBe(false);
-		await multiview.markReady(multiviewTabId, ['b']);
-		await multiview.update(pass({ scores: cooled, activeTabId: multiviewTabId, now: 151_000 }));
-		expect(multiview.lineupFor(multiviewTabId)?.solo).toBe(true);
-	});
-
-	test('shows the one exciting game alone and keeps the others loaded behind it', async () => {
+	test('shows the one exciting game alone with the others loaded, then hands the user to the best game and closes once the solo grace runs out', async () => {
 		const deps = createDeps();
 		const multiview = await openMultiview(deps);
 		await multiview.markReady(multiviewTabId, ['a', 'b']);
@@ -223,13 +218,6 @@ describe('multiview', () => {
 		expect(await multiview.update(pass({ scores: cooled, activeTabId: multiviewTabId, now: 200_000 }))).toEqual({ active: true, settled: false });
 		expect(multiview.lineupFor(multiviewTabId)).toMatchObject({ boxes: [{ gameId: 'a' }, { gameId: 'b' }], featuredGameId: 'a', solo: true });
 		expect(deps.leaveTo).not.toHaveBeenCalled();
-	});
-
-	test('hands the user to the best game and closes once the solo grace runs out', async () => {
-		const deps = createDeps();
-		const multiview = await openMultiview(deps);
-		await multiview.markReady(multiviewTabId, ['a', 'b']);
-		await multiview.update(pass({ scores: cooled, activeTabId: multiviewTabId, now: 200_000 }));
 
 		await multiview.update(pass({ scores: cooled, activeTabId: multiviewTabId, now: 200_000 + multiviewSoloGraceMs - 1 }));
 		expect(deps.leaveTo).not.toHaveBeenCalled();
@@ -379,13 +367,10 @@ describe('isMultiviewBuild', () => {
 describe('leftMultiviewPage', () => {
 	const page = 'chrome-extension://x/multiview.html';
 
-	test('stays quiet on the page itself, with or without a hash or query', () => {
+	test('stays quiet on the page itself, with or without a hash or query, and notices any other address, including a lookalike path', () => {
 		expect(leftMultiviewPage(page, page)).toBe(false);
 		expect(leftMultiviewPage(`${page}#top`, page)).toBe(false);
 		expect(leftMultiviewPage(`${page}?a=1`, page)).toBe(false);
-	});
-
-	test('notices any other address, including a lookalike path', () => {
 		expect(leftMultiviewPage('https://stream.example/', page)).toBe(true);
 		expect(leftMultiviewPage(`${page}.evil`, page)).toBe(true);
 	});

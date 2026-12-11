@@ -6,14 +6,11 @@ const youtube = (gameId: string) => ({ gameId, url: `https://tv.youtube.com/watc
 const noneReady = new Set<string>();
 
 describe('multiview box queue', () => {
-	test('boxes on one site start one at a time, in box order', () => {
+	test('boxes on one site start one at a time, in box order, and another site starts at once', () => {
 		const boxes = [xfinity('phi'), xfinity('mil'), xfinity('bos')];
 		expect([...startBoxes(boxes, new Map(), noneReady, 0).keys()]).toEqual(['phi']);
-	});
-
-	test('a box on another site starts straight away', () => {
-		const boxes = [xfinity('phi'), xfinity('mil'), youtube('bos')];
-		expect([...startBoxes(boxes, new Map(), noneReady, 0).keys()]).toEqual(['phi', 'bos']);
+		const mixed = [xfinity('phi'), xfinity('mil'), youtube('bos')];
+		expect([...startBoxes(mixed, new Map(), noneReady, 0).keys()]).toEqual(['phi', 'bos']);
 	});
 
 	test('the next box starts once the one ahead of it plays', () => {

@@ -16,7 +16,7 @@ beforeEach(() => resetPrefetchIntent());
 describe('when a pointer counts as interest in a card', () => {
 	const nfl = { id: '401', league: 'nfl' as const, status: 'in' as const };
 
-	it('fetches once the pointer has stayed on the card', () => {
+	it('fetches once the pointer has stayed on the card, or focus has', () => {
 		const fetchSpy = answering();
 		jest.useFakeTimers();
 		prefetchOnIntent(nfl).onPointerEnter();
@@ -24,15 +24,26 @@ describe('when a pointer counts as interest in a card', () => {
 		expect(fetchSpy).not.toHaveBeenCalled();
 		jest.advanceTimersByTime(1);
 		expect(requestedUrls(fetchSpy)[0]).toBe(summaryUrl('football/nfl', '401'));
+
+		resetPrefetchIntent();
+		fetchSpy.mockClear();
+		prefetchOnIntent(nfl).onFocus();
+		jest.advanceTimersByTime(hoverPrefetchWaitMs);
+		expect(fetchSpy).toHaveBeenCalled();
 	});
 
-	it('ignores a card the pointer only swept across', () => {
+	it('ignores a card the pointer only swept across, or whose hover was reset', () => {
 		const fetchSpy = answering();
 		jest.useFakeTimers();
 		const handlers = prefetchOnIntent(nfl);
 		handlers.onPointerEnter();
 		handlers.onPointerLeave();
 		jest.advanceTimersByTime(hoverPrefetchWaitMs * 10);
+		expect(fetchSpy).not.toHaveBeenCalled();
+
+		prefetchOnIntent(nfl).onPointerEnter();
+		resetPrefetchIntent();
+		jest.advanceTimersByTime(hoverPrefetchWaitMs);
 		expect(fetchSpy).not.toHaveBeenCalled();
 	});
 
@@ -45,23 +56,5 @@ describe('when a pointer counts as interest in a card', () => {
 		jest.advanceTimersByTime(hoverPrefetchWaitMs);
 		expect(requestedUrls(fetchSpy)[0]).toBe(summaryUrl('football/nfl', '3'));
 		expect(fetchSpy).toHaveBeenCalledTimes(2);
-	});
-
-	it('drops a pending hover along with the cache', () => {
-		const fetchSpy = answering();
-		jest.useFakeTimers();
-		prefetchOnIntent(nfl).onPointerEnter();
-		resetPrefetchIntent();
-		jest.advanceTimersByTime(hoverPrefetchWaitMs);
-		expect(fetchSpy).not.toHaveBeenCalled();
-	});
-
-	it('counts keyboard focus the same as a resting pointer', () => {
-		const fetchSpy = answering();
-		jest.useFakeTimers();
-		const handlers = prefetchOnIntent(nfl);
-		handlers.onFocus();
-		jest.advanceTimersByTime(hoverPrefetchWaitMs);
-		expect(fetchSpy).toHaveBeenCalled();
 	});
 });

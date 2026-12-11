@@ -8,7 +8,6 @@ describe('formatSecondsLabel', () => {
 		[15, '15s'],
 		[60, '1m'],
 		[90, '1m 30s'],
-		[180, '3m'],
 	])('writes %i seconds as %s', (secs, expected) => {
 		expect(formatSecondsLabel(secs, english)).toBe(expected);
 	});

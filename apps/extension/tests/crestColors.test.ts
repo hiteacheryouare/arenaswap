@@ -46,6 +46,10 @@ describe('createCrestColors', () => {
 		expect(painted!.awayTeam.color).toBe('#CC0000');
 		expect(sample).toHaveBeenCalledTimes(1);
 		expect(sample).toHaveBeenCalledWith(falcons);
+
+		const allPublished = game(team('BOS', { color: '#FFB81C' }), team('NYR', { color: '#0038A8' }));
+		const [untouched] = await setup().crestColors.paint([allPublished]);
+		expect(untouched).toBe(allPublished);
 	});
 
 	test('reads each crest once, across games and across polls', async () => {
@@ -54,6 +58,12 @@ describe('createCrestColors', () => {
 		await crestColors.paint([collegeHockey(), rematch]);
 		await crestColors.paint([collegeHockey()]);
 		expect(sample).toHaveBeenCalledTimes(2);
+
+		const concurrent = setup(undefined, { [huskies]: '#DC0000', [falcons]: '#75B5DE' });
+		const [first, second] = await Promise.all([concurrent.crestColors.paint([collegeHockey()]), concurrent.crestColors.paint([collegeHockey()])]);
+		expect(concurrent.sample).toHaveBeenCalledTimes(2);
+		expect(first![0]!.awayTeam.color).toBe('#DC0000');
+		expect(second![0]!.awayTeam.color).toBe('#DC0000');
 	});
 
 	test('serves stored colours without reading anything', async () => {
@@ -83,14 +93,6 @@ describe('createCrestColors', () => {
 		clock.now = 5 * 60_000;
 		await crestColors.paint([collegeHockey()]);
 		expect(sample).toHaveBeenCalledTimes(4);
-	});
-
-	test('shares one read between polls that land at the same time', async () => {
-		const { crestColors, sample } = setup(undefined, { [huskies]: '#DC0000', [falcons]: '#75B5DE' });
-		const [first, second] = await Promise.all([crestColors.paint([collegeHockey()]), crestColors.paint([collegeHockey()])]);
-		expect(sample).toHaveBeenCalledTimes(2);
-		expect(first![0]!.awayTeam.color).toBe('#DC0000');
-		expect(second![0]!.awayTeam.color).toBe('#DC0000');
 	});
 
 	test('reads a big slate a few crests at a time', async () => {
@@ -129,21 +131,11 @@ describe('createCrestColors', () => {
 		expect(painted!.awayTeam.color).toBe('#DC0000');
 		expect(painted!.homeTeam.color).toBe('#75B5DE');
 	});
-
-	test('returns the same game object when there is nothing to paint', async () => {
-		const { crestColors } = setup();
-		const published = game(team('BOS', { color: '#FFB81C' }), team('NYR', { color: '#0038A8' }));
-		const [painted] = await crestColors.paint([published]);
-		expect(painted).toBe(published);
-	});
 });
 
 describe('readStoredCrestColors', () => {
-	test('throws away colours measured under another calibration', () => {
+	test('discards stale calibration and non-colour entries', () => {
 		expect(readStoredCrestColors({ calibration: 'old', colors: { [huskies]: '#DC0000' } }).size).toBe(0);
-	});
-
-	test('drops entries that are not a colour or null', () => {
 		const colors = readStoredCrestColors({ calibration: crestColorCalibration, colors: { [huskies]: 'red', [falcons]: null } });
 		expect([...colors]).toEqual([[falcons, null]]);
 	});

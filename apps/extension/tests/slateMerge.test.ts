@@ -9,14 +9,11 @@ const freshNba = game('fresh-nba', 'nba');
 const enabled: LeagueId[] = ['nba', 'nfl'];
 
 describe('the guide slate after a fetch', () => {
-	test('is replaced and held for the full TTL when every league answered', () => {
+	test('is replaced and held for the full TTL when every league answered, including a quiet day', () => {
 		const outcome = resolveGuideSlate([oldNba, oldNfl], [freshNba], enabled, []);
 		expect(outcome).toEqual({ games: [freshNba], refused: false, write: true, holdMs: guideSlateTtlMs });
-	});
-
-	test('reports a quiet day when every league answered with nothing', () => {
-		const outcome = resolveGuideSlate([oldNba], [], enabled, []);
-		expect(outcome).toEqual({ games: [], refused: false, write: true, holdMs: guideSlateTtlMs });
+		const quiet = resolveGuideSlate([oldNba], [], enabled, []);
+		expect(quiet).toEqual({ games: [], refused: false, write: true, holdMs: guideSlateTtlMs });
 	});
 
 	test('is never cached when every league refused, and serves what was held', () => {
@@ -29,21 +26,14 @@ describe('the guide slate after a fetch', () => {
 		expect(outcome).toEqual({ games: [], refused: true, write: false, holdMs: guideSlateRetryMs });
 	});
 
-	test('keeps the old games of a refused league and replaces the rest', () => {
+	test('keeps the old games of a refused league, replaces the rest, and holds the partial answer for the short retry window', () => {
 		const outcome = resolveGuideSlate([oldNba, oldNfl], [freshNba], enabled, ['nfl']);
 		expect(outcome.games).toEqual([oldNfl, freshNba]);
 		expect(outcome.write).toBe(true);
-	});
-
-	test('holds a partial answer for the short retry window, not the full TTL and not zero', () => {
 		const { holdMs } = resolveGuideSlate([oldNfl], [freshNba], enabled, ['nfl']);
 		expect(holdMs).toBe(guideSlateRetryMs);
 		expect(holdMs).toBeGreaterThan(0);
 		expect(holdMs).toBeLessThan(guideSlateTtlMs);
-	});
-
-	test('holds a full refusal for the short retry window too, so it cannot be asked about on every poll', () => {
-		expect(resolveGuideSlate([oldNba], [], enabled, ['nba', 'nfl']).holdMs).toBe(guideSlateRetryMs);
 	});
 
 	test('is an error when the league that answered had nothing and the refused one has nothing held', () => {

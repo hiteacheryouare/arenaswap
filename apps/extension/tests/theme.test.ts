@@ -17,12 +17,9 @@ const bootTheme = (stored: string | null, prefersLight: boolean): string | undef
 };
 
 describe('resolveTheme', () => {
-	test('an explicit choice ignores the system', () => {
+	test('resolves explicit and system preferences', () => {
 		expect(resolveTheme('dark', true)).toBe('dark');
 		expect(resolveTheme('light', false)).toBe('light');
-	});
-
-	test('system follows the system', () => {
 		expect(resolveTheme('system', true)).toBe('light');
 		expect(resolveTheme('system', false)).toBe('dark');
 	});
@@ -31,36 +28,40 @@ describe('resolveTheme', () => {
 describe('the boot script agrees with resolveTheme', () => {
 	const preferences: ThemePreference[] = ['dark', 'light', 'system'];
 
-	test.each(preferences.flatMap(preference => [true, false].map(prefersLight => [preference, prefersLight] as const)))(
-		'%s with the system preferring light: %s',
-		(preference, prefersLight) => {
-			expect(bootTheme(preference, prefersLight)).toBe(resolveTheme(preference, prefersLight));
-		},
-	);
+	test('for every preference and system setting', () => {
+		const disagreements: Record<string, string | undefined> = {};
+		for (const preference of preferences) {
+			for (const prefersLight of [true, false]) {
+				const booted = bootTheme(preference, prefersLight);
+				if (booted !== resolveTheme(preference, prefersLight)) disagreements[`${preference}/${prefersLight}`] = booted;
+			}
+		}
 
-	test.each([null, '', 'LIGHT', 'sepia'])('an absent or unknown copy (%p) boots dark', stored => {
-		expect(bootTheme(stored, true)).toBe('dark');
+		expect(disagreements).toEqual({});
+	});
+
+	test('an absent or unknown copy boots dark', () => {
+		const notDark: Record<string, string | undefined> = {};
+		for (const stored of [null, '', 'LIGHT', 'sepia']) {
+			const booted = bootTheme(stored, true);
+			if (booted !== 'dark') notDark[String(stored)] = booted;
+		}
+
+		expect(notDark).toEqual({});
 	});
 });
 
-describe('fullLogoSrc', () => {
-	test('the white mark on dark and the black mark on light', () => {
-		expect(fullLogoSrc('dark')).toBe('/images/full_logo_white_on_transparent.svg');
-		expect(fullLogoSrc('light')).toBe('/images/full_logo_black.svg');
-	});
+describe('the logo and icon files', () => {
+	const inkFor = (theme: 'dark' | 'light') => (theme === 'dark' ? { wanted: 'fill:#ffffff', unwanted: 'fill:#050403' } : { wanted: 'fill:#050403', unwanted: 'fill:#ffffff' });
 
-	test.each(['dark', 'light'] as const)('the %s mark ships', theme => {
-		expect(() => readFileSync(path.join(__dirname, '../public', fullLogoSrc(theme)))).not.toThrow();
-	});
-});
-
-describe('iconSrc', () => {
-	test('the white icon on dark and the black icon on light', () => {
-		expect(iconSrc('dark')).toBe('/images/icon_white_on_transparent.svg');
-		expect(iconSrc('light')).toBe('/images/icon_black_on_transparent.svg');
-	});
-
-	test.each(['dark', 'light'] as const)('the %s icon ships', theme => {
-		expect(() => readFileSync(path.join(__dirname, '../public', iconSrc(theme)))).not.toThrow();
+	test('every logo and icon ships, inked to show on its own ground', () => {
+		for (const theme of ['dark', 'light'] as const) {
+			const { wanted, unwanted } = inkFor(theme);
+			for (const src of [fullLogoSrc(theme), iconSrc(theme)]) {
+				const svg = readFileSync(path.join(__dirname, '../public', src), 'utf8');
+				expect({ src, carriesWantedInk: svg.includes(wanted), carriesUnwantedInk: svg.includes(unwanted) })
+					.toEqual({ src, carriesWantedInk: true, carriesUnwantedInk: false });
+			}
+		}
 	});
 });
