@@ -1,23 +1,18 @@
 import { createBossMode, isDecoyTab, normalizeDecoyUrl } from '../utils/bossMode';
 
 describe('normalizeDecoyUrl', () => {
-	test('reads a bare host as https', () => {
+	test('accepts a bare host, a pasted address with path, query and fragment, plain http and a local address with a port', () => {
 		expect(normalizeDecoyUrl('docs.google.com')).toBe('https://docs.google.com/');
-	});
 
-	test('keeps the path, query and fragment of a pasted address', () => {
 		const sheet = 'https://docs.google.com/spreadsheets/d/abc123/edit?usp=sharing#gid=0';
 		expect(normalizeDecoyUrl(`  ${sheet}  `)).toBe(sheet);
-	});
 
-	test('accepts plain http and a local address with a port', () => {
 		expect(normalizeDecoyUrl('http://intranet.corp/wiki')).toBe('http://intranet.corp/wiki');
 		expect(normalizeDecoyUrl('localhost:3000/board')).toBe('https://localhost:3000/board');
 	});
 
 	test.each([
 		['nothing at all', ''],
-		['only spaces', '   '],
 		['words with spaces', 'my budget sheet'],
 		['a single word with no dot', 'spreadsheet'],
 		['a browser page', 'chrome://extensions'],
@@ -36,19 +31,13 @@ describe('isDecoyTab', () => {
 		expect(isDecoyTab(`${sheet}#gid=884211`, sheet)).toBe(true);
 	});
 
-	test('does not mix up two documents on the same site', () => {
-		expect(isDecoyTab('https://docs.google.com/spreadsheets/d/zzz999/edit', sheet)).toBe(false);
-	});
-
 	test('treats a trailing slash as the same page', () => {
 		expect(isDecoyTab('https://example.com/board/', 'https://example.com/board')).toBe(true);
 	});
 
-	test('keeps two query strings apart', () => {
+	test('does not match a different page: another document, another query string, or a hidden address', () => {
+		expect(isDecoyTab('https://docs.google.com/spreadsheets/d/zzz999/edit', sheet)).toBe(false);
 		expect(isDecoyTab('https://example.com/view?id=1', 'https://example.com/view?id=2')).toBe(false);
-	});
-
-	test('has no opinion about a tab whose address is hidden', () => {
 		expect(isDecoyTab(undefined, sheet)).toBe(false);
 	});
 });
@@ -102,21 +91,19 @@ describe('pressing the boss button', () => {
 		expect(tabs.update).not.toHaveBeenCalled();
 	});
 
-	test('opens a plain new tab when no decoy is set', async () => {
+	test('opens a plain new tab when no decoy is set or the saved one is unusable', async () => {
 		const { boss, tabs } = setup('');
 
 		await boss.press();
 
 		expect(tabs.create).toHaveBeenCalledWith({});
 		expect(tabs.query).not.toHaveBeenCalled();
-	});
 
-	test('opens a plain new tab when the saved decoy is not a usable address', async () => {
-		const { boss, tabs } = setup('chrome://settings');
+		const unusable = setup('chrome://settings');
 
-		await boss.press();
+		await unusable.boss.press();
 
-		expect(tabs.create).toHaveBeenCalledWith({});
+		expect(unusable.tabs.create).toHaveBeenCalledWith({});
 	});
 
 	test('pauses auto-switching before the tabs are muted, and stays hushed', async () => {

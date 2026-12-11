@@ -585,7 +585,7 @@ describe('the boss button', () => {
 		await startWorker({ games: [thriller('g1'), runaway('g2')], openTabIds: [1, 2, 3], activeTabId: 2, atMs });
 	};
 
-	test('mutes every tab it manages, the one being watched included, and opens a plain tab', async () => {
+	test('hushes everything: mutes every managed tab, opens a plain tab, pauses auto-switching and keeps every tab muted, even one unmuted by hand', async () => {
 		await startWatching();
 
 		await bossIsComing();
@@ -594,14 +594,8 @@ describe('the boss button', () => {
 		expect(tabsUpdate).toHaveBeenCalledWith(2, { muted: true });
 		expect(tabsUpdate).toHaveBeenCalledWith(3, { muted: true });
 		expect(tabsCreate).toHaveBeenCalledWith({});
-	});
 
-	test('pauses auto-switching, so the next poll does not jump back to a game', async () => {
-		await startWatching();
-		await bossIsComing();
-		await drain();
 		tabsUpdate.mockClear();
-
 		mockTabs([1, 2, 3, 4], 4);
 		await poll();
 
@@ -609,6 +603,13 @@ describe('the boss button', () => {
 		expect(tabsUpdate).not.toHaveBeenCalledWith(expect.anything(), { muted: false });
 		const stored = syncStore.prefs as { enabled: boolean };
 		expect(stored.enabled).toBe(false);
+
+		tabsUpdate.mockClear();
+		mockTabs([1, 2, 3, 4], 2);
+		await onActivatedHandler!({ tabId: 2 });
+		await drain();
+
+		expect(tabsUpdate).toHaveBeenCalledWith(2, { muted: true });
 	});
 
 	test('stays quiet across a service worker restart', async () => {
@@ -623,19 +624,6 @@ describe('the boss button', () => {
 
 		expect(tabsUpdate).toHaveBeenCalledWith(2, { muted: true });
 		expect(tabsUpdate).not.toHaveBeenCalledWith(expect.anything(), { muted: false });
-	});
-
-	test('keeps every tab muted while hushed, even one the user unmuted by hand', async () => {
-		await startWatching();
-		await bossIsComing();
-		await drain();
-		tabsUpdate.mockClear();
-
-		mockTabs([1, 2, 3, 4], 2);
-		await onActivatedHandler!({ tabId: 2 });
-		await drain();
-
-		expect(tabsUpdate).toHaveBeenCalledWith(2, { muted: true });
 	});
 
 	test('lets go of the hush when auto-switching came back on without a message reaching the worker', async () => {

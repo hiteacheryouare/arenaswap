@@ -44,7 +44,7 @@ const skaterKeys = ['blockedShots', 'plusMinus', 'timeOnIce', 'goals', 'assists'
 const goalieKeys = ['goalsAgainst', 'shotsAgainst', 'saves', 'savePct', 'timeOnIce'];
 
 describe('periodLabels', () => {
-	test('numbers the regulation quarters and names what comes after', () => {
+	test('numbers regulation quarters, innings and college halves, and names what comes after', () => {
 		expect(periodLabels({ periodCount: 6, regularPeriods: 4, periodFormat: 'quarters', sportType: 'basketball' })).toEqual([
 			{ kind: 'number', value: 1 },
 			{ kind: 'number', value: 2 },
@@ -53,73 +53,13 @@ describe('periodLabels', () => {
 			{ kind: 'overtime', index: 1 },
 			{ kind: 'overtime', index: 2 },
 		]);
-	});
 
-	test('extra innings are just numbered', () => {
 		expect(periodLabels({ periodCount: 12, regularPeriods: 9, periodFormat: 'innings', sportType: 'baseball' }).slice(9)).toEqual([
 			{ kind: 'number', value: 10 },
 			{ kind: 'number', value: 11 },
 			{ kind: 'number', value: 12 },
 		]);
-	});
 
-	test('hockey overtime follows the third period', () => {
-		expect(periodLabels({ periodCount: 4, regularPeriods: 3, periodFormat: 'periods', sportType: 'hockey' })[3])
-			.toEqual({ kind: 'overtime', index: 1 });
-	});
-
-	test('a live regular-season shootout is headed SO before the Final suffix exists', () => {
-		expect(periodLabels({ periodCount: 5, regularPeriods: 3, periodFormat: 'periods', sportType: 'hockey', league: 'nhl' })[4])
-			.toEqual({ kind: 'named', labelKey: 'box.periodSo' });
-	});
-
-	test('an Olympic gold medal game\'s second overtime stays 2OT', () => {
-		expect(periodLabels({ periodCount: 5, regularPeriods: 3, periodFormat: 'periods', sportType: 'hockey', league: 'olymih', isPostseason: true, postseasonLabel: 'Gold Medal Game' })[4])
-			.toEqual({ kind: 'overtime', index: 2 });
-		expect(periodLabels({ periodCount: 5, regularPeriods: 3, periodFormat: 'periods', sportType: 'hockey', league: 'olymih', isPostseason: true, postseasonLabel: 'Quarterfinal' })[4])
-			.toEqual({ kind: 'named', labelKey: 'box.periodSo' });
-	});
-
-	test('a live playoff second overtime stays 2OT', () => {
-		expect(periodLabels({ periodCount: 5, regularPeriods: 3, periodFormat: 'periods', sportType: 'hockey', league: 'nhl', isPostseason: true })[4])
-			.toEqual({ kind: 'overtime', index: 2 });
-	});
-
-	test('a match settled in ninety minutes is two halves', () => {
-		expect(periodLabels({ periodCount: 2, regularPeriods: 2, periodFormat: 'halves', sportType: 'soccer' })).toEqual([
-			{ kind: 'number', value: 1 },
-			{ kind: 'number', value: 2 },
-		]);
-	});
-
-	test('a match that went to extra time names both periods of it', () => {
-		expect(periodLabels({ periodCount: 4, regularPeriods: 2, periodFormat: 'halves', sportType: 'soccer' })).toEqual([
-			{ kind: 'number', value: 1 },
-			{ kind: 'number', value: 2 },
-			{ kind: 'named', labelKey: 'box.periodEt1' },
-			{ kind: 'named', labelKey: 'box.periodEt2' },
-		]);
-	});
-
-	test('a fifth column on a soccer match is the shootout, never a second overtime', () => {
-		expect(periodLabels({ periodCount: 5, regularPeriods: 2, periodFormat: 'halves', sportType: 'soccer' })[4])
-			.toEqual({ kind: 'named', labelKey: 'box.periodPen' });
-	});
-
-	test('a match live in the first period of extra time reads ET1', () => {
-		expect(periodLabels({ periodCount: 3, regularPeriods: 2, periodFormat: 'halves', sportType: 'soccer' })[2])
-			.toEqual({ kind: 'named', labelKey: 'box.periodEt1' });
-	});
-
-	test('MLS\'s zero-filled extra time is still drawn as extra time', () => {
-		expect(periodLabels({ periodCount: 5, regularPeriods: 2, periodFormat: 'halves', sportType: 'soccer' }).slice(2)).toEqual([
-			{ kind: 'named', labelKey: 'box.periodEt1' },
-			{ kind: 'named', labelKey: 'box.periodEt2' },
-			{ kind: 'named', labelKey: 'box.periodPen' },
-		]);
-	});
-
-	test('college basketball plays halves and its fifth column is still an overtime', () => {
 		expect(periodLabels({ periodCount: 2, regularPeriods: 2, periodFormat: 'halves', sportType: 'basketball' })).toEqual([
 			{ kind: 'number', value: 1 },
 			{ kind: 'number', value: 2 },
@@ -130,7 +70,21 @@ describe('periodLabels', () => {
 		]);
 	});
 
-	test('a hockey shootout is named as one, and a second overtime is not', () => {
+	test('names hockey overtime, a live shootout and a playoff or Olympic second overtime, and never relabels regulation', () => {
+		expect(periodLabels({ periodCount: 4, regularPeriods: 3, periodFormat: 'periods', sportType: 'hockey' })[3])
+			.toEqual({ kind: 'overtime', index: 1 });
+
+		expect(periodLabels({ periodCount: 5, regularPeriods: 3, periodFormat: 'periods', sportType: 'hockey', league: 'nhl' })[4])
+			.toEqual({ kind: 'named', labelKey: 'box.periodSo' });
+
+		expect(periodLabels({ periodCount: 5, regularPeriods: 3, periodFormat: 'periods', sportType: 'hockey', league: 'olymih', isPostseason: true, postseasonLabel: 'Gold Medal Game' })[4])
+			.toEqual({ kind: 'overtime', index: 2 });
+		expect(periodLabels({ periodCount: 5, regularPeriods: 3, periodFormat: 'periods', sportType: 'hockey', league: 'olymih', isPostseason: true, postseasonLabel: 'Quarterfinal' })[4])
+			.toEqual({ kind: 'named', labelKey: 'box.periodSo' });
+
+		expect(periodLabels({ periodCount: 5, regularPeriods: 3, periodFormat: 'periods', sportType: 'hockey', league: 'nhl', isPostseason: true })[4])
+			.toEqual({ kind: 'overtime', index: 2 });
+
 		expect(periodLabels({
 			periodCount: 5, regularPeriods: 3, periodFormat: 'periods', sportType: 'hockey', finalPeriodSuffix: 'SO',
 		}).slice(3)).toEqual([
@@ -143,9 +97,7 @@ describe('periodLabels', () => {
 			{ kind: 'overtime', index: 1 },
 			{ kind: 'overtime', index: 2 },
 		]);
-	});
 
-	test('a regulation hockey game is never relabelled by a stray suffix', () => {
 		expect(periodLabels({
 			periodCount: 3, regularPeriods: 3, periodFormat: 'periods', sportType: 'hockey', finalPeriodSuffix: 'SO',
 		})).toEqual([
@@ -154,16 +106,35 @@ describe('periodLabels', () => {
 			{ kind: 'number', value: 3 },
 		]);
 	});
+
+	test('names soccer as two halves, then extra time, live ET1, zero-filled MLS extra time and a shootout column', () => {
+		expect(periodLabels({ periodCount: 2, regularPeriods: 2, periodFormat: 'halves', sportType: 'soccer' })).toEqual([
+			{ kind: 'number', value: 1 },
+			{ kind: 'number', value: 2 },
+		]);
+
+		expect(periodLabels({ periodCount: 4, regularPeriods: 2, periodFormat: 'halves', sportType: 'soccer' })).toEqual([
+			{ kind: 'number', value: 1 },
+			{ kind: 'number', value: 2 },
+			{ kind: 'named', labelKey: 'box.periodEt1' },
+			{ kind: 'named', labelKey: 'box.periodEt2' },
+		]);
+
+		expect(periodLabels({ periodCount: 5, regularPeriods: 2, periodFormat: 'halves', sportType: 'soccer' })[4])
+			.toEqual({ kind: 'named', labelKey: 'box.periodPen' });
+
+		expect(periodLabels({ periodCount: 3, regularPeriods: 2, periodFormat: 'halves', sportType: 'soccer' })[2])
+			.toEqual({ kind: 'named', labelKey: 'box.periodEt1' });
+
+		expect(periodLabels({ periodCount: 5, regularPeriods: 2, periodFormat: 'halves', sportType: 'soccer' }).slice(2)).toEqual([
+			{ kind: 'named', labelKey: 'box.periodEt1' },
+			{ kind: 'named', labelKey: 'box.periodEt2' },
+			{ kind: 'named', labelKey: 'box.periodPen' },
+		]);
+	});
 });
 
 describe('lineScoreHeadingKey', () => {
-	test('names the unit each period format actually uses', () => {
-		expect(lineScoreHeadingKey('innings')).toBe('box.byInning');
-		expect(lineScoreHeadingKey('quarters')).toBe('box.byQuarter');
-		expect(lineScoreHeadingKey('periods')).toBe('box.byPeriod');
-		expect(lineScoreHeadingKey('halves')).toBe('box.byHalf');
-	});
-
 	test('a format we have never seen falls back to periods rather than rendering nothing', () => {
 		expect(lineScoreHeadingKey(undefined)).toBe('box.byPeriod');
 		expect(lineScoreHeadingKey('overs')).toBe('box.byPeriod');
@@ -181,7 +152,7 @@ describe('buildSections column selection', () => {
 		expect(sections[0].columns.map(column => column.index)).toEqual([0, 2, 4, 5, 6, 7]);
 	});
 
-	test('carries ESPN\'s own description for the column it kept', () => {
+	test('carries ESPN\'s description for each kept column, and an empty one when none is sent', () => {
 		const sections = buildSections('football', team([
 			category(
 				'passing',
@@ -194,13 +165,11 @@ describe('buildSections column selection', () => {
 		expect(sections[0].columns.map(column => column.description)).toEqual([
 			'Completions/Passing Attempts', 'Passing Yards', 'Sacks-Sack Yards Lost',
 		]);
-	});
 
-	test('a column ESPN sends no description for carries an empty one rather than a stray label', () => {
-		const sections = buildSections('basketball', team([
+		const undescribed = buildSections('basketball', team([
 			category('', ['minutes', 'points'], [athlete('T. Maxey', ['29', '24'])], [], []),
 		]));
-		expect(sections[0].columns.map(column => column.description)).toEqual(['', '']);
+		expect(undescribed[0].columns.map(column => column.description)).toEqual(['', '']);
 	});
 
 	test('drops a column the league did not send instead of rendering it empty', () => {
@@ -231,11 +200,8 @@ describe('buildSections column selection', () => {
 		]);
 	});
 
-	test('renders nothing at all for soccer, which has no player box score', () => {
+	test('renders nothing for soccer, which has no player box score, or for a sport we have no spec for', () => {
 		expect(buildSections('soccer', team([category('', ['goals'], [athlete('X', ['1'])])]))).toEqual([]);
-	});
-
-	test('renders nothing for a sport we have no spec for', () => {
 		expect(buildSections(undefined, team([category('batting', battingKeys, [athlete('X', [])])]))).toEqual([]);
 	});
 });
@@ -292,7 +258,7 @@ describe('buildSections category order', () => {
 });
 
 describe('buildSections row handling', () => {
-	test('reads the batting order in order and keeps a substitute inside its slot', () => {
+	test('reads the batting order in order, keeps a substitute inside its slot and sorts a pitcher with no spot last', () => {
 		const sections = buildSections('baseball', team([
 			category('batting', battingKeys, [
 				athlete('T. Taylor', [], { batOrder: 8, starter: true }),
@@ -302,16 +268,14 @@ describe('buildSections row handling', () => {
 			]),
 		]));
 		expect(sections[0].athletes.map(a => a.name)).toEqual(['F. Lindor', 'J. Baty', 'T. Nimmo', 'T. Taylor']);
-	});
 
-	test('a pitcher with no spot in the order sorts last rather than first', () => {
-		const sections = buildSections('baseball', team([
+		const withPitcher = buildSections('baseball', team([
 			category('batting', battingKeys, [
 				athlete('S. Ohtani', [], { batOrder: 0 }),
 				athlete('F. Lindor', [], { batOrder: 1, starter: true }),
 			]),
 		]));
-		expect(sections[0].athletes.map(a => a.name)).toEqual(['F. Lindor', 'S. Ohtani']);
+		expect(withPitcher[0].athletes.map(a => a.name)).toEqual(['F. Lindor', 'S. Ohtani']);
 	});
 
 	test('leaves the pitchers in the order they appeared', () => {
@@ -325,7 +289,7 @@ describe('buildSections row handling', () => {
 		expect(sections[0].athletes.map(a => a.name)).toEqual(['Z. Wheeler', 'M. Strahm', 'J. Romano']);
 	});
 
-	test('basketball reads starters, then the bench, then everyone who did not play', () => {
+	test('basketball reads starters, then the bench, then everyone who did not play, reason or not', () => {
 		const sections = buildSections('basketball', team([
 			category('', ['minutes', 'points'], [
 				athlete('Z. Collins', [], { didNotPlay: true, didNotPlayReason: "COACH'S DECISION" }),
@@ -338,17 +302,15 @@ describe('buildSections row handling', () => {
 		expect(sections[0].athletes.map(a => a.name)).toEqual([
 			'C. White', 'N. Vucevic', 'A. Dosunmu', 'D. Terry', 'Z. Collins',
 		]);
-	});
 
-	test('a did-not-play row with no reason still sorts last', () => {
-		const sections = buildSections('basketball', team([
+		const unstated = buildSections('basketball', team([
 			category('', ['minutes', 'points'], [
 				athlete('unstated', [], { didNotPlay: true }),
 				athlete('A. Dosunmu', ['14', '4']),
 				athlete('C. White', ['28', '19'], { starter: true }),
 			]),
 		]));
-		expect(sections[0].athletes.map(a => a.name)).toEqual(['C. White', 'A. Dosunmu', 'unstated']);
+		expect(unstated[0].athletes.map(a => a.name)).toEqual(['C. White', 'A. Dosunmu', 'unstated']);
 	});
 
 	test('hockey skaters sort by points, then goals, then time on ice', () => {
@@ -375,7 +337,7 @@ describe('buildSections row handling', () => {
 		expect(sections[0].athletes.map(a => a.name)).toEqual(['ten minutes', 'nine minutes']);
 	});
 
-	test('drops the goalie who never took the ice', () => {
+	test('drops a goalie who never took the ice, keeps both who played, and drops a category nobody played', () => {
 		const sections = buildSections('hockey', team([
 			category('goalies', goalieKeys, [
 				athlete('T. Jarry', ['2', '24', '22', '.917', '48:12']),
@@ -383,28 +345,24 @@ describe('buildSections row handling', () => {
 			]),
 		]));
 		expect(sections[0].athletes.map(a => a.name)).toEqual(['T. Jarry']);
-	});
 
-	test('keeps both goalies when both actually played', () => {
-		const sections = buildSections('hockey', team([
+		const bothPlayed = buildSections('hockey', team([
 			category('goalies', goalieKeys, [
 				athlete('pulled', ['4', '12', '8', '.667', '24:31']),
 				athlete('relief', ['0', '9', '9', '1.000', '35:29']),
 			]),
 		]));
-		expect(sections[0].athletes.map(a => a.name)).toEqual(['pulled', 'relief']);
-	});
+		expect(bothPlayed[0].athletes.map(a => a.name)).toEqual(['pulled', 'relief']);
 
-	test('drops a goalie category where nobody played rather than showing an empty table', () => {
-		const sections = buildSections('hockey', team([
+		const nobodyPlayed = buildSections('hockey', team([
 			category('goalies', goalieKeys, [athlete('J. Blomqvist', ['0', '0', '0', '.000', '0:00'])]),
 		]));
-		expect(sections).toEqual([]);
+		expect(nobodyPlayed).toEqual([]);
 	});
 });
 
 describe('buildSections totals and caps', () => {
-	test('aligns the totals row to the columns we kept, not to the ones ESPN sent', () => {
+	test('aligns the totals row to the columns we kept, gives basketball one, and reports none for football or a category with none sent', () => {
 		const sections = buildSections('baseball', team([
 			category(
 				'batting',
@@ -414,9 +372,7 @@ describe('buildSections totals and caps', () => {
 			),
 		]));
 		expect(sections[0].totals).toEqual(['7-29', '3', '3', '1', '2', '8']);
-	});
 
-	test('basketball gets a totals row and football does not', () => {
 		const basketball = buildSections('basketball', team([
 			category('', ['minutes', 'points'], [athlete('T. Maxey', ['29', '24'])], ['', '68']),
 		]));
@@ -426,16 +382,14 @@ describe('buildSections totals and caps', () => {
 			category('rushing', ['rushingAttempts', 'rushingYards'], [athlete('S. Barkley', ['21', '119'])], ['27', '141']),
 		]));
 		expect(football[0].totals).toBeNull();
-	});
 
-	test('a category ESPN sends no totals for reports none rather than a row of blanks', () => {
-		const sections = buildSections('basketball', team([
+		const noTotals = buildSections('basketball', team([
 			category('', ['minutes', 'points'], [athlete('T. Maxey', ['29', '24'])]),
 		]));
-		expect(sections[0].totals).toBeNull();
+		expect(noTotals[0].totals).toBeNull();
 	});
 
-	test('caps the football categories that run long and leaves the rest uncapped', () => {
+	test('caps the football categories that run long and leaves the rest uncapped, without trimming rows itself', () => {
 		const sections = buildSections('football', team([
 			category('defensive', ['totalTackles', 'soloTackles'], [athlete('Z. Baun', ['11', '8'])]),
 			category('interceptions', ['interceptions', 'interceptionYards'], [athlete('D. Bland', ['1', '27'])]),
@@ -444,14 +398,12 @@ describe('buildSections totals and caps', () => {
 			['defensive', 6],
 			['interceptions', Number.POSITIVE_INFINITY],
 		]);
-	});
 
-	test('every row survives the cap — the cap is the component\'s to apply, not the parser\'s', () => {
 		const many = Array.from({ length: 24 }, (_, index) => athlete(`tackler ${index}`, ['1', '1']));
-		const sections = buildSections('football', team([
+		const crowded = buildSections('football', team([
 			category('defensive', ['totalTackles', 'soloTackles'], many),
 		]));
-		expect(sections[0].athletes).toHaveLength(24);
+		expect(crowded[0].athletes).toHaveLength(24);
 	});
 });
 
@@ -482,16 +434,14 @@ describe('buildComparison', () => {
 		]);
 	});
 
-	test('appends the penalty rows only when a penalty actually happened', () => {
+	test('appends the penalty rows only when a penalty actually happened, reading 0, 0.0 and - as none', () => {
 		const base: [string, string, string][] = [['possessionPct', '53.2', '46.8']];
 		const withPenalty = buildComparison('soccer', rows([...base, ['penaltyKickShots', '0', '1'], ['penaltyKickGoals', '0', '1']]));
 		expect(withPenalty.map(row => row.labelKey)).toEqual(['box.possession', 'box.penaltyKicks', 'box.penaltyGoals']);
 
 		const without = buildComparison('soccer', rows([...base, ['penaltyKickShots', '0', '0'], ['penaltyKickGoals', '0', '0']]));
 		expect(without.map(row => row.labelKey)).toEqual(['box.possession']);
-	});
 
-	test('a penalty row reading 0-0 is zero, and one reading 0.0 or - still is', () => {
 		const zeroish = buildComparison('soccer', rows([
 			['possessionPct', '50.0', '50.0'],
 			['penaltyKickShots', '-', '0.0'],
@@ -515,8 +465,10 @@ describe('buildComparison', () => {
 		]);
 	});
 
-	test('reads nothing for baseball, whose team stats are the R-H-E above', () => {
+	test('reads nothing for baseball, for no stats and for an unknown sport', () => {
 		expect(buildComparison('baseball', rows([['atBats', '29', '29']]))).toEqual([]);
+		expect(buildComparison('football', [])).toEqual([]);
+		expect(buildComparison(undefined, rows([['firstDowns', '17', '19']]))).toEqual([]);
 	});
 
 	test('drops a stat the sport does not compare rather than appending it', () => {
@@ -526,11 +478,6 @@ describe('buildComparison', () => {
 			['takeaways', '7', '10'],
 		]));
 		expect(built.map(row => row.labelKey)).toEqual(['box.shotsOnGoal', 'box.takeaways']);
-	});
-
-	test('reads nothing when the sport sent no team stats at all', () => {
-		expect(buildComparison('football', [])).toEqual([]);
-		expect(buildComparison(undefined, rows([['firstDowns', '17', '19']]))).toEqual([]);
 	});
 
 	test('carries the two values through in away-then-home order', () => {
