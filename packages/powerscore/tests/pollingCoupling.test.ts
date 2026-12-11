@@ -48,13 +48,6 @@ describe('Basketball: time-based window decouples momentum from poll rate', () =
 		awayTeam: { abbreviation: 'AWY', score: 80 },
 	});
 
-	test('fast polling: run is inside 5-min window, momentum > 0', () => {
-		const history = buildHistory(FAST_POLL_MS, nowMs, config.historyWindowMs, scoreAtT);
-		expect(history[0]!.timestamp).toBe(0);
-		const result = computePowerScore(game, history);
-		expect(result.momentum).toBeGreaterThan(0);
-	});
-
 	test('slow polling: identical result once detection lag is taken out of it', () => {
 		const fastHistory = buildHistory(FAST_POLL_MS, nowMs, config.historyWindowMs, alignedScoreAtT);
 		const slowHistory = buildHistory(SLOW_POLL_MS, nowMs, config.historyWindowMs, alignedScoreAtT);
@@ -65,7 +58,11 @@ describe('Basketball: time-based window decouples momentum from poll rate', () =
 		expect(slowResult).toEqual(fastResult);
 	});
 
-	test('run older than the 5-min window fades for both poll rates equally', () => {
+	test('a run inside the 5-min window pays, and the same run past it fades for both poll rates', () => {
+		const insideHistory = buildHistory(FAST_POLL_MS, nowMs, config.historyWindowMs, scoreAtT);
+		expect(insideHistory[0]!.timestamp).toBe(0);
+		expect(computePowerScore(game, insideHistory).momentum).toBeGreaterThan(0);
+
 		const oldNowMs = 360_000;
 		const fastHistory = buildHistory(FAST_POLL_MS, oldNowMs, config.historyWindowMs, scoreAtT);
 		const slowHistory = buildHistory(SLOW_POLL_MS, oldNowMs, config.historyWindowMs, scoreAtT);
@@ -89,22 +86,6 @@ describe('Hockey: 16-min window keeps goals visible at both poll rates', () => {
 		period: 3,
 		clockSeconds: 300,
 		status: 'in',
-	});
-
-	test('fast polling (6s): 16-min window still sees the goals at t=7min', () => {
-		const history = buildHistory(FAST_POLL_MS, nowMs, config.historyWindowMs, scoreAtT);
-		expect(history[0]!.timestamp).toBe(0);
-		const result = computePowerScore(game, history);
-		expect(result.momentum).toBeGreaterThan(0);
-	});
-
-	test('slow polling (25s): same — both rates see the goals', () => {
-		const fastHistory = buildHistory(FAST_POLL_MS, nowMs, config.historyWindowMs, scoreAtT);
-		const slowHistory = buildHistory(SLOW_POLL_MS, nowMs, config.historyWindowMs, scoreAtT);
-		const fastResult = computePowerScore(game, fastHistory);
-		const slowResult = computePowerScore(game, slowHistory);
-		expect(fastResult.momentum).toBeGreaterThan(0);
-		expect(slowResult.momentum).toBeGreaterThan(0);
 	});
 
 	test('sweep: momentum is consistent across all poll intervals once window is time-based', () => {
