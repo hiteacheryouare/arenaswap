@@ -347,7 +347,7 @@ describe('Up Next search motion', () => {
 				animation!.currentTime = 0;
 				const box = field!.getBoundingClientRect();
 				const probe = field!.ownerDocument.createElement('div');
-				probe.style.width = String(animation!.effect!.getKeyframes()[0]!.width);
+				probe.style.width = String((animation!.effect as KeyframeEffect).getKeyframes()[0]!.width);
 				field!.parentElement!.appendChild(probe);
 				const startWidth = probe.getBoundingClientRect().width;
 				probe.remove();

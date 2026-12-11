@@ -94,7 +94,7 @@ describe('the short opening cuts', () => {
 
 	it('lands every cut\'s crests exactly on the card\'s own, and centres the shaped cuts on the crests', () => {
 		cy.clock(Date.now(), ['setTimeout', 'clearTimeout']);
-		const landOnCard = (cut: revealCut) => {
+		const landOnCard = (cut: Exclude<revealCut, 'poster'>) => {
 			cy.get('.game-card-reveal-cut-crest').should('have.length', 2);
 			scrubTo(revealCutMs[cut] - 10);
 			cy.get('.game-card .team-crest').then($crests => {
