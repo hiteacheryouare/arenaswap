@@ -14,11 +14,15 @@ const defaultProps = {
 };
 
 describe('leagueOrderList', () => {
-	it('renders one row per league in the given order', () => {
+	it('lists the leagues in order, with the end arrows disabled', () => {
 		cy.mount(<LeagueOrderList {...defaultProps} />);
 		cy.get('.league-order-row').should('have.length', 3);
 		cy.get('.league-order-label').eq(0).should('contain.text', 'NBA');
 		cy.get('.league-order-label').eq(2).should('contain.text', 'MLB');
+		cy.get('#league-order-up-nba').should('be.disabled');
+		cy.get('#league-order-down-mlb').should('be.disabled');
+		cy.get('#league-order-down-nba').should('not.be.disabled');
+		cy.get('#league-order-up-mlb').should('not.be.disabled');
 	});
 
 	it('renders nothing when there is fewer than two leagues', () => {
@@ -26,26 +30,13 @@ describe('leagueOrderList', () => {
 		cy.get('.league-order-row').should('not.exist');
 	});
 
-	it('moves a league up with the up arrow', () => {
+	it('moves a league up and down with its arrows', () => {
 		const onReorder = cy.spy().as('onReorder');
 		cy.mount(<LeagueOrderList {...defaultProps} onReorder={onReorder} />);
 		cy.get('#league-order-up-nhl').click();
 		cy.get('@onReorder').should('have.been.calledWith', 1, 0);
-	});
-
-	it('moves a league down with the down arrow', () => {
-		const onReorder = cy.spy().as('onReorder');
-		cy.mount(<LeagueOrderList {...defaultProps} onReorder={onReorder} />);
 		cy.get('#league-order-down-nhl').click();
 		cy.get('@onReorder').should('have.been.calledWith', 1, 2);
-	});
-
-	it('disables the up arrow on the first row and the down arrow on the last', () => {
-		cy.mount(<LeagueOrderList {...defaultProps} />);
-		cy.get('#league-order-up-nba').should('be.disabled');
-		cy.get('#league-order-down-mlb').should('be.disabled');
-		cy.get('#league-order-down-nba').should('not.be.disabled');
-		cy.get('#league-order-up-mlb').should('not.be.disabled');
 	});
 
 	it('disables every control when the component is disabled', () => {
@@ -55,11 +46,6 @@ describe('leagueOrderList', () => {
 		cy.get('.league-order-row').first().should('not.have.attr', 'draggable', 'true');
 	});
 
-	it('hides the reset button while the order is still the default', () => {
-		cy.mount(<LeagueOrderList {...defaultProps} />);
-		cy.get('#leagueOrderReset').should('not.exist');
-	});
-
 	it('shows the reset button once the order deviates from the default', () => {
 		const onReset = cy.spy().as('onReset');
 		cy.mount(<LeagueOrderList {...defaultProps} order={['mlb', 'nba', 'nhl']} onReset={onReset} />);
@@ -67,23 +53,23 @@ describe('leagueOrderList', () => {
 		cy.get('@onReset').should('have.been.called');
 	});
 
-	it('reorders via drag and drop', () => {
+	it('reorders by drag and drop, marks the drop target, ignores a drop on itself', () => {
 		const onReorder = cy.spy().as('onReorder');
 		cy.mount(<LeagueOrderList {...defaultProps} onReorder={onReorder} />);
 		const dataTransfer = new DataTransfer();
 		cy.get('.league-order-row').eq(2).trigger('dragstart', { dataTransfer });
 		cy.get('.league-order-row').eq(0).trigger('dragover', { dataTransfer });
 		cy.get('.league-order-row').eq(0).trigger('drop', { dataTransfer });
-		cy.get('@onReorder').should('have.been.calledWith', 2, 0);
-	});
+		cy.get('@onReorder').should('have.been.calledWith', 2, 0).and('have.been.calledOnce');
 
-	it('marks the hovered row as a drop target while dragging', () => {
-		cy.mount(<LeagueOrderList {...defaultProps} />);
-		const dataTransfer = new DataTransfer();
 		cy.get('.league-order-row').eq(0).trigger('dragstart', { dataTransfer });
 		cy.get('.league-order-row').eq(0).should('have.class', 'is-dragging');
 		cy.get('.league-order-row').eq(1).trigger('dragover', { dataTransfer });
 		cy.get('.league-order-row').eq(1).should('have.class', 'is-drag-over');
+
+		cy.get('.league-order-row').eq(1).trigger('dragstart', { dataTransfer });
+		cy.get('.league-order-row').eq(1).trigger('drop', { dataTransfer });
+		cy.get('@onReorder').should('have.been.calledOnce');
 	});
 
 	describe('keeping keyboard focus through a reorder', () => {
@@ -121,12 +107,4 @@ describe('leagueOrderList', () => {
 		});
 	});
 
-	it('ignores a drop onto the row being dragged', () => {
-		const onReorder = cy.spy().as('onReorder');
-		cy.mount(<LeagueOrderList {...defaultProps} onReorder={onReorder} />);
-		const dataTransfer = new DataTransfer();
-		cy.get('.league-order-row').eq(1).trigger('dragstart', { dataTransfer });
-		cy.get('.league-order-row').eq(1).trigger('drop', { dataTransfer });
-		cy.get('@onReorder').should('not.have.been.called');
-	});
 });

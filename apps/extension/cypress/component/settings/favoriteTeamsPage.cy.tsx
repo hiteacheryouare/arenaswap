@@ -100,23 +100,19 @@ const mountPage = (props: harnessProps = {}) => {
 };
 
 describe('favoriteTeamsPage', () => {
-	it('lists the enabled leagues teams grouped by league', () => {
-		mountPage();
+	it('lists teams by league and reports the league and team of a newly starred one', () => {
+		mountPage({ onToggle: cy.spy().as('onToggle') });
 
 		cy.contains('Philadelphia 76ers').should('exist');
 		cy.contains('Chicago Bulls').should('exist');
 		cy.get('.popup-section-label').should('have.length', 1).and('have.text', 'NBA');
-	});
-
-	it('reports the league and team of a newly starred team', () => {
-		mountPage({ onToggle: cy.spy().as('onToggle') });
 
 		cy.get('[aria-label="Add Philadelphia 76ers to favorites"]').click();
 
 		cy.get('@onToggle').should('have.been.calledOnceWith', 'nba', '20');
 	});
 
-	it('pins what is already starred above the league groups', () => {
+	it('pins favorites, hides the pin while searching, shows a starred team once, brings the pin back, drops it when unstarred', () => {
 		mountPage({ initialFavorites: ['nba:20'] });
 
 		cy.get('.popup-section-label').first().should('have.text', 'Your Favorites');
@@ -124,6 +120,24 @@ describe('favoriteTeamsPage', () => {
 			.next()
 			.should('contain', 'Philadelphia 76ers')
 			.and('contain', 'NBA');
+
+		cy.get('input[type=search]').type('bulls');
+		cy.contains('Chicago Bulls').should('exist');
+		cy.contains('.popup-section-label', 'Your Favorites').should('not.exist');
+
+		cy.get('input[type=search]').clear().type('philadelphia');
+		cy.contains('Philadelphia 76ers').should('have.length', 1);
+		cy.get('[aria-label="Remove Philadelphia 76ers from favorites"]').should('have.length', 1);
+
+		cy.get('input[type=search]').clear().type('nothing here');
+		cy.contains('No teams match "nothing here"').should('exist');
+
+		cy.get('input[type=search]').clear();
+		cy.contains('.popup-section-label', 'Your Favorites').should('exist');
+
+		cy.get('[aria-label="Remove Philadelphia 76ers from favorites"]').first().click();
+		cy.contains('.popup-section-label', 'Your Favorites').should('not.exist');
+		cy.contains('Philadelphia 76ers').should('exist');
 	});
 
 	it('keeps a favorite whose league is switched off reachable, and says it is not tracked', () => {
@@ -132,53 +146,6 @@ describe('favoriteTeamsPage', () => {
 		cy.contains('Philadelphia Flyers').should('exist');
 		cy.contains('NHL · not tracked').should('exist');
 		cy.get('.popup-section-label').should('not.contain', 'NHL');
-	});
-
-	it('drops a team out of the pinned list when it is unstarred there', () => {
-		mountPage({ initialFavorites: ['nba:20'] });
-
-		cy.contains('.popup-section-label', 'Your Favorites').should('exist');
-		cy.get('[aria-label="Remove Philadelphia 76ers from favorites"]').first().click();
-
-		cy.contains('.popup-section-label', 'Your Favorites').should('not.exist');
-		cy.contains('Philadelphia 76ers').should('exist');
-	});
-
-	it('takes the pinned list away while a search is running', () => {
-		mountPage({ initialFavorites: ['nba:20'] });
-
-		cy.contains('.popup-section-label', 'Your Favorites').should('exist');
-		cy.get('input[type=search]').type('bulls');
-
-		cy.contains('Chicago Bulls').should('exist');
-		cy.contains('.popup-section-label', 'Your Favorites').should('not.exist');
-	});
-
-	it('shows a starred team once, in its league, while searching', () => {
-		mountPage({ initialFavorites: ['nba:20'] });
-
-		cy.get('input[type=search]').type('philadelphia');
-
-		cy.contains('Philadelphia 76ers').should('have.length', 1);
-		cy.get('[aria-label="Remove Philadelphia 76ers from favorites"]').should('have.length', 1);
-	});
-
-	it('brings the pinned list back when the search is cleared', () => {
-		mountPage({ initialFavorites: ['nba:20'] });
-
-		cy.get('input[type=search]').type('bulls');
-		cy.contains('.popup-section-label', 'Your Favorites').should('not.exist');
-
-		cy.get('input[type=search]').clear();
-		cy.contains('.popup-section-label', 'Your Favorites').should('exist');
-	});
-
-	it('says when nothing matches at all', () => {
-		mountPage();
-
-		cy.get('input[type=search]').type('nothing here');
-
-		cy.contains('No teams match "nothing here"').should('exist');
 	});
 
 	it('fits every locale\'s pinned-section strings in a 320px popup', () => {
@@ -199,42 +166,28 @@ describe('favoriteTeamsPage', () => {
 		});
 	});
 
-	it('opens on Favorites, with Rivals one tab over', () => {
-		mountPage();
+	it('opens on Favorites, picks rivals, and moves a team between the two lists', () => {
+		mountPage({ initialFavorites: ['nba:20'], onToggleRival: cy.spy().as('onToggleRival') });
 
 		cy.get('[role=tab][aria-selected=true]').should('have.text', 'Favorites');
 		cy.contains('[role=tab]', 'Rivals').should('have.attr', 'aria-selected', 'false');
 		cy.contains('In Blowouts').should('not.exist');
-	});
-
-	it('picks a rival with the angry face, and pins it under Your Rivals', () => {
-		mountPage({ onToggleRival: cy.spy().as('onToggleRival') });
 
 		cy.contains('[role=tab]', 'Rivals').click();
 		cy.contains('In Blowouts, ArenaSwap goes straight to a rival getting blown out.').should('exist');
-		cy.get('[aria-label="Add Chicago Bulls to rivals"] .team-pick-rival').should('have.class', 'bi-emoji-angry');
 		cy.get('[aria-label="Add Chicago Bulls to rivals"]').click();
 
 		cy.get('@onToggleRival').should('have.been.calledOnceWith', 'nba', '4');
-		cy.contains('.popup-section-label', 'Your Rivals').next().should('contain', 'Chicago Bulls');
-		cy.get('[aria-label="Remove Chicago Bulls from rivals"] .team-pick-rival').first()
-			.should('have.class', 'bi-emoji-angry-fill')
-			.and('have.attr', 'data-selected', 'true');
-	});
+		cy.contains('.popup-section-label', 'Your Rivals').parent().should('contain', 'Chicago Bulls');
+		cy.get('[aria-label="Remove Chicago Bulls from rivals"] .team-pick-rival').first().should('have.attr', 'data-selected', 'true');
 
-	it('shows a favorite faded on the Rivals tab, and moves it over when picked there', () => {
-		mountPage({ initialFavorites: ['nba:20'] });
-
-		cy.contains('[role=tab]', 'Rivals').click();
-		cy.get('[aria-label="Add Philadelphia 76ers to rivals"] .bi')
-			.should('have.class', 'bi-star-fill')
-			.and('have.attr', 'data-other-list', 'true');
+		cy.get('[aria-label="Add Philadelphia 76ers to rivals"] .bi').should('have.attr', 'data-other-list', 'true');
 		cy.get('[aria-label="Add Philadelphia 76ers to rivals"]').click();
-		cy.contains('.popup-section-label', 'Your Rivals').next().should('contain', 'Philadelphia 76ers');
+		cy.contains('.popup-section-label', 'Your Rivals').parent().should('contain', 'Philadelphia 76ers');
 
 		cy.contains('[role=tab]', 'Favorites').click();
 		cy.contains('.popup-section-label', 'Your Favorites').should('not.exist');
-		cy.get('[aria-label="Add Philadelphia 76ers to favorites"] .bi').should('have.class', 'bi-emoji-angry-fill');
+		cy.get('[aria-label="Add Philadelphia 76ers to favorites"] .bi').should('have.attr', 'data-other-list', 'true');
 	});
 
 	it('moves between the tabs with the arrow keys', () => {

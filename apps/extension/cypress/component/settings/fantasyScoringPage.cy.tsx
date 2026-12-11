@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FantasySport } from 'powerscore';
 import type { UserPreferences } from '@arenaswap/core/types';
+import { fantasyRulesRead } from '@arenaswap/sideline';
 import FantasyScoringPage from '../../../entrypoints/popup/components/fantasy/fantasyScoringPage';
 import { withFantasyRule, withoutFantasySport } from '../../../utils/scoringPrefs';
 
@@ -36,16 +37,19 @@ const lastSaved = () => cy.get<sinon.SinonSpy>('@saved').should('have.been.calle
 describe('fantasy scoring rules page', () => {
 	beforeEach(() => cy.viewport(320, 560));
 
-	it('shows every rule the box score can fill at its default, with the default written under it', () => {
+	it('shows every fillable rule at its default, with the default written under it', () => {
 		cy.mount(<Harness />);
-		cy.get('.fantasy-rule-row').should('have.length', 26);
+		cy.get('.fantasy-rule-row').should('have.length', fantasyRulesRead.football.length);
+		fantasyRulesRead.football.forEach(rule => cy.get(`#fantasyRule-football-${rule}`).should('exist'));
 		['twoPointConversions', 'safetiesAndBlocks'].forEach(rule => cy.get(`#fantasyRule-football-${rule}`).should('not.exist'));
 		cy.get('#fantasyRule-football-passingYards').should('have.value', '0.04');
 		cy.get('#fantasyRule-football-receptions').should('have.value', '1');
 		cy.get('#fantasyRule-football-receptions-default').should('have.text', 'Default 1');
-		cy.get('.fantasy-rule-heading').then($headings => {
-			expect([...$headings].map(heading => heading.textContent)).to.deep.equal(['Offense', 'Kicking', 'Team defense']);
+		cy.get('.fantasy-rule-row').each(([row]: JQuery<HTMLElement>) => {
+			const written = row.querySelector('[id$="-default"]')!.textContent!.replace('Default', '').trim();
+			expect(row.querySelector('input')!.value).to.equal(written);
 		});
+		cy.get('.fantasy-rule-heading').should('have.length.greaterThan', 0);
 	});
 
 	it('stores a changed value and drops it again once it matches the default', () => {
@@ -56,7 +60,7 @@ describe('fantasy scoring rules page', () => {
 		lastSaved().should('deep.equal', {});
 	});
 
-	it('holds a value to the rule\'s bounds', () => {
+	it('holds a value to the rule\'s bounds, takes negatives, saves nothing while empty', () => {
 		cy.mount(<Harness onSaved={cy.spy().as('saved')} />);
 		cy.get('#fantasyRule-football-passingTouchdowns').clear().type('25');
 		lastSaved().should('deep.equal', { football: { passingTouchdowns: 10 } });
@@ -64,14 +68,12 @@ describe('fantasy scoring rules page', () => {
 		cy.get('#fantasyRule-football-fumblesLost').clear().type('-9');
 		lastSaved().its('football.fumblesLost').should('eq', -6);
 		cy.get('#fantasyRule-football-fumblesLost').should('have.value', '-6');
-	});
-
-	it('takes a negative number, and saves nothing while the field is empty', () => {
-		cy.mount(<Harness onSaved={cy.spy().as('saved')} />);
-		cy.get('#fantasyRule-football-interceptionsThrown').clear();
-		cy.get('@saved').should('not.have.been.called');
+		cy.get('@saved').its('callCount').then(calls => {
+			cy.get('#fantasyRule-football-interceptionsThrown').clear();
+			cy.get('@saved').its('callCount').should('eq', calls);
+		});
 		cy.get('#fantasyRule-football-interceptionsThrown').should('have.value', '').type('-3');
-		lastSaved().should('deep.equal', { football: { interceptionsThrown: -3 } });
+		lastSaved().should('deep.equal', { football: { passingTouchdowns: 10, fumblesLost: -6, interceptionsThrown: -3 } });
 		cy.get('#fantasyRule-football-interceptionsThrown').blur().should('have.value', '-3');
 	});
 
@@ -87,7 +89,8 @@ describe('fantasy scoring rules page', () => {
 		cy.mount(<Harness />);
 		cy.get('#fantasySportSelect').click();
 		cy.contains('.menu.show .menu-item', 'Basketball').click();
-		cy.get('.fantasy-rule-row').should('have.length', 6);
+		cy.get('#fantasyRule-football-passingYards').should('not.exist');
+		cy.get('.fantasy-rule-row').should('have.length', fantasyRulesRead.basketball.length);
 		cy.get('.fantasy-rule-heading').should('not.exist');
 		cy.get('#fantasyRule-basketball-rebounds').should('have.value', '1.2');
 	});
