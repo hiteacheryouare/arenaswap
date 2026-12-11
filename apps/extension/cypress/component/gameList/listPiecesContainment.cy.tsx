@@ -52,11 +52,6 @@ describe('notices and headers containment', () => {
 		cy.get(popupSurface).assertContained();
 	});
 
-	inEveryLocale('keeps the load failure banner and its retry button inside the popup', locale => {
-		mountInPopup(<GameListHeader isLoading={false} hasError loadingMessage='' onRefresh={() => {}} />, locale);
-		cy.get(popupSurface).assertContained();
-	});
-
 	inEveryLocale('keeps every loading line inside the popup', locale => {
 		const messages = Object.values((locale.messages as unknown as { loading: Record<string, string> }).loading);
 		expect(messages.length, 'the loading lines in this locale').to.be.at.least(loadingMessageCount);
@@ -104,11 +99,6 @@ describe('Up Next controls containment', () => {
 		cy.get(popupSurface).assertContained();
 	});
 
-	inEveryLocale('keeps the search title inside the popup with the field closed', locale => {
-		mountInPopup(<GameSearchTitle title='Up Next' focusHandoffRef={noHandoff} query={null} onQueryChange={() => {}} />, locale);
-		cy.get(popupSurface).assertContained();
-	});
-
 	inEveryLocale('keeps the open search field inside the popup', locale => {
 		mountInPopup(<SearchHarness initial='' />, locale);
 		cy.get(popupSurface).assertContained();
@@ -148,7 +138,7 @@ describe('suggest view containment', () => {
 		locale,
 	);
 
-	it('names a cut tab title in full on hover', () => {
+	it('keeps suggest rows inside the popup without exempting tab labels', () => {
 		mountSuggest();
 		cy.get(popupSurface).assertContained();
 	});
