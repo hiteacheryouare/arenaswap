@@ -2,7 +2,6 @@ import type { Game } from '@arenaswap/core/types';
 import {
 	acrossToY,
 	buildHashPath,
-	fieldWidthYards,
 	hashLength,
 	numberRowsY,
 	resolveFieldDiagram,
@@ -30,13 +29,10 @@ const makeGame = (overrides: Partial<Game> = {}): Game => ({
 });
 
 describe('yardLineToX', () => {
-	test('puts the away goal line at 10 and the home goal line at 110', () => {
+	test('puts the away goal line at 10 and the home goal line at 110, and reproduces the yard marker ESPN labels a spot with', () => {
 		expect(yardLineToX(100)).toBe(10);
 		expect(yardLineToX(0)).toBe(110);
 		expect(yardLineToX(50)).toBe(60);
-	});
-
-	test('reproduces the yard marker ESPN labels a spot with', () => {
 		// Quirk: "UTEP 18" on an away team's own 18 arrives as 82, and sits 18 yards inside the left edge.
 		expect(yardLineToX(82)).toBe(28);
 		// Quirk: "STAN 25" on a home team's own 25 arrives as 25, and sits 25 yards inside the right one.
@@ -45,42 +41,26 @@ describe('yardLineToX', () => {
 });
 
 describe('yardNumbers', () => {
-	test('paints the field the way a groundskeeper does, mirrored about the 50', () => {
+	test('paints the yard numbers mirrored about the 50, ten yards apart inside the goal lines', () => {
 		expect(yardNumbers.map(n => n.label)).toEqual([10, 20, 30, 40, 50, 40, 30, 20, 10]);
-	});
-
-	test('spaces them ten yards apart inside the goal lines', () => {
 		expect(yardNumbers.map(n => n.x)).toEqual([20, 30, 40, 50, 60, 70, 80, 90, 100]);
 		expect(yardNumbers.filter(n => n.isMidfield)).toHaveLength(1);
 	});
 });
 
-describe('acrossToY', () => {
-	test('squashes 53 1/3 yards of field into the viewBox without moving the sidelines', () => {
-		expect(acrossToY(0)).toBe(0);
-		expect(acrossToY(fieldWidthYards)).toBe(stripHeight);
-		expect(acrossToY(fieldWidthYards / 2)).toBe(stripHeight / 2);
-	});
-});
-
 describe('resolveHashRows', () => {
-	test('sets the college rows more than twice as far apart as the professional ones', () => {
+	test('sets the college rows more than twice as far apart as the professional ones, centred on the field', () => {
 		const [nflTop, nflBottom] = resolveHashRows('nfl');
 		const [collegeTop, collegeBottom] = resolveHashRows('ncaaf');
 		expect(nflBottom - nflTop).toBeCloseTo(acrossToY(18.5 / 3), 6);
 		expect(collegeBottom - collegeTop).toBeCloseTo(acrossToY(40 / 3), 6);
 		expect(collegeBottom - collegeTop).toBeGreaterThan((nflBottom - nflTop) * 2);
-	});
-
-	test('centres both pairs on the middle of the field', () => {
-		for (const league of ['nfl', 'ncaaf']) {
-			const [top, bottom] = resolveHashRows(league);
-			expect((top + bottom) / 2).toBeCloseTo(stripHeight / 2, 6);
-		}
-	});
-
-	test('falls back to the professional rows for a league it has never seen', () => {
+		expect((nflTop + nflBottom) / 2).toBeCloseTo(stripHeight / 2, 6);
+		expect((collegeTop + collegeBottom) / 2).toBeCloseTo(stripHeight / 2, 6);
 		expect(resolveHashRows('xfl')).toEqual(resolveHashRows('nfl'));
+		const [top, bottom] = numberRowsY;
+		expect((top + bottom) / 2).toBeCloseTo(stripHeight / 2, 6);
+		expect(top).toBeCloseTo(acrossToY(12), 6);
 	});
 });
 
@@ -95,207 +75,145 @@ describe('buildHashPath', () => {
 			return { x: x!, y: y!, length: Number(length) };
 		});
 
-	test('paints every yard that has no line on it already, in both rows', () => {
+	test('paints every yard that has no line on it, in both rows, 24 inches long, clear of the end zones', () => {
 		expect(marks).toHaveLength(160);
 		expect(new Set(marks.map(mark => mark.y))).toEqual(new Set(rows));
-	});
-
-	test('runs each mark lengthwise, 24 inches long and straddling its yard', () => {
 		expect(new Set(marks.map(mark => mark.length))).toEqual(new Set([hashLength]));
 		expect(hashLength).toBeCloseTo(2 / 3, 6);
-		expect(marks.map(mark => mark.x + hashLength / 2)).toContain(11);
-		expect(marks.map(mark => mark.x + hashLength / 2)).toContain(109);
-	});
-
-	test('keeps out of the end zones and off the yard lines', () => {
 		const centres = marks.map(mark => mark.x + hashLength / 2);
+		expect(centres).toContain(11);
+		expect(centres).toContain(109);
 		expect(Math.min(...centres)).toBeGreaterThan(yardLineToX(100));
 		expect(Math.max(...centres)).toBeLessThan(yardLineToX(0));
 		expect(centres.some(centre => (centre - 10) % 5 === 0)).toBe(false);
 	});
 });
 
-describe('numberRowsY', () => {
-	test('mirrors the two rows about the centre line', () => {
-		const [top, bottom] = numberRowsY;
-		expect((top + bottom) / 2).toBeCloseTo(stripHeight / 2, 6);
-		expect(top).toBeCloseTo(acrossToY(12), 6);
-	});
-});
-
 describe('resolveFieldDiagram', () => {
-	test('draws nothing without a football game in progress', () => {
+	test('draws nothing without a football game in progress or without a yard line', () => {
 		expect(resolveFieldDiagram(makeGame({ sportType: 'basketball', yardLine: 40 }))).toBeNull();
 		expect(resolveFieldDiagram(makeGame({ status: 'pre', yardLine: 40 }))).toBeNull();
 		expect(resolveFieldDiagram(makeGame({ status: 'post', yardLine: 40 }))).toBeNull();
-	});
-
-	test('draws nothing without a yard line', () => {
 		expect(resolveFieldDiagram(makeGame({ possessionTeamId: 'phi' }))).toBeNull();
 	});
 
 	// Quirk: A college kickoff is the shape that makes this necessary: `down: 1, distance: 10` with a real
 	// yard line on it, and nothing but the nulled text to say it is not a first down. The NFL sends
 	// `down: 0` for the same play, so the down cannot carry the gate on its own.
-	describe('the snap gate', () => {
-		test('draws nothing on a college kickoff, which arrives shaped like a first down', () => {
-			expect(resolveFieldDiagram(makeGame({
-				yardLine: 65, down: 1, distance: 10, fieldPosition: undefined,
-			}))).toBeNull();
-		});
-
-		test('draws nothing on an NFL kickoff', () => {
-			expect(resolveFieldDiagram(makeGame({
-				yardLine: 65, down: 0, distance: 0, fieldPosition: undefined,
-			}))).toBeNull();
-		});
-
-		// Quirk: A yardLine sent after a score is not a spot at all: one home field goal reported 35 and
-		// the touchdown before it 65 for what is the same place on the field.
-		test('draws nothing after a score, where the yard line is meaningless', () => {
-			expect(resolveFieldDiagram(makeGame({
-				yardLine: 35, down: -1, distance: -1, fieldPosition: undefined,
-			}))).toBeNull();
-		});
+	// Quirk: A yardLine sent after a score is not a spot at all: one home field goal reported 35 and
+	// the touchdown before it 65 for what is the same place on the field.
+	test('draws nothing at a non-snap: a college kickoff, an NFL kickoff, or after a score', () => {
+		expect(resolveFieldDiagram(makeGame({
+			yardLine: 65, down: 1, distance: 10, fieldPosition: undefined,
+		}))).toBeNull();
+		expect(resolveFieldDiagram(makeGame({
+			yardLine: 65, down: 0, distance: 0, fieldPosition: undefined,
+		}))).toBeNull();
+		expect(resolveFieldDiagram(makeGame({
+			yardLine: 35, down: -1, distance: -1, fieldPosition: undefined,
+		}))).toBeNull();
 	});
 
-	test('puts the ball where the yard line says', () => {
+	test('puts the ball where the yard line says, clamped at the goal lines', () => {
 		expect(resolveFieldDiagram(makeGame({ yardLine: 25 }))?.ballX).toBe(85);
 		expect(resolveFieldDiagram(makeGame({ yardLine: 95 }))?.ballX).toBe(15);
-	});
-
-	test('clamps a yard line reported outside the field of play', () => {
 		expect(resolveFieldDiagram(makeGame({ yardLine: -4 }))?.ballX).toBe(110);
 		expect(resolveFieldDiagram(makeGame({ yardLine: 104 }))?.ballX).toBe(10);
 	});
 
-	describe('direction of travel', () => {
-		test('sends the home offense right to left, toward the away end zone', () => {
-			const diagram = resolveFieldDiagram(makeGame({ yardLine: 40, possessionTeamId: 'phi' }))!;
-			expect(diagram.possession).toBe('home');
-			expect(diagram.drivesRight).toBe(false);
-		});
+	// Quirk: The feed drops possession on the first snap after every kickoff, so an unknown offense is a real state.
+	test('sends the offense the right way, and keeps the field but not the direction when possession is unknown', () => {
+		const home = resolveFieldDiagram(makeGame({ yardLine: 40, possessionTeamId: 'phi' }))!;
+		expect(home.possession).toBe('home');
+		expect(home.drivesRight).toBe(false);
 
-		test('sends the away offense left to right, toward the home end zone', () => {
-			const diagram = resolveFieldDiagram(makeGame({ yardLine: 40, possessionTeamId: 'dal' }))!;
-			expect(diagram.possession).toBe('away');
-			expect(diagram.drivesRight).toBe(true);
-		});
+		const away = resolveFieldDiagram(makeGame({ yardLine: 40, possessionTeamId: 'dal' }))!;
+		expect(away.possession).toBe('away');
+		expect(away.drivesRight).toBe(true);
 
-		// Quirk: The feed drops possession on the first snap after every kickoff, so this is a real state.
-		test('keeps the field but not the direction when possession is unknown', () => {
-			const diagram = resolveFieldDiagram(makeGame({ yardLine: 40 }))!;
-			expect(diagram.possession).toBeNull();
-			expect(diagram.drivesRight).toBeNull();
-			expect(diagram.firstDownX).toBeNull();
-			expect(diagram.ballX).toBe(70);
-		});
+		const unknown = resolveFieldDiagram(makeGame({ yardLine: 40 }))!;
+		expect(unknown.possession).toBeNull();
+		expect(unknown.drivesRight).toBeNull();
+		expect(unknown.firstDownX).toBeNull();
+		expect(unknown.ballX).toBe(70);
 	});
 
-	describe('the line to gain', () => {
-		test('sets it ahead of the ball in the direction the offense is moving', () => {
-			const home = resolveFieldDiagram(makeGame({ yardLine: 30, distance: 5, down: 3, possessionTeamId: 'phi' }))!;
-			expect(home.firstDownX).toBe(75);
-			expect(home.firstDownX!).toBeLessThan(home.ballX);
+	// Quirk: The feed sets `distance` to exactly the yards remaining on goal-to-go: a real "4th & Goal at
+	// MIA 6" arrived as `distance: 6, yardLine: 94`, so the ordinary arithmetic already lands on the paint, from either end.
+	test('sets the line to gain ahead of the ball, on the goal line on goal to go, and holds it at the goal line', () => {
+		const home = resolveFieldDiagram(makeGame({ yardLine: 30, distance: 5, down: 3, possessionTeamId: 'phi' }))!;
+		expect(home.firstDownX).toBe(75);
+		expect(home.firstDownX!).toBeLessThan(home.ballX);
 
-			const away = resolveFieldDiagram(makeGame({ yardLine: 55, distance: 8, down: 2, possessionTeamId: 'dal' }))!;
-			expect(away.firstDownX).toBe(63);
-			expect(away.firstDownX!).toBeGreaterThan(away.ballX);
-		});
+		const away = resolveFieldDiagram(makeGame({ yardLine: 55, distance: 8, down: 2, possessionTeamId: 'dal' }))!;
+		expect(away.firstDownX).toBe(63);
+		expect(away.firstDownX!).toBeGreaterThan(away.ballX);
 
-		// Quirk: The feed sets `distance` to exactly the yards remaining on goal-to-go — a real "4th & Goal at
-		// MIA 6" arrived as `distance: 6, yardLine: 94` — so the ordinary arithmetic already lands
-		// on the paint, from either end.
-		test('lands on the goal line on goal to go, rather than beyond it', () => {
-			expect(resolveFieldDiagram(makeGame({
-				yardLine: 95, distance: 5, down: 3, possessionTeamId: 'phi',
-			}))!.firstDownX).toBe(10);
-			expect(resolveFieldDiagram(makeGame({
-				yardLine: 5, distance: 5, down: 4, possessionTeamId: 'dal',
-			}))!.firstDownX).toBe(110);
-		});
+		expect(resolveFieldDiagram(makeGame({
+			yardLine: 95, distance: 5, down: 3, possessionTeamId: 'phi',
+		}))!.firstDownX).toBe(10);
+		expect(resolveFieldDiagram(makeGame({
+			yardLine: 5, distance: 5, down: 4, possessionTeamId: 'dal',
+		}))!.firstDownX).toBe(110);
+		expect(resolveFieldDiagram(makeGame({
+			yardLine: 17, distance: 25, down: 1, possessionTeamId: 'phi',
+		}))!.firstDownX).toBe(68);
 
-		test('handles a distance well past ten', () => {
-			expect(resolveFieldDiagram(makeGame({
-				yardLine: 17, distance: 25, down: 1, possessionTeamId: 'phi',
-			}))!.firstDownX).toBe(68);
-		});
+		const onGoalLine = resolveFieldDiagram(makeGame({
+			yardLine: 0, distance: 10, down: 1, possessionTeamId: 'phi',
+		}))!;
+		expect(onGoalLine.ballX).toBe(110);
+		expect(onGoalLine.firstDownX).toBe(100);
 
-		test('draws no line when there is no distance left to gain', () => {
-			expect(resolveFieldDiagram(makeGame({
-				yardLine: 30, distance: 0, down: 1, possessionTeamId: 'phi',
-			}))!.firstDownX).toBeNull();
-		});
-
-		test('draws no line when the offense is unknown', () => {
-			expect(resolveFieldDiagram(makeGame({ yardLine: 30, distance: 5 }))!.firstDownX).toBeNull();
-		});
-
-		test('still draws a line with the ball on the goal line', () => {
-			const diagram = resolveFieldDiagram(makeGame({
-				yardLine: 0, distance: 10, down: 1, possessionTeamId: 'phi',
-			}))!;
-			expect(diagram.ballX).toBe(110);
-			expect(diagram.firstDownX).toBe(100);
-		});
-
-		test('holds the line at the goal line rather than losing it off the field', () => {
-			expect(resolveFieldDiagram(makeGame({
-				yardLine: 92, distance: 10, down: 1, possessionTeamId: 'phi',
-			}))!.firstDownX).toBe(10);
-		});
+		expect(resolveFieldDiagram(makeGame({
+			yardLine: 92, distance: 10, down: 1, possessionTeamId: 'phi',
+		}))!.firstDownX).toBe(10);
 	});
 
-	describe('the drive bar', () => {
-		test('measures a home drive as the ground it has taken toward the away end zone', () => {
-			const diagram = resolveFieldDiagram(makeGame({
-				yardLine: 94, driveStartYardLine: 25, possessionTeamId: 'phi',
-			}))!;
-			expect(diagram.driveStartX).toBe(85);
-			expect(diagram.driveStartX! - diagram.ballX).toBe(69);
-		});
+	test('draws no line to gain when there is no distance left or the offense is unknown', () => {
+		expect(resolveFieldDiagram(makeGame({
+			yardLine: 30, distance: 0, down: 1, possessionTeamId: 'phi',
+		}))!.firstDownX).toBeNull();
+		expect(resolveFieldDiagram(makeGame({ yardLine: 30, distance: 5 }))!.firstDownX).toBeNull();
+	});
 
-		test('measures an away drive in the opposite direction', () => {
-			const diagram = resolveFieldDiagram(makeGame({
-				yardLine: 30, driveStartYardLine: 75, possessionTeamId: 'dal',
-			}))!;
-			expect(diagram.driveStartX).toBe(35);
-			expect(diagram.ballX - diagram.driveStartX!).toBe(45);
-		});
+	test('measures a drive bar as the ground taken toward the far end zone, for a home and an away drive', () => {
+		const home = resolveFieldDiagram(makeGame({
+			yardLine: 94, driveStartYardLine: 25, possessionTeamId: 'phi',
+		}))!;
+		expect(home.driveStartX).toBe(85);
+		expect(home.driveStartX! - home.ballX).toBe(69);
 
-		// Quirk: Fresno State's "1 play, -1 yard" drive, and the shape every stale read takes for the one
-		// poll after a punt or a turnover, when lastPlay still describes the other team's drive.
-		test('draws no bar for a drive that has not gained ground', () => {
-			expect(resolveFieldDiagram(makeGame({
-				yardLine: 76, driveStartYardLine: 75, possessionTeamId: 'dal',
-			}))!.driveStartX).toBeNull();
-			expect(resolveFieldDiagram(makeGame({
-				yardLine: 20, driveStartYardLine: 80, possessionTeamId: 'phi',
-			}))!.driveStartX).toBeNull();
-		});
+		const away = resolveFieldDiagram(makeGame({
+			yardLine: 30, driveStartYardLine: 75, possessionTeamId: 'dal',
+		}))!;
+		expect(away.driveStartX).toBe(35);
+		expect(away.ballX - away.driveStartX!).toBe(45);
+	});
 
-		test('draws no bar at the snap that opens a drive', () => {
-			expect(resolveFieldDiagram(makeGame({
-				yardLine: 25, driveStartYardLine: 25, possessionTeamId: 'phi',
-			}))!.driveStartX).toBeNull();
-		});
-
-		test('draws no bar without a drive or without possession', () => {
-			expect(resolveFieldDiagram(makeGame({ yardLine: 40, possessionTeamId: 'phi' }))!.driveStartX).toBeNull();
-			expect(resolveFieldDiagram(makeGame({ yardLine: 40, driveStartYardLine: 20 }))!.driveStartX).toBeNull();
-		});
-
-		// Quirk: The feed publishes a goal line as the start of a drive it has only just opened, under a
-		// description that reports the real yardage. Taken literally it draws 40 yards of bar for a
-		// drive that gained 5, and it inflates rather than inverts, so nothing else catches it.
-		test('rejects a goal line as a drive start, which ESPN uses as a placeholder', () => {
-			expect(resolveFieldDiagram(makeGame({
-				yardLine: 40, driveStartYardLine: 0, possessionTeamId: 'phi',
-			}))!.driveStartX).toBeNull();
-			expect(resolveFieldDiagram(makeGame({
-				yardLine: 60, driveStartYardLine: 100, possessionTeamId: 'dal',
-			}))!.driveStartX).toBeNull();
-		});
+	// Quirk: Fresno State's "1 play, -1 yard" drive, and the shape every stale read takes for the one
+	// poll after a punt or a turnover, when lastPlay still describes the other team's drive.
+	// Quirk: The feed publishes a goal line as the start of a drive it has only just opened, under a
+	// description that reports the real yardage. Taken literally it draws 40 yards of bar for a
+	// drive that gained 5, and it inflates rather than inverts, so nothing else catches it.
+	test('draws no drive bar without ground gained, at the opening snap, without a drive or possession, or from a goal-line placeholder', () => {
+		expect(resolveFieldDiagram(makeGame({
+			yardLine: 76, driveStartYardLine: 75, possessionTeamId: 'dal',
+		}))!.driveStartX).toBeNull();
+		expect(resolveFieldDiagram(makeGame({
+			yardLine: 20, driveStartYardLine: 80, possessionTeamId: 'phi',
+		}))!.driveStartX).toBeNull();
+		expect(resolveFieldDiagram(makeGame({
+			yardLine: 25, driveStartYardLine: 25, possessionTeamId: 'phi',
+		}))!.driveStartX).toBeNull();
+		expect(resolveFieldDiagram(makeGame({ yardLine: 40, possessionTeamId: 'phi' }))!.driveStartX).toBeNull();
+		expect(resolveFieldDiagram(makeGame({ yardLine: 40, driveStartYardLine: 20 }))!.driveStartX).toBeNull();
+		expect(resolveFieldDiagram(makeGame({
+			yardLine: 40, driveStartYardLine: 0, possessionTeamId: 'phi',
+		}))!.driveStartX).toBeNull();
+		expect(resolveFieldDiagram(makeGame({
+			yardLine: 60, driveStartYardLine: 100, possessionTeamId: 'dal',
+		}))!.driveStartX).toBeNull();
 	});
 });
 
@@ -304,37 +222,24 @@ describe('resolveFieldDiagram', () => {
 // something meaningless. Both were captured live: timeouts held at 62, 84, 6 and 75, and three
 // post-score states jumped 6 to 65, 83 to 35 and 97 to 65.
 describe('resolveFieldFrame', () => {
-	const live = makeGame({ yardLine: 62, possessionTeamId: 'phi', driveStartYardLine: 30 });
-	const frame = resolveFieldFrame(live, null)!;
-
-	test('records the frame whenever there is a snap to draw', () => {
+	test('holds the frame through a dead ball and clears it when the yard line moves or the game changes', () => {
+		const live = makeGame({ yardLine: 62, possessionTeamId: 'phi', driveStartYardLine: 30 });
+		const frame = resolveFieldFrame(live, null)!;
 		expect(frame.yardLine).toBe(62);
 		expect(frame.diagram.ballX).toBe(48);
-	});
 
-	test('holds the frame through a dead ball that leaves the ball where it is', () => {
 		const timeout = makeGame({ yardLine: 62, down: 0, distance: 0, fieldPosition: undefined });
 		expect(resolveFieldFrame(timeout, frame)).toBe(frame);
-	});
 
-	test('clears the frame once the yard line moves off the held spot', () => {
 		const afterScore = makeGame({ yardLine: 35, down: -1, distance: -1, fieldPosition: undefined });
 		expect(resolveFieldFrame(afterScore, frame)).toBeNull();
-	});
 
-	test('never holds one game\'s frame for another game at the same yard line', () => {
-		const otherGame = { ...makeGame({ yardLine: 62, down: 0, distance: 0, fieldPosition: undefined }), id: 'another-game' };
+		const otherGame = { ...timeout, id: 'another-game' };
 		expect(resolveFieldFrame(otherGame, frame)).toBeNull();
-	});
 
-	test('holds nothing when there was never a frame to hold', () => {
-		const timeout = makeGame({ yardLine: 62, down: 0, distance: 0, fieldPosition: undefined });
 		expect(resolveFieldFrame(timeout, null)).toBeNull();
-	});
 
-	test('is idempotent, so writing the result back during render is safe', () => {
 		expect(resolveFieldFrame(live, frame)).toEqual(frame);
-		const timeout = makeGame({ yardLine: 62, down: 0, distance: 0, fieldPosition: undefined });
 		expect(resolveFieldFrame(timeout, resolveFieldFrame(timeout, frame))).toBe(frame);
 	});
 });

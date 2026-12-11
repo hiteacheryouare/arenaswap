@@ -34,15 +34,13 @@ describe('dominantColorFromPixels', () => {
 		]))).toBe('#008348');
 	});
 
-	test('gives up on a crest with no colour in it at all', () => {
+	test('gives up with null instead of guessing or throwing', () => {
 		expect(dominantColorFromPixels(pixels([
 			...opaque(255, 255, 255, 20),
 			...opaque(17, 17, 17, 20),
 		]))).toBeNull();
-	});
-
-	test('gives up on a fully transparent sample', () => {
 		expect(dominantColorFromPixels(pixels([[0, 0, 0, 0], [255, 0, 0, 10]]))).toBeNull();
+		expect(dominantColorFromPixels(new Uint8ClampedArray())).toBeNull();
 	});
 
 	test('collects near-identical shades into one colour rather than splitting them', () => {
@@ -52,9 +50,5 @@ describe('dominantColorFromPixels', () => {
 			...opaque(2, 133, 74, 2),
 			...opaque(200, 16, 46, 5),
 		]))).toBe('#018449');
-	});
-
-	test('reads an empty sample as no colour rather than throwing', () => {
-		expect(dominantColorFromPixels(new Uint8ClampedArray())).toBeNull();
 	});
 });

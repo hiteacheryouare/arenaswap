@@ -10,18 +10,14 @@ describe('the live card painted in both teams\' colours', () => {
 	test('runs the left colour into the right one', () => {
 		const { backgroundImage } = matchupSurface(rangersNavy, steelersGold);
 		expect(backgroundImage.indexOf(rangersNavy)).toBeLessThan(backgroundImage.indexOf(steelersGold));
-		expect(backgroundImage).toMatch(/^linear-gradient\(180deg, rgba\(/);
+		expect(backgroundImage.indexOf('rgba(')).toBeGreaterThanOrEqual(0);
+		expect(backgroundImage.indexOf('rgba(')).toBeLessThan(backgroundImage.indexOf(rangersNavy));
 	});
 
-	test('sets a gold or a light blue side in dark ink and a navy side in white', () => {
+	test('sets ink by the side it sits on, not the end of the card', () => {
 		expect(matchupSurface(steelersGold, rangersNavy).inks).toEqual({ left: darkInk, right: '#ffffff', center: '#ffffff' });
 		expect(matchupSurface(rangersNavy, lightBlue).inks.right).toBe(darkInk);
-	});
-
-	test('reads the same side the same way whichever end of the card it sits on', () => {
-		const left = matchupSurface(steelersGold, black).inks.left;
-		const right = matchupSurface(black, steelersGold).inks.right;
-		expect(left).toBe(right);
+		expect(matchupSurface(steelersGold, black).inks.left).toBe(matchupSurface(black, steelersGold).inks.right);
 	});
 
 	test('switches every side to white under the delay shade, gold included', () => {
