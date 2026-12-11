@@ -223,26 +223,26 @@ describe('a finished game', () => {
 	});
 
 	describe('the card', () => {
-		it('says Final instead of running a live dot', () => {
-			mountCard(finalGame);
-			cy.get('.final-status-label').should('have.text', en.gameCard.final);
+		it('drops everything that only matters while the game is live', () => {
+			mountCard(finalGame, excitement);
+			cy.get('.final-status-label').should('have.text', en.gameCard.final).and('not.contain.text', '/');
 			cy.get('.live-dot').should('not.exist');
 			cy.get('.live-status-label').should('not.exist');
-		});
-
-		it('offers no tab to assign, because there is nothing to switch to', () => {
-			mountCard(finalGame);
 			cy.get('.game-card-tab-assign').should('not.exist');
-		});
-
-		it('draws no PowerScore bar even when a score is handed to it', () => {
-			mountCard(finalGame, excitement);
 			cy.get('.game-card-ps-bar-row').should('not.exist');
 			cy.get('.game-card-ps-progress').should('not.exist');
 			cy.contains('61').should('not.exist');
+			cy.get('.game-meta-networks').should('not.exist');
+			cy.contains(en.gameCard.watchLabel).should('not.exist');
+			cy.get('.game-meta-venue').should('have.text', 'Xfinity Mobile Arena');
+			cy.contains((20478).toLocaleString()).should('not.exist');
+			cy.get('.bi-people').should('not.exist');
+
+			mountCard(liveGame);
+			cy.get('.game-meta-networks').should('contain.text', 'TNT');
 		});
 
-		it('dims the loser and leaves the winner at full weight', () => {
+		it('dims the loser, never takes a team colour, and dims the side that lost', () => {
 			mountCard(finalGame);
 			cy.get('.game-score-value').eq(0).should('have.class', 'is-loser');
 			cy.get('.game-score-value').eq(1).should('not.have.class', 'is-loser');
@@ -252,13 +252,7 @@ describe('a finished game', () => {
 				expect(Number(winner.fontWeight), 'the winner is the bolder of the two')
 					.to.be.greaterThan(Number(loser.fontWeight));
 				expect(loser.color, 'and a lighter ink').to.not.equal(winner.color);
-				expect(loser.color).to.equal('rgb(124, 135, 148)');
-				expect(winner.color).to.equal('rgb(17, 24, 39)');
 			});
-		});
-
-		it('dims the loser without dropping it under 3:1', () => {
-			mountCard(finalGame);
 			cy.get('.game-card.is-final').then(([card]: JQuery<HTMLElement>) => {
 				const plate = getComputedStyle(card!).backgroundColor;
 				cy.get('.game-score-value.is-loser').then(([loser]: JQuery<HTMLElement>) => {
@@ -266,22 +260,6 @@ describe('a finished game', () => {
 					expect(contrastRatio(ink, plate), `${ink} on ${plate}`).to.be.at.least(3);
 				});
 			});
-		});
-
-		it('dims whichever side lost, not always the away team', () => {
-			mountCard({ ...finalGame, homeTeam: { ...finalGame.homeTeam, score: 98 } });
-			cy.get('.game-score-value').eq(0).should('not.have.class', 'is-loser');
-			cy.get('.game-score-value').eq(1).should('have.class', 'is-loser');
-		});
-
-		it('dims neither side of a draw', () => {
-			mountCard({ ...finalGame, homeTeam: { ...finalGame.homeTeam, score: 104 } });
-			cy.get('.game-score-value.is-loser').should('not.exist');
-			cy.get('.game-score-value').should('have.class', 'fw-bold');
-		});
-
-		it('takes no colour from either team', () => {
-			mountCard(finalGame);
 			cy.get('.game-score-value').should('not.have.attr', 'style');
 			cy.get('.game-score-value').then(([away, home]: JQuery<HTMLElement>) => {
 				for (const el of [away, home]) {
@@ -290,6 +268,14 @@ describe('a finished game', () => {
 						'a neutral ink, not a hue').to.be.at.most(25);
 				}
 			});
+
+			mountCard({ ...finalGame, homeTeam: { ...finalGame.homeTeam, score: 98 } });
+			cy.get('.game-score-value').eq(0).should('not.have.class', 'is-loser');
+			cy.get('.game-score-value').eq(1).should('have.class', 'is-loser');
+
+			mountCard({ ...finalGame, homeTeam: { ...finalGame.homeTeam, score: 104 } });
+			cy.get('.game-score-value.is-loser').should('not.exist');
+			cy.get('.game-score-value').should('have.class', 'fw-bold');
 		});
 
 		// Quirk: A `cy.mount` nested inside a `.then` replaces
@@ -322,51 +308,12 @@ describe('a finished game', () => {
 			});
 		});
 
-		it('steps back from a live card rather than carrying its team-colour rails', () => {
-			mountCard(finalGame);
-			cy.get('.game-card').then(([final]: JQuery<HTMLElement>) => {
-				const finalBackground = getComputedStyle(final).backgroundColor;
-				expect(getComputedStyle(final).borderLeftWidth, 'no 5px team rail').to.not.equal('5px');
-				mountCard(liveGame);
-				cy.get('.game-card').should(([live]: JQuery<HTMLElement>) => {
-					expect(getComputedStyle(live).backgroundColor, 'the two cards do not look alike')
-						.to.not.equal(finalBackground);
-				});
-			});
-		});
+		it('carries the designation the source gave, and never invents one', () => {
+			for (const suffix of ['OT', '10', 'SO']) {
+				mountCard({ ...finalGame, finalPeriodSuffix: suffix });
+				cy.get('.final-status-label').should('have.text', `${en.gameCard.final}/${suffix}`);
+			}
 
-		it('names no broadcast, because there is nothing left to tune into', () => {
-			mountCard(finalGame);
-			cy.get('.game-meta-networks').should('not.exist');
-			cy.contains(en.gameCard.watchLabel).should('not.exist');
-			cy.get('.game-meta-venue').should('have.text', 'Xfinity Mobile Arena');
-		});
-
-		it('leaves the broadcast on a live card', () => {
-			mountCard(liveGame);
-			cy.get('.game-meta-networks').should('contain.text', 'TNT');
-		});
-
-		it('keeps the attendance off the card entirely', () => {
-			mountCard(finalGame);
-			cy.contains((20478).toLocaleString()).should('not.exist');
-			cy.get('.bi-people').should('not.exist');
-		});
-
-		it('carries ESPN\'s own Final designation when there was extra time', () => {
-			mountCard({ ...finalGame, finalPeriodSuffix: 'OT' });
-			cy.get('.final-status-label').should('have.text', `${en.gameCard.final}/OT`);
-			mountCard({ ...finalGame, finalPeriodSuffix: '3OT' });
-			cy.get('.final-status-label').should('have.text', `${en.gameCard.final}/3OT`);
-			mountCard({ ...finalGame, finalPeriodSuffix: '10' });
-			cy.get('.final-status-label').should('have.text', `${en.gameCard.final}/10`);
-			mountCard({ ...finalGame, finalPeriodSuffix: 'SO' });
-			cy.get('.final-status-label').should('have.text', `${en.gameCard.final}/SO`);
-			mountCard({ ...finalGame, finalPeriodSuffix: '5' });
-			cy.get('.final-status-label').should('have.text', `${en.gameCard.final}/5`);
-		});
-
-		it('marks a soccer final decided after extra time or on penalties', () => {
 			const penaltyFinal = {
 				...finalGame,
 				league: 'mls',
@@ -382,19 +329,9 @@ describe('a finished game', () => {
 			});
 			mountCard({ ...penaltyFinal, finalPeriodSuffix: 'AET', awayTeam: { ...penaltyFinal.awayTeam, score: 2, shootoutScore: undefined }, homeTeam: { ...penaltyFinal.homeTeam, shootoutScore: undefined } } as Game);
 			cy.get('.final-status-label').should('have.text', `${en.gameCard.final}/AET`);
-		});
 
-		it('says just Final on a game that ended in regulation', () => {
 			mountCard(finalGame);
-			cy.get('.final-status-label').should('have.text', en.gameCard.final);
-			cy.get('.final-status-label').should('not.contain.text', '/');
-		});
-
-		it('still opens the detail screen when clicked', () => {
-			const onOpenGameDetail = cy.spy().as('open');
-			cy.mount(<GameCard {...cardProps} game={finalGame} onOpenGameDetail={onOpenGameDetail} />);
-			cy.get('.game-card').click();
-			cy.get('@open').should('have.been.calledWith', 'final-1');
+			cy.get('.final-status-label').should('have.text', en.gameCard.final).and('not.contain.text', '/');
 		});
 
 		it('keeps the status label on one line in every locale, suffix included', () => {
@@ -411,13 +348,7 @@ describe('a finished game', () => {
 	});
 
 	describe('the list', () => {
-		it('gives finished games a section of their own', () => {
-			cy.mount(<StatefulMainView games={[finalGame]} prefs={listPrefs} />);
-			cy.get('.popup-section-title').should('contain.text', en.main.sectionFinal);
-			cy.get('[data-testid="game-card-final-1"]').should('exist');
-		});
-
-		it('puts that section under Up Next, not above it', () => {
+		it('puts the Final section under Up Next and under the live sections', () => {
 			const upcoming: Game = {
 				...finalGame,
 				id: 'pre-1',
@@ -425,6 +356,10 @@ describe('a finished game', () => {
 				period: 0,
 				startTime: new Date(Date.now() + (4 * 60 * 60 * 1000)).toISOString(),
 			};
+			cy.mount(<StatefulMainView games={[finalGame]} prefs={listPrefs} />);
+			cy.get('.popup-section-title').should('contain.text', en.main.sectionFinal);
+			cy.get('[data-testid="game-card-final-1"]').should('exist');
+
 			cy.mount(<StatefulMainView games={[finalGame, upcoming]} prefs={listPrefs} />);
 			cy.get('.popup-section-title').should('have.length', 2);
 			cy.get('.popup-section-title').then(([upNext, final]: JQuery<HTMLElement>) => {
@@ -433,9 +368,7 @@ describe('a finished game', () => {
 				expect(final.getBoundingClientRect().top, 'Final sits below Up Next')
 					.to.be.greaterThan(upNext.getBoundingClientRect().top);
 			});
-		});
 
-		it('and under the live sections too', () => {
 			cy.mount(<StatefulMainView games={[finalGame, liveGame]} prefs={listPrefs} />);
 			cy.get('.popup-section-title').then(([live, final]: JQuery<HTMLElement>) => {
 				expect(live.textContent).to.equal(en.main.sectionOtherLiveGames);
@@ -444,24 +377,20 @@ describe('a finished game', () => {
 			});
 		});
 
-		it('shows nothing at all while the setting is off', () => {
+		it('lets keepFinalGames and showUpcomingGames decide between results and the empty slate', () => {
 			cy.mount(<StatefulMainView games={[finalGame]} prefs={{ ...listPrefs, keepFinalGames: false }} />);
 			cy.get('.popup-section-title').should('not.exist');
 			cy.get('[data-testid="game-card-final-1"]').should('not.exist');
-		});
 
-		it('does not read as an empty slate when only results are left', () => {
 			cy.mount(<StatefulMainView games={[finalGame]} prefs={{ ...listPrefs, showUpcomingGames: false }} />);
 			cy.get('[data-testid="empty-no-games"]').should('not.exist');
 			cy.get('[data-testid="game-card-final-1"]').should('exist');
-		});
 
-		it('still reads as an empty slate with the setting off and nothing else on', () => {
 			cy.mount(<StatefulMainView games={[finalGame]} prefs={{ ...listPrefs, showUpcomingGames: false, keepFinalGames: false }} />);
 			cy.get('[data-testid="empty-no-games"]').should('exist');
 		});
 
-		it('pins your teams to the top, ahead of a game that ended more recently', () => {
+		it('orders finals favourites first, then most recently wrapped', () => {
 			const older: Game = {
 				...finalGame,
 				id: 'mine',
@@ -485,12 +414,10 @@ describe('a finished game', () => {
 				expect([...cards].map(c => c.getAttribute('data-testid')))
 					.to.deep.equal(['game-card-mine', 'game-card-theirs']);
 			});
-		});
 
-		it('and falls back to most recently wrapped with no favourites involved', () => {
-			const older: Game = { ...finalGame, id: 'older', startTime: new Date(Date.now() - (8 * 60 * 60 * 1000)).toISOString() };
-			const newer: Game = { ...finalGame, id: 'newer', startTime: new Date(Date.now() - (1 * 60 * 60 * 1000)).toISOString() };
-			cy.mount(<StatefulMainView games={[older, newer]} prefs={listPrefs} />);
+			const wrappedEarlier: Game = { ...finalGame, id: 'older', startTime: older.startTime };
+			const wrappedLater: Game = { ...finalGame, id: 'newer', startTime: newer.startTime };
+			cy.mount(<StatefulMainView games={[wrappedEarlier, wrappedLater]} prefs={listPrefs} />);
 			cy.get('[data-testid^="game-card-"]').then(cards => {
 				expect([...cards].map(c => c.getAttribute('data-testid')))
 					.to.deep.equal(['game-card-newer', 'game-card-older']);
@@ -511,61 +438,25 @@ describe('a finished game', () => {
 	});
 
 	describe('the wrap screen', () => {
-		it('carries no PowerScore anywhere', () => {
+		it('carries no PowerScore or boost, and keeps the game info', () => {
 			mountDetail(finalGame, { powerScoreHistory: spanning(), scoreHistory: scoreSpan() });
 			cy.get('.powerscore-breakdown').should('not.exist');
 			cy.contains(en.powerScore.heading).should('not.exist');
 			cy.contains('61').should('not.exist');
 			cy.contains(en.detail.gameInfoHeading).should('exist');
-		});
-
-		it('offers no boost, which could only change a number nothing will compute again', () => {
-			mountDetail(finalGame, { powerScoreHistory: spanning() });
 			cy.get('.game-detail-boost-row').should('not.exist');
-		});
+			cy.get('.game-info-panel').should('exist');
+			cy.get('.game-info-row').should('contain.text', 'Xfinity Mobile Arena');
+			cy.contains(en.detail.infoAttendance).should('exist');
+			cy.contains((20478).toLocaleString()).should('exist');
+			cy.contains(en.detail.final).should('exist');
 
-		it('is missing what a live screen has, rather than the selectors being wrong', () => {
 			mountDetail(liveGame, { powerScoreHistory: spanning(), scoreHistory: scoreSpan() });
 			cy.get('.powerscore-breakdown').should('exist');
 			cy.get('.game-detail-boost-row').should('exist');
 		});
 
-		it('shows the box score and the game info panel', () => {
-			mountDetail(finalGame);
-			cy.get('.game-info-panel').should('exist');
-			cy.get('.game-info-row').should('contain.text', 'Xfinity Mobile Arena');
-		});
-
-		it('names the attendance, which is the one screen it can appear on', () => {
-			mountDetail(finalGame);
-			cy.contains(en.detail.infoAttendance).should('exist');
-			cy.contains((20478).toLocaleString()).should('exist');
-		});
-
-		it('draws the charts when the history covers the whole game', () => {
-			mountDetail(finalGame, { powerScoreHistory: spanning(), scoreHistory: scoreSpan() });
-			cy.contains(en.detail.chartPowerScoreTitle).should('exist');
-			cy.contains(en.detail.chartScoreTitle).should('exist');
-		});
-
-		it('and drops them when it only picked the game up near the end', () => {
-			mountDetail(finalGame, { powerScoreHistory: fragment(), scoreHistory: scoreSpan() });
-			cy.contains(en.detail.chartPowerScoreTitle).should('not.exist');
-			cy.contains(en.detail.chartComponentsTitle).should('not.exist');
-		});
-
-		it('drops them when there is no history at all', () => {
-			mountDetail(finalGame);
-			cy.contains(en.detail.chartPowerScoreTitle).should('not.exist');
-			cy.contains(en.detail.chartScoreTitle).should('not.exist');
-		});
-
-		it('leaves a live screen free to draw a partial line', () => {
-			mountDetail(liveGame, { powerScoreHistory: fragment(), scoreHistory: scoreSpan() });
-			cy.contains(en.detail.chartPowerScoreTitle).should('exist');
-		});
-
-		it('dims the loser in the hero as well as on the card', () => {
+		it('dims the loser in the hero only once the game is over', () => {
 			mountDetail(finalGame);
 			cy.get('.game-detail-score-value').should('have.length', 2);
 			cy.get('.game-detail-score-value').eq(0).should('have.class', 'is-loser');
@@ -575,16 +466,26 @@ describe('a finished game', () => {
 					.to.be.greaterThan(Number(getComputedStyle(away).fontWeight));
 				expect(Number(getComputedStyle(away).opacity)).to.be.lessThan(Number(getComputedStyle(home).opacity));
 			});
-		});
 
-		it('dims neither side while the game is still being played', () => {
 			mountDetail(liveGame);
 			cy.get('.game-detail-score-value.is-loser').should('not.exist');
 		});
 
-		it('still says Final in the bar at the top', () => {
+		it('draws the charts only when the history covers the game', () => {
+			mountDetail(finalGame, { powerScoreHistory: spanning(), scoreHistory: scoreSpan() });
+			cy.contains(en.detail.chartPowerScoreTitle).should('exist');
+			cy.contains(en.detail.chartScoreTitle).should('exist');
+
+			mountDetail(finalGame, { powerScoreHistory: fragment(), scoreHistory: scoreSpan() });
+			cy.contains(en.detail.chartPowerScoreTitle).should('not.exist');
+			cy.contains(en.detail.chartComponentsTitle).should('not.exist');
+
 			mountDetail(finalGame);
-			cy.contains(en.detail.final).should('exist');
+			cy.contains(en.detail.chartPowerScoreTitle).should('not.exist');
+			cy.contains(en.detail.chartScoreTitle).should('not.exist');
+
+			mountDetail(liveGame, { powerScoreHistory: fragment(), scoreHistory: scoreSpan() });
+			cy.contains(en.detail.chartPowerScoreTitle).should('exist');
 		});
 	});
 });

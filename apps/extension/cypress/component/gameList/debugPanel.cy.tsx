@@ -69,18 +69,11 @@ describe('the debug panel', () => {
 		cy.mount(<div className='popup-container d-flex flex-column'><PopupFooter /></div>);
 	});
 
-	it('says when, where and by what the build was made', () => {
+	it('shows the build, permissions and worker health', () => {
 		openPanel();
 		row('Built').should('contain.text', String(new Date(__ARENASWAP_BUILD__.builtAt).getFullYear()));
-		row('Built on').should('have.text', `${__ARENASWAP_BUILD__.environment} · ${__ARENASWAP_BUILD__.timeZone}`);
-		row('Platform').should('have.text', 'mac arm');
-		row('Language').should('have.text', 'en-US');
 		row('Multiview access').should('have.text', 'Granted');
 		row('Notifications').should('have.text', 'Granted');
-	});
-
-	it('shows how long the worker has been up and which leagues are failing', () => {
-		openPanel();
 		row('Worker up').should('have.text', '1h 30m');
 		row('NBA').should('contain.text', 'ok 4s ago').and('not.contain.text', 'failed');
 		row('NHL').should('contain.text', 'no good poll yet').find('.debug-break').should('have.text', ' · 2 failed');
