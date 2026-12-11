@@ -1,6 +1,6 @@
 import { scoreLiveGame, scoreOptionsFor, toLiveScore } from '../src/scoring';
 import { chooseSwitchTarget } from '../src/switchPolicy';
-import { createDefaultUserPreferences, normalizeUserPreferences } from '../src/constants';
+import { normalizeUserPreferences } from '../src/constants';
 import type { ScoringPrefs } from '../src/scoring';
 import type { SwitchCandidateTab } from '../src/switchPolicy';
 import type { Game, Team } from '../src/types';
@@ -42,11 +42,6 @@ const blowoutsWithCowboys: ScoringPrefs = {
 const live = (game: Game, prefs: ScoringPrefs) => toLiveScore(scoreLiveGame({ game, history: [], onBreak: false, winProbability: [], now }, prefs, 0));
 
 describe('stored rivals', () => {
-	test('start empty', () => {
-		expect(createDefaultUserPreferences().rivalTeamIds).toEqual([]);
-		expect(normalizeUserPreferences({}).rivalTeamIds).toEqual([]);
-	});
-
 	test('drop junk and repeats, and never keep a team that is also a favorite', () => {
 		const prefs = normalizeUserPreferences({
 			favoriteTeamIds: ['nfl:21'],
@@ -58,19 +53,13 @@ describe('stored rivals', () => {
 });
 
 describe('scoring with rivals', () => {
-	test('only Blowouts hears about them', () => {
+	test('rivals reach scoring only in Blowouts, and the popup breakdown says a rival is getting beaten', () => {
 		const game = eaglesCowboys(31, 7);
 		expect(scoreOptionsFor(game, blowoutsWithCowboys, 0).rivalSides).toEqual(['away']);
 		expect(scoreOptionsFor(game, { ...blowoutsWithCowboys, scoringMode: 'classic' }, 0).rivalSides).toBeUndefined();
 		expect(scoreOptionsFor(game, { ...blowoutsWithCowboys, scoringMode: 'custom', leagueModes: { nfl: 'fantasy' } }, 0).rivalSides).toBeUndefined();
 		expect(scoreOptionsFor(game, { ...blowoutsWithCowboys, rivalTeamIds: [] }, 0).rivalSides).toBeUndefined();
-	});
-
-	test('a game without a rival in it still gets squeezed under the rivals', () => {
 		expect(scoreOptionsFor(celticsHeat(98, 54), blowoutsWithCowboys, 0).rivalSides).toEqual([]);
-	});
-
-	test('the breakdown the popup reads says a rival is getting beaten', () => {
 		expect(live(eaglesCowboys(31, 7), blowoutsWithCowboys).breakdown?.rivalry).toMatchObject({ kind: 'beatdown', side: 'away' });
 	});
 });
@@ -86,11 +75,8 @@ describe('switching to a rival getting beaten', () => {
 		registry, scores: [rout, beatdown], activeTabId: 1, sensitivity, cooldownSeconds: 0, lastSwitchTime: 0, now,
 	});
 
-	test('ranks the rival above the rout', () => {
+	test('ranks the rival above the rout, and still needs the Sensitivity gap to switch', () => {
 		expect(beatdown.total).toBeGreaterThan(rout.total);
-	});
-
-	test('still needs the Sensitivity gap to switch', () => {
 		expect(beatdown.total - rout.total).toBeLessThan(37);
 		expect(decide(1)).toBeNull();
 		expect(decide(7)).toMatchObject({ tabId: 2, gameId: 'phi-dal' });

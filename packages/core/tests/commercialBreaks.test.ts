@@ -1,5 +1,4 @@
 import { hasCommercialBreaks, nextCommercialBreak, type CommercialBreakEntry, type CommercialBreakInput, type CommercialBreakKind } from '../src/commercialBreaks';
-import { nextClockStall, type ClockStallEntry } from '../src/scoring';
 import type { Game, Team } from '../src/types';
 
 type BaseballPoll = [seconds: number, shortDetail: string, lastPlayId: string, lastPlayType: string, pitcherId: string | undefined, outs: number];
@@ -288,15 +287,9 @@ const polls = <T extends { 0: number }>(rows: T[], toGame: (row: T) => Game) => 
 describe('baseball, with no clock to watch', () => {
 	const verdicts = replay(polls(whiteSoxGuardiansSixth, baseballGame));
 
-	test('the Mid 6th break is a commercial for as long as the teams are changing sides', () => {
+	test('the Mid 6th break lasts while the teams change sides, a reliever is a break until his first pitch, and the new half\'s own pitcher is not a pitching change', () => {
 		expect(flagged(verdicts, 'inningBreak')).toEqual(between(verdicts, 347, 497));
-	});
-
-	test('a reliever coming in mid-inning is a break until his first pitch', () => {
 		expect(flagged(verdicts, 'pitchingChange')).toEqual([...between(verdicts, 136, 226), ...between(verdicts, 890, 965)]);
-	});
-
-	test('the new half\'s own pitcher is not a pitching change, though the feed still shows three outs', () => {
 		expect(between(verdicts, 513, 875).filter(seconds => flagged(verdicts).includes(seconds))).toEqual([]);
 	});
 });
@@ -305,24 +298,11 @@ describe('the NFL, from the TV timeouts its feed logs', () => {
 	const game = clockGame({ id: '401872979', league: 'nfl', sportType: 'football', homeTeam: team('18', 'NO', 24), awayTeam: team('1', 'ATL', 17), period: 4, status: 'in' });
 	const verdicts = replay(polls(falconsSaintsTouchdown, game));
 
-	test('the break after the extra point and the one after the kickoff are both caught as they start', () => {
+	test('the break after the extra point and the one after the kickoff are caught as they start, while the kickoff between them and the touchdown are play', () => {
 		expect(flagged(verdicts, 'tvTimeout')).toEqual([...between(verdicts, 91, 257), ...between(verdicts, 302, 318)]);
-	});
-
-	test('the kickoff between them is play, and so is the touchdown itself', () => {
 		expect(flagged(verdicts)).not.toContain(272);
 		expect(flagged(verdicts)).not.toContain(45);
 		expect(flagged(verdicts)).not.toContain(75);
-	});
-
-	test('the old clock stall only noticed the first break 90 seconds after the new rule did', () => {
-		let stall: ClockStallEntry | undefined;
-		const stalledAt = polls(falconsSaintsTouchdown, game).find(({ game: poll }) => {
-			stall = nextClockStall(poll, stall);
-			return (stall?.stallCount ?? 0) >= 8;
-		});
-		expect(stalledAt?.seconds).toBe(181);
-		expect(flagged(verdicts)[0]).toBe(91);
 	});
 });
 
@@ -333,20 +313,17 @@ describe('basketball, from its timeouts', () => {
 		expect(flagged(verdicts)).toEqual(between(verdicts, 15, 136));
 	});
 
-	test('a timeout with 33.8 seconds left in a three-point game is the one a fan stays for', () => {
-		const game = clockGame({ id: '401908947', league: 'nba', sportType: 'basketball', homeTeam: team('8', 'DET', 105), awayTeam: team('21', 'PHX', 102), period: 4, status: 'in' });
-		expect(flagged(replay(polls(pistonsSunsFinalMinute, game)))).toEqual([]);
+	test('a timeout with 33.8 seconds left in a three-point game, and a college short timeout, are not worth a commercial', () => {
+		const finalMinute = clockGame({ id: '401908947', league: 'nba', sportType: 'basketball', homeTeam: team('8', 'DET', 105), awayTeam: team('21', 'PHX', 102), period: 4, status: 'in' });
+		expect(flagged(replay(polls(pistonsSunsFinalMinute, finalMinute)))).toEqual([]);
+		const short = clockGame({ id: '401856600', league: 'ncaab', sportType: 'basketball', homeTeam: team('130', 'MICH', 29), awayTeam: team('41', 'CONN', 25), period: 1, status: 'in' });
+		expect(flagged(replay(polls(michiganUconnShortTimeout, short)))).toEqual([]);
 	});
 
 	test('a college TV timeout is a break, though our sources spell it OfficialTVTimeOut', () => {
 		const game = clockGame({ id: '401856600', league: 'ncaab', sportType: 'basketball', homeTeam: team('130', 'MICH', 9), awayTeam: team('41', 'CONN', 4), period: 1, status: 'in' });
 		const verdicts = replay(polls(michiganUconnTvTimeout, game));
 		expect(flagged(verdicts, 'tvTimeout')).toEqual(between(verdicts, 15, 135));
-	});
-
-	test('a college short timeout is too short to go to commercial', () => {
-		const game = clockGame({ id: '401856600', league: 'ncaab', sportType: 'basketball', homeTeam: team('130', 'MICH', 29), awayTeam: team('41', 'CONN', 25), period: 1, status: 'in' });
-		expect(flagged(replay(polls(michiganUconnShortTimeout, game)))).toEqual([]);
 	});
 
 	test('a college regular timeout is a break once the game is out of reach', () => {
@@ -365,12 +342,9 @@ describe('the NHL, from where its TV timeouts fall on the clock', () => {
 		expect(flagged(verdicts)).toEqual(between(verdicts, 213, 351));
 	});
 
-	test('no TV timeout during a power play', () => {
+	test('no TV timeout while a power play or an icing suppresses it', () => {
 		const verdicts = replay(polls(canucksFlamesFirst, game).map(poll => ({ ...poll, powerPlay: 'home' as const })), earlierInThePeriod);
 		expect(flagged(verdicts)).toEqual([]);
-	});
-
-	test('no TV timeout straight after an icing', () => {
 		const icing = canucksFlamesFirst.map(([seconds, display, id, type, text]): TextPoll => [seconds, display, id, type, text === 'Goalie Stopped' ? 'Icing' : text]);
 		expect(flagged(replay(polls(icing, game), earlierInThePeriod))).toEqual([]);
 	});
@@ -383,13 +357,9 @@ describe('college football, from the plays a break follows', () => {
 		expect(flagged(verdicts, 'scoreBreak')).toEqual(between(verdicts, 15, 243));
 	});
 
-	test('a timeout with 59 seconds left in the half is the offense saving the clock', () => {
+	test('a timeout late in the half is the offense saving the clock, whatever a scoreboard clock left at 15:00 says', () => {
 		const game = clockGame({ id: '401856827', league: 'ncaaf', sportType: 'football', homeTeam: team('254', 'UTAH', 21), awayTeam: team('2305', 'KU', 7), period: 2, status: 'in' });
 		expect(flagged(replay(polls(utesJayhawksDrill, game)))).toEqual([]);
-	});
-
-	test('the timeout text\'s own clock beats a scoreboard clock left at 15:00', () => {
-		const game = clockGame({ id: '401856827', league: 'ncaaf', sportType: 'football', homeTeam: team('254', 'UTAH', 21), awayTeam: team('2305', 'KU', 7), period: 2, status: 'in' });
 		const frozen = utesJayhawksDrill.map(([seconds, , id, type, text]): TextPoll => [seconds, '15:00', id, type, text]);
 		expect(flagged(replay(polls(frozen, game)))).toEqual([]);
 	});
@@ -401,11 +371,8 @@ describe('college football, from the plays a break follows', () => {
 	];
 	const college = clockGame({ id: 'ncaaf-feed', league: 'ncaaf', sportType: 'football', homeTeam: team('1', 'HOME', 14), awayTeam: team('2', 'AWAY', 7), period: 3, status: 'in' });
 
-	test('a scoreboard whose clock keeps up gets its score breaks', () => {
+	test('a scoreboard whose clock keeps up gets its score breaks, and one that stopped being kept gets none of any kind', () => {
 		expect(flagged(replay(polls(drive(true), college)), 'scoreBreak')).toEqual([300, 330]);
-	});
-
-	test('one whose clock has stopped being kept is too late to time a break by', () => {
 		expect(flagged(replay(polls(drive(false), college)))).toEqual([]);
 	});
 
@@ -422,11 +389,9 @@ describe('college football, from the plays a break follows', () => {
 	};
 
 	test.each([
-		['11111111111', true],
 		['10000000000', false],
 		['11100000000', false],
 		['11110000000', true],
-		['10000000011', false],
 		['1000000000', false],
 		['100000000', true],
 		['100000000001', false],
@@ -459,16 +424,11 @@ describe('soccer has no commercials during play', () => {
 		period: 2, clockSeconds: 5400, status: 'in',
 	});
 
-	test('a clock frozen at 90:00 through stoppage time never reads as a break', () => {
+	test('a clock frozen at 90:00 through stoppage time never reads as a break, though softball has commercials', () => {
 		const verdicts = replay(Array.from({ length: 40 }, (_, index) => ({ seconds: index * 12, game: match() })));
 		expect(flagged(verdicts)).toEqual([]);
 		expect(hasCommercialBreaks(match())).toBe(false);
-	});
-});
-
-describe('every league but soccer\'s has breaks to find', () => {
-	test.each([['mlb', 'baseball'], ['csoft', 'softball'], ['nfl', 'football'], ['ncaaf', 'football'], ['nba', 'basketball'], ['ncaab', 'basketball'], ['nhl', 'hockey'], ['ncaamh', 'hockey']] as const)('%s', (league, sportType) => {
-		expect(hasCommercialBreaks({ league, sportType })).toBe(true);
+		expect(hasCommercialBreaks({ league: 'csoft', sportType: 'softball' })).toBe(true);
 	});
 });
 

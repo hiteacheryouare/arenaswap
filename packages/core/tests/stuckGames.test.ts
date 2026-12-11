@@ -46,16 +46,10 @@ describe('isStuckLive', () => {
 		expect(isStuckLive(live(), { ...progress, since: progress.since + 1 }, pastWrap)).toBe(false);
 	});
 
-	test('a quiet game still inside its expected window is not stuck, however long the quiet', () => {
+	test('a game is not stuck inside its window, while delayed, or before anyone watched it move', () => {
 		const insideWindow = start + sportWrapAllowanceMs.basketball - minute;
 		expect(isStuckLive(live(), { key: 'k', since: start }, insideWindow)).toBe(false);
-	});
-
-	test('a delayed game is never stuck, because a delay is meant to be quiet', () => {
 		expect(isStuckLive(live({ delayed: true }), { key: 'k', since: start }, pastWrap + stuckQuietMs)).toBe(false);
-	});
-
-	test('a game nobody has watched move yet is not stuck', () => {
 		expect(isStuckLive(live(), undefined, pastWrap + stuckQuietMs)).toBe(false);
 	});
 });
