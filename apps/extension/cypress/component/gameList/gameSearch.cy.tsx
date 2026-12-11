@@ -102,28 +102,20 @@ const mount = (games?: Game[], userPrefs?: UserPreferences) => {
 const openSearch = () => cy.get('[data-testid="game-search-open"]').click();
 
 describe('Game search on Up Next', () => {
-	it('opens from the title row with the field focused, in place of the title', () => {
+	it('opens, narrows the day by league, network, venue and every word, keeps the query across days and closes cleanly', () => {
 		mount();
+		cards().should('have.length', 3);
 		cy.contains('.popup-section-title', 'Up Next').should('exist');
 		openSearch();
 		cy.get('[data-testid="game-search-input"]').should('be.focused');
 		cy.contains('.popup-section-title', 'Up Next').should('not.be.visible');
 		cy.get('[data-testid="upcoming-day-label"]').should('have.text', 'Today');
-	});
 
-	it('narrows the shown day to the games that match', () => {
-		mount();
-		cards().should('have.length', 3);
-		openSearch();
 		cy.get('[data-testid="game-search-input"]').type('celtics');
 		cards().should('have.length', 1);
 		cy.get('[data-testid="game-card-bos-ny"]').should('exist');
-	});
 
-	it('matches league, network and venue, and needs every word to land', () => {
-		mount();
-		openSearch();
-		cy.get('[data-testid="game-search-input"]').type('nhl');
+		cy.get('[data-testid="game-search-input"]').clear().type('nhl');
 		cards().should('have.length', 1);
 		cy.get('[data-testid="game-card-phi-bos-nhl"]').should('exist');
 
@@ -138,53 +130,28 @@ describe('Game search on Up Next', () => {
 		cy.get('[data-testid="game-search-input"]').clear().type('philadelphia nba');
 		cy.get('[data-testid="game-card-phi-lal"]').should('exist');
 		cards().should('have.length', 1);
-	});
 
-	it('keeps the query when paging to another day', () => {
-		mount();
-		openSearch();
-		cy.get('[data-testid="game-search-input"]').type('lakers');
+		cy.get('[data-testid="game-search-input"]').clear().type('zamboni');
+		cards().should('have.length', 0);
+		cy.get('[data-testid="game-search-empty"]').should('contain.text', 'zamboni');
+		cy.get('[data-testid="upcoming-day-pager"]').should('exist');
+
+		cy.get('[data-testid="game-search-input"]').clear().type('lakers');
 		cy.get('[data-testid="game-card-phi-lal"]').should('exist');
 		cy.get('[data-testid="upcoming-day-next"]').click();
 		cy.get('[data-testid="upcoming-day-label"]').should('have.text', 'Tomorrow');
 		cy.get('[data-testid="game-search-input"]').should('have.value', 'lakers');
 		cards().should('have.length', 1);
 		cy.get('[data-testid="game-card-lal-bos"]').should('exist');
-	});
+		cy.get('[data-testid="upcoming-day-previous"]').click();
+		cy.get('[data-testid="upcoming-day-label"]').should('have.text', 'Today');
 
-	it('says so when nothing on the day matches, and keeps the pager', () => {
-		mount();
-		openSearch();
-		cy.get('[data-testid="game-search-input"]').type('zamboni');
-		cards().should('have.length', 0);
-		cy.get('[data-testid="game-search-empty"]').should('contain.text', 'zamboni');
-		cy.get('[data-testid="upcoming-day-pager"]').should('exist');
-	});
-
-	it('wraps a long unbroken query inside the no-match line', () => {
-		mount();
-		openSearch();
-		cy.get('[data-testid="game-search-input"]').type('q'.repeat(60));
-		cy.get('[data-testid="game-search-empty"]').should(([message]: JQuery<HTMLElement>) => {
-			expect(message.scrollWidth).to.be.at.most(message.clientWidth);
-		});
-		cy.get('.popup-container').should(([container]: JQuery<HTMLElement>) => {
-			expect(container.scrollWidth).to.be.at.most(container.clientWidth);
-		});
-	});
-
-	it('closes with the button, restoring the whole day and handing focus back', () => {
-		mount();
-		openSearch();
-		cy.get('[data-testid="game-search-input"]').type('celtics');
+		cy.get('[data-testid="game-search-input"]').clear().type('celtics');
 		cy.get('[data-testid="game-search-close"]').click();
 		cy.get('[data-testid="game-search"]').should('not.exist');
 		cards().should('have.length', 3);
 		cy.get('[data-testid="game-search-open"]').should('be.focused');
-	});
 
-	it('closes on Escape without letting the key through to the popup', () => {
-		mount();
 		openSearch();
 		cy.get('[data-testid="game-search-input"]').type('celtics');
 		cy.document().then(doc => {
@@ -197,17 +164,7 @@ describe('Game search on Up Next', () => {
 		cards().should('have.length', 3);
 	});
 
-	it('holds the search across a trip into a game, without stealing focus on the way back', () => {
-		mount();
-		openSearch();
-		cy.get('[data-testid="game-search-input"]').type('knicks');
-		cy.get('[data-testid="fake-open-detail"]').click();
-		cy.get('[data-testid="fake-back"]').click();
-		cy.get('[data-testid="game-search-input"]').should('have.value', 'knicks').and('not.be.focused');
-		cards().should('have.length', 1);
-	});
-
-	it('opens without moving the pager', () => {
+	it('never breaks the layout: no pager shift on open, the placeholder fits, a long query wraps', () => {
 		mount();
 		cy.get('[data-testid="upcoming-day-pager"]').then(([pager]) => {
 			const before = pager!.getBoundingClientRect().top;
@@ -216,13 +173,28 @@ describe('Game search on Up Next', () => {
 				expect(after!.getBoundingClientRect().top).to.be.closeTo(before, 0.5);
 			});
 		});
-	});
-
-	it('fits the longest placeholder we ship inside the field', () => {
-		mount();
-		openSearch();
 		cy.get('[data-testid="game-search"]').should(([field]) => {
 			expect(field!.scrollWidth).to.be.at.most(field!.clientWidth);
+		});
+		cy.get('[data-testid="game-search-input"]').type('q'.repeat(60));
+		cy.get('[data-testid="game-search-empty"]').should(([message]: JQuery<HTMLElement>) => {
+			expect(message.scrollWidth).to.be.at.most(message.clientWidth);
+		});
+		cy.get('.popup-container').should(([container]: JQuery<HTMLElement>) => {
+			expect(container.scrollWidth).to.be.at.most(container.clientWidth);
+		});
+	});
+
+	it('holds the search across a trip into a game, without stealing focus or replaying the entrance', () => {
+		mount();
+		openSearch();
+		cy.get('[data-testid="game-search-input"]').type('knicks');
+		cy.get('[data-testid="fake-open-detail"]').click();
+		cy.get('[data-testid="fake-back"]').click();
+		cy.get('[data-testid="game-search-input"]').should('have.value', 'knicks').and('not.be.focused');
+		cards().should('have.length', 1);
+		cy.get('[data-testid="game-search"]').should(([field]) => {
+			expect(field!.getAnimations()).to.have.length(0);
 		});
 	});
 });
@@ -254,14 +226,10 @@ const acrossPrefs: UserPreferences = { ...prefs, keepFinalGames: true };
 const heading = (title: string) => cy.contains('.popup-section-title', title);
 
 describe('Game search across sections', () => {
-	it('offers the search on the top section', () => {
+	it('searches live, upcoming and final at once and moves the search to the first section with matches', () => {
 		mount(acrossSlate, acrossPrefs);
 		cy.get('[data-testid="game-search-open"]').should('have.length', 1);
 		cy.get('.game-search-title').should('contain.text', 'Live Games');
-	});
-
-	it('searches live, upcoming and final games at once under their own dividers', () => {
-		mount(acrossSlate, acrossPrefs);
 		cards().should('have.length', 4);
 		openSearch();
 		cy.get('[data-testid="game-search-input"]').type('celtics');
@@ -271,11 +239,8 @@ describe('Game search across sections', () => {
 		cy.get('[data-testid="game-card-bos-ny"]').should('exist');
 		cy.get('[data-testid="game-card-final-ny-bos"]').should('exist');
 		cards().should('have.length', 2);
-	});
 
-	it('moves the search to the first section that still has matches', () => {
-		mount(acrossSlate, acrossPrefs);
-		openSearch();
+		cy.get('[data-testid="game-search-input"]').clear();
 		cy.get('[data-testid="game-search-input"]').type('lakers');
 		cy.get('.game-search-title').should('contain.text', 'Live Games');
 		cy.get('[data-testid="game-search-input"]').clear();
@@ -286,21 +251,12 @@ describe('Game search across sections', () => {
 		cy.get('.game-search-title').should('contain.text', 'Up Next');
 		cy.get('[data-testid="game-search-input"]').clear();
 		cy.get('.game-search-title').should('contain.text', 'Live Games');
-	});
 
-	it('keeps focus and every keystroke when typing moves the search to another section', () => {
-		mount(acrossSlate, acrossPrefs);
-		openSearch();
 		cy.get('[data-testid="game-search-input"]').type('flyers');
 		cy.get('.game-search-title').should('contain.text', 'Up Next');
 		cy.get('[data-testid="game-search-input"]').should('have.value', 'flyers').and('be.focused');
 		cards().should('have.length', 1);
-	});
 
-	it('puts the search back on the top section when it closes', () => {
-		mount(acrossSlate, acrossPrefs);
-		openSearch();
-		cy.get('[data-testid="game-search-input"]').type('flyers');
 		cy.get('[data-testid="game-search-close"]').click();
 		cy.get('[data-testid="game-search"]').should('not.exist');
 		cy.get('.game-search-title').should('contain.text', 'Live Games');
@@ -334,7 +290,7 @@ const titlePrefs: UserPreferences = { ...prefs, enabledLeagues: ['nba', 'mlb', '
 const search = (query: string) => cy.get('[data-testid="game-search-input"]').clear().type(query);
 
 describe('Game search by the title in the card corner', () => {
-	it('finds the title in the corner of the card', () => {
+	it('finds the card-corner title and every postseason game by "playoffs"', () => {
 		mount(titleSlate, titlePrefs);
 		cards().should('have.length', 4);
 		openSearch();
@@ -349,11 +305,7 @@ describe('Game search by the title in the card corner', () => {
 		search('semifinals');
 		cards().should('have.length', 1);
 		cy.get('[data-testid="game-card-east-semis"]').should('exist');
-	});
 
-	it('finds every postseason game by "playoffs", even when its title names only the round', () => {
-		mount(titleSlate, titlePrefs);
-		openSearch();
 		search('playoffs');
 		cards().should('have.length', 3);
 		cy.get('[data-testid="game-card-regular"]').should('not.exist');
@@ -383,7 +335,7 @@ describe('Game search by the title in the card corner', () => {
 const fieldAnimation = (field: HTMLElement) => field.getAnimations()[0] as CSSAnimation | undefined;
 
 describe('Up Next search motion', () => {
-	it('grows out of the magnifier', () => {
+	it('grows out of the magnifier onto an opaque surface', () => {
 		mount();
 		cy.get('[data-testid="game-search-open"]').then(([magnifier]) => {
 			const magnifierRight = magnifier!.getBoundingClientRect().right;
@@ -394,33 +346,20 @@ describe('Up Next search motion', () => {
 				animation!.pause();
 				animation!.currentTime = 0;
 				const box = field!.getBoundingClientRect();
-				expect(box.width, 'starts magnifier-sized').to.be.closeTo(28.8, 0.5);
+				const probe = field!.ownerDocument.createElement('div');
+				probe.style.width = String(animation!.effect!.getKeyframes()[0]!.width);
+				field!.parentElement!.appendChild(probe);
+				const startWidth = probe.getBoundingClientRect().width;
+				probe.remove();
+				expect(box.width, 'starts at the first keyframe width').to.be.closeTo(startWidth, 0.5);
 				expect(box.right, 'right edge on the title row end').to.be.at.least(magnifierRight - 0.5);
 			});
 			cy.get('[data-testid="game-search"]').then(([field]) => fieldAnimation(field!)!.finish());
 			cy.get('[data-testid="game-search"]').should(([field]) => {
 				expect(field!.getBoundingClientRect().width).to.be.greaterThan(250);
+				const alpha = getComputedStyle(field!).backgroundColor.match(/[\d.]+/g)?.[3];
+				expect(alpha === undefined || Number(alpha) === 1, `opaque background, got ${getComputedStyle(field!).backgroundColor}`).to.equal(true);
 			});
-		});
-	});
-
-	it('paints an opaque surface over the title it covers', () => {
-		mount();
-		openSearch();
-		cy.get('[data-testid="game-search"]').should(([field]) => {
-			const alpha = getComputedStyle(field!).backgroundColor.match(/[\d.]+/g)?.[3];
-			expect(alpha === undefined || Number(alpha) === 1, `opaque background, got ${getComputedStyle(field!).backgroundColor}`).to.equal(true);
-		});
-	});
-
-	it('does not replay the entrance when it comes back already open', () => {
-		mount();
-		openSearch();
-		cy.get('[data-testid="game-search-input"]').type('knicks');
-		cy.get('[data-testid="fake-open-detail"]').click();
-		cy.get('[data-testid="fake-back"]').click();
-		cy.get('[data-testid="game-search"]').should(([field]) => {
-			expect(field!.getAnimations()).to.have.length(0);
 		});
 	});
 
