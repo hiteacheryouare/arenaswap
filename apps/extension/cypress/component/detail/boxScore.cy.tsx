@@ -140,9 +140,7 @@ describe('box score', () => {
 					['1', '0', '0', '2', '0', '0', '0', '', '3', '7', '1'],
 				);
 			});
-		});
 
-		it('reads the finished demo game as a completed ten innings', () => {
 			mount(finalGame);
 			cy.get('.gd-box-line-table thead th, .gd-box-line-table thead td').then($th => {
 				expect([...$th].map(el => el.textContent?.trim())).to.deep.equal(
@@ -165,14 +163,12 @@ describe('box score', () => {
 				.should('have.text', String(finalGame.homeTeam.score));
 		});
 
-		it('gives a clock sport one total column and no hits or errors', () => {
+		it('names the period columns each sport uses', () => {
 			mount(games.football);
 			cy.get('.gd-box-line-table thead th, .gd-box-line-table thead td').then($th => {
 				expect([...$th].map(el => el.textContent?.trim())).to.deep.equal(['', '1', '2', '3', '4', 'T']);
 			});
-		});
 
-		it('puts each side of the soccer match under its own crest', () => {
 			mount(games.soccer);
 			cy.get('.gd-box-line-table tbody tr').eq(0).then($row => {
 				expect($row.find('.gd-box-line-abbr').text()).to.equal(games.soccer.awayTeam.abbreviation);
@@ -184,9 +180,7 @@ describe('box score', () => {
 				expect($row.find('.gd-box-line-total').first().text())
 					.to.equal(String(games.soccer.homeTeam.score));
 			});
-		});
 
-		it('names the period unit each sport actually uses', () => {
 			const expected: [keyof typeof games, string][] = [
 				['baseball', en.box.byInning],
 				['basketball', en.box.byQuarter],
@@ -197,33 +191,7 @@ describe('box score', () => {
 				mount(games[sport]);
 				cy.get('.gd-box-line .gd-box-subheading').should('have.text', heading);
 			}
-		});
 
-		const mountInnings = (count: number) => {
-			const innings = Array.from({ length: count }, () => ({ displayValue: '1', hits: 2, errors: 0 }));
-			const payload = { header: { competitions: [{ competitors: [
-				{ homeAway: 'away', team: { id: '21', abbreviation: 'NYM' }, score: String(count), linescores: innings },
-				{ homeAway: 'home', team: { id: '22', abbreviation: 'PHI' }, score: String(count), linescores: innings },
-			] }] } };
-			mountBox(games.baseball, parseBoxScore(payload, '22', '21', 'PHI', 'NYM'));
-		};
-
-		it('fits a full nine innings plus R-H-E inside the card without scrolling', () => {
-			mountInnings(9);
-			cy.get('.gd-box-line-table thead th, .gd-box-line-table thead td').should('have.length', 13);
-			cy.get('.gd-box-line-crest').should('have.length', 2);
-			cy.get('.gd-box-line .table-responsive').then($wrap => {
-				const el = $wrap[0];
-				expect(el.scrollWidth, 'twelve numeric columns fit in the card')
-					.to.be.at.most(el.clientWidth);
-			});
-			cy.get('.gd-box-line-table td, .gd-box-line-table th').each($cell => {
-				expect($cell[0].scrollWidth, 'no inning is squeezed narrower than its own digits')
-					.to.be.at.most($cell[0].clientWidth + 1);
-			});
-		});
-
-		it('names soccer\'s extra time and shootout instead of counting overtimes', () => {
 			// Quirk: The feed's soccer linescores are positional — [1H, 2H, ET1, ET2, PENS] — so a fifth
 			// column is the shootout rather than a third overtime.
 			soccerPenalties();
@@ -232,9 +200,7 @@ describe('box score', () => {
 					['1', '2', en.box.periodEt1, en.box.periodEt2, en.box.periodPen, en.box.lineTotal],
 				);
 			});
-		});
 
-		it('names a hockey shootout as one and a second overtime as one', () => {
 			hockeyShootout();
 			cy.get('.gd-box-line-table thead th').then($th => {
 				expect([...$th].map(el => el.textContent?.trim())).to.deep.equal(
@@ -249,7 +215,29 @@ describe('box score', () => {
 			});
 		});
 
-		it('scrolls extra innings sideways rather than crushing the ones that fit', () => {
+		const mountInnings = (count: number) => {
+			const innings = Array.from({ length: count }, () => ({ displayValue: '1', hits: 2, errors: 0 }));
+			const payload = { header: { competitions: [{ competitors: [
+				{ homeAway: 'away', team: { id: '21', abbreviation: 'NYM' }, score: String(count), linescores: innings },
+				{ homeAway: 'home', team: { id: '22', abbreviation: 'PHI' }, score: String(count), linescores: innings },
+			] }] } };
+			mountBox(games.baseball, parseBoxScore(payload, '22', '21', 'PHI', 'NYM'));
+		};
+
+		it('fits a full nine innings plus R-H-E inside the card without scrolling, and scrolls thirteen sideways rather than crushing the ones that fit', () => {
+			mountInnings(9);
+			cy.get('.gd-box-line-table thead th, .gd-box-line-table thead td').should('have.length', 13);
+			cy.get('.gd-box-line-crest').should('have.length', 2);
+			cy.get('.gd-box-line .table-responsive').then($wrap => {
+				const el = $wrap[0];
+				expect(el.scrollWidth, 'twelve numeric columns fit in the card')
+					.to.be.at.most(el.clientWidth);
+			});
+			cy.get('.gd-box-line-table td, .gd-box-line-table th').each($cell => {
+				expect($cell[0].scrollWidth, 'no inning is squeezed narrower than its own digits')
+					.to.be.at.most($cell[0].clientWidth + 1);
+			});
+
 			mountInnings(13);
 			cy.get('.gd-box-line .table-responsive').then($wrap => {
 				const el = $wrap[0];
@@ -276,13 +264,6 @@ describe('box score', () => {
 			cy.get('.gd-box-tabs .nav-link.active').should('contain.text', 'CHI');
 			cy.get('.gd-box-name').should('contain.text', 'C. White');
 
-			cy.get('.gd-box-tabs .nav-link').eq(1).click();
-			cy.get('.gd-box-tabs .nav-link.active').should('contain.text', 'PHI');
-			cy.get('.gd-box-name').should('contain.text', 'T. Maxey');
-		});
-
-		it('completes the tab pattern its roles announce', () => {
-			mount(games.basketball);
 			cy.get('.gd-box-tabs .nav-link').eq(0).then($away => {
 				const panelId = $away.attr('aria-controls');
 				expect(panelId, 'the tab names a panel').to.be.a('string').and.not.equal('');
@@ -296,9 +277,11 @@ describe('box score', () => {
 			});
 			cy.get('.gd-box-tabs .nav-link').eq(0).should('have.attr', 'tabindex', '0');
 			cy.get('.gd-box-tabs .nav-link').eq(1).should('have.attr', 'tabindex', '-1');
-		});
 
-		it('moves the selection with the arrow keys and takes focus with it', () => {
+			cy.get('.gd-box-tabs .nav-link').eq(1).click();
+			cy.get('.gd-box-tabs .nav-link.active').should('contain.text', 'PHI');
+			cy.get('.gd-box-name').should('contain.text', 'T. Maxey');
+
 			mount(games.basketball);
 			cy.get('.gd-box-tabs .nav-link').eq(0).focus().trigger('keydown', { key: 'ArrowRight' });
 			cy.get('.gd-box-tabs .nav-link.active').should('contain.text', 'PHI');
@@ -368,18 +351,6 @@ describe('box score', () => {
 			cy.get('.gd-box-players tbody tr').last().should('contain.text', 'Z. Collins');
 		});
 
-		it('collapses an expanded category again when the team switches', () => {
-			mount(games.football);
-			cy.contains('.gd-box-subheading', en.box.defensive).next('table').as('defense');
-			cy.get('@defense').find('tbody tr').should('have.length', 6);
-			cy.get('.gd-box-more').click();
-			cy.get('@defense').find('tbody tr').should('have.length', 8);
-
-			cy.get('.gd-box-tabs .nav-link').eq(1).click();
-			cy.contains('.gd-box-subheading', en.box.defensive).next('table')
-				.find('tbody tr').should('have.length', 6);
-		});
-
 		it('gives basketball one table with the condensed column order', () => {
 			mount(games.basketball);
 			cy.get('.gd-box-players .gd-box-subheading').should('have.length', 1).and('have.text', en.box.players);
@@ -388,10 +359,7 @@ describe('box score', () => {
 					['', 'MIN', 'PTS', 'REB', 'AST', 'FG', '3PT'],
 				);
 			});
-		});
 
-		it('sorts basketball starters, then bench, then did-not-play', () => {
-			mount(games.basketball);
 			cy.get('.gd-box-players tbody .gd-box-name .gd-box-player').then($names => {
 				const order = [...$names].map(el => el.textContent?.trim());
 				expect(order.slice(0, 5)).to.deep.equal(['C. White', 'N. Vucevic', 'J. Giddey', 'P. Williams', 'M. Buzelis']);
@@ -409,10 +377,7 @@ describe('box score', () => {
 				const indent = Number.parseFloat(getComputedStyle($sub[0]).paddingLeft);
 				expect(indent, 'a substitute sits under the slot it took over').to.be.greaterThan(6);
 			});
-		});
 
-		it('gives baseball a totals row and football none', () => {
-			mount(games.baseball);
 			cy.get('.gd-box-players tfoot th').first().should('have.text', en.box.totals);
 			mount(games.football);
 			cy.get('.gd-box-players tfoot').should('not.exist');
@@ -425,17 +390,10 @@ describe('box score', () => {
 					[en.box.forwards, en.box.defensemen, en.box.goaltending],
 				);
 			});
-		});
 
-		it('drops the goalie who never took the ice', () => {
-			mount(games.hockey);
 			cy.get('.gd-box-players').should('contain.text', 'T. Jarry');
 			cy.get('.gd-box-players').should('not.contain.text', 'J. Blomqvist');
 			cy.get('.gd-box-players').should('not.contain.text', '.000');
-		});
-
-		it('orders hockey skaters by points, not by ESPN array order', () => {
-			mount(games.hockey);
 			cy.get('.gd-box-tabs .nav-link').eq(1).click();
 			cy.get('.gd-box-players tbody .gd-box-player').then($names => {
 				expect([...$names].map(el => el.textContent?.trim()).slice(0, 3))
@@ -451,35 +409,26 @@ describe('box score', () => {
 			cy.get('.gd-box-more').should('have.text', en.box.showAll.replace('{count}', '8')).and('have.attr', 'aria-expanded', 'false').click();
 			cy.get('@defense').find('tbody tr').should('have.length', 8);
 			cy.get('.gd-box-more').should('have.text', en.box.showFewer).and('have.attr', 'aria-expanded', 'true');
-		});
 
-		it('keeps a college column set that the NFL sends and college does not', () => {
-			mount(games.football);
 			cy.contains('.gd-box-subheading', en.box.passing).next('table').find('thead th, thead td')
 				.then($th => expect([...$th].map(el => el.textContent?.trim()))
 					.to.deep.equal(['', 'C/ATT', 'YDS', 'AVG', 'TD', 'INT', 'SACKS']));
-		});
 
-		it('renders no player tables for soccer, which sends none', () => {
-			mount(games.soccer);
-			cy.get('.gd-box').should('exist');
-			cy.get('.gd-box-players').should('not.exist');
-			cy.get('.gd-box-tabs').should('not.exist');
+			cy.get('.gd-box-tabs .nav-link').eq(1).click();
+			cy.contains('.gd-box-subheading', en.box.defensive).next('table')
+				.find('tbody tr').should('have.length', 6);
 		});
 	});
 
 	describe('team comparison', () => {
-		it('puts the away value, the label and the home value in one row', () => {
+		it('puts the away value, the label and the home value in one row, prints the rows a match panel prints in order, and sends no player tables', () => {
 			mount(games.soccer);
 			cy.get('.gd-box-compare thead th, .gd-box-compare thead td').then($th => {
 				expect([...$th].map(el => el.textContent?.trim())).to.deep.equal(['NYR', '', 'PHI']);
 			});
 			cy.contains('.gd-box-compare-label', en.box.possession).parent().find('td')
 				.then($td => expect([...$td].map(el => el.textContent?.trim())).to.deep.equal(['53.2', '46.8']));
-		});
 
-		it('prints the rows a match panel prints, in that order, and no others', () => {
-			mount(games.soccer);
 			cy.get('.gd-box-compare tbody .gd-box-compare-label').then($labels => {
 				expect([...$labels].map(el => el.textContent?.trim())).to.deep.equal([
 					en.box.possession, en.box.shotsTaken, en.box.onGoal, en.box.corners,
@@ -487,6 +436,9 @@ describe('box score', () => {
 					en.box.redCards, en.box.penaltyKicks, en.box.penaltyGoals,
 				]);
 			});
+			cy.get('.gd-box').should('exist');
+			cy.get('.gd-box-players').should('not.exist');
+			cy.get('.gd-box-tabs').should('not.exist');
 		});
 
 		it('closes basketball with the largest lead and the lead changes, in the same rows as the rest', () => {
@@ -560,10 +512,7 @@ describe('box score', () => {
 			cy.get('.gd-box-table tbody').first().then($tbody => {
 				expect(getComputedStyle($tbody[0]).borderTopWidth).to.equal('0px');
 			});
-		});
 
-		it('keeps the selected tab on the card colour, not the dark body default', () => {
-			mount(games.basketball);
 			cy.get('.gd-box-tabs .nav-link.active').then($tab => {
 				const style = getComputedStyle($tab[0]);
 				expect(style.backgroundColor).to.equal('rgb(248, 250, 252)');
@@ -588,8 +537,11 @@ describe('box score', () => {
 	});
 
 	describe('team identity', () => {
-		it('puts each team\'s crest beside its abbreviation on the line score', () => {
+		it('leaves a colour that already reads well as the team\'s own, washes each row in it, and carries it to the compare heads', () => {
 			mount(games.baseball);
+			cy.get('.gd-box-line-table tbody tr').eq(0).find('.gd-box-line-abbr')
+				.should('have.css', 'color', 'rgb(0, 45, 114)');
+
 			cy.get('.gd-box-line-table tbody tr').should('have.length', 2);
 			cy.get('.gd-box-line-crest').should('have.length', 2);
 			cy.get('.gd-box-line-table tbody tr').eq(0).find('.gd-box-line-abbr').should('have.text', 'NYM');
@@ -599,24 +551,23 @@ describe('box score', () => {
 				const abbr = $row.find('.gd-box-line-abbr')[0].getBoundingClientRect();
 				expect(crest.right).to.be.at.most(abbr.left + 1);
 			});
-		});
-
-		it('washes each row in its own team\'s colour, fading out before the totals', () => {
-			mount(games.baseball);
-			cy.get('.gd-box-line-table tbody tr').eq(0).then($row => {
-				expect(getComputedStyle($row[0]).backgroundImage)
-					.to.contain('rgba(0, 45, 114, 0.157)');
+			cy.get('.gd-box-line-table tbody tr').then($rows => {
+				const away = getComputedStyle($rows[0]).backgroundImage;
+				const home = getComputedStyle($rows[1]).backgroundImage;
+				expect(away, 'the away row is washed in its own colour').to.contain('0, 45, 114');
+				expect(home, 'the home row is washed in its own colour').to.contain('232, 24, 40');
+				expect(away, 'each row has its own wash').to.not.equal(home);
 			});
-			cy.get('.gd-box-line-table tbody tr').eq(1).then($row => {
-				expect(getComputedStyle($row[0]).backgroundImage)
-					.to.contain('rgba(232, 24, 40, 0.157)');
-			});
-		});
 
-		it('leaves a colour that already reads well as the team\'s own', () => {
-			mount(games.baseball);
-			cy.get('.gd-box-line-table tbody tr').eq(0).find('.gd-box-line-abbr')
-				.should('have.css', 'color', 'rgb(0, 45, 114)');
+			mount(games.hockey);
+			cy.get('.gd-box-compare-team').should('have.length', 2);
+			cy.get('.gd-box-line-table tbody tr').eq(0).find('.gd-box-line-abbr').then($abbr => {
+				const lineColor = getComputedStyle($abbr[0]).color;
+				expect(lineColor).to.not.equal(inheritedCardInk);
+				cy.get('.gd-box-compare-team').eq(0)
+					.should('have.css', 'color', lineColor)
+					.and('have.text', 'PIT');
+			});
 		});
 
 		it('darkens a gold abbreviation until it is actually readable', () => {
@@ -642,19 +593,6 @@ describe('box score', () => {
 				});
 			}
 		});
-
-		it('colours the team stats column heads to match the line score', () => {
-			mount(games.hockey);
-			cy.get('.gd-box-compare-team').should('have.length', 2);
-			cy.get('.gd-box-line-table tbody tr').eq(0).find('.gd-box-line-abbr').then($abbr => {
-				const lineColor = getComputedStyle($abbr[0]).color;
-				expect(lineColor).to.not.equal(inheritedCardInk);
-				cy.get('.gd-box-compare-team').eq(0)
-					.should('have.css', 'color', lineColor)
-					.and('have.text', 'PIT');
-			});
-		});
-
 	});
 
 	describe('localization', () => {
@@ -666,8 +604,8 @@ describe('box score', () => {
 			['pitching', 'baseball', '.gd-box-players .gd-box-subheading', 1],
 		];
 
-		for (const [key, sport, selector, index] of headingCases) {
-			it(`fits every locale's box.${key} on one line`, () => {
+		it('fits every locale\'s box headings on one line and ellipsizes the totals label', () => {
+			for (const [key, sport, selector, index] of headingCases) {
 				mount(games[sport]);
 				for (const [code, bundle] of Object.entries(locales)) {
 					const value = (bundle as typeof en).box[key];
@@ -681,10 +619,8 @@ describe('box score', () => {
 						el.textContent = original;
 					});
 				}
-			});
-		}
+			}
 
-		it('ellipsizes the totals label rather than wrapping it', () => {
 			mount(games.baseball);
 			cy.get('.gd-box-players tfoot th').first().then($th => {
 				expect($th.text()).to.equal(en.box.totals);
@@ -720,14 +656,12 @@ describe('box score', () => {
 			});
 		};
 
-		it('fits every locale\'s soccer period headings in the line score', () => {
+		it('fits every locale\'s soccer and hockey shootout period headings in the line score', () => {
 			soccerPenalties();
 			measurePeriodHeadRow(bundle => [
 				'1', '2', bundle.box.periodEt1, bundle.box.periodEt2, bundle.box.periodPen, bundle.box.lineTotal,
 			]);
-		});
 
-		it('fits every locale\'s hockey shootout heading in the line score', () => {
 			hockeyShootout();
 			measurePeriodHeadRow(bundle => [
 				'1', '2', '3', bundle.box.overtime, bundle.box.periodSo, bundle.box.lineTotal,

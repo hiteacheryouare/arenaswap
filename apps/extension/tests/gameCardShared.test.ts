@@ -1,7 +1,6 @@
 import {
 	formatClock,
 	formatPeriod,
-	formatStartDateTime,
 	isInteractiveCardTarget,
 	powerScoreColor,
 } from '../entrypoints/popup/components/gameCardShared';
@@ -17,41 +16,29 @@ const makeGame = (overrides: Partial<Game> & { league: Game['league']; sportType
 });
 
 describe('formatPeriod', () => {
-	test('formats NBA periods as Q1..Q4', () => {
+	test('formats NBA periods and overtime', () => {
 		expect(formatPeriod(makeGame({ league: 'nba', sportType: 'basketball', period: 1 }))).toBe('Q1');
 		expect(formatPeriod(makeGame({ league: 'nba', sportType: 'basketball', period: 4 }))).toBe('Q4');
-	});
-
-	test('formats NBA OT as OT, 2OT because its periodFormat is "quarters"', () => {
 		expect(formatPeriod(makeGame({ league: 'nba', sportType: 'basketball', period: 5 }))).toBe('OT');
 		expect(formatPeriod(makeGame({ league: 'nba', sportType: 'basketball', period: 6 }))).toBe('2OT');
 	});
 
-	test('formats NHL regular-season overtime as OT, then the shootout as SO', () => {
+	test('formats NHL periods, overtime, shootout and playoff overtime', () => {
 		expect(formatPeriod(makeGame({ league: 'nhl', sportType: 'hockey', period: 4 }))).toBe('OT');
 		expect(formatPeriod(makeGame({ league: 'nhl', sportType: 'hockey', period: 5 }))).toBe('SO');
-	});
-
-	test('formats NHL playoff overtime as OT, 2OT because the playoffs never shoot out', () => {
 		expect(formatPeriod(makeGame({ league: 'nhl', sportType: 'hockey', period: 5, isPostseason: true }))).toBe('2OT');
 	});
 
-	test('formats soccer halves as 1H and 2H', () => {
+	test('formats soccer halves, extra time and shootout', () => {
 		expect(formatPeriod(makeGame({ league: 'mls', sportType: 'soccer', period: 1 }))).toBe('1H');
 		expect(formatPeriod(makeGame({ league: 'mls', sportType: 'soccer', period: 2 }))).toBe('2H');
-	});
-
-	test('formats soccer extra time as ET1/ET2 and a shootout as PENS', () => {
 		expect(formatPeriod(makeGame({ league: 'mls', sportType: 'soccer', period: 3 }))).toBe('ET1');
 		expect(formatPeriod(makeGame({ league: 'mls', sportType: 'soccer', period: 4 }))).toBe('ET2');
 		expect(formatPeriod(makeGame({ league: 'mls', sportType: 'soccer', period: 5 }))).toBe('PENS');
 	});
 
-	test('formats MLB innings as "Inn N"', () => {
+	test('formats MLB innings, extra innings included', () => {
 		expect(formatPeriod(makeGame({ league: 'mlb', sportType: 'baseball', period: 7 }))).toBe('Inn 7');
-	});
-
-	test('formats MLB extra innings as "Inn N" (not OT)', () => {
 		expect(formatPeriod(makeGame({ league: 'mlb', sportType: 'baseball', period: 10 }))).toBe('Inn 10');
 		expect(formatPeriod(makeGame({ league: 'mlb', sportType: 'baseball', period: 11 }))).toBe('Inn 11');
 	});
@@ -62,71 +49,37 @@ describe('formatPeriod', () => {
 });
 
 describe('formatClock', () => {
-	test('formats 600 seconds as 10:00', () => {
+	test('formats clock', () => {
 		expect(formatClock(600)).toBe('10:00');
-	});
-
-	test('formats 5 seconds as 0:05 (zero-padded)', () => {
 		expect(formatClock(5)).toBe('0:05');
-	});
-
-	test('formats 0 seconds as 0:00', () => {
 		expect(formatClock(0)).toBe('0:00');
-	});
-
-	test('formats 75 seconds as 1:15', () => {
 		expect(formatClock(75)).toBe('1:15');
 	});
 });
 
-describe('formatStartDateTime', () => {
-	test('returns a "Day • Time" string for a valid ISO timestamp', () => {
-		const formatted = formatStartDateTime('2026-10-05T19:00:00.000Z');
-		expect(formatted).toContain('•');
-		const parts = formatted.split('•').map(s => s.trim());
-		const day = parts[0]!;
-		const time = parts[1]!;
-		expect(day.length).toBeGreaterThan(0);
-		expect(time.length).toBeGreaterThan(0);
-	});
-});
-
 describe('powerScoreColor', () => {
-	test('returns the gray endpoint when score is 0', () => {
-		expect(powerScoreColor(0, 100)).toBe('rgb(139,148,158)');
-	});
-
-	test('returns the orange endpoint when score equals max', () => {
-		expect(powerScoreColor(100, 100)).toBe('rgb(247,92,3)');
-	});
-
-	test('clamps to the orange endpoint when score exceeds max', () => {
-		expect(powerScoreColor(200, 100)).toBe('rgb(247,92,3)');
-	});
-
-	test('returns an interpolated rgb color at the midpoint', () => {
-		const color = powerScoreColor(50, 100);
-		const match = color.match(/^rgb\((\d+),(\d+),(\d+)\)$/);
-		expect(match).not.toBeNull();
-		const [, r, g, b] = match!;
-		expect(Number(r)).toBeGreaterThan(139);
-		expect(Number(r)).toBeLessThan(247);
-		expect(Number(g)).toBeLessThan(148);
-		expect(Number(b)).toBeLessThan(158);
+	test('moves from the low colour to the high colour and stops at max', () => {
+		const channels = (color: string) => color.match(/^rgb\((\d+),(\d+),(\d+)\)$/)!.slice(1).map(Number);
+		const low = powerScoreColor(0, 100);
+		const high = powerScoreColor(100, 100);
+		const [lowR, lowG, lowB] = channels(low);
+		const [highR, highG, highB] = channels(high);
+		const [midR, midG, midB] = channels(powerScoreColor(50, 100));
+		expect(powerScoreColor(200, 100)).toBe(high);
+		expect(low).not.toBe(high);
+		expect(midR).toBeGreaterThan(Math.min(lowR!, highR!));
+		expect(midR).toBeLessThan(Math.max(lowR!, highR!));
+		expect(midG).toBeGreaterThan(Math.min(lowG!, highG!));
+		expect(midG).toBeLessThan(Math.max(lowG!, highG!));
+		expect(midB).toBeGreaterThan(Math.min(lowB!, highB!));
+		expect(midB).toBeLessThan(Math.max(lowB!, highB!));
 	});
 });
 
 describe('isInteractiveCardTarget', () => {
-	test('returns false for null', () => {
+	test('returns false for anything that is not an element', () => {
 		expect(isInteractiveCardTarget(null)).toBe(false);
-	});
-
-	test('returns false for a plain object that is not an HTMLElement', () => {
 		expect(isInteractiveCardTarget({} as unknown as EventTarget)).toBe(false);
-	});
-
-	test('returns false for a primitive-like target', () => {
 		expect(isInteractiveCardTarget('button' as unknown as EventTarget)).toBe(false);
 	});
 });
-

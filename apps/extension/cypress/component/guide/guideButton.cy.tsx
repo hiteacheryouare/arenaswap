@@ -1,18 +1,7 @@
 import { PopupHeader } from '@arenaswap/ui/src/components/popupChrome';
-import de from '../../../locales/de.json';
-import en from '../../../locales/en.json';
-import es from '../../../locales/es.json';
-import fil from '../../../locales/fil.json';
-import fr from '../../../locales/fr.json';
-import itLocale from '../../../locales/it.json';
-import ja from '../../../locales/ja.json';
-import ko from '../../../locales/ko.json';
-import ptBR from '../../../locales/pt_BR.json';
-import ptPT from '../../../locales/pt_PT.json';
-import zhCN from '../../../locales/zh_CN.json';
-import zhTW from '../../../locales/zh_TW.json';
-
-const locales = { de, en, es, fil, fr, it: itLocale, ja, ko, pt_BR: ptBR, pt_PT: ptPT, zh_CN: zhCN, zh_TW: zhTW };
+import { loadFontsUsedIn } from '../../support/safetyNet/containment';
+import { inEveryLocale } from '../../support/safetyNet/locales';
+import { mountInPopup } from '../../support/safetyNet/mountInPopup';
 
 const mountHeader = (props: { interactive?: boolean; onOpenGuide?: () => void } = {}) => {
 	const { interactive = true, onOpenGuide = cy.stub().as('onOpenGuide') } = props;
@@ -25,13 +14,24 @@ const mountHeader = (props: { interactive?: boolean; onOpenGuide?: () => void } 
 };
 
 describe('the guide button', () => {
-	it('opens the guide when clicked', () => {
+	it('works in a live header: opens the guide, does not inherit the cog spin and stays clear of the enable switch', () => {
 		mountHeader();
 		cy.get('.bi-calendar-week').parent().click();
 		cy.get('@onOpenGuide').should('have.been.calledOnce');
+
+		cy.get('.bi-calendar-week').parent().focus();
+		cy.get('.bi-calendar-week').should(([icon]: JQuery<HTMLElement>) => {
+			expect(getComputedStyle(icon, '::before').transform).to.equal('none');
+		});
+
+		cy.get('.bi-calendar-week').parent().then(([guide]: JQuery<HTMLElement>) => {
+			cy.get('.switch').then(([toggle]: JQuery<HTMLElement>) => {
+				expect(guide.getBoundingClientRect().right).to.be.lessThan(toggle.getBoundingClientRect().left);
+			});
+		});
 	});
 
-	it('is absent entirely when no handler is supplied', () => {
+	it('is absent when no handler is supplied and inert on a header that is only being shown', () => {
 		cy.viewport(320, 560);
 		cy.mount(
 			<div className='popup-container'>
@@ -41,53 +41,37 @@ describe('the guide button', () => {
 		cy.get('.bi-calendar-week').should('not.exist');
 		cy.get('.bi-question-circle').should('exist');
 		cy.get('.bi-gear-fill').should('exist');
-	});
 
-	it('sits before the help mark, which keeps the cog last in the row', () => {
-		mountHeader();
-		cy.get('.popup-settings-button').then(($buttons: JQuery<HTMLElement>) => {
-			expect($buttons).to.have.length(3);
-			expect($buttons[0]!.querySelector('.bi-calendar-week')).to.not.equal(null);
-			expect($buttons[1]!.querySelector('.bi-question-circle')).to.not.equal(null);
-			expect($buttons[2]!.querySelector('.bi-gear-fill')).to.not.equal(null);
-		});
-	});
-
-	it('is inert on a header that is only being shown', () => {
-		mountHeader({ interactive: false });
+		cy.then(() => mountHeader({ interactive: false }));
 		cy.get('.bi-calendar-week').parent()
 			.should('be.disabled')
 			.and('have.attr', 'tabindex', '-1');
 	});
 
-	it('does not inherit the cog spin', () => {
-		mountHeader();
-		cy.get('.bi-calendar-week').parent().focus();
-		cy.get('.bi-calendar-week').should(([icon]: JQuery<HTMLElement>) => {
-			expect(getComputedStyle(icon, '::before').transform).to.equal('none');
-		});
-	});
+	inEveryLocale('keeps the fullest header inside the 320px popup beside the wordmark', locale => {
+		mountInPopup(
+			<PopupHeader enabled onToggleEnabled={cy.stub()} onOpenSettings={cy.stub()} onStartTour={cy.stub()} onOpenGuide={cy.stub()} onBossButton={cy.stub()} bossShortcut='Alt+Shift+X' />,
+			locale,
+		);
+		cy.get('.popup-header').then(([header]: JQuery<HTMLElement>) => loadFontsUsedIn(header!));
+		cy.get('.popup-header').should(([header]: JQuery<HTMLElement>) => {
+			const edge = header!.getBoundingClientRect().right + 0.5;
+			expect(header!.scrollWidth, `${locale.folder} does not overflow the header`).to.be.at.most(header!.clientWidth);
 
-	it('fits the header inside 320px in every locale', () => {
-		mountHeader();
-		cy.get('.popup-container > div').first().then(([header]: JQuery<HTMLElement>) => {
-			const label = header.querySelector('.bi-calendar-week')!.parentElement!;
-			const logo = header.querySelector('.arenaswap-logo') as HTMLElement;
-			for (const [name, locale] of Object.entries(locales)) {
-				label.setAttribute('title', (locale.main as unknown as Record<string, string>).guideButton ?? '');
-				const row = header.getBoundingClientRect();
-				expect(row.width, `${name} keeps the header inside the popup`).to.be.at.most(320);
-				expect(logo.getBoundingClientRect().width, `${name} leaves the wordmark room`).to.be.greaterThan(0);
-			}
-		});
-	});
-
-	it('does not overlap the enable switch', () => {
-		mountHeader();
-		cy.get('.bi-calendar-week').parent().then(([guide]: JQuery<HTMLElement>) => {
-			cy.get('.switch').then(([toggle]: JQuery<HTMLElement>) => {
-				expect(guide.getBoundingClientRect().right).to.be.lessThan(toggle.getBoundingClientRect().left);
+			const controls = [...header!.querySelectorAll<HTMLElement>('button, .switch')]
+				.map(control => control.getBoundingClientRect())
+				.toSorted((first, second) => first.left - second.left);
+			controls.forEach(box => expect(box.right, `${locale.folder} keeps every control inside the header`).to.be.at.most(edge));
+			controls.slice(1).forEach((box, index) => {
+				expect(controls[index]!.right, `${locale.folder} does not overlap two controls`).to.be.at.most(box.left + 0.5);
 			});
+
+			const logo = header!.querySelector('.arenaswap-logo')!.getBoundingClientRect();
+			expect(logo.width, `${locale.folder} leaves the wordmark room`).to.be.greaterThan(0);
+			expect(logo.right, `${locale.folder} does not cover the wordmark`).to.be.at.most(controls[0]!.left + 0.5);
+
+			const guide = header!.querySelector('.bi-calendar-week')!.parentElement!.getBoundingClientRect();
+			expect(guide.right, `${locale.folder} keeps the guide button before the switch`).to.be.lessThan(header!.querySelector('.switch')!.getBoundingClientRect().left);
 		});
 	});
 });

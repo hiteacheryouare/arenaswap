@@ -40,11 +40,8 @@ describe('the upcoming window against the viewer\'s own day', () => {
 		expect(rangeIn('UTC', '2026-09-05T12:00:00.000Z', 7)).toBe('20260904-20260912');
 	});
 
-	test('Tokyo keeps the Eastern evening its morning belongs to', () => {
+	test('Tokyo and Auckland keep the Eastern evening their morning belongs to', () => {
 		expect(rangeIn('Asia/Tokyo', '2026-09-06T00:00:00.000Z', 7)).toBe('20260905-20260913');
-	});
-
-	test('Auckland keeps it as well', () => {
 		expect(rangeIn('Pacific/Auckland', '2026-09-06T00:00:00.000Z', 7)).toBe('20260905-20260913');
 	});
 
@@ -78,19 +75,13 @@ describe('the days between the two edges', () => {
 		]);
 	});
 
-	test('a month end is counted rather than subtracted from', () => {
+	test('counts month ends, leap days and single-day windows', () => {
 		expect(windowIn('America/New_York', '2026-09-29T14:00:00.000Z', 3, 1)).toEqual([
 			'20260928', '20260929', '20260930', '20261001', '20261002',
 		]);
-	});
-
-	test('a leap day is a day', () => {
 		expect(windowIn('America/New_York', '2028-02-28T14:00:00.000Z', 2, 0)).toEqual([
 			'20280228', '20280229', '20280301',
 		]);
-	});
-
-	test('a single day window is one key, not two', () => {
 		expect(windowIn('America/New_York', '2026-09-05T18:00:00.000Z', 0, 0)).toEqual(['20260905']);
 	});
 });
@@ -122,12 +113,9 @@ describe('reaching back for games that have already finished', () => {
 		edges(windowIn(timeZone, iso, days, pastDays))
 	);
 
-	test('no past days is the window every existing caller already gets', () => {
+	test('no past days is today\'s window, one past day opens it a day earlier', () => {
 		expect(rangeBack('America/New_York', '2026-09-05T18:00:00.000Z', 7, 0))
 			.toBe(rangeIn('America/New_York', '2026-09-05T18:00:00.000Z', 7));
-	});
-
-	test('one past day opens the window a day earlier and leaves the close alone', () => {
 		expect(rangeBack('America/New_York', '2026-09-05T18:00:00.000Z', 7, 1)).toBe('20260904-20260912');
 	});
 
@@ -135,11 +123,8 @@ describe('reaching back for games that have already finished', () => {
 		expect(rangeBack('Asia/Tokyo', '2026-09-06T00:00:00.000Z', 7, 1)).toBe('20260904-20260913');
 	});
 
-	test('crossing the start of a month counts days rather than subtracting from the number', () => {
+	test('crossing a month or year start counts days', () => {
 		expect(rangeBack('America/New_York', '2026-10-01T14:00:00.000Z', 3, 1)).toBe('20260930-20261004');
-	});
-
-	test('crossing the start of a year', () => {
 		expect(rangeBack('America/New_York', '2027-01-01T14:00:00.000Z', 1, 1)).toBe('20261231-20270102');
 	});
 });
@@ -207,16 +192,18 @@ describe('today is always one of the days asked for', () => {
 		'2028-02-29T12:00:00.000Z',
 	];
 
-	test.each(zones)('%s never builds a window that has lost today', timeZone => {
-		for (const iso of instants) {
-			setTimeZone(timeZone);
-			const api = loadDayWindow();
-			const now = new Date(iso);
-			const todayKey = api.buildDayWindowKeys(0, now, 0)[0];
+	test('no zone builds a window that has lost today', () => {
+		for (const timeZone of zones) {
+			for (const iso of instants) {
+				setTimeZone(timeZone);
+				const api = loadDayWindow();
+				const now = new Date(iso);
+				const todayKey = api.buildDayWindowKeys(0, now, 0)[0];
 
-			for (const [days, pastDays] of [[0, 1], [7, 1], [14, 2]] as const) {
-				const keys = api.buildDayWindowKeys(days, now, pastDays);
-				expect({ timeZone, iso, days, keys }).toMatchObject({ keys: expect.arrayContaining([todayKey]) });
+				for (const [days, pastDays] of [[0, 1], [7, 1], [14, 2]] as const) {
+					const keys = api.buildDayWindowKeys(days, now, pastDays);
+					expect({ timeZone, iso, days, keys }).toMatchObject({ keys: expect.arrayContaining([todayKey]) });
+				}
 			}
 		}
 	});

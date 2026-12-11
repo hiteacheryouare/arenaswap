@@ -73,17 +73,11 @@ describe('the detail screen following a live game', () => {
 		}).as('summary');
 		cy.mount(probe(live));
 		cy.get('[data-testid=line]').should('have.text', '0.5,0.55');
-		tickOnePoll();
-		cy.get('[data-testid=line]').should('have.text', '0.5,0.55,0.7');
-		cy.get('@summary.all').should('have.length', 2);
-	});
-
-	it('does not ask before the poll has passed', () => {
-		cy.intercept({ url: summaryUrl }, { body: line(0.5) }).as('summary');
-		cy.mount(probe(live));
-		cy.get('[data-testid=line]').should('have.text', '0.5');
 		cy.tick(pollWinProbabilityMs - 1);
 		cy.get('@summary.all').should('have.length', 1);
+		cy.tick(1);
+		cy.get('[data-testid=line]').should('have.text', '0.5,0.55,0.7');
+		cy.get('@summary.all').should('have.length', 2);
 	});
 
 	it('never asks again for a game that is over', () => {
@@ -92,17 +86,18 @@ describe('the detail screen following a live game', () => {
 		cy.get('[data-testid=line]').should('have.text', '0.5,1');
 		cy.tick(pollWinProbabilityMs * 3);
 		cy.get('@summary.all').should('have.length', 1);
-	});
 
-	it('stops asking once the game ends', () => {
-		cy.intercept({ url: summaryUrl }, { body: line(0.5, 1) }).as('summary');
-		cy.mount(probe(live)).then(({ rerender }) => {
-			cy.get('[data-testid=line]').should('have.text', '0.5,1');
-			cy.then(() => rerender(probe({ ...live, status: 'post' })));
+		cy.get('@summary.all').its('length').then(askedSoFar => {
+			cy.then(() => clearSharedRequests());
+			cy.mount(probe(live)).then(({ rerender }) => {
+				cy.get('[data-testid=line]').should('have.text', '0.5,1');
+				cy.get('@summary.all').should('have.length', askedSoFar + 1);
+				cy.then(() => rerender(probe({ ...live, status: 'post' })));
+			});
+			cy.get('@summary.all').should('have.length', askedSoFar + 2);
+			cy.tick(pollWinProbabilityMs * 3);
+			cy.get('@summary.all').should('have.length', askedSoFar + 2);
 		});
-		cy.get('@summary.all').should('have.length', 2);
-		cy.tick(pollWinProbabilityMs * 3);
-		cy.get('@summary.all').should('have.length', 2);
 	});
 
 	it('skips a poll while the page is hidden and carries on when it is back', () => {
@@ -130,11 +125,12 @@ describe('the detail screen following a live game', () => {
 		cy.get('@summary.all').should('have.length', 1);
 	});
 
-	it('keeps the line it has when a refresh fails', () => {
+it('keeps the line it has when a refresh fails, and picks the next answer back up', () => {
 		let answered = 0;
 		cy.intercept({ url: summaryUrl }, req => {
 			answered += 1;
-			req.reply(answered === 1 ? { body: line(0.5, 0.6) } : { statusCode: 503, body: {} });
+			if (answered === 2) req.reply({ statusCode: 503, body: {} });
+			else req.reply({ body: answered === 1 ? line(0.5, 0.6) : line(0.5, 0.6, 0.9) });
 		}).as('summary');
 		cy.mount(probe(live));
 		cy.get('[data-testid=line]').should('have.text', '0.5,0.6');
@@ -142,21 +138,8 @@ describe('the detail screen following a live game', () => {
 		cy.get('@summary.all').should('have.length', 2);
 		cy.wait(200);
 		cy.get('[data-testid=line]').should('have.text', '0.5,0.6');
-	});
-
-	it('picks the next answer back up after a failed one', () => {
-		let answered = 0;
-		cy.intercept({ url: summaryUrl }, req => {
-			answered += 1;
-			if (answered === 2) req.reply({ statusCode: 503, body: {} });
-			else req.reply({ body: answered === 1 ? line(0.5) : line(0.5, 0.9) });
-		}).as('summary');
-		cy.mount(probe(live));
-		cy.get('[data-testid=line]').should('have.text', '0.5');
 		tickOnePoll();
-		cy.get('@summary.all').should('have.length', 2);
-		tickOnePoll();
-		cy.get('[data-testid=line]').should('have.text', '0.5,0.9');
+		cy.get('[data-testid=line]').should('have.text', '0.5,0.6,0.9');
 	});
 
 	it('keeps the line through the empty answer sent during a delay', () => {
@@ -192,15 +175,21 @@ describe('the detail screen following a live game', () => {
 	});
 
 	describe('on the screen itself', () => {
-		it('leaves the open tab where the reader put it', () => {
-			cy.intercept({ url: summaryUrl }, { body: withBox(line(0.5, 0.6)) }).as('summary');
+it('leaves the open tab where the reader put it, and keeps its numbers through an answer that carries no box score', () => {
+			let answered = 0;
+			cy.intercept({ url: summaryUrl }, req => {
+				answered += 1;
+				req.reply({ body: answered === 1 ? withBox(line(0.5, 0.6)) : line(0.5, 0.6, 0.7) });
+			}).as('summary');
 			cy.mount(detail(live));
 			cy.get(`#gd-tab-${live.id}-box`).click();
 			cy.get('.gd-tabs .nav-link.active').should('have.text', en.box.heading);
+			cy.get('.tab-pane.active').should('contain.text', '213');
 			tickOnePoll();
 			cy.get('@summary.all').should('have.length', 2);
+			cy.wait(200);
 			cy.get('.gd-tabs .nav-link.active').should('have.text', en.box.heading);
-			cy.get('.tab-pane.active').should('have.id', `gd-pane-${live.id}-box`);
+			cy.get('.tab-pane.active').should('have.id', `gd-pane-${live.id}-box`).and('contain.text', '213');
 		});
 
 		it('shows the new numbers in the box score the reader is on', () => {
@@ -217,21 +206,6 @@ describe('the detail screen following a live game', () => {
 			cy.get('.gd-tabs .nav-link.active').should('have.text', en.box.heading);
 		});
 
-		it('keeps the Box tab, and its numbers, through an answer that carries no box score', () => {
-			let answered = 0;
-			cy.intercept({ url: summaryUrl }, req => {
-				answered += 1;
-				req.reply({ body: answered === 1 ? withBox(line(0.5)) : line(0.5, 0.6) });
-			}).as('summary');
-			cy.mount(detail(live));
-			cy.get(`#gd-tab-${live.id}-box`).click();
-			cy.get('.tab-pane.active').should('contain.text', '213');
-			tickOnePoll();
-			cy.get('@summary.all').should('have.length', 2);
-			cy.wait(200);
-			cy.get('.gd-tabs .nav-link.active').should('have.text', en.box.heading);
-			cy.get('.tab-pane.active').should('contain.text', '213');
-		});
 	});
 });
 

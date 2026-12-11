@@ -94,13 +94,20 @@ describe('profiles', () => {
 		expect(fake.sent.at(-1)).toEqual({ type: 'UPDATE_PREFS', prefs: weekendPrefs });
 	});
 
-	test('a fresh profile takes the setup it is given', async () => {
+	test('a fresh profile takes the setup it is given, and backing out returns to the previous one', async () => {
 		const fake = installBrowser();
 		seedLive(fake, weekdayPrefs, roster);
-		await createProfile('Blank', { prefs: createDefaultUserPreferences(), fantasyRoster: [] });
+		const created = await createProfile('Blank', { prefs: createDefaultUserPreferences(), fantasyRoster: [] });
 		expect((await loadStoredUserPreferences()).enabledLeagues).toEqual([]);
 		expect(await loadFantasyRoster()).toEqual([]);
 		expect((await loadProfileSetup('main')).fantasyRoster).toEqual(roster);
+
+		const list = await abandonProfile(created.activeId, 'main');
+		expect(list).toEqual({ profiles: [{ id: 'main', name: 'main' }], activeId: 'main' });
+		expect(await loadStoredUserPreferences()).toEqual(weekdayPrefs);
+		expect(await loadFantasyRoster()).toEqual(roster);
+		expect(fake.areas.local.get('profileSetups')).toEqual({});
+		expect(fake.areas.sync.get('activeProfile')).toEqual({ id: 'main', name: 'main' });
 	});
 
 	test('names stay unique, ignoring case', async () => {
@@ -117,19 +124,6 @@ describe('profiles', () => {
 		await renameProfile('main', '  Weeknights  ');
 		expect((await loadProfiles()).profiles).toEqual([{ id: 'main', name: 'Weeknights' }]);
 		expect(fake.areas.sync.get('activeProfile')).toEqual({ id: 'main', name: 'Weeknights' });
-	});
-
-	test('backing out of a fresh profile returns to the previous setup and deletes the new one', async () => {
-		const fake = installBrowser();
-		seedLive(fake, weekdayPrefs, roster);
-		const created = await createProfile('Blank', { prefs: createDefaultUserPreferences(), fantasyRoster: [] });
-
-		const list = await abandonProfile(created.activeId, 'main');
-		expect(list).toEqual({ profiles: [{ id: 'main', name: 'main' }], activeId: 'main' });
-		expect(await loadStoredUserPreferences()).toEqual(weekdayPrefs);
-		expect(await loadFantasyRoster()).toEqual(roster);
-		expect(fake.areas.local.get('profileSetups')).toEqual({});
-		expect(fake.areas.sync.get('activeProfile')).toEqual({ id: 'main', name: 'main' });
 	});
 
 	test('only a profile not in use can be deleted', async () => {

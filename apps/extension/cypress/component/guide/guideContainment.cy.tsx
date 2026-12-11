@@ -54,16 +54,10 @@ const mountGuide = (locale: shippedLocale, games: Game[], endTimes: Record<strin
 describe('the guide stays inside its page', () => {
 	const { games, endTimes } = fullSlate();
 
-	for (const locale of shippedLocales) {
-		it(`holds the header, the grid and every bar (${locale.folder})`, () => {
-			mountGuide(locale, games, endTimes);
-			cy.get('.guide-bar').should('have.length', games.length);
-			cy.get(guidePage).assertContained(containment);
-		});
-	}
-
-	inEveryLocale('holds the detail drawer for the longest names', locale => {
+	inEveryLocale('holds the header, the grid, every bar and the longest-names drawer', locale => {
 		mountGuide(locale, games, endTimes);
+		cy.get('.guide-bar').should('have.length', games.length);
+		cy.get(guidePage).assertContained(containment);
 		cy.get(`[data-game-id="worst-longest-names-live"] .guide-bar-content`).click();
 		cy.get('.guide-drawer').should('exist');
 		cy.get(guidePage).assertContained(containment);

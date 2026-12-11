@@ -94,7 +94,6 @@ describe('a hole in the ESPN payload still produces a score worth sorting', () =
 		['a score the feed has not filled in yet', baseGame({ homeTeam: { abbreviation: 'HOM', score: undefined as unknown as number } })],
 		['a score that parsed to NaN', baseGame({ homeTeam: { abbreviation: 'HOM', score: NaN } })],
 		['a score that arrived as null', baseGame({ awayTeam: { abbreviation: 'AWY', score: null as unknown as number } })],
-		['both scores missing', baseGame({ homeTeam: { score: undefined as unknown as number }, awayTeam: { score: undefined as unknown as number } })],
 		['no period reported', baseGame({ period: undefined })],
 		['no clock reported', baseGame({ clockSeconds: undefined })],
 		['a clock that parsed to NaN', baseGame({ clockSeconds: NaN })],

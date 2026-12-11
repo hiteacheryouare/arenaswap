@@ -30,11 +30,21 @@ const groupsOf = (fetchMock: jest.Mock): (string | null)[] => [...new Set(fetchM
 	.map(([url]) => new URL(String(url)).searchParams.get('groups')))];
 
 describe('college division scoreboards', () => {
-	test('football asks for FBS by default', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [] }));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		await loadApiClient().fetchGamesWithLeagueLogos(['ncaaf'], { includeUpcoming: false });
-		expect(groupsOf(fetchMock)).toEqual(['80']);
+	test('carries each team\'s conference and asks for FBS by default', async () => {
+		{
+			const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [] }));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			await loadApiClient().fetchGamesWithLeagueLogos(['ncaaf'], { includeUpcoming: false });
+			expect(groupsOf(fetchMock)).toEqual(['80']);
+		}
+
+		{
+			const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [scoreboardEvent('one')] }));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { games } = await loadApiClient().fetchGamesWithLeagueLogos(['ncaaf'], { includeUpcoming: false });
+			expect(games[0]?.homeTeam.conferenceId).toBe('8');
+			expect(games[0]?.awayTeam.conferenceId).toBe('20');
+		}
 	});
 
 	test('each division is its own request, and a game both return is listed once with both tags', async () => {
@@ -68,14 +78,6 @@ describe('college division scoreboards', () => {
 		});
 
 		expect(idsOf(games)).toEqual(['fbs']);
-	});
-
-	test('carries each team\'s conference, whatever type it arrives as', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [scoreboardEvent('one')] }));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { games } = await loadApiClient().fetchGamesWithLeagueLogos(['ncaaf'], { includeUpcoming: false });
-		expect(games[0]?.homeTeam.conferenceId).toBe('8');
-		expect(games[0]?.awayTeam.conferenceId).toBe('20');
 	});
 
 	test('two divisions on the same day are cached apart', async () => {

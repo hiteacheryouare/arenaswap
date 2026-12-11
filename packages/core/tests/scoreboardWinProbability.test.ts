@@ -34,6 +34,14 @@ describe('building the line from our own polls', () => {
 		tracker.record([liveGame({ homeWinProbability: 0.65, lastPlayId: 'play-3' })]);
 
 		expect(probabilitiesOf(tracker.historyOf('g1'))).toEqual([0.6, 0.65, 0.65]);
+
+		const flat = createWinProbabilityTracker();
+		['p1', 'p2', 'p3', 'p4', 'p5'].forEach(lastPlayId => flat.record([liveGame({ homeWinProbability: 0.999, lastPlayId })]));
+		expect(flat.historyOf('g1')).toHaveLength(5);
+
+		const noPlayId = createWinProbabilityTracker();
+		[0.5, 0.5, 0.55, 0.55, 0.5].forEach(homeWinProbability => noPlayId.record([liveGame({ homeWinProbability, lastPlayId: undefined })]));
+		expect(probabilitiesOf(noPlayId.historyOf('g1'))).toEqual([0.5, 0.55, 0.5]);
 	});
 
 	test('stamps each reading with how far into the game its play came', () => {
@@ -45,22 +53,13 @@ describe('building the line from our own polls', () => {
 		expect(overtime!.progress).toBeCloseTo(1 + 300 / 3600);
 	});
 
-	test('a flat stretch at the same value still counts every play in it', () => {
-		const tracker = createWinProbabilityTracker();
-		['p1', 'p2', 'p3', 'p4', 'p5'].forEach(lastPlayId => tracker.record([liveGame({ homeWinProbability: 0.999, lastPlayId })]));
-		expect(tracker.historyOf('g1')).toHaveLength(5);
-	});
-
-	test('without a play id, a repeated value is taken as the same play', () => {
-		const tracker = createWinProbabilityTracker();
-		[0.5, 0.5, 0.55, 0.55, 0.5].forEach(homeWinProbability => tracker.record([liveGame({ homeWinProbability, lastPlayId: undefined })]));
-		expect(probabilitiesOf(tracker.historyOf('g1'))).toEqual([0.5, 0.55, 0.5]);
-	});
-
-	test('keeps each game on its own line', () => {
+	test('keeps each game on its own line and forgets one that is no longer live', () => {
 		const tracker = createWinProbabilityTracker();
 		tracker.record([liveGame(), liveGame({ id: 'g2', homeWinProbability: 0.2, lastPlayId: 'x-1' })]);
 		expect(probabilitiesOf(tracker.historyOf('g1'))).toEqual([0.6]);
+		expect(probabilitiesOf(tracker.historyOf('g2'))).toEqual([0.2]);
+		tracker.retainOnly(new Set(['g2']));
+		expect(tracker.historyOf('g1')).toBeUndefined();
 		expect(probabilitiesOf(tracker.historyOf('g2'))).toEqual([0.2]);
 	});
 
@@ -81,14 +80,6 @@ describe('building the line from our own polls', () => {
 			tracker.record([liveGame({ period: 4, clockSeconds: 880 - i * 30, homeWinProbability: i % 2 === 0 ? 0.35 : 0.65, lastPlayId: `p${i}` })]);
 		}
 		expect(computeWinProbVarianceScore(tracker.historyOf('g1')!)).toBeGreaterThan(0);
-	});
-
-	test('forgets a game that is no longer live', () => {
-		const tracker = createWinProbabilityTracker();
-		tracker.record([liveGame(), liveGame({ id: 'g2' })]);
-		tracker.retainOnly(new Set(['g2']));
-		expect(tracker.historyOf('g1')).toBeUndefined();
-		expect(probabilitiesOf(tracker.historyOf('g2'))).toEqual([0.6]);
 	});
 
 	test('a game that runs long keeps its most recent plays', () => {
@@ -114,25 +105,21 @@ describe('picking up a game after its first play', () => {
 		expect(probabilitiesOf(tracker.historyOf('g1'))).toEqual([...probabilitiesOf(fullLine)!, 0.72]);
 	});
 
-	test('a game the scoreboard has given nothing for is not started from the summary', () => {
-		const tracker = createWinProbabilityTracker();
-		tracker.adopt('g1', fullLine);
-		expect(tracker.historyOf('g1')).toBeUndefined();
-	});
+	test('a summary line is adopted only when it adds something, and still respects the cap', () => {
+		const unseen = createWinProbabilityTracker();
+		unseen.adopt('g1', fullLine);
+		expect(unseen.historyOf('g1')).toBeUndefined();
 
-	test('a summary line no longer than the tracker\'s own is ignored', () => {
-		const tracker = createWinProbabilityTracker();
-		fullLine.forEach(({ homeWinProbability }, i) => tracker.record([liveGame({ homeWinProbability, lastPlayId: `p${i}` })]));
-		tracker.adopt('g1', readingsAt([0.1, 0.2]));
-		expect(probabilitiesOf(tracker.historyOf('g1'))).toEqual(probabilitiesOf(fullLine));
-	});
+		const shorter = createWinProbabilityTracker();
+		fullLine.forEach(({ homeWinProbability }, i) => shorter.record([liveGame({ homeWinProbability, lastPlayId: `p${i}` })]));
+		shorter.adopt('g1', readingsAt([0.1, 0.2]));
+		expect(probabilitiesOf(shorter.historyOf('g1'))).toEqual(probabilitiesOf(fullLine));
 
-	test('an adopted line still respects the cap', () => {
-		const tracker = createWinProbabilityTracker();
-		tracker.record([liveGame()]);
-		tracker.adopt('g1', readingsAt(Array.from({ length: 800 }, (_, i) => i / 1000)));
-		expect(tracker.historyOf('g1')).toHaveLength(600);
-		expect(tracker.historyOf('g1')![599]!.homeWinProbability).toBe(0.799);
+		const long = createWinProbabilityTracker();
+		long.record([liveGame()]);
+		long.adopt('g1', readingsAt(Array.from({ length: 800 }, (_, i) => i / 1000)));
+		expect(long.historyOf('g1')).toHaveLength(600);
+		expect(long.historyOf('g1')![599]!.homeWinProbability).toBe(0.799);
 	});
 });
 
@@ -152,7 +139,7 @@ describe('a worker restart in the middle of a game', () => {
 		expect(probabilitiesOf(after.historyOf('g1'))).toEqual([0.5, 0.6, 0.7, 0.8]);
 	});
 
-	test('whatever is not a reading is dropped on the way back in', () => {
+	test('whatever is not a reading, or predates game time on readings, is dropped on the way back in', () => {
 		const tracker = createWinProbabilityTracker();
 		const good = { homeWinProbability: 0.4, progress: 0.2 };
 		tracker.hydrate({ g1: [good, null, 'x', { homeWinProbability: Number.NaN, progress: 0.3 }, { homeWinProbability: 0.6 }], g2: 'nope', g3: [] });
@@ -162,10 +149,7 @@ describe('a worker restart in the middle of a game', () => {
 
 		tracker.hydrate(undefined);
 		expect(tracker.historyOf('g1')).toBeUndefined();
-	});
 
-	test('a line saved before readings carried game time is dropped, to be rebuilt from the summary', () => {
-		const tracker = createWinProbabilityTracker();
 		tracker.hydrate({ g1: [0.4, 0.5, 0.6] });
 		expect(tracker.historyOf('g1')).toBeUndefined();
 	});
@@ -175,28 +159,13 @@ describe('when the summary is still worth fetching', () => {
 	const settled = { hasScoreboardReadings: true, hasSummaryLine: true, hasRosteredPlayer: false };
 	const football = { league: 'nfl' as LeagueId, sportType: 'football' as const };
 
-	test('not once the scoreboard has the line and the summary has been read', () => {
+	test('the summary is fetched until everything it adds is in hand', () => {
 		expect(summaryStillNeeded(football, settled)).toBe(false);
-	});
-
-	test('while the scoreboard has given no reading yet', () => {
 		expect(summaryStillNeeded(football, { ...settled, hasScoreboardReadings: false })).toBe(true);
-	});
-
-	test('until the summary\'s line and closing line are in hand', () => {
 		expect(summaryStillNeeded(football, { ...settled, hasSummaryLine: false })).toBe(true);
-	});
-
-	test('while a rostered fantasy player is in the game, for the box score', () => {
 		expect(summaryStillNeeded(football, { ...settled, hasRosteredPlayer: true })).toBe(true);
-	});
-
-	test('always for a league whose scoreboard was not checked', () => {
 		expect(summaryStillNeeded({ league: 'nhl' as LeagueId, sportType: 'hockey' }, settled)).toBe(true);
 		expect(scoreboardWinProbabilityLeagues.has('nhl' as LeagueId)).toBe(false);
-	});
-
-	test('always for basketball, whose summary carries the lead-change count', () => {
 		expect(summaryStillNeeded({ league: 'nba' as LeagueId, sportType: 'basketball' }, settled)).toBe(true);
 	});
 });

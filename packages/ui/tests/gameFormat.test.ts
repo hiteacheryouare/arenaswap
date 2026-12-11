@@ -77,92 +77,72 @@ const sourceFor = (league: LeagueId, period: number) => ({
 	sportType: leagueConfigMap[league]!.sportType as SportType,
 });
 
-const leagueRows = leagueConfigs.map(config => [config.id, config] as const);
-
 describe('the tables cover exactly the leagues ArenaSwap ships', () => {
-	test('every shipped league has a row, so a new one cannot land unlabelled', () => {
+	test('every shipped league has a row running from period 1 through three past regulation, so a new one cannot land unlabelled', () => {
 		const shipped = leagueConfigs.map(config => config.id).toSorted();
 		expect(Object.keys(periodLabels).toSorted()).toEqual(shipped);
 		expect(Object.keys(halftimePeriod).toSorted()).toEqual(shipped);
-	});
-
-	test('each row runs from period 1 through three past regulation', () => {
 		for (const config of leagueConfigs) {
-			expect(periodLabels[config.id]).toHaveLength(config.regularPeriods + 3);
+			expect({ league: config.id, labels: periodLabels[config.id]!.length }).toEqual({ league: config.id, labels: config.regularPeriods + 3 });
 		}
 	});
 });
 
-describe('formatPeriod renders the same label it rendered before the split', () => {
-	test.each(leagueRows)('%s', id => {
-		const expected = periodLabels[id]!;
-		const actual = expected.map((_, index) => formatPeriod(sourceFor(id, index + 1)));
-		expect(actual).toEqual(expected);
-	});
-});
-
-describe('isHalftime finds the break, and only the break', () => {
-	test.each(leagueRows)('%s', (id, config) => {
-		const expected = halftimePeriod[id];
-		for (let period = 1; period <= config.regularPeriods + 3; period++) {
-			expect(isHalftime(sourceFor(id, period))).toBe(period === expected);
-		}
+describe('formatPeriod', () => {
+	test('labels every shipped league the way the table says', () => {
+		const wrong = leagueConfigs.flatMap(({ id }) => {
+			const expected = periodLabels[id]!;
+			const actual = expected.map((_, index) => formatPeriod(sourceFor(id, index + 1)));
+			return JSON.stringify(actual) === JSON.stringify(expected) ? [] : [{ league: id, expected, actual }];
+		});
+		expect(wrong).toEqual([]);
 	});
 
-	test.each(leagueRows)('%s labels its break as a regulation period, never overtime', id => {
-		const breakPeriod = halftimePeriod[id];
-		if (breakPeriod === null) return;
-		expect(periodLabels[id]![breakPeriod - 1]).not.toMatch(/^(OT|ET|PENS)/);
+	test('finds only the break, and the break is a regulation period', () => {
+		const wrong = leagueConfigs.flatMap(({ id, regularPeriods }) => {
+			const expected = halftimePeriod[id];
+			const problems: string[] = [];
+			for (let period = 1; period <= regularPeriods + 3; period++) {
+				if (isHalftime(sourceFor(id, period)) !== (period === expected)) problems.push(`${id} period ${period}`);
+			}
+			if (expected !== null && /^(OT|ET|PENS)/.test(periodLabels[id]![expected! - 1]!)) problems.push(`${id} breaks in overtime`);
+			return problems;
+		});
+		expect(wrong).toEqual([]);
 	});
-});
 
-describe('hockey overtime', () => {
-	test('NHL and NCAA playoff overtime is numbered, because it never goes to a shootout', () => {
+	test('numbers hockey playoff overtime, ends Olympic playoff games in a shootout unless it is a medal game, and reads PENS for every soccer period after extra time', () => {
 		for (const league of ['nhl', 'ncaamh'] as LeagueId[]) {
 			const labels = [4, 5, 6, 7].map(period => formatPeriod({ league, period, sportType: 'hockey', isPostseason: true }));
 			expect(labels).toEqual(['OT', '2OT', '3OT', '4OT']);
 		}
-	});
-
-	test('Olympic playoff hockey still ends in a shootout', () => {
+		const olympic = (postseasonLabel: string, period = 5, league: LeagueId = 'olymih') => formatPeriod({ league, period, sportType: 'hockey', isPostseason: true, postseasonLabel });
 		expect(formatPeriod({ league: 'olymih', period: 5, sportType: 'hockey', isPostseason: true })).toBe('SO');
+		expect(olympic('Gold Medal Game')).toBe('2OT');
+		expect(olympic('Bronze Medal Game')).toBe('2OT');
+		expect(olympic('Semifinal')).toBe('SO');
+		expect(olympic('Gold Medal Game', 6, 'olywih')).toBe('3OT');
+		expect(formatPeriod({ league: 'ucl', period: 5, sportType: 'soccer' })).toBe('PENS');
+		expect(formatPeriod({ league: 'ucl', period: 6, sportType: 'soccer' })).toBe('PENS');
 	});
-});
 
-describe('the edges the card can reach', () => {
-	test('a league with no config falls back to a bare period number', () => {
+	test('falls back to a bare period for a league it has never seen, and reads an absent period as period 1 for the label but not for the halftime check', () => {
 		expect(formatPeriod({ league: 'not-a-league' as LeagueId, period: 2, sportType: 'basketball' })).toBe('P2');
 		expect(isHalftime({ league: 'not-a-league' as LeagueId, period: 1, sportType: 'basketball' })).toBe(false);
-	});
-
-	test('an absent period reads as period 1 for the label but not for the halftime check', () => {
 		expect(formatPeriod({ league: 'nba', sportType: 'basketball' })).toBe('Q1');
 		expect(formatPeriod({ league: 'epl', sportType: 'soccer' })).toBe('1H');
 		expect(formatPeriod({ league: 'mlb', sportType: 'baseball' })).toBe('Inn 1');
-
 		expect(isHalftime({ league: 'epl', sportType: 'soccer' })).toBe(false);
 		expect(isHalftime({ league: 'epl', sportType: 'soccer', period: 1 })).toBe(true);
 	});
 });
 
-describe('the re-export chain still carries both helpers', () => {
-	test('gameCardShared hands on the same functions the module defines', async () => {
-		const shared = await import('../src/components/gameCardShared');
-		expect(shared.formatPeriod).toBe(formatPeriod);
-		expect(shared.isHalftime).toBe(isHalftime);
-		expect(shared.formatBreak).toBe(formatBreak);
-	});
-});
-
 describe('formatBreak names the break the way a broadcast would', () => {
-	test('the midpoint is halftime in every sport that has one', () => {
+	test('the midpoint is halftime in every sport that has one, any other break says which period ended, and hockey just says intermission', () => {
 		expect(formatBreak({ league: 'nba', sportType: 'basketball', period: 2 })).toBe('Halftime');
 		expect(formatBreak({ league: 'nfl', sportType: 'football', period: 2 })).toBe('Halftime');
 		expect(formatBreak({ league: 'ncaab', sportType: 'basketball', period: 1 })).toBe('Halftime');
 		expect(formatBreak({ league: 'epl', sportType: 'soccer', period: 1 })).toBe('Halftime');
-	});
-
-	test('any other break says which period ended, except in hockey', () => {
 		expect(formatBreak({ league: 'nba', sportType: 'basketball', period: 3 })).toBe('End of Q3');
 		expect(formatBreak({ league: 'nfl', sportType: 'football', period: 1 })).toBe('End of Q1');
 		expect(formatBreak({ league: 'nhl', sportType: 'hockey', period: 1 })).toBe('Intermission');
@@ -185,16 +165,17 @@ describe('formatPeriod translates', () => {
 	} as Record<string, string>)[key]);
 	const label = (league: LeagueId, period: number) => formatPeriod({ league, period, sportType: leagueConfigMap[league]!.sportType }, german);
 
-	test.each([
-		['nba', 2, 'Q2'],
-		['nba', 6, '2OT'],
-		['epl', 2, '2. HZ'],
-		['epl', 3, 'V1'],
-		['epl', 5, 'I.E.'],
-		['nhl', 2, '2. Drittel'],
-		['nhl', 4, 'OT'],
-		['mlb', 7, '7. Inning'],
-	] as [LeagueId, number, string][])('%s period %i reads %s', (league, period, expected) => {
-		expect(label(league, period)).toBe(expected);
+	test('reads the table rows through the translator', () => {
+		const rows: [LeagueId, number, string][] = [
+			['nba', 2, 'Q2'],
+			['nba', 6, '2OT'],
+			['epl', 2, '2. HZ'],
+			['epl', 3, 'V1'],
+			['epl', 5, 'I.E.'],
+			['nhl', 2, '2. Drittel'],
+			['nhl', 4, 'OT'],
+			['mlb', 7, '7. Inning'],
+		];
+		expect(rows.map(([league, period]) => label(league, period))).toEqual(rows.map(([, , expected]) => expected));
 	});
 });

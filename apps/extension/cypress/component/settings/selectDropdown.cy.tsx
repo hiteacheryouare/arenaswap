@@ -9,19 +9,20 @@ const accessibleName = (button: HTMLElement) => button.getAttribute('aria-labell
 	.map(id => document.getElementById(id)!.textContent!.trim()).join(' ');
 
 describe('selectDropdown', () => {
-	it('names a hidden-labelled control with its label and its current value', () => {
-		cy.mount(<SelectDropdown value='dark' options={options} onChange={() => {}} ariaLabel='Theme' />);
-		cy.get('.form-control-caret').should(([button]: JQuery<HTMLElement>) => {
+	it('names a control with its label and current value, hidden or visible label', () => {
+		cy.mount(<div>
+			<SelectDropdown value='dark' options={options} onChange={() => {}} ariaLabel='Theme' />
+			<label id='themeLabel' htmlFor='theme'>Theme</label>
+			<SelectDropdown id='theme' labelId='themeLabel' value='light' options={options} onChange={() => {}} />
+		</div>);
+		cy.get('.form-control-caret').first().should(([button]: JQuery<HTMLElement>) => {
 			expect(accessibleName(button)).to.equal('Theme Dark');
 		});
-	});
-
-	it('names a visibly labelled control the same way', () => {
-		cy.mount(<div><label id='themeLabel' htmlFor='theme'>Theme</label><SelectDropdown id='theme' labelId='themeLabel' value='light' options={options} onChange={() => {}} /></div>);
 		cy.get('#theme').should(([button]: JQuery<HTMLElement>) => {
 			expect(accessibleName(button)).to.equal('Theme Light');
 		});
 	});
+
 });
 
 describe('selectDropdown overflow', () => {

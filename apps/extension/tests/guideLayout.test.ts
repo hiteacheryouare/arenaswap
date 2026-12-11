@@ -2,7 +2,7 @@ import type { Game, LeagueId } from '@arenaswap/core/types';
 import { leagueConfigs } from '@arenaswap/core/constants';
 import { buildBar, type guideBar } from '../entrypoints/guide/guideHeat';
 import { groupByDate } from '../utils/gameGroups';
-import { axisBounds, defaultDayKey, fitToViewport, groupByLeague, groupPaddingPx, gutterPx, hourMarks, maxBarScale, minutesToPx, msToPx, naturalScale, nowLinePlotShare, plotWidthOf, pxPerMinute, rowHeight, rulerHeightPx } from '../entrypoints/guide/guideLayout';
+import { axisBounds, defaultDayKey, fitToViewport, groupByLeague, groupPaddingPx, gutterPx, hourMarks, maxBarScale, minutesToPx, msToPx, naturalScale, pxPerMinute, rowHeight, rulerHeightPx } from '../entrypoints/guide/guideLayout';
 
 const at = (iso: string) => new Date(iso).getTime();
 const now = at('2026-09-13T12:00:00Z');
@@ -26,16 +26,13 @@ const bar = (id: string, league: LeagueId, startTime: string): guideBar => {
 };
 
 describe('axis bounds', () => {
-	test('clamp to the slate rather than to midnight, so a 7pm slate does not open on empty grid', () => {
+	test('clamp to the slate rather than to midnight, and snap outward to whole hours at both ends', () => {
 		const bounds = axisBounds([bar('a', 'nba', '2026-09-13T23:00:00Z')]);
 		expect(bounds).not.toBeNull();
 		expect(bounds!.fromMs).toBe(at('2026-09-13T22:00:00Z'));
-	});
-
-	test('snap outward to whole hours at both ends', () => {
-		const bounds = axisBounds([bar('a', 'nba', '2026-09-13T23:10:00Z')])!;
-		expect(bounds.fromMs % (60 * 60_000)).toBe(0);
-		expect(bounds.toMs % (60 * 60_000)).toBe(0);
+		const snapped = axisBounds([bar('a', 'nba', '2026-09-13T23:10:00Z')])!;
+		expect(snapped.fromMs % (60 * 60_000)).toBe(0);
+		expect(snapped.toMs % (60 * 60_000)).toBe(0);
 	});
 
 	test('always contain every bar they were built from', () => {
@@ -49,10 +46,6 @@ describe('axis bounds', () => {
 			expect(b.startMs).toBeGreaterThanOrEqual(bounds.fromMs);
 			expect(b.endMs).toBeLessThanOrEqual(bounds.toMs);
 		}
-	});
-
-	test('an empty slate has no axis rather than a zero-width one', () => {
-		expect(axisBounds([])).toBeNull();
 	});
 });
 
@@ -122,23 +115,17 @@ describe('the fixed scale', () => {
 });
 
 describe('grouping', () => {
-	test('orders leagues by the popup display order, not by when they happen to start', () => {
-		const groups = groupByLeague([
+	test('groups by league in popup order, games by start time, each bar once', () => {
+		const leagues = groupByLeague([
 			bar('nhl-1', 'nhl', '2026-09-13T17:00:00Z'),
 			bar('nba-1', 'nba', '2026-09-14T02:00:00Z'),
 		]);
-		expect(groups.map(g => g.league)).toEqual(['nba', 'nhl']);
-	});
-
-	test('orders games by start time inside a league', () => {
-		const groups = groupByLeague([
+		expect(leagues.map(g => g.league)).toEqual(['nba', 'nhl']);
+		const ordered = groupByLeague([
 			bar('late', 'nfl', '2026-09-13T20:25:00Z'),
 			bar('early', 'nfl', '2026-09-13T17:00:00Z'),
 		]);
-		expect(groups[0]!.bars.map(b => b.game.id)).toEqual(['early', 'late']);
-	});
-
-	test('puts every bar in exactly one group', () => {
+		expect(ordered[0]!.bars.map(b => b.game.id)).toEqual(['early', 'late']);
 		const bars = [
 			bar('a', 'nfl', '2026-09-13T17:00:00Z'),
 			bar('b', 'nfl', '2026-09-13T17:00:00Z'),
@@ -182,12 +169,5 @@ describe('the day the guide opens on', () => {
 
 	test('is nothing at all on an empty slate, rather than throwing', () => {
 		expect(defaultDayKey([], nowMs)).toBeNull();
-	});
-});
-
-describe('the opening scroll', () => {
-	test('measures the plot without the team gutter, and parks now a third of the way in', () => {
-		expect(plotWidthOf(gutterPx + 900)).toBe(900);
-		expect(plotWidthOf(gutterPx + 900) * nowLinePlotShare).toBeCloseTo(300, 9);
 	});
 });

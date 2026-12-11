@@ -2,223 +2,97 @@ import { createPollModeTracker } from '../src/pollModeTracker';
 import { pollDormantThresholdPolls } from '../src/constants';
 
 describe('createPollModeTracker', () => {
-	describe('initial state', () => {
-		test('returns eager for an unpolled league', () => {
-			const tracker = createPollModeTracker();
-			expect(tracker.getMode('nba')).toBe('eager');
-		});
+	const empties = (tracker: ReturnType<typeof createPollModeTracker>, leagueId: 'nba' | 'nhl', count: number) => {
+		for (let i = 0; i < count; i++) {
+			tracker.recordPollResult(leagueId, false);
+		}
+	};
 
-		test('two fresh leagues are independently eager', () => {
-			const tracker = createPollModeTracker();
-			expect(tracker.getMode('nba')).toBe('eager');
-			expect(tracker.getMode('nhl')).toBe('eager');
-		});
+	test('a league goes dormant after the threshold of consecutive empty polls, not before', () => {
+		const tracker = createPollModeTracker();
+		expect(tracker.getMode('nba')).toBe('eager');
+		expect(tracker.getMode('nhl')).toBe('eager');
+		empties(tracker, 'nba', 1);
+		expect(tracker.getMode('nba')).toBe('eager');
+		empties(tracker, 'nba', 1);
+		expect(tracker.getMode('nba')).toBe('dormant');
+		empties(tracker, 'nba', 1);
+		expect(tracker.getMode('nba')).toBe('dormant');
+
+		const afterLive = createPollModeTracker();
+		afterLive.recordPollResult('nba', true);
+		empties(afterLive, 'nba', 2);
+		expect(afterLive.getMode('nba')).toBe('dormant');
+
+		const atThreshold = createPollModeTracker();
+		empties(atThreshold, 'nba', pollDormantThresholdPolls);
+		expect(atThreshold.getMode('nba')).toBe('dormant');
+
+		const belowThreshold = createPollModeTracker();
+		empties(belowThreshold, 'nba', pollDormantThresholdPolls - 1);
+		expect(belowThreshold.getMode('nba')).toBe('eager');
 	});
 
-	describe('eager → dormant transition', () => {
-		test('one empty poll leaves league eager', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', false);
-			expect(tracker.getMode('nba')).toBe('eager');
-		});
+	test('a live result wakes a dormant league and it needs fresh empties to sleep again', () => {
+		const tracker = createPollModeTracker();
+		empties(tracker, 'nba', 2);
+		expect(tracker.getMode('nba')).toBe('dormant');
+		tracker.recordPollResult('nba', true);
+		expect(tracker.getMode('nba')).toBe('eager');
+		empties(tracker, 'nba', 1);
+		expect(tracker.getMode('nba')).toBe('eager');
+		empties(tracker, 'nba', 2);
+		expect(tracker.getMode('nba')).toBe('dormant');
 
-		test('two consecutive empty polls transitions to dormant', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			expect(tracker.getMode('nba')).toBe('dormant');
-		});
-
-		test('three consecutive empty polls stays dormant', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			expect(tracker.getMode('nba')).toBe('dormant');
-		});
-
-		test('live poll then two empty polls transitions to dormant', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', true);
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			expect(tracker.getMode('nba')).toBe('dormant');
-		});
+		const untracked = createPollModeTracker();
+		expect(() => untracked.recordPollResult('nhl', true)).not.toThrow();
+		expect(untracked.getMode('nhl')).toBe('eager');
 	});
 
-	describe('dormant → eager transition', () => {
-		test('live game result while dormant switches back to eager', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			expect(tracker.getMode('nba')).toBe('dormant');
-			tracker.recordPollResult('nba', true);
-			expect(tracker.getMode('nba')).toBe('eager');
-		});
+	test('leagues are isolated from each other', () => {
+		const tracker = createPollModeTracker();
+		empties(tracker, 'nba', 2);
+		expect(tracker.getMode('nba')).toBe('dormant');
+		expect(tracker.getMode('nhl')).toBe('eager');
 
-		test('after returning to eager, one more empty poll does not re-enter dormant', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', true);
-			tracker.recordPollResult('nba', false);
-			expect(tracker.getMode('nba')).toBe('eager');
-		});
+		const waking = createPollModeTracker();
+		empties(waking, 'nhl', 2);
+		empties(waking, 'nba', 2);
+		waking.recordPollResult('nba', true);
+		expect(waking.getMode('nba')).toBe('eager');
+		expect(waking.getMode('nhl')).toBe('dormant');
+
+		const alternating = createPollModeTracker();
+		empties(alternating, 'nba', 1);
+		empties(alternating, 'nhl', 1);
+		empties(alternating, 'nba', 1);
+		expect(alternating.getMode('nba')).toBe('dormant');
+		expect(alternating.getMode('nhl')).toBe('eager');
 	});
 
-	describe('re-entry', () => {
-		test('eager → dormant → eager → 2 more empties → dormant again', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			expect(tracker.getMode('nba')).toBe('dormant');
-
-			tracker.recordPollResult('nba', true);
-			expect(tracker.getMode('nba')).toBe('eager');
-
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			expect(tracker.getMode('nba')).toBe('dormant');
-		});
+	test('reset(leagueId) returns that league to eager, leaves the others, and needs fresh empties to sleep again', () => {
+		const tracker = createPollModeTracker();
+		empties(tracker, 'nba', 2);
+		empties(tracker, 'nhl', 2);
+		tracker.reset('nba');
+		expect(tracker.getMode('nba')).toBe('eager');
+		expect(tracker.getMode('nhl')).toBe('dormant');
+		empties(tracker, 'nba', 1);
+		expect(tracker.getMode('nba')).toBe('eager');
+		empties(tracker, 'nba', 1);
+		expect(tracker.getMode('nba')).toBe('dormant');
+		expect(() => createPollModeTracker().reset('nba')).not.toThrow();
 	});
 
-	describe('per-league isolation', () => {
-		test('NBA going dormant does not affect NHL', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			expect(tracker.getMode('nba')).toBe('dormant');
-			expect(tracker.getMode('nhl')).toBe('eager');
-		});
-
-		test('NBA returning to eager does not affect dormant NHL', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nhl', false);
-			tracker.recordPollResult('nhl', false);
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-
-			tracker.recordPollResult('nba', true);
-			expect(tracker.getMode('nba')).toBe('eager');
-			expect(tracker.getMode('nhl')).toBe('dormant');
-		});
-
-		test('alternating empty polls across leagues do not cross-contaminate counts', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nhl', false);
-			tracker.recordPollResult('nba', false);
-			expect(tracker.getMode('nba')).toBe('dormant');
-			expect(tracker.getMode('nhl')).toBe('eager');
-		});
-	});
-
-	describe('error neutrality', () => {
-		test('one empty + error (skipped) + one more empty → dormant', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			expect(tracker.getMode('nba')).toBe('dormant');
-		});
-
-		test('error without any prior calls leaves league eager', () => {
-			const tracker = createPollModeTracker();
-			expect(tracker.getMode('nba')).toBe('eager');
-		});
-
-		test('errors do not reset the empty count', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			expect(tracker.getMode('nba')).toBe('dormant');
-		});
-
-		test('error after dormant does not wake the league', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			expect(tracker.getMode('nba')).toBe('dormant');
-			expect(tracker.getMode('nba')).toBe('dormant');
-		});
-	});
-
-	describe('reset behaviour', () => {
-		test('reset(leagueId) on a dormant league returns it to eager', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			tracker.reset('nba');
-			expect(tracker.getMode('nba')).toBe('eager');
-		});
-
-		test('reset(leagueId) does not affect other leagues', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nhl', false);
-			tracker.recordPollResult('nhl', false);
-			tracker.reset('nba');
-			expect(tracker.getMode('nba')).toBe('eager');
-			expect(tracker.getMode('nhl')).toBe('dormant');
-		});
-
-		test('reset() with no arg clears all leagues', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nhl', false);
-			tracker.recordPollResult('nhl', false);
-			tracker.reset();
-			expect(tracker.getMode('nba')).toBe('eager');
-			expect(tracker.getMode('nhl')).toBe('eager');
-		});
-
-		test('reset on an unpolled league does not throw', () => {
-			const tracker = createPollModeTracker();
-			expect(() => tracker.reset('nba')).not.toThrow();
-		});
-
-		test('after reset, league needs 2 new empties to re-enter dormant', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', false);
-			tracker.recordPollResult('nba', false);
-			tracker.reset('nba');
-			tracker.recordPollResult('nba', false);
-			expect(tracker.getMode('nba')).toBe('eager');
-			tracker.recordPollResult('nba', false);
-			expect(tracker.getMode('nba')).toBe('dormant');
-		});
-	});
-
-	describe('off-by-one checks', () => {
-		test(`exactly pollDormantThresholdPolls (${pollDormantThresholdPolls}) empty polls → dormant`, () => {
-			const tracker = createPollModeTracker();
-			for (let i = 0; i < pollDormantThresholdPolls; i++) {
-				tracker.recordPollResult('nba', false);
-			}
-			expect(tracker.getMode('nba')).toBe('dormant');
-		});
-
-		test(`pollDormantThresholdPolls - 1 (${pollDormantThresholdPolls - 1}) empty polls → eager`, () => {
-			const tracker = createPollModeTracker();
-			for (let i = 0; i < pollDormantThresholdPolls - 1; i++) {
-				tracker.recordPollResult('nba', false);
-			}
-			expect(tracker.getMode('nba')).toBe('eager');
-		});
-	});
-
-	describe('live game result on untracked league', () => {
-		test('does not throw', () => {
-			const tracker = createPollModeTracker();
-			expect(() => tracker.recordPollResult('nba', true)).not.toThrow();
-		});
-
-		test('stays eager after a live result on a brand-new league', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('nba', true);
-			expect(tracker.getMode('nba')).toBe('eager');
-		});
+	test('reset() with no arg clears all leagues', () => {
+		const tracker = createPollModeTracker();
+		tracker.recordPollResult('nba', false);
+		tracker.recordPollResult('nba', false);
+		tracker.recordPollResult('nhl', false);
+		tracker.recordPollResult('nhl', false);
+		tracker.reset();
+		expect(tracker.getMode('nba')).toBe('eager');
+		expect(tracker.getMode('nhl')).toBe('eager');
 	});
 });
 
@@ -233,194 +107,107 @@ describe('createPollModeTracker hebetudinous mode', () => {
 		tracker.recordPollResult('mlb', false, nextStartMs, now);
 	};
 
-	describe('choosing between the two quiet states', () => {
-		test('a league nobody has asked about stays dormant rather than falling asleep', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			expect(tracker.getMode('mlb', now)).toBe('dormant');
-		});
+	const quietWithLookahead = (nextStartMs: number | null) => {
+		const tracker = createPollModeTracker();
+		quiet(tracker);
+		tracker.recordLookahead('mlb', nextStartMs, now);
+		return tracker;
+	};
 
-		test('a lookahead that found nothing puts the league to sleep', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			tracker.recordLookahead('mlb', null, now);
-			expect(tracker.getMode('mlb', now)).toBe('hebetudinous');
-		});
-
-		test('a kickoff beyond the horizon puts the league to sleep', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			tracker.recordLookahead('mlb', days(9), now);
-			expect(tracker.getMode('mlb', now)).toBe('hebetudinous');
-		});
-
-		test('a kickoff inside the horizon keeps the league on the dormant beat', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			tracker.recordLookahead('mlb', minutes(45), now);
-			expect(tracker.getMode('mlb', now)).toBe('dormant');
-		});
-
-		test('a game later today never lets the league sleep, at any distance inside the day', () => {
-			for (const start of [minutes(45), hours(5), hours(19)]) {
-				const tracker = createPollModeTracker();
-				quiet(tracker);
-				tracker.recordLookahead('mlb', start, now);
-				expect(tracker.getMode('mlb', now)).toBe('dormant');
-			}
-		});
-
-		test('exactly a day out is inside the horizon', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			tracker.recordLookahead('mlb', days(1), now);
-			expect(tracker.getMode('mlb', now)).toBe('dormant');
-		});
-
-		test('one millisecond past the horizon is not', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			tracker.recordLookahead('mlb', days(1) + 1, now);
-			expect(tracker.getMode('mlb', now)).toBe('hebetudinous');
-		});
-
-		test('a sleeping league wakes as its kickoff comes inside the horizon', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			tracker.recordLookahead('mlb', days(3), now);
-			expect(tracker.getMode('mlb', now)).toBe('hebetudinous');
-			expect(tracker.getMode('mlb', days(2))).toBe('dormant');
-		});
-
-		test('a live game beats a schedule saying there is nothing on', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			tracker.recordLookahead('mlb', null, now);
-			expect(tracker.getMode('mlb', now)).toBe('hebetudinous');
-			tracker.recordPollResult('mlb', true, undefined, now);
-			expect(tracker.getMode('mlb', now)).toBe('eager');
-		});
-
-		test('a league still polling live games is eager whatever its schedule says', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordLookahead('mlb', null, now);
-			expect(tracker.getMode('mlb', now)).toBe('eager');
-		});
+	test('a league stays on the dormant beat when nobody asked or a kickoff is within a day', () => {
+		const unasked = createPollModeTracker();
+		quiet(unasked);
+		expect(unasked.getMode('mlb', now)).toBe('dormant');
+		for (const start of [minutes(45), hours(5), hours(19), days(1)]) {
+			expect(quietWithLookahead(start).getMode('mlb', now)).toBe('dormant');
+		}
 	});
 
-	describe('when the lookahead is worth spending a request on', () => {
-		test('never while a league is still eager', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordPollResult('mlb', false, undefined, now);
-			expect(tracker.needsLookahead('mlb', now)).toBe(false);
-		});
-
-		test('once it goes quiet with nothing known about it', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			expect(tracker.needsLookahead('mlb', now)).toBe(true);
-		});
-
-		test('not again while its answer is still good', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			tracker.recordLookahead('mlb', null, now);
-			expect(tracker.needsLookahead('mlb', now)).toBe(false);
-			expect(tracker.needsLookahead('mlb', hours(5))).toBe(false);
-		});
-
-		test('again once the answer has aged out', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			tracker.recordLookahead('mlb', null, now);
-			expect(tracker.needsLookahead('mlb', hours(6))).toBe(true);
-		});
-
-		test('again once the kickoff it named has passed', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			tracker.recordLookahead('mlb', minutes(30), now);
-			expect(tracker.needsLookahead('mlb', minutes(29))).toBe(false);
-			expect(tracker.needsLookahead('mlb', minutes(31))).toBe(true);
-		});
-
-		test('not at all when the poll itself found the kickoff', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker, hours(6));
-			expect(tracker.needsLookahead('mlb', now)).toBe(false);
-			expect(tracker.getMode('mlb', now)).toBe('dormant');
-		});
+	test('a league falls asleep when nothing is near', () => {
+		for (const start of [null, days(9), days(1) + 1]) {
+			expect(quietWithLookahead(start).getMode('mlb', now)).toBe('hebetudinous');
+		}
 	});
 
-	describe('what a poll is allowed to say', () => {
-		test('finding no kickoff does not overwrite what a lookahead established', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			tracker.recordLookahead('mlb', hours(6), now);
-			tracker.recordPollResult('mlb', false, null, now);
-			expect(tracker.getNextStartMs('mlb', now)).toBe(hours(6));
-			expect(tracker.needsLookahead('mlb', now)).toBe(false);
-		});
-
-		test('finding a nearer kickoff replaces one a lookahead established', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			tracker.recordLookahead('mlb', days(9), now);
-			expect(tracker.getMode('mlb', now)).toBe('hebetudinous');
-			tracker.recordPollResult('mlb', false, minutes(20), now);
-			expect(tracker.getMode('mlb', now)).toBe('dormant');
-		});
+	test('a sleeping league wakes as its kickoff comes inside the horizon', () => {
+		const tracker = quietWithLookahead(days(3));
+		expect(tracker.getMode('mlb', now)).toBe('hebetudinous');
+		expect(tracker.getMode('mlb', days(2))).toBe('dormant');
 	});
 
-	describe('what the schedule reports', () => {
-		test('nothing at all before anyone has asked', () => {
-			const tracker = createPollModeTracker();
-			expect(tracker.getNextStartMs('mlb', now)).toBeUndefined();
-		});
+	test('a live game beats a schedule saying there is nothing on', () => {
+		const tracker = quietWithLookahead(null);
+		expect(tracker.getMode('mlb', now)).toBe('hebetudinous');
+		tracker.recordPollResult('mlb', true, undefined, now);
+		expect(tracker.getMode('mlb', now)).toBe('eager');
 
-		test('null once a lookahead has come back empty', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordLookahead('mlb', null, now);
-			expect(tracker.getNextStartMs('mlb', now)).toBeNull();
-		});
-
-		test('nothing at all once the answer has aged out', () => {
-			const tracker = createPollModeTracker();
-			tracker.recordLookahead('mlb', null, now);
-			expect(tracker.getNextStartMs('mlb', hours(6))).toBeUndefined();
-		});
+		const polling = createPollModeTracker();
+		polling.recordLookahead('mlb', null, now);
+		expect(polling.getMode('mlb', now)).toBe('eager');
 	});
 
-	describe('reset', () => {
-		test('returns a sleeping league to eager without discarding its schedule', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			tracker.recordLookahead('mlb', null, now);
-			tracker.reset();
-			expect(tracker.getMode('mlb', now)).toBe('eager');
-			expect(tracker.needsLookahead('mlb', now)).toBe(false);
-			expect(tracker.getNextStartMs('mlb', now)).toBeNull();
-		});
+	test('the lookahead is spent only when it is worth a request', () => {
+		const eager = createPollModeTracker();
+		eager.recordPollResult('mlb', false, undefined, now);
+		expect(eager.needsLookahead('mlb', now)).toBe(false);
 
-		test('a league that goes quiet again picks its schedule back up', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			tracker.recordLookahead('mlb', null, now);
-			tracker.reset('mlb');
-			quiet(tracker);
-			expect(tracker.getMode('mlb', now)).toBe('hebetudinous');
-		});
+		const unknown = createPollModeTracker();
+		quiet(unknown);
+		expect(unknown.needsLookahead('mlb', now)).toBe(true);
+
+		const known = quietWithLookahead(null);
+		expect(known.needsLookahead('mlb', now)).toBe(false);
+		expect(known.needsLookahead('mlb', hours(5))).toBe(false);
+		expect(known.needsLookahead('mlb', hours(6))).toBe(true);
+
+		const named = quietWithLookahead(minutes(30));
+		expect(named.needsLookahead('mlb', minutes(29))).toBe(false);
+		expect(named.needsLookahead('mlb', minutes(31))).toBe(true);
 	});
 
-	describe('per-league isolation', () => {
-		test('one league asleep says nothing about another', () => {
-			const tracker = createPollModeTracker();
-			quiet(tracker);
-			tracker.recordLookahead('mlb', null, now);
-			tracker.recordPollResult('nba', false, undefined, now);
-			tracker.recordPollResult('nba', false, undefined, now);
-			expect(tracker.getMode('mlb', now)).toBe('hebetudinous');
-			expect(tracker.getMode('nba', now)).toBe('dormant');
-		});
+	test('what a poll says about the schedule: a found kickoff counts, no kickoff does not erase, a nearer one replaces', () => {
+		const found = createPollModeTracker();
+		quiet(found, hours(6));
+		expect(found.needsLookahead('mlb', now)).toBe(false);
+		expect(found.getMode('mlb', now)).toBe('dormant');
+
+		const established = quietWithLookahead(hours(6));
+		established.recordPollResult('mlb', false, null, now);
+		expect(established.getNextStartMs('mlb', now)).toBe(hours(6));
+		expect(established.needsLookahead('mlb', now)).toBe(false);
+
+		const sleeper = quietWithLookahead(days(9));
+		expect(sleeper.getMode('mlb', now)).toBe('hebetudinous');
+		sleeper.recordPollResult('mlb', false, minutes(20), now);
+		expect(sleeper.getMode('mlb', now)).toBe('dormant');
+	});
+
+	test('the schedule reports nothing before anyone asked, null after an empty answer, and nothing once it ages out', () => {
+		expect(createPollModeTracker().getNextStartMs('mlb', now)).toBeUndefined();
+		const tracker = createPollModeTracker();
+		tracker.recordLookahead('mlb', null, now);
+		expect(tracker.getNextStartMs('mlb', now)).toBeNull();
+		expect(tracker.getNextStartMs('mlb', hours(6))).toBeUndefined();
+	});
+
+	test('reset returns a sleeping league to eager but keeps its schedule', () => {
+		const tracker = quietWithLookahead(null);
+		tracker.reset();
+		expect(tracker.getMode('mlb', now)).toBe('eager');
+		expect(tracker.needsLookahead('mlb', now)).toBe(false);
+		expect(tracker.getNextStartMs('mlb', now)).toBeNull();
+
+		const again = quietWithLookahead(null);
+		again.reset('mlb');
+		quiet(again);
+		expect(again.getMode('mlb', now)).toBe('hebetudinous');
+	});
+
+	test('one league asleep says nothing about another', () => {
+		const tracker = quietWithLookahead(null);
+		tracker.recordPollResult('nba', false, undefined, now);
+		tracker.recordPollResult('nba', false, undefined, now);
+		expect(tracker.getMode('mlb', now)).toBe('hebetudinous');
+		expect(tracker.getMode('nba', now)).toBe('dormant');
 	});
 });

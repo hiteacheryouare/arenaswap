@@ -29,15 +29,13 @@ const mount = (node: React.ReactNode) => {
 };
 
 describe('conference mark', () => {
-	it('draws the conference crest on a white tile beside the league', () => {
+	it('draws the conference crest on a white tile beside the league, on the upcoming and the finished card', () => {
 		mount(<PreGameCard {...cardProps} game={big12} leagueSlot={<span className='game-card-league'>CFB</span>} />);
 		cy.get('.game-card-status-row').should('contain.text', 'CFB').and('contain.text', 'Big 12');
 		cy.get('.game-card-conference img').should('have.attr', 'src').and('match', /ncaa_conf\/500\/4\.png$/);
 		cy.get('.game-card-conference > span:not(.crest)').should('have.class', 'visually-hidden');
 		cy.get('.game-card-conference .crest').should('have.attr', 'title', 'Big 12');
-	});
 
-	it('uses the light-ground crest on a finished game\'s card', () => {
 		mount(<FinalGameCard {...cardProps} game={{ ...big12, status: 'post' }} />);
 		cy.get('.game-card-conference img').should('have.attr', 'src').and('match', /ncaa_conf\/500\/4\.png$/);
 	});
@@ -49,13 +47,11 @@ describe('conference mark', () => {
 		cy.get('.game-card-conference > span:not(.crest)').should('not.have.class', 'visually-hidden').and('be.visible').and('have.text', 'UAC');
 	});
 
-	it('steps aside when the round name already says it', () => {
+	it('steps aside when the round name already says it and is absent from a non-conference game', () => {
 		mount(<PreGameCard {...cardProps} game={{ ...big12, postseasonLabel: 'Big 12 Championship' }} />);
 		cy.get('.game-card-conference').should('not.exist');
 		cy.get('.game-postseason-label').should('have.text', 'Big 12 Championship');
-	});
 
-	it('is absent from a non-conference game', () => {
 		mount(<PreGameCard {...cardProps} game={{ ...big12, conference: undefined }} />);
 		cy.get('.game-card-conference').should('not.exist');
 	});

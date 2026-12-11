@@ -69,7 +69,7 @@ describe('Matchup tab', () => {
 		cy.viewport(320, 560);
 	});
 
-	it('sits between the overview and the table, with its three sections in order', () => {
+	it('sits between the overview and the table, with its three sections in order, and is gone once the game is under way', () => {
 		openMatchup(baseball);
 		cy.get('.gd-tabs [role="tab"]').eq(1).should('have.text', en.detail.tabMatchup);
 		pane(baseball).find('.gd-setup-heading').should($headings => {
@@ -79,9 +79,7 @@ describe('Matchup tab', () => {
 				en.detail.injuries,
 			]);
 		});
-	});
 
-	it('is gone once the game is under way', () => {
 		cy.mount(detailView({ ...football, status: 'in', period: 2, clockSeconds: 300 }));
 		cy.get('.gd-tabs [role="tab"]').should('exist');
 		cy.get(`#gd-tab-${football.id}-matchup`).should('not.exist');
@@ -114,9 +112,7 @@ describe('Matchup tab', () => {
 			pane(baseball).find('.gd-form-row').first().find('.gd-form-cell').last()
 				.should('have.attr', 'data-result', 'L')
 				.and('have.attr', 'title', `vs KC · L 2–3 · ${new Date(Date.now() - 24 * 3600_000).toLocaleDateString([], { month: 'short', day: 'numeric' })}`);
-		});
 
-		it('notes rest for hockey and not for baseball', () => {
 			openMatchup(hockey);
 			pane(hockey).find('.gd-form-rest').should('have.length.at.least', 1);
 			openMatchup(baseball);
@@ -130,11 +126,10 @@ describe('Matchup tab', () => {
 			expect(restPhrase('2026-03-01T00:00:00Z', '2026-03-02T18:00:00Z', Date.parse('2026-03-02T15:00:00Z'))).to.equal("1 day's rest");
 			expect(restPhrase('2026-03-01T00:00:00Z', '2026-03-04T00:00:00Z', Date.parse('2026-03-03T15:00:00Z'))).to.equal("2 days' rest");
 			expect(restPhrase('2026-02-20T00:00:00Z', '2026-03-04T00:00:00Z', Date.parse('2026-03-03T15:00:00Z'))).to.equal(null);
-		});
 
-		it('says nothing about rest for a game that is not coming up next', () => {
 			expect(restPhrase('2026-03-02T00:00:00Z', '2026-03-04T00:00:00Z', Date.parse('2026-03-02T12:00:00Z'))).to.equal(null);
 		});
+
 	});
 
 	describe('season stats', () => {
@@ -147,10 +142,7 @@ describe('Matchup tab', () => {
 				cy.get('.gd-compare-value').last().should('contain.text', '768').and('contain.text', '#3')
 					.and('have.attr', 'data-better', 'true');
 			});
-		});
 
-		it('flips the winner and the bar for a stat where lower is better', () => {
-			openMatchup(baseball);
 			pane(baseball).find('.gd-compare-row').eq(4).within(() => {
 				cy.get('.gd-compare-label').should('have.text', en.detail.statEra);
 				cy.get('.gd-compare-value').first().should('have.attr', 'data-better', 'true');
@@ -159,6 +151,7 @@ describe('Matchup tab', () => {
 				});
 			});
 		});
+
 	});
 
 	describe('injuries', () => {
@@ -169,6 +162,12 @@ describe('Matchup tab', () => {
 			});
 			pane(baseball).find('.gd-injury-team').last().find('.gd-injury-row').should('have.length', 1)
 				.find('.gd-injury-status').should('have.text', en.detail.injuryDayToDay);
+
+			openMatchup(hockey);
+			pane(hockey).find('.gd-injury-team').first().find('.gd-injury-none').should('have.text', en.detail.injuriesNone);
+			openMatchup(football);
+			pane(football).find('.gd-form-row').should('have.length', 2);
+			pane(football).find('.gd-injuries').should('not.exist');
 		});
 
 		it('caps a long report at four and expands on request', () => {
@@ -180,16 +179,6 @@ describe('Matchup tab', () => {
 			bruins().find('.gd-injury-status').first().should('have.text', en.detail.injuryOut);
 		});
 
-		it('says so when one side has nobody on the report', () => {
-			openMatchup(hockey);
-			pane(hockey).find('.gd-injury-team').first().find('.gd-injury-none').should('have.text', en.detail.injuriesNone);
-		});
-
-		it('leaves the section out when neither team sent a report', () => {
-			openMatchup(football);
-			pane(football).find('.gd-form-row').should('have.length', 2);
-			pane(football).find('.gd-injuries').should('not.exist');
-		});
 	});
 
 	it('never pushes anything past the popup edge, in any sport', () => {
@@ -235,12 +224,11 @@ describe('Matchup tab', () => {
 				.and('have.attr', 'rel', 'noopener noreferrer')
 				.and('have.attr', 'href', 'https://www.vividseats.com/new-york-mets-tickets');
 			cy.get('.game-info-row:has(.game-info-link) .game-info-label').should('have.text', en.detail.infoTickets);
-		});
 
-		it('is not offered once the game is under way', () => {
 			cy.mount(detailView({ ...baseball, status: 'in', period: 3, clockSeconds: 0 }));
 			cy.get('.game-info-panel').should('exist');
 			cy.get('.game-info-link').should('not.exist');
 		});
+
 	});
 });

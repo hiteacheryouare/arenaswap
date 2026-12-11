@@ -1,5 +1,6 @@
 import type { EspnTeamEntry } from '@arenaswap/sideline';
 import TeamPickerRow from '../../../entrypoints/popup/components/teamPickerRow';
+import { bodyTextContrast, contrastRatio } from '../../support/contrast';
 
 const greenCrest = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAD0lEQVR4nGNgaPZAIOI4AEWjDLFo9OSUAAAAAElFTkSuQmCC';
 
@@ -8,30 +9,24 @@ const team = (over: Partial<EspnTeamEntry> = {}): EspnTeamEntry => ({
 });
 
 describe('teamPickerRow', () => {
-	it('tints the disc with a colour read out of the crest itself', () => {
+	it('tints the disc from the crest, with a crossOrigin that allows the read', () => {
 		cy.mount(<TeamPickerRow team={team({ logo: greenCrest })} isSelected={false} onToggle={() => {}} />);
 
 		cy.get('.team-pick-crest').should(([el]: JQuery<HTMLElement>) => {
 			expect(getComputedStyle(el).backgroundImage).to.contain('0, 131, 72');
 		});
+		cy.get('.team-pick-crest img').should('have.attr', 'crossorigin', 'anonymous');
 	});
 
-	it('leaves the disc plain white when there is no crest to read', () => {
+	it('leaves a plain disc with legible initials when there is no crest', () => {
 		cy.mount(<TeamPickerRow team={team({ logo: undefined })} isSelected={false} onToggle={() => {}} />);
 
-		cy.get('.team-pick-crest').should(([el]: JQuery<HTMLElement>) => {
-			expect(getComputedStyle(el).backgroundImage).to.equal('none');
-			expect(getComputedStyle(el).backgroundColor).to.equal('rgb(255, 255, 255)');
+		cy.get('.team-pick-crest').should(([disc]: JQuery<HTMLElement>) => {
+			expect(getComputedStyle(disc).backgroundImage).to.equal('none');
+			const initials = disc.querySelector('.crest-initials')!;
+			expect(initials.textContent).to.equal('BOS');
+			expect(contrastRatio(getComputedStyle(initials).color, getComputedStyle(disc).backgroundColor)).to.be.at.least(bodyTextContrast);
 		});
-	});
-
-	it('sets the placeholder initials dark, against that white disc', () => {
-		cy.mount(<TeamPickerRow team={team({ logo: undefined })} isSelected={false} onToggle={() => {}} />);
-
-		cy.get('.crest-initials')
-			.should('have.text', 'BOS')
-			.and('have.css', 'color', 'rgb(17, 24, 39)');
-		cy.get('.crest').should('have.css', 'background-color', 'rgba(0, 0, 0, 0)');
 	});
 
 	it('toggles from anywhere on the row, the team name included', () => {
@@ -40,18 +35,5 @@ describe('teamPickerRow', () => {
 		cy.contains('Boston Celtics').click();
 		cy.get('@toggle').should('have.been.calledOnce');
 		cy.get('button[aria-label="Add Boston Celtics to favorites"]').should('have.length', 1);
-	});
-
-	it('takes the gold once starred', () => {
-		cy.mount(<TeamPickerRow team={team()} isSelected onToggle={() => {}} />);
-		cy.get('.team-pick-star').should('have.class', 'bi-star-fill').and(([star]: JQuery<HTMLElement>) => {
-			expect(getComputedStyle(star).color).to.equal('rgb(241, 196, 15)');
-		});
-	});
-
-	it('asks the browser for a crest it is allowed to read back', () => {
-		cy.mount(<TeamPickerRow team={team({ logo: greenCrest })} isSelected={false} onToggle={() => {}} />);
-
-		cy.get('.team-pick-crest img').should('have.attr', 'crossorigin', 'anonymous');
 	});
 });

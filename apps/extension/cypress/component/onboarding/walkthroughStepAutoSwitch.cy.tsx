@@ -27,24 +27,21 @@ const outlineHugs = (index: number) => cy.get('.walkthrough-switch-cards').shoul
 describe('walkthroughStepAutoSwitch', () => {
 	afterEach(() => emulateReducedMotion(false));
 
-	it('starts on Knicks at Hawks while Spurs at Nuggets heats up', () => {
+	it('switches the watched card from Knicks to Spurs as the replay plays, and the scores move', () => {
 		mountStep();
 		watchedCard().should('contain.text', 'NY').and('contain.text', 'ATL');
 		shownCaption().should('have.text', en.stepAutoSwitch.watching);
 		outlineHugs(0);
-	});
+		cy.contains('button', en.stepAutoSwitch.next).click();
+		cy.get('@next').should('have.been.calledOnce');
+		cy.contains('button', en.stepAutoSwitch.back).click();
+		cy.get('@back').should('have.been.calledOnce');
 
-	it('moves the tab to Spurs at Nuggets once the replay reaches the switch', () => {
-		mountStep();
-		watchedCard({ timeout: switchPlayMs + 3000 }).should('contain.text', 'SA').and('contain.text', 'DEN');
-		shownCaption().should('have.text', en.stepAutoSwitch.switched);
-		outlineHugs(1);
-	});
-
-	it('plays the real replay, so the scores move', () => {
-		mountStep();
 		cy.get('.walkthrough-switch-cards > :nth-child(2)').invoke('text').then(start => {
-			cy.get('.walkthrough-switch-cards > :nth-child(2)', { timeout: switchPlayMs }).should('not.have.text', start);
+			watchedCard({ timeout: switchPlayMs + 3000 }).should('contain.text', 'SA').and('contain.text', 'DEN');
+			shownCaption().should('have.text', en.stepAutoSwitch.switched);
+			outlineHugs(1);
+			cy.get('.walkthrough-switch-cards > :nth-child(2)').should('not.have.text', start);
 		});
 	});
 
@@ -53,13 +50,5 @@ describe('walkthroughStepAutoSwitch', () => {
 		mountStep();
 		watchedCard().should('contain.text', 'DEN');
 		shownCaption().should('have.text', en.stepAutoSwitch.switched);
-	});
-
-	it('moves on mid-replay without making anyone wait', () => {
-		mountStep();
-		cy.contains('button', en.stepAutoSwitch.next).click();
-		cy.get('@next').should('have.been.calledOnce');
-		cy.contains('button', en.stepAutoSwitch.back).click();
-		cy.get('@back').should('have.been.calledOnce');
 	});
 });

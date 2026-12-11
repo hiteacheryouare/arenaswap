@@ -1,26 +1,14 @@
 import { playerInitials } from '../entrypoints/popup/components/pregameLabels';
 
 describe('playerInitials', () => {
-	test('takes the initial and the surname initial from an already-initialled name', () => {
+	test('derives two uppercase letters from any ESPN name shape', () => {
 		expect(playerInitials('D. Peterson')).toBe('DP');
 		expect(playerInitials('C. Ellis')).toBe('CE');
 		expect(playerInitials('S. Montembeault')).toBe('SM');
-	});
-
-	test('stops at two letters however many parts the name has', () => {
 		expect(playerInitials('S. Bennett IV')).toBe('SB');
 		expect(playerInitials('P. Crow-Armstrong')).toBe('PC');
-	});
-
-	test('handles a full name, which is what ESPN falls back to without a shortName', () => {
 		expect(playerInitials('David Peterson')).toBe('DP');
-	});
-
-	test('handles a single-word name', () => {
 		expect(playerInitials('Vinicius')).toBe('V');
-	});
-
-	test('uppercases a lowercased name', () => {
 		expect(playerInitials('d. peterson')).toBe('DP');
 	});
 

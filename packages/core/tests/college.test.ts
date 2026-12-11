@@ -60,6 +60,10 @@ describe('college filter preferences', () => {
 		})).toEqual({
 			ncaab: { divisions: [], conferences: ['23'], ranked: true, titleRounds: true },
 		});
+		expect(defaultCollegeFilter('ncaab').titleRounds).toBe(true);
+		expect(normalizeCollegeFilters({ ncaab: { divisions: ['50'], conferences: [], ranked: false, titleRounds: false } })).toEqual({
+			ncaab: { divisions: ['50'], conferences: [], ranked: false, titleRounds: false },
+		});
 	});
 
 	test('drops divisions a league does not have', () => {
@@ -90,24 +94,17 @@ describe('which division scoreboards to fetch', () => {
 		expect(collegeFetchGroups('nba')).toEqual([]);
 	});
 
-	test('football defaults to FBS, which is what the scoreboard returned before any filter', () => {
-		expect(collegeFetchGroups('ncaaf')).toEqual(['80']);
-		expect(collegeFetchGroups('ncaaf', defaultCollegeFilter('ncaaf'))).toEqual(['80']);
-	});
-
 	test('football fetches each division something picked could match', () => {
 		expect(collegeFetchGroups('ncaaf', filter({ divisions: ['81', '58'] }))).toEqual(['81', '58']);
 		expect(collegeFetchGroups('ncaaf', filter({ conferences: ['20'] }), footballDirectory)).toEqual(['81']);
 		expect(collegeFetchGroups('ncaaf', filter({ ranked: true }))).toEqual(['80']);
 		expect(collegeFetchGroups('ncaaf', filter({ divisions: ['80'] }), footballDirectory, ['montana'])).toEqual(['80', '81']);
-	});
-
-	test('a conference it cannot place fetches every division that has conferences', () => {
+		expect(collegeFetchGroups('ncaaf')).toEqual(['80']);
+		expect(collegeFetchGroups('ncaaf', defaultCollegeFilter('ncaaf'))).toEqual(['80']);
 		expect(collegeFetchGroups('ncaaf', filter({ conferences: ['8'] }))).toEqual(['80', '81']);
-	});
-
-	test('nothing picked still polls the default scoreboard', () => {
 		expect(collegeFetchGroups('ncaaf', filter({}))).toEqual(['80']);
+		expect(collegeFetchGroups('ncaaf', filter({ divisions: ['81'], titleRounds: true }))).toEqual(['80', '81']);
+		expect(collegeFetchGroups('ncaaf', filter({ divisions: ['81'] }))).toEqual(['81']);
 	});
 });
 
@@ -131,17 +128,15 @@ describe('passesCollegeFilter', () => {
 		const rankedOnly = filter({ ranked: true });
 		expect(passesCollegeFilter(game('ncaab', { id: 'a', rank: 12 }, { id: 'b' }), rankedOnly, undefined, false)).toBe(true);
 		expect(passesCollegeFilter(game('ncaab', { id: 'a' }, { id: 'b' }), rankedOnly, undefined, false)).toBe(false);
+		const sixteenSeeds = game('ncaab', { id: 'a', rank: 16 }, { id: 'b', rank: 1 }, { collegeSeeded: true });
+		const rankedBowl = game('ncaaf', { id: 'a', rank: 12 }, { id: 'b', rank: 22 }, { collegeGroups: ['80'] });
+		expect(passesCollegeFilter(sixteenSeeds, rankedOnly, undefined, false)).toBe(false);
+		expect(passesCollegeFilter(rankedBowl, rankedOnly, undefined, false)).toBe(true);
 	});
 
-	test('a favorite team gets through whatever is picked', () => {
+	test('a favorite gets through whatever is picked, nothing picked drops everything, and Division I keeps everything in a one-division league', () => {
 		expect(passesCollegeFilter(game('ncaaf', { id: 'a' }, { id: 'b' }, { collegeGroups: ['58'] }), filter({}), undefined, true)).toBe(true);
-	});
-
-	test('nothing picked drops everything', () => {
 		expect(passesCollegeFilter(game('ncaab', { id: 'a', rank: 1, conferenceId: '23' }, { id: 'b' }), filter({}), undefined, false)).toBe(false);
-	});
-
-	test('Division I on in a one-division league keeps everything', () => {
 		expect(passesCollegeFilter(game('ncaamh', { id: 'a' }, { id: 'b' }), defaultCollegeFilter('ncaamh'), undefined, false)).toBe(true);
 	});
 
@@ -190,7 +185,7 @@ describe('picker helpers', () => {
 });
 
 describe('conference crests', () => {
-	test('a crest is found by name, never by a non-football id', () => {
+	test('a crest is found by name, never by a non-football id, and drawn for the theme', () => {
 		const slug = conferenceCrestSlug('ncaab', 'SEC', 'https://a.espncdn.com/i/teamlogos/ncaa_conf/500/sec.png');
 		expect(slug).toBe('sec');
 		expect(resolveConferenceCrest(slug, 'light')).toEqual({
@@ -198,9 +193,6 @@ describe('conference crests', () => {
 			fallbackSrc: 'https://a.espncdn.com/i/teamlogos/ncaa_conf/500/sec.png',
 			drawnForDark: false,
 		});
-	});
-
-	test('dark uses the art drawn for a dark ground where there is one', () => {
 		expect(resolveConferenceCrest('big_ten', 'dark')).toMatchObject({
 			src: 'https://a.espncdn.com/i/teamlogos/ncaa_conf/500-dark/5.png',
 			drawnForDark: true,
@@ -213,9 +205,6 @@ describe('conference crests', () => {
 			src: 'https://a.espncdn.com/i/teamlogos/ncaa_conf/500/west_coast.png',
 			drawnForDark: false,
 		});
-	});
-
-	test('conferences without a logo borrow one by name, except where none exists', () => {
 		expect(conferenceCrestSlug('cbase', 'Big 10')).toBe('big_ten');
 		expect(conferenceCrestSlug('ncaamh', 'IND')).toBeUndefined();
 		expect(resolveConferenceCrest(undefined, 'dark')).toEqual({ drawnForDark: false });
@@ -237,25 +226,5 @@ describe('the title rounds', () => {
 		const eliteEight = game('ncaab', { id: 'a', conferenceId: '2' }, { id: 'b', conferenceId: '8' }, { collegeTitleRound: true });
 		expect(passesCollegeFilter(eliteEight, { ...bigTenOnly, titleRounds: true }, undefined, false)).toBe(true);
 		expect(passesCollegeFilter(eliteEight, bigTenOnly, undefined, false)).toBe(false);
-	});
-
-	test('Top 25 ignores a seed, and still trusts a bowl\'s poll rank', () => {
-		const rankedOnly = filter({ ranked: true });
-		const sixteenSeeds = game('ncaab', { id: 'a', rank: 16 }, { id: 'b', rank: 1 }, { collegeSeeded: true });
-		const rankedBowl = game('ncaaf', { id: 'a', rank: 12 }, { id: 'b', rank: 22 }, { collegeGroups: ['80'] });
-		expect(passesCollegeFilter(sixteenSeeds, rankedOnly, undefined, false)).toBe(false);
-		expect(passesCollegeFilter(rankedBowl, rankedOnly, undefined, false)).toBe(true);
-	});
-
-	test('are on by default, and a switched-off one is stored', () => {
-		expect(defaultCollegeFilter('ncaab').titleRounds).toBe(true);
-		expect(normalizeCollegeFilters({ ncaab: { divisions: ['50'], conferences: [], ranked: false, titleRounds: false } })).toEqual({
-			ncaab: { divisions: ['50'], conferences: [], ranked: false, titleRounds: false },
-		});
-	});
-
-	test('keep FBS on the fetch list for an FCS-only football filter, since the Playoff is FBS', () => {
-		expect(collegeFetchGroups('ncaaf', filter({ divisions: ['81'], titleRounds: true }))).toEqual(['80', '81']);
-		expect(collegeFetchGroups('ncaaf', filter({ divisions: ['81'] }))).toEqual(['81']);
 	});
 });

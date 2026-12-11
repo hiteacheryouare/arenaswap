@@ -12,22 +12,12 @@ const visitWithEplLive = () => {
 };
 
 describe('the live board and the extension describe the same soccer match', () => {
-	it('labels the half the way the extension labels it', () => {
+	it('describes the soccer match the way the extension does', () => {
 		visitWithEplLive();
 
 		cy.get('#live-scores').should('contain.text', '2H').and('not.contain.text', 'H2');
 		cy.get('#live-scores').should('contain.text', 'ET1').and('not.contain.text', 'OT');
-	});
-
-	it('reads the minute off a soccer clock instead of reporting nothing', () => {
-		visitWithEplLive();
-
 		cy.get('#live-scores').should('not.contain.text', '0:00');
-	});
-
-	it('prints the soccer clock in the notation the extension prints', () => {
-		visitWithEplLive();
-
 		cy.get('#live-scores').should('contain.text', "95'").and('not.contain.text', '95:00');
 		cy.get('#live-scores').should('contain.text', "105'").and('not.contain.text', '105:00');
 	});

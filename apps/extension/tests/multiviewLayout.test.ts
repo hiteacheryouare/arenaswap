@@ -16,33 +16,27 @@ const cellsOf = ({ column, row }: { column: string; row: string }): string[] => 
 };
 
 describe('multiview layout', () => {
-	test.each([1, 2, 3, 4, 5, 6, 7, 8])('%i boxes never overlap and never fall outside the grid', count => {
-		const grid = multiviewGridFor(count);
-		const placements = placeBoxes(ids(count), 'g0');
-		expect(placements.size).toBe(count);
-		const covered = [...placements.values()].flatMap(cellsOf);
-		expect(new Set(covered).size).toBe(covered.length);
-		for (const cell of covered) {
-			const [column, row] = cell.split(',').map(Number);
-			expect(column).toBeLessThanOrEqual(grid.columns);
-			expect(row).toBeLessThanOrEqual(grid.rows);
+	test('every count from 1 to 8 packs its boxes without overlap, inside the grid, and filling it where it should', () => {
+		for (const count of [1, 2, 3, 4, 5, 6, 7, 8]) {
+			const grid = multiviewGridFor(count);
+			const placements = placeBoxes(ids(count), 'g0');
+			expect(placements.size).toBe(count);
+			const covered = [...placements.values()].flatMap(cellsOf);
+			expect(new Set(covered).size).toBe(covered.length);
+			for (const cell of covered) {
+				const [column, row] = cell.split(',').map(Number);
+				expect(column).toBeLessThanOrEqual(grid.columns);
+				expect(row).toBeLessThanOrEqual(grid.rows);
+			}
+			if ([1, 2, 3, 4, 6, 8].includes(count)) expect(covered).toHaveLength(grid.columns * grid.rows);
 		}
 	});
 
-	test.each([1, 2, 3, 4, 6, 8])('%i boxes fill the grid with nothing left over', count => {
-		const grid = multiviewGridFor(count);
-		const covered = [...placeBoxes(ids(count), 'g0').values()].flatMap(cellsOf);
-		expect(covered).toHaveLength(grid.columns * grid.rows);
-	});
-
-	test('puts the featured game in the big box, wherever it sits in the list', () => {
+	test('puts the featured game in the big box, wherever it sits, and the first box when it is not showing yet', () => {
 		const placements = placeBoxes(['a', 'b', 'c'], 'c');
 		expect(placements.get('c')).toEqual({ column: '1 / span 2', row: '1 / span 2' });
 		expect(placements.get('a')).toEqual({ column: '3', row: '1' });
 		expect(placements.get('b')).toEqual({ column: '3', row: '2' });
-	});
-
-	test('features the first box when the featured game is not showing yet', () => {
 		expect(placeBoxes(['a', 'b', 'c'], 'missing').get('a')).toEqual({ column: '1 / span 2', row: '1 / span 2' });
 	});
 
@@ -72,12 +66,9 @@ describe('multiview layout', () => {
 });
 
 describe('leavesCornerEmpty', () => {
-	test('is true only for the counts that leave the bottom-right cell free', () => {
+	test('is true only for 5 and 7, and matches the cell the rail never reaches', () => {
 		const counts = [1, 2, 3, 4, 5, 6, 7, 8].filter(leavesCornerEmpty);
 		expect(counts).toEqual([5, 7]);
-	});
-
-	test('matches the cell the rail never reaches', () => {
 		for (const count of [5, 7]) {
 			const { columns, rows } = multiviewGridFor(count);
 			const taken = [...placeBoxes(ids(count), 'g0').values()];

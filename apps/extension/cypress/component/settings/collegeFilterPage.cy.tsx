@@ -76,7 +76,7 @@ const Harness = ({ leagueId, initial, onChange }: { leagueId: CollegeLeagueId; i
 };
 
 describe('collegeFilterPage', () => {
-	it('starts football on FBS, with every FBS conference already let through by it', () => {
+	it('starts football on FBS, and a conference with no crest shows its initials', () => {
 		installStorage([football]);
 		cy.mount(<Harness leagueId='ncaaf' />);
 
@@ -87,6 +87,7 @@ describe('collegeFilterPage', () => {
 		cy.get('#college-conference-8').closest('.league-toggle-row').should('have.class', 'is-covered');
 		cy.get('#college-conference-20').should('not.be.checked').and('not.be.disabled');
 		cy.get('@fetch').should('not.have.been.called');
+		cy.get('#college-conference-177').closest('.league-toggle-row').find('.crest-initials').should('have.text', 'UAC');
 	});
 
 	it('turning a division off hands its conferences back their own switches', () => {
@@ -155,12 +156,6 @@ describe('collegeFilterPage', () => {
 			.should('have.attr', 'src', 'https://a.espncdn.com/i/teamlogos/ncaa_conf/500-dark/4.png');
 	});
 
-	it('gives a conference with no crest its initials', () => {
-		installStorage([football]);
-		cy.mount(<Harness leagueId='ncaaf' />);
-		cy.get('#college-conference-177').closest('.league-toggle-row').find('.crest-initials').should('have.text', 'UAC');
-	});
-
 	it('labels hockey\'s poll by its own size and gives baseball an Other bucket', () => {
 		installStorage([baseball]);
 		cy.mount(<Harness leagueId='ncaamh' />);
@@ -172,7 +167,7 @@ describe('collegeFilterPage', () => {
 		cy.get('#college-conference-other').should('not.be.disabled');
 	});
 
-	it('spins while the conference list is on its way', () => {
+	it('spins while the list loads, says so when it cannot, keeps divisions working, retries', () => {
 		let fail: ((reason: Error) => void) | undefined;
 		installStorage([]);
 		cy.get<sinon.SinonStub>('@fetch').invoke('returns', new Promise((_, reject) => { fail = reject; }));
@@ -180,16 +175,11 @@ describe('collegeFilterPage', () => {
 		cy.get('[role=status]').should('contain', 'Our scouts are fetching the conference list').find('.spinner-border').should('be.visible');
 		cy.then(() => fail?.(new Error('offline')));
 		cy.get('[role=status]').should('contain', 'Our scouts came back empty-handed').find('.spinner-border').should('not.exist');
-	});
-
-	it('says so when the conference list cannot load, and keeps divisions working', () => {
-		installStorage([]);
-		cy.mount(<Harness leagueId='ncaaf' />);
-		cy.contains('Our scouts came back empty-handed').should('exist');
 		cy.get('#college-division-81').click().should('be.checked');
 		cy.contains('button', 'Try again').click();
 		cy.get('@fetch').its('callCount').should('be.greaterThan', 1);
 	});
+
 });
 
 describe('college leagues on the Leagues page', () => {

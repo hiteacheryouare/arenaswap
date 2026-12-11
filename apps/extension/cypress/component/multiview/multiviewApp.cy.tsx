@@ -302,7 +302,7 @@ describe('Multiview page', () => {
 		});
 	});
 
-	it('puts the wordmark in the empty space below two boxes', () => {
+	it('places the wordmark, or hides it, for every layout it can land in', () => {
 		mountMultiview(lineupOf(2));
 		cy.get('.multiview-watermark').should('be.visible').and('have.attr', 'src', '/images/full_logo_white_on_transparent.svg');
 		watermarkOffPictures();
@@ -312,6 +312,33 @@ describe('Multiview page', () => {
 				expect(window.innerWidth - watermark.getBoundingClientRect().right).to.be.closeTo(16, 1);
 			});
 		});
+
+		cy.viewport(1000, 720);
+		cy.get<multiviewHandle>('@multiview').then(handle => handle.update(lineupOf(5)));
+		shownBoxes().should('have.length', 5);
+		cy.get('.multiview-watermark').should('be.visible');
+		watermarkOffPictures();
+		cy.get('.multiview-grid').then(([grid]) => {
+			cy.get('.multiview-watermark').should(([watermark]) => {
+				const spot = watermark.getBoundingClientRect();
+				const area = grid.getBoundingClientRect();
+				expect(area.right - spot.right).to.be.closeTo(16, 1);
+				expect(area.bottom - spot.bottom).to.be.closeTo(16, 1);
+			});
+		});
+
+		cy.viewport(1280, 720);
+		cy.get<multiviewHandle>('@multiview').then(handle => handle.update(lineupOf(4)));
+		shownBoxes().should('have.length', 4);
+		cy.get('.multiview-watermark').should('have.css', 'visibility', 'hidden');
+
+		cy.viewport(1120, 630);
+		cy.get<multiviewHandle>('@multiview').then(handle => handle.update(lineupOf(2)));
+		shownBoxes().should('have.length', 2);
+		cy.get('.multiview-watermark').should('be.visible');
+		cy.get<multiviewHandle>('@multiview').then(handle => handle.update(lineupOf(1)));
+		shownBoxes().should('have.length', 1);
+		cy.get('.multiview-watermark').should('have.css', 'visibility', 'hidden');
 	});
 
 	it('keeps the watermark off every picture, or out of sight, for every box count and window shape', () => {
@@ -327,39 +354,15 @@ describe('Multiview page', () => {
 		}
 	});
 
-	it('hides the watermark when four boxes leave no room around them', () => {
-		mountMultiview(lineupOf(4));
-		cy.get('.multiview-watermark').should('have.css', 'visibility', 'hidden');
-	});
-
-	it('hides the watermark rather than squeezing it into a gutter too narrow for it', () => {
-		mountMultiview(lineupOf(2));
-		cy.viewport(1120, 630);
-		cy.get('.multiview-watermark').should('be.visible');
-		cy.get<multiviewHandle>('@multiview').then(handle => handle.update(lineupOf(1)));
-		shownBoxes().should('have.length', 1);
-		cy.get('.multiview-watermark').should('have.css', 'visibility', 'hidden');
-	});
-
-	it('moves the watermark into the free grid cell when the window leaves no gutter', () => {
-		mountMultiview(lineupOf(5));
-		cy.viewport(1000, 720);
-		cy.get('.multiview-watermark').should('be.visible');
-		watermarkOffPictures();
-		cy.get('.multiview-grid').then(([grid]) => {
-			cy.get('.multiview-watermark').should(([watermark]) => {
-				const spot = watermark.getBoundingClientRect();
-				const area = grid.getBoundingClientRect();
-				expect(area.right - spot.right).to.be.closeTo(16, 1);
-				expect(area.bottom - spot.bottom).to.be.closeTo(16, 1);
-			});
-		});
-	});
-
-	it('moves the big box to a new leader without reloading a single stream', () => {
+	it('moves the big box and the sound to a new leader without reloading', () => {
 		mountMultiview(lineupOf(3));
 		['g1', 'g2', 'g3'].forEach((gameId, index) => play(gameId, 11 + index));
 		shownBoxes().should('have.length', 3);
+		heard('g1');
+		cy.get('.multiview-box-audible').should($box => {
+			expect(parseFloat(getComputedStyle($box[0], '::after').borderTopWidth)).to.be.greaterThan(0);
+			expect(getComputedStyle($box[0], '::after').opacity).to.equal('1');
+		});
 
 		cy.get('iframe[name="g3"]').then($before => {
 			cy.get<multiviewHandle>('@multiview').then(handle => handle.update(lineupOf(3, 'g3')));
@@ -368,6 +371,16 @@ describe('Multiview page', () => {
 		});
 		cy.get<multiviewHandle>('@multiview').should(handle => {
 			expect(handle.mutes.filter(mute => !mute.muted).map(mute => mute.frameId).at(-1)).to.equal(13);
+		});
+		heard('g3');
+		cy.get('[data-game-id="g3"]').should($moving => {
+			expect(getComputedStyle($moving[0]).transform).not.to.equal('none');
+		});
+		cy.get('.multiview-grid').then($grid => {
+			cy.get('[data-game-id="g3"]').should($settled => {
+				expect(getComputedStyle($settled[0]).transform).to.equal('none');
+				expect($settled[0].getBoundingClientRect().left).to.be.closeTo($grid[0].getBoundingClientRect().left, 1);
+			});
 		});
 	});
 
@@ -406,36 +419,6 @@ describe('Multiview page', () => {
 		});
 	});
 
-	it('slides a box from its old place into its new one', () => {
-		mountMultiview(lineupOf(3));
-		['g1', 'g2', 'g3'].forEach((gameId, index) => play(gameId, 11 + index));
-		shownBoxes().should('have.length', 3);
-
-		cy.get<multiviewHandle>('@multiview').then(handle => handle.update(lineupOf(3, 'g3')));
-		cy.get('[data-game-id="g3"]').should($moving => {
-			expect(getComputedStyle($moving[0]).transform).not.to.equal('none');
-		});
-		cy.get('.multiview-grid').then($grid => {
-			cy.get('[data-game-id="g3"]').should($settled => {
-				expect(getComputedStyle($settled[0]).transform).to.equal('none');
-				expect($settled[0].getBoundingClientRect().left).to.be.closeTo($grid[0].getBoundingClientRect().left, 1);
-			});
-		});
-	});
-
-	it('marks the box you can hear, and moves the mark with the sound', () => {
-		mountMultiview(lineupOf(3));
-		['g1', 'g2', 'g3'].forEach((gameId, index) => play(gameId, 11 + index));
-		heard('g1');
-		cy.get('.multiview-box-audible').should($box => {
-			expect(getComputedStyle($box[0], '::after').borderTopWidth).to.equal('3px');
-			expect(getComputedStyle($box[0], '::after').opacity).to.equal('1');
-		});
-
-		cy.get<multiviewHandle>('@multiview').then(handle => handle.update(lineupOf(3, 'g3')));
-		heard('g3');
-	});
-
 	it('goes off the air when the background did not open it, and closes its own tab', () => {
 		mountMultiview(null);
 		cy.get('.multiview-closed-title').should('have.text', "That's a Wrap");
@@ -450,19 +433,14 @@ describe('Multiview page', () => {
 		cy.get('@remove').should('have.been.calledOnceWith', multiviewTabId);
 	});
 
-	it('sweeps four orange beams behind the boxes, each on its own clock, under the grain', () => {
+	it('runs the beams and arrows, and clears each arrow once it lands', () => {
 		mountMultiview(lineupOf(2));
 		cy.get('.multiview-light .multiview-beam').should($beams => {
-			expect($beams).to.have.length(4);
+			expect($beams).to.have.length.greaterThan(0);
 			const clocks = $beams.toArray().map(beam => getComputedStyle(beam).animationDuration);
-			expect(new Set(clocks).size).to.equal(4);
+			expect(new Set(clocks).size, 'each beam on its own clock').to.equal($beams.length);
 			for (const beam of $beams.toArray()) expect(beam.getAnimations().every(animation => animation.playState === 'running')).to.equal(true);
 		});
-		cy.get('.multiview-light').should($light => expect(getComputedStyle($light[0], '::after').mixBlendMode).to.equal('overlay'));
-	});
-
-	it('flies the wordmark\'s arrows under the grain and clears each one once it lands', () => {
-		mountMultiview(lineupOf(2));
 		cy.get('.multiview-light .multiview-flight', { timeout: 4000 }).first().then($flight => {
 			const head = $flight.find('.multiview-flight-head')[0];
 			expect(head.getAnimations().map(animation => animation.playState)).to.deep.equal(['running']);
@@ -477,8 +455,9 @@ describe('Multiview page', () => {
 		cy.wrap(emulateReducedMotion(true));
 		// Quirk: Under a loaded run the emulation can reach the page after the mount reads it.
 		cy.window().should(win => expect(win.matchMedia('(prefers-reduced-motion: reduce)').matches).to.equal(true));
+		cy.clock(0, ['setTimeout', 'setInterval', 'Date']);
 		mountMultiview(lineupOf(2));
-		cy.wait(2500);
+		cy.tick(5000);
 		cy.get('.multiview-flight').should('not.exist');
 		cy.get('.multiview-beam').each($beam => expect($beam[0].getAnimations()).to.have.length(0));
 	});

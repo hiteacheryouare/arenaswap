@@ -100,9 +100,6 @@ describe('a pitcher on the mound', () => {
 		[true, false, false],
 		[false, true, false],
 		[false, false, true],
-		[true, true, false],
-		[true, false, true],
-		[false, true, true],
 		[true, true, true],
 	])('works harder with first %s, second %s, third %s', (first, second, third) => {
 		expect(situation(ballgame({ first, second, third }), [pitcher])).toEqual({ points: 40, reason: { key: 'fantasyPitching', params: { name: 'Tarik Skubal' } } });

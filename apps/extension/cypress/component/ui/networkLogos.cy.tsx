@@ -33,24 +33,18 @@ const mountCard = (subject: Game) => {
 };
 
 describe('network logos on a live card', () => {
-	it('shows a network\'s white artwork and writes the rest out', () => {
+	it('shows a network\'s white artwork at the height of its line, writes the rest out, and falls back to the name when a logo will not load', () => {
 		mountCard(game);
 		cy.get('.game-meta-networks img.network-logo').should('have.length', 1)
 			.and('have.attr', 'alt', 'ACC Network')
 			.and('have.attr', 'src', svgLogo('#ffffff'));
 		cy.get('.game-meta-networks').should('contain.text', 'ESPNU').and('contain.text', 'Local TV');
-	});
-
-	it('falls back to the name when a logo will not load', () => {
-		mountCard({ ...game, broadcastLogos: { 'ACC Network': { darkLogo: brokenLogo } } });
-		cy.get('.game-meta-networks img').should('not.exist');
-		cy.get('.game-meta-networks').should('contain.text', 'ACC Network');
-	});
-
-	it('keeps the logo at the height of the line it sits in', () => {
-		mountCard(game);
 		cy.get('.game-meta-networks img.network-logo').should($logo => {
 			expect($logo[0].getBoundingClientRect().height, 'logo height').to.be.within(10, 13);
 		});
+
+		mountCard({ ...game, broadcastLogos: { 'ACC Network': { darkLogo: brokenLogo } } });
+		cy.get('.game-meta-networks img').should('not.exist');
+		cy.get('.game-meta-networks').should('contain.text', 'ACC Network');
 	});
 });

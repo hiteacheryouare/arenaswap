@@ -29,18 +29,17 @@ describe('the detail screen and a hover sharing one request', () => {
 		expect(fetchSpy).toHaveBeenCalledTimes(1);
 	});
 
-	it('asks again once the answer is too old to show', () => {
+	it('does not reuse an answer that is too old or stamped by a clock that moved backwards', () => {
 		const fetchSpy = answering();
 		jest.useFakeTimers({ now: 1_000_000 });
 		void fetchSummary('football/nfl', '401', 'in');
 		jest.setSystemTime(1_000_000 + sharedRequestFreshMs);
 		void fetchSummary('football/nfl', '401', 'in');
 		expect(fetchSpy).toHaveBeenCalledTimes(2);
-	});
 
-	it('does not trust a stamp from a clock that has since moved backwards', () => {
-		const fetchSpy = answering();
-		jest.useFakeTimers({ now: 1_000_000 });
+		clearSharedRequests();
+		fetchSpy.mockClear();
+		jest.setSystemTime(1_000_000);
 		void fetchSummary('football/nfl', '401', 'in');
 		jest.setSystemTime(1_000_000 - 1);
 		void fetchSummary('football/nfl', '401', 'in');

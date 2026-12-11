@@ -41,11 +41,8 @@ const reasonFor = (id: string, favoriteTeams: string[] = []) => {
 };
 
 describe('a boost reason in a live playoff game', () => {
-	test('stakes names the team one win from the series', () => {
+	test('says why each boost pays: stakes, postseason round, manual and favorite boosts', () => {
 		expect(reasonFor('stakes')).toBe('A win and CHW takes the series.');
-	});
-
-	test('the postseason, favorite and manual boosts say why they pay', () => {
 		expect(reasonFor('postseasonBoost')).toBe('A quarterfinal, worth half the full boost.');
 		expect(reasonFor('gameBoost')).toBe('You added these yourself with the control below.');
 		expect(reasonFor('favoriteBoost', ['CLE'])).toBe('CLE is one of your favorites.');
@@ -91,20 +88,9 @@ describe('an upset read from the table', () => {
 	});
 });
 
-describe('boost detail strings', () => {
-	const needed = [...boostDetailKeys, 'joiner', 'favoriteOne', 'favoriteBoth', 'gameBoostSet',
-		'underdogSeed', 'underdogRanked', 'underdogUnranked', 'underdogPlace', 'underdogRecord', 'underdogConferenceRecord',
-		'postseasonFinal', 'postseasonSemifinal', 'postseasonQuarterfinal', 'postseasonEarlyRound'];
-
-	test.each(readdirSync(localesDir).filter(file => file.endsWith('.json')))('%s has every one, with the same substitutions as English', file => {
-		const locale = readLocale(file);
-		for (const key of needed) {
-			const message = locale.boostDetail?.[key];
-			expect(typeof message).toBe('string');
-			expect([key, substitutions(message!)]).toEqual([key, substitutions(en.boostDetail![key]!)]);
-		}
-	});
-});
+const needed = [...boostDetailKeys, 'joiner', 'favoriteOne', 'favoriteBoth', 'gameBoostSet',
+	'underdogSeed', 'underdogRanked', 'underdogUnranked', 'underdogPlace', 'underdogRecord', 'underdogConferenceRecord',
+	'postseasonFinal', 'postseasonSemifinal', 'postseasonQuarterfinal', 'postseasonEarlyRound'];
 
 const wxtTranslator = (messages: Record<string, Record<string, string>>) => (key: string, subs?: Record<string, string | number>): string => {
 	const [section, name] = key.split('.');
@@ -209,12 +195,26 @@ describe('every sentence a boost can say', () => {
 		expect([...said].toSorted()).toEqual([...boostDetailKeys, 'postseasonRound'].toSorted());
 	});
 
-	test.each(readdirSync(localesDir).filter(file => file.endsWith('.json')))('reads whole in %s, with every blank filled', file => {
-		const t = wxtTranslator(readLocale(file));
-		for (const boost of scoredWithDetails) {
-			const reason = boostReason({ ...boost, favoriteTeams: [], locale: file.replace('.json', '').replace('_', '-') }, t);
-			expect([boost.details, reason]).toEqual([boost.details, expect.stringMatching(/^(?!.*(undefined|NaN))[^{}]+$/)]);
+	test('every locale has every boost string with English\'s substitutions and reads every sentence whole', () => {
+		const broken: string[] = [];
+		for (const file of readdirSync(localesDir).filter(entry => entry.endsWith('.json'))) {
+			const locale = readLocale(file);
+			for (const key of needed) {
+				const message = locale.boostDetail?.[key];
+				if (typeof message !== 'string' || substitutions(message).join() !== substitutions(en.boostDetail![key]!).join()) {
+					broken.push(`${file}: boostDetail.${key}`);
+				}
+			}
+
+			const t = wxtTranslator(locale);
+			for (const boost of scoredWithDetails) {
+				const reason = boostReason({ ...boost, favoriteTeams: [], locale: file.replace('.json', '').replace('_', '-') }, t);
+				if (typeof reason !== 'string' || !/^(?!.*(undefined|NaN))[^{}]+$/.test(reason)) {
+					broken.push(`${file}: ${JSON.stringify(boost.details)} read as ${String(reason)}`);
+				}
+			}
 		}
+		expect(broken).toEqual([]);
 	});
 });
 

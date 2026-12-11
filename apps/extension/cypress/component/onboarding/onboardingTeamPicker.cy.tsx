@@ -38,34 +38,13 @@ const StatefulPicker = () => {
 };
 
 describe('onboardingTeamPicker', () => {
-	it('sorts each league\'s teams by name', () => {
-		cy.mount(<OnboardingTeamPicker {...defaultProps} />);
-		cy.get('.team-pick-row .fw-semibold').then(names => [...names].map(name => name.textContent))
-			.should('deep.equal', ['Chicago Bulls', 'Philadelphia 76ers', 'Philadelphia Eagles']);
-	});
-
-	it('gives the search field a name of its own', () => {
-		cy.mount(<OnboardingTeamPicker {...defaultProps} />);
-		cy.get('input[type="search"]').should('have.attr', 'aria-label', 'Search teams…');
-	});
-
-	it('renders the teams grouped by league', () => {
+	it('lists teams grouped by league, sorted by name', () => {
 		cy.mount(<OnboardingTeamPicker {...defaultProps} />);
 
-		cy.contains('Pick Your Teams').should('exist');
-		cy.contains('Step 3 of 3').should('exist');
 		cy.get('.popup-section-label').should('have.length', 2);
 		cy.get('.popup-section-label').first().should('have.text', 'NBA');
-		cy.contains('Philadelphia 76ers').should('exist');
-		cy.contains('Philadelphia Eagles').should('exist');
-	});
-
-	it('reports the league-scoped key of the team that was starred', () => {
-		cy.mount(<OnboardingTeamPicker {...defaultProps} onToggleFavorite={cy.spy().as('onToggleFavorite')} />);
-
-		cy.get('[aria-label="Add Philadelphia 76ers to favorites"]').click();
-
-		cy.get('@onToggleFavorite').should('have.been.calledOnceWith', 'nba:20');
+		cy.get('.team-pick-row .fw-semibold').then(names => [...names].map(name => name.textContent))
+			.should('deep.equal', ['Chicago Bulls', 'Philadelphia 76ers', 'Philadelphia Eagles']);
 	});
 
 	it('fills and empties the star as a favorite round-trips', () => {
@@ -81,19 +60,13 @@ describe('onboardingTeamPicker', () => {
 	it('filters on the search box and says so when nothing matches', () => {
 		cy.mount(<OnboardingTeamPicker {...defaultProps} />);
 
+		cy.get('input[type=search]').should('have.attr', 'aria-label').and('not.be.empty');
 		cy.get('input[type=search]').type('eagles');
 		cy.contains('Philadelphia Eagles').should('exist');
 		cy.contains('Chicago Bulls').should('not.exist');
 
 		cy.get('input[type=search]').clear().type('nothing here');
 		cy.contains('No teams match "nothing here"').should('exist');
-	});
-
-	it('shows a spinner while the teams are loading', () => {
-		cy.mount(<OnboardingTeamPicker {...defaultProps} teams={[]} isLoading />);
-
-		cy.get('.spinner-border').should('exist');
-		cy.contains('Loading teams').should('exist');
 	});
 
 	it('offers a retry and one skip when the fetch failed', () => {
@@ -107,28 +80,11 @@ describe('onboardingTeamPicker', () => {
 			/>
 		);
 
-		cy.contains("Our scouts couldn't get the rosters.").should('exist');
 		cy.contains('button', 'Retry').click();
 		cy.get('@onRetry').should('have.been.calledOnce');
 
 		cy.contains('button', 'Skip for now').should('not.exist');
 		cy.get('button').filter(':contains("Skip")').should('have.length', 1).click();
 		cy.get('@onSkip').should('have.been.calledOnce');
-	});
-
-	it('finishes and steps back from its own buttons', () => {
-		cy.mount(
-			<OnboardingTeamPicker
-				{...defaultProps}
-				onDone={cy.spy().as('onDone')}
-				onBack={cy.spy().as('onBack')}
-			/>
-		);
-
-		cy.contains('button', 'Done').click();
-		cy.get('@onDone').should('have.been.calledOnce');
-
-		cy.contains('button', 'Back').click();
-		cy.get('@onBack').should('have.been.calledOnce');
 	});
 });

@@ -13,22 +13,16 @@ const crest = (...inks: [string, number][]): Uint8ClampedArray => {
 const maryland = '#CE1126';
 
 describe('switchColorFromPixels', () => {
-	test('takes the gold out of a red, gold and black crest', () => {
-		const color = switchColorFromPixels(crest([maryland, 600], ['#F8DB3F', 200], ['#000000', 150], ['#FFFFFF', 50]), maryland);
-		expect(colorDifference(color!, '#F8DB3F')).toBeLessThan(2);
+	test('picks the secondary ink out of a crest, black included', () => {
+		const gold = switchColorFromPixels(crest([maryland, 600], ['#F8DB3F', 200], ['#000000', 150], ['#FFFFFF', 50]), maryland);
+		expect(colorDifference(gold!, '#F8DB3F')).toBeLessThan(2);
+		const louisville = switchColorFromPixels(crest(['#C9001F', 500], ['#050403', 300], ['#FDB913', 40], ['#FFFFFF', 160]), '#C9001F');
+		expect(colorDifference(louisville!, '#050403')).toBeLessThan(2);
 	});
 
-	test('allows black, which is what Apple paints Louisville in', () => {
-		const color = switchColorFromPixels(crest(['#C9001F', 500], ['#050403', 300], ['#FDB913', 40], ['#FFFFFF', 160]), '#C9001F');
-		expect(colorDifference(color!, '#050403')).toBeLessThan(2);
-	});
-
-	test('finds nothing in a crest that is only its primary, white, and the blends between them', () => {
+	test('finds no switch colour when there is none to find', () => {
 		const pinks: [string, number][] = [['#D84050', 20], ['#E87080', 20], ['#F0A0A8', 20], ['#F8C8CC', 20]];
 		expect(switchColorFromPixels(crest(['#C6011F', 700], ['#FFFFFF', 200], ...pinks), '#C6011F')).toBeNull();
-	});
-
-	test('ignores a colour too small a share of the crest to be one of its colours', () => {
 		expect(switchColorFromPixels(crest(['#003E7E', 900], ['#FFFFFF', 80], ['#FDB71A', 20]), '#003E7E')).toBeNull();
 	});
 

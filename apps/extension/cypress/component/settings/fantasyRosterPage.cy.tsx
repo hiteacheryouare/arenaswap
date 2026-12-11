@@ -74,57 +74,30 @@ const expectNoSideways = () => cy.get('.popup-container').should(([el]: JQuery<H
 describe('fantasy roster page', () => {
 	beforeEach(() => cy.viewport(320, 560));
 
-	it('starts empty, with the count and the limit', () => {
-		cy.mount(<Harness stubs={services()} />);
-		cy.get('#fantasyRosterCount').should('have.text', '0 of 50');
-		cy.contains(en.fantasy.rosterEmpty).should('exist');
-	});
-
-	it('waits for the typing to stop before it searches', () => {
+	it('searches only after typing pauses on two or more letters, with one steady loading line', () => {
 		const stubs = services();
 		cy.clock();
 		cy.mount(<Harness stubs={stubs} />);
-		search('jokic');
-		cy.tick(searchDebounceMs - 50);
+		search('j');
+		cy.tick(searchDebounceMs + 50);
 		cy.get('@searchPlayers').should('not.have.been.called');
-		const loadingLines = Object.entries(en.loading).filter(([key]) => /^m\d+$/.test(key)).map(([, line]) => line as string);
-		cy.get('[role="status"]').invoke('text').should(text => expect(loadingLines).to.include(text.trim()));
-		cy.tick(60);
-		cy.get('@searchPlayers').should('have.been.calledOnce').its('firstCall.args.0').should('eq', 'jokic');
-	});
-
-	it('keeps one loading line for the whole search', () => {
-		cy.clock();
-		cy.mount(<Harness stubs={services()} />);
+		cy.get('#fantasyRosterCount').should('exist');
 		search('jo');
+		const loadingLines = Object.entries(en.loading).filter(([key]) => /^m\d+$/.test(key)).map(([, line]) => line as string);
 		cy.get('[role="status"]').invoke('text').then(first => {
+			expect(loadingLines).to.include(first.trim());
 			['k', 'i', 'c'].forEach(letter => {
 				cy.get('#fantasyPlayerSearch').type(letter, { delay: 0 });
 				cy.get('[role="status"]').should('have.text', first);
 			});
 		});
-	});
-
-	it('does not search on a single letter', () => {
-		cy.mount(<Harness stubs={services()} />);
-		search('j');
-		cy.wait(searchDebounceMs + 50);
+		cy.tick(searchDebounceMs - 50);
 		cy.get('@searchPlayers').should('not.have.been.called');
-		cy.get('#fantasyRosterCount').should('exist');
+		cy.tick(60);
+		cy.get('@searchPlayers').should('have.been.calledOnce').its('firstCall.args.0').should('eq', 'jokic');
 	});
 
-	it('lists each result with a face, a team and a league', () => {
-		cy.mount(<Harness stubs={services()} />);
-		search('jokic');
-		cy.contains('.fantasy-pick-row', 'Nikola Jokic').within(() => {
-			cy.contains('Denver Nuggets, NBA').should('exist');
-			cy.get('img').should('have.attr', 'src', jokic.headshot);
-			cy.get('.bi-plus-lg').should('exist');
-		});
-		cy.contains('.fantasy-pick-row', longName.name).find('.crest-initials').should('contain.text', 'CA');
-	});
-
-	it('shows the add as pending until the player is looked up, then files him under his league', () => {
+	it('adds a player: pending, then filed under his league', () => {
 		let finish: ((entry: FantasyRosterEntry) => void) | undefined;
 		const stubs = services({
 			resolveRosterEntry: cy.stub().as('resolveRosterEntry').returns(new Promise<FantasyRosterEntry>(resolve => { finish = resolve; })),
@@ -132,6 +105,12 @@ describe('fantasy roster page', () => {
 		const saved = cy.spy().as('saved');
 		cy.mount(<Harness stubs={stubs} onSaved={saved} />);
 		search('jokic');
+		cy.contains('.fantasy-pick-row', 'Nikola Jokic').within(() => {
+			cy.contains('Denver Nuggets, NBA').should('exist');
+			cy.get('img').should('have.attr', 'src', jokic.headshot);
+			cy.get('.bi-plus-lg').should('exist');
+		});
+		cy.contains('.fantasy-pick-row', longName.name).find('.crest-initials').should('contain.text', 'CA');
 		cy.contains('.fantasy-pick-row', 'Nikola Jokic').click();
 		cy.contains('.fantasy-pick-row', 'Nikola Jokic').should('be.disabled').and('have.attr', 'aria-busy', 'true');
 		cy.contains('.fantasy-pick-row', 'Nikola Jokic').find('.spinner-border').should('exist');
@@ -154,12 +133,17 @@ describe('fantasy roster page', () => {
 		cy.contains('.fantasy-pick-row', 'Nikola Jokic').should('contain.text', en.fantasy.addFailed).and('not.be.disabled');
 	});
 
-	it('takes a player back off from the results', () => {
+	it('removes a player from the results and from the roster list', () => {
 		const saved = cy.spy().as('saved');
-		cy.mount(<Harness stubs={services()} initial={[resolved(jokic)]} onSaved={saved} />);
+		cy.mount(<Harness stubs={services()} initial={[resolved(jokic), { ...resolved(longName), league: 'mlb', position: 'P' }]} onSaved={saved} />);
 		search('jokic');
 		cy.contains('.fantasy-pick-row', 'Nikola Jokic').should('have.attr', 'aria-label', 'Remove Nikola Jokic from your roster').click();
-		cy.get('@saved').should('have.been.calledWith', []);
+		lastSaved('@saved').should('deep.equal', [{ ...resolved(longName), league: 'mlb', position: 'P' }]);
+		cy.get('#fantasyPlayerSearch').clear();
+		cy.contains('.fantasy-roster-row', longName.name).should('contain.text', 'Pitcher');
+		cy.get(`[aria-label="Remove ${longName.name} from your roster"]`).click();
+		lastSaved('@saved').should('deep.equal', []);
+		cy.get('#fantasyRosterCount').should('have.text', '0 of 50');
 	});
 
 	it('finds an NFL team\'s defense by the team\'s name', () => {
@@ -173,22 +157,19 @@ describe('fantasy roster page', () => {
 		cy.contains('.fantasy-roster-row', 'Kansas City Chiefs').should('contain.text', 'D/ST');
 	});
 
-	it('says when nobody matches', () => {
-		cy.mount(<Harness stubs={services({ searchPlayers: cy.stub().as('searchPlayers').resolves([]) })} />);
-		search('zzzz');
-		cy.contains('Nobody matches "zzzz"').should('exist');
-	});
-
-	it('says when the search failed, and searches again on retry', () => {
+	it('reports a failed search, retries, and says when nobody matches', () => {
 		const searchPlayers = cy.stub().as('searchPlayers');
 		searchPlayers.onFirstCall().rejects(new Error('HTTP 503'));
 		searchPlayers.onSecondCall().resolves([jokic]);
+		searchPlayers.onThirdCall().resolves([]);
 		cy.mount(<Harness stubs={services({ searchPlayers })} />);
 		search('jokic');
 		cy.contains(en.fantasy.searchError).should('exist');
 		cy.contains('button', en.teamPicker.retry).click();
 		cy.contains('.fantasy-pick-row', 'Nikola Jokic').should('exist');
 		cy.get('@searchPlayers').should('have.been.calledTwice');
+		search('zzzz');
+		cy.contains('Nobody matches "zzzz"').should('exist');
 	});
 
 	it('stops adding at fifty and says why', () => {
@@ -198,15 +179,6 @@ describe('fantasy roster page', () => {
 		search('jokic');
 		cy.contains(en.fantasy.rosterFull).should('exist');
 		cy.contains('.fantasy-pick-row', 'Nikola Jokic').should('be.disabled');
-	});
-
-	it('drops a player from the roster list', () => {
-		const saved = cy.spy().as('saved');
-		cy.mount(<Harness stubs={services()} initial={[resolved(jokic), { ...resolved(longName), league: 'mlb', position: 'P' }]} onSaved={saved} />);
-		cy.contains('.fantasy-roster-row', longName.name).should('contain.text', 'Pitcher');
-		cy.get(`[aria-label="Remove ${longName.name} from your roster"]`).click();
-		lastSaved('@saved').should('deep.equal', [resolved(jokic)]);
-		cy.get('#fantasyRosterCount').should('have.text', '1 of 50');
 	});
 
 	it('keeps a long name to its row, with the face and the button centred on it', () => {

@@ -68,11 +68,6 @@ test('with intermissions excluded, halftime and the minute either side neither c
 
 	expect([result.breaks, result.caught]).toEqual([0, 0]);
 	expect(result.falseAlarms.every(alarm => alarm.at < at(29) || alarm.at > at(46))).toBe(true);
-});
-
-test('flags on either side of an excluded halftime are two false alarms, not one that spans it', () => {
-	const result = scoreBreaks([trace({ intervals: [dead(30, 45, 'intermission')], polls: polls(0, 60, aroundHalftime) })], { excludeIntermissions: true });
-
 	expect(result.falseAlarms.map(alarm => [alarm.at, alarm.seconds])).toEqual([[at(28), 30], [at(46.5), 30]]);
 	expect(result.runs).toBe(2);
 });

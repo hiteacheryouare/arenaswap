@@ -35,8 +35,8 @@ describe('the install button points at a store the visitor can install from', ()
 		{ name: 'Safari', pretend: { agent: safariAgent }, href: chromeWebStore, label: 'Chrome' },
 	];
 
-	cases.forEach(({ name, pretend, href, label }) => {
-		it(`sends ${name} to the right store, on every call to action on the page`, () => {
+	it('sends every browser family to a store it can install from', () => {
+		for (const { name, pretend, href, label } of cases) {
 			visitAs('/', pretend);
 
 			cy.get('[data-install-cta]').should('have.length.at.least', 3);
@@ -44,10 +44,10 @@ describe('the install button points at a store the visitor can install from', ()
 				expect($cta.attr('href'), `${name} call to action target`).to.equal(href);
 				expect($cta.text(), `${name} call to action label`).to.contain(label);
 			});
-		});
+		}
 	});
 
-	it('names each alternate store after the store it links to', () => {
+	it('offers the other two stores, each named after its own link', () => {
 		visitAs('/', { agent: chromeAgent });
 
 		cy.get('.hero-actions-alt').should('have.length', 2).each($row => {
@@ -57,9 +57,7 @@ describe('the install button points at a store the visitor can install from', ()
 			const expected = $link.text().trim() === 'Firefox' ? firefoxAddons : edgeAddons;
 			expect($link.attr('href'), `${$link.text().trim()} alternate target`).to.equal(expected);
 		});
-	});
 
-	it('offers the other two stores, never the one you are already on', () => {
 		visitAs('/', { agent: firefoxAgent });
 
 		cy.get('.hero-actions-alt').each($row => {

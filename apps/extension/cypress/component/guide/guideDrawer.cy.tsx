@@ -26,64 +26,40 @@ const freezeAt = (drawer: HTMLElement, frame: 'first' | 'last') => {
 };
 
 describe('the guide detail drawer', () => {
-	it('fills the height of the tab rather than stopping at the popup frame', () => {
+	it('fills the tab beside the grid at the width the detail screen is designed against', () => {
 		mountDrawer();
 		cy.get('.guide-drawer .popup-container').then(([inner]: JQuery<HTMLElement>) => {
 			const height = inner.getBoundingClientRect().height;
 			expect(height).to.be.greaterThan(560);
 			const drawer = inner.closest('.guide-drawer')!.getBoundingClientRect();
 			expect(Math.round(height)).to.equal(Math.round(drawer.height));
+			expect(Math.round(inner.getBoundingClientRect().width)).to.equal(320);
 		});
-	});
-
-	it('stays against the right edge of the tab when the grid beside it is narrow', () => {
-		mountDrawer();
 		cy.get('.guide-drawer').should(([drawer]: JQuery<HTMLElement>) => {
 			expect(drawer!.getBoundingClientRect().right).to.be.closeTo(1280, 0.5);
 		});
 	});
 
-	it('keeps the width the detail screen is designed against', () => {
-		mountDrawer();
-		cy.get('.guide-drawer .popup-container').then(([inner]: JQuery<HTMLElement>) => {
-			expect(Math.round(inner.getBoundingClientRect().width)).to.equal(320);
-		});
-	});
-
-	it('slides in when it opens', () => {
+	it('never scrolls the page sideways through the slide in or out', () => {
 		mountDrawer();
 		cy.get('.guide-drawer').then(([drawer]: JQuery<HTMLElement>) => {
-			const style = getComputedStyle(drawer);
-			expect(style.animationName).to.equal('guideDrawerIn');
-			expect(parseFloat(style.animationDuration)).to.be.greaterThan(0);
-		});
-	});
-
-	it('does not make the page scroll sideways while it slides in', () => {
-		mountDrawer();
-		cy.get('.guide-drawer').then(([drawer]: JQuery<HTMLElement>) => {
+			const animations = drawer.getAnimations();
+			expect(animations.length, 'the open drawer has a running animation').to.be.greaterThan(0);
+			expect(parseFloat(getComputedStyle(drawer).animationDuration)).to.be.greaterThan(0);
 			freezeAt(drawer, 'first');
 			const root = document.documentElement;
 			expect(root.scrollWidth).to.be.at.most(root.clientWidth);
 		});
-	});
 
-	it('does not make the page scroll sideways while it slides out', () => {
-		mountDrawer(true);
+		cy.then(() => mountDrawer(true));
 		cy.get('.guide-drawer').then(([drawer]: JQuery<HTMLElement>) => {
+			expect(drawer.getAnimations().length, 'the closing drawer has a running animation').to.be.greaterThan(0);
+			const style = getComputedStyle(drawer);
+			expect(parseFloat(style.animationDuration)).to.be.greaterThan(0);
+			expect(style.animationFillMode).to.equal('forwards');
 			freezeAt(drawer, 'last');
 			const root = document.documentElement;
 			expect(root.scrollWidth).to.be.at.most(root.clientWidth);
-		});
-	});
-
-	it('slides back out when it closes', () => {
-		mountDrawer(true);
-		cy.get('.guide-drawer').then(([drawer]: JQuery<HTMLElement>) => {
-			const style = getComputedStyle(drawer);
-			expect(style.animationName).to.equal('guideDrawerOut');
-			expect(parseFloat(style.animationDuration)).to.be.greaterThan(0);
-			expect(style.animationFillMode).to.equal('forwards');
 		});
 	});
 

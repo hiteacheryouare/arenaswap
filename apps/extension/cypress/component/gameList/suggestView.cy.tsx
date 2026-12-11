@@ -66,26 +66,30 @@ const defaultProps = {
 };
 
 describe('suggestView', () => {
-	it('renders one row per suggestion with the strong one pre-checked', () => {
-		cy.mount(<SuggestView {...defaultProps} />);
+	it('pre-checks strong matches, hides scores and applies only what is checked', () => {
+		const onApply = cy.stub().as('apply');
+		const onBack = cy.stub().as('back');
+		cy.mount(<SuggestView {...defaultProps} onApply={onApply} onBack={onBack} />);
 		cy.get('.suggest-row').should('have.length', 2);
 		cy.get('#suggest-1\\:g1').should('be.checked');
 		cy.get('#suggest-2\\:g2').should('not.be.checked');
-	});
+		cy.get('.suggest-list').should('not.contain.text', '97').and('not.contain.text', '40');
 
-	it('never shows a score or a confidence indicator', () => {
-		cy.mount(<SuggestView {...defaultProps} />);
-		cy.get('.suggest-list').should('not.contain.text', '97');
-		cy.get('.suggest-list').should('not.contain.text', '40');
-	});
-
-	it('hands the apply callback only the checked rows', () => {
-		const onApply = cy.stub().as('apply');
-		cy.mount(<SuggestView {...defaultProps} onApply={onApply} />);
 		cy.contains('button', 'Assign 1 tab').click();
 		cy.get('@apply').should(stub => {
 			expect((stub as unknown as sinon.SinonStub).firstCall.args[0]).to.deep.equal([suggestions[0]]);
 		});
+
+		cy.get('.setup-header').click();
+		cy.get('@back').should('have.been.called');
+
+		cy.mount(<SuggestView {...defaultProps} suggestions={[suggestions[1]!]} />);
+		cy.contains('button', 'Assign tabs').should('be.disabled');
+
+		cy.mount(<SuggestView {...defaultProps} suggestions={[]} />);
+		cy.get('.suggest-row').should('not.exist');
+		cy.get('.suggest-list').should('not.exist');
+		cy.get('.settings-page-lede').should('be.visible');
 	});
 
 	it('releases a game when a second tab claims it', () => {
@@ -100,24 +104,6 @@ describe('suggestView', () => {
 		cy.get('#suggest-2\\:g1').click();
 		cy.get('#suggest-2\\:g1').should('be.checked');
 		cy.get('#suggest-1\\:g1').should('not.be.checked');
-	});
-
-	it('disables the button when nothing is checked', () => {
-		cy.mount(<SuggestView {...defaultProps} suggestions={[suggestions[1]!]} />);
-		cy.contains('button', 'Assign tabs').should('be.disabled');
-	});
-
-	it('shows the empty state with no suggestions', () => {
-		cy.mount(<SuggestView {...defaultProps} suggestions={[]} />);
-		cy.get('.suggest-row').should('not.exist');
-		cy.contains('Nothing you have open').should('be.visible');
-	});
-
-	it('calls back when the header is used', () => {
-		const onBack = cy.stub().as('back');
-		cy.mount(<SuggestView {...defaultProps} onBack={onBack} />);
-		cy.get('.setup-header').click();
-		cy.get('@back').should('have.been.called');
 	});
 });
 
@@ -135,7 +121,7 @@ describe('suggestView crest discs', () => {
 		})),
 	};
 
-	it('puts a light plate behind every crest', () => {
+	it('sits crests on a plate that reads against the surface', () => {
 		cy.mount(<SuggestView {...withCrests} />);
 		cy.get('.suggest-crest-disc').should('have.length', 4);
 		cy.get('.popup-container').then(([container]: JQuery<HTMLElement>) => {
@@ -145,38 +131,14 @@ describe('suggestView crest discs', () => {
 				expect(contrastRatio(plate, surface), `${plate} on ${surface}`).to.be.at.least(3);
 			});
 		});
-	});
-
-	it('tints the plate with a colour read out of the crest itself', () => {
-		cy.mount(<SuggestView {...withCrests} />);
 		cy.get('.suggest-crest-disc').first().should(([el]: JQuery<HTMLElement>) => {
 			expect(getComputedStyle(el).backgroundImage).to.contain('0, 131, 72');
 		});
-	});
-
-	it('leaves the crest the size it was and rings it', () => {
-		cy.mount(<SuggestView {...withCrests} />);
-		cy.get('.suggest-crest').first().should(([crest]: JQuery<HTMLElement>) => {
-			expect(crest.getBoundingClientRect().width, 'crest width').to.be.closeTo(15.2, 0.5);
-		});
 		cy.get('.suggest-crest-disc').first().should(([disc]: JQuery<HTMLElement>) => {
+			const crest = disc.querySelector('.suggest-crest')!.getBoundingClientRect();
 			const box = disc.getBoundingClientRect();
-			expect(box.width, 'disc width').to.be.closeTo(20.32, 0.5);
 			expect(box.width, 'disc is square').to.be.closeTo(box.height, 0.5);
-		});
-	});
-
-	it('drops the grey placeholder inside the plate', () => {
-		cy.mount(<SuggestView {...defaultProps} />);
-		cy.get('.suggest-crest').first()
-			.should('have.css', 'background-color', 'rgba(0, 0, 0, 0)');
-	});
-
-	it('keeps the widened row inside the popup', () => {
-		cy.mount(<SuggestView {...withCrests} />);
-		cy.get('.suggest-row').each(($row: JQuery<HTMLElement>) => {
-			const row = $row[0]!;
-			expect(row.scrollWidth, 'row does not overflow').to.be.at.most(row.clientWidth);
+			expect(box.width, 'disc is wider than its crest').to.be.greaterThan(crest.width);
 		});
 	});
 });

@@ -2,8 +2,7 @@ import './commands';
 import './safetyNet/containmentCommand';
 import '@cypress/code-coverage/support';
 import { mount } from 'cypress/react';
-import { resetRequestSlots } from '@arenaswap/sideline';
-import { resetPrefetchIntent } from '../../entrypoints/popup/components/prefetchIntent';
+import { resetSharedModules } from './safetyNet/freshWorld';
 
 import '../../assets/bootstrap.scss';
 import '../../assets/global.scss';
@@ -14,10 +13,7 @@ Cypress.Commands.add('mount', mount);
 
 Cypress.on('uncaught:exception', error => !error.message.includes('ResizeObserver loop'));
 
-beforeEach(() => {
-	resetPrefetchIntent();
-	resetRequestSlots();
-});
+beforeEach(resetSharedModules);
 
 declare global {
 	namespace Cypress {

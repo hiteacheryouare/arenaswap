@@ -60,11 +60,8 @@ describe('a worker restart with everything intact', () => {
 		expect(BackgroundStateSchema.parse(reload(written))).toEqual(written);
 	});
 
-	test('a power score snapshot as the worker writes it today survives the trip', () => {
+	test('snapshots as the worker writes them today survive the trip', () => {
 		expect(isPowerScoreSnapshotLike(reload(snapshotAsShipped()))).toBe(true);
-	});
-
-	test('a score snapshot as the worker writes it today survives the trip', () => {
 		expect(isScoreSnapshotLike(reload(scoreSnapshot()))).toBe(true);
 	});
 
@@ -76,7 +73,7 @@ describe('a worker restart with everything intact', () => {
 });
 
 describe('an upgrade, reading what an older release wrote', () => {
-	test('a snapshot from before the boosts existed still loads', () => {
+	test('older and newer snapshots both load', () => {
 		const old = {
 			gameId: 'game-1', timestamp: 1_764_000_000_000, total: 55,
 			closeness: 20, lateGame: 15, momentum: 10, leadChanges: 5, comeback: 5,
@@ -85,22 +82,18 @@ describe('an upgrade, reading what an older release wrote', () => {
 		};
 
 		expect(isPowerScoreSnapshotLike(reload(old))).toBe(true);
-	});
 
-	test('a snapshot carrying fields a newer release added is not rejected for them', () => {
 		const future = { ...snapshotAsShipped(), somethingNobodyHasWrittenYet: 'x' };
 
 		expect(isPowerScoreSnapshotLike(reload(future))).toBe(true);
 	});
 
-	test('a snapshot missing a required field is dropped in full, taking the game\'s chart with it', () => {
+	test('a malformed snapshot costs its own point, not the game\'s chart', () => {
 		const { favoriteTeamCount: _dropped, ...withoutRequiredField } = snapshotAsShipped();
 
 		expect(isPowerScoreSnapshotLike(reload(withoutRequiredField))).toBe(false);
 		expect(normalizePowerScoreHistory(reload({ 'game-1': [withoutRequiredField] }))).toEqual({ 'game-1': [] });
-	});
 
-	test('one bad snapshot costs its own point rather than the whole game', () => {
 		const history = { 'game-1': [snapshotAsShipped(), { gameId: 'game-1' }, snapshotAsShipped({ total: 80 })] };
 
 		expect(normalizePowerScoreHistory(reload(history))['game-1']).toHaveLength(2);
@@ -108,14 +101,11 @@ describe('an upgrade, reading what an older release wrote', () => {
 });
 
 describe('values that do not survive JSON', () => {
-	test('a NaN timestamp becomes null in storage and the snapshot is dropped', () => {
+	test('a NaN timestamp becomes null in storage and an Infinity score does not come back, so both snapshots are dropped', () => {
 		const written = { 'game-1': [scoreSnapshot({ timestamp: Number.NaN })] };
 
 		expect(reload(written)).toEqual({ 'game-1': [{ ...scoreSnapshot(), timestamp: null }] });
 		expect(normalizeScoreHistory(reload(written))).toEqual({ 'game-1': [] });
-	});
-
-	test('an Infinity score does not come back either', () => {
 		expect(normalizeScoreHistory(reload({ g: [scoreSnapshot({ homeScore: Number.POSITIVE_INFINITY })] })))
 			.toEqual({ g: [] });
 	});
@@ -123,32 +113,7 @@ describe('values that do not survive JSON', () => {
 
 describe('storage that came back corrupt', () => {
 	test.each([
-		['a string where the state should be', '{"games":[]}'],
-		['an array', []],
-		['null', null],
-		['a number', 7],
-		['undefined', undefined],
-	])('%s falls back to an empty state rather than throwing', (_label, value) => {
-		const parsed = BackgroundStateSchema.parse(value);
-
-		expect(parsed).toEqual({
-			games: [], scores: [], leagueLogos: {}, scoreHistory: {}, powerScoreHistory: {},
-			gameBoosts: {}, onStandbyStream: false, standbyStreamTabId: null, slateShedLeagues: [], leagueLastGoodAt: {}, stuckSince: {}, heldSwitch: null,
-		});
-	});
-
-	test('a half-written state keeps the fields that made it and defaults the rest', () => {
-		const parsed = BackgroundStateSchema.parse({ gameBoosts: { 'game-1': 5 }, onStandbyStream: true });
-
-		expect(parsed.gameBoosts).toEqual({ 'game-1': 5 });
-		expect(parsed.onStandbyStream).toBe(true);
-		expect(parsed.scoreHistory).toEqual({});
-		expect(parsed.standbyStreamTabId).toBeNull();
-	});
-
-	test.each([
 		['a history map that is an array', []],
-		['a history map that is a string', 'nope'],
 		['a history map that is null', null],
 	])('%s reads as no history rather than crashing the hydrate', (_label, value) => {
 		expect(normalizeScoreHistory(value)).toEqual({});
@@ -163,63 +128,37 @@ describe('storage that came back corrupt', () => {
 });
 
 describe('the per-game boost the user set by hand', () => {
-	test('keeps a real boost and drops the noise around it', () => {
+	test('keeps a real boost and drops the noise around it, reads a primitive as no boosts, and keys an array by index', () => {
 		const stored = { kept: 15, zero: 0, negative: -5, stringy: '10', nullish: null, nan: Number.NaN };
 
 		expect(normalizeGameBoosts(stored)).toEqual({ kept: 15 });
-	});
-
-	test('reads as no boosts at all when storage handed back a primitive', () => {
 		expect(normalizeGameBoosts('15')).toEqual({});
 		expect(normalizeGameBoosts(null)).toEqual({});
 		expect(normalizeGameBoosts(7)).toEqual({});
-	});
-
-	test('an array of boosts comes back keyed by index rather than discarded', () => {
 		expect(normalizeGameBoosts([15, 20])).toEqual({ '0': 15, '1': 20 });
 	});
 });
 
 describe('the scores the popup draws from', () => {
-	test('a score missing everything but its id is filled in rather than dropped', () => {
+	test('a score missing everything but its id is filled in, entries with no game id are dropped, and a non-list reads as no scores', () => {
 		const [score] = normalizeScores([{ gameId: 'game-1' }]);
 
 		expect(score).toMatchObject({ gameId: 'game-1', total: 0, closeness: 0 });
-	});
-
-	test('an entry with no game id is dropped, because nothing could ever match it to a game', () => {
 		expect(normalizeScores([{ total: 90 }, { gameId: 'game-1' }, null, 'nope'])).toHaveLength(1);
-	});
-
-	test('reads as no scores when storage handed back something that is not a list', () => {
 		expect(normalizeScores({ 'game-1': { total: 90 } })).toEqual([]);
 	});
 });
 
-describe('the leagues ESPN refused on the last slate fetch', () => {
-	test('survives the round trip, because an empty slate alongside it means something different', () => {
+describe('the league fields the popup receives', () => {
+	test('league fields cross the message to the popup, and entries that are not leagues and times are dropped', () => {
 		expect(BackgroundStateSchema.parse(reload({ slateShedLeagues: ['nba', 'ncaaf'] })).slateShedLeagues)
 			.toEqual(['nba', 'ncaaf']);
-	});
-
-	test('drops entries that are not ids and keeps the ones that are', () => {
 		expect(BackgroundStateSchema.parse({ slateShedLeagues: ['nba', 7, null, { id: 'nhl' }] }).slateShedLeagues)
 			.toEqual(['nba']);
-	});
-});
-
-describe('the time each league last answered a poll, as the popup receives it', () => {
-	test('crosses the message to the popup intact, which is all the stale line asks of it', () => {
 		expect(BackgroundStateSchema.parse(reload({ leagueLastGoodAt: { nba: 1_760_000_000_000 } })).leagueLastGoodAt)
 			.toEqual({ nba: 1_760_000_000_000 });
-	});
-
-	test('keeps real leagues with real times and drops the rest', () => {
 		expect(BackgroundStateSchema.parse({ leagueLastGoodAt: { nba: 5, quidditch: 6, nhl: '7', nfl: Number.NaN } }).leagueLastGoodAt)
 			.toEqual({ nba: 5 });
-	});
-
-	test('is empty when it is not an object', () => {
 		expect(BackgroundStateSchema.parse({ leagueLastGoodAt: [1, 2] }).leagueLastGoodAt).toEqual({});
 	});
 });

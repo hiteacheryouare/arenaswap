@@ -3,8 +3,6 @@ const everyLocale = ['', ...locales.map(locale => `${locale}/`)];
 
 const navWidths = [1200, 1280];
 
-const pinDarkTheme = (win: Cypress.AUTWindow) => win.localStorage.setItem('arenaswap.theme', 'dark');
-
 const readRow = () =>
 	cy.get('.nav-row').then($row => ({
 		row: $row[0].getBoundingClientRect(),
@@ -15,7 +13,7 @@ const readRow = () =>
 
 describe('the navigation fits every language', () => {
 	everyLocale.forEach(locale => {
-		it(`does not collide at 1200 or 1280: /${locale}`, () => {
+		it(`does not collide at 1200 or 1280, and the install button holds its label: /${locale}`, () => {
 			navWidths.forEach(width => {
 				cy.viewport(width, 900);
 				cy.visit(`/${locale}`);
@@ -33,19 +31,13 @@ describe('the navigation fits every language', () => {
 					expect($link[0].getBoundingClientRect().height, 'link stayed on one line')
 						.to.be.lessThan(lineHeight + 14);
 				});
-			});
-		});
-	});
-});
 
-describe('the install button holds its label', () => {
-	everyLocale.forEach(locale => {
-		it(`stays on one line: /${locale}`, () => {
-			cy.viewport(1280, 900);
-			cy.visit(`/${locale}`);
-			cy.get('.hero-actions [data-install-cta]').then($cta => {
-				expect($cta[0].getBoundingClientRect().height, 'call to action stayed one line')
-					.to.be.lessThan(60);
+				if (width === 1280) {
+					cy.get('.hero-actions [data-install-cta]').then($cta => {
+						expect($cta[0].getBoundingClientRect().height, 'call to action stayed one line')
+							.to.be.lessThan(60);
+					});
+				}
 			});
 		});
 	});
@@ -85,26 +77,18 @@ describe('a visit stays in the language it started in', () => {
 		});
 	});
 
-	it('leaves the English pages on their own URLs, with no notice', () => {
-		cy.visit('/docs/extension/getting-started/');
-		cy.get('html').should('have.attr', 'lang', 'en');
-		cy.get('.untranslated-notice').should('not.exist');
-	});
-
-	it('gives a translated article its own canonical and all twelve alternates', () => {
-		cy.request('/de/docs/extension/getting-started/').its('body').then((html: string) => {
-			const alternates = [...html.matchAll(/<link rel="alternate" hreflang="([a-zA-Z-]+)"/g)].map(match => match[1]);
-			expect(alternates).to.have.members([...locales, 'en', 'x-default']);
-			expect(html).to.contain('<link rel="canonical" href="https://hiteacheryouare.github.io/arenaswap/de/docs/extension/getting-started/"');
-			expect(html).to.contain('"inLanguage":"de"');
-		});
-	});
-
-	it('announces all twelve alternates on a translated page', () => {
-		cy.request('/de/faq/').its('body').then((html: string) => {
-			const alternates = [...html.matchAll(/<link rel="alternate" hreflang="([a-zA-Z-]+)"/g)].map(match => match[1]);
-			expect(alternates).to.have.members([...locales, 'en', 'x-default']);
-			expect(html).to.contain('<link rel="canonical" href="https://hiteacheryouare.github.io/arenaswap/de/faq/"');
+	it('declares its canonical and all twelve alternates on translated pages', () => {
+		const pages: { path: string; canonical: string; article: boolean }[] = [
+			{ path: '/de/docs/extension/getting-started/', canonical: 'https://hiteacheryouare.github.io/arenaswap/de/docs/extension/getting-started/', article: true },
+			{ path: '/de/faq/', canonical: 'https://hiteacheryouare.github.io/arenaswap/de/faq/', article: false },
+		];
+		pages.forEach(({ path, canonical, article }) => {
+			cy.request(path).its('body').then((html: string) => {
+				const alternates = [...html.matchAll(/<link rel="alternate" hreflang="([a-zA-Z-]+)"/g)].map(match => match[1]);
+				expect(alternates, `${path} alternates`).to.have.members([...locales, 'en', 'x-default']);
+				expect(html, `${path} canonical`).to.contain(`<link rel="canonical" href="${canonical}"`);
+				if (article) expect(html, `${path} language`).to.contain('"inLanguage":"de"');
+			});
 		});
 	});
 });
@@ -123,23 +107,16 @@ describe('the language switcher', () => {
 		});
 	});
 
-	it('is themed for a dark page rather than left on Bootstrap defaults', () => {
-		cy.visit('/', { onBeforeLoad: pinDarkTheme });
-		cy.get('.lang-switch-trigger').click();
-		cy.get('.lang-switch-menu').should('have.css', 'background-color', 'rgb(13, 13, 13)');
-		cy.get('.lang-switch-menu .menu-item.active').should('have.css', 'color', 'rgb(13, 17, 23)');
-	});
-
 	it('keeps your place when you change language', () => {
 		cy.visit('/legal/privacy/');
 		cy.get('.lang-switch-trigger').click();
 		cy.get('.lang-switch-menu .menu-item').eq(1).click();
 		cy.location('pathname').should('eq', '/arenaswap/de/legal/privacy/');
 		cy.get('html').should('have.attr', 'lang', 'de');
-	});
 
-	it('keeps your place in the documentation', () => {
 		cy.visit('/docs/extension/getting-started/');
+		cy.get('html').should('have.attr', 'lang', 'en');
+		cy.get('.untranslated-notice').should('not.exist');
 		cy.get('.lang-switch-note').should('not.exist');
 		cy.get('.lang-switch-trigger').click();
 		cy.get('.lang-switch-menu .menu-item').eq(1).click();

@@ -266,7 +266,7 @@ describe('Multiview in the background', () => {
 	describe('a framed site taking the tab', () => {
 		const leftMessages = () => notificationsCreate.mock.calls.filter(([id]) => id === 'arenaswap-multiview-left').map(([, options]) => options);
 
-		test('forgets the session, keeps the tab, and names the site that took it', async () => {
+		test('forgets the session, keeps the tab, names the site that took it, and holds off reopening the same games', async () => {
 			await startWorker([thriller('g2'), thriller('g3')], multiviewPrefs);
 			await poll();
 			tabsRemove.mockClear();
@@ -278,13 +278,7 @@ describe('Multiview in the background', () => {
 			expect(sessionRules).toHaveBeenLastCalledWith({ removeRuleIds: [multiviewTabId] });
 			expect(await sendMessage({ type: 'GET_MULTIVIEW' }, multiviewTabId)).toBeNull();
 			expect(leftMessages()).toEqual([expect.objectContaining({ message: expect.stringContaining('ads.stream.example') })]);
-		});
 
-		test('holds off reopening the same games', async () => {
-			await startWorker([thriller('g2'), thriller('g3')], multiviewPrefs);
-			await poll();
-			onUpdatedHandler(multiviewTabId, { url: 'https://ads.stream.example/' });
-			await drain();
 			tabsCreate.mockClear();
 			await poll();
 			expect(tabsCreate).not.toHaveBeenCalled();

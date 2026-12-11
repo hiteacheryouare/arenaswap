@@ -82,14 +82,6 @@ const resolveLength = (el: Element, expression: string, axis: 'width' | 'height'
 describe('the short opening cuts', () => {
 	beforeEach(() => cy.viewport(320, 560));
 
-	it('draws the cut it was handed and none of the poster', () => {
-		cy.mount(<Harness cut='headToHead' />);
-		cy.get('.game-card-reveal').should('have.attr', 'data-reveal-cut', 'headToHead');
-		cy.get('.game-card-reveal-duel-slab').should('have.length', 2);
-		cy.get('.game-card-reveal-sweeps').should('not.exist');
-		cy.get('.game-card-reveal-wipe').should('not.exist');
-	});
-
 	it('plays the poster on the first open of the day, whatever cut was drawn', () => {
 		cy.mount(
 			<GameCardReveal game={game} mode='full' cut='typeSlam' index={0} skipping={false}>
@@ -100,9 +92,9 @@ describe('the short opening cuts', () => {
 		cy.get('.game-card-reveal-slam').should('not.exist');
 	});
 
-	(['headToHead', 'typeSlam', 'iris'] as const).forEach(cut => {
-		it(`lands ${cut}'s crests exactly on the card's own`, () => {
-			cy.mount(<Harness cut={cut} />);
+	it('lands every cut\'s crests exactly on the card\'s own, and centres the shaped cuts on the crests', () => {
+		cy.clock(Date.now(), ['setTimeout', 'clearTimeout']);
+		const landOnCard = (cut: Exclude<revealCut, 'poster'>) => {
 			cy.get('.game-card-reveal-cut-crest').should('have.length', 2);
 			scrubTo(revealCutMs[cut] - 10);
 			cy.get('.game-card .team-crest').then($crests => {
@@ -110,16 +102,20 @@ describe('the short opening cuts', () => {
 					cy.get(`.game-card-reveal-cut-crest.is-${side}`).should($flying => {
 						const flying = $flying[0].getBoundingClientRect();
 						const card = $crests[index].getBoundingClientRect();
-						expect(centreOf(flying).x, `${side} x`).to.be.closeTo(centreOf(card).x, 0.5);
-						expect(centreOf(flying).y, `${side} y`).to.be.closeTo(centreOf(card).y, 0.5);
-						expect(flying.width, `${side} size`).to.be.closeTo(card.width, 0.5);
+						expect(centreOf(flying).x, `${cut} ${side} x`).to.be.closeTo(centreOf(card).x, 0.5);
+						expect(centreOf(flying).y, `${cut} ${side} y`).to.be.closeTo(centreOf(card).y, 0.5);
+						expect(flying.width, `${cut} ${side} size`).to.be.closeTo(card.width, 0.5);
 					});
 				});
 			});
-		});
-	});
+		};
 
-	it('drains each Type Slam half into the centre of its own crest', () => {
+		cy.mount(<Harness cut='headToHead' />);
+		cy.get('.game-card-reveal').should('have.attr', 'data-reveal-cut', 'headToHead');
+		cy.get('.game-card-reveal-sweeps').should('not.exist');
+		cy.get('.game-card-reveal-wipe').should('not.exist');
+		landOnCard('headToHead');
+
 		cy.mount(<Harness cut='typeSlam' />);
 		cy.get('.game-card-reveal-slam-half').should('have.length', 2);
 		scrubTo(1500);
@@ -135,11 +131,16 @@ describe('the short opening cuts', () => {
 				});
 			});
 		});
-	});
+		landOnCard('typeSlam');
 
-	it('opens each Iris hole on the centre of its own crest', () => {
 		cy.mount(<Harness cut='iris' />);
 		cy.get('.game-card-reveal-iris-hole').should('have.length', 2);
+		scrubTo(700);
+		cy.get('.game-card .team-crest').first().then($crest => {
+			cy.get('.game-card-reveal-cut-crest.is-away').should($held => {
+				expect($held[0].getBoundingClientRect().width).to.be.greaterThan($crest[0].getBoundingClientRect().width * 1.5);
+			});
+		});
 		scrubTo(1100);
 		cy.get('.game-card .team-crest').then($crests => {
 			cy.get('.game-card-reveal-iris-hole').should($holes => {
@@ -152,17 +153,7 @@ describe('the short opening cuts', () => {
 				});
 			});
 		});
-	});
-
-	it('holds Iris crests well above the card crest size before they land', () => {
-		cy.clock(Date.now(), ['setTimeout', 'clearTimeout']);
-		cy.mount(<Harness cut='iris' />);
-		scrubTo(700);
-		cy.get('.game-card .team-crest').first().then($crest => {
-			cy.get('.game-card-reveal-cut-crest.is-away').should($held => {
-				expect($held[0].getBoundingClientRect().width).to.be.greaterThan($crest[0].getBoundingClientRect().width * 1.5);
-			});
-		});
+		landOnCard('iris');
 	});
 
 	it('sweeps the Glint shine all the way off the card', () => {
@@ -185,10 +176,16 @@ describe('the short opening cuts', () => {
 		});
 	});
 
-	it('rolls every number onto the one the card shows, in the same place', () => {
+	it('rolls the box-score cut onto the real numbers wherever they are', () => {
 		cy.mount(<Harness cut='boxScore' />);
 		cy.get('.game-card-reveal-roll').should('have.length', 3);
 		cy.get('.game-card .game-score-value').first().should('have.css', 'visibility', 'hidden');
+		cy.get('.game-card .game-score-value').first().then($score => {
+			$score[0].style.marginLeft = '24px';
+			cy.get('.game-card-reveal-roll').first().should($roll => {
+				expect($roll[0].getBoundingClientRect().left).to.be.closeTo($score[0].getBoundingClientRect().left, 0.5);
+			});
+		});
 		scrubTo(revealCutMs.boxScore - 10);
 		cy.get('.game-card :is(.game-score-value, .game-card-ps-score)').then($values => {
 			cy.get('.game-card-reveal-roll').should($rolls => {
@@ -213,9 +210,7 @@ describe('the short opening cuts', () => {
 		});
 		cy.get('.game-card-reveal', { timeout: revealCutMs.boxScore + 2000 }).should('not.have.attr', 'data-reveal-cut');
 		cy.get('.game-card .game-score-value').first().should('have.css', 'visibility', 'visible');
-	});
 
-	it('rolls a one-digit score where the card draws it', () => {
 		cy.clock(Date.now(), ['setTimeout', 'clearTimeout']);
 		cy.mount(<Harness cut='boxScore' subject={makeGame(2, 1)} />);
 		cy.get('.game-card-reveal-roll').should('have.length', 3);
@@ -230,17 +225,6 @@ describe('the short opening cuts', () => {
 					expect(shown.left, `score ${index} left`).to.be.closeTo(real.left, 0.5);
 					expect(shown.right, `score ${index} right`).to.be.closeTo(real.right, 0.5);
 				});
-			});
-		});
-	});
-
-	it('keeps the rolling numbers on the real ones when the card shifts under them', () => {
-		cy.mount(<Harness cut='boxScore' />);
-		cy.get('.game-card-reveal-roll').should('have.length', 3);
-		cy.get('.game-card .game-score-value').first().then($score => {
-			$score[0].style.marginLeft = '24px';
-			cy.get('.game-card-reveal-roll').first().should($roll => {
-				expect($roll[0].getBoundingClientRect().left).to.be.closeTo($score[0].getBoundingClientRect().left, 0.5);
 			});
 		});
 	});

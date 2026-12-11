@@ -12,11 +12,8 @@ const imageSources = (browser: string): string[] => {
 };
 
 describe('extension page CSP', () => {
-	test.each(['chrome', 'edge', 'firefox'])('lets the %s popup load a favicon from any https site', browser => {
+	test.each(['chrome', 'edge', 'firefox'])('sets the extension page CSP for %s', browser => {
 		expect(imageSources(browser)).toContain('https:');
-	});
-
-	test.each(['chrome', 'edge', 'firefox'])('still keeps %s scripts to the extension itself', browser => {
 		const manifest = (config.manifest as (env: { browser: string }) => { content_security_policy: { extension_pages: string } })({ browser });
 		expect(manifest.content_security_policy.extension_pages).toMatch(/script-src 'self';/);
 	});

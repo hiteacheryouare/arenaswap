@@ -29,7 +29,7 @@ const lastNotification = () => world().then(live => live.notifications.at(-1));
 describe('switching to the best game', () => {
 	afterEach(expectHealthyBackground);
 
-	it('switches to the registered game that is close, and says why', () => {
+	it('switches to the registered game that is close, says why, and lists the scored games best first', () => {
 		boot({ wnba: { home: 79, away: 50 }, nhl: {} });
 		play(30_000);
 
@@ -40,6 +40,14 @@ describe('switching to the best game', () => {
 			id: 'arenaswap-switch',
 			title: 'Switched → CAR 2–2 PHI',
 			message: 'Tied with 5:49 left. Off to Xfinity Mobile Arena!',
+		});
+
+		openPopup();
+		cy.contains('.popup-section-title', 'Active Tabs').should('be.visible');
+		cy.get('.game-card-ps-score', { timeout: 10_000 }).should('have.length', 2);
+		world().then(live => {
+			cy.get('.game-card-ps-score').first().should('have.text', `${broadcastTotal(live, gameIds.nhl)} / 100`);
+			cy.get('.game-card-ps-score').last().should('have.text', `${broadcastTotal(live, gameIds.wnba)} / 100`);
 		});
 	});
 
@@ -80,19 +88,5 @@ describe('switching to the best game', () => {
 		play(60_000);
 		watching(news);
 		world().its('notifications').should('deep.equal', []);
-	});
-
-	it('lists what the worker scored in the popup, best game first', () => {
-		boot({ wnba: { home: 79, away: 50 }, nhl: {} });
-		play(30_000);
-		watching(nhlTab);
-
-		openPopup();
-		cy.contains('.popup-section-title', 'Active Tabs').should('be.visible');
-		cy.get('.game-card-ps-score', { timeout: 10_000 }).should('have.length', 2);
-		world().then(live => {
-			cy.get('.game-card-ps-score').first().should('have.text', `${broadcastTotal(live, gameIds.nhl)} / 100`);
-			cy.get('.game-card-ps-score').last().should('have.text', `${broadcastTotal(live, gameIds.wnba)} / 100`);
-		});
 	});
 });

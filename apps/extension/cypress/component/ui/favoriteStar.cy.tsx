@@ -31,35 +31,19 @@ const mount = (Card: typeof LiveGameCard, status: Game['status'], onToggle = () 
 };
 
 describe('favorite star target', () => {
-	for (const [label, Card, status] of [['live', LiveGameCard, 'in'], ['final', FinalGameCard, 'post']] as const) {
-		it(`answers a click 10px off the glyph on a ${label} card`, () => {
-			const onToggle = cy.stub().as('toggle');
-			mount(Card as typeof LiveGameCard, status, onToggle);
+	it('answers a click 10px off the glyph on a live and a final card without growing the card', () => {
+		for (const [Card, status] of [[LiveGameCard, 'in'], [FinalGameCard, 'post']] as const) {
+			const onToggle = cy.stub();
+			cy.then(() => mount(Card as typeof LiveGameCard, status, onToggle));
 			cy.get('[data-team-star]').first().then($star => {
 				const box = $star[0]!.getBoundingClientRect();
 				const x = box.left + (box.width / 2) + 10;
 				const y = box.top + (box.height / 2);
 				expect(document.elementFromPoint(x, y)?.closest('[data-team-star]')).to.equal($star[0]);
+				expect(box.height).to.be.lessThan(16);
 				cy.wrap($star).click((box.width / 2) + 10, box.height / 2);
 			});
-			cy.get('@toggle').should('have.been.calledOnce');
-		});
-	}
-
-	it('keeps the card layout it had before the larger target', () => {
-		mount(LiveGameCard, 'in');
-		cy.get('[data-team-star]').first().should($star => {
-			const box = $star[0]!.getBoundingClientRect();
-			expect(box.height).to.be.lessThan(16);
-		});
-	});
-
-	it('eases its colour and opacity rather than snapping', () => {
-		mount(FinalGameCard, 'post');
-		cy.get('[data-team-star]').first().should($star => {
-			const style = getComputedStyle($star[0]!);
-			expect(style.transitionProperty).to.contain('color');
-			expect(style.transitionProperty).to.contain('opacity');
-		});
+			cy.then(() => expect(onToggle).to.have.been.calledOnce);
+		}
 	});
 });

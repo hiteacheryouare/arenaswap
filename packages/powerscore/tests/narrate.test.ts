@@ -18,18 +18,12 @@ const pollsAwayThenHome = (...scores: [awayScore: number, homeScore: number][]):
 const reasonFor = (scored: Game<string>, context: ScoringContext = {}) => scoreGame(scored, context).reason;
 
 describe('the score sentence', () => {
-	test('names the team, never the abbreviation, and gives the clock in the final period', () => {
+	test('names the team and uses the sport\'s own word for the period', () => {
 		expect(reasonFor(game('basketball', 'nba', ['Lakers', 105], ['Celtics', 108], { period: 4, clockSeconds: 64 }))).toBe('Celtics up 3 with 1:04 left');
 		expect(reasonFor(game('basketball', 'nba', ['Lakers', 108], ['Celtics', 108], { period: 4, clockSeconds: 64 }))).toBe('Tied with 1:04 left');
-	});
-
-	test('gives the period before the last one, in the sport\'s own word for it', () => {
 		expect(reasonFor(game('basketball', 'nba', ['Lakers', 50], ['Celtics', 47], { period: 2, clockSeconds: 300 }))).toBe('Lakers up 3 in the 2nd quarter');
 		expect(reasonFor(game('basketball', 'ncaab', ['Wildcats', 30], ['Tar Heels', 30], { period: 1, clockSeconds: 300 }))).toBe('Tied in the 1st half');
 		expect(reasonFor(game('hockey', 'nhl', ['Bruins', 1], ['Rangers', 0], { period: 1, clockSeconds: 600 }))).toBe('Bruins up 1 in the 1st period');
-	});
-
-	test('says which half of the inning, and keeps counting into extra innings', () => {
 		expect(reasonFor(game('baseball', 'mlb', ['Padres', 3], ['Brewers', 2], { period: 9, topOfInning: false }))).toBe('Padres up 1 in the bottom of the 9th');
 		expect(reasonFor(game('baseball', 'mlb', ['Padres', 3], ['Brewers', 3], { period: 11, topOfInning: true }))).toBe('Tied in the top of the 11th');
 	});

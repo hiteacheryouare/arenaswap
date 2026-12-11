@@ -49,16 +49,16 @@ const captures = [
 	'eplStoppageTime',
 ];
 
-test.each(captures)('%s reaches the slate as one live game, with nothing dropped or shed', async name => {
-	const { result, game } = await fetchLive(name);
-
+const reachesTheSlateAsOneLiveGame = ({ result, game }: Awaited<ReturnType<typeof fetchLive>>) => {
 	expect(result.shedLeagues).toEqual([]);
 	expect(result.games).toHaveLength(1);
 	expect(game.status).toBe('in');
-});
+};
 
 test('a one-point playoff game late in the fourth reads the way the broadcast shows it', async () => {
-	const { game } = await fetchLive('wnbaSemifinalFourthQuarter');
+	const fetched = await fetchLive('wnbaSemifinalFourthQuarter');
+	const { game } = fetched;
+	reachesTheSlateAsOneLiveGame(fetched);
 
 	expect([game.awayTeam.abbreviation, game.awayTeam.score, game.homeTeam.abbreviation, game.homeTeam.score]).toEqual(['NY', 78, 'ATL', 79]);
 	expect([game.period, game.clockSeconds]).toEqual([4, 233]);
@@ -68,7 +68,9 @@ test('a one-point playoff game late in the fourth reads the way the broadcast sh
 });
 
 test('a London game keeps its listed home side and places the ball on the right side of midfield', async () => {
-	const { game } = await fetchLive('nflNeutralSite');
+	const fetched = await fetchLive('nflNeutralSite');
+	const { game } = fetched;
+	reachesTheSlateAsOneLiveGame(fetched);
 
 	expect([game.awayTeam.abbreviation, game.awayTeam.score, game.homeTeam.abbreviation, game.homeTeam.score]).toEqual(['IND', 20, 'WSH', 13]);
 	expect(game.venueLocation).toBe('London, England');
@@ -79,7 +81,9 @@ test('a London game keeps its listed home side and places the ball on the right 
 });
 
 test('a college drive across midfield is placed from the home goal line, and keeps its division', async () => {
-	const { game } = await fetchLive('ncaafFourthQuarter');
+	const fetched = await fetchLive('ncaafFourthQuarter');
+	const { game } = fetched;
+	reachesTheSlateAsOneLiveGame(fetched);
 
 	expect([game.awayTeam.abbreviation, game.awayTeam.score, game.homeTeam.abbreviation, game.homeTeam.score]).toEqual(['CAL', 25, 'UNLV', 32]);
 	expect([game.period, game.clockSeconds]).toEqual([4, 386]);
@@ -89,14 +93,18 @@ test('a college drive across midfield is placed from the home goal line, and kee
 });
 
 test('a tied third period counts down from the clock the broadcast shows', async () => {
-	const { game } = await fetchLive('nhlTiedThirdPeriod');
+	const fetched = await fetchLive('nhlTiedThirdPeriod');
+	const { game } = fetched;
+	reachesTheSlateAsOneLiveGame(fetched);
 
 	expect([game.awayTeam.abbreviation, game.awayTeam.score, game.homeTeam.abbreviation, game.homeTeam.score]).toEqual(['CAR', 2, 'PHI', 2]);
 	expect([game.period, game.clockSeconds, game.intermission]).toEqual([3, 349, false]);
 });
 
 test('a postseason at-bat in the bottom of the eighth carries the count, the runner and the series', async () => {
-	const { game } = await fetchLive('mlbPostseasonRunnersOn');
+	const fetched = await fetchLive('mlbPostseasonRunnersOn');
+	const { game } = fetched;
+	reachesTheSlateAsOneLiveGame(fetched);
 
 	expect([game.awayTeam.abbreviation, game.awayTeam.score, game.homeTeam.abbreviation, game.homeTeam.score]).toEqual(['NYY', 0, 'TB', 1]);
 	expect([game.period, game.topOfInning, game.inningBreak]).toEqual([8, false, false]);
@@ -108,7 +116,9 @@ test('a postseason at-bat in the bottom of the eighth carries the count, the run
 });
 
 test('stoppage time runs past ninety minutes, though the feed\'s own clock stops at 5400 seconds', async () => {
-	const { game, capture } = await fetchLive('eplStoppageTime');
+	const fetched = await fetchLive('eplStoppageTime');
+	const { game, capture } = fetched;
+	reachesTheSlateAsOneLiveGame(fetched);
 	const rawClock = (capture.event as { competitions: { status: { clock: number } }[] }).competitions[0]!.status.clock;
 
 	expect(rawClock).toBe(5400);
@@ -117,22 +127,16 @@ test('stoppage time runs past ninety minutes, though the feed\'s own clock stops
 });
 
 describe('PowerScore on real moments', () => {
-	test.each(captures)('%s scores a real number from 0 to 100', async name => {
-		const total = await powerScoreOf(name);
+	test('ranks real moments and keeps every score a finite 0-100', async () => {
+		const totals = Object.fromEntries(captures.map((name, index) => [name, index]));
+		const scores = await powerScoresOf(captures);
+		const byName = (name: string) => scores[totals[name]!]!;
 
-		expect(Number.isFinite(total)).toBe(true);
-		expect(total).toBeGreaterThanOrEqual(0);
-		expect(total).toBeLessThanOrEqual(100);
-	});
+		expect(scores.filter(total => !Number.isFinite(total) || total < 0 || total > 100)).toEqual([]);
 
-	test('every one-score finish outranks both seven-point football games', async () => {
-		const finishes = await powerScoresOf(['wnbaSemifinalFourthQuarter', 'nhlTiedThirdPeriod', 'mlbPostseasonRunnersOn', 'eplStoppageTime']);
-		const football = await powerScoresOf(['nflNeutralSite', 'ncaafFourthQuarter']);
-
+		const finishes = ['wnbaSemifinalFourthQuarter', 'nhlTiedThirdPeriod', 'mlbPostseasonRunnersOn', 'eplStoppageTime'].map(byName);
+		const football = ['nflNeutralSite', 'ncaafFourthQuarter'].map(byName);
 		expect(Math.min(...finishes)).toBeGreaterThan(Math.max(...football));
-	});
-
-	test('the seven-point game with six minutes left outranks the one with a full quarter left', async () => {
-		expect(await powerScoreOf('ncaafFourthQuarter')).toBeGreaterThan(await powerScoreOf('nflNeutralSite'));
+		expect(byName('ncaafFourthQuarter')).toBeGreaterThan(byName('nflNeutralSite'));
 	});
 });

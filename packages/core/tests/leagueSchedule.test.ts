@@ -18,12 +18,9 @@ describe('telling a league between seasons from one playing through them', () =>
 		expect(resolveOffseason(collegeBasketball, collegeBasketball.endsAt + offseasonGraceMs + 1)).toEqual({});
 	});
 
-	it('calls a league with no dates out of season, with no date to promise', () => {
+	it('calls a league with no dates out of season, and says nothing about one it never heard back from', () => {
 		expect(resolveOffseason({}, at('2026-10-02T19:00Z'))).toEqual({});
 		expect(resolveOffseason({ startsAt: collegeBasketball.startsAt }, at('2026-10-02T19:00Z'))).toEqual({});
-	});
-
-	it('says nothing about a league it never heard back from', () => {
 		expect(resolveOffseason(undefined, at('2026-10-02T19:00Z'))).toBeNull();
 	});
 });

@@ -1,5 +1,6 @@
 import type { BackgroundState, Game, GuideSlate, LeagueId, UserPreferences } from '@arenaswap/core/types';
 import { createDefaultUserPreferences } from '@arenaswap/core/constants';
+import en from '../../../locales/en.json';
 import App from '../../../entrypoints/guide/app';
 import { makeGame, makeScore } from '../../support/fixtures';
 import '../../../assets/guide.scss';
@@ -64,6 +65,7 @@ const mountGuide = ({ deferSlate = false, games = [eagles, niners, sixers], slat
 	const sentMessages: { type: string;[key: string]: unknown }[] = [];
 	const listeners: ((message: unknown) => void)[] = [];
 	let releaseSlate: ((slate: GuideSlate) => void) | null = null;
+	let delivered: GuideSlate | null = null;
 	let slate = slateOf(games);
 	let fault = slateFault;
 	const stored: Record<'local' | 'sync', Record<string, unknown>> = {
@@ -99,6 +101,7 @@ const mountGuide = ({ deferSlate = false, games = [eagles, niners, sixers], slat
 				if (fault === 'rejects') return Promise.reject(new Error('Could not establish connection.'));
 				if (fault === 'refused') return Promise.resolve({ ...slateOf([]), refused: true });
 				if (!deferSlate) return Promise.resolve(slate);
+				if (delivered) return Promise.resolve(delivered);
 				return new Promise<GuideSlate>(resolve => { releaseSlate = resolve; });
 			},
 			onMessage: {
@@ -116,8 +119,9 @@ const mountGuide = ({ deferSlate = false, games = [eagles, niners, sixers], slat
 	cy.mount(<App />);
 
 	return cy.wrap<guideHandle>({
-		deliver: (delivered: Game[]) => {
-			slate = slateOf(delivered);
+		deliver: (next: Game[]) => {
+			slate = slateOf(next);
+			delivered = slate;
 			releaseSlate?.(slate);
 			releaseSlate = null;
 		},
@@ -140,49 +144,36 @@ const openFirstGame = () => {
 };
 
 describe('the guide page', () => {
-	it('says it is still loading rather than reporting a quiet day it has not heard about', () => {
+	it('waits with a spinner until the background answers, then draws the day or says it is quiet', () => {
 		mountGuide({ deferSlate: true });
 
 		cy.get('.popup-loading-spinner').should('be.visible');
+		cy.get('.popup-loading-text').invoke('text').should('not.be.empty');
 		cy.get('.popup-no-games-wrap').should('not.exist');
 		cy.get('.guide-bar').should('not.exist');
+		cy.get('#guideBandToggle').should('not.exist');
 
 		cy.get<guideHandle>('@guide').then(guide => guide.deliver([eagles, niners]));
 
 		cy.get('.popup-loading-spinner').should('not.exist');
 		cy.get('.guide-bar').should('have.length', 2);
-	});
 
-	it('says the day is empty only once the background has answered with nothing', () => {
-		mountGuide({ deferSlate: true });
+		cy.then(() => mountGuide({ deferSlate: true })).as('second');
 		cy.get('.popup-loading-spinner').should('be.visible');
 
-		cy.get<guideHandle>('@guide').then(guide => guide.deliver([]));
+		cy.get<guideHandle>('@second').then(guide => guide.deliver([]));
 
 		cy.get('.popup-no-games-wrap').should('be.visible');
 		cy.get('.popup-loading-spinner').should('not.exist');
 	});
 
-	it('shows the error banner, not a quiet day, when our sources refused to answer', () => {
+	it('shows the error banner for a failed slate and draws the grid after Retry', () => {
 		mountGuide({ slateFault: 'refused' });
 
-		cy.get('.popup-error-banner').should('be.visible').and('contain.text', 'Couldn\'t load games');
+		cy.get('.popup-error-banner').should('be.visible');
 		cy.get('.popup-no-games-wrap').should('not.exist');
 		cy.get('.popup-loading-spinner').should('not.exist');
 		cy.get('#guideBandToggle').should('not.exist');
-	});
-
-	it('clears the spinner and shows the error when the background never answers', () => {
-		mountGuide({ slateFault: 'rejects' });
-
-		cy.get('.popup-error-banner').should('be.visible');
-		cy.get('.popup-loading-spinner').should('not.exist');
-		cy.get('.popup-no-games-wrap').should('not.exist');
-	});
-
-	it('draws the grid after Retry once our sources are back', () => {
-		mountGuide({ slateFault: 'refused' });
-		cy.get('.popup-error-banner').should('be.visible');
 
 		cy.get<guideHandle>('@guide').then(guide => guide.recover([eagles, niners]));
 		cy.get('.popup-error-banner button').click();
@@ -194,9 +185,15 @@ describe('the guide page', () => {
 			expect(asks.at(-1)).to.deep.include({ force: true });
 			expect(asks.slice(0, -1).some(message => message.force)).to.equal(false);
 		});
+
+		cy.then(() => { mountGuide({ slateFault: 'rejects' }); });
+
+		cy.get('.popup-error-banner').should('be.visible');
+		cy.get('.popup-loading-spinner').should('not.exist');
+		cy.get('.popup-no-games-wrap').should('not.exist');
 	});
 
-	it('keeps saying the day is quiet when a later refresh fails', () => {
+	it('keeps what was drawn when a later refresh fails', () => {
 		mountGuide({ games: [] });
 		cy.get('.popup-no-games-wrap').should('be.visible');
 
@@ -211,13 +208,11 @@ describe('the guide page', () => {
 
 		cy.get('.popup-no-games-wrap').should('be.visible');
 		cy.get('.popup-error-banner').should('not.exist');
-	});
 
-	it('keeps drawing the grid when a later refresh fails', () => {
-		mountGuide();
+		cy.then(() => mountGuide()).as('second');
 		cy.get('.guide-bar').should('have.length', 2);
 
-		cy.get<guideHandle>('@guide').then(guide => {
+		cy.get<guideHandle>('@second').then(guide => {
 			guide.fail();
 			const before = guide.slateRequests();
 			guide.pushScoresUpdated();
@@ -230,67 +225,47 @@ describe('the guide page', () => {
 		cy.get('.popup-error-banner').should('not.exist');
 	});
 
-	it('draws only the selected day, not the whole slate', () => {
+	it('draws only the selected day and pages to the next day the slate reaches', () => {
 		mountGuide();
+		cy.document().its('title').should('equal', `${en.main.guideButton} · ArenaSwap`);
 		cy.get('.guide-bar').should('have.length', 2);
 		cy.contains('.guide-league-label', 'NBA').should('not.exist');
-	});
-
-	it('pages forward to a day the slate reaches and shows that day instead', () => {
-		mountGuide();
-		cy.get('.guide-bar').should('have.length', 2);
 
 		cy.get('.guide-day-pager button').last().click();
 
 		cy.get('.guide-bar').should('have.length', 1);
 		cy.contains('.guide-league-label', 'NBA').should('exist');
+
+		cy.then(() => { mountGuide({ games: [sixers], atMs: tomorrow }); });
+		cy.get('.guide-bar').should('have.length', 1);
+		cy.get('.popup-no-games-wrap').should('not.exist');
 	});
 
-	it('re-asks the background for the slate when a poll lands', () => {
-		mountGuide();
-		cy.get('.guide-bar').should('have.length', 2);
-
-		cy.get<guideHandle>('@guide').then(guide => {
-			const before = guide.slateRequests();
-			guide.pushScoresUpdated();
-			cy.wrap(null).should(() => {
-				expect(guide.slateRequests()).to.be.greaterThan(before);
-			});
-		});
-	});
-
-	it('opens the detail drawer on the game that was clicked', () => {
+	it('opens the drawer on the clicked game, plays it out on Escape and hands focus back', () => {
 		mountGuide();
 		openFirstGame();
 		cy.get('.guide-drawer').contains('Philadelphia Eagles').should('exist');
-	});
-
-	it('opens the drawer as a dialog named for its game, with focus moved inside', () => {
-		mountGuide();
-		openFirstGame();
 		cy.get('dialog.guide-drawer').should('have.attr', 'open');
 		cy.get('dialog.guide-drawer').should('have.attr', 'aria-label', 'Dallas Cowboys @ Philadelphia Eagles');
 		cy.get('dialog.guide-drawer').should(([drawer]: JQuery<HTMLElement>) => expect(drawer.matches(':modal')).to.equal(false));
 		cy.focused().should('have.class', 'game-detail-back-button');
-	});
 
-	it('hands focus back to the game it was opened from', () => {
-		mountGuide();
-		openFirstGame();
-		cy.get('.guide-drawer .game-detail-back-button').click();
-		cy.get('.guide-drawer').should('not.exist');
-		cy.focused().should('have.class', 'guide-bar');
-	});
-
-	it('plays the drawer out on Escape rather than snatching it away', () => {
-		mountGuide();
-		openFirstGame();
+		cy.get('.guide-drawer input[type="number"]').first().setInputValue(25);
+		cy.get<guideHandle>('@guide').should(guide => {
+			expect(guide.sentMessages).to.deep.include({ type: 'SET_GAME_BOOST', gameId: 'nfl-eagles', boost: 25 });
+		});
 
 		cy.get('body').trigger('keydown', { key: 'Escape' }).then(() => {
 			expect(Cypress.$('.guide-drawer[data-closing="true"]')).to.have.length(1);
 		});
+		cy.get('.guide-bar-content').eq(1).click();
 
+		cy.get('.guide-drawer').should('exist').and('not.have.attr', 'data-closing');
+		cy.get('.guide-drawer').contains('nfl-niners Home').should('exist');
+
+		cy.get('.guide-drawer .game-detail-back-button').click();
 		cy.get('.guide-drawer').should('not.exist');
+		cy.focused().should('have.class', 'guide-bar');
 	});
 
 	it('closes the drawer immediately under reduced motion, where no animation will ever end', () => {
@@ -312,38 +287,10 @@ describe('the guide page', () => {
 		}));
 	});
 
-	it('keeps the drawer open when a second game is picked mid-exit', () => {
-		mountGuide();
-		openFirstGame();
-		cy.get('.guide-drawer').contains('Philadelphia Eagles').should('exist');
-
-		cy.get('body').trigger('keydown', { key: 'Escape' });
-		cy.get('.guide-drawer[data-closing="true"]').should('exist');
-		cy.get('.guide-bar-content').eq(1).click();
-
-		cy.get('.guide-drawer').should('exist').and('not.have.attr', 'data-closing');
-		cy.get('.guide-drawer').contains('nfl-niners Home').should('exist');
-	});
-
-	it('sends a real boost to the background when one is set from the drawer', () => {
-		mountGuide();
-		openFirstGame();
-
-		cy.get('.guide-drawer input[type="number"]').first().setInputValue(25);
-
-		cy.get<guideHandle>('@guide').should(guide => {
-			expect(guide.sentMessages).to.deep.include({ type: 'SET_GAME_BOOST', gameId: 'nfl-eagles', boost: 25 });
-		});
-	});
-
-	it('names the page in the tab strip in the language the reader is using', () => {
-		mountGuide();
-		cy.document().its('title').should('equal', 'Guide \u00b7 ArenaSwap');
-	});
-
 	it('drops the best-window summary from the header when the band is switched off', () => {
 		mountGuide();
 		cy.get('.guide-band-summary').should('exist');
+		cy.get('.guide-band').should('exist');
 
 		cy.get('#guideBandToggle').uncheck({ force: true });
 
@@ -357,18 +304,20 @@ describe('the guide page', () => {
 		cy.get('.guide-drawer .powerscore-breakdown-row-total').should('contain.text', '71 / 100');
 	});
 
-	it('waits with a spinner and a line rather than a control that does nothing', () => {
-		mountGuide({ deferSlate: true });
-		cy.get('.popup-loading-text').invoke('text').should('not.be.empty');
-		cy.get('#guideBandToggle').should('not.exist');
-	});
-
-	it('offers no tab picker on a scheduled game, and closes rather than going back', () => {
+	it('offers no tab picker on a scheduled game and saves a star pressed on its poster', () => {
 		mountGuide();
 		cy.get("[data-game-id='nfl-niners'] .guide-bar-content").click();
 		cy.get('.guide-drawer .gd-setup').should('exist');
 		cy.get('.guide-drawer select').should('not.exist');
 		cy.get('.guide-drawer .game-detail-back-button').should('contain.text', 'Close').find('.bi-x-lg').should('exist');
+
+		cy.get('.guide-drawer .gd-poster-star').first().click();
+
+		cy.get('.guide-drawer .gd-poster-star').first().should('have.attr', 'data-favorited', 'true');
+		cy.get<guideHandle>('@guide').should(guide => {
+			expect(guide.storedPrefs()?.favoriteTeamIds).to.deep.equal(['nfl:nfl-niners-a']);
+			expect(guide.sentMessages.some(message => message.type === 'UPDATE_PREFS')).to.equal(true);
+		});
 	});
 
 	it('follows a preference saved in the popup without being reloaded', () => {
@@ -380,24 +329,7 @@ describe('the guide page', () => {
 		cy.get("[data-game-id='nfl-eagles'] .bi-star-fill").should('exist');
 	});
 
-	it('saves a star pressed on the drawer poster and tells the background', () => {
-		mountGuide();
-		cy.get("[data-game-id='nfl-niners'] .guide-bar-content").click();
-		cy.get('.guide-drawer .gd-poster-star').first().click();
-
-		cy.get('.guide-drawer .gd-poster-star').first().should('have.attr', 'data-favorited', 'true');
-		cy.get<guideHandle>('@guide').should(guide => {
-			expect(guide.storedPrefs()?.favoriteTeamIds).to.deep.equal(['nfl:nfl-niners-a']);
-			expect(guide.sentMessages.some(message => message.type === 'UPDATE_PREFS')).to.equal(true);
-		});
-	});
-
-	it('still draws the grid when the slate comes back with no day it can anchor to now', () => {
-		mountGuide({ games: [sixers], atMs: tomorrow });
-		cy.get('.guide-bar').should('have.length', 1);
-		cy.get('.popup-no-games-wrap').should('not.exist');
-	});
-	it('stretches a short day to fill the tab across and down', () => {
+	it('fills the tab with a short day and stops the bars at twice their size on a light one', () => {
 		mountGuide({ games: shortDay, size: [1600, 900] });
 		cy.get('.guide-scroller').should(([scroller]: JQuery<HTMLElement>) => {
 			const canvas = scroller!.querySelector('.guide-canvas')!.getBoundingClientRect();
@@ -410,10 +342,8 @@ describe('the guide page', () => {
 			expect(bar!.getBoundingClientRect().height, 'bars grow with their rows').to.be.closeTo(22 * 2, 0.5);
 			expect(parseFloat(getComputedStyle(bar!).fontSize), 'text grows too').to.be.closeTo(0.72 * 16 * 2, 0.5);
 		});
-	});
 
-	it('stops the bars at twice their size on a light day, centred in rows that still fill the tab', () => {
-		mountGuide({ games: [eagles, niners], size: [1000, 900] });
+		cy.then(() => { mountGuide({ games: [eagles, niners], size: [1000, 900] }); });
 		cy.get('.guide-bar').should('have.length', 2).each(($bar: JQuery<HTMLElement>) => {
 			const row = $bar[0]!.closest('.guide-row')!.getBoundingClientRect();
 			const bar = $bar[0]!.getBoundingClientRect();

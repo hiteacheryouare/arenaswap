@@ -10,39 +10,24 @@ describe('walkthroughStepSettings practice controls', () => {
 		cy.mount(<WalkthroughStepSettings onNext={() => {}} onBack={() => {}} leagues={['nba', 'nfl', 'epl']} />);
 	});
 
-	it('uses the real sensitivity slider and announces nothing it does not show', () => {
+	it('moves the sensitivity and cooldown labels with their sliders', () => {
 		cy.get(sensitivity).should('have.value', '4');
 		cy.contains('.setting-value-label', en.sensitivity.level.l4).should('exist');
 		cy.get(sensitivity).setInputValue(5);
 		cy.contains('.setting-value-label', en.sensitivity.level.l5).should('exist');
-	});
-
-	it('uses the real cooldown slider and moves its label with the thumb', () => {
 		cy.get(cooldown).invoke('attr', 'aria-valuetext').then(before => {
 			cy.get(cooldown).setInputValue(6);
 			cy.get(cooldown).invoke('attr', 'aria-valuetext').should('not.equal', before);
 		});
 	});
 
-	it('shows the real league rows with logos, switched on', () => {
+	it('starts every league row on, then flips a league off and back on', () => {
 		cy.get('.league-toggle-row').should('have.length', 3);
 		cy.get('.league-toggle-row .league-toggle-logo').should('have.length', 3);
 		cy.get('.league-toggle-row input[type="checkbox"]').each($box => expect($box).to.have.prop('checked', true));
-	});
-
-	it('flips a league off and back on', () => {
 		cy.get('#wt-league-nba').uncheck({ force: true }).should('not.be.checked');
 		cy.get('#wt-league-nfl').should('be.checked');
 		cy.get('#wt-league-nba').check({ force: true }).should('be.checked');
-	});
-
-	it('stars a team through the real favorite row', () => {
-		cy.get('.team-pick-row').should('have.length', 2);
-		cy.get('.team-pick-star').first().should('have.attr', 'data-selected', 'false');
-		cy.get('.team-pick-row').first().click();
-		cy.get('.team-pick-star').first().should('have.attr', 'data-selected', 'true');
-		cy.get('.team-pick-row').first().click();
-		cy.get('.team-pick-star').first().should('have.attr', 'data-selected', 'false');
 	});
 });
 
@@ -61,7 +46,10 @@ describe('walkthroughStepSettings toys', () => {
 		advance();
 		cy.get(sensitivity).setInputValue(6);
 		cy.get('#wt-league-nfl').uncheck({ force: true });
+		cy.get('.team-pick-row').should('have.length', 2);
+		cy.get('.team-pick-star').first().should('have.attr', 'data-selected', 'false');
 		cy.get('.team-pick-row').first().click();
+		cy.get('.team-pick-star').first().should('have.attr', 'data-selected', 'true');
 		cy.contains('button', 'Back').click();
 		cy.get(primary).last().click({ force: true });
 		cy.get(sensitivity).should('have.value', '4');

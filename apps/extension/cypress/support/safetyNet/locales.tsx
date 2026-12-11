@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { LocaleContext, TranslationContext } from '@arenaswap/ui/src/components/i18nContext';
 import { i18n, setStubLocale } from '#i18n';
+import { resetSharedModules } from './freshWorld';
 import de from '../../../locales/de.json';
 import en from '../../../locales/en.json';
 import es from '../../../locales/es.json';
@@ -37,7 +38,17 @@ export const shippedLocales: readonly shippedLocale[] = [
 
 export const english = shippedLocales.find(locale => locale.folder === 'en')!;
 
+interface localeSweep {
+	folder: string;
+	misfits: string[];
+}
+
+let sweep: localeSweep | null = null;
+
+export const activeLocaleSweep = () => sweep;
+
 beforeEach(() => {
+	sweep = null;
 	setStubLocale();
 	document.documentElement.lang = english.tag;
 });
@@ -55,7 +66,23 @@ export const withLocale = (locale: shippedLocale, node: ReactNode) => {
 };
 
 export const inEveryLocale = (title: string, body: (locale: shippedLocale) => void) => {
-	for (const locale of shippedLocales) {
-		it(`${title} (${locale.folder})`, () => body(locale));
-	}
+	it(`${title} (every locale)`, () => {
+		const misfits: string[] = [];
+		cy.on('fail', error => {
+			if (sweep) error.message = `[${sweep.folder}] ${error.message}`;
+			sweep = null;
+			throw error;
+		});
+		for (const locale of shippedLocales) {
+			cy.then(() => {
+				resetSharedModules();
+				sweep = { folder: locale.folder, misfits };
+				body(locale);
+			});
+		}
+		cy.then(() => {
+			sweep = null;
+			expect(misfits, `everything stays inside its surface in every locale:\n${misfits.join('\n')}`).to.deep.equal([]);
+		});
+	});
 };

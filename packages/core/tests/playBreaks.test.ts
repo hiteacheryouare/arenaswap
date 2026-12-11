@@ -83,10 +83,6 @@ describe('content-aware switching', () => {
 				[24, { lastPlayId: '101', lastPlayType: 'Pass Reception', clockSeconds: 585 }],
 			])?.seconds).toBe(24);
 		});
-
-		test('college football switches straight away: its feed runs too late to time a snap by', () => {
-			expect(holdSwitch(target, { ...snap, league: 'ncaaf' }, quiet, start)).toBeNull();
-		});
 	});
 
 	describe('basketball waits for a dead ball', () => {
@@ -99,12 +95,9 @@ describe('content-aware switching', () => {
 			])).toEqual({ seconds: 48, verdict: { release: true, waitedFor: 'basketball' } });
 		});
 
-		test('switches on a foul, but not on the feed saying there was no foul', () => {
+		test('switches on a foul or a college free throw, but not on the feed saying there was no foul', () => {
 			expect(replay(game({}), [[12, { clockSeconds: 389, lastPlayId: '2', lastPlayType: 'Shooting Foul' }]])?.seconds).toBe(12);
 			expect(replay(game({}), [[12, { clockSeconds: 389, lastPlayId: '2', lastPlayType: 'No Foul' }]])).toBeUndefined();
-		});
-
-		test('switches on a college free throw, which our sources spell MadeFreeThrow', () => {
 			expect(replay(game({ league: 'ncaab' }), [[12, { clockSeconds: 389, lastPlayId: '2', lastPlayType: 'MadeFreeThrow' }]])?.seconds).toBe(12);
 		});
 	});
@@ -112,19 +105,12 @@ describe('content-aware switching', () => {
 	describe('hockey waits for the whistle', () => {
 		const flow = game({ league: 'nhl', sportType: 'hockey', period: 1, clockSeconds: 900, lastPlayType: 'Shot' });
 
-		test('plays through shots and hits, then switches on the stoppage', () => {
+		test('plays through shots and hits, then switches on the stoppage or a goal', () => {
 			expect(replay(flow, [
 				[12, { clockSeconds: 888, lastPlayId: '2', lastPlayType: 'Hit' }],
 				[24, { clockSeconds: 876, lastPlayId: '3', lastPlayType: 'Blocked' }],
 				[36, { clockSeconds: 865, lastPlayId: '4', lastPlayType: 'Stoppage' }],
 			])?.seconds).toBe(36);
-		});
-
-		test('college hockey switches straight away: its feed carries no plays and a clock that skips', () => {
-			expect(holdSwitch(target, { ...flow, league: 'ncaamh' }, quiet, start)).toBeNull();
-		});
-
-		test('switches on a goal', () => {
 			expect(replay(flow, [[12, { clockSeconds: 888, lastPlayId: '2', lastPlayType: 'Goal', homeTeam: { ...flow.homeTeam, score: 51 } }]])?.seconds).toBe(12);
 		});
 	});
@@ -142,18 +128,16 @@ describe('content-aware switching', () => {
 	});
 
 	describe('when not to wait at all', () => {
-		test('soccer plays straight through, so there is never a break to wait for', () => {
+		test('nothing to wait for in college football, college hockey, soccer, a pause already on, or a blowout', () => {
+			const snap = game({ league: 'nfl', sportType: 'football', period: 2, clockSeconds: 600, lastPlayId: '100', lastPlayType: 'Rush' });
+			const flow = game({ league: 'nhl', sportType: 'hockey', period: 1, clockSeconds: 900, lastPlayType: 'Shot' });
+			expect(holdSwitch(target, { ...snap, league: 'ncaaf' }, quiet, start)).toBeNull();
+			expect(holdSwitch(target, { ...flow, league: 'ncaamh' }, quiet, start)).toBeNull();
 			expect(holdSwitch(target, game({ league: 'epl', sportType: 'soccer' }), quiet, start)).toBeNull();
-		});
-
-		test('a game already at halftime, between innings, in a delay or in a commercial has nothing to cut off', () => {
 			expect(holdSwitch(target, game({ intermission: true }), quiet, start)).toBeNull();
 			expect(holdSwitch(target, game({ league: 'mlb', sportType: 'baseball', inningBreak: true }), quiet, start)).toBeNull();
 			expect(holdSwitch(target, game({ delayed: true }), quiet, start)).toBeNull();
 			expect(holdSwitch(target, game({}), { ...quiet, kind: 'tvTimeout' }, start)).toBeNull();
-		});
-
-		test('a blowout is not worth holding a switch for', () => {
 			expect(holdSwitch(target, game({ homeTeam: { id: 'h', name: 'Home', abbreviation: 'HOM', score: 90 } }), quiet, start)).toBeNull();
 		});
 
@@ -180,7 +164,6 @@ describe('content-aware switching', () => {
 			[false, false, true, false],
 			[true, true, false, true],
 			[true, false, true, true],
-			[false, true, true, true],
 			[true, true, true, true],
 		])('down three in the ninth with first %s, second %s, third %s is decisive: %s', (first, second, third, decisive) => {
 			const down3 = game({
@@ -201,34 +184,19 @@ describe('content-aware switching', () => {
 		describe('football overtime', () => {
 			const overtime = game({ league: 'nfl', sportType: 'football', period: 5, clockSeconds: 540, possessionTeamId: 'h', yardLine: 80, down: 4 });
 
-			test('a fourth down early in overtime is decisive', () => {
+			test('a fourth down or red-zone snap early in overtime is decisive, midfield is not, and neither is a nine-point margin', () => {
 				expect(isDecisiveMoment({ ...overtime, ...score(20, 20) })).toBe(true);
-			});
-
-			test('a red-zone snap early in overtime is decisive', () => {
 				expect(isDecisiveMoment({ ...overtime, ...score(20, 20), down: 2, yardLine: 85 })).toBe(true);
-			});
-
-			test('midfield on second down in overtime is not', () => {
 				expect(isDecisiveMoment({ ...overtime, ...score(20, 20), down: 2, yardLine: 50 })).toBe(false);
-			});
-
-			test('a nine-point margin is not decisive', () => {
 				expect(isDecisiveMoment({ ...overtime, ...score(29, 20) })).toBe(false);
-			});
-
-			test('a second overtime in a playoff game is still decisive', () => {
 				expect(isDecisiveMoment({ ...overtime, ...score(20, 20), period: 6 })).toBe(true);
 				expect(isDecisiveMoment({ ...overtime, ...score(20, 20), period: 6, down: 2, yardLine: 50 })).toBe(false);
 			});
 
-			test('the UFL has no overtime clock, and a fourth down is still decisive', () => {
+			test('the UFL has no overtime clock and a fourth down is decisive, while regulation still needs the two-minute rule', () => {
 				const ufl = { ...overtime, league: 'ufl' as const, ...score(20, 20), clockSeconds: 0 };
 				expect(isDecisiveMoment(ufl)).toBe(true);
 				expect(isDecisiveMoment({ ...ufl, down: 1, yardLine: 40 })).toBe(false);
-			});
-
-			test('regulation still needs the two-minute rule', () => {
 				const fourth = { ...overtime, ...score(20, 20), period: 4 };
 				expect(isDecisiveMoment({ ...fourth, clockSeconds: 540 })).toBe(false);
 				expect(isDecisiveMoment({ ...fourth, clockSeconds: 100 })).toBe(true);

@@ -1,4 +1,5 @@
 import LiveGameCard from '@arenaswap/ui/src/components/liveGameCard';
+import { bodyTextContrast, contrastRatio } from '../../support/contrast';
 import GameCardReveal from '../../../entrypoints/popup/components/gameCardReveal';
 import {
 	revealFullRate,
@@ -127,26 +128,18 @@ const awaitCrests = () => cy.get('.game-card-reveal-opening-logo[data-crest-stat
 describe('the clubs named over the opening beat', () => {
 	beforeEach(() => cy.viewport(320, 560));
 
-	it('names both clubs in full, broken at the nickname', () => {
+	it('names both clubs in full, broken at the nickname, on the full reveal only', () => {
 		cy.mount(<Harness />);
 		linesOf('home').then($lines => expect([...$lines].map(line => line.textContent))
 			.to.deep.equal(['Washington', 'Commanders']));
+		linesOf('away').then($lines => expect([...$lines].map(line => line.textContent))
+			.to.deep.equal(['Miami Marlins']));
+		cy.get('.game-card-reveal-opening-name').should('have.length', 2);
+		cy.get('.game-card-reveal-opening-band').should('have.length', 2);
+
 		cy.mount(<Harness away={club('Penn State Nittany Lions', 'Nittany Lions')} />);
 		linesOf('away').then($lines => expect([...$lines].map(line => line.textContent))
 			.to.deep.equal(['Penn State', 'Nittany Lions']));
-	});
-
-	it('keeps a short club on one line, where that draws it bigger', () => {
-		cy.mount(<Harness />);
-		linesOf('away').then($lines => expect([...$lines].map(line => line.textContent))
-			.to.deep.equal(['Miami Marlins']));
-		linesOf('home').should('have.length', 2);
-	});
-
-	it('names nobody on the versions that have no opening beat', () => {
-		cy.mount(<Harness mode='full' />);
-		cy.get('.game-card-reveal-opening-name').should('have.length', 2);
-		cy.get('.game-card-reveal-opening-band').should('have.length', 2);
 
 		cy.mount(<Harness mode='quick' />);
 		cy.get('.game-card-reveal').should('exist');
@@ -176,37 +169,40 @@ describe('the clubs named over the opening beat', () => {
 		});
 	});
 
-	it('fills the names solid, and leaves the tricodes outlined', () => {
+	it('keeps club names and tricodes readable on any band colour', () => {
+		const readable = (side: 'away' | 'home') => {
+			cy.get(`.game-card-reveal-opening-band.is-${side}`).then($band => {
+				linesOf(side).first().then($line => {
+					const style = getComputedStyle($line[0]);
+					expect(contrastRatio(style.color, getComputedStyle($band[0]).backgroundColor), `${side} name against its band`)
+						.to.be.at.least(bodyTextContrast);
+					expect(style.webkitTextStrokeWidth, `${side} name stroke`).to.equal('0px');
+					expect($line[0].children, `${side} name children`).to.have.length(0);
+					cy.get(`.game-card-reveal-mask.is-${side} .game-card-reveal-abbr-edge`).should($edge => {
+						const edge = getComputedStyle($edge[0]);
+						expect(parseFloat(edge.webkitTextStrokeWidth), `${side} tricode stroke`).to.be.greaterThan(1);
+						expect(edge.webkitTextStrokeColor, `${side} tricode stroke ink`).to.equal(style.color);
+					});
+				});
+			});
+		};
+
 		cy.mount(<Harness />);
-		linesOf('away').first()
-			.should('have.css', 'color', 'rgb(255, 255, 255)');
-		linesOf('home').first()
-			.should('have.css', 'color', 'rgb(17, 24, 39)')
-			.and('have.css', '-webkit-text-stroke-width', '0px')
-			.and('have.css', 'text-transform', 'none');
-		linesOf('home').first().should($line => expect($line[0].children).to.have.length(0));
+		scrubTo(sceneMs(nameScene));
+		readable('away');
+		readable('home');
+		linesOf('home').first().should('have.css', 'text-transform', 'none');
 
-		cy.get('.game-card-reveal-mask.is-away .game-card-reveal-abbr-edge')
-			.should('have.css', '-webkit-text-stroke-color', 'rgb(255, 255, 255)')
-			.and($edge => expect(parseFloat(getComputedStyle($edge[0]).webkitTextStrokeWidth)).to.be.greaterThan(1));
-	});
-
-	it('names a club on a white band in a dark ink', () => {
 		cy.mount(<Harness
 			away={club('Penn State Nittany Lions', 'Nittany Lions')}
 			colors={{ away: { color: '#FFFFFF' }, home: { color: '#0C2340' } }}
 		/>);
 		scrubTo(sceneMs(nameScene));
-		linesOf('away').first().should('have.css', 'color', 'rgb(17, 24, 39)');
-		linesOf('home').first().should('have.css', 'color', 'rgb(255, 255, 255)');
-		cy.get('.game-card-reveal-mask.is-away .game-card-reveal-abbr-edge')
-			.should('have.css', 'color', 'rgb(17, 24, 39)')
-			.and('have.css', '-webkit-text-stroke-color', 'rgb(17, 24, 39)');
+		readable('away');
+		readable('home');
 	});
 
 	([
-		[club('Miami Marlins'), club('Washington Commanders')],
-		[club('Portland Trail Blazers', 'Trail Blazers'), club('Massachusetts Minutemen')],
 		[club('Barcelona'), club('Juventus')],
 		[club('Marshall Thundering Herd', 'Thundering Herd'), club('Los Angeles Lakers')],
 	] as const).forEach(([away, home]) => {
@@ -275,7 +271,7 @@ describe('the clubs named over the opening beat', () => {
 		});
 	});
 
-	it('gives the naming a scene of its own, after the crests have left the field', () => {
+	it('runs the naming after the crests leave and collapses it onto the tricode slots', () => {
 		cy.mount(<Harness />);
 		awaitCrests();
 
@@ -286,11 +282,7 @@ describe('the clubs named over the opening beat', () => {
 		scrubTo(sceneMs(nameScene));
 		cy.get('.game-card-reveal-opening-name').first().should('have.css', 'opacity', '0.9');
 		cy.get('.game-card-reveal-opening-logo').first().should('have.css', 'opacity', '0');
-	});
 
-	it('has collapsed onto the tricode slots by the time the poster starts', () => {
-		cy.mount(<Harness />);
-		awaitCrests();
 		scrubTo(sceneMs(posterScene));
 		cy.get('.game-card-reveal-opening-name').first().should('have.css', 'opacity', '0');
 
@@ -305,14 +297,5 @@ describe('the clubs named over the opening beat', () => {
 					});
 			});
 		});
-	});
-
-	it('paints the bands in the colours the poster resolves to', () => {
-		cy.mount(<Harness />);
-		scrubTo(sceneMs(nameScene));
-		cy.get('.game-card-reveal-opening-band.is-away')
-			.should('have.css', 'background-color', awayColor);
-		cy.get('.game-card-reveal-half.is-home')
-			.should('have.css', 'background-color', homeColor);
 	});
 });

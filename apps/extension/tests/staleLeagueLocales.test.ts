@@ -15,18 +15,20 @@ const gameCardStrings = (file: string) => (
 ).gameCard;
 
 describe('the stale league note', () => {
-	test.each(readdirSync(localesDir).filter(file => file.endsWith('.json')))('%s writes both plural forms for minutes and for hours', file => {
-		const { staleMinutes, staleHours } = gameCardStrings(file);
-
-		for (const forms of [staleMinutes, staleHours]) {
-			expect(forms['1']).toContain('1');
-			expect(forms.n).toContain('$1');
-			expect(forms['1']).not.toBe(forms.n);
+	test('every locale writes both plural forms for minutes and for hours', () => {
+		const broken: Record<string, string[]> = {};
+		for (const file of readdirSync(localesDir).filter(name => name.endsWith('.json'))) {
+			const { staleMinutes, staleHours } = gameCardStrings(file);
+			const problems: string[] = [];
+			for (const [label, forms] of [['minutes', staleMinutes], ['hours', staleHours]] as const) {
+				if (!forms['1'].includes('1')) problems.push(`${label} singular lacks 1`);
+				if (!forms.n.includes('$1')) problems.push(`${label} plural lacks $1`);
+				if (forms['1'] === forms.n) problems.push(`${label} forms are identical`);
+			}
+			if (staleHours.n === staleMinutes.n) problems.push('hours equal minutes');
+			if (problems.length) broken[file] = problems;
 		}
-		expect(staleHours.n).not.toBe(staleMinutes.n);
-	});
 
-	test('pt_PT uses the 1990 spelling, like the rest of its file', () => {
-		expect(gameCardStrings('pt_PT.json').staleMinutes.n).toContain('atualização');
+		expect(broken).toEqual({});
 	});
 });

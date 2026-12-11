@@ -16,11 +16,8 @@ const empty = {
 };
 
 describe('BackgroundStateSchema', () => {
-	it('fills every missing field in', () => {
+	it('fills every missing field in, and falls back to an empty state for anything that is not an object', () => {
 		expect(BackgroundStateSchema.parse({})).toEqual(empty);
-	});
-
-	it('falls back to an empty state for a value that is not an object', () => {
 		for (const raw of [undefined, null, 0, '', 'nope', []]) {
 			expect(BackgroundStateSchema.parse(raw)).toEqual(empty);
 		}
@@ -37,12 +34,9 @@ describe('BackgroundStateSchema', () => {
 		})).toEqual({ ...empty, slateShedLeagues: ['nba', 'nfl'] });
 	});
 
-	it('keeps only the stuck games that carry a real timestamp', () => {
+	it('keeps only stuck games with a real timestamp and a held switch the popup can name', () => {
 		expect(BackgroundStateSchema.parse({ stuckSince: { g1: 1_000, g2: 'soon', g3: null } }).stuckSince).toEqual({ g1: 1_000 });
 		expect(BackgroundStateSchema.parse({ stuckSince: ['g1'] }).stuckSince).toEqual({});
-	});
-
-	it('keeps a held switch the popup can name', () => {
 		expect(BackgroundStateSchema.parse({ heldSwitch: { gameId: 'g1', sport: 'hockey', holdUntil: 5 } }).heldSwitch).toEqual({ gameId: 'g1', sport: 'hockey' });
 	});
 

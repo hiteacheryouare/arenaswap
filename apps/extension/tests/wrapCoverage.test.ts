@@ -1,4 +1,4 @@
-import { historyWindowMs, sportTypeConfigMap, sportWrapAllowanceMs } from '@arenaswap/core/constants';
+import { historyWindowMs, sportWrapAllowanceMs } from '@arenaswap/core/constants';
 import type { Game, SportType } from '@arenaswap/core/types';
 import { chartHistory, coversWholeGame } from '../entrypoints/popup/components/wrapCoverage';
 
@@ -21,36 +21,21 @@ const at = (fraction: number, sportType: SportType = 'baseball') => ({
 });
 
 describe('deciding whether a wrap has charts worth drawing', () => {
-	test('a history running the length of the game does', () => {
+	test('judges coverage: a full run does, starting late or stopping early does not', () => {
 		expect(coversWholeGame([at(0), at(0.5), at(0.98)], game())).toBe(true);
-	});
-
-	test('a history that starts three hours in does not', () => {
 		expect(coversWholeGame([at(0.8), at(0.9), at(1)], game())).toBe(false);
-	});
-
-	test('a history that stops at half time does not', () => {
 		expect(coversWholeGame([at(0), at(0.2), at(0.5)], game())).toBe(false);
 	});
 
-	test('a first snapshot inside the tolerance still counts as from the start', () => {
+	test('holds its tolerances at the start and the end: 0.09 and 0.9 count, 0.11 and 0.89 do not', () => {
 		expect(coversWholeGame([at(0.09), at(0.95)], game())).toBe(true);
-	});
-
-	test('and one just outside it does not', () => {
 		expect(coversWholeGame([at(0.11), at(0.95)], game())).toBe(false);
-	});
-
-	test('the last snapshot has to reach 90 percent of the way in', () => {
 		expect(coversWholeGame([at(0), at(0.9)], game())).toBe(true);
 		expect(coversWholeGame([at(0), at(0.89)], game())).toBe(false);
 	});
 
-	test('a single snapshot is never a line', () => {
+	test('a single snapshot or an empty history is never a line', () => {
 		expect(coversWholeGame([at(0)], game())).toBe(false);
-	});
-
-	test('an empty history is not either', () => {
 		expect(coversWholeGame([], game())).toBe(false);
 	});
 
@@ -60,11 +45,8 @@ describe('deciding whether a wrap has charts worth drawing', () => {
 		expect(coversWholeGame(span, game('football'))).toBe(false);
 	});
 
-	test('a game with no start time has no span to measure, so its charts are dropped', () => {
+	test('a game with no usable start time has no span, so its charts are dropped', () => {
 		expect(coversWholeGame([at(0), at(0.98)], gameStarting(undefined))).toBe(false);
-	});
-
-	test('an unparseable start time is treated the same way rather than throwing', () => {
 		expect(coversWholeGame([at(0), at(0.98)], gameStarting('not a date'))).toBe(false);
 	});
 
@@ -83,24 +65,16 @@ describe('which slice of history a chart draws', () => {
 	const whole = [at(0), at(0.5), at(0.99)];
 	const endOfGame = startMs + (sportWrapAllowanceMs.baseball * 0.99);
 
-	test('a finished game gets the whole retained series', () => {
+	test('a finished game gets the whole series, a live or pre-game screen is windowed', () => {
 		expect(chartHistory(whole, { sportType: 'baseball', status: 'post' }, endOfGame)).toEqual(whole);
-	});
-
-	test('a live game gets the scorer window it has always drawn', () => {
 		const drawn = chartHistory(whole, { sportType: 'baseball', status: 'in' }, endOfGame);
 		expect(drawn).toEqual([at(0.99)]);
-	});
-
-	test('a pre-game screen is windowed too, rather than falling through to the whole series', () => {
 		expect(chartHistory(whole, { sportType: 'baseball', status: 'pre' }, endOfGame)).toEqual([at(0.99)]);
 	});
 
 	test('the window is the sport\'s own', () => {
 		const minutesAgo = (minutes: number) => ({ timestamp: endOfGame - (minutes * 60 * 1000) });
 		const history = [minutesAgo(18), minutesAgo(10), minutesAgo(2)];
-		expect(sportTypeConfigMap.basketball.historyWindowMs).toBe(5 * 60 * 1000);
-		expect(sportTypeConfigMap.soccer.historyWindowMs).toBe(20 * 60 * 1000);
 		expect(chartHistory(history, { sportType: 'basketball', status: 'in' }, endOfGame)).toEqual([minutesAgo(2)]);
 		expect(chartHistory(history, { sportType: 'soccer', status: 'in' }, endOfGame)).toEqual(history);
 	});

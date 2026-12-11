@@ -29,19 +29,15 @@ const withHistory = (game: Game) => ({
 
 describe('game detail containment', () => {
 	for (const { label, game } of worstCaseGames) {
-		inEveryLocale(`keeps a live game with the ${label} inside the popup`, locale => {
+		inEveryLocale(`keeps a live, final and upcoming game with the ${label} inside the popup`, locale => {
 			const live = mockedGame(game);
 			mountDetailView(detailView(live, withHistory(live)), locale);
 			cy.get(popupSurface).assertContained({ bleeds: detailBleeds });
-		});
 
-		inEveryLocale(`keeps a final game with the ${label} inside the popup`, locale => {
 			const final: Game = { ...mockedGame(game), status: 'post', finalPeriodSuffix: 'OT' };
 			mountDetailView(detailView(final, withHistory(final)), locale);
 			cy.get(popupSurface).assertContained({ bleeds: detailBleeds });
-		});
 
-		inEveryLocale(`keeps an upcoming game with the ${label} inside the popup`, locale => {
 			mountDetailView(detailView(upcomingOf(game)), locale);
 			cy.get(popupSurface).assertContained({ bleeds: detailBleeds });
 		});

@@ -31,22 +31,15 @@ describe('empty game state message', () => {
 		cy.mount(<StatefulEmptyState />);
 	});
 
-	it('shows one of the written messages', () => {
-		title().invoke('text').should(text => {
-			expect(noGamesTitles).to.include(text);
-		});
-	});
+	it('picks one written message per appearance and keeps it until the state goes away', () => {
+		const seen = new Set<string>();
+		const collect = () => title().invoke('text').then(text => { seen.add(text); });
 
-	it('keeps the same message across re-renders', () => {
 		title().invoke('text').then(chosen => {
+			expect(noGamesTitles).to.include(chosen);
 			for (let click = 0; click < 12; click += 1) cy.get('[data-cy=rerender]').click();
 			title().should('have.text', chosen);
 		});
-	});
-
-	it('rolls a new message when the empty state reappears', () => {
-		const seen = new Set<string>();
-		const collect = () => title().invoke('text').then(text => { seen.add(text); });
 
 		collect();
 		for (let visit = 0; visit < 20; visit += 1) {

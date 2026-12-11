@@ -80,43 +80,26 @@ const nflLeague = {
 };
 
 describe('parseLeagueStandings', () => {
-	test('walks the whole league rather than the matchup division', () => {
+	test('reads the NFL league table: groups, conferences, columns, rows, crest, wording, no rank', () => {
 		const groups = parseLeagueStandings(nflLeague, 'football');
 		expect(groups.map(group => group.header)).toEqual(['AFC East', 'AFC North', 'NFC East']);
-	});
-
-	test('carries the conference down to the divisions under it', () => {
-		const groups = parseLeagueStandings(nflLeague, 'football');
 		expect(groups.map(group => group.conference)).toEqual([
 			'American Football Conference',
 			'American Football Conference',
 			'National Football Conference',
 		]);
-	});
 
-	test('prefers the countable columns over the record strings sent beside them', () => {
-		const [group] = parseLeagueStandings(nflLeague, 'football');
+		const [group] = groups;
 		expect(group?.columns.map(column => column.labelKey)).toEqual([
 			'standings.wins',
 			'standings.losses',
 			'standings.ties',
 			'standings.winPercent',
 		]);
-	});
-
-	test('lines each row up with the columns it chose', () => {
-		const [group] = parseLeagueStandings(nflLeague, 'football');
 		expect(group?.rows[0]).toMatchObject({ teamId: '2', name: 'Buffalo', values: ['2', '0', '0', '1.000'] });
-	});
-
-	test('takes the plain crest rather than the one drawn for a dark background', () => {
-		const [group] = parseLeagueStandings(nflLeague, 'football');
 		expect(group?.rows[0]?.logo).toBe('https://a.espncdn.com/i/teamlogos/nfl/500/buf.png');
-	});
-
-	test('carries ESPN own wording through as the column description', () => {
-		const [group] = parseLeagueStandings(nflLeague, 'football');
 		expect(group?.columns[0]?.description).toBe('Wins');
+		expect(group?.rows.map(row => row.rank)).toEqual([null, null]);
 	});
 
 	test('leaves a flat league without a conference over it', () => {
@@ -173,11 +156,6 @@ describe('parseLeagueStandings', () => {
 			}],
 		};
 		expect(parseLeagueStandings(preseason, 'hockey')).toEqual([]);
-	});
-
-	test('reads no rank for a division, which publishes none', () => {
-		const [group] = parseLeagueStandings(nflLeague, 'football');
-		expect(group?.rows.map(row => row.rank)).toEqual([null, null]);
 	});
 
 	test('orders a division by record when it arrives by playoff seed, which is how MLB sends one', () => {
@@ -360,13 +338,9 @@ describe('standingsForMatchup', () => {
 		],
 	};
 
-	test('keeps only the conference a college matchup plays in', () => {
+	test('filters a college matchup to the conferences it plays in', () => {
 		const groups = parseLeagueStandings(collegeHockey, 'hockey');
 		expect(conferences(standingsForMatchup(groups, 'ncaamh', '103', '111'))).toEqual(['Hockey East']);
-	});
-
-	test('keeps both conferences for a non-conference college game, in tree order', () => {
-		const groups = parseLeagueStandings(collegeHockey, 'hockey');
 		expect(conferences(standingsForMatchup(groups, 'ncaamh', '103', '130'))).toEqual(['Big Ten Conference', 'Hockey East']);
 	});
 
@@ -402,10 +376,12 @@ describe('parseStandings, the summary fallback', () => {
 		},
 	};
 
-	test('reads the record strings a college conference sends instead of a win column', () => {
+	test('reads a college conference block: columns, rows, trimmed header, no conference', () => {
 		const [group] = parseStandings(college, 'football', '154', '2390');
 		expect(group?.columns.map(column => column.labelKey)).toEqual(['standings.conference', 'standings.overall']);
 		expect(group?.rows[0]?.values).toEqual(['2-0', '3-0']);
+		expect(group?.header).toBe('2026 Atlantic Coast Conference');
+		expect(group?.conference).toBeNull();
 	});
 
 	// Quirk: as the feed sent it for The Citadel at Clemson on 2026-11-16, before conference play.
@@ -467,16 +443,6 @@ describe('parseStandings, the summary fallback', () => {
 		expect(group?.rows.map(row => row.name)).toEqual(['Miami', 'Wake Forest', 'Syracuse']);
 	});
 
-	test('trims the word the tab above the table already says', () => {
-		const [group] = parseStandings(college, 'football', '154', '2390');
-		expect(group?.header).toBe('2026 Atlantic Coast Conference');
-	});
-
-	test('knows nothing about a conference above it', () => {
-		const [group] = parseStandings(college, 'football', '154', '2390');
-		expect(group?.conference).toBeNull();
-	});
-
 	test('drops a group holding neither team, which is a World Cup knockout tie', () => {
 		const knockout = {
 			standings: {
@@ -494,7 +460,7 @@ describe('parseStandings, the summary fallback', () => {
 		expect(parseStandings(knockout, 'soccer', '656', '6757')).toEqual([]);
 	});
 
-	test('drops a group whose teams arrived with no stats at all, which is Olympic hockey', () => {
+	test('drops a group with no stats, and reads nothing from a summary with no standings', () => {
 		const olympic = {
 			standings: {
 				groups: [{
@@ -504,9 +470,6 @@ describe('parseStandings, the summary fallback', () => {
 			},
 		};
 		expect(parseStandings(olympic, 'hockey', '72', '21')).toEqual([]);
-	});
-
-	test('reads nothing from a summary with no standings block', () => {
 		expect(parseStandings({ boxscore: {} }, 'hockey', '1', '2')).toEqual([]);
 		expect(parseStandings(undefined, 'hockey', '1', '2')).toEqual([]);
 	});

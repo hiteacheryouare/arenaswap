@@ -25,20 +25,16 @@ const gameAt = (poll: Poll, period: number): Game => ({
 });
 
 describe('fantasy points read off a real London box score', () => {
-	test('scores a running back across his rushing and receiving rows', () => {
-		const before = readFantasyBoxScore(beforeTaylorTd.summary, gameAt(beforeTaylorTd, 2)).lines.get(taylor.athleteId)!;
-		const after = readFantasyBoxScore(afterTaylorTd.summary, gameAt(afterTaylorTd, 2)).lines.get(taylor.athleteId)!;
+	test('scores a running back and a quarterback off the real box score', () => {
+		const taylorBefore = readFantasyBoxScore(beforeTaylorTd.summary, gameAt(beforeTaylorTd, 2)).lines.get(taylor.athleteId)!;
+		const taylorAfter = readFantasyBoxScore(afterTaylorTd.summary, gameAt(afterTaylorTd, 2)).lines.get(taylor.athleteId)!;
+		const jonesBefore = readFantasyBoxScore(beforeJonesTd.summary, gameAt(beforeJonesTd, 4)).lines.get(jones.athleteId)!;
+		const jonesAfter = readFantasyBoxScore(afterJonesTd.summary, gameAt(afterJonesTd, 4)).lines.get(jones.athleteId)!;
 
-		expect(computeFantasyPoints('football', before)).toBe(3.5);
-		expect(computeFantasyPoints('football', after)).toBe(10);
-	});
-
-	test('scores a quarterback who throws, runs, and gives the ball away', () => {
-		const before = readFantasyBoxScore(beforeJonesTd.summary, gameAt(beforeJonesTd, 4)).lines.get(jones.athleteId)!;
-		const after = readFantasyBoxScore(afterJonesTd.summary, gameAt(afterJonesTd, 4)).lines.get(jones.athleteId)!;
-
-		expect(computeFantasyPoints('football', before)).toBe(1.22);
-		expect(computeFantasyPoints('football', after)).toBe(7.9);
+		expect(computeFantasyPoints('football', taylorBefore)).toBe(3.5);
+		expect(computeFantasyPoints('football', taylorAfter)).toBe(10);
+		expect(computeFantasyPoints('football', jonesBefore)).toBe(1.22);
+		expect(computeFantasyPoints('football', jonesAfter)).toBe(7.9);
 	});
 
 	test('does not read a sack the quarterback took as a sack for his own defense', () => {

@@ -29,24 +29,12 @@ beforeEach(() => {
 });
 
 describe('walkthrough step 3: boosts and penalties', () => {
-	it('shows a demo for each of the six, then the summary', () => {
+	it('walks the six demos: each applies, moves its real cards, shows its marker on the card, then the summary', () => {
 		expect(demos.map(demo => demo.id)).to.deep.equal([...boostDemoIds]);
 		expect(lastBoostsSubStep).to.equal(boostDemoIds.length);
-		mountStep();
-		cy.contains('Step 3 of 9').should('exist');
-		demos.forEach(demo => {
-			cy.get(`.walkthrough-boost-demo[data-demo="${demo.id}"]`).should('exist');
-			nextButton().click();
-		});
-		cy.get('.walkthrough-boost-summary li').should('have.length', 6);
-		cy.contains(en.stepBoosts.summaryTitle).should('exist');
-		nextButton().click();
-		cy.get('@next').should('have.been.calledOnce');
-	});
-
-	it('moves every real card from its score without the factor to its score with it', () => {
 		demos.forEach(demo => demo.cards.forEach(card => expect(card.after.total, demo.id).not.to.equal(card.before.total)));
 		mountStep();
+		cy.contains('Step 3 of 9').should('exist');
 		demos.forEach((demo, index) => {
 			if (index > 0) nextButton().click();
 			cy.get(`.walkthrough-boost-demo[data-demo="${demo.id}"]`).should('have.attr', 'data-applied', 'true');
@@ -57,7 +45,21 @@ describe('walkthrough step 3: boosts and penalties', () => {
 				const delta = demo.cards[0]!.after.total - demo.cards[0]!.before.total;
 				cy.get('.walkthrough-boost-delta').should('have.text', delta > 0 ? `+${delta}` : `−${-delta}`);
 			}
+			if (demo.id === 'favoriteBoost') {
+				cy.get('.walkthrough-boost-demo[data-applied="true"] .team-column.is-home [data-team-star="true"]').should('have.attr', 'data-favorited', 'true');
+			}
+			if (demo.id === 'scoringOpportunity') {
+				cy.get('.walkthrough-boost-demo[data-demo="scoringOpportunity"][data-applied="true"] .base-marker.occupied').should('have.length', 3);
+			}
+			if (demo.id === 'postseasonBoost') {
+				cy.get('.walkthrough-boost-demo[data-demo="postseasonBoost"][data-applied="true"] .game-postseason-label').should('exist');
+			}
 		});
+		nextButton().click();
+		cy.get('.walkthrough-boost-summary li').should('have.length', 6);
+		cy.contains(en.stepBoosts.summaryTitle).should('exist');
+		nextButton().click();
+		cy.get('@next').should('have.been.calledOnce');
 	});
 
 	it('starts each demo from the score without the factor', () => {
@@ -69,27 +71,12 @@ describe('walkthrough step 3: boosts and penalties', () => {
 		cy.get('.walkthrough-boost-delta').should('have.class', 'is-shown');
 	});
 
-	it('shows the factor on the card itself where the card has a place for it', () => {
-		mountStep(boostDemoIds.indexOf('favoriteBoost'));
-		cy.get('.walkthrough-boost-demo[data-applied="true"] .team-column.is-home [data-team-star="true"]').should('have.attr', 'data-favorited', 'true');
-		nextButton().click();
-		nextButton().click();
-		cy.get('.walkthrough-boost-demo[data-demo="scoringOpportunity"][data-applied="true"] .base-marker.occupied').should('have.length', 3);
-		nextButton().click();
-		cy.get('.walkthrough-boost-demo[data-demo="postseasonBoost"][data-applied="true"] .game-postseason-label').should('exist');
-	});
-
 	it('goes back through the demos, then leaves the step', () => {
 		mountStep(1);
 		backButton().click();
 		cy.get('.walkthrough-boost-demo[data-demo="commercialBreak"]').should('exist');
 		backButton().click();
 		cy.get('@back').should('have.been.calledOnce');
-	});
-
-	it('comes back on the summary', () => {
-		mountStep(lastBoostsSubStep);
-		cy.get('.walkthrough-boost-summary').should('exist');
 	});
 
 	it('fits the popup on every screen, in both themes', () => {

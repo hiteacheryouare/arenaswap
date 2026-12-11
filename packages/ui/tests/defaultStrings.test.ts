@@ -124,9 +124,6 @@ describe('defaultStrings covers every label the shared components render', () =>
 		expect(rendered.has('gameCard.openDetails')).toBe(true);
 		expect(rendered.get('gameCard.topOfInning')).toEqual(['components/inningHalfIcon.tsx']);
 		expect(rendered.get('gameCard.bottomOfInning')).toEqual(['components/inningHalfIcon.tsx']);
-	});
-
-	test('the scan reads past a comment rather than out of one', () => {
 		expect(withoutComments('// t(\'fake.key\')\nt(\'real.key\')')).not.toContain('fake.key');
 		expect(withoutComments('/* t(\'fake.key\') */ t(\'real.key\')')).not.toContain('fake.key');
 		expect(withoutComments('const url = \'https://x.test//y\';')).toContain('https://x.test//y');
@@ -146,7 +143,7 @@ describe('defaultStrings covers every label the shared components render', () =>
 		expect(missing).toEqual([]);
 	});
 
-	test('a fallback that takes a substitution still has somewhere to put it', () => {
+	test('the fallback table is well formed', () => {
 		expect(placeholders(defaultStrings['gameCard.addToFavorites']!)).toEqual(['team']);
 		expect(placeholders(defaultStrings['gameCard.removeFromFavorites']!)).toEqual(['team']);
 		expect(placeholders(defaultStrings['gameCard.openDetails']!)).toEqual(['away', 'home']);
@@ -155,9 +152,6 @@ describe('defaultStrings covers every label the shared components render', () =>
 		expect(defaultStrings['gameCard.timeoutsRemaining']).toContain('$1');
 		expect(placeholders(defaultStrings['gameCard.downDistanceAt']!)).toEqual(['downDistance', 'fieldPosition']);
 		expect(placeholders(defaultStrings['field.possession']!)).toEqual(['team']);
-	});
-
-	test('no fallback is blank, which would render as a missing label rather than a wrong one', () => {
 		for (const [key, value] of Object.entries(defaultStrings)) {
 			expect(value.trim()).not.toBe('');
 			expect(key).toMatch(/^[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+$/);

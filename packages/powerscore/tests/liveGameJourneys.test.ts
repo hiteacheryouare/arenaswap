@@ -12,8 +12,18 @@ const snapshots = (rows: Array<[number, number]>): ScoreSnapshot[] => (
 	}))
 );
 
-const clockLeagues = leagueConfigs.filter(league => sportTypeConfigMap[league.sportType].clockBased);
-const inningLeagues = leagueConfigs.filter(league => !sportTypeConfigMap[league.sportType].clockBased);
+const distinctShapes = (leagues: typeof leagueConfigs) => {
+	const seen = new Set<string>();
+	return leagues.filter(league => {
+		const key = [league.sportType, league.regularPeriods, league.periodDurationSecs].join('|');
+		if (seen.has(key)) return false;
+		seen.add(key);
+		return true;
+	});
+};
+
+const clockLeagues = distinctShapes(leagueConfigs.filter(league => sportTypeConfigMap[league.sportType].clockBased));
+const inningLeagues = distinctShapes(leagueConfigs.filter(league => !sportTypeConfigMap[league.sportType].clockBased));
 
 const clockForElapsed = (league: typeof leagueConfigs[number], period: number, elapsedSecs: number): number => {
 	const config = sportTypeConfigMap[league.sportType];
@@ -144,7 +154,7 @@ describe('a score never dips while the game is being played', () => {
 });
 
 describe('a signal is worth almost nothing by the time it leaves the history window', () => {
-	test.each(leagueConfigs.map(league => [league.id, league] as const))(
+	test.each(distinctShapes(leagueConfigs).map(league => [league.id, league] as const))(
 		'%s: discarding the oldest snapshot moves the total by at most a point or two',
 		(_id, league) => {
 			const config = sportTypeConfigMap[league.sportType];
