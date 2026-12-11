@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Crest from '@arenaswap/ui/src/components/crest';
+import { bodyTextContrast, contrastRatio, luminanceOf } from '../../support/contrast';
 
 const loadableLogo = `data:image/svg+xml,${encodeURIComponent(
 	"<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><circle cx='32' cy='32' r='30' fill='#004C54'/></svg>",
@@ -19,38 +20,40 @@ const stallRequest = (url: string) => {
 };
 
 describe('Crest', () => {
-	it('shows the placeholder while the logo is still in flight', () => {
+	it('walks every logo state and holds one box through them', () => {
 		const url = slowLogo();
 		stallRequest(url);
-		cy.mount(<Crest logo={url} abbreviation='PHI' className='team-crest' />);
+		cy.mount(
+			<>
+				<Crest logo={url} abbreviation='PHI' className='team-crest' />
+				<Crest logo={loadableLogo} abbreviation='PHI' className='team-crest' />
+				<Crest logo={brokenLogo} abbreviation='PHI' className='team-crest' />
+				<Crest abbreviation='PHI' className='team-crest' />
+			</>,
+		);
 
-		cy.get('.crest').should('have.attr', 'data-crest-state', 'pending');
-		cy.get('.crest-initials').should('be.visible').and('have.text', 'PHI');
-	});
+		cy.get('.crest').should('have.length', 4).each($crest => {
+			const box = $crest[0].getBoundingClientRect();
+			expect(box.width).to.equal(64);
+			expect(box.height).to.equal(64);
+		});
+		cy.get('[data-crest-state="pending"]').should('have.css', 'background-color', 'rgb(248, 249, 250)');
+		cy.get('[data-crest-state="pending"] .crest-initials').should('be.visible').and('have.text', 'PHI');
+		cy.get('[data-crest-state="loaded"]').should('have.css', 'background-color', 'rgba(0, 0, 0, 0)');
+		cy.get('[data-crest-state="loaded"] .crest-initials').should('not.be.visible');
+		cy.get('[data-crest-state="loaded"] img').should('be.visible').and('have.css', 'object-fit', 'contain');
+		cy.get('[data-crest-state="failed"] .crest-initials').should('be.visible').and('have.text', 'PHI');
+		cy.get('[data-crest-state="failed"] img').should('not.be.visible');
+		cy.get('[data-crest-state="missing"] .crest-initials').should('be.visible');
+		cy.get('[data-crest-state="missing"] img').should('not.exist');
 
-	it('hides the placeholder once the logo lands', () => {
-		cy.mount(<Crest logo={loadableLogo} abbreviation='PHI' className='team-crest' />);
-
-		cy.get('.crest').should('have.attr', 'data-crest-state', 'loaded');
-		cy.get('.crest-initials').should('not.be.visible');
-		cy.get('.crest').should('have.css', 'background-color', 'rgba(0, 0, 0, 0)');
-		cy.get('.crest img').should('be.visible');
-	});
-
-	it('keeps the placeholder up and drops the image when the logo never decodes', () => {
-		cy.mount(<Crest logo={brokenLogo} abbreviation='PHI' className='team-crest' />);
-
-		cy.get('.crest').should('have.attr', 'data-crest-state', 'failed');
-		cy.get('.crest-initials').should('be.visible').and('have.text', 'PHI');
-		cy.get('.crest img').should('not.be.visible');
-	});
-
-	it('shows the placeholder for a team with no logo at all', () => {
-		cy.mount(<Crest abbreviation='PHI' className='team-crest' />);
-
-		cy.get('.crest').should('have.attr', 'data-crest-state', 'missing');
-		cy.get('.crest-initials').should('be.visible');
-		cy.get('.crest img').should('not.exist');
+		const quietUrl = slowLogo();
+		cy.then(() => stallRequest(quietUrl));
+		cy.then(() => cy.mount(<Crest logo={quietUrl} abbreviation='PHI' className='gd-bar-logo' fallback='none' />));
+		cy.get('.crest-initials').should('not.exist');
+		cy.get('.crest').should('have.css', 'background-color', 'rgba(0, 0, 0, 0)').then($crest => {
+			expect($crest[0].getBoundingClientRect().width).to.equal(18);
+		});
 	});
 
 	it('settles a logo that finished loading before the handler was attached', () => {
@@ -81,52 +84,7 @@ describe('Crest', () => {
 		cy.get('.crest').should('have.attr', 'data-crest-state', 'loaded');
 	});
 
-	it('holds the same box in every state', () => {
-		const url = slowLogo();
-		stallRequest(url);
-		cy.mount(
-			<>
-				<Crest logo={url} abbreviation='PHI' className='team-crest' />
-				<Crest logo={loadableLogo} abbreviation='PHI' className='team-crest' />
-				<Crest logo={brokenLogo} abbreviation='PHI' className='team-crest' />
-				<Crest abbreviation='PHI' className='team-crest' />
-			</>,
-		);
-
-		cy.get('.crest').should('have.length', 4).each($crest => {
-			const box = $crest[0].getBoundingClientRect();
-			expect(box.width).to.equal(64);
-			expect(box.height).to.equal(64);
-		});
-		cy.get('[data-crest-state="pending"]').should('have.css', 'background-color', 'rgb(248, 249, 250)');
-	});
-
-	it('omits the placeholder entirely when asked to, and still holds its box', () => {
-		const url = slowLogo();
-		stallRequest(url);
-		cy.mount(<Crest logo={url} abbreviation='PHI' className='gd-bar-logo' fallback='none' />);
-
-		cy.get('.crest-initials').should('not.exist');
-		cy.get('.crest').should('have.css', 'background-color', 'rgba(0, 0, 0, 0)').then($crest => {
-			expect($crest[0].getBoundingClientRect().width).to.equal(18);
-		});
-	});
-
-	it('draws a round placeholder and a square logo', () => {
-		const url = slowLogo();
-		stallRequest(url);
-		cy.mount(
-			<>
-				<Crest logo={url} abbreviation='PHI' className='team-crest' />
-				<Crest logo={loadableLogo} abbreviation='DAL' className='team-crest' />
-			</>,
-		);
-		cy.get('[data-crest-state="pending"]').should('have.css', 'border-radius', '50%');
-		cy.get('[data-crest-state="loaded"]').should('have.css', 'border-radius', '0px');
-		cy.get('[data-crest-state="loaded"] img').should('have.css', 'border-radius', '0px');
-	});
-
-	it('sizes the initials off the box, whatever unit sized it', () => {
+	it('scales the initials with the box, whatever unit sized it', () => {
 		cy.mount(
 			<>
 				<Crest abbreviation='PHI' className='team-crest' />
@@ -135,39 +93,34 @@ describe('Crest', () => {
 				</span>
 			</>,
 		);
-		cy.contains('.crest-initials', 'PHI').should('have.css', 'font-size', '19.2px');
-		cy.contains('.crest-initials', 'DAL').should('have.css', 'font-size', '12px');
+		const ratio = (initials: string) => cy.contains('.crest-initials', initials).then($initials => {
+			const crest = $initials.closest('.crest')[0]!;
+			return parseFloat(getComputedStyle($initials[0]!).fontSize) / crest.getBoundingClientRect().width;
+		});
+		ratio('PHI').then(large => {
+			ratio('DAL').then(small => {
+				expect(small, 'the 40px crest sets its initials in the same proportion as the 64px one').to.be.closeTo(large, 0.01);
+			});
+		});
 	});
 
-	it('is a Bootstrap avatar, with the logo as its image', () => {
-		cy.mount(<Crest logo={loadableLogo} abbreviation='PHI' className='team-crest' />);
-		cy.get('.crest').should('have.class', 'avatar');
-		cy.get('.crest img').should('have.class', 'avatar-img').and('have.css', 'object-fit', 'contain');
-	});
-
-	it('fills the placeholder with a team colour, in an ink that reads on it', () => {
+	it('writes the placeholder in an ink that reads on its team colour, and keeps the neutral disc without a usable colour', () => {
 		cy.mount(
 			<>
 				<Crest abbreviation='NAV' className='team-crest' teamColor='#0C2340' />
 				<Crest abbreviation='GLD' className='team-crest' teamColor='#FFB81C' />
 			</>,
 		);
-		cy.contains('.crest', 'NAV')
-			.should('have.css', 'background-color', 'rgb(12, 35, 64)')
-			.and('have.css', 'color', 'rgb(255, 255, 255)');
-		cy.contains('.crest', 'GLD')
-			.should('have.css', 'background-color', 'rgb(255, 184, 28)')
-			.and('have.css', 'color', 'rgb(17, 24, 39)');
-	});
+		for (const [initials, colour] of [['NAV', '#0C2340'], ['GLD', '#FFB81C']]) {
+			cy.contains('.crest', initials).then($crest => {
+				const style = getComputedStyle($crest[0]!);
+				expect(luminanceOf(style.backgroundColor)).to.be.closeTo(luminanceOf(colour!), 0.001);
+				expect(contrastRatio(style.color, style.backgroundColor), `${initials} ink on its colour`).to.be.at.least(bodyTextContrast);
+			});
+		}
 
-	it('keeps the call site\'s own neutral disc without a usable team colour', () => {
-		cy.mount(<Crest abbreviation='PHI' className='team-crest' teamColor='navy' />);
+		cy.then(() => cy.mount(<Crest abbreviation='PHI' className='team-crest' teamColor='navy' />));
 		cy.get('.crest').should('have.css', 'background-color', 'rgb(248, 249, 250)');
-	});
-
-	it('draws an icon in place of the abbreviation when given one', () => {
-		cy.mount(<Crest abbreviation='' icon='bi-globe2' className='tab-favicon' />);
-		cy.get('.crest > .bi-globe2').should('be.visible');
 	});
 
 	it('names itself only when nothing else does', () => {

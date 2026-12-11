@@ -34,12 +34,10 @@ const mount = (dayNamedAbove?: boolean) => {
 };
 
 describe('pre-game card start time', () => {
-	it('shows the time alone under a pager that names the day', () => {
+	it('shows the time alone under a pager that names the day and keeps the day where nothing above names it', () => {
 		mount(true);
 		cy.get('.pre-game-start-time').should('have.text', formatStartTime(startTime));
-	});
 
-	it('keeps the day where nothing above names it', () => {
 		mount();
 		cy.get('.pre-game-start-time').should('have.text', formatStartDateTime(startTime));
 	});

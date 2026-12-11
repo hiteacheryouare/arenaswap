@@ -40,41 +40,29 @@ describe('a live card painted in the two teams\' colours', () => {
 		cy.get('.game-score-value').last().should('have.css', 'color', white);
 	});
 
-	it('draws each crest in the variant made for a dark ground', () => {
+	it('draws each crest in the variant made for a dark ground, keeps the published one where that cannot read, and keeps the plain plate on a final card', () => {
 		cy.mount(<LiveGameCard {...props} game={game(sabres, flyers)} />);
 		cy.get('.team-column.is-away .team-crest img').should('have.attr', 'src', 'https://a.espncdn.com/i/teamlogos/nhl/500-dark/scoreboard/buf.png');
 		cy.get('.team-column.is-home .team-crest img').should('have.attr', 'src', 'https://a.espncdn.com/i/teamlogos/nhl/500-dark/scoreboard/phi.png');
-	});
 
-	it('keeps the published crest on a side painted near-white', () => {
 		cy.mount(<LiveGameCard {...props} game={game(whiteOnly, flyers)} />);
 		cy.get('.team-column.is-away .team-crest img').should('have.attr', 'src', whiteOnly.logo);
-	});
 
-	it('falls back to the published crest when there is no dark-ground variant', () => {
 		const uncached = { ...sabres, logo: `${sabres.logo}?case=missing-dark` };
 		cy.intercept('GET', '**/500-dark/scoreboard/buf.png?case=missing-dark', { statusCode: 404 });
 		cy.mount(<LiveGameCard {...props} game={game(uncached, flyers)} />);
 		cy.get('.team-column.is-away .team-crest img').should('have.attr', 'src', uncached.logo);
-	});
 
-	it('keeps the meta lines on the colour and only the tab picker on the dark panel', () => {
-		cy.mount(<LiveGameCard {...props} game={{ ...game(sabres, flyers), venueName: 'KeyBank Center' }} tabSlot={<div className='game-card-tab-assign'>tabs</div>} />);
-		cy.get('.game-meta-venue').should('be.visible').and($venue => expect($venue.closest('.game-card-footer')).to.have.length(0));
-		cy.get('.game-card-footer').children().should('have.length', 1).first().should('have.class', 'game-card-tab-assign');
-	});
-
-	it('lays the painted surface out to the outer edge of the border', () => {
-		cy.mount(<LiveGameCard {...props} game={game(sabres, flyers)} />);
-		cy.get('.game-card').should('have.css', 'background-origin').and('match', /^border-box(, border-box)*$/);
-	});
-});
-
-describe('a final card', () => {
-	it('keeps its plain plate and the published crests', () => {
 		cy.mount(<FinalGameCard {...props} game={game(sabres, flyers, 'post')} />);
 		cy.get('.game-card').should('not.have.class', 'is-team-colored');
 		cy.get('.team-column.is-away .team-crest img').should('have.attr', 'src', sabres.logo);
+	});
+
+	it('keeps the meta lines on the colour and only the tab picker on the dark panel, laid out to the outer edge of the border', () => {
+		cy.mount(<LiveGameCard {...props} game={{ ...game(sabres, flyers), venueName: 'KeyBank Center' }} tabSlot={<div className='game-card-tab-assign'>tabs</div>} />);
+		cy.get('.game-meta-venue').should('be.visible').and($venue => expect($venue.closest('.game-card-footer')).to.have.length(0));
+		cy.get('.game-card-footer').children().should('have.length', 1).first().should('have.class', 'game-card-tab-assign');
+		cy.get('.game-card').should('have.css', 'background-origin').and('match', /^border-box(, border-box)*$/);
 	});
 });
 
@@ -83,21 +71,17 @@ describe('the order the two teams are drawn in', () => {
 	const liverpool = team('LIV', '#00A398', '#FFFFFF', 'https://a.espncdn.com/i/teamlogos/soccer/500/364.png');
 	const soccer = (status: Game['status'] = 'in'): Game => ({ ...game(liverpool, brentford, status), league: 'epl', sportType: 'soccer' });
 
-	it('puts the home side on the left for soccer, on every card', () => {
+	it('puts the home side on the left for soccer on every card, runs its colour from the left edge, and keeps the visitor on the left elsewhere', () => {
 		for (const [Card, status] of [[LiveGameCard, 'in'], [FinalGameCard, 'post']] as const) {
 			cy.mount(<Card {...props} game={{ ...soccer(status), homeTeam: { ...brentford, score: 2 }, awayTeam: { ...liverpool, score: 1 } }} />);
 			cy.get('.game-card-matchup > .team-column').first().should('have.class', 'is-home').find('.team-abbreviation').should('have.text', 'BRE');
 			cy.get('.game-card-matchup > .team-column').last().should('have.class', 'is-away');
 			cy.get('.game-score-row .game-score-value').first().should('contain.text', '2');
 		}
-	});
 
-	it('runs the home colour from the left edge for soccer', () => {
 		cy.mount(<LiveGameCard {...props} game={soccer()} />);
 		cy.get('.game-card').should('have.css', 'background-image').and('contain', 'linear-gradient(to right, rgb(244, 39, 39) 0%');
-	});
 
-	it('keeps the visitor on the left everywhere else', () => {
 		cy.mount(<LiveGameCard {...props} game={game(sabres, flyers)} />);
 		cy.get('.game-card-matchup > .team-column').first().should('have.class', 'is-away');
 	});

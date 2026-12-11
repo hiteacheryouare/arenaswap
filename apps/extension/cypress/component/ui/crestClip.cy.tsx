@@ -26,16 +26,16 @@ const mountFrame = (plate: string, art: string, bare: boolean) => {
 };
 
 describe('a round crest frame', () => {
-	frames.forEach(({ plateClass: plate, crestClass: art, canPlate: plates }) => {
-		it(`${plate} draws a bare crest whole`, () => {
-			mountFrame(plate, art, true);
+	it('draws a bare crest whole in every frame', () => {
+		frames.forEach(({ plateClass: plate, crestClass: art }) => {
+			cy.then(() => mountFrame(plate, art, true));
 			cy.get(`.${plate}`).should('have.css', 'overflow', 'visible');
 		});
+	});
 
-		if (!plates) return;
-
-		it(`${plate} insets a plated crest to three quarters of the plate`, () => {
-			mountFrame(plate, art, false);
+	it('insets a plated crest to three quarters of the plate in every frame that plates', () => {
+		frames.filter(frame => frame.canPlate).forEach(({ plateClass: plate, crestClass: art }) => {
+			cy.then(() => mountFrame(plate, art, false));
 			cy.get(`.${plate}`).should('have.css', 'overflow', 'hidden');
 			cy.get(`.${plate}`).then($plate => {
 				const box = $plate[0]!.getBoundingClientRect();

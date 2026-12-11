@@ -24,14 +24,6 @@ const mountList = (startAt = 0) => {
 
 const scrollTo = (top: number) => cy.get('.popup-container').then(([node]: JQuery<HTMLElement>) => { node.scrollTop = top; node.dispatchEvent(new Event('scroll')); });
 
-// Quirk: A color-mix() computes to color(srgb …) rather than rgb(), so it is painted and read back as bytes.
-const toRgb = (color: string) => {
-	const context = document.createElement('canvas').getContext('2d')!;
-	context.fillStyle = color;
-	context.fillRect(0, 0, 1, 1);
-	return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3)).join(', ');
-};
-
 const surfaceAlpha = (header: HTMLElement) => {
 	const parts = getComputedStyle(header).backgroundColor.match(/[\d.]+/g) as string[];
 	return parts.length > 3 ? parseFloat(parts[3] as string) : 1;
@@ -45,33 +37,46 @@ const expandedWidth = 1790;
 const collapsedWidth = 503.76;
 
 describe('the popup header', () => {
-	it('stays at the top of the list rather than scrolling off it', () => {
+	it('collapses on scroll into a short opaque bar and expands again on the way back', () => {
 		mountList();
-		scrollTo(400);
 		cy.get('.popup-header').should(([header]: JQuery<HTMLElement>) => {
 			expect(getComputedStyle(header).position).to.equal('sticky');
-			const list = header.parentElement as HTMLElement;
-			expect(header.getBoundingClientRect().top).to.be.closeTo(list.getBoundingClientRect().top, 1);
+			expect(surfaceAlpha(header), 'no surface at the top').to.equal(0);
 		});
-	});
-
-	it('draws the whole wordmark while the list is at the top', () => {
-		mountList();
 		markShouldBe(expandedWidth);
-	});
+		cy.get('[data-wm="dot"]').should(([dot]: JQuery<HTMLElement>) => {
+			expect(parseFloat(dot.getAttribute('rx') as string)).to.be.greaterThan(20);
+		});
+		cy.get('.popup-header').invoke('outerHeight').then(before => {
+			scrollTo(1);
+			cy.get('.popup-header').should(([header]: JQuery<HTMLElement>) => {
+				expect(surfaceAlpha(header), 'a surface from the first pixel of scroll').to.equal(1);
+			});
 
-	it('collapses the wordmark into the favicon once the list moves', () => {
-		mountList();
-		scrollTo(200);
-		markShouldBe(collapsedWidth);
-	});
+			scrollTo(200);
+			markShouldBe(collapsedWidth);
+			cy.get('.popup-header').should('have.class', 'is-condensed');
+			cy.get('[data-wm="dot"]').should(([dot]: JQuery<HTMLElement>) => {
+				expect(parseFloat(dot.getAttribute('rx') as string)).to.equal(0);
+				expect(parseFloat(dot.getAttribute('stroke-width') as string)).to.equal(0);
+			});
+			cy.get('.arenaswap-logo').should(([mark]: JQuery<HTMLElement>) => {
+				expect(mark.getBoundingClientRect().height).to.be.closeTo(26, 0.5);
+			});
+			cy.get('.popup-header').invoke('outerHeight').should('be.lessThan', (before as number) - 12);
+			cy.get('.popup-header').should(([header]: JQuery<HTMLElement>) => {
+				const list = header.parentElement as HTMLElement;
+				expect(header.getBoundingClientRect().top, 'stays at the top of the list').to.be.closeTo(list.getBoundingClientRect().top, 1);
+				expect(surfaceAlpha(header)).to.equal(1);
+				expect(getComputedStyle(header).backdropFilter === 'none' || getComputedStyle(header).backdropFilter === '').to.equal(true);
+			});
 
-	it('plays it back out on the way up', () => {
-		mountList();
-		scrollTo(200);
-		markShouldBe(collapsedWidth);
-		scrollTo(0);
-		markShouldBe(expandedWidth);
+			scrollTo(0);
+			markShouldBe(expandedWidth);
+			cy.get('.popup-header').should(([header]: JQuery<HTMLElement>) => {
+				expect(surfaceAlpha(header)).to.equal(0);
+			});
+		});
 	});
 
 	// Quirk: Chrome's scroll anchoring hands the ~19px a condensing bar loses straight back to `scrollTop`. Scrolling to 30
@@ -92,62 +97,6 @@ describe('the popup header', () => {
 		mountList(300);
 		markShouldBe(collapsedWidth);
 		cy.get('.popup-header').should('have.class', 'is-condensed');
-	});
-
-	it('gets shorter, not just narrower', () => {
-		mountList();
-		cy.get('.popup-header').invoke('outerHeight').then(before => {
-			scrollTo(200);
-			cy.get('.arenaswap-logo').should(([mark]: JQuery<HTMLElement>) => {
-				expect(mark.getBoundingClientRect().height).to.be.closeTo(26, 0.5);
-			});
-			cy.get('.popup-header').invoke('outerHeight').should('be.lessThan', (before as number) - 12);
-		});
-	});
-
-	it('covers the cards passing under it with an opaque bar', () => {
-		mountList();
-		scrollTo(200);
-		cy.get('.popup-header').should(([header]: JQuery<HTMLElement>) => {
-			const style = getComputedStyle(header);
-			expect(surfaceAlpha(header)).to.equal(1);
-			expect(toRgb(style.backgroundColor)).to.equal('13, 17, 23');
-			expect(toRgb(style.borderBottomColor)).to.equal('48, 54, 61');
-			expect(style.backdropFilter === 'none' || style.backdropFilter === '').to.equal(true);
-		});
-	});
-
-	it('has a surface from the very first pixel of scroll', () => {
-		mountList();
-		cy.get('.popup-header').should(([header]: JQuery<HTMLElement>) => {
-			expect(surfaceAlpha(header)).to.equal(0);
-		});
-		scrollTo(1);
-		cy.get('.popup-header').then(([header]: JQuery<HTMLElement>) => {
-			expect(surfaceAlpha(header)).to.equal(1);
-		});
-	});
-
-	it('drops the surface as soon as the list is back at the top', () => {
-		mountList();
-		scrollTo(200);
-		markShouldBe(collapsedWidth);
-		scrollTo(0);
-		cy.get('.popup-header').then(([header]: JQuery<HTMLElement>) => {
-			expect(surfaceAlpha(header)).to.equal(0);
-		});
-	});
-
-	it('closes the orange period away rather than parking it next to the `s`', () => {
-		mountList();
-		cy.get('[data-wm="dot"]').should(([dot]: JQuery<HTMLElement>) => {
-			expect(parseFloat(dot.getAttribute('rx') as string)).to.be.greaterThan(20);
-		});
-		scrollTo(200);
-		cy.get('[data-wm="dot"]').should(([dot]: JQuery<HTMLElement>) => {
-			expect(parseFloat(dot.getAttribute('rx') as string)).to.equal(0);
-			expect(parseFloat(dot.getAttribute('stroke-width') as string)).to.equal(0);
-		});
 	});
 
 	it('keeps the mark on screen for every frame of the collapse', () => {

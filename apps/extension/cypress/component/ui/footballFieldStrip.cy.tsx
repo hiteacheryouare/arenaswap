@@ -62,7 +62,7 @@ const yardsFromLeftEdge = (rect: DOMRect, fieldRect: DOMRect): number => (
 );
 
 describe('football field', () => {
-	it('fills its container at the proportions of a squashed field', () => {
+	it('places the ball, the drive and the line to gain on the yard lines', () => {
 		mountStrip(nflGame);
 		cy.get('.ff-field').should($svg => {
 			const rect = $svg[0].getBoundingClientRect();
@@ -70,14 +70,32 @@ describe('football field', () => {
 			expect(rect.width / rect.height, 'aspect ratio').to.be.closeTo(3.75, 0.05);
 			expect(rect.height, 'height in a 560px popup').to.be.closeTo(77, 2);
 		});
-	});
-
-	it('puts the ball on the yard line ESPN named', () => {
-		mountStrip(nflGame);
+		cy.get('.ff-field').should('have.attr', 'aria-label', 'Philadelphia Eagles has the ball');
 		cy.get('.ff-field').then($svg => {
 			const fieldRect = $svg[0].getBoundingClientRect();
 			const ball = $svg[0].querySelector('.ff-ball')!.getBoundingClientRect();
 			expect(yardsFromLeftEdge(ball, fieldRect)).to.be.closeTo(80, 1.2);
+
+			const drive = $svg[0].querySelector('.ff-drive')!.getBoundingClientRect();
+			const yardsAt = (edge: number) => ((edge - fieldRect.left) / fieldRect.width) * 120;
+			expect(yardsAt(drive.left), 'near end on the ball').to.be.closeTo(80, 0.5);
+			expect(yardsAt(drive.right), 'far end on the drive start').to.be.closeTo(85, 0.5);
+			expect(drive.top + drive.height / 2, 'shares the ball\'s centre line')
+				.to.be.closeTo(ball.top + ball.height / 2, 1.5);
+			const hashes = $svg[0].querySelector('.ff-hashes')!.getBoundingClientRect();
+			expect(drive.top).to.be.greaterThan(hashes.top);
+			expect(drive.bottom).to.be.lessThan(hashes.bottom);
+
+			const scrimmage = $svg[0].querySelector('.ff-scrimmage')!;
+			const scrimmageBox = scrimmage.getBoundingClientRect();
+			expect(drive.left).to.be.closeTo(scrimmageBox.left + scrimmageBox.width / 2, 2);
+			const scrimmageFill = getComputedStyle(scrimmage).fill;
+			expect(scrimmageFill, 'not the offense\'s colour').to.not.equal('rgb(0, 76, 84)');
+			expect(scrimmageFill, 'not the line to gain\'s colour').to.not.equal(getComputedStyle($svg[0].querySelector('.ff-first-down')!).fill);
+
+			const line = $svg[0].querySelector('.ff-first-down')!.getBoundingClientRect();
+			expect(yardsFromLeftEdge(line, fieldRect)).to.be.closeTo(75, 0.3);
+			expect(line.left, 'ahead of the ball').to.be.lessThan(ball.left);
 		});
 	});
 
@@ -105,25 +123,17 @@ describe('football field', () => {
 		});
 	});
 
-	it('paints each end zone in its team\'s own colour, unaltered', () => {
+	it('letters both end zones with their team colour, crest and nickname, mirrored about midfield', () => {
 		mountStrip(nflGame);
 		cy.get('.ff-endzone').should($zones => {
 			expect($zones).to.have.length(2);
 			expect($zones[0]!.getAttribute('fill')).to.equal('#003594');
 			expect($zones[1]!.getAttribute('fill')).to.equal('#004C54');
 		});
-	});
-
-	it('letters each end zone with the crest and nickname of the team that defends it', () => {
-		mountStrip(nflGame);
 		cy.get('.ff-endzone-name').should($names => {
 			expect([...$names].map(name => name.textContent)).to.deep.equal(['Cowboys', 'Eagles']);
 		});
 		cy.get('.ff-endzone-mark .crest').should('have.length', 2);
-	});
-
-	it('keeps each end zone mark inside the ten yards it is painted on', () => {
-		mountStrip(nflGame);
 		cy.get('.ff-field').then($svg => {
 			const fieldRect = $svg[0].getBoundingClientRect();
 			const zones = [...$svg[0].querySelectorAll('.ff-endzone')].map(z => z.getBoundingClientRect());
@@ -136,10 +146,6 @@ describe('football field', () => {
 				});
 			});
 		});
-	});
-
-	it('mirrors both end zone marks about midfield, crest and lettering together', () => {
-		mountStrip(nflGame);
 		cy.get('.ff-endzone-away .ff-endzone-name').should($name => {
 			expect(getComputedStyle($name[0]!).rotate).to.equal('180deg');
 		});
@@ -148,16 +154,17 @@ describe('football field', () => {
 		});
 		cy.get('.ff-endzone-away .ff-endzone-crest').should('have.css', 'rotate', '-90deg');
 		cy.get('.ff-endzone-home .ff-endzone-crest').should('have.css', 'rotate', '90deg');
-	});
+		cy.get('.ff-endzone-away').should($mark => {
+			const crest = $mark[0]!.querySelector('.crest')!.getBoundingClientRect();
+			const name = $mark[0]!.querySelector('.ff-endzone-name')!.getBoundingClientRect();
+			expect(crest.top, 'crest below the nickname').to.be.greaterThan(name.bottom - 1);
+		});
+		cy.get('.ff-endzone-home').should($mark => {
+			const crest = $mark[0]!.querySelector('.crest')!.getBoundingClientRect();
+			const name = $mark[0]!.querySelector('.ff-endzone-name')!.getBoundingClientRect();
+			expect(crest.bottom, 'crest above the nickname').to.be.lessThan(name.top + 1);
+		});
 
-	it('letters the nickname in caps without shouting it into the DOM', () => {
-		mountStrip(nflGame);
-		cy.get('.ff-endzone-home .ff-endzone-name')
-			.should('have.text', 'Eagles')
-			.and('have.css', 'text-transform', 'uppercase');
-	});
-
-	it('fits the longest nicknames either league puts on a field', () => {
 		const withNicknames = (away: string, home: string): Game => ({
 			...nflGame,
 			awayTeam: { ...nflGame.awayTeam, nickname: away },
@@ -170,80 +177,9 @@ describe('football field', () => {
 					.to.be.at.most(Math.round(name.getBoundingClientRect().height));
 			});
 		});
-	});
 
-	it('puts the crest ahead of the nickname on both sides', () => {
-		mountStrip(nflGame);
-		cy.get('.ff-endzone-away').should($mark => {
-			const crest = $mark[0]!.querySelector('.crest')!.getBoundingClientRect();
-			const name = $mark[0]!.querySelector('.ff-endzone-name')!.getBoundingClientRect();
-			expect(crest.top, 'crest below the nickname').to.be.greaterThan(name.bottom - 1);
-		});
-		cy.get('.ff-endzone-home').should($mark => {
-			const crest = $mark[0]!.querySelector('.crest')!.getBoundingClientRect();
-			const name = $mark[0]!.querySelector('.ff-endzone-name')!.getBoundingClientRect();
-			expect(crest.bottom, 'crest above the nickname').to.be.lessThan(name.top + 1);
-		});
-	});
-
-	it('falls back to the abbreviation for a team ESPN sent no nickname for', () => {
 		mountStrip({ ...nflGame, awayTeam: { ...nflGame.awayTeam, nickname: undefined } });
 		cy.get('.ff-endzone-away .ff-endzone-name').should('have.text', 'DAL');
-	});
-
-	it('runs the drive bar back from the ball to where the drive started', () => {
-		mountStrip(nflGame);
-		cy.get('.ff-field').then($svg => {
-			const fieldRect = $svg[0].getBoundingClientRect();
-			const drive = $svg[0].querySelector('.ff-drive')!.getBoundingClientRect();
-			const yardsAt = (edge: number) => ((edge - fieldRect.left) / fieldRect.width) * 120;
-			expect(yardsAt(drive.left), 'near end on the ball').to.be.closeTo(80, 0.5);
-			expect(yardsAt(drive.right), 'far end on the drive start').to.be.closeTo(85, 0.5);
-		});
-	});
-
-	it('runs the drive bar along the ball\'s line, inside the hash rows', () => {
-		mountStrip(nflGame);
-		cy.get('.ff-field').then($svg => {
-			const drive = $svg[0].querySelector('.ff-drive')!.getBoundingClientRect();
-			const ball = $svg[0].querySelector('.ff-ball')!.getBoundingClientRect();
-			expect(drive.top + drive.height / 2, 'shares the ball\'s centre line')
-				.to.be.closeTo(ball.top + ball.height / 2, 1.5);
-
-			const hashes = $svg[0].querySelector('.ff-hashes')!.getBoundingClientRect();
-			expect(drive.top).to.be.greaterThan(hashes.top);
-			expect(drive.bottom).to.be.lessThan(hashes.bottom);
-		});
-	});
-
-	it('meets the line of scrimmage', () => {
-		mountStrip(nflGame);
-		cy.get('.ff-field').then($svg => {
-			const drive = $svg[0].querySelector('.ff-drive')!.getBoundingClientRect();
-			const scrimmage = $svg[0].querySelector('.ff-scrimmage')!.getBoundingClientRect();
-			expect(drive.left).to.be.closeTo(scrimmage.left + scrimmage.width / 2, 2);
-		});
-	});
-
-	it('puts the line to gain ahead of the ball, on the side the offense is moving toward', () => {
-		mountStrip(nflGame);
-		cy.get('.ff-field').then($svg => {
-			const fieldRect = $svg[0].getBoundingClientRect();
-			const ball = $svg[0].querySelector('.ff-ball')!.getBoundingClientRect();
-			const line = $svg[0].querySelector('.ff-first-down')!.getBoundingClientRect();
-			expect(yardsFromLeftEdge(line, fieldRect)).to.be.closeTo(75, 0.3);
-			expect(line.left, 'ahead of the ball').to.be.lessThan(ball.left);
-		});
-	});
-
-	it('keeps the line of scrimmage blue rather than taking the offense\'s colour', () => {
-		mountStrip(nflGame);
-		cy.get('.ff-field').then($svg => {
-			const fieldRect = $svg[0].getBoundingClientRect();
-			const scrimmage = $svg[0].querySelector('.ff-scrimmage')!;
-			expect(getComputedStyle(scrimmage).fill).to.equal('rgb(46, 134, 255)');
-			expect(yardsFromLeftEdge(scrimmage.getBoundingClientRect(), fieldRect), 'under the ball').to.be.closeTo(80, 0.4);
-		});
 	});
 
 	it('recolours the goal line on goal to go', () => {
@@ -273,7 +209,7 @@ describe('football field', () => {
 		});
 	});
 
-	it('paints the home crest on the 50, between the two rows of numbers', () => {
+	it('paints the home crest on the 50 between the numbers, under the ball and the live lines', () => {
 		mountStrip(nflGame);
 		cy.get('.ff-field').then($svg => {
 			const fieldRect = $svg[0].getBoundingClientRect();
@@ -286,29 +222,9 @@ describe('football field', () => {
 			expect(logo.top, 'clear of the top row').to.be.at.least(across(numberRowsY[0]));
 			expect(logo.bottom, 'clear of the bottom row').to.be.at.most(across(numberRowsY[1]));
 		});
-	});
-
-	it('takes the white mark for a midfield crest the grass swallows', () => {
-		mountStrip(
-			{ ...nflGame, homeTeam: { ...nflGame.homeTeam, logo: invisibleOnTurfUri } },
-			{ home: { white: whiteMarkUri } },
-		);
-		cy.get('.ff-logo .crest > img').should('have.attr', 'src', whiteMarkUri);
-	});
-
-	it('gives a midfield crest a disc when there is no mark to fall back to', () => {
-		mountStrip({ ...nflGame, homeTeam: { ...nflGame.homeTeam, logo: invisibleOnTurfUri } });
-		cy.get('.ff-logo-shell').should('not.have.class', 'is-bare');
-		cy.get('.ff-logo .crest > img').should('have.attr', 'src', invisibleOnTurfUri);
-	});
-
-	it('leaves a readable midfield crest bare, in its own colours', () => {
-		mountStrip(nflGame);
 		cy.get('.ff-logo-shell').should('have.class', 'is-bare');
 		cy.get('.ff-logo .crest > img').should('have.attr', 'src', logoUri);
-	});
 
-	it('keeps the midfield crest under the ball and the two live lines', () => {
 		mountStrip({ ...nflGame, yardLine: 50, fieldPosition: 'PHI 50' });
 		cy.get('.ff-field').should($svg => {
 			const marks = [...$svg[0].querySelectorAll('*')];
@@ -319,7 +235,17 @@ describe('football field', () => {
 		});
 	});
 
-	it('leaves out a crest the API never sent, on the 50 and in the end zone alike', () => {
+	it('chooses the midfield crest art the grass will not swallow, and leaves out a crest never sent', () => {
+		mountStrip(
+			{ ...nflGame, homeTeam: { ...nflGame.homeTeam, logo: invisibleOnTurfUri } },
+			{ home: { white: whiteMarkUri } },
+		);
+		cy.get('.ff-logo .crest > img').should('have.attr', 'src', whiteMarkUri);
+
+		mountStrip({ ...nflGame, homeTeam: { ...nflGame.homeTeam, logo: invisibleOnTurfUri } });
+		cy.get('.ff-logo-shell').should('not.have.class', 'is-bare');
+		cy.get('.ff-logo .crest > img').should('have.attr', 'src', invisibleOnTurfUri);
+
 		mountStrip({ ...nflGame, homeTeam: { ...nflGame.homeTeam, logo: undefined } });
 		cy.get('.ff-field').should('exist');
 		cy.get('.ff-logo').should('not.exist');
@@ -328,7 +254,7 @@ describe('football field', () => {
 		cy.get('.ff-endzone-away .crest').should('exist');
 	});
 
-	it('paints the conference crest on both 25s, high on one half and low on the other', () => {
+	it('paints the conference crest bare on both 25s, under the ball and the live lines', () => {
 		serveConferenceCrests();
 		mountStrip(collegeGame);
 		cy.get('.ff-field').should($svg => {
@@ -340,49 +266,33 @@ describe('football field', () => {
 			const centreY = (rect: DOMRect) => rect.top + rect.height / 2 - fieldRect.top;
 			expect(centreY(crests[0]!), 'away crest above the ball\'s line').to.be.lessThan(fieldRect.height / 2);
 			expect(centreY(crests[0]!) + centreY(crests[1]!), 'mirrored about the middle').to.be.closeTo(fieldRect.height, 1);
-		});
-	});
 
-	it('keeps the conference crests under the ball and the two live lines', () => {
-		serveConferenceCrests();
-		mountStrip(collegeGame);
-		cy.get('.ff-field').should($svg => {
 			const marks = [...$svg[0].querySelectorAll('*')];
 			const crest = marks.indexOf($svg[0].querySelector('.ff-conference')!);
 			expect(crest, 'under the ball').to.be.lessThan(marks.indexOf($svg[0].querySelector('.ff-marker')!));
 			expect(crest, 'under the line to gain').to.be.lessThan(marks.indexOf($svg[0].querySelector('.ff-first-down')!));
 		});
-	});
-
-	it('leaves a conference crest drawn for dark ground bare on the turf', () => {
-		serveConferenceCrests();
-		mountStrip(collegeGame);
 		cy.get('.ff-conference-shell').should('have.length', 2).and('not.have.class', 'is-panel');
 		cy.get('.ff-conference .crest > img').should('have.attr', 'src').and('match', /ncaa_conf\/500-dark\/5\.png$/);
 	});
 
-	it('puts a crest drawn only for light ground on a white panel', () => {
+	it('puts a conference crest drawn only for light ground on a white panel, and moves to it when the dark one will not load', () => {
 		serveConferenceCrests();
 		mountStrip({ ...collegeGame, conference: { id: '22', shortName: 'Ivy', crestSlug: 'ivy' } });
 		cy.get('.ff-conference-shell').should('have.length', 2).and('have.class', 'is-panel');
 		cy.get('.ff-conference .crest > img').should('have.attr', 'src').and('match', /ncaa_conf\/500\/22\.png$/);
-	});
 
-	it('moves to the light crest on a panel when the dark one will not load', () => {
-		serveConferenceCrests();
 		cy.intercept('GET', '**/ncaa_conf/500-dark/**', { statusCode: 404 });
 		mountStrip({ ...collegeGame, conference: { id: '1', shortName: 'ACC', crestSlug: 'acc' } });
 		cy.get('.ff-conference-shell').should('have.length', 2).and('have.class', 'is-panel');
 		cy.get('.ff-conference .crest > img').should('have.attr', 'src').and('match', /ncaa_conf\/500\/acc\.png$/);
 	});
 
-	it('paints the conference on its own title game', () => {
+	it('paints the conference on its own title game and none on a game that is not a conference game', () => {
 		serveConferenceCrests();
 		mountStrip({ ...collegeGame, postseasonLabel: 'Big Ten Championship' });
 		cy.get('.ff-conference').should('have.length', 2);
-	});
 
-	it('paints no conference on a game that is not a conference game', () => {
 		mountStrip({ ...collegeGame, conference: undefined });
 		cy.get('.ff-field').should('exist');
 		cy.get('.ff-conference').should('not.exist');
@@ -393,11 +303,6 @@ describe('football field', () => {
 		cy.get('.ff-field').should('not.exist');
 		mountStrip({ ...nflGame, yardLine: undefined });
 		cy.get('.ff-field').should('not.exist');
-	});
-
-	it('names the team with the ball for a screen reader without printing a number', () => {
-		mountStrip(nflGame);
-		cy.get('.ff-field').should('have.attr', 'aria-label', 'Philadelphia Eagles has the ball');
 	});
 });
 

@@ -79,12 +79,13 @@ const mountCard = ({ shed = ['nba'], lastGoodAt = { nba: Date.now() - (7 * minut
 const staleLine = () => cy.get('.bi-clock-history').parent();
 
 describe('a live card whose league stopped answering', () => {
-	it('says how long ago the score was last good', () => {
+	it('says how long ago the score was last good, counting in minutes from the fifth and hours from the sixtieth, and keeps the rest of the card', () => {
 		mountCard();
 		staleLine().should('have.text', 'Last updated 7 minutes ago');
-	});
+		cy.contains('LIVE').should('exist');
+		cy.get('.game-card').should('have.css', 'opacity', '1');
+		cy.get('.game-card [role="progressbar"]').should('exist');
 
-	it('counts in minutes from the fifth and in hours from the sixtieth', () => {
 		mountCard({ lastGoodAt: { nba: Date.now() - (5 * minute) - past } });
 		staleLine().should('have.text', 'Last updated 5 minutes ago');
 		mountCard({ lastGoodAt: { nba: Date.now() - (59 * minute) - past } });
@@ -93,30 +94,22 @@ describe('a live card whose league stopped answering', () => {
 		staleLine().should('have.text', 'Last updated 1 hour ago');
 		mountCard({ lastGoodAt: { nba: Date.now() - (150 * minute) } });
 		staleLine().should('have.text', 'Last updated 2 hours ago');
-	});
 
-	it('says nothing until the league has been quiet for five minutes', () => {
 		mountCard({ lastGoodAt: { nba: Date.now() - (4 * minute) - 40_000 } });
 		cy.get('.bi-clock-history').should('not.exist');
 	});
 
-	it('is absent while the league is answering', () => {
+	it('is absent while the league is answering, when only another league is refused, with no good poll, and where nothing provides stale leagues', () => {
 		mountCard({ shed: [] });
 		cy.get('.bi-clock-history').should('not.exist');
 		cy.contains('LIVE').should('exist');
-	});
 
-	it('is absent when only some other league is refused', () => {
 		mountCard({ shed: ['nhl'], lastGoodAt: { nba: Date.now() - (7 * minute) - past, nhl: Date.now() - (9 * minute) } });
 		cy.get('.bi-clock-history').should('not.exist');
-	});
 
-	it('is absent for a refused league with no good poll to count from', () => {
 		mountCard({ lastGoodAt: {} });
 		cy.get('.bi-clock-history').should('not.exist');
-	});
 
-	it('is absent where nothing provides stale leagues, as on the website', () => {
 		cy.mount(<LiveGameCard {...cardProps} />);
 		cy.get('.bi-clock-history').should('not.exist');
 	});
@@ -148,35 +141,24 @@ describe('a live card whose league stopped answering', () => {
 		staleLine().should('have.text', 'Last updated 9 minutes ago');
 	});
 
-	it('keeps the rest of the card as it was', () => {
-		mountCard();
-		cy.contains('LIVE').should('exist');
-		cy.get('.game-card').should('have.css', 'opacity', '1');
-		cy.get('.game-card [role="progressbar"]').should('exist');
-	});
-
-	describe('in every locale', () => {
-		it('fits on one line inside the popup', () => {
-			for (const [code, bundle] of Object.entries(locales)) {
-				for (const age of [5, 12, 135, 1_500]) {
-					mountCard({ bundle, lastGoodAt: { nba: Date.now() - (age * minute) - past } });
-					cy.get('.game-card').then(([card]) => {
-						const innerRight = card.getBoundingClientRect().right - parseFloat(getComputedStyle(card).paddingRight);
-						staleLine().then(([line]) => {
-							const box = line.getBoundingClientRect();
-							const lineHeight = parseFloat(getComputedStyle(line).lineHeight) || box.height;
-							expect(box.height, `${code} at ${age} minutes`).to.be.at.most(lineHeight * 1.5);
-							expect(box.right, `${code} at ${age} minutes`).to.be.at.most(innerRight);
-						});
+	it('fits on one line inside the popup in every locale, and reads German with its own plural', () => {
+		for (const [code, bundle] of Object.entries(locales)) {
+			for (const age of [5, 12, 135, 1_500]) {
+				mountCard({ bundle, lastGoodAt: { nba: Date.now() - (age * minute) - past } });
+				cy.get('.game-card').then(([card]) => {
+					const innerRight = card.getBoundingClientRect().right - parseFloat(getComputedStyle(card).paddingRight);
+					staleLine().then(([line]) => {
+						const box = line.getBoundingClientRect();
+						const lineHeight = parseFloat(getComputedStyle(line).lineHeight) || box.height;
+						expect(box.height, `${code} at ${age} minutes`).to.be.at.most(lineHeight * 1.5);
+						expect(box.right, `${code} at ${age} minutes`).to.be.at.most(innerRight);
 					});
-				}
+				});
 			}
-		});
+		}
 
-		it('reads German with its own plural', () => {
-			mountCard({ bundle: de, lastGoodAt: { nba: Date.now() - (12 * minute) - past } });
-			staleLine().should('have.text', 'Zuletzt aktualisiert vor 12 Minuten');
-		});
+		mountCard({ bundle: de, lastGoodAt: { nba: Date.now() - (12 * minute) - past } });
+		staleLine().should('have.text', 'Zuletzt aktualisiert vor 12 Minuten');
 	});
 });
 
@@ -194,12 +176,10 @@ describe('a live card whose game has stopped moving in the feed', () => {
 		);
 	};
 
-	it('says when the score last changed, in the same words as a league that stopped answering', () => {
+	it('says when the score last changed, in the same words as a league that stopped answering, and says nothing about a different game', () => {
 		mountStuck({ g1: Date.now() - (48 * minute) - past });
 		staleLine().should('have.text', 'Last updated 48 minutes ago');
-	});
 
-	it('says nothing about a different game that is stuck', () => {
 		mountStuck({ other: Date.now() - (48 * minute) });
 		cy.get('.bi-clock-history').should('not.exist');
 	});

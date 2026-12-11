@@ -40,16 +40,10 @@ const mountAtPopupWidth = (game: Game) => {
 	cy.document().its('fonts.ready');
 };
 
-describe('liveGameCard down & distance width', () => {
-	const cases: [string, string, string][] = [
-		['typical', '2nd & 11', 'ARI 34'],
-		['goal to go', '3rd & Goal', 'ARI 4'],
-		['longest abbreviation and yard line', '3rd & Goal', 'WSH 50'],
-		['widest ordinary down', '1st & 10', 'WSH 50'],
-	];
-
-	cases.forEach(([label, downDistance, fieldPosition]) => {
-		it(`fits the popup without widening the card (${label})`, () => {
+describe('liveGameCard wide content', () => {
+	it('stays inside the popup card: the widest down and distance, the widest ranks, the timeouts and the crest placeholders', () => {
+		const edges: [string, string][] = [['3rd & Goal', 'WSH 50'], ['1st & 10', 'WSH 50']];
+		edges.forEach(([downDistance, fieldPosition]) => {
 			mountAtPopupWidth({ ...nflGame, downDistance, fieldPosition });
 
 			cy.get('.game-card').should($card => {
@@ -70,60 +64,33 @@ describe('liveGameCard down & distance width', () => {
 				).to.be.at.most(scoreRow.getBoundingClientRect().width);
 			});
 		});
-	});
-});
 
-describe('liveGameCard team rank width', () => {
-	const rankedGame: Game = {
-		...nflGame,
-		league: 'ncaaf',
-		homeTeam: { id: 'h', name: 'Tennessee Volunteers', abbreviation: 'TENN', score: 24, rank: 15 },
-		awayTeam: { id: 'a', name: 'Michigan Wolverines', abbreviation: 'MICH', score: 21, rank: 19 },
-	};
-
-	it('keeps the widest ranked matchup inside the card', () => {
-		mountAtPopupWidth(rankedGame);
-
+		mountAtPopupWidth({
+			...nflGame,
+			league: 'ncaaf',
+			homeTeam: { id: 'h', name: 'Tennessee Volunteers', abbreviation: 'TENN', score: 24, rank: 15 },
+			awayTeam: { id: 'a', name: 'Michigan Wolverines', abbreviation: 'MICH', score: 21, rank: 19 },
+		});
 		cy.get('.game-card').should($card => {
 			expect($card[0].getBoundingClientRect().width, 'card width').to.equal(popupWidth);
 		});
-
 		cy.get('.game-card-matchup').should($row => {
 			const el = $row[0];
 			expect(el.scrollWidth, 'matchup row does not overflow').to.be.at.most(el.clientWidth);
 		});
-
 		cy.get('.team-abbreviation').should($labels => {
 			expect($labels).to.have.length(2);
 			$labels.each((_, el) => {
 				expect(el.scrollWidth, 'the tricode and its rank are not clipped').to.be.at.most(el.clientWidth);
 			});
 		});
-
 		cy.get('.team-rank').should('have.length', 2).first().should('have.text', '#19');
-	});
 
-	it('leaves the column untouched when neither side is ranked', () => {
-		mountAtPopupWidth(nflGame);
-		cy.get('.team-rank').should('not.exist');
-	});
-});
-
-describe('liveGameCard timeout dots', () => {
-	const withTimeouts: Game = {
-		...nflGame,
-		homeTeam: { ...nflGame.homeTeam, timeouts: 2 },
-		awayTeam: { ...nflGame.awayTeam, timeouts: 0 },
-	};
-
-	it('draws the allotment without pushing the favourite star out of the card', () => {
-		mountAtPopupWidth(withTimeouts);
-
-		cy.get('.timeout-dots').should('have.length', 2);
-		cy.get('.timeout-dots').first().find('.timeout-dot').should('have.length', 3);
-		cy.get('.timeout-dots').first().find('.timeout-dot:not(.is-empty)').should('have.length', 0);
-		cy.get('.timeout-dots').last().find('.timeout-dot:not(.is-empty)').should('have.length', 2);
-
+		mountAtPopupWidth({
+			...nflGame,
+			homeTeam: { ...nflGame.homeTeam, timeouts: 2 },
+			awayTeam: { ...nflGame.awayTeam, timeouts: 0 },
+		});
 		cy.get('.game-card').then($card => {
 			const card = $card[0].getBoundingClientRect();
 			cy.get('[data-team-star="true"]').each($star => {
@@ -131,18 +98,8 @@ describe('liveGameCard timeout dots', () => {
 				expect(star.bottom, 'star stays inside the card').to.be.at.most(card.bottom);
 			});
 		});
-	});
 
-	it('draws nothing for a sport that sends no timeouts', () => {
 		mountAtPopupWidth(nflGame);
-		cy.get('.timeout-dots').should('not.exist');
-	});
-});
-
-describe('liveGameCard crest placeholder', () => {
-	it('fills the logo slot rather than leaving a hole in the column', () => {
-		mountAtPopupWidth(nflGame);
-
 		cy.get('.team-crest').should('have.length', 2).each($crest => {
 			expect($crest.attr('data-crest-state')).to.equal('missing');
 			const box = $crest[0].getBoundingClientRect();

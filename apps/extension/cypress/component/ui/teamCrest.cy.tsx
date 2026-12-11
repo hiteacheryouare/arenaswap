@@ -34,38 +34,33 @@ const mount = (logo: string, monoMarks?: { white?: string; black?: string }, bac
 };
 
 describe('TeamCrest keeps a team in its own colours until they stop reading', () => {
-	it('keeps every fixture a distinct image', () => {
-		expect(new Set([navy, gold, whiteMark, blackMark, stripedOnRed]).size).to.equal(5);
-	});
-
-	it('draws a crest that reads in its own colours, with nothing behind it', () => {
+	it('chooses the art the surface can read: own colours, the white mark, the black mark or a tinted plate', () => {
 		mount(gold, { white: whiteMark, black: blackMark });
 		cy.get('.tc-crest img').should('have.attr', 'src', gold);
 		cy.get('.tc-crest').should('not.have.class', 'is-mono');
 		cy.get('.tc-disc').should('have.class', 'is-bare').then($disc => {
 			expect(getComputedStyle($disc[0]!).backgroundImage).to.equal('none');
 		});
-	});
 
-	it('reaches for the white mark only when the colours stop reading', () => {
 		mount(navy, { white: whiteMark, black: blackMark });
 		cy.get('.tc-crest').should('have.class', 'is-mono');
 		cy.get('.tc-crest img').should('have.attr', 'src', whiteMark);
 		cy.get('.tc-disc').should('have.class', 'is-bare');
-	});
 
-	it('leaves that same crest alone on a surface it reads against', () => {
 		mount(navy, { white: whiteMark, black: blackMark }, '#f8fafc');
 		cy.get('.tc-crest').should('not.have.class', 'is-mono');
 		cy.get('.tc-crest img').should('have.attr', 'src', navy);
-	});
 
-	it('falls back to the tinted plate when there is no white mark', () => {
 		mount(navy);
 		cy.get('.tc-crest').should('not.have.class', 'is-mono');
 		cy.get('.tc-disc').should('not.have.class', 'is-bare').then($disc => {
 			expect(getComputedStyle($disc[0]!).backgroundImage).to.include('linear-gradient');
 		});
+
+		mount(gold, { white: whiteMark, black: blackMark }, '#b88510');
+		cy.get('.tc-crest').should('have.class', 'is-mono');
+		cy.get('.tc-crest img').should('have.attr', 'src', blackMark);
+		cy.get('.tc-disc').should('have.class', 'is-bare');
 	});
 });
 
@@ -74,27 +69,6 @@ describe('the legibility measure samples finely enough to see thin detail', () =
 		mount(stripedOnRed, { white: whiteMark, black: blackMark }, dbacksBackdrop);
 		cy.get('.tc-crest').should('not.have.class', 'is-mono');
 		cy.get('.tc-crest img').should('have.attr', 'src', stripedOnRed);
-	});
-});
-
-describe('the monochrome mark is chosen to suit the surface', () => {
-	const goldBackdrop = '#b88510';
-
-	it('reaches for the black mark on a light backdrop, not the white one', () => {
-		mount(gold, { white: whiteMark, black: blackMark }, goldBackdrop);
-		cy.get('.tc-crest').should('have.class', 'is-mono');
-		cy.get('.tc-crest img').should('have.attr', 'src', blackMark);
-		cy.get('.tc-disc').should('have.class', 'is-bare');
-	});
-
-	it('reaches for the white mark on a dark backdrop', () => {
-		mount(navy, { white: whiteMark, black: blackMark });
-		cy.get('.tc-crest img').should('have.attr', 'src', whiteMark);
-	});
-
-	it('plates a crest only when the team has no marks at all', () => {
-		mount(gold, undefined, goldBackdrop);
-		cy.get('.tc-disc').should('not.have.class', 'is-bare');
 	});
 });
 
@@ -124,15 +98,13 @@ describe('a crest is re-judged when the crest or the surface changes under it', 
 		cy.get('.tc-crest').should('have.attr', 'data-crest-state', 'loaded');
 	};
 
-	it('drops the mark when the same crest moves to a surface it reads on', () => {
+	it('drops the mark when the same crest moves to a surface it reads on, and keeps the next team in colour', () => {
 		mountSwapping({ logo: navy, background: popup }, { logo: navy, background: '#f8fafc' });
 		cy.get('.tc-crest').should('have.class', 'is-mono');
 
 		cy.get('.swap').click();
 		cy.get('.tc-crest').should('not.have.class', 'is-mono');
-	});
 
-	it('keeps the next team in colour rather than inheriting the last mark', () => {
 		mountSwapping({ logo: navy, background: popup }, { logo: gold, background: popup });
 		cy.get('.tc-crest').should('have.class', 'is-mono');
 

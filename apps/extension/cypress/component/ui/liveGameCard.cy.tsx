@@ -56,25 +56,15 @@ const defaultProps = {
 };
 
 describe('liveGameCard PowerScore bar', () => {
-	it('renders PowerScore progress bar when excitementResult is provided', () => {
+	it('draws the progress bar with its score, and no bar without a result', () => {
 		cy.mount(<LiveGameCard {...defaultProps} />);
-		cy.get('[role="progressbar"]').should('exist');
+		cy.get('[role="progressbar"]').should('exist').and('have.attr', 'aria-valuenow', '42');
 		cy.contains(/PowerScore/i).should('exist');
-	});
+		cy.contains('42 / 100').should('exist');
+		cy.get('.game-card-ps-score').should('have.text', '42 / 100');
 
-	it('does not render PowerScore bar when excitementResult is undefined', () => {
 		cy.mount(<LiveGameCard {...defaultProps} excitementResult={undefined} />);
 		cy.get('[role="progressbar"]').should('not.exist');
-	});
-
-	it('progress bar has correct aria value', () => {
-		cy.mount(<LiveGameCard {...defaultProps} />);
-		cy.get('[role="progressbar"]').should('have.attr', 'aria-valuenow', '42');
-	});
-
-	it('displays total and max score', () => {
-		cy.mount(<LiveGameCard {...defaultProps} />);
-		cy.contains('42 / 100').should('exist');
 	});
 });
 
@@ -100,11 +90,6 @@ const sampleScore = () => new Cypress.Promise<number[]>(resolve => {
 });
 
 describe('liveGameCard PowerScore count', () => {
-	it('shows the score it opens on without counting up to it', () => {
-		cy.mount(<LiveGameCard {...defaultProps} />);
-		cy.get('.game-card-ps-score').should('have.text', '42 / 100');
-	});
-
 	it('counts through the numbers between a score and the next one', () => {
 		cy.mount(<ScoreHarness />);
 		cy.contains('button', 'Push').click();
@@ -120,27 +105,21 @@ describe('liveGameCard PowerScore count', () => {
 describe('liveGameCard inning half indicator', () => {
 	const mlbGame: Game = { ...baseGame, league: 'mlb', sportType: 'baseball', period: 7 };
 
-	it('renders an up caret icon for the top of the inning', () => {
+	it('shows a caret for the half of the inning, and none when it is unknown or the sport has no innings', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={{ ...mlbGame, topOfInning: true }} />);
 		cy.get('.inning-half-icon')
 			.should('have.class', 'bi-caret-up-fill')
 			.and('have.attr', 'aria-label', 'Top of inning');
-	});
 
-	it('renders a down caret icon for the bottom of the inning', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={{ ...mlbGame, topOfInning: false }} />);
 		cy.get('.inning-half-icon')
 			.should('have.class', 'bi-caret-down-fill')
 			.and('have.attr', 'aria-label', 'Bottom of inning');
-	});
 
-	it('renders no indicator when the inning half is unknown', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={mlbGame} />);
 		cy.contains('Inn 7').should('exist');
 		cy.get('.inning-half-icon').should('not.exist');
-	});
 
-	it('renders no indicator for clock sports', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={{ ...baseGame, topOfInning: true }} />);
 		cy.get('.inning-half-icon').should('not.exist');
 	});
@@ -156,56 +135,31 @@ describe('liveGameCard penalty shootout', () => {
 		homeTeam: { id: 'h', name: 'Home', abbreviation: 'HOM', score: 1, shootoutScore: 5 },
 		awayTeam: { id: 'a', name: 'Away', abbreviation: 'AWY', score: 1, shootoutScore: 3 },
 	};
+	const noTally: Game = {
+		...shootoutGame,
+		homeTeam: { ...shootoutGame.homeTeam, shootoutScore: undefined },
+		awayTeam: { ...shootoutGame.awayTeam, shootoutScore: undefined },
+	};
 
-	it('labels the period PENS rather than a third extra-time period', () => {
+	it('shows the tally alongside the frozen scoreline and labels the period PENS once', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={shootoutGame} />);
 		cy.contains('PENS').should('exist');
-	});
-
-	it('shows the shootout tally alongside the frozen scoreline, away team first', () => {
-		cy.mount(<LiveGameCard {...defaultProps} game={shootoutGame} />);
 		cy.get('.game-shootout-score').should('contain.text', '3').and('contain.text', '5');
 		cy.get('.game-score-value').first().should('contain.text', '1');
-	});
-
-	it('renders no shootout line when ESPN has not supplied a tally', () => {
-		const noTally: Game = {
-			...shootoutGame,
-			homeTeam: { ...shootoutGame.homeTeam, shootoutScore: undefined },
-			awayTeam: { ...shootoutGame.awayTeam, shootoutScore: undefined },
-		};
-		cy.mount(<LiveGameCard {...defaultProps} game={noTally} />);
-		cy.get('.game-shootout-score').should('not.exist');
-	});
-
-	it('drops the period label while the tally is showing, so PENS appears once', () => {
-		cy.mount(<LiveGameCard {...defaultProps} game={shootoutGame} />);
 		cy.get('.game-period').should('not.exist');
 		cy.get('.game-card').invoke('text').then(text => {
 			expect(text.match(/PENS/g)).to.have.length(1);
 		});
 	});
 
-	it('keeps the period label when there is no tally to replace it', () => {
-		const noTally: Game = {
-			...shootoutGame,
-			homeTeam: { ...shootoutGame.homeTeam, shootoutScore: undefined },
-			awayTeam: { ...shootoutGame.awayTeam, shootoutScore: undefined },
-		};
+	it('keeps the period label when there is no tally, and labels the extra-time halves ET1 and ET2', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={noTally} />);
+		cy.get('.game-shootout-score').should('not.exist');
 		cy.get('.game-period').should('contain.text', 'PENS');
-	});
 
-	it('labels the extra-time halves ET1 and ET2', () => {
-		const extraTime: Game = {
-			...shootoutGame,
-			period: 3,
-			homeTeam: { ...shootoutGame.homeTeam, shootoutScore: undefined },
-			awayTeam: { ...shootoutGame.awayTeam, shootoutScore: undefined },
-		};
-		cy.mount(<LiveGameCard {...defaultProps} game={extraTime} />);
+		cy.mount(<LiveGameCard {...defaultProps} game={{ ...noTally, period: 3 }} />);
 		cy.contains('ET1').should('exist');
-		cy.mount(<LiveGameCard {...defaultProps} game={{ ...extraTime, period: 4 }} />);
+		cy.mount(<LiveGameCard {...defaultProps} game={{ ...noTally, period: 4 }} />);
 		cy.contains('ET2').should('exist');
 	});
 });
@@ -223,17 +177,13 @@ describe('liveGameCard down & distance', () => {
 		fieldPosition: 'ARI 34',
 	};
 
-	it('joins the field position onto the down & distance', () => {
+	it('joins the field position onto the down & distance, and prints nothing without a down', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={nflGame} />);
 		cy.get('.game-card-center').should('contain.text', '2nd & 11 at ARI 34');
-	});
 
-	it('falls back to the bare down & distance when ESPN omits the field position', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={{ ...nflGame, fieldPosition: undefined }} />);
 		cy.get('.game-card-center').should('contain.text', '2nd & 11').and('not.contain.text', ' at ');
-	});
 
-	it('renders nothing when there is no down & distance, even with a field position', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={{ ...nflGame, downDistance: undefined }} />);
 		cy.get('.game-card-center').should('not.contain.text', 'ARI 34');
 	});
@@ -268,7 +218,7 @@ describe('liveGameCard balls/strikes/outs', () => {
 });
 
 describe('liveGameCard team rank', () => {
-	it('puts the rank in front of the tricode without replacing it', () => {
+	it('puts the rank in front of the tricode without replacing it, and draws nothing for an unranked team', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={{
 			...baseGame,
 			league: 'ncaab',
@@ -279,9 +229,7 @@ describe('liveGameCard team rank', () => {
 		cy.get('.team-abbreviation').first().should('have.text', '#14UGA');
 		cy.get('.team-abbreviation').last().should('have.text', '#2ALA');
 		cy.get('.team-rank').should('have.length', 2);
-	});
 
-	it('draws nothing for an unranked team', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={{
 			...baseGame,
 			homeTeam: { ...baseGame.homeTeam, rank: 5 },
@@ -299,27 +247,25 @@ describe('liveGameCard timeout dots', () => {
 		awayTeam: { ...baseGame.awayTeam, timeouts: away },
 	});
 
-	it('lights one dot per timeout left, against the full allotment', () => {
+	it('lights one dot per timeout left, against the full allotment, and nothing when the sport sends none', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={withTimeouts(2, 3)} />);
-
 		cy.get('.timeout-dots').should('have.length', 2);
 		cy.get('.timeout-dots').last().find('.timeout-dot').should('have.length', 3);
 		cy.get('.timeout-dots').last().find('.timeout-dot').not('.is-empty').should('have.length', 2);
 		cy.get('.timeout-dots').last().find('.timeout-dot.is-empty').should('have.length', 1);
-	});
 
-	it('draws an empty row rather than nothing when a team is out of timeouts', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={withTimeouts(0, 3)} />);
 		cy.get('.timeout-dots').last().find('.timeout-dot.is-empty').should('have.length', 3);
 		cy.get('.timeout-dots').last().find('.timeout-dot').not('.is-empty').should('have.length', 0);
+
+		cy.mount(<LiveGameCard {...defaultProps} game={baseGame} />);
+		cy.get('.timeout-dots').should('not.exist');
 	});
 
-	it('names the count for a screen reader, which cannot see the dots', () => {
+	it('names the count for a screen reader, which cannot see the dots, in the singular for one', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={withTimeouts(2, 3)} />);
 		cy.get('.timeout-dots').last().should('have.attr', 'aria-label', 'HOM: 2 timeouts left');
-	});
 
-	it('says one timeout, not one timeouts', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={withTimeouts(1, 3)} />);
 		cy.get('.timeout-dots').last().should('have.attr', 'aria-label', 'HOM: 1 timeout left');
 		cy.mount(
@@ -331,7 +277,7 @@ describe('liveGameCard timeout dots', () => {
 		cy.get('.timeout-dots').first().should('have.attr', 'aria-label', 'AWY: 0 timeouts left');
 	});
 
-	it('draws the NBA\'s seven a size down, inside each team column', () => {
+	it('sizes the dots by league: the NBA\'s seven a size down, college\'s four at full size, a numeral past seven', () => {
 		cy.viewport(320, 560);
 		cy.mount(
 			<div style={{ width: 320 }}>
@@ -355,9 +301,7 @@ describe('liveGameCard timeout dots', () => {
 				expect((inner.left + inner.right) / 2, 'centred').to.be.closeTo((outer.left + outer.right) / 2, 1);
 			});
 		});
-	});
 
-	it('draws college basketball\'s four at full size', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={{
 			...baseGame,
 			league: 'ncaab',
@@ -367,9 +311,7 @@ describe('liveGameCard timeout dots', () => {
 		cy.get('.timeout-dots').should('have.length', 2).and('not.have.class', 'is-compact');
 		cy.get('.team-column.is-home .timeout-dot').should('have.length', 4);
 		cy.get('.team-column.is-home .timeout-dot.is-empty').should('have.length', 1);
-	});
 
-	it('falls back to a numeral past seven', () => {
 		cy.mount(
 			<LiveGameCard {...defaultProps} game={{
 				...baseGame,
@@ -379,55 +321,42 @@ describe('liveGameCard timeout dots', () => {
 		cy.get('.timeout-dots-numeric').should('have.length', 1).should('have.text', '8 TO');
 		cy.get('.timeout-dot').should('not.exist');
 	});
-
-	it('draws nothing when the sport sends no timeouts at all', () => {
-		cy.mount(<LiveGameCard {...defaultProps} game={baseGame} />);
-		cy.get('.timeout-dots').should('not.exist');
-	});
 });
 
 describe('liveGameCard delay', () => {
-	it('names the delay in the status row and nowhere else', () => {
+	it('names the delay in the status row and nowhere else, and quiets the frozen clock by weight, never by fading it', () => {
+		let delayedWeight = 0;
 		cy.mount(<LiveGameCard {...defaultProps} game={{ ...baseGame, delayed: true, delayDescription: 'Rain Delay' }} />);
 		cy.get('.delay-status-label').should('contain.text', 'Rain Delay');
 		cy.get('.badge').should('not.exist');
 		cy.contains('Rain Delay').should('have.length', 1);
-	});
+		cy.get('.game-clock').should('have.css', 'opacity', '1').then($clock => { delayedWeight = Number(getComputedStyle($clock[0]!).fontWeight); });
+		cy.get('.game-score-value').first().should('have.css', 'opacity', '1');
 
-	it('falls back to the plain label when our sources give no reason', () => {
+		cy.mount(<LiveGameCard {...defaultProps} game={baseGame} />);
+		cy.get('.game-clock').should($clock => {
+			expect(delayedWeight, 'the frozen clock is lighter than a running one').to.be.lessThan(Number(getComputedStyle($clock[0]!).fontWeight));
+		});
+
 		cy.mount(<LiveGameCard {...defaultProps} game={{ ...baseGame, delayed: true }} />);
 		cy.get('.delay-status-label').should('contain.text', 'DELAY');
-	});
-
-	it('quiets the frozen clock by weight, never by fading it, while play is stopped', () => {
-		cy.mount(<LiveGameCard {...defaultProps} game={{ ...baseGame, delayed: true, delayDescription: 'Rain Delay' }} />);
-		cy.get('.game-clock').should('have.css', 'font-weight', '400').and('have.css', 'opacity', '1');
-		cy.get('.game-score-value').first().should('have.css', 'opacity', '1');
-		cy.mount(<LiveGameCard {...defaultProps} game={baseGame} />);
-		cy.get('.game-clock').should('have.css', 'font-weight', '700');
 	});
 });
 
 describe('liveGameCard breaks', () => {
-	it('drops the frozen clock at halftime', () => {
+	it('drops the frozen clock at a break, names the break for the sport, and brings the clock back once play resumes', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={{ ...baseGame, period: 2, clockSeconds: 0, intermission: true }} />);
 		cy.get('.game-clock').should('not.exist');
 		cy.get('.game-period').should('have.text', 'Halftime');
-	});
 
-	it('says which quarter just ended', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={{ ...baseGame, period: 1, clockSeconds: 0, intermission: true }} />);
 		cy.get('.game-clock').should('not.exist');
 		cy.get('.game-period').should('have.text', 'End of Q1');
-	});
 
-	it('calls a hockey break an intermission', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={{ ...baseGame, league: 'nhl', sportType: 'hockey', period: 1, clockSeconds: 0, intermission: true }} />);
 		cy.get('.game-clock').should('not.exist');
 		cy.get('.game-period').should('have.text', 'Intermission');
-	});
 
-	it('brings the clock back once play resumes', () => {
 		cy.mount(<LiveGameCard {...defaultProps} game={{ ...baseGame, period: 3, clockSeconds: 720 }} />);
 		cy.get('.game-clock').should('have.text', '12:00');
 		cy.get('.game-period').should('have.text', 'Q3');

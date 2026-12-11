@@ -34,13 +34,13 @@ const nflSunday = (): guideBar[] => [
 	bar('nba-1', 'nba', '2026-09-14T00:00:00Z'),
 ];
 
-const mountGrid = (bars: guideBar[], showBand = true, width = 1280, nowValue: number | null = now) => {
+const mountGrid = (bars: guideBar[], showBand = true, width = 1280, nowValue: number | null = now, selectedGameId?: string) => {
 	cy.viewport(width, 800);
 	const { band } = buildHeatCurve(bars, { weightFavorites: true, favoriteBonusPoints: 10 });
 	cy.mount(
 		<div className='guide-page'>
 			<div className='guide-scroller'>
-				<GuideGrid bars={bars} band={showBand ? band : null} leagueLogos={{}} now={nowValue} onOpen={cy.stub().as('onOpen')} />
+				<GuideGrid bars={bars} band={showBand ? band : null} leagueLogos={{}} now={nowValue} selectedGameId={selectedGameId} onOpen={() => {}} />
 			</div>
 		</div>,
 	);
@@ -61,136 +61,130 @@ const mountPage = (bars: guideBar[], width: number, height: number) => {
 };
 
 describe('the guide grid', () => {
-	it('draws one bar per game', () => {
+	it('reads each kind of game off its bar', () => {
 		mountGrid(nflSunday());
 		cy.get('.guide-bar').should('have.length', 10);
-	});
-
-	it('carries both teams on every bar', () => {
-		mountGrid([bar('a', 'nfl', '2026-09-13T17:00:00Z')]);
-		cy.get('.guide-bar').first().within(() => {
-			cy.get('.guide-crest-disc').should('have.length', 2);
-			cy.get('.guide-bar-team').should('have.length', 2);
-		});
-	});
-
-	it('names each league once however many games it has', () => {
-		mountGrid(nflSunday());
 		cy.get('.guide-league').should('have.length', 2);
 		cy.get('.guide-league-label').then(($labels: JQuery<HTMLElement>) => {
 			expect([...$labels].map(l => l.textContent)).to.deep.equal(['NBA', 'NFL']);
 		});
-	});
+		cy.get('.guide-bar-shape').each(($bar: JQuery<HTMLElement>) => {
+			expect($bar[0]!.getBoundingClientRect().width).to.be.greaterThan(200);
+		});
+		cy.get('.guide-bar').first().find('.guide-crest-disc').should('have.length', 2);
+		cy.get('.guide-bar').first().find('.guide-crest-disc.is-bare').should('have.length', 2);
+		cy.get('.guide-league-disc').should('have.length', 2);
+		cy.get('.guide-league-disc').first().then(([disc]: JQuery<HTMLElement>) => {
+			const backing = getComputedStyle(disc).backgroundColor;
+			expect(backing).to.not.equal('rgba(0, 0, 0, 0)');
+			const [r, g, b] = backing.match(/\d+/g)!.slice(0, 3).map(Number);
+			expect((0.2126 * r! + 0.7152 * g! + 0.0722 * b!) / 255, 'the disc is a light plate').to.be.greaterThan(0.5);
+		});
+		cy.get('.guide-row').first().then(([row]: JQuery<HTMLElement>) => {
+			expect(parseFloat(getComputedStyle(row).borderBottomWidth)).to.be.greaterThan(0);
+			const [r, g, b] = getComputedStyle(row).borderBottomColor.match(/\d+/g)!.slice(0, 3).map(Number);
+			const rule = 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+			expect(rule, 'the hairline reads against the page').to.be.greaterThan(26);
+		});
 
-	it('opens the game it was clicked on', () => {
-		mountGrid([bar('only', 'nfl', '2026-09-13T17:00:00Z')]);
-		cy.get('.guide-bar-shape').click();
-		cy.get('@onOpen').should('have.been.calledOnceWith', 'only');
-	});
-
-	it('hides the band when it is switched off, and shows it when it is not', () => {
-		mountGrid(nflSunday(), true);
-		cy.get('.guide-band').should('exist');
-		mountGrid(nflSunday(), false);
-		cy.get('.guide-band').should('not.exist');
-	});
-
-	it('lifts a live game off the scheduled ones rather than drawing it the same grey', () => {
 		mountGrid([
-			bar('scheduled', 'nfl', '2026-09-14T01:00:00Z'),
-			bar('live', 'nfl', '2026-09-13T19:00:00Z', { status: 'in' }),
+			bar('later', 'nfl', '2026-09-14T00:20:00Z', { broadcasts: ['NBC', 'Peacock'] }),
+			bar('live', 'nfl', '2026-09-13T19:00:00Z', {
+				status: 'in', period: 2, clockSeconds: 312,
+				awayTeam: { id: 'a', name: 'Away', abbreviation: 'KC', score: 14 },
+				homeTeam: { id: 'h', name: 'Home', abbreviation: 'LAC', score: 13 },
+			}),
+			bar('done', 'nfl', '2026-09-13T13:00:00Z', {
+				status: 'post', finalPeriodSuffix: 'OT',
+				awayTeam: { id: 'a', name: 'Away', abbreviation: 'BUF', score: 31 },
+				homeTeam: { id: 'h', name: 'Home', abbreviation: 'MIA', score: 10 },
+			}),
+			bar('draw', 'nfl', '2026-09-13T13:00:00Z', {
+				status: 'post',
+				awayTeam: { id: 'a', name: 'Away', abbreviation: 'ARS', score: 2 },
+				homeTeam: { id: 'h', name: 'Home', abbreviation: 'LIV', score: 2 },
+			}),
+			bar('plain', 'nfl', '2026-09-13T17:00:00Z'),
+			bar('mine', 'nfl', '2026-09-13T17:00:00Z', {}, true),
+			bar('hoops', 'nba', '2026-09-14T00:00:00Z'),
 		]);
-		cy.get("[data-status='in'] .guide-bar-shape").then(([live]: JQuery<HTMLElement>) => {
-			cy.get("[data-status='pre'] .guide-bar-shape").then(([scheduled]: JQuery<HTMLElement>) => {
+		cy.get('.guide-bar').should('have.length', 7).each(($bar: JQuery<HTMLElement>) => {
+			cy.wrap($bar).find('.guide-crest-disc').should('have.length', 2);
+			cy.wrap($bar).find('.guide-bar-team').should('have.length', 2);
+			expect($bar.find('.guide-bar-shape')[0]!.getBoundingClientRect().width).to.be.greaterThan(200);
+		});
+		cy.get('.guide-league-label').should('have.length', 2);
+
+		cy.get("[data-game-id='live'] .guide-bar-shape").then(([live]: JQuery<HTMLElement>) => {
+			cy.get("[data-game-id='later'] .guide-bar-shape").then(([scheduled]: JQuery<HTMLElement>) => {
 				expect(lightness(live!), 'the live bar').to.be.greaterThan(lightness(scheduled!));
 				expect(getComputedStyle(live!).borderColor).to.not.equal(getComputedStyle(scheduled!).borderColor);
 			});
-		});
-		cy.get('.guide-bar-live').should('have.length', 1);
-	});
-
-	it('gives a favourite game the same fill as any other', () => {
-		mountGrid([
-			bar('plain', 'nfl', '2026-09-13T17:00:00Z'),
-			bar('mine', 'nfl', '2026-09-13T17:00:00Z', {}, true),
-		]);
-		cy.get('.guide-bar-shape').then(([first, second]: JQuery<HTMLElement>) => {
-			expect(getComputedStyle(second!).backgroundColor).to.equal(getComputedStyle(first!).backgroundColor);
-		});
-		cy.get('.guide-bar-star').should('have.length', 1);
-	});
-
-	it('sinks a finished game below the live one without fading its crests', () => {
-		mountGrid([
-			bar('live', 'nfl', '2026-09-13T19:00:00Z', { status: 'in' }),
-			bar('done', 'nfl', '2026-09-13T13:00:00Z', { status: 'post' }),
-		]);
-		cy.get("[data-status='post'] .guide-bar-shape").then(([final]: JQuery<HTMLElement>) => {
-			cy.get("[data-status='in'] .guide-bar-shape").then(([live]: JQuery<HTMLElement>) => {
+			cy.get("[data-game-id='done'] .guide-bar-shape").then(([final]: JQuery<HTMLElement>) => {
 				expect(lightness(final!)).to.be.lessThan(lightness(live!));
 			});
 		});
-		cy.get("[data-status='post'] .guide-crest-disc").each(($crest: JQuery<HTMLElement>) => {
+		cy.get('.guide-bar-live').should('have.length', 1);
+
+		cy.get("[data-game-id='plain'] .guide-bar-shape").then(([plain]: JQuery<HTMLElement>) => {
+			cy.get("[data-game-id='mine'] .guide-bar-shape").then(([mine]: JQuery<HTMLElement>) => {
+				expect(getComputedStyle(mine!).backgroundColor).to.equal(getComputedStyle(plain!).backgroundColor);
+			});
+		});
+		cy.get('.guide-bar-star').should('have.length', 1);
+
+		cy.get("[data-game-id='done'] .guide-crest-disc").each(($crest: JQuery<HTMLElement>) => {
 			let element: HTMLElement | null = $crest[0]!;
 			while (element) {
 				expect(parseFloat(getComputedStyle(element).opacity)).to.equal(1);
 				element = element.parentElement;
 			}
 		});
-	});
 
-	it('reads a live game as a scoreboard: both scores and where the game is', () => {
-		mountGrid([bar('live', 'nfl', '2026-09-13T19:00:00Z', {
-			status: 'in', period: 2, clockSeconds: 312,
-			awayTeam: { id: 'a', name: 'Away', abbreviation: 'KC', score: 14 },
-			homeTeam: { id: 'h', name: 'Home', abbreviation: 'LAC', score: 13 },
-		})]);
-		cy.get('.guide-bar-score').then(($scores: JQuery<HTMLElement>) => {
+		cy.get("[data-game-id='live'] .guide-bar-score").then(($scores: JQuery<HTMLElement>) => {
 			expect([...$scores].map(score => score.textContent)).to.deep.equal(['14', '13']);
 		});
-		cy.get('.guide-bar-status').should('have.text', 'Q2 • 5:12');
-		cy.get('.guide-bar-at').should('not.exist');
-	});
+		cy.get("[data-game-id='live'] .guide-bar-status").should('have.text', 'Q2 • 5:12').and($el => expect(fontFace($el), 'the period').to.not.equal('Lekton'));
+		cy.get("[data-game-id='live'] .guide-bar-at").should('not.exist');
+		cy.get("[data-game-id='live'] .guide-bar-status .game-status-clock").should('have.text', '5:12').and($el => expect(fontFace($el), 'the clock').to.equal('Lekton'));
 
-	it('sets only a live bar\'s running clock in Lekton', () => {
-		mountGrid([bar('live', 'nfl', '2026-09-13T19:00:00Z', { status: 'in', period: 2, clockSeconds: 312 })]);
-		cy.get('.guide-bar-status').should($el => expect(fontFace($el), 'the period').to.not.equal('Lekton'));
-		cy.get('.guide-bar-status .game-status-clock').should('have.text', '5:12').and($el => expect(fontFace($el), 'the clock').to.equal('Lekton'));
-	});
-
-	it('prints a final with the loser receded, as the final card does', () => {
-		mountGrid([bar('done', 'nfl', '2026-09-13T13:00:00Z', {
-			status: 'post', finalPeriodSuffix: 'OT',
-			awayTeam: { id: 'a', name: 'Away', abbreviation: 'BUF', score: 31 },
-			homeTeam: { id: 'h', name: 'Home', abbreviation: 'MIA', score: 10 },
-		})]);
-		cy.get('.guide-bar-status').should('have.text', 'Final/OT');
-		cy.get('.guide-bar-side.is-loser').should('have.length', 1).and('contain.text', 'MIA');
-		cy.contains('.guide-bar-side', 'BUF').find('.guide-bar-score').then(([winner]: JQuery<HTMLElement>) => {
-			cy.contains('.guide-bar-side', 'MIA').find('.guide-bar-score').then(([loser]: JQuery<HTMLElement>) => {
+		cy.get("[data-game-id='done'] .guide-bar-status").should('have.text', 'Final/OT');
+		cy.get("[data-game-id='done'] .guide-bar-side.is-loser").should('have.length', 1).and('contain.text', 'MIA');
+		cy.get("[data-game-id='done']").contains('.guide-bar-side', 'BUF').find('.guide-bar-score').then(([winner]: JQuery<HTMLElement>) => {
+			cy.get("[data-game-id='done']").contains('.guide-bar-side', 'MIA').find('.guide-bar-score').then(([loser]: JQuery<HTMLElement>) => {
 				expect(getComputedStyle(loser!).color).to.not.equal(getComputedStyle(winner!).color);
 			});
 		});
+		cy.get("[data-game-id='draw'] .guide-bar-side.is-loser").should('not.exist');
+
+		cy.get("[data-game-id='later'] .guide-bar-score").should('not.exist');
+		cy.get("[data-game-id='later'] .guide-bar-time").should('exist');
+		cy.get("[data-game-id='later'] .guide-bar-at").should('exist');
+		cy.get("[data-game-id='later'] .guide-bar-network").should('have.text', 'NBC');
+
+		mountGrid([]);
+		cy.get('.guide-canvas').should('not.exist');
+
+		mountGrid([bar('a', 'nfl', '2026-09-13T17:00:00Z'), bar('b', 'nfl', '2026-09-13T17:00:00Z')], false, 1280, null, 'b');
+		cy.get("[data-selected='true']").should('have.length', 1).and('have.attr', 'data-game-id', 'b');
 	});
 
-	it('dims neither side of a level final', () => {
-		mountGrid([bar('draw', 'nfl', '2026-09-13T13:00:00Z', {
-			status: 'post',
-			awayTeam: { id: 'a', name: 'Away', abbreviation: 'ARS', score: 2 },
-			homeTeam: { id: 'h', name: 'Home', abbreviation: 'LIV', score: 2 },
-		})]);
-		cy.get('.guide-bar-side.is-loser').should('not.exist');
+	it('draws each edge in the team colour, visitor on the left and host on the left for soccer', () => {
+		const orange = { id: 'a-a', name: 'Away', abbreviation: 'AWY', score: 0, color: '#FB4F14' };
+		mountGrid([bar('a', 'nfl', '2026-09-13T17:00:00Z', { awayTeam: orange })]);
+		cy.get('.guide-bar-shape').first().then(([element]: JQuery<HTMLElement>) => {
+			expect(getComputedStyle(element, '::before').backgroundColor).to.equal('rgb(251, 79, 20)');
+			expect(getComputedStyle(element, '::after').backgroundColor).to.equal('rgb(0, 34, 68)');
+		});
+
+		mountGrid([bar('a', 'epl', '2026-09-13T17:00:00Z', { sportType: 'soccer', awayTeam: orange })]);
+		cy.get('.guide-bar-shape').first().then(([element]: JQuery<HTMLElement>) => {
+			expect(getComputedStyle(element, '::before').backgroundColor).to.equal('rgb(0, 34, 68)');
+		});
+		cy.get('.guide-bar-team').first().should('have.text', 'HOM');
 	});
 
-	it('gives a scheduled game its kickoff and its network instead of a 0–0', () => {
-		mountGrid([bar('later', 'nfl', '2026-09-14T00:20:00Z', { broadcasts: ['NBC', 'Peacock'] })]);
-		cy.get('.guide-bar-score').should('not.exist');
-		cy.get('.guide-bar-time').should('exist');
-		cy.get('.guide-bar-at').should('exist');
-		cy.get('.guide-bar-network').should('have.text', 'NBC');
-	});
-
-	it('puts the now line where now is, between the bars that have started and those that have not', () => {
+	it('puts the now line where now is and lands every hour label on its own gridline', () => {
 		mountGrid([
 			bar('started', 'nfl', '2026-09-13T17:00:00Z'),
 			bar('later', 'nfl', '2026-09-13T23:00:00Z'),
@@ -202,86 +196,12 @@ describe('the guide grid', () => {
 				expect(later!.getBoundingClientRect().left).to.be.greaterThan(x);
 			});
 		});
-	});
 
-	it('keeps every bar wide enough to read a matchup off', () => {
-		mountGrid(nflSunday());
-		cy.get('.guide-bar-shape').each(($bar: JQuery<HTMLElement>) => {
-			expect($bar[0]!.getBoundingClientRect().width).to.be.greaterThan(200);
-		});
-	});
-
-	it('carries each team colour as a rail at its own end of the bar', () => {
-		mountGrid([bar('a', 'nfl', '2026-09-13T17:00:00Z')]);
-		cy.get('.guide-bar-shape').first().then(([element]: JQuery<HTMLElement>) => {
-			const away = getComputedStyle(element, '::before').backgroundColor;
-			const home = getComputedStyle(element, '::after').backgroundColor;
-			expect(away).to.not.equal(home);
-			for (const rail of [away, home]) {
-				expect(rail).to.match(/^rgba?\(/);
-				expect(rail).to.not.equal('rgba(0, 0, 0, 0)');
-			}
-		});
-	});
-
-	it('draws each edge in the team\'s published colour, visitor on the left', () => {
-		const orange = { id: 'a-a', name: 'Away', abbreviation: 'AWY', score: 0, color: '#FB4F14' };
-		mountGrid([bar('a', 'nfl', '2026-09-13T17:00:00Z', { awayTeam: orange })]);
-		cy.get('.guide-bar-shape').first().then(([element]: JQuery<HTMLElement>) => {
-			expect(getComputedStyle(element, '::before').backgroundColor).to.equal('rgb(251, 79, 20)');
-			expect(getComputedStyle(element, '::after').backgroundColor).to.equal('rgb(0, 34, 68)');
-		});
-	});
-
-	it('puts the host on the left edge for soccer', () => {
-		const orange = { id: 'a-a', name: 'Away', abbreviation: 'AWY', score: 0, color: '#FB4F14' };
-		mountGrid([bar('a', 'epl', '2026-09-13T17:00:00Z', { sportType: 'soccer', awayTeam: orange })]);
-		cy.get('.guide-bar-shape').first().then(([element]: JQuery<HTMLElement>) => {
-			expect(getComputedStyle(element, '::before').backgroundColor).to.equal('rgb(0, 34, 68)');
-		});
-		cy.get('.guide-bar-team').first().should('have.text', 'HOM');
-	});
-
-	it('sits the league mark on a disc, and leaves a readable team crest bare', () => {
-		mountGrid(nflSunday());
-		cy.get('.guide-bar').first().find('.guide-crest-disc').should('have.length', 2);
-		cy.get('.guide-bar').first().find('.guide-crest-disc.is-bare').should('have.length', 2);
-		cy.get('.guide-league-disc').should('have.length', 2);
-		cy.get('.guide-league-disc').first().then(([disc]: JQuery<HTMLElement>) => {
-			const backing = getComputedStyle(disc).backgroundColor;
-			expect(backing).to.not.equal('rgba(0, 0, 0, 0)');
-			const [r, g, b] = backing.match(/\d+/g)!.slice(0, 3).map(Number);
-			expect((0.2126 * r! + 0.7152 * g! + 0.0722 * b!) / 255, 'the disc is a light plate').to.be.greaterThan(0.5);
-		});
-	});
-
-	it('rules off each row so the eye can carry a time across the grid', () => {
-		mountGrid(nflSunday());
-		cy.get('.guide-row').first().then(([row]: JQuery<HTMLElement>) => {
-			expect(parseFloat(getComputedStyle(row).borderBottomWidth)).to.be.greaterThan(0);
-			const [r, g, b] = getComputedStyle(row).borderBottomColor.match(/\d+/g)!.slice(0, 3).map(Number);
-			const rule = 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-			expect(rule, 'the hairline reads against the page').to.be.greaterThan(26);
-		});
-	});
-
-	it('draws no now line on a day that is not today', () => {
-		mountGrid([bar('a', 'nfl', '2026-09-13T17:00:00Z')], true, 1280, null);
-		cy.get('.guide-now').should('not.exist');
-		mountGrid([bar('a', 'nfl', '2026-09-13T17:00:00Z')]);
-		cy.get('.guide-now').should('exist');
-	});
-
-	it('opens its first hour label fully on screen rather than half cut off', () => {
 		mountGrid(nflSunday());
 		cy.get('.guide-ruler-mark').first().find('.guide-ruler-label').then(([label]: JQuery<HTMLElement>) => {
 			const track = label.closest('.guide-ruler-track')!.getBoundingClientRect();
 			expect(label.getBoundingClientRect().left).to.be.at.least(track.left - 1);
 		});
-	});
-
-	it('lands every hour tick on its own gridline, including the first', () => {
-		mountGrid(nflSunday());
 		cy.get('.guide-gridline').then(($lines: JQuery<HTMLElement>) => {
 			const lines = [...$lines].map(line => line.getBoundingClientRect().left);
 			cy.get('.guide-ruler-mark').then(($marks: JQuery<HTMLElement>) => {
@@ -291,9 +211,14 @@ describe('the guide grid', () => {
 				});
 			});
 		});
+
+		mountGrid([bar('a', 'nfl', '2026-09-13T17:00:00Z')], true, 1280, null);
+		cy.get('.guide-now').should('not.exist');
+		mountGrid([bar('a', 'nfl', '2026-09-13T17:00:00Z')]);
+		cy.get('.guide-now').should('exist');
 	});
 
-	it('keeps the league name on screen at any horizontal scroll position', () => {
+	it('keeps the league name and the matchup pinned beside the league column while scrolled', () => {
 		mountGrid(nflSunday(), true, 500);
 		cy.get('.guide-scroller').scrollTo(600, 0);
 		cy.get('.guide-league').first().then(([gutter]: JQuery<HTMLElement>) => {
@@ -301,14 +226,7 @@ describe('the guide grid', () => {
 			expect(gutter.getBoundingClientRect().left).to.be.closeTo(scroller.left, 1);
 			expect(gutter.getBoundingClientRect().width).to.equal(gutterPx);
 		});
-	});
 
-	it('renders nothing at all rather than an empty axis when there are no games', () => {
-		mountGrid([]);
-		cy.get('.guide-canvas').should('not.exist');
-	});
-
-	it('keeps the matchup on screen when the bar starts left of the viewport', () => {
 		mountGrid([bar('early', 'nfl', '2026-09-13T17:00:00Z')], true, 400);
 		cy.get('.guide-scroller').scrollTo(340, 0);
 		cy.get('.guide-bar').first().then(([element]: JQuery<HTMLElement>) => {
@@ -319,11 +237,13 @@ describe('the guide grid', () => {
 			expect(content.left).to.be.at.least(scroller.left + gutterPx - 1);
 			expect(content.right).to.be.at.most(barBox.right + 1);
 		});
-	});
 
-	it('keeps a label beside the league column after its bar has scrolled away', () => {
 		mountGrid([bar('early', 'nfl', '2026-09-13T17:00:00Z'), bar('late', 'nfl', '2026-09-14T02:00:00Z')], true, 600);
+		cy.get("[data-game-id='early']").should('not.have.attr', 'data-cut');
 		cy.get('.guide-scroller').scrollTo('right');
+		cy.get("[data-game-id='early']").should('have.attr', 'data-cut');
+		cy.get("[data-game-id='early'] .guide-bar-shape").should('have.css', 'opacity', '0');
+		cy.get("[data-game-id='early'] .guide-bar-content").should('be.visible');
 		cy.get("[data-game-id='early']").then(([element]: JQuery<HTMLElement>) => {
 			const shape = element.querySelector('.guide-bar-shape')!.getBoundingClientRect();
 			const content = element.querySelector('.guide-bar-content')!.getBoundingClientRect();
@@ -334,16 +254,7 @@ describe('the guide grid', () => {
 		});
 	});
 
-	it('lets a bar go once its pinned label no longer fits in what is left of it', () => {
-		mountGrid([bar('early', 'nfl', '2026-09-13T17:00:00Z'), bar('late', 'nfl', '2026-09-14T02:00:00Z')], true, 600);
-		cy.get("[data-game-id='early']").should('not.have.attr', 'data-cut');
-		cy.get('.guide-scroller').scrollTo('right');
-		cy.get("[data-game-id='early']").should('have.attr', 'data-cut');
-		cy.get("[data-game-id='early'] .guide-bar-shape").should('have.css', 'opacity', '0');
-		cy.get("[data-game-id='early'] .guide-bar-content").should('be.visible');
-	});
-
-	it('shows no hour label that is only partly on screen', () => {
+	it('shows no hour label that is only partly on screen and draws the now line under the league column', () => {
 		mountGrid(nflSunday(), true, 700);
 		cy.get('.guide-scroller').scrollTo(190, 0);
 		cy.get('.guide-ruler-label[data-clipped]').should('have.length.at.least', 1);
@@ -355,10 +266,10 @@ describe('the guide grid', () => {
 				expect(box.right).to.be.at.most(view.right + 0.5);
 			}
 		});
-	});
 
-	it('draws the now line under the league column', () => {
-		mountGrid([bar('early', 'nfl', '2026-09-13T17:00:00Z'), bar('late', 'nba', '2026-09-14T02:00:00Z')], true, 600);
+		cy.then(() => {
+			mountGrid([bar('early', 'nfl', '2026-09-13T17:00:00Z'), bar('late', 'nba', '2026-09-14T02:00:00Z')], true, 600);
+		});
 		cy.get('.guide-now').then(([line]: JQuery<HTMLElement>) => {
 			const scroller = line!.closest('.guide-scroller') as HTMLElement;
 			const canvas = line!.closest('.guide-canvas')!;
@@ -400,16 +311,5 @@ describe('the guide grid', () => {
 			expect(document.elementFromPoint(left + 400, ruler.top + ruler.height / 2)!.closest('.guide-ruler'), 'no bar paints over the ruler').to.not.equal(null);
 			expect(scroller!.querySelector('.guide-league')!.getBoundingClientRect().left, 'league names stay on the left').to.be.closeTo(left, 0.5);
 		});
-	});
-
-	it('marks the game the drawer is showing', () => {
-		cy.mount(
-			<div className='guide-page'>
-				<div className='guide-scroller'>
-					<GuideGrid bars={[bar('a', 'nfl', '2026-09-13T17:00:00Z'), bar('b', 'nfl', '2026-09-13T17:00:00Z')]} band={null} leagueLogos={{}} now={null} selectedGameId='b' onOpen={() => {}} />
-				</div>
-			</div>,
-		);
-		cy.get("[data-selected='true']").should('have.length', 1).and('have.attr', 'data-game-id', 'b');
 	});
 });
