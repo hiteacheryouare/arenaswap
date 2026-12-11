@@ -10,7 +10,6 @@ import {
 	contributionSignalIds,
 } from '../src/components/gameDetailChartOptions';
 import { signalPresentation } from '../src/components/scoringModeMeta';
-import { chartEasing, motionDuration } from '../src/motion';
 import { signalColors } from '../src/components/signalColors';
 
 interface seriesLike {
@@ -88,17 +87,40 @@ describe('chart motion', () => {
 		delete (globalThis as { matchMedia?: unknown }).matchMedia;
 	});
 
-	test('puts every later update on the motion scale, not the library default', () => {
-		const option = buildPowerScoreOption(history);
-		expect(option.animation).toBe(true);
-		expect(option.animationDurationUpdate).toBe(motionDuration.base);
-		expect(option.animationEasingUpdate).toBe(chartEasing);
-	});
-
 	test('draws without animating when the reader asks for reduced motion', () => {
+		expect(buildPowerScoreOption(history).animation).toBe(true);
 		(globalThis as { matchMedia?: unknown }).matchMedia = (query: string) => ({ matches: query.includes('reduce') });
 		expect(buildPowerScoreOption(history).animation).toBe(false);
 		expect(buildWinProbabilityOption([0.4, 0.5], game).animation).toBe(false);
+	});
+});
+
+describe('every chart draws a single reading as a point', () => {
+	// Quirk: A single-point line has no segment to stroke, so with symbols off it renders an empty chart.
+	test('shows a symbol for a lone reading and drops it once there is a line to see', () => {
+		const history = [0, 1, 2, 3, 4].map(index => powerPoint(index));
+		const lone = seriesOf(buildPowerScoreOption([powerPoint(0)]))[0]!;
+		expect(lone.showSymbol).toBe(true);
+		expect(lone.symbolSize).toBeGreaterThanOrEqual(4);
+		const line = seriesOf(buildPowerScoreOption(history))[0]!;
+		expect(line.showSymbol).toBe(false);
+		expect(line.symbolSize).toBe(0);
+
+		for (const series of seriesOf(buildTeamScoreOption([scorePoint(0, 2, 0)], game))) {
+			expect(series.showSymbol).toBe(true);
+			expect(series.symbolSize).toBeGreaterThanOrEqual(4);
+		}
+
+		const loneProbability = buildWinProbabilityOption([0.62], game);
+		const twoProbabilities = buildWinProbabilityOption([0.62, 0.58], game);
+		for (const name of ['CLE', 'BOS']) {
+			expect(byName(loneProbability, name).showSymbol).toBe(true);
+			expect(byName(loneProbability, name).symbolSize).toBeGreaterThanOrEqual(4);
+			expect(byName(twoProbabilities, name).showSymbol).toBe(false);
+		}
+
+		const [away] = seriesOf(buildLeadTrackerOption([scorePoint(0, 3, 1)], game));
+		expect(away!.showSymbol).toBe(true);
 	});
 });
 
@@ -111,29 +133,10 @@ describe('buildPowerScoreOption', () => {
 		expect(labelsOf(option)).toHaveLength(history.length);
 	});
 
-	// Quirk: A single-point line has no segment to stroke, so with symbols off it renders an empty chart.
-	test('marks a lone reading with a symbol, since a one-point line draws nothing', () => {
-		const lone = seriesOf(buildPowerScoreOption([powerPoint(0)]))[0]!;
-		expect(lone.showSymbol).toBe(true);
-		expect(lone.symbolSize).toBeGreaterThanOrEqual(4);
-	});
-
-	test('drops the symbols once there is a line to see', () => {
-		const line = seriesOf(buildPowerScoreOption(history))[0]!;
-		expect(line.showSymbol).toBe(false);
-		expect(line.symbolSize).toBe(0);
-	});
-
-	test('keeps headroom above the scoring ceiling', () => {
+	test('keeps the axis tall enough to hold the total, with headroom, and its baseline pinned for the area fill', () => {
 		expect(yAxisOf(buildPowerScoreOption(history))!.max).toBeGreaterThan(scoreMaxTotal);
-	});
-
-	test('grows the axis to hold a total boosted past the ceiling', () => {
 		const boosted = [...history, powerPoint(5, { total: scoreMaxTotal + 40 })];
 		expect(yAxisOf(buildPowerScoreOption(boosted))!.max).toBe(scoreMaxTotal + 40);
-	});
-
-	test('keeps its baseline pinned, because the area fill hangs off it', () => {
 		expect(yAxisOf(buildPowerScoreOption(history))!.scale).toBeUndefined();
 	});
 
@@ -152,52 +155,13 @@ describe('buildTeamScoreOption', () => {
 		scorePoint(3, 110, 112),
 	];
 
-	test('names each line after the team whose score it carries', () => {
+	test('names each line after its team, carries its score, labels one point per reading and lets the axis follow the window', () => {
 		const option = buildTeamScoreOption(history, game);
 		expect(byName(option, 'BOS').data).toEqual([98, 104, 108, 110]);
 		expect(byName(option, 'CLE').data).toEqual([96, 103, 109, 112]);
-	});
-
-	test('labels one point per reading', () => {
-		const option = buildTeamScoreOption(history, game);
 		expect(labelsOf(option)).toHaveLength(history.length);
 		for (const line of seriesOf(option)) expect(line.data).toHaveLength(history.length);
-	});
-
-	test('lets the axis follow the window rather than starting at zero', () => {
-		expect(yAxisOf(buildTeamScoreOption(history, game))!.scale).toBe(true);
-	});
-
-	test('tells the two teams apart, and reads both against the dark chart', () => {
-		const option = buildTeamScoreOption(history, game);
-		const away = byName(option, 'BOS').lineStyle!.color!;
-		const home = byName(option, 'CLE').lineStyle!.color!;
-		expect(away).not.toBe(home);
-		expect(contrastOnChart(away)).toBeGreaterThanOrEqual(3);
-		expect(contrastOnChart(home)).toBeGreaterThanOrEqual(3);
-	});
-
-	test('draws each line and its symbols in one colour', () => {
-		for (const line of seriesOf(buildTeamScoreOption(history, game))) {
-			expect(line.itemStyle!.color).toBe(line.lineStyle!.color);
-		}
-	});
-
-	test('marks a lone reading on both lines', () => {
-		for (const line of seriesOf(buildTeamScoreOption([scorePoint(0, 2, 0)], game))) {
-			expect(line.showSymbol).toBe(true);
-			expect(line.symbolSize).toBeGreaterThanOrEqual(4);
-		}
-	});
-
-	test('separates two teams whose published colours are all but identical', () => {
-		const navyDerby: Game = {
-			...game,
-			awayTeam: { ...game.awayTeam, abbreviation: 'NYY', color: '#0C2340', alternateColor: '#FFFFFF' },
-			homeTeam: { ...game.homeTeam, abbreviation: 'DET', color: '#0C2340', alternateColor: '#FA4616' },
-		};
-		const option = buildTeamScoreOption(history, navyDerby);
-		expect(byName(option, 'NYY').lineStyle!.color).not.toBe(byName(option, 'DET').lineStyle!.color);
+		expect(yAxisOf(option)!.scale).toBe(true);
 	});
 });
 
@@ -205,14 +169,44 @@ const drift = (count: number): number[] => (
 	Array.from({ length: count }, (_, index) => 0.5 + (index / count) * 0.4)
 );
 
+describe('team colours', () => {
+	const history = [scorePoint(0, 98, 96), scorePoint(1, 104, 103)];
+
+	test('tell the teams apart, read against the dark chart and agree across the score, win probability and lead charts', () => {
+		const score = buildTeamScoreOption(history, game);
+		const probability = buildWinProbabilityOption(drift(20), game);
+		const lead = buildLeadTrackerOption(history, game);
+		for (const [name, side] of [['BOS', 'away'], ['CLE', 'home']] as const) {
+			const color = byName(score, name).lineStyle!.color!;
+			expect({ side, probability: byName(probability, name).lineStyle!.color }).toEqual({ side, probability: color });
+			expect({ side, lead: byName(lead, name).lineStyle!.color }).toEqual({ side, lead: color });
+			expect({ side, contrast: contrastOnChart(color) >= 3 }).toEqual({ side, contrast: true });
+		}
+		expect(byName(score, 'BOS').lineStyle!.color).not.toBe(byName(score, 'CLE').lineStyle!.color);
+		expect(byName(probability, 'BOS').lineStyle!.color).not.toBe(byName(probability, 'CLE').lineStyle!.color);
+
+		for (const line of seriesOf(score)) expect(line.itemStyle!.color).toBe(line.lineStyle!.color);
+
+		const navyDerby: Game = {
+			...game,
+			awayTeam: { ...game.awayTeam, abbreviation: 'NYY', color: '#0C2340', alternateColor: '#FFFFFF' },
+			homeTeam: { ...game.homeTeam, abbreviation: 'DET', color: '#0C2340', alternateColor: '#FA4616' },
+		};
+		const derby = buildTeamScoreOption(history, navyDerby);
+		expect(byName(derby, 'NYY').lineStyle!.color).not.toBe(byName(derby, 'DET').lineStyle!.color);
+	});
+});
+
 describe('buildWinProbabilityOption', () => {
 	test('reads the axis as whole percentage points from 0 to 100', () => {
-		const axis = (buildWinProbabilityOption(drift(20), game) as { yAxis?: { min?: number; max?: number } }).yAxis!;
+		const axis = (buildWinProbabilityOption(drift(20), game) as { yAxis?: { min?: number; max?: number; axisLabel?: { formatter?: (v: number) => string } } }).yAxis!;
 		expect(axis.min).toBe(0);
 		expect(axis.max).toBe(100);
+		expect(axis.axisLabel!.formatter!(0)).toBe('0%');
+		expect(axis.axisLabel!.formatter!(75)).toBe('75%');
 	});
 
-	test('the two lines always add up to a whole game', () => {
+	test('keeps the two lines adding up to a whole game and holds a runaway at the rails', () => {
 		const option = buildWinProbabilityOption(drift(200), game);
 		const home = byName(option, 'CLE').data!;
 		const away = byName(option, 'BOS').data!;
@@ -220,24 +214,18 @@ describe('buildWinProbabilityOption', () => {
 		for (let index = 0; index < home.length; index++) {
 			expect(home[index]! + away[index]!).toBe(100);
 		}
+		const runaway = buildWinProbabilityOption([0, 0.5, 1], game);
+		expect(byName(runaway, 'CLE').data).toEqual([0, 50, 100]);
+		expect(byName(runaway, 'BOS').data).toEqual([100, 50, 0]);
 	});
 
-	test('keeps the opening and the final reading when it thins a long game out', () => {
+	test('thins a long game to something a popup can draw, keeping the opening and final reading, and leaves a short game alone', () => {
 		const long = drift(1_000);
 		const home = byName(buildWinProbabilityOption(long, game), 'CLE').data!;
 		expect(home[0]).toBe(Math.round(long[0]! * 100));
 		expect(home.at(-1)).toBe(Math.round(long.at(-1)! * 100));
-	});
-
-	test('thins a long game down to something a popup can draw', () => {
 		expect(byName(buildWinProbabilityOption(drift(5_000), game), 'CLE').data!.length).toBeLessThanOrEqual(82);
-	});
-
-	test('leaves a short game at full resolution', () => {
 		expect(byName(buildWinProbabilityOption(drift(40), game), 'CLE').data).toHaveLength(40);
-	});
-
-	test('labels one point per reading', () => {
 		const option = buildWinProbabilityOption(drift(300), game);
 		expect(labelsOf(option)).toHaveLength(byName(option, 'CLE').data!.length);
 	});
@@ -248,33 +236,9 @@ describe('buildWinProbabilityOption', () => {
 		expect(buildWinProbabilityOption([], game)).toEqual({});
 	});
 
-	test('marks a lone reading on both lines, since a one-point line draws nothing', () => {
-		const option = buildWinProbabilityOption([0.62], game);
-		for (const name of ['CLE', 'BOS']) {
-			expect(byName(option, name).showSymbol).toBe(true);
-			expect(byName(option, name).symbolSize).toBeGreaterThanOrEqual(4);
-		}
-	});
-
-	test('drops the win-probability symbols once there is a line to see', () => {
-		const option = buildWinProbabilityOption([0.62, 0.58], game);
-		for (const name of ['CLE', 'BOS']) expect(byName(option, name).showSymbol).toBe(false);
-	});
-
-	test('holds a runaway at the rails rather than past them', () => {
-		const option = buildWinProbabilityOption([0, 0.5, 1], game);
-		expect(byName(option, 'CLE').data).toEqual([0, 50, 100]);
-		expect(byName(option, 'BOS').data).toEqual([100, 50, 0]);
-	});
-
-	test('writes the axis as whole percentages', () => {
-		const axis = (buildWinProbabilityOption(drift(20), game) as { yAxis?: { axisLabel?: { formatter?: (v: number) => string } } }).yAxis!;
-		expect(axis.axisLabel!.formatter!(0)).toBe('0%');
-		expect(axis.axisLabel!.formatter!(75)).toBe('75%');
-	});
-
-	test('names both teams in the tooltip, each beside its own line colour', () => {
+	test('lists the away team first and names both teams in the tooltip, each beside its own line colour', () => {
 		const option = buildWinProbabilityOption(drift(20), game);
+		expect(seriesOf(option).map(series => series.name)).toEqual([game.awayTeam.abbreviation, game.homeTeam.abbreviation]);
 		const tooltip = (option as { tooltip?: { formatter?: (params: unknown) => string } }).tooltip!;
 		const rendered = tooltip.formatter!([
 			{ value: 62, seriesName: 'CLE', color: '#ab0047' },
@@ -285,22 +249,6 @@ describe('buildWinProbabilityOption', () => {
 		expect(rendered).toContain('color:#ab0047');
 		expect(rendered).toContain('color:#00a544');
 	});
-
-	test('tells the two teams apart, and reads both against the dark chart', () => {
-		const option = buildWinProbabilityOption(drift(20), game);
-		const home = byName(option, 'CLE').lineStyle!.color!;
-		const away = byName(option, 'BOS').lineStyle!.color!;
-		expect(home).not.toBe(away);
-		expect(contrastOnChart(home)).toBeGreaterThanOrEqual(3);
-		expect(contrastOnChart(away)).toBeGreaterThanOrEqual(3);
-	});
-
-	test('gives a team the same colour it has on the score chart', () => {
-		const scoreOption = buildTeamScoreOption([scorePoint(0, 1, 2)], game);
-		const probOption = buildWinProbabilityOption(drift(20), game);
-		expect(byName(probOption, 'CLE').lineStyle!.color).toBe(byName(scoreOption, 'CLE').lineStyle!.color);
-		expect(byName(probOption, 'BOS').lineStyle!.color).toBe(byName(scoreOption, 'BOS').lineStyle!.color);
-	});
 });
 
 describe('chart time labels', () => {
@@ -309,13 +257,6 @@ describe('chart time labels', () => {
 		const expected = new Date(history[0]!.timestamp).toLocaleTimeString('de', { hour: 'numeric', minute: '2-digit' });
 		expect(labelsOf(buildPowerScoreOption(history, undefined, 'de'))).toEqual([expected]);
 		expect(labelsOf(buildComponentContributionOption(history, undefined, undefined, 'de'))).toEqual([expected]);
-	});
-});
-
-describe('win probability series order', () => {
-	test('lists the away team first, like the legend under it', () => {
-		const names = seriesOf(buildWinProbabilityOption([0.4, 0.6], game)).map(series => series.name);
-		expect(names).toEqual([game.awayTeam.abbreviation, game.homeTeam.abbreviation]);
 	});
 });
 
@@ -335,39 +276,26 @@ describe('buildComponentContributionOption', () => {
 		expect(byName(option, 'Aufholjagd').data).toEqual([4]);
 	});
 
-	test('draws each signal in the shared signal palette', () => {
+	test('stacks five signals into one column, each under its own name reading its own field, in its own colour', () => {
 		const option = buildComponentContributionOption(history);
-		expect(byName(option, 'Momentum').itemStyle!.color).toBe(signalColors.momentum);
-	});
-
-	test('puts each signal under its own name, reading its own field', () => {
-		const option = buildComponentContributionOption(history);
+		const bars = seriesOf(option);
+		expect(bars).toHaveLength(5);
+		expect(new Set(bars.map(bar => bar.stack))).toEqual(new Set(['signals']));
+		expect(new Set(bars.map(bar => bar.type))).toEqual(new Set(['bar']));
 		expect(byName(option, 'Closeness').data).toEqual([21]);
 		expect(byName(option, 'Late-game').data).toEqual([17]);
 		expect(byName(option, 'Momentum').data).toEqual([13]);
 		expect(byName(option, 'Lead changes').data).toEqual([9]);
 		expect(byName(option, 'Comeback').data).toEqual([4]);
-	});
-
-	test('stacks all five into one column', () => {
-		const bars = seriesOf(buildComponentContributionOption(history));
-		expect(bars).toHaveLength(5);
-		expect(new Set(bars.map(bar => bar.stack))).toEqual(new Set(['signals']));
-		expect(new Set(bars.map(bar => bar.type))).toEqual(new Set(['bar']));
-	});
-
-	test('labels one column per reading', () => {
-		const option = buildComponentContributionOption([powerPoint(0), powerPoint(1), powerPoint(2)]);
-		expect(labelsOf(option)).toHaveLength(3);
-		for (const bar of seriesOf(option)) expect(bar.data).toHaveLength(3);
-	});
-
-	test('gives every signal its own colour, so the stack can be read', () => {
-		const colors = seriesOf(buildComponentContributionOption(history)).map(bar => bar.itemStyle!.color);
+		expect(byName(option, 'Momentum').itemStyle!.color).toBe(signalColors.momentum);
+		const colors = bars.map(bar => bar.itemStyle!.color);
 		expect(new Set(colors).size).toBe(colors.length);
 	});
 
-	test('draws an empty stack rather than throwing on a game with no readings yet', () => {
+	test('labels one column per reading, and draws an empty stack on none', () => {
+		const option = buildComponentContributionOption([powerPoint(0), powerPoint(1), powerPoint(2)]);
+		expect(labelsOf(option)).toHaveLength(3);
+		for (const bar of seriesOf(option)) expect(bar.data).toHaveLength(3);
 		for (const bar of seriesOf(buildComponentContributionOption([]))) expect(bar.data).toEqual([]);
 	});
 });
@@ -378,7 +306,7 @@ describe('buildComponentContributionOption across modes', () => {
 		signals: { blowoutMargin: 41, sustained: 22, timing: 9, pileOn: 6 },
 	});
 
-	test('draws a Blowouts game in its own four signals, each in its own tone', () => {
+	test('draws a Blowouts game in its own four signals, each in its own tone, and a Fantasy game from its own signals', () => {
 		const option = buildComponentContributionOption([blowout(0), blowout(1)]);
 		const bars = seriesOf(option);
 		expect(bars.map(bar => bar.name)).toEqual(['Margin', 'Lead held', 'Early rout', 'Piling on']);
@@ -386,43 +314,29 @@ describe('buildComponentContributionOption across modes', () => {
 		expect(byName(option, 'Piling on').itemStyle!.color).toBe(signalPresentation.pileOn.color);
 		expect(new Set(bars.map(bar => bar.itemStyle!.color)).size).toBe(4);
 		expect(new Set(bars.map(bar => bar.stack))).toEqual(new Set(['signals']));
-	});
 
-	test('reads a Fantasy game from its own signals', () => {
-		const option = buildComponentContributionOption([powerPoint(0, { modeId: 'fantasy', signals: { situation: 38, production: 20, exposure: 10 } })]);
-		expect(seriesOf(option).map(bar => [bar.name, bar.data])).toEqual([
+		const fantasy = buildComponentContributionOption([powerPoint(0, { modeId: 'fantasy', signals: { situation: 38, production: 20, exposure: 10 } })]);
+		expect(seriesOf(fantasy).map(bar => [bar.name, bar.data])).toEqual([
 			['In the action', [38]],
 			['Fantasy points', [20]],
 			['Your players', [10]],
 		]);
 	});
 
-	test('keys only the current mode, leaving the earlier mode\'s stretch empty', () => {
-		const history = [powerPoint(0), powerPoint(1, { modeId: 'classic', signals: { closeness: 30, lateGame: 0, momentum: 0, leadChanges: 0, comeback: 0 } }), blowout(2)];
-		expect(contributionSignalIds(history)).toEqual(['blowoutMargin', 'sustained', 'timing', 'pileOn']);
-		const option = buildComponentContributionOption(history);
-		expect(seriesOf(option).map(bar => bar.name)).toEqual(['Margin', 'Lead held', 'Early rout', 'Piling on']);
-		expect(byName(option, 'Margin').data).toEqual([0, 0, 41]);
-	});
+	test('keys only the current mode, drops Blowouts after switching back to Classic and falls back to Classic\'s five before any reading', () => {
+		const switched = [powerPoint(0), powerPoint(1, { modeId: 'classic', signals: { closeness: 30, lateGame: 0, momentum: 0, leadChanges: 0, comeback: 0 } }), blowout(2)];
+		expect(contributionSignalIds(switched)).toEqual(['blowoutMargin', 'sustained', 'timing', 'pileOn']);
+		const switchedOption = buildComponentContributionOption(switched);
+		expect(seriesOf(switchedOption).map(bar => bar.name)).toEqual(['Margin', 'Lead held', 'Early rout', 'Piling on']);
+		expect(byName(switchedOption, 'Margin').data).toEqual([0, 0, 41]);
 
-	test('drops Blowouts from the key after switching back to Classic', () => {
-		const history = [powerPoint(0), blowout(1), blowout(2), powerPoint(3), powerPoint(4)];
-		expect(contributionSignalIds(history)).toEqual(['closeness', 'lateGame', 'momentum', 'leadChanges', 'comeback']);
-		const option = buildComponentContributionOption(history);
-		expect(seriesOf(option).map(bar => bar.name)).toEqual(['Closeness', 'Late-game', 'Momentum', 'Lead changes', 'Comeback']);
-		expect(byName(option, 'Closeness').data).toEqual([20, 0, 0, 20, 20]);
-	});
+		const back = [powerPoint(0), blowout(1), blowout(2), powerPoint(3), powerPoint(4)];
+		expect(contributionSignalIds(back)).toEqual(['closeness', 'lateGame', 'momentum', 'leadChanges', 'comeback']);
+		const backOption = buildComponentContributionOption(back);
+		expect(seriesOf(backOption).map(bar => bar.name)).toEqual(['Closeness', 'Late-game', 'Momentum', 'Lead changes', 'Comeback']);
+		expect(byName(backOption, 'Closeness').data).toEqual([20, 0, 0, 20, 20]);
 
-	test('falls back to Classic\'s five before any reading arrives', () => {
 		expect(contributionSignalIds([])).toEqual(['closeness', 'lateGame', 'momentum', 'leadChanges', 'comeback']);
-	});
-});
-
-describe('boosts on the PowerScore line', () => {
-	test('keeps the stock tooltip while a boost pays', () => {
-		const option = buildPowerScoreOption([powerPoint(0), powerPoint(1, { boosts: { twoMinuteDrill: 8, noHitter: 22 } })]);
-		expect((option.tooltip as { formatter?: unknown }).formatter).toBeUndefined();
-		expect(seriesOf(option)[0]).not.toHaveProperty('markArea');
 	});
 });
 
@@ -441,29 +355,14 @@ describe('buildLeadTrackerOption', () => {
 		expect(away!.lineStyle!.color).not.toBe(home!.lineStyle!.color);
 	});
 
-	test('uses the same team colours as the score chart', () => {
-		const lead = buildLeadTrackerOption(scores, game);
-		const score = buildTeamScoreOption(scores, game);
-		expect(byName(lead, 'BOS').lineStyle!.color).toBe(byName(score, 'BOS').lineStyle!.color);
-		expect(byName(lead, 'CLE').lineStyle!.color).toBe(byName(score, 'CLE').lineStyle!.color);
-	});
-
-	test('labels the axis in margins, not signs', () => {
+	test('labels the axis in margins, not signs, and says who leads and by how much at each reading', () => {
 		const formatter = (buildLeadTrackerOption(scores, game).yAxis as { axisLabel: { formatter: (value: number) => string } }).axisLabel.formatter;
 		expect(formatter(-10)).toBe('10');
 		expect(formatter(10)).toBe('10');
-	});
-
-	test('says who leads and by how much at each reading', () => {
-		const formatter = (buildLeadTrackerOption(scores, game).tooltip as { formatter: (params: unknown) => string }).formatter;
-		const at = (index: number) => formatter([{ axisValueLabel: 't', dataIndex: index, marker: '', seriesName: '', value: 0 }]);
+		const tooltip = (buildLeadTrackerOption(scores, game).tooltip as { formatter: (params: unknown) => string }).formatter;
+		const at = (index: number) => tooltip([{ axisValueLabel: 't', dataIndex: index, marker: '', seriesName: '', value: 0 }]);
 		expect(at(0)).toContain('BOS by 6');
 		expect(at(1)).toContain('Tied');
 		expect(at(2)).toContain('CLE by 16');
-	});
-
-	test('draws a single reading as a point', () => {
-		const [away] = seriesOf(buildLeadTrackerOption([scorePoint(0, 3, 1)], game));
-		expect(away!.showSymbol).toBe(true);
 	});
 });

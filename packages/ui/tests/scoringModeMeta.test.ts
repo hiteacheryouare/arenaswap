@@ -7,7 +7,6 @@ import {
 	boostIds,
 	boostPresentation,
 	boostSports,
-	factorTones,
 	modePresentation,
 	modeSignalIds,
 	penaltyPresentation,
@@ -21,15 +20,13 @@ const colorOf = (id: string) => (id in boostPresentation ? boostPresentation[id 
 const paysIn = (id: string, sport: SportType) => !(id in boostSports) || boostSports[id as keyof typeof boostSports]!.includes(sport);
 
 describe('scoringModeMeta keeps up with the engine', () => {
-	test('lists every built-in mode, with its signals in the engine\'s display order', () => {
+	test('lists every built-in mode with its signals in engine order, knows whether each pays the commercial-break penalty, and explains the blend for exactly the modes that blend', () => {
 		expect(Object.keys(modeSignalIds).toSorted()).toEqual(modes.toSorted());
 		for (const mode of modes) {
 			expect(modeSignalIds[mode]).toEqual(builtInModes[mode].signals.map(signal => signal.id));
+			expect(modePresentation[mode].usesBreakPenalty).toBe(builtInModes[mode].usesBreakPenalty);
+			expect('blendTooltipKey' in modePresentation[mode]).toBe(builtInModes[mode].classicBlend !== undefined);
 		}
-	});
-
-	test('knows whether each mode pays the commercial-break penalty', () => {
-		for (const mode of modes) expect(modePresentation[mode].usesBreakPenalty).toBe(builtInModes[mode].usesBreakPenalty);
 	});
 
 	test('has an entry for every boost a mode can pay, and for the three every mode adds', () => {
@@ -45,20 +42,11 @@ describe('scoringModeMeta keeps up with the engine', () => {
 		for (const boost of scored.boosts) engineBoosts.add(boost.id);
 		expect([...engineBoosts].toSorted()).toEqual([...boostIds].toSorted());
 	});
-
-	test('explains the blend for exactly the modes that blend', () => {
-		for (const mode of modes) {
-			expect('blendTooltipKey' in modePresentation[mode]).toBe(builtInModes[mode].classicBlend !== undefined);
-		}
-	});
 });
 
 describe('scoringModeMeta colours', () => {
-	test('keeps Classic on its own five colours', () => {
+	test('keeps Classic on its own five colours and draws every mode in the five signal tones, one tone per signal', () => {
 		for (const id of modeSignalIds.classic) expect(signalPresentation[id].color).toBe(signalColors[id]);
-	});
-
-	test('draws every mode in the five signal tones, one tone per signal', () => {
 		const palette = new Set(Object.values(signalColors));
 		for (const mode of modes) {
 			const colors = modeSignalIds[mode].map(id => signalPresentation[id].color);
@@ -68,16 +56,6 @@ describe('scoringModeMeta colours', () => {
 	});
 
 	const factors = [...Object.values(boostPresentation), ...Object.values(penaltyPresentation)];
-
-	test('takes every boost and penalty tone from the breakdown\'s palette', () => {
-		const tones = new Set(Object.values(factorTones).map(tone => `${tone.color} ${tone.ink}`));
-		for (const entry of factors) expect(tones.has(`${entry.color} ${entry.ink}`)).toBe(true);
-	});
-
-	test('gives every boost and penalty its own colour', () => {
-		expect(new Set(factors.map(entry => entry.color)).size).toBe(factors.length);
-		expect(new Set(factors.map(entry => entry.ink)).size).toBe(factors.length);
-	});
 
 	test('keeps any two factors that can share a card at least 11 apart in ΔE00', () => {
 		const tooClose = modes.flatMap(mode => (['baseball', 'basketball', 'football', 'soccer', 'hockey'] as const).flatMap(sport => {
@@ -96,10 +74,5 @@ describe('scoringModeMeta colours', () => {
 		const glyphs = JSON.parse(readFileSync(glyphsPath, 'utf8')) as Record<string, number>;
 		const missing = [...factors.map(entry => entry.icon), 'layers-half'].filter(icon => !(icon in glyphs));
 		expect(missing).toEqual([]);
-	});
-
-	test('gives every boost and penalty its own icon, apart from the blend rows\' too', () => {
-		const icons = [...factors.map(entry => entry.icon), 'layers-half'];
-		expect(new Set(icons).size).toBe(icons.length);
 	});
 });

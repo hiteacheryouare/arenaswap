@@ -38,7 +38,7 @@ const placed = (box: { x: number; y: number; w: number; h: number }, at: { x: nu
 describe('the wordmark at rest', () => {
 	const rest = wordmarkFrameAt(0);
 
-	test('draws the source mark, untouched', () => {
+	test('draws the source mark untouched, with both fade bands parked clear of every letter', () => {
 		expect(rest.box).toEqual(restBox);
 		expect(rest.barX1).toBeCloseTo(barRest + barStrokeRest / 2, 6);
 		expect(rest.barX2).toBe(barJoint);
@@ -53,9 +53,6 @@ describe('the wordmark at rest', () => {
 		expect(rest.a).toEqual({ x: 0, y: 0, scaleX: 1, scaleY: 1 });
 		expect(rest.s).toEqual({ x: 0, y: 0, scaleX: 1, scaleY: 1 });
 		expect(rest.dot).toEqual(extents.dotRest);
-	});
-
-	test('parks both fade bands clear of every letter', () => {
 		expect(rest.arenFade.from).toBeGreaterThan(extents.arenRight);
 		expect(rest.wapFade.from).toBeGreaterThan(extents.wapBox.x + extents.wapBox.w);
 	});
@@ -64,7 +61,7 @@ describe('the wordmark at rest', () => {
 describe('the wordmark collapsed', () => {
 	const end = wordmarkFrameAt(1);
 
-	test('lands on the favicon, piece for piece', () => {
+	test('lands on the favicon piece for piece, closes the box around what survives and has both doomed words behind their masks', () => {
 		const a = placed(extents.aBox, end.a);
 		expect(a.left).toBeCloseTo(extents.aEnd.x, 2);
 		expect(a.right - a.left).toBeCloseTo(extents.aEnd.w, 2);
@@ -86,26 +83,31 @@ describe('the wordmark collapsed', () => {
 		expect(end.dashPattern).toBe(`${extents.dashEnd.seg} ${extents.dashEnd.gap}`);
 		expect(end.chevronMorph).toBe(1);
 		expect(end.headMorph).toBe(1);
-	});
 
-	test('closes the box around what survives, with nothing hanging out of it', () => {
 		expect(end.box.width).toBeCloseTo(collapsedBox.width, 6);
 		expect(end.box.height).toBeCloseTo(collapsedBox.height, 6);
 		const right = collapsedBox.x + collapsedBox.width;
 		expect(right - headRight(1)).toBeCloseTo(collapsedMargin, 1);
 		expect(collapsedBox.x).toBe(-collapsedMargin);
-	});
 
-	test('has both doomed words fully behind their masks', () => {
 		const wap = placed(extents.wapBox, end.wap);
 		expect(end.arenFade.to).toBeLessThanOrEqual(extents.arenLeft);
 		expect(end.wapFade.to).toBeLessThanOrEqual(wap.left);
 	});
 });
 
-describe('across the whole run', () => {
-	test('never lets the `a` or the `s` out of frame', () => {
-		everyFrame.forEach(t => {
+describe('across every frame of the run', () => {
+	test('keeps every part in frame, never uncovers what it has eaten, closes monotonically and clamps past either end', () => {
+		const rest = wordmarkFrameAt(0);
+		const end = wordmarkFrameAt(1);
+		const wapGone = everyFrame.find(t => {
+			const frame = wordmarkFrameAt(t);
+			return frame.wapFade.to <= placed(extents.wapBox, frame.wap).left;
+		}) as number;
+		const dotGone = everyFrame.find(t => wordmarkFrameAt(t).dot.rx === 0) as number;
+		expect(wapGone).toBeLessThanOrEqual(dotGone);
+
+		everyFrame.forEach((t, index) => {
 			const frame = wordmarkFrameAt(t);
 			const right = frame.box.x + frame.box.width;
 			const bottom = frame.box.y + frame.box.height;
@@ -115,88 +117,33 @@ describe('across the whole run', () => {
 				expect({ name, t, inside: at.top >= frame.box.y - 0.01 }).toEqual({ name, t, inside: true });
 				expect({ name, t, inside: at.bottom <= bottom + 0.01 }).toEqual({ name, t, inside: true });
 			});
-		});
-	});
 
-	test('never uncovers a word it has already eaten', () => {
-		everyFrame.slice(1).forEach((t, index) => {
-			const now = wordmarkFrameAt(t);
-			const before = wordmarkFrameAt(everyFrame[index] as number);
-			expect(now.arenFade.from).toBeLessThanOrEqual(before.arenFade.from);
-			expect(now.wapFade.from).toBeLessThanOrEqual(before.wapFade.from);
-		});
-	});
+			expect({ t, arrowheadInside: headRight(frame.headMorph) <= right }).toEqual({ t, arrowheadInside: true });
+			expect({ t, barRightWayOut: frame.barX2 - frame.barX1 > frame.barStroke / 2 }).toEqual({ t, barRightWayOut: true });
 
-	test('keeps the period until the word it is clearing has gone, then closes it', () => {
-		const wapGone = everyFrame.find(t => {
-			const frame = wordmarkFrameAt(t);
-			return frame.wapFade.to <= placed(extents.wapBox, frame.wap).left;
-		}) as number;
-		const dotGone = everyFrame.find(t => wordmarkFrameAt(t).dot.rx === 0) as number;
-		expect(wapGone).toBeLessThanOrEqual(dotGone);
+			const barProgress = progress(frame.barX2, rest.barX2, end.barX2);
+			const dashProgress = progress(frame.dashX2, rest.dashX2, end.dashX2);
+			expect({ t, arrowsTogether: Math.abs(barProgress - dashProgress) < 0.01 }).toEqual({ t, arrowsTogether: true });
 
-		everyFrame.filter(t => t < wapGone * 0.6).forEach(t => {
-			expect(wordmarkFrameAt(t).dot.rx).toBeGreaterThan(10);
-		});
-		everyFrame.filter(t => wordmarkFrameAt(t).dot.rx > 0).forEach(t => {
-			const frame = wordmarkFrameAt(t);
-			expect(frame.dot.cx + frame.dot.rx).toBeLessThanOrEqual(frame.box.x + frame.box.width);
-		});
-	});
+			if (t < wapGone * 0.6) expect({ t, periodKept: frame.dot.rx > 10 }).toEqual({ t, periodKept: true });
+			if (frame.dot.rx > 0) expect({ t, dotInside: frame.dot.cx + frame.dot.rx <= right }).toEqual({ t, dotInside: true });
 
-	test('never lets the arrowhead leave the box or the bar turn inside out', () => {
-		everyFrame.forEach(t => {
-			const frame = wordmarkFrameAt(t);
-			expect(headRight(frame.headMorph)).toBeLessThanOrEqual(frame.box.x + frame.box.width);
-			expect(frame.barX2 - frame.barX1).toBeGreaterThan(frame.barStroke / 2);
-		});
-	});
+			expect({ t, arenFade: frame.arenFade.to - frame.arenFade.from }).toEqual({ t, arenFade: expect.closeTo(fadeWidth, 6) });
+			expect({ t, wapFade: frame.wapFade.to - frame.wapFade.from }).toEqual({ t, wapFade: expect.closeTo(fadeWidth, 6) });
+			expect({ t, fadeClearOfA: frame.arenFade.from <= placed(extents.aBox, frame.a).left + 0.01 }).toEqual({ t, fadeClearOfA: true });
 
-	test('collapses both arrows together', () => {
-		const rest = wordmarkFrameAt(0);
-		const end = wordmarkFrameAt(1);
-		everyFrame.forEach(t => {
-			const frame = wordmarkFrameAt(t);
-			const top = progress(frame.barX2, rest.barX2, end.barX2);
-			const bottom = progress(frame.dashX2, rest.dashX2, end.dashX2);
-			expect({ t, gap: Math.abs(top - bottom) < 0.01 }).toEqual({ t, gap: true });
+			if (index > 0) {
+				const before = wordmarkFrameAt(everyFrame[index - 1] as number);
+				expect({ t, arenFadeBack: frame.arenFade.from <= before.arenFade.from }).toEqual({ t, arenFadeBack: true });
+				expect({ t, wapFadeBack: frame.wapFade.from <= before.wapFade.from }).toEqual({ t, wapFadeBack: true });
+				expect({ t, widened: frame.box.width <= before.box.width }).toEqual({ t, widened: true });
+				expect({ t, closedMonotonic: frame.closed >= before.closed }).toEqual({ t, closedMonotonic: true });
+			}
 		});
-	});
 
-	test('closes the box without ever widening it again', () => {
-		everyFrame.slice(1).forEach((t, index) => {
-			expect(wordmarkFrameAt(t).box.width).toBeLessThanOrEqual(wordmarkFrameAt(everyFrame[index] as number).box.width);
-		});
-	});
-
-	test('depends on nothing but `t`, which is what makes scrolling up the reverse', () => {
-		everyFrame.forEach(t => {
-			expect(wordmarkFrameAt(t)).toEqual(wordmarkFrameAt(t));
-		});
-	});
-
-	test('clamps rather than extrapolating past either end', () => {
 		expect(wordmarkFrameAt(-3)).toEqual(wordmarkFrameAt(0));
 		expect(wordmarkFrameAt(4)).toEqual(wordmarkFrameAt(1));
-	});
-
-	test('reports how far it has closed, monotonically, from 0 to 1', () => {
-		expect(wordmarkFrameAt(0).closed).toBe(0);
-		expect(wordmarkFrameAt(1).closed).toBe(1);
-		everyFrame.slice(1).forEach((t, index) => {
-			expect(wordmarkFrameAt(t).closed).toBeGreaterThanOrEqual(wordmarkFrameAt(everyFrame[index] as number).closed);
-		});
-	});
-});
-
-describe('the fade bands', () => {
-	test('are a fixed width that never touches a surviving letter', () => {
-		everyFrame.forEach(t => {
-			const frame = wordmarkFrameAt(t);
-			expect(frame.arenFade.to - frame.arenFade.from).toBeCloseTo(fadeWidth, 6);
-			expect(frame.wapFade.to - frame.wapFade.from).toBeCloseTo(fadeWidth, 6);
-			const a = placed(extents.aBox, frame.a);
-			expect(frame.arenFade.from).toBeLessThanOrEqual(a.left + 0.01);
-		});
+		expect(rest.closed).toBe(0);
+		expect(end.closed).toBe(1);
 	});
 });

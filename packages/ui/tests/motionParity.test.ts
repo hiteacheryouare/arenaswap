@@ -8,11 +8,10 @@ const scssMilliseconds = Object.fromEntries(
 );
 
 describe('motion scale', () => {
-	it.each(Object.entries({ ...motionDuration, ...motionLoop }))('%s matches _motion.scss', (name, ms) => {
-		expect(scssMilliseconds[name]).toBe(ms);
-	});
-
-	it('uses the same signature easing curve', () => {
-		expect(/\$motion-ease:\s+([^;]+);/.exec(scss)![1]).toBe(motionEase);
+	it('keeps TypeScript and SCSS on the same durations, loops and easing curve', () => {
+		for (const [name, ms] of Object.entries({ ...motionDuration, ...motionLoop })) {
+			expect({ name, ms: scssMilliseconds[name] }).toEqual({ name, ms });
+		}
+		expect({ easing: /\$motion-ease:\s+([^;]+);/.exec(scss)![1] }).toEqual({ easing: motionEase });
 	});
 });
