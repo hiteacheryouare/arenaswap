@@ -37,7 +37,7 @@ const inningState = (detail: string, period: number, outs: number) => (competiti
 };
 
 describe('the scoreboard: hits, errors and the series', () => {
-	test('reads each team\'s hits and errors, keeping a hitless lineup at 0', () => {
+	test('reads hits, and drops a missing or malformed count rather than reading a no-hitter', () => {
 		const game = mlbEvent();
 		expect([game.homeTeam.abbreviation, game.homeTeam.hits, game.homeTeam.errors]).toEqual(['TB', 5, 0]);
 		expect([game.awayTeam.abbreviation, game.awayTeam.hits, game.awayTeam.errors]).toEqual(['NYY', 0, 0]);
@@ -45,24 +45,28 @@ describe('the scoreboard: hits, errors and the series', () => {
 		const engine = toScoringGame(game);
 		expect(engine.awayTeam.hits).toBe(0);
 		expect(engine.homeTeam.hits).toBe(5);
-	});
 
-	test('a missing or malformed hit count is dropped, never read as a no-hitter', () => {
-		const game = mlbEvent(competition => {
+		const malformed = mlbEvent(competition => {
 			competition.competitors[1].hits = null;
 			competition.competitors[0].hits = '5';
 		});
-		expect(game.awayTeam.hits).toBeUndefined();
-		expect(game.homeTeam.hits).toBeUndefined();
-		expect(toScoringGame(game).awayTeam).not.toHaveProperty('hits');
+		expect(malformed.awayTeam.hits).toBeUndefined();
+		expect(malformed.homeTeam.hits).toBeUndefined();
+		expect(toScoringGame(malformed).awayTeam).not.toHaveProperty('hits');
 	});
 
-	test('reads a playoff series and hands it to the engine as a postseason game', () => {
+	test('hands a playoff series to the engine, and keeps a regular-season series off it', () => {
 		const game = mlbEvent();
 		expect(game.series).toEqual({ kind: 'playoff', homeWins: 0, awayWins: 0, bestOf: 5 });
 		const engine = toScoringGame(game);
 		expect(engine.series).toEqual({ homeWins: 0, awayWins: 0, bestOf: 5 });
 		expect(engine.seasonType).toBe('postseason');
+
+		const regularSeason = mlbEvent(competition => {
+			competition.series.type = 'season';
+		});
+		expect(regularSeason.series?.kind).toBe('season');
+		expect(toScoringGame(regularSeason)).not.toHaveProperty('series');
 	});
 
 	test('a deciding Game 5 between these two scores the full deciding-game stakes', () => {
@@ -73,13 +77,6 @@ describe('the scoreboard: hits, errors and the series', () => {
 		expect(boostPoints(classic(gameFive), 'stakes')).toBe(9);
 	});
 
-	test('a regular-season series is kept off the engine', () => {
-		const game = mlbEvent(competition => {
-			competition.series.type = 'season';
-		});
-		expect(game.series?.kind).toBe('season');
-		expect(toScoringGame(game)).not.toHaveProperty('series');
-	});
 });
 
 describe('a live no-hit bid, from the recorded scoreboard', () => {
@@ -142,10 +139,14 @@ describe('soccer red cards from the scoreboard', () => {
 		expect(toScoringGame(game).redCards).toEqual([{ side: 'away', minute: 90 }]);
 	});
 
-	test('a match with no red card has no card list at all', () => {
+	test('has no card list when there is nothing to read', () => {
 		const game = mlsEvent(liveAt('90\'+3\'', 1, 1, 'Yellow Card'));
 		expect(game.redCardEvents).toBeUndefined();
 		expect(toScoringGame(game)).not.toHaveProperty('redCards');
+
+		const raw = clone(mlbScoreboard) as Json;
+		raw.events[0].competitions[0].details = clone((mlsScoreboard as Json).events[0].competitions[0].details);
+		expect(parseScoreboardEvents(raw, 'mlb')[0]!.redCardEvents).toBeUndefined();
 	});
 
 	test('a card for a team that is not in the match is dropped on the way to the engine', () => {
@@ -153,12 +154,6 @@ describe('soccer red cards from the scoreboard', () => {
 			competition.details.find((detail: Json) => detail.redCard).team.id = '999';
 		});
 		expect(toScoringGame(game).redCards).toEqual([]);
-	});
-
-	test('red cards are read for soccer only', () => {
-		const raw = clone(mlbScoreboard) as Json;
-		raw.events[0].competitions[0].details = clone((mlsScoreboard as Json).events[0].competitions[0].details);
-		expect(parseScoreboardEvents(raw, 'mlb')[0]!.redCardEvents).toBeUndefined();
 	});
 
 	test('a red card shown in stoppage time pays in full when it is shown', () => {
@@ -171,11 +166,8 @@ describe('soccer red cards from the scoreboard', () => {
 const lines = summaryLines as Json;
 
 describe('the pregame line from the summary', () => {
-	test('reads a moneyline favorite at home, with the puck line\'s size', () => {
+	test('reads a moneyline favorite at home or on the road', () => {
 		expect(readPregameLine(lines.nhlHomeFavorite.raw)).toEqual({ favorite: 'home', spread: 1.5, favoriteMoneyline: -230, underdogMoneyline: 190 });
-	});
-
-	test('reads a road favorite, whose spread arrives positive from the home side', () => {
 		expect(readPregameLine(lines.nhlAwayFavorite.raw)).toEqual({ favorite: 'away', spread: 1.5, favoriteMoneyline: -135, underdogMoneyline: 114 });
 	});
 
@@ -198,13 +190,11 @@ describe('the pregame line from the summary', () => {
 		expect(baseball).toBeCloseTo((100 / 219) / (100 / 219 + 143 / 243), 6);
 	});
 
-	test('no line at all: an empty pickcenter, or none sent', () => {
+	test('no line, and a pick\'em, is no line', () => {
 		expect(readPregameLine(lines.nbaPreseasonNoLine.raw)).toBeUndefined();
 		expect(readPregameLine(lines.ncaamhNoPickcenter.raw)).toBeUndefined();
 		expect(readPregameLine({ pickcenter: 'not a list' })).toBeUndefined();
-	});
 
-	test('a pick\'em, with nobody marked favorite, is no line', () => {
 		const pickem = clone(lines.ncaafEarly.raw);
 		pickem.pickcenter[0].homeTeamOdds.favorite = false;
 		expect(readPregameLine(pickem)).toBeUndefined();
@@ -255,15 +245,12 @@ describe('box-score lead changes', () => {
 		expect(readBoxLeadChanges({ boxscore: { teams: [{ statistics: [{ name: 'leadChanges', displayValue: '--' }] }] } })).toBeUndefined();
 	});
 
-	test('the first sample is a baseline, never a burst of recent changes', () => {
+	test('counts the change between two polls, and treats the first sample as a baseline', () => {
 		const extras = createLiveExtras();
 		extras.ingestSummary(nbaGame, box.polls[0].raw, box.polls[0].ts);
 		expect(extras.contextFor(nbaGame, box.polls[0].ts).recentLeadChanges).toBeUndefined();
-	});
 
-	test('counts the change between two polls and dates it halfway between them', () => {
-		const extras = createLiveExtras();
-		for (const poll of box.polls) extras.ingestSummary(nbaGame, poll.raw, poll.ts);
+		for (const poll of box.polls.slice(1)) extras.ingestSummary(nbaGame, poll.raw, poll.ts);
 		expect(extras.contextFor(nbaGame, box.polls[2].ts).recentLeadChanges).toEqual({
 			count: 1,
 			lastAt: Math.round((box.polls[0].ts + box.polls[1].ts) / 2),
@@ -322,11 +309,12 @@ describe('box-score lead changes', () => {
 const basketball = basketballSituations as Json;
 
 describe('the basketball situation', () => {
-	test('reads each side\'s timeouts, fouls this period and fouls to give', () => {
+	test('reads timeouts, fouls and fouls to give', () => {
 		expect(readBasketballSituation(basketball.firstQuarter.raw)).toEqual({
 			home: { timeoutsLeft: 7, foulsToGive: 2, periodFouls: 2 },
 			away: { timeoutsLeft: 7, foulsToGive: 4, periodFouls: 0 },
 		});
+		expect(readBasketballSituation(basketball.lastMinutes.raw)).toMatchObject({ home: { timeoutsLeft: 1 }, away: { timeoutsLeft: 2 } });
 	});
 
 	test('puts the bonus on the side that shoots the free throws', () => {
@@ -342,10 +330,6 @@ describe('the basketball situation', () => {
 			home: { timeoutsLeft: 5, foulsToGive: 4, periodFouls: 0 },
 			away: { timeoutsLeft: 7, foulsToGive: 4, periodFouls: 0 },
 		});
-	});
-
-	test('reads the timeouts a team can still call, not the ones it has not used', () => {
-		expect(readBasketballSituation(basketball.lastMinutes.raw)).toMatchObject({ home: { timeoutsLeft: 1 }, away: { timeoutsLeft: 2 } });
 	});
 
 	test('reads BONUS as the one-and-one and ignores a state it does not know', () => {
@@ -386,7 +370,7 @@ describe('the hockey situation', () => {
 	const hockeyGame = { id: situations.nhlEvenStrength.gameId, league: 'nhl', sportType: 'hockey', homeTeam: { id: '1' }, awayTeam: { id: '2' } } as Game;
 	const pulled = { ...situations.nhlEvenStrength.raw, emptyNet: true };
 
-	test('an empty net counts only on the second poll in a row', () => {
+	test('empty net needs two polls in a row, and a goalie back restarts the count', () => {
 		const extras = createLiveExtras();
 		extras.ingestSituation(hockeyGame.id, pulled);
 		expect(extras.contextFor(hockeyGame, 0).emptyNet).toBeUndefined();
@@ -394,14 +378,12 @@ describe('the hockey situation', () => {
 		expect(extras.contextFor(hockeyGame, 0).emptyNet).toBe(true);
 		extras.ingestSituation(hockeyGame.id, situations.nhlEvenStrength.raw);
 		expect(extras.contextFor(hockeyGame, 0).emptyNet).toBeUndefined();
-	});
 
-	test('a goalie back in between two pulls starts the count over', () => {
-		const extras = createLiveExtras();
-		extras.ingestSituation(hockeyGame.id, pulled);
-		extras.ingestSituation(hockeyGame.id, situations.nhlEvenStrength.raw);
-		extras.ingestSituation(hockeyGame.id, pulled);
-		expect(extras.contextFor(hockeyGame, 0).emptyNet).toBeUndefined();
+		const restarted = createLiveExtras();
+		restarted.ingestSituation(hockeyGame.id, pulled);
+		restarted.ingestSituation(hockeyGame.id, situations.nhlEvenStrength.raw);
+		restarted.ingestSituation(hockeyGame.id, pulled);
+		expect(restarted.contextFor(hockeyGame, 0).emptyNet).toBeUndefined();
 	});
 
 	test('a power play counts at once and ends with the next even-strength poll', () => {
@@ -477,8 +459,10 @@ const flagsByAbbreviation = (tree: StandingsNode, stakes: Map<string, TeamStakes
 );
 
 describe('standings races: baseball\'s magic numbers and playoff odds', () => {
-	test('a finished season marks nobody, whatever its stale magic numbers say', () => {
+	test('marks nobody for a finished season or a non-object payload', () => {
 		expect(readStandingsStakes(mlbStandings, 'mlb', 'baseball').size).toBe(0);
+		expect(readStandingsStakes(undefined, 'epl', 'soccer').size).toBe(0);
+		expect(readStandingsStakes('nope', 'mlb', 'baseball').size).toBe(0);
 	});
 
 	test('a September race: one win from clinching, a coin-flip chase, and the eliminated and settled left out', () => {
@@ -517,11 +501,9 @@ describe('standings races: baseball\'s magic numbers and playoff odds', () => {
 });
 
 describe('standings races: NFL seeds', () => {
-	test('a week-4 table is too early for anyone to be racing', () => {
+	test('seeds: too early marks nobody, late season marks the hunt', () => {
 		expect(readStandingsStakes(nflStandings, 'nfl', 'football').size).toBe(0);
-	});
 
-	test('late in the season, seeds 5 to 10 within a game of the 7th seed are in the hunt, ties counting half', () => {
 		const december = clone(nflStandings) as StandingsNode;
 		const records: Record<string, [number, number, number]> = {
 			JAX: [8, 6, 0], LV: [9, 5, 0], BAL: [8, 6, 0], DEN: [8, 6, 0], CIN: [7, 7, 0], PIT: [6, 7, 1], NYJ: [7, 6, 1], NE: [8, 6, 0],
@@ -573,17 +555,14 @@ describe('standings races: soccer\'s table lines', () => {
 		expect(kinds).not.toContain('title');
 	});
 
-	test('a non-object standings payload marks nobody', () => {
-		expect(readStandingsStakes(undefined, 'epl', 'soccer').size).toBe(0);
-		expect(readStandingsStakes('nope', 'mlb', 'baseball').size).toBe(0);
-	});
 });
 
 describe('standings for an upset without a betting line', () => {
-	test('reads each team\'s wins, games and place, keyed by its conference, with a draw as half a win', () => {
+	test('reads standings per team, and nothing from nothing', () => {
 		const teams = readTeamStandings(mlsStandings, 'mls', 'soccer');
 		expect(teams.get('182')).toEqual({ wins: 15, played: 26, place: 5, table: 'Eastern Conference' });
 		expect(teams.get('184')).toEqual({ wins: 12.5, played: 27, place: 8, table: 'Western Conference' });
+		expect(readTeamStandings(undefined, 'nba', 'basketball').size).toBe(0);
 	});
 
 	test('a table that ranks by seed and division gives no place', () => {
@@ -591,10 +570,6 @@ describe('standings for an upset without a betting line', () => {
 		expect(teams).toHaveLength(32);
 		expect(teams.every(team => team.place === undefined)).toBe(true);
 		expect(new Set(teams.map(team => team.table)).size).toBe(2);
-	});
-
-	test('nothing to read gives nothing', () => {
-		expect(readTeamStandings(undefined, 'nba', 'basketball').size).toBe(0);
 	});
 
 	test('the bottom of the East winning away at the top of it pays, named by place', () => {

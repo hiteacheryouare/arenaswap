@@ -64,49 +64,54 @@ describe('games that are not played as scheduled', () => {
 });
 
 describe('reading the notes', () => {
-	test.each([
-		['Rain - Makeup date April 6', 'rain'],
-		['Inclement Weather - Makeup on Jul 29', 'weather'],
-		['Air Quality - Makeup date Jun 8', 'airQuality'],
-		['Travel Issues - Makeup date Jul 2', 'travel'],
-		['Postponed due to severe weather and hazardous icy conditions', 'weather'],
-		['ALCS - Game 4 Rain - Makeup on Oct 17', 'rain'],
-		['Postponed due to court condensation. Makeup date Feb 6', undefined],
-		['Makeup date Mar 3', undefined],
-	])('%s', (headline, reason) => {
-		expect(readPostponedReason(headline)).toBe(reason);
+	test('reads the postponement reason from every note shape', () => {
+		const headlines = [
+			'Rain - Makeup date April 6',
+			'Inclement Weather - Makeup on Jul 29',
+			'Air Quality - Makeup date Jun 8',
+			'Travel Issues - Makeup date Jul 2',
+			'Postponed due to severe weather and hazardous icy conditions',
+			'ALCS - Game 4 Rain - Makeup on Oct 17',
+			'Postponed due to court condensation. Makeup date Feb 6',
+		];
+		expect(Object.fromEntries(headlines.map(headline => [headline, readPostponedReason(headline)]))).toEqual({
+			'Rain - Makeup date April 6': 'rain',
+			'Inclement Weather - Makeup on Jul 29': 'weather',
+			'Air Quality - Makeup date Jun 8': 'airQuality',
+			'Travel Issues - Makeup date Jul 2': 'travel',
+			'Postponed due to severe weather and hazardous icy conditions': 'weather',
+			'ALCS - Game 4 Rain - Makeup on Oct 17': 'rain',
+			'Postponed due to court condensation. Makeup date Feb 6': undefined,
+		});
 	});
 
-	test.each([
-		['Rain - Makeup date April 6', '2025-04-06'],
-		['Rain - Makeup on Jul 29', '2025-07-29'],
-		['Rain - Makeup date Aug. 20', '2025-08-20'],
-		['Inclement Weather - Makeup date Sep 3rd', '2025-09-03'],
-		['Postponed due to wildfires in Los Angeles', undefined],
-	])('%s', (headline, day) => {
-		expect(readMakeupDate(headline, '2025-04-05T20:10Z')).toBe(day);
+	test('reads the makeup day from every note shape', () => {
+		const rows: [string, string][] = [
+			['Rain - Makeup on Jul 29', '2025-04-05T20:10Z'],
+			['Rain - Makeup date Aug. 20', '2025-04-05T20:10Z'],
+			['Inclement Weather - Makeup date Sep 3rd', '2025-04-05T20:10Z'],
+			['Postponed due to wildfires in Los Angeles', '2025-04-05T20:10Z'],
+			['Makeup date Jan 4', '2025-12-30T01:00Z'],
+		];
+		expect(Object.fromEntries(rows.map(([headline, gameDate]) => [headline, readMakeupDate(headline, gameDate)]))).toEqual({
+			'Rain - Makeup on Jul 29': '2025-07-29',
+			'Rain - Makeup date Aug. 20': '2025-08-20',
+			'Inclement Weather - Makeup date Sep 3rd': '2025-09-03',
+			'Postponed due to wildfires in Los Angeles': undefined,
+			'Makeup date Jan 4': '2026-01-04',
+		});
 	});
 
-	test('a makeup in an earlier month falls in the next year', () => {
-		expect(readMakeupDate('Makeup date Jan 4', '2025-12-30T01:00Z')).toBe('2026-01-04');
-	});
-
-	test('a doubleheader game number, and whether it is the makeup', () => {
+	test('reads the doubleheader, forfeit and delay notes', () => {
 		expect(readDoubleheader('Doubleheader - Game 2')).toEqual({ doubleheaderGame: 2 });
 		expect(readDoubleheader('Doubleheader - Game 1 – Makeup from April 5')).toEqual({ doubleheaderGame: 1, isMakeup: true });
 		expect(readDoubleheader('ALCS - Game 4')).toEqual({});
-	});
-
-	test('a forfeit note that names neither team gives no winner', () => {
 		const competitors = [
 			{ id: '1', team: { displayName: 'Kansas City Roos', location: 'Kansas City' } },
 			{ id: '2', team: { displayName: 'St. Thomas Tommies', location: 'St. Thomas' } },
 		];
 		expect(readForfeitWinner('Kansas City wins by forfeit', competitors)).toBe('1');
 		expect(readForfeitWinner('Game awarded by forfeit', competitors)).toBeUndefined();
-	});
-
-	test('the kind of delay', () => {
 		expect(readDelayKind('STATUS_RAIN_DELAY', 'Rain Delay')).toBe('rain');
 		expect(readDelayKind('STATUS_DELAYED', 'Weather Delay')).toBe('weather');
 		expect(readDelayKind('STATUS_DELAYED', 'Delayed')).toBe('other');

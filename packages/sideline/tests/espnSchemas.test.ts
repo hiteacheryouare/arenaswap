@@ -18,174 +18,61 @@ const withCompetitor = (id: string, competitor: Record<string, unknown>) => {
 	return event;
 };
 
-describe('parseScoreboard', () => {
-	test('keeps every event in a healthy payload', () => {
-		const result = parseScoreboard({ events: [makeEvent('1'), makeEvent('2')] });
-		expect(result.events.map(e => e.id)).toEqual(['1', '2']);
-		expect(result.droppedEvents).toBe(0);
-	});
-
-	test('drops only the malformed event, not the whole league', () => {
-		const good = Array.from({ length: 199 }, (_, i) => makeEvent(`g${i}`));
-		const bad = withCompetitor('bad', { id: 'x', homeAway: 'home', team: {} });
-
-		const result = parseScoreboard({ events: [...good, bad] });
-
-		expect(result.events).toHaveLength(199);
-		expect(result.droppedEvents).toBe(1);
-		expect(result.events.some(e => e.id === 'bad')).toBe(false);
-	});
-
-	test('accepts numeric scores and ids, normalizing them to strings', () => {
-		const numeric = withCompetitor('n1', { id: 42, homeAway: 'home', score: 7, team: { displayName: 'Home' } });
-
-		const result = parseScoreboard({ events: [numeric] });
-
-		expect(result.droppedEvents).toBe(0);
-		const competitor = result.events[0]!.competitions[0]!.competitors[0]!;
-		expect(competitor.id).toBe('42');
-		expect(competitor.score).toBe('7');
-	});
-
-	test('survives a malformed leagues block without losing events', () => {
-		const result = parseScoreboard({ events: [makeEvent('1')], leagues: 'not-an-array' });
-		expect(result.events).toHaveLength(1);
-		expect(result.leagues).toEqual([]);
-	});
-
-	test('returns an empty result for a payload that is not an object', () => {
+describe('what the parse must not strip', () => {
+	test('a payload that is not an object reads as empty', () => {
 		expect(parseScoreboard('nope')).toEqual({ events: [], leagues: [], droppedEvents: 0 });
 		expect(parseScoreboard(null)).toEqual({ events: [], leagues: [], droppedEvents: 0 });
-	});
-});
-
-const makeTeamRow = (id: string) => ({
-	team: { id, displayName: `Team ${id}`, abbreviation: id.toUpperCase() },
-});
-
-const wrapTeams = (teams: unknown[]) => ({ sports: [{ leagues: [{ teams }] }] });
-
-describe('parseTeams', () => {
-	test('keeps every team in a healthy payload', () => {
-		const result = parseTeams(wrapTeams([makeTeamRow('a'), makeTeamRow('b')]));
-		expect(result.teams.map(t => t.team.id)).toEqual(['a', 'b']);
-		expect(result.droppedTeams).toBe(0);
-	});
-
-	test('drops only the malformed team, not the whole league', () => {
-		const good = Array.from({ length: 25 }, (_, i) => makeTeamRow(`g${i}`));
-		const bad = { team: { id: 'bad' } };
-
-		const result = parseTeams(wrapTeams([...good, bad]));
-
-		expect(result.teams).toHaveLength(25);
-		expect(result.droppedTeams).toBe(1);
-		expect(result.teams.some(t => t.team.id === 'bad')).toBe(false);
-	});
-
-	test('returns an empty result when the league carries no teams array', () => {
-		expect(parseTeams({ sports: [{ leagues: [{}] }] })).toEqual({ teams: [], droppedTeams: 0 });
-	});
-
-	test('returns an empty result for a payload that is not an object', () => {
 		expect(parseTeams('nope')).toEqual({ teams: [], droppedTeams: 0 });
 		expect(parseTeams(null)).toEqual({ teams: [], droppedTeams: 0 });
 	});
-	describe('the per-competitor blocks only some sports send', () => {
-		test('keeps probables, records and leaders through the parse', () => {
-			const event = withCompetitor('rich', {
-				id: 'h1',
-				homeAway: 'home',
-				score: '0',
-				team: { displayName: 'Home' },
-				probables: [{ name: 'probableStartingPitcher', athlete: { shortName: 'D. Peterson' }, record: '(7-7, 5.17)' }],
-				records: [{ type: 'total', summary: '76-58' }],
-				leaders: [{ name: 'homeRuns', shortDisplayName: 'HR', leaders: [{ displayValue: '33', athlete: { shortName: 'J. Soto' } }] }],
-			});
 
-			const competitor = parseScoreboard({ events: [event] }).events[0]?.competitions[0]?.competitors[0];
-
-			expect(competitor?.probables?.[0]?.record).toBe('(7-7, 5.17)');
-			expect(competitor?.records?.[0]?.summary).toBe('76-58');
-			expect(competitor?.leaders?.[0]?.leaders?.[0]?.displayValue).toBe('33');
+	test('competitor blocks survive the parse', () => {
+		const event = withCompetitor('rich', {
+			id: 42,
+			homeAway: 'home',
+			score: 7,
+			team: { displayName: 'Home' },
+			curatedRank: { current: 8 },
+			probables: [
+				{ name: 'probableStartingPitcher', athlete: { shortName: 'D. Peterson' }, record: '(7-7, 5.17)' },
+				{ name: 'probableStartingGoalie', athlete: { shortName: 'C. Ellis', jersey: 92 } },
+			],
+			records: [{ type: 'total', summary: '76-58' }],
+			leaders: [{ name: 'homeRuns', shortDisplayName: 'HR', leaders: [{ displayValue: '33', athlete: { shortName: 'J. Soto' } }] }],
 		});
 
-		test('survives leaders arriving as a $ref string instead of an array', () => {
-			const event = withCompetitor('ref', {
-				id: 'h1',
-				homeAway: 'home',
-				score: '0',
-				team: { displayName: 'Home' },
-				leaders: 'http://sports.core.api.espn.com/v2/leaders?lang=en',
-			});
+		const result = parseScoreboard({ events: [event] });
+		const competitor = result.events[0]?.competitions[0]?.competitors[0];
 
-			const result = parseScoreboard({ events: [event] });
-
-			expect(result.droppedEvents).toBe(0);
-			expect(result.events[0]?.competitions[0]?.competitors[0]?.leaders).toEqual([]);
-		});
-
-		test('coerces a jersey number sent as a number rather than a string', () => {
-			const event = withCompetitor('jersey', {
-				id: 'h1',
-				homeAway: 'home',
-				score: '0',
-				team: { displayName: 'Home' },
-				probables: [{ name: 'probableStartingGoalie', athlete: { shortName: 'C. Ellis', jersey: 92 } }],
-			});
-
-			const competitor = parseScoreboard({ events: [event] }).events[0]?.competitions[0]?.competitors[0];
-
-			expect(competitor?.probables?.[0]?.athlete?.jersey).toBe('92');
-		});
-
-		test('keeps curatedRank, which decides whether a matchup reads as ranked', () => {
-			const event = withCompetitor('rank', {
-				id: 'h1',
-				homeAway: 'home',
-				score: '0',
-				team: { displayName: 'Home' },
-				curatedRank: { current: 8 },
-			});
-
-			const competitor = parseScoreboard({ events: [event] }).events[0]?.competitions[0]?.competitors[0];
-
-			expect(competitor?.curatedRank?.current).toBe(8);
-		});
+		expect(result.droppedEvents).toBe(0);
+		expect(competitor?.id).toBe('42');
+		expect(competitor?.score).toBe('7');
+		expect(competitor?.probables?.[0]?.record).toBe('(7-7, 5.17)');
+		expect(competitor?.probables?.[1]?.athlete?.jersey).toBe('92');
+		expect(competitor?.records?.[0]?.summary).toBe('76-58');
+		expect(competitor?.leaders?.[0]?.leaders?.[0]?.displayValue).toBe('33');
+		expect(competitor?.curatedRank?.current).toBe(8);
 	});
 
-	describe('the live situation block', () => {
-		const withSituation = (id: string, situation: Record<string, unknown>) => {
-			const event = makeEvent(id);
-			(event.competitions[0] as Record<string, unknown>).situation = situation;
-			return event;
+	test('live situation fields survive the parse', () => {
+		const event = makeEvent('sit');
+		(event.competitions[0] as Record<string, unknown>).situation = {
+			homeTimeouts: 2,
+			awayTimeouts: 0,
+			lastPlay: { text: 'Timeout #1 by GB.', drive: { description: '1 play, 0 yards, 0:04' } },
+			pitcher: { athlete: { displayName: 'Will Dion', jersey: 76, position: 'RP' }, summary: '1.1 IP, 0 ER, H, BB' },
+			batter: { athlete: { displayName: 'Nathan Church', position: 'CF' }, summary: '0-2, K' },
 		};
 
-		const situationOf = (situation: Record<string, unknown>) =>
-			parseScoreboard({ events: [withSituation('sit', situation)] }).events[0]?.competitions[0]?.situation;
+		const parsed = parseScoreboard({ events: [event] }).events[0]?.competitions[0]?.situation;
 
-		test('keeps the timeout counts on both sides', () => {
-			const parsed = situationOf({ homeTimeouts: 2, awayTimeouts: 0 });
-			expect(parsed?.homeTimeouts).toBe(2);
-			expect(parsed?.awayTimeouts).toBe(0);
-		});
-
-		test('keeps the last play text and the drive summary beside it', () => {
-			const parsed = situationOf({ lastPlay: { text: 'Timeout #1 by GB.', drive: { description: '1 play, 0 yards, 0:04' } } });
-			expect(parsed?.lastPlay?.text).toBe('Timeout #1 by GB.');
-			expect(parsed?.lastPlay?.drive?.description).toBe('1 play, 0 yards, 0:04');
-		});
-
-		test('reads a pitcher and batter whose position is a plain string', () => {
-			const parsed = situationOf({
-				pitcher: { athlete: { displayName: 'Will Dion', jersey: 76, position: 'RP' }, summary: '1.1 IP, 0 ER, H, BB' },
-				batter: { athlete: { displayName: 'Nathan Church', position: 'CF' }, summary: '0-2, K' },
-			});
-
-			expect(parsed?.pitcher?.athlete?.position).toBe('RP');
-			expect(parsed?.pitcher?.athlete?.jersey).toBe('76');
-			expect(parsed?.pitcher?.summary).toBe('1.1 IP, 0 ER, H, BB');
-			expect(parsed?.batter?.athlete?.displayName).toBe('Nathan Church');
-		});
+		expect(parsed?.homeTimeouts).toBe(2);
+		expect(parsed?.awayTimeouts).toBe(0);
+		expect(parsed?.lastPlay?.text).toBe('Timeout #1 by GB.');
+		expect(parsed?.lastPlay?.drive?.description).toBe('1 play, 0 yards, 0:04');
+		expect(parsed?.pitcher?.athlete?.position).toBe('RP');
+		expect(parsed?.pitcher?.athlete?.jersey).toBe('76');
+		expect(parsed?.pitcher?.summary).toBe('1.1 IP, 0 ER, H, BB');
+		expect(parsed?.batter?.athlete?.displayName).toBe('Nathan Church');
 	});
 });

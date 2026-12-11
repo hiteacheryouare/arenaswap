@@ -126,16 +126,10 @@ describe('a state ESPN has not used before', () => {
 });
 
 describe('the envelope itself', () => {
-	test('an ESPN error document is an empty board rather than a throw', () => {
+	test('a payload that is not a board reads as an empty board', () => {
 		expect(parseScoreboard({ code: 400, message: 'Failed to get events endpoint.' }))
 			.toEqual({ events: [], leagues: [], droppedEvents: 0 });
-	});
-
-	test('a board with no events key is empty rather than a throw', () => {
 		expect(parseScoreboard({ leagues: [] })).toEqual({ events: [], leagues: [], droppedEvents: 0 });
-	});
-
-	test('events arriving as an object instead of an array takes the whole board', () => {
 		expect(parseScoreboard({ events: { '0': liveEvent() } }).events).toEqual([]);
 	});
 
@@ -207,23 +201,19 @@ describe('a league whose every event is unreadable', () => {
 });
 
 describe('the team list the onboarding picker is built from', () => {
-	test('one unreadable row costs that team and not the league', () => {
-		const result = parseTeams(teamsPayload([teamRow(), { team: { id: '25' } }, teamRow({ id: '2' })]));
+	test('team rows that cannot be read cost only themselves', () => {
+		const oneBad = parseTeams(teamsPayload([teamRow(), { team: { id: '25' } }, teamRow({ id: '2' })]));
+		expect(oneBad.teams).toHaveLength(2);
+		expect(oneBad.droppedTeams).toBe(1);
 
-		expect(result.teams).toHaveLength(2);
-		expect(result.droppedTeams).toBe(1);
+		const everyRowBad = parseTeams(teamsPayload([teamRow({ id: 19 }), teamRow({ id: 25 })]));
+		expect(everyRowBad.teams).toEqual([]);
+		expect(everyRowBad.droppedTeams).toBe(2);
 	});
 
 	test('a numeric id is read on the scoreboard and dropped here', () => {
 		expect(parsedIds([liveEvent({ home: { id: 19 } })])).toHaveLength(1);
 		expect(parseTeams(teamsPayload([teamRow({ id: 19 })])).droppedTeams).toBe(1);
-	});
-
-	test('every row dropping leaves a league with no teams to pick from and no error to show', () => {
-		const result = parseTeams(teamsPayload([teamRow({ id: 19 }), teamRow({ id: 25 })]));
-
-		expect(result.teams).toEqual([]);
-		expect(result.droppedTeams).toBe(2);
 	});
 
 	test('a league that sent no teams array at all is empty without counting a drop', () => {

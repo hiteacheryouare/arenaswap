@@ -22,21 +22,17 @@ const suspendedScoreboard = (displayClock: string) => ({
 const parse = (league: LeagueId, displayClock: string) => parseScoreboardEvents(suspendedScoreboard(displayClock), league)[0]!;
 
 describe('a suspended game', () => {
-	test('stays live and delayed in soccer, so its tab is not settled as finished', () => {
-		const game = parse('laliga', "31'");
-		expect(game.status).toBe('in');
-		expect(game.delayed).toBe(true);
-		expect(game.delayDescription).toBe('Suspended');
-		expect(game.finalPeriodSuffix).toBeUndefined();
-	});
+	test('a suspended game stays live in soccer, reads finished in baseball, and a completed final is still final', () => {
+		const soccer = parse('laliga', "31'");
+		expect(soccer.status).toBe('in');
+		expect(soccer.delayed).toBe(true);
+		expect(soccer.delayDescription).toBe('Suspended');
+		expect(soccer.finalPeriodSuffix).toBeUndefined();
 
-	test('reads as finished in baseball, which resumes a suspended game on a later day', () => {
-		const game = parse('mlb', '0:00');
-		expect(game.status).toBe('post');
-		expect(game.delayed).toBe(true);
-	});
+		const baseball = parse('mlb', '0:00');
+		expect(baseball.status).toBe('post');
+		expect(baseball.delayed).toBe(true);
 
-	test('a completed final is still final', () => {
 		const raw = suspendedScoreboard("90'");
 		raw.events[0]!.competitions[0]!.status.type = { state: 'post', name: 'STATUS_FULL_TIME', description: 'Full Time', completed: true, shortDetail: 'FT' };
 		expect(parseScoreboardEvents(raw, 'laliga')[0]!.status).toBe('post');
