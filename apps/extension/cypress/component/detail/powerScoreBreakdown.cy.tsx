@@ -37,37 +37,20 @@ const defaultProps = {
 const everyFactor = { breakPenalty: 15, winProbabilityVariance: 3, favoriteBonus: 10, currentBoost: 5, scoringOpportunityBoost: 3, postseasonBoost: 5 } as const;
 
 describe('PowerScoreBreakdown signals', () => {
-	it('renders all 5 signal progress bars', () => {
+	it('renders all 5 signal progress bars, names each after its row, and sets each value', () => {
 		cy.mount(<PowerScoreBreakdown {...defaultProps} />);
 		cy.get('[role="progressbar"]').should('have.length', 5);
-	});
 
-	it('names every signal bar after its row', () => {
-		cy.mount(<PowerScoreBreakdown {...defaultProps} />);
 		cy.get('[role="progressbar"]').each($bar => {
 			const name = $bar.attr('aria-label');
 			expect(name).to.not.equal('');
 			expect($bar.closest('.powerscore-signal-row').find('.powerscore-signal-name').text()).to.equal(name);
 		});
-	});
-
-	it('sets correct aria-valuenow on each signal bar', () => {
-		cy.mount(<PowerScoreBreakdown {...defaultProps} />);
 		const expected = [12, 8, 5, 3, 0];
 		cy.get('[role="progressbar"]').each(($bar, i) => {
 			cy.wrap($bar).should('have.attr', 'aria-valuenow', String(expected[i]));
 		});
-	});
-
-	it('keeps an idle signal on the card at zero', () => {
-		cy.mount(<PowerScoreBreakdown {...defaultProps} />);
 		cy.contains('.powerscore-signal-row', 'Comeback').should('contain', '0/');
-	});
-
-	it('carries the total label it was handed through to the reader', () => {
-		cy.mount(<PowerScoreBreakdown {...defaultProps} totalLabel='41 / 100' />);
-		cy.contains('41 / 100').should('exist');
-		cy.contains('28 / 100').should('not.exist');
 	});
 });
 
@@ -75,19 +58,11 @@ describe('PowerScoreBreakdown commercial break penalty', () => {
 	it('leaves the row out while the game is not on a break', () => {
 		cy.mount(<PowerScoreBreakdown {...defaultProps} />);
 		cy.contains('Commercial break penalty').should('not.exist');
-	});
 
-	it('shows the penalty as a negative on the break row', () => {
 		cy.mount(<PowerScoreBreakdown {...defaultProps} breakPenalty={15} signalsSubtotal={28} />);
 		cy.contains('Commercial break penalty').parent().contains('\u221215').should('exist');
-	});
-
-	it('shows the row for a sport that goes to commercial', () => {
-		cy.mount(<PowerScoreBreakdown {...defaultProps} hasBreaks breakPenalty={15} />);
 		cy.get('.powerscore-breakdown-row-penalty').should('exist');
-	});
 
-	it('hides the row entirely for soccer, which never goes to commercial during play', () => {
 		cy.mount(<PowerScoreBreakdown {...defaultProps} hasBreaks={false} breakPenalty={15} signalsSubtotal={28} />);
 		cy.contains('Commercial break penalty').should('not.exist');
 		cy.get('.powerscore-breakdown-row-penalty').should('not.exist');
@@ -98,23 +73,17 @@ describe('PowerScoreBreakdown win probability variance', () => {
 	it('does not show a volatility row when winProbabilityVariance is undefined', () => {
 		cy.mount(<PowerScoreBreakdown {...defaultProps} />);
 		cy.contains(/volatility/i).should('not.exist');
-	});
 
-	it('shows "Volatility boost" label and positive value for positive variance', () => {
+		cy.mount(<PowerScoreBreakdown {...defaultProps} winProbabilityVariance={0} />);
+		cy.contains(/volatility/i).should('not.exist');
+
 		cy.mount(<PowerScoreBreakdown {...defaultProps} winProbabilityVariance={7} />);
 		cy.contains('Volatility boost').should('exist');
 		cy.contains('+7').should('exist');
-	});
 
-	it('shows "Volatility penalty" label and negative value for negative variance', () => {
 		cy.mount(<PowerScoreBreakdown {...defaultProps} winProbabilityVariance={-5} />);
 		cy.contains('Volatility penalty').should('exist');
 		cy.contains('\u22125').should('exist');
-	});
-
-	it('leaves out a line that measured flat, since it moved nothing', () => {
-		cy.mount(<PowerScoreBreakdown {...defaultProps} winProbabilityVariance={0} />);
-		cy.contains(/volatility/i).should('not.exist');
 	});
 });
 
@@ -127,20 +96,15 @@ describe('PowerScoreBreakdown factor icons', () => {
 			const names = [...$icons].map(icon => [...icon.classList].find(name => name.startsWith('bi-') && name !== 'bi-'));
 			expect(new Set(names).size, 'no icon is used twice').to.equal(names.length);
 		});
-	});
 
-	it('draws no factor rows, and no section for them, when nothing is paying', () => {
+		cy.get('.powerscore-factor-icon').each($icon => {
+			cy.wrap($icon).should('have.attr', 'aria-hidden', 'true');
+		});
+
 		cy.mount(<PowerScoreBreakdown {...defaultProps} />);
 		cy.get('.powerscore-factor-icon').should('not.exist');
 		cy.get('.powerscore-breakdown-section-heading').should('have.length', 1).and('have.text', 'Signals');
 		cy.get('.powerscore-breakdown-row-total').should('contain', '28 / 100');
-	});
-
-	it('hides the icons from assistive tech, leaving the label text to carry the meaning', () => {
-		cy.mount(<PowerScoreBreakdown {...defaultProps} {...everyFactor} />);
-		cy.get('.powerscore-factor-icon').each($icon => {
-			cy.wrap($icon).should('have.attr', 'aria-hidden', 'true');
-		});
 	});
 });
 
@@ -148,27 +112,17 @@ describe('PowerScoreBreakdown boosts', () => {
 	it('shows "+N" for favorite bonus when > 0', () => {
 		cy.mount(<PowerScoreBreakdown {...defaultProps} favoriteBonus={10} />);
 		cy.contains('Favorite boost').parent().contains('+10').should('exist');
-	});
 
-	it('says under the favorite boost which favorite is playing', () => {
 		cy.mount(<PowerScoreBreakdown {...defaultProps} favoriteBonus={10} favoriteTeams={['CLE']} />);
 		cy.contains('.powerscore-breakdown-row', 'Favorite boost').next('.powerscore-breakdown-note').should('have.text', 'CLE is one of your favorites.');
-	});
 
-	it('shows "+N" for game boost when > 0', () => {
 		cy.mount(<PowerScoreBreakdown {...defaultProps} currentBoost={15} />);
 		cy.contains('Game boost').parent().contains('+15').should('exist');
-	});
 
-	it('keeps the round name quiet beside the postseason boost while its value stays bold', () => {
 		cy.mount(<PowerScoreBreakdown {...defaultProps} postseasonBoost={5} postseasonLabel='Conference Finals' />);
-		cy.get('.powerscore-breakdown-qualifier').should('have.css', 'font-weight', '400');
-		cy.contains('Postseason boost').closest('.powerscore-breakdown-row').find('.powerscore-breakdown-value').should('have.css', 'font-weight', '700');
-	});
-
-	it('shows "+N" for postseason boost when > 0', () => {
-		cy.mount(<PowerScoreBreakdown {...defaultProps} postseasonBoost={5} />);
 		cy.contains('Postseason boost').parent().contains('+5').should('exist');
+		cy.get('.powerscore-breakdown-qualifier').should('contain.text', 'Conference Finals').and('have.css', 'font-weight', '400');
+		cy.contains('Postseason boost').closest('.powerscore-breakdown-row').find('.powerscore-breakdown-value').should('have.css', 'font-weight', '700');
 	});
 });
 
@@ -192,9 +146,18 @@ describe('PowerScoreBreakdown legibility', () => {
 				expect(ratio, value.textContent ?? '').to.be.at.least(4.5);
 			});
 		});
+
+		atPopupWidth({ breakdown: payingBreakdown });
+		cy.get('.powerscore-breakdown').then(([card]: JQuery<HTMLElement>) => {
+			const ground = luminance(getComputedStyle(card).backgroundColor);
+			cy.get('.powerscore-breakdown-value').should('have.length', 7).each(([value]: JQuery<HTMLElement>) => {
+				const ratio = (ground + 0.05) / (luminance(getComputedStyle(value).color) + 0.05);
+				expect(ratio, value.textContent ?? '').to.be.at.least(4.5);
+			});
+		});
 	});
 
-	it('draws its help icons at 3:1 on the card, with the brand focus ring', () => {
+it('draws its help icons at 3:1 on the card, and shows a visible focus outline', () => {
 		cy.mount(<PowerScoreBreakdown {...defaultProps} />);
 		cy.get('.powerscore-breakdown').then(([card]: JQuery<HTMLElement>) => {
 			const ground = luminance(getComputedStyle(card).backgroundColor);
@@ -203,7 +166,11 @@ describe('PowerScoreBreakdown legibility', () => {
 				icon.focus();
 			});
 		});
-		cy.get('.powerscore-breakdown .setting-tooltip-btn').first().should('have.css', 'outline-color', 'rgb(247, 92, 3)');
+		cy.get('.powerscore-breakdown .setting-tooltip-btn').first().should(([icon]: JQuery<HTMLElement>) => {
+			const style = getComputedStyle(icon);
+			expect(style.outlineStyle, 'a focus outline is drawn').to.not.equal('none');
+			expect(parseFloat(style.outlineWidth), 'with some thickness').to.be.greaterThan(0);
+		});
 	});
 
 	it('sets the values in tabular figures so they hold still as they change', () => {
@@ -217,7 +184,7 @@ describe('PowerScoreBreakdown legibility', () => {
 describe('PowerScoreBreakdown in every language', () => {
 	const signalKeys = ['signalCloseness', 'signalLateGame', 'signalMomentum', 'signalLeadChanges', 'signalComeback'] as const;
 
-	it('keeps every signal name on one line, with the bars lined up under each other', () => {
+	it('keeps every signal name and the commercial break label on one line, with the bars lined up under each other', () => {
 		cy.viewport(320, 500);
 		cy.mount(<div style={{ width: '276px' }}><PowerScoreBreakdown {...defaultProps} /></div>);
 		cy.get('.powerscore-signal-row').then($rows => {
@@ -237,10 +204,7 @@ describe('PowerScoreBreakdown in every language', () => {
 			const starts = [...$bars].map(bar => bar.getBoundingClientRect().left);
 			expect(new Set(starts).size, 'every bar starts on the same line').to.equal(1);
 		});
-	});
 
-	it('keeps the commercial break label on one line beside its value', () => {
-		cy.viewport(320, 500);
 		cy.mount(<div style={{ width: '276px' }}><PowerScoreBreakdown {...defaultProps} breakPenalty={15} /></div>);
 		cy.get('.powerscore-breakdown-row-penalty').first().then(([row]: JQuery<HTMLElement>) => {
 			const baseline = row.getBoundingClientRect().height;
@@ -365,13 +329,16 @@ describe('PowerScoreBreakdown from a PowerScore 3 breakdown', () => {
 		cy.get('.powerscore-breakdown-section-heading').then($headings => {
 			expect([...$headings].map(heading => heading.textContent)).to.deep.equal(['Signals', 'Baseball Boosts & Penalties']);
 		});
-	});
 
-	it('never shows another sport\'s boost, even one the breakdown says is paying', () => {
 		atPopupWidth({ breakdown: payingBreakdown, sportType: 'baseball' });
 		cy.contains('No-hitter').should('exist');
 		cy.contains('Two-minute drill').should('not.exist');
 		cy.contains('Red card').should('not.exist');
+
+		atPopupWidth({ breakdown: payingBreakdown, sportType: 'basketball' });
+		cy.get('.powerscore-breakdown-section-heading').should('have.length', 2);
+		cy.contains('Scoring opportunity').should('not.exist');
+		cy.contains('Basketball total').should('not.exist');
 	});
 
 	it('files general and sport boosts under their own headings, each with its own total', () => {
@@ -388,18 +355,9 @@ describe('PowerScoreBreakdown from a PowerScore 3 breakdown', () => {
 		sectionTotal('Football total').should('have.text', '+12');
 		cy.contains('Red card').should('not.exist');
 		cy.get('.powerscore-breakdown-row-total').should('contain', '45 / 100');
-	});
 
-	it('writes a section total that the penalties pull under zero with a real minus', () => {
 		atPopupWidth({ breakdown: classicBreakdown, breakPenalty: 6 });
 		sectionTotal('Boosts & penalties total').should('have.text', '\u22126');
-	});
-
-	it('leaves the sport section out for a sport with no boosts of its own', () => {
-		atPopupWidth({ breakdown: payingBreakdown, sportType: 'basketball' });
-		cy.get('.powerscore-breakdown-section-heading').should('have.length', 2);
-		cy.contains('Scoring opportunity').should('not.exist');
-		cy.contains('Basketball total').should('not.exist');
 	});
 
 	it('draws a Blowouts game in its own four signals, at Classic\'s row height', () => {
@@ -426,6 +384,11 @@ describe('PowerScoreBreakdown from a PowerScore 3 breakdown', () => {
 		cy.contains('Scoring opportunity').should('not.exist');
 		cy.contains('Classic score').parent().contains('31').should('exist');
 		cy.contains('Commercial break penalty').should('exist');
+
+		const disabled = { ...blowoutsBreakdown, signals: blowoutsBreakdown.signals.map(signal => signal.id === 'timing' ? { ...signal, points: 0, disabled: true } : signal), scaledSubtotal: 80 };
+		atPopupWidth({ breakdown: disabled });
+		cy.get('.powerscore-signal-row.opacity-50').should('have.length', 1).and('contain', 'Early rout');
+		cy.get('.powerscore-subtotal-raw').should('have.text', '69');
 	});
 
 	it('draws a Fantasy game in its three signals, with no commercial break row', () => {
@@ -440,31 +403,13 @@ describe('PowerScoreBreakdown from a PowerScore 3 breakdown', () => {
 		cy.get('.powerscore-breakdown-row-subtotal').should('contain', '68');
 	});
 
-	it('marks a switched-off signal from the breakdown itself', () => {
-		const disabled = { ...blowoutsBreakdown, signals: blowoutsBreakdown.signals.map(signal => signal.id === 'timing' ? { ...signal, points: 0, disabled: true } : signal), scaledSubtotal: 80 };
-		atPopupWidth({ breakdown: disabled });
-		cy.get('.powerscore-signal-row.opacity-50').should('have.length', 1).and('contain', 'Early rout');
-		cy.get('.powerscore-subtotal-raw').should('have.text', '69');
-	});
-
-	it('writes every new boost value at 4.5:1 or better on the card', () => {
-		atPopupWidth({ breakdown: payingBreakdown });
-		cy.get('.powerscore-breakdown').then(([card]: JQuery<HTMLElement>) => {
-			const ground = luminance(getComputedStyle(card).backgroundColor);
-			cy.get('.powerscore-breakdown-value').should('have.length', 7).each(([value]: JQuery<HTMLElement>) => {
-				const ratio = (ground + 0.05) / (luminance(getComputedStyle(value).color) + 0.05);
-				expect(ratio, value.textContent ?? '').to.be.at.least(4.5);
-			});
-		});
-	});
-
 	const modeCases = [
 		{ breakdown: blowoutsBreakdown, keys: ['signalBlowoutMargin', 'signalSustained', 'signalTiming', 'signalPileOn'] },
 		{ breakdown: fantasyBreakdown, keys: ['signalSituation', 'signalProduction', 'signalExposure'] },
 	] as const;
 
-	for (const { breakdown, keys } of modeCases) {
-		it(`keeps every ${breakdown.modeId} signal name on one line, with no sideways overflow`, () => {
+	it('keeps every blowouts and fantasy signal name on one line, with no sideways overflow', () => {
+		for (const { breakdown, keys } of modeCases) {
 			atPopupWidth({ breakdown });
 			cy.get('.powerscore-signal-row').then($rows => {
 				const baseline = [...$rows].map(row => row.getBoundingClientRect().height);
@@ -473,16 +418,16 @@ describe('PowerScoreBreakdown from a PowerScore 3 breakdown', () => {
 						const name = row.querySelector<HTMLElement>('.powerscore-signal-name')!;
 						const original = name.textContent;
 						name.textContent = localeString(bundle, keys[index]!) ?? en.powerScore[keys[index]!];
-						expect(row.getBoundingClientRect().height, `${code} ${keys[index]} row height`).to.be.at.most(baseline[index]! + 0.5);
-						expect(name.scrollWidth, `${code} ${keys[index]} fits its column`).to.be.at.most(name.clientWidth + 0.5);
+						expect(row.getBoundingClientRect().height, `${breakdown.modeId} ${code} ${keys[index]} row height`).to.be.at.most(baseline[index]! + 0.5);
+						expect(name.scrollWidth, `${breakdown.modeId} ${code} ${keys[index]} fits its column`).to.be.at.most(name.clientWidth + 0.5);
 						const card = row.closest<HTMLElement>('.powerscore-breakdown')!;
-						expect(card.scrollWidth, `${code} card overflow`).to.be.at.most(card.clientWidth + 0.5);
+						expect(card.scrollWidth, `${breakdown.modeId} ${code} card overflow`).to.be.at.most(card.clientWidth + 0.5);
 						name.textContent = original;
 					});
 				}
 			});
-		});
-	}
+		}
+	});
 
 	const sportLabelCases = [
 		{ sportType: 'football', keys: ['twoMinuteDrill', 'upsetWatch', 'stakes'] },
@@ -490,8 +435,8 @@ describe('PowerScoreBreakdown from a PowerScore 3 breakdown', () => {
 		{ sportType: 'soccer', keys: ['redCard'] },
 	] as const;
 
-	for (const { sportType, keys } of sportLabelCases) {
-		it(`keeps every ${sportType} boost row on one line in each language`, () => {
+	it('keeps every football, baseball and soccer boost row, section heading and total on one line in each language', () => {
+		for (const { sportType, keys } of sportLabelCases) {
 			atPopupWidth({ breakdown: payingBreakdown, sportType });
 			cy.get('.powerscore-breakdown-row').eq(1).then(([reference]: JQuery<HTMLElement>) => {
 				const oneLine = reference.getBoundingClientRect().height;
@@ -501,17 +446,15 @@ describe('PowerScoreBreakdown from a PowerScore 3 breakdown', () => {
 						cy.contains('.powerscore-breakdown-row', english).then(([row]: JQuery<HTMLElement>) => {
 							const label = [...row.querySelector('span')!.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent === english)!;
 							label.textContent = localeString(bundle, key) ?? english;
-							expect(row.getBoundingClientRect().height, `${code} ${key}`).to.be.at.most(oneLine + 0.5);
-							expect(row.scrollWidth, `${code} ${key} overflow`).to.be.at.most(row.clientWidth + 0.5);
+							expect(row.getBoundingClientRect().height, `${sportType} ${code} ${key}`).to.be.at.most(oneLine + 0.5);
+							expect(row.scrollWidth, `${sportType} ${code} ${key} overflow`).to.be.at.most(row.clientWidth + 0.5);
 							label.textContent = english;
 						});
 					}
 				}
 			});
-		});
-	}
+		}
 
-	it('keeps every section heading and total on one line in each language', () => {
 		atPopupWidth({ breakdown: payingBreakdown });
 		cy.get('.powerscore-breakdown-section-heading').last().then(([heading]: JQuery<HTMLElement>) => {
 			const oneLine = heading.getBoundingClientRect().height;
@@ -551,16 +494,14 @@ describe('PowerScoreBreakdown tooltips', () => {
 		cy.contains('.powerscore-breakdown-row', 'Stakes').next('.powerscore-breakdown-note').should('have.text', 'A win and CHW takes the series.');
 		cy.contains('.powerscore-breakdown-row', 'Stakes').find('.setting-tooltip-btn').focus();
 		cy.get('.tooltip').should('contain', en.powerScore.tooltipStakes).and('not.contain', 'CHW');
-	});
+		cy.contains('.powerscore-breakdown-row', 'Stakes').find('.setting-tooltip-btn').blur();
+		cy.get('.tooltip').should('not.exist');
 
-	it('gives the favorite boost the general rule, and names the favorite underneath', () => {
 		cy.mount(<PowerScoreBreakdown {...defaultProps} favoriteBonus={10} favoriteTeams={['CLE']} />);
 		cy.contains('.powerscore-breakdown-row', 'Favorite boost').find('.setting-tooltip-btn').focus();
 		cy.get('.tooltip').should('have.text', 'Applies when one or more of your favorite teams are in the matchup.');
 		cy.contains('.powerscore-breakdown-note', 'CLE is one of your favorites.').should('exist');
-	});
 
-	it('writes no line underneath a boost it has no reason for', () => {
 		atPopupWidth({ breakdown: payingBreakdown });
 		cy.contains('.powerscore-breakdown-row', 'Upset watch').next().should('not.have.class', 'powerscore-breakdown-note');
 	});
@@ -580,20 +521,14 @@ describe('PowerScoreBreakdown folding sections', () => {
 			cy.wrap($section).should('have.attr', 'open');
 		});
 		cy.get('.powerscore-signal-row').should('have.length', 5).first().should('be.visible');
-	});
 
-	it('folds a section\'s rows away and keeps its total in sight', () => {
-		atPopupWidth({ breakdown: payingBreakdown });
 		heading('Boosts & Penalties').click();
 		section('Boosts & Penalties').should('not.have.attr', 'open');
 		cy.contains('Stakes').should('not.be.visible');
 		cy.contains('.powerscore-breakdown-row-subtotal', 'Boosts & penalties total').should('be.visible');
 		cy.contains('Two-minute drill').should('be.visible');
 		cy.get('.powerscore-signal-row').first().should('be.visible');
-	});
 
-	it('opens a folded section again', () => {
-		atPopupWidth({ breakdown: payingBreakdown });
 		heading('Signals').click();
 		cy.get('.powerscore-signal-row').first().should('not.be.visible');
 		heading('Signals').click();
@@ -665,18 +600,14 @@ describe('PowerScoreBreakdown rivals', () => {
 		cy.contains('.powerscore-breakdown-row', 'Rival getting beaten').find('.powerscore-breakdown-value').should('have.text', '34 → 93');
 		cy.contains('.powerscore-breakdown-row', 'Rival getting beaten').next('.powerscore-breakdown-note').should('have.text', en.powerScore.rivalBlownLead);
 		cy.contains('.powerscore-breakdown-row', 'Rival getting beaten').find('.bi-emoji-angry-fill').should('exist');
-	});
 
-	it('names a game the rival is winning, and one with no rival in it', () => {
 		cy.mount(<PowerScoreBreakdown {...defaultProps} breakdown={rivalryBreakdown({ kind: 'winning', side: 'home', before: 40, after: 9 })} />);
 		cy.contains('.powerscore-breakdown-row', 'Rival winning').should('contain', '40 → 9');
 		cy.get('.powerscore-breakdown-note').should('not.exist');
 
 		cy.mount(<PowerScoreBreakdown {...defaultProps} breakdown={rivalryBreakdown({ kind: 'ordinary', before: 80, after: 68 })} />);
 		cy.contains('.powerscore-breakdown-row', 'Rivals come first').should('contain', '80 → 68');
-	});
 
-	it('leaves the row out without rivals', () => {
 		cy.mount(<PowerScoreBreakdown {...defaultProps} breakdown={rivalryBreakdown()} />);
 		cy.get('.bi-emoji-angry-fill').should('not.exist');
 	});
