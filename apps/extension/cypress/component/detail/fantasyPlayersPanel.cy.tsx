@@ -40,15 +40,11 @@ describe('your players on the game screen', () => {
 			cy.get('.fantasy-player-line').eq(1).should('have.text', 'Rushing: 9 CAR, 61 YDS, 1 TD');
 		});
 		cy.get('.fantasy-player-row').eq(1).should('contain.text', 'Dallas Cowboys').and('contain.text', 'D/ST');
-	});
 
-	it('names the player before the box score has him', () => {
 		cy.mount(<FantasyPlayersPanel game={eaglesCowboys} roster={roster} boxScore={emptyBoxScore} />);
 		cy.get('.fantasy-player-row').first().find('.fantasy-player-line').should('not.exist');
 		cy.get('.fantasy-player-row').first().should('contain.text', 'Jalen Hurts');
-	});
 
-	it('draws nothing for a game with none of your players', () => {
 		cy.mount(<div id='holder'><FantasyPlayersPanel game={eaglesCowboys} roster={[roster[2]!]} boxScore={box} /></div>);
 		cy.get('#holder').should('be.empty');
 	});

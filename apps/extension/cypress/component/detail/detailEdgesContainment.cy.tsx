@@ -14,20 +14,18 @@ const rankedSeries = (game: Game, id: string): Game => ({
 });
 
 describe('detail hero edge containment', () => {
-	for (const { label, game } of worstCaseGames.filter(entry => ['basketball', 'hockey'].includes(entry.game.sportType))) {
-		inEveryLocale(`keeps a ranked ${label} with a series and timeouts inside the hero`, locale => {
+	inEveryLocale('keeps a ranked basketball and hockey game with a series and timeouts inside the hero', locale => {
+		for (const { game } of worstCaseGames.filter(entry => ['basketball', 'hockey'].includes(entry.game.sportType))) {
 			mountDetailView(detailView(rankedSeries(game, seriesGameId)), locale);
 			cy.get(popupSurface).assertContained({ bleeds: detailBleeds });
-		});
-	}
+		}
+	});
 
-	inEveryLocale('keeps a delayed game with no description inside the hero and the bar', locale => {
+	inEveryLocale('keeps a delayed game and a postponed game inside the hero, poster and bar', locale => {
 		const delayed: Game = { ...worstCaseGames[0].game, id: widestRecordGameId, delayed: true };
 		mountDetailView(detailView(delayed), locale);
 		cy.get(popupSurface).assertContained({ bleeds: detailBleeds });
-	});
 
-	inEveryLocale('keeps a postponed game\'s reason and makeup day inside the poster and the bar', locale => {
 		const postponed: Game = { ...worstCaseGames[0].game, id: widestRecordGameId, status: 'post', disruption: 'postponed', postponedReason: 'airQuality', makeupDate: '2026-09-30' };
 		mountDetailView(detailView(postponed), locale);
 		cy.get('.gd-poster-status').should('be.visible');
@@ -44,13 +42,13 @@ describe('detail hero edge containment', () => {
 describe('detail view beside the macOS scrollbar', () => {
 	const narrow = { width: 305, height: 560 };
 
-	for (const { label, game } of worstCaseGames) {
-		it(`keeps a live game with the ${label} inside the popup at 305px`, () => {
+	it('keeps every worst-case live game inside the popup at 305px', () => {
+		for (const { game } of worstCaseGames) {
 			mountDetailView(detailView({ ...game, id: widestRecordGameId }, { powerScoreHistory: powerScoreHistoryOf(widestRecordGameId), scoreHistory: scoreHistoryOf({ ...game, id: widestRecordGameId }) }));
 			cy.viewport(narrow.width, narrow.height);
 			cy.get(popupSurface).assertContained({ bleeds: detailBleeds });
-		});
-	}
+		}
+	});
 });
 
 describe('detail chart edges', () => {
