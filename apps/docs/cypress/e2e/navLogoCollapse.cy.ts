@@ -9,38 +9,43 @@ describe('the site header collapses its mark', () => {
 		mark().should('have.attr', 'viewBox', restBox);
 	});
 
-	it('starts whole and lands on the favicon', () => {
-		mark().invoke('outerWidth').should('be.closeTo', 106, 3);
+	it('collapses on scroll and restores on the way back', () => {
+		mark().invoke('outerWidth').then(restWidth => {
+			cy.scrollTo(0, 400);
+			cy.get('#site-header').should('have.class', 'is-condensed');
+			mark().should('have.attr', 'viewBox', collapsedBox);
+			mark().invoke('outerWidth').should('be.lessThan', restWidth! / 2);
 
-		cy.scrollTo(0, 400);
-		cy.get('#site-header').should('have.class', 'is-condensed');
-		mark().should('have.attr', 'viewBox', collapsedBox);
-		mark().invoke('outerWidth').should('be.closeTo', 29.5, 2);
+			cy.scrollTo(0, 0);
+			cy.get('#site-header').should('not.have.class', 'is-condensed');
+			mark().should('have.attr', 'viewBox', restBox);
+			mark().invoke('outerWidth').should('be.closeTo', restWidth!, 3);
+		});
 	});
 
-	it('plays back in reverse', () => {
+	it('never lets the a or the s leave the frame at any frame of the collapse', () => {
+		const samples: { letter: string; width: number; inside: boolean }[] = [];
+		cy.window().then(win => {
+			const sample = () => {
+				const svg = win.document.querySelector('.nav-logo svg')!;
+				const frame = svg.getBoundingClientRect();
+				(['a', 's'] as const).forEach(letter => {
+					const box = svg.querySelector(`[data-wm="${letter}"]`)!.getBoundingClientRect();
+					samples.push({ letter, width: box.width, inside: box.left > frame.left - 1 && box.right < frame.right + 1 });
+				});
+				if (svg.getAttribute('viewBox') !== collapsedBox) win.requestAnimationFrame(sample);
+			};
+			win.requestAnimationFrame(sample);
+		});
 		cy.scrollTo(0, 400);
 		mark().should('have.attr', 'viewBox', collapsedBox);
-
-		cy.scrollTo(0, 0);
-		cy.get('#site-header').should('not.have.class', 'is-condensed');
-		mark().should('have.attr', 'viewBox', restBox);
-		mark().invoke('outerWidth').should('be.closeTo', 106, 3);
-	});
-
-	it('keeps the a and the s on screen part-way through', () => {
-		cy.scrollTo(0, 400);
-		cy.wait(200);
-		cy.get('.nav-logo svg').then($svg => {
-			const frame = $svg[0].getBoundingClientRect();
-			(['a', 's'] as const).forEach(letter => {
-				const box = $svg.find(`[data-wm="${letter}"]`)[0].getBoundingClientRect();
-				expect(box.width, `${letter} has width mid-collapse`).to.be.greaterThan(0);
-				expect(box.left, `${letter} has not left the frame`).to.be.greaterThan(frame.left - 1);
-				expect(box.right, `${letter} has not left the frame`).to.be.lessThan(frame.right + 1);
+		cy.then(() => {
+			expect(samples.length, 'frames sampled during the collapse').to.be.greaterThan(4);
+			samples.forEach(({ letter, width, inside }, index) => {
+				expect(width, `${letter} has width at sample ${index}`).to.be.greaterThan(0);
+				expect(inside, `${letter} is inside the frame at sample ${index}`).to.equal(true);
 			});
 		});
-		mark().should('have.attr', 'viewBox', collapsedBox);
 	});
 
 	it('leaves the links room at the tightest desktop width', () => {

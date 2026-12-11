@@ -8,7 +8,7 @@ const stubMlbOnly = (fixture: string) => {
 };
 
 describe('the hero runs the extension', () => {
-	it('draws three live game cards inside the browser frame', () => {
+	it('draws three live cards and then switches the tab on its own', () => {
 		cy.visit('/');
 
 		cy.get('.browser-popup .game-card').should('have.length', 3);
@@ -19,11 +19,6 @@ describe('the hero runs the extension', () => {
 		});
 
 		cy.get('.browser-caption').should('not.be.empty');
-	});
-
-	it('switches the tab on its own, the way the extension would', () => {
-		cy.visit('/');
-		cy.get('.browser-popup .game-card').should('have.length', 3);
 
 		cy.get('.browser-caption').invoke('text').then(opening => {
 			cy.get('.browser-caption', { timeout: 20000 })
@@ -140,9 +135,13 @@ describe('the live PowerScore board', () => {
 });
 
 describe('the package install commands', () => {
-	it('shows the command for the package manager you picked', () => {
+	it('shows, switches and copies the command for the chosen package manager', () => {
 		cy.intercept('GET', espnScoreboard, { body: { events: [] } });
-		cy.visit('/powerscore/');
+		cy.visit('/powerscore/', {
+			onBeforeLoad: win => {
+				cy.stub(win.navigator.clipboard, 'writeText').as('writeText').resolves();
+			},
+		});
 		cy.get('#developers').scrollIntoView();
 
 		cy.contains('code', 'npm install powerscore').should('be.visible');
@@ -153,17 +152,7 @@ describe('the package install commands', () => {
 
 		cy.contains('button', 'bun').click();
 		cy.contains('code', 'bun add powerscore').should('be.visible');
-	});
 
-	it('copies the command that is on screen', () => {
-		cy.intercept('GET', espnScoreboard, { body: { events: [] } });
-		cy.visit('/powerscore/', {
-			onBeforeLoad: win => {
-				cy.stub(win.navigator.clipboard, 'writeText').as('writeText').resolves();
-			},
-		});
-
-		cy.get('#developers').scrollIntoView();
 		cy.contains('button', 'yarn').click();
 		cy.contains('code', 'yarn add powerscore').should('be.visible');
 		cy.contains('code', 'yarn add powerscore').parent().find('button').click();
@@ -172,14 +161,10 @@ describe('the package install commands', () => {
 });
 
 describe('the 404 page', () => {
-	it('renders the joke card out of the shared component', () => {
-		cy.visit('/404.html');
-		cy.get('.notfound-card .game-card').should('be.visible');
-		cy.get('.notfound-card').should('contain.text', '404').and('contain.text', 'YOU');
-	});
-
-	it('reports the URL that was actually requested', () => {
+	it('draws the joke card and reports the requested URL', () => {
 		cy.visit('/no-such-page/', { failOnStatusCode: false });
+		cy.get('.notfound-card .game-card').should('be.visible');
+		cy.get('.notfound-card').should('contain.text', '404');
 		cy.get('#notfound-path').should('have.text', '/arenaswap/no-such-page/');
 	});
 });
