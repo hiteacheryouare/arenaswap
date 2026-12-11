@@ -31,26 +31,22 @@ describe('a real NHL box score, Blackhawks at Sabres', () => {
 	const nhl = { sportType: 'hockey' as const, ...teamsOf(recorded.nhl.competitors) };
 	const { lines } = readFantasyBoxScore(recorded.nhl.summary, nhl);
 
-	test('reads a goalie\'s saves and goals against', () => {
+	test('reads the recorded NHL goalie and skater lines', () => {
 		expect(lines.get('4565234')).toEqual({ saves: 24, goalsAgainst: 4 });
 		expect(computeFantasyPoints('hockey', lines.get('4565234')!)).toBe(-3.2);
-	});
 
-	test('reads a forward\'s goals, assists and blocks', () => {
 		const thompson = lines.get('4024988')!;
 		expect([thompson.goals, thompson.assists, thompson.blockedShots]).toEqual([1, 1, 1]);
 	});
 
-	test('the recorded shotsTotal column is shots on goal', () => {
+	test('reads shots on goal straight off shotsTotal, so missed shots never push it negative', () => {
 		const skaterIds = (abbreviation: string) => recorded.nhl.summary.boxscore.players
 			.find((team: Json) => team.team.abbreviation === abbreviation)!.statistics
 			.filter((category: Json) => category.name === 'forwards' || category.name === 'defenses')
 			.flatMap((category: Json) => category.athletes.map((row: Json) => row.athlete.id as string));
 		const chicagoShots = skaterIds('CHI').reduce((total: number, id: string) => total + rawStat(recorded.nhl.summary, id, 'shotsTotal'), 0);
 		expect(chicagoShots).toBe(rawStat(recorded.nhl.summary, '4233889', 'shotsAgainst'));
-	});
 
-	test('reads shots on goal straight off shotsTotal, so missed shots never push it negative', () => {
 		expect(rawStat(recorded.nhl.summary, '5080227', 'shotsTotal')).toBe(0);
 		expect(rawStat(recorded.nhl.summary, '5080227', 'shotsMissed')).toBe(2);
 
@@ -65,17 +61,13 @@ describe('a real MLB box score, Padres at Brewers', () => {
 	const mlb = { sportType: 'baseball' as const, ...teamsOf(recorded.mlb.competitors) };
 	const { lines } = readFantasyBoxScore(recorded.mlb.summary, mlb);
 
-	test('counts a home run as four total bases on top of the runs and RBIs it brought', () => {
+	test('reads the recorded MLB lines and their fantasy points', () => {
 		expect(lines.get('4917869')).toEqual({ totalBases: 4, runs: 1, runsBattedIn: 2 });
 		expect(computeFantasyPoints('baseball', lines.get('4917869')!)).toBe(7);
-	});
 
-	test('reads a starter\'s two and two-thirds innings as eight outs', () => {
 		expect(lines.get('32175')).toEqual({ outsRecorded: 8, hitsAllowed: 4, earnedRuns: 2, walksAllowed: 2, pitcherStrikeouts: 1 });
 		expect(computeFantasyPoints('baseball', lines.get('32175')!)).toBe(-1);
-	});
 
-	test('scores a batter who walked and struck out against himself, not to zero', () => {
 		expect(computeFantasyPoints('baseball', lines.get('36364')!)).toBe(-1);
 	});
 

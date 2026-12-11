@@ -138,29 +138,33 @@ const nbaBoxScore = {
 };
 
 describe('parseLineScore', () => {
-	test('pads the home side of a live game so both rows sit under one set of headings', () => {
-		const line = parseLineScore(mlbLineScore, '25', '20', 'SD', 'WSH');
-		expect(line?.periodCount).toBe(7);
-		expect(line?.away.periods).toEqual(['0', '0', '0', '0', '0', '2', '0']);
-		expect(line?.home.periods).toEqual(['1', '0', '2', '0', '0', '0', '']);
+	test('pads live home side and sums the R-H-E line', () => {
+		{
+			const line = parseLineScore(mlbLineScore, '25', '20', 'SD', 'WSH');
+			expect(line?.periodCount).toBe(7);
+			expect(line?.away.periods).toEqual(['0', '0', '0', '0', '0', '2', '0']);
+			expect(line?.home.periods).toEqual(['1', '0', '2', '0', '0', '0', '']);
+		}
+
+		{
+			const line = parseLineScore(mlbLineScore, '25', '20', 'SD', 'WSH');
+			expect(line?.away).toMatchObject({ abbreviation: 'WSH', total: '2', hits: 4, errors: 0 });
+			expect(line?.home).toMatchObject({ abbreviation: 'SD', total: '3', hits: 8, errors: 0 });
+		}
 	});
 
-	test('builds the R-H-E line by summing the innings', () => {
-		const line = parseLineScore(mlbLineScore, '25', '20', 'SD', 'WSH');
-		expect(line?.away).toMatchObject({ abbreviation: 'WSH', total: '2', hits: 4, errors: 0 });
-		expect(line?.home).toMatchObject({ abbreviation: 'SD', total: '3', hits: 8, errors: 0 });
-	});
+	test('sides resolve by team id, then by homeAway', () => {
+		{
+			const line = parseLineScore(mlbLineScore, '25', '20', 'SD', 'WSH');
+			expect(line?.away.teamId).toBe('20');
+			expect(line?.home.teamId).toBe('25');
+		}
 
-	test('resolves the sides by team id rather than by array position', () => {
-		const line = parseLineScore(mlbLineScore, '25', '20', 'SD', 'WSH');
-		expect(line?.away.teamId).toBe('20');
-		expect(line?.home.teamId).toBe('25');
-	});
-
-	test('falls back to homeAway when our team ids are synthesized and cannot match', () => {
-		const line = parseLineScore(mlbLineScore, 'ncaah-home', 'ncaah-away', 'SD', 'WSH');
-		expect(line?.away.abbreviation).toBe('WSH');
-		expect(line?.home.abbreviation).toBe('SD');
+		{
+			const line = parseLineScore(mlbLineScore, 'ncaah-home', 'ncaah-away', 'SD', 'WSH');
+			expect(line?.away.abbreviation).toBe('WSH');
+			expect(line?.home.abbreviation).toBe('SD');
+		}
 	});
 
 	test('reports no hits or errors for a sport that sends none', () => {
@@ -173,97 +177,130 @@ describe('parseLineScore', () => {
 		expect(line?.away).toMatchObject({ total: '17', hits: null, errors: null });
 	});
 
-	test('returns null when a game has no periods yet', () => {
+	test('line score is null with no periods or no header', () => {
 		expect(parseLineScore({
 			header: { competitions: [{ competitors: [
 				{ homeAway: 'away', team: { id: '18' }, score: '0', linescores: [] },
 				{ homeAway: 'home', team: { id: '1' }, score: '0' },
 			] }] },
 		}, '1', '18', 'ATL', 'NO')).toBeNull();
-	});
 
-	test('returns null on a payload with no header at all', () => {
 		expect(parseLineScore({}, '1', '18', 'ATL', 'NO')).toBeNull();
 		expect(parseLineScore(undefined, '1', '18', 'ATL', 'NO')).toBeNull();
 	});
 });
 
 describe('parseBoxScore player categories', () => {
-	test('keeps both baseball categories with their columns and totals', () => {
-		const box = parseBoxScore(mlbBoxScore, '25', '20', 'SD', 'WSH');
-		expect(box.away?.categories.map(c => c.name)).toEqual(['batting', 'pitching']);
-		const batting = box.away?.categories[0];
-		expect(batting?.labels).toEqual(['H-AB', 'AB', 'R', 'H', 'RBI']);
-		expect(batting?.keys).toEqual(['hits-atBats', 'atBats', 'runs', 'hits', 'RBIs']);
-		expect(batting?.totals).toEqual(['4-23', '23', '2', '4', '2']);
+	test('baseball categories, batter row and pitcher batOrder', () => {
+		{
+			const box = parseBoxScore(mlbBoxScore, '25', '20', 'SD', 'WSH');
+			expect(box.away?.categories.map(c => c.name)).toEqual(['batting', 'pitching']);
+			const batting = box.away?.categories[0];
+			expect(batting?.labels).toEqual(['H-AB', 'AB', 'R', 'H', 'RBI']);
+			expect(batting?.keys).toEqual(['hits-atBats', 'atBats', 'runs', 'hits', 'RBIs']);
+			expect(batting?.totals).toEqual(['4-23', '23', '2', '4', '2']);
+		}
+
+		{
+			const box = parseBoxScore(mlbBoxScore, '25', '20', 'SD', 'WSH');
+			expect(box.away?.categories[0]!.athletes[0]).toEqual({
+				id: '4918256',
+				name: 'J. Wood',
+				position: 'RF',
+				stats: ['1-3', '3', '0', '1', '0'],
+				starter: true,
+				batOrder: 1,
+				didNotPlay: false,
+				didNotPlayReason: '',
+			});
+		}
+
+		{
+			const box = parseBoxScore(mlbBoxScore, '25', '20', 'SD', 'WSH');
+			expect(box.away?.categories[1]!.athletes[0]!.batOrder).toBe(0);
+		}
 	});
 
-	test('reads a batter as ESPN sends them', () => {
-		const box = parseBoxScore(mlbBoxScore, '25', '20', 'SD', 'WSH');
-		expect(box.away?.categories[0]!.athletes[0]).toEqual({
-			id: '4918256',
-			name: 'J. Wood',
-			position: 'RF',
-			stats: ['1-3', '3', '0', '1', '0'],
-			starter: true,
-			batOrder: 1,
-			didNotPlay: false,
-			didNotPlayReason: '',
-		});
+	test('basketball category name and did-not-play rows', () => {
+		{
+			const box = parseBoxScore(nbaBoxScore, '24', '18', 'SA', 'NY');
+			expect(box.away?.categories).toHaveLength(1);
+			expect(box.away?.categories[0]!.name).toBe('');
+		}
+
+		{
+			const box = parseBoxScore(nbaBoxScore, '24', '18', 'SA', 'NY');
+			expect(box.away?.categories[0]!.athletes[1]).toMatchObject({
+				name: 'J. Sochan',
+				stats: [],
+				starter: false,
+				didNotPlay: true,
+				didNotPlayReason: "COACH'S DECISION",
+			});
+		}
+
+		{
+			const box = parseBoxScore({
+				boxscore: { players: [{
+					team: { id: '18' },
+					statistics: [{
+						labels: ['MIN', 'PTS'],
+						keys: ['minutes', 'points'],
+						athletes: [{ didNotPlay: true, athlete: { shortName: 'J. Sochan' }, stats: [] }],
+					}],
+				}] },
+			}, '1', '18', 'SA', 'NY');
+			expect(box.away?.categories[0]!.athletes[0]).toMatchObject({
+				didNotPlay: true,
+				didNotPlayReason: '',
+			});
+		}
 	});
 
-	test('a pitcher has no spot in the batting order', () => {
-		const box = parseBoxScore(mlbBoxScore, '25', '20', 'SD', 'WSH');
-		expect(box.away?.categories[1]!.athletes[0]!.batOrder).toBe(0);
-	});
+	test('which categories survive', () => {
+		{
+			const box = parseBoxScore({
+				boxscore: { players: [{
+					team: { id: '18' },
+					statistics: [{
+						name: 'passing',
+						keys: ['completions/passingAttempts', 'passingYards'],
+						athletes: [{ athlete: { shortName: 'D. Carr' }, stats: ['23/35', '232'] }],
+					}],
+				}] },
+			}, '1', '18', 'ATL', 'NO');
+			expect(box.away?.categories.map(c => c.name)).toEqual(['passing']);
+			expect(box.away?.categories[0]!.labels).toEqual([]);
+		}
 
-	test('names the single unnamed category basketball sends with an empty string', () => {
-		const box = parseBoxScore(nbaBoxScore, '24', '18', 'SA', 'NY');
-		expect(box.away?.categories).toHaveLength(1);
-		expect(box.away?.categories[0]!.name).toBe('');
-	});
+		{
+			const box = parseBoxScore({
+				boxscore: { players: [{
+					team: { id: '18' },
+					statistics: [
+						{ name: 'passing', labels: ['C/ATT'], keys: ['completions/passingAttempts'], totals: ['23/35'], athletes: [{ athlete: { shortName: 'D. Carr' }, stats: ['23/35'] }] },
+						{ name: 'puntReturns', labels: ['NO', 'YDS'], keys: ['puntReturns', 'puntReturnYards'], totals: [], athletes: [] },
+					],
+				}] },
+			}, '1', '18', 'ATL', 'NO');
+			expect(box.away?.categories.map(c => c.name)).toEqual(['passing']);
+		}
 
-	test('carries a did-not-play reason and its empty stat line', () => {
-		const box = parseBoxScore(nbaBoxScore, '24', '18', 'SA', 'NY');
-		expect(box.away?.categories[0]!.athletes[1]).toMatchObject({
-			name: 'J. Sochan',
-			stats: [],
-			starter: false,
-			didNotPlay: true,
-			didNotPlayReason: "COACH'S DECISION",
-		});
-	});
+		{
+			const box = parseBoxScore({
+				boxscore: { players: [{
+					team: { id: '18' },
+					statistics: [{ name: 'passing', labels: [], keys: [], athletes: [{ athlete: { shortName: 'D. Carr' }, stats: [] }] }],
+				}] },
+			}, '1', '18', 'ATL', 'NO');
+			expect(box.away).toBeNull();
+		}
 
-	test('keeps the did-not-play flag when ESPN sends no reason with it', () => {
-		const box = parseBoxScore({
-			boxscore: { players: [{
-				team: { id: '18' },
-				statistics: [{
-					labels: ['MIN', 'PTS'],
-					keys: ['minutes', 'points'],
-					athletes: [{ didNotPlay: true, athlete: { shortName: 'J. Sochan' }, stats: [] }],
-				}],
-			}] },
-		}, '1', '18', 'SA', 'NY');
-		expect(box.away?.categories[0]!.athletes[0]).toMatchObject({
-			didNotPlay: true,
-			didNotPlayReason: '',
-		});
-	});
-
-	test('keeps a category ESPN sends keys for but no display labels', () => {
-		const box = parseBoxScore({
-			boxscore: { players: [{
-				team: { id: '18' },
-				statistics: [{
-					name: 'passing',
-					keys: ['completions/passingAttempts', 'passingYards'],
-					athletes: [{ athlete: { shortName: 'D. Carr' }, stats: ['23/35', '232'] }],
-				}],
-			}] },
-		}, '1', '18', 'ATL', 'NO');
-		expect(box.away?.categories.map(c => c.name)).toEqual(['passing']);
-		expect(box.away?.categories[0]!.labels).toEqual([]);
+		{
+			const box = parseBoxScore({ boxscore: { teams: [] } }, '183', '189', 'CLB', 'NE');
+			expect(box.away).toBeNull();
+			expect(box.home).toBeNull();
+		}
 	});
 
 	test('places the second side by elimination when only one id matches', () => {
@@ -284,98 +321,73 @@ describe('parseBoxScore player categories', () => {
 		expect(box.home?.categories[0]!.athletes[0]!.name).toBe('K. Cousins');
 	});
 
-	test('drops a category ESPN sends with no athletes in it', () => {
-		const box = parseBoxScore({
-			boxscore: { players: [{
-				team: { id: '18' },
-				statistics: [
-					{ name: 'passing', labels: ['C/ATT'], keys: ['completions/passingAttempts'], totals: ['23/35'], athletes: [{ athlete: { shortName: 'D. Carr' }, stats: ['23/35'] }] },
-					{ name: 'puntReturns', labels: ['NO', 'YDS'], keys: ['puntReturns', 'puntReturnYards'], totals: [], athletes: [] },
-				],
-			}] },
-		}, '1', '18', 'ATL', 'NO');
-		expect(box.away?.categories.map(c => c.name)).toEqual(['passing']);
-	});
+	test('name and abbreviation fallbacks', () => {
+		{
+			const box = parseBoxScore({
+				boxscore: { players: [{
+					team: { id: '18' },
+					statistics: [{ name: 'passing', labels: ['YDS'], keys: ['passingYards'], athletes: [{ athlete: { displayName: 'Derek Carr' }, stats: ['232'] }] }],
+				}] },
+			}, '1', '18', 'ATL', 'NO');
+			expect(box.away?.categories[0]!.athletes[0]!.name).toBe('Derek Carr');
+		}
 
-	test('drops a category with athletes but no columns to put them in', () => {
-		const box = parseBoxScore({
-			boxscore: { players: [{
-				team: { id: '18' },
-				statistics: [{ name: 'passing', labels: [], keys: [], athletes: [{ athlete: { shortName: 'D. Carr' }, stats: [] }] }],
-			}] },
-		}, '1', '18', 'ATL', 'NO');
-		expect(box.away).toBeNull();
-	});
-
-	test('reads no players for a sport that sends none', () => {
-		const box = parseBoxScore({ boxscore: { teams: [] } }, '183', '189', 'CLB', 'NE');
-		expect(box.away).toBeNull();
-		expect(box.home).toBeNull();
-	});
-
-	test('falls back to the long name when a league sends no short one', () => {
-		const box = parseBoxScore({
-			boxscore: { players: [{
-				team: { id: '18' },
-				statistics: [{ name: 'passing', labels: ['YDS'], keys: ['passingYards'], athletes: [{ athlete: { displayName: 'Derek Carr' }, stats: ['232'] }] }],
-			}] },
-		}, '1', '18', 'ATL', 'NO');
-		expect(box.away?.categories[0]!.athletes[0]!.name).toBe('Derek Carr');
-	});
-
-	test('falls back to our own abbreviation when the block carries none', () => {
-		const box = parseBoxScore({
-			boxscore: { players: [{
-				team: { id: '18' },
-				statistics: [{ name: 'passing', labels: ['YDS'], keys: ['passingYards'], athletes: [{ athlete: { shortName: 'D. Carr' }, stats: ['232'] }] }],
-			}] },
-		}, '1', '18', 'ATL', 'NO');
-		expect(box.away?.abbreviation).toBe('NO');
+		{
+			const box = parseBoxScore({
+				boxscore: { players: [{
+					team: { id: '18' },
+					statistics: [{ name: 'passing', labels: ['YDS'], keys: ['passingYards'], athletes: [{ athlete: { shortName: 'D. Carr' }, stats: ['232'] }] }],
+				}] },
+			}, '1', '18', 'ATL', 'NO');
+			expect(box.away?.abbreviation).toBe('NO');
+		}
 	});
 });
 
 describe('parseBoxScore null elements', () => {
-	test('reads a null athlete as a blank row rather than throwing', () => {
-		const box = parseBoxScore({
-			boxscore: { players: [{
-				team: { id: '18' },
-				statistics: [{ name: 'passing', labels: ['YDS'], keys: ['passingYards'], athletes: [null] }],
-			}] },
-		}, '1', '18', 'ATL', 'NO');
-		expect(box.away?.categories[0]!.athletes).toEqual([{
-			id: '',
-			name: '',
-			position: '',
-			stats: [],
-			starter: false,
-			batOrder: 0,
-			didNotPlay: false,
-			didNotPlayReason: '',
-		}]);
-	});
-
-	test('drops a null category rather than throwing', () => {
-		const box = parseBoxScore({
-			boxscore: { players: [{
-				team: { id: '18' },
-				statistics: [null, { name: 'passing', labels: ['YDS'], keys: ['passingYards'], athletes: [{ athlete: { shortName: 'D. Carr' }, stats: ['232'] }] }],
-			}] },
-		}, '1', '18', 'ATL', 'NO');
-		expect(box.away?.categories.map(c => c.name)).toEqual(['passing']);
-	});
-
-	test('skips a null block while resolving the two sides', () => {
-		const box = parseBoxScore({
-			boxscore: {
-				players: [null, {
+	test('null elements anywhere in the payload never throw', () => {
+		{
+			const box = parseBoxScore({
+				boxscore: { players: [{
 					team: { id: '18' },
-					statistics: [{ name: 'passing', labels: ['YDS'], keys: ['passingYards'], athletes: [{ athlete: { shortName: 'D. Carr' }, stats: ['232'] }] }],
-				}],
-				teams: [null, { team: { id: '18' }, homeAway: 'away', statistics: [{ name: 'saves', label: 'Saves', displayValue: '8' }] }],
-			},
-		}, '1', '18', 'ATL', 'NO');
-		expect(box.away?.abbreviation).toBe('NO');
-		expect(box.home).toBeNull();
+					statistics: [{ name: 'passing', labels: ['YDS'], keys: ['passingYards'], athletes: [null] }],
+				}] },
+			}, '1', '18', 'ATL', 'NO');
+			expect(box.away?.categories[0]!.athletes).toEqual([{
+				id: '',
+				name: '',
+				position: '',
+				stats: [],
+				starter: false,
+				batOrder: 0,
+				didNotPlay: false,
+				didNotPlayReason: '',
+			}]);
+		}
+
+		{
+			const box = parseBoxScore({
+				boxscore: { players: [{
+					team: { id: '18' },
+					statistics: [null, { name: 'passing', labels: ['YDS'], keys: ['passingYards'], athletes: [{ athlete: { shortName: 'D. Carr' }, stats: ['232'] }] }],
+				}] },
+			}, '1', '18', 'ATL', 'NO');
+			expect(box.away?.categories.map(c => c.name)).toEqual(['passing']);
+		}
+
+		{
+			const box = parseBoxScore({
+				boxscore: {
+					players: [null, {
+						team: { id: '18' },
+						statistics: [{ name: 'passing', labels: ['YDS'], keys: ['passingYards'], athletes: [{ athlete: { shortName: 'D. Carr' }, stats: ['232'] }] }],
+					}],
+					teams: [null, { team: { id: '18' }, homeAway: 'away', statistics: [{ name: 'saves', label: 'Saves', displayValue: '8' }] }],
+				},
+			}, '1', '18', 'ATL', 'NO');
+			expect(box.away?.abbreviation).toBe('NO');
+			expect(box.home).toBeNull();
+		}
 	});
 
 	test('reads a null period as an unplayed one rather than throwing', () => {
@@ -428,8 +440,12 @@ describe('parseTeamComparison', () => {
 		expect(rows).toEqual([{ name: 'foulsCommitted', label: 'Fouls', away: '7', home: '10' }]);
 	});
 
-	test('reads nothing from the nested tree baseball sends instead', () => {
+	test('team comparison reads nothing for baseball or a single side', () => {
 		expect(parseTeamComparison(mlbBoxScore, '25', '20')).toEqual([]);
+
+		expect(parseTeamComparison({
+			boxscore: { teams: [{ team: { id: '18' }, homeAway: 'away', statistics: [{ name: 'saves', label: 'Saves', displayValue: '8' }] }] },
+		}, '1', '18')).toEqual([]);
 	});
 
 	test('falls back to an abbreviation, then to the raw name, for a stat with no label', () => {
@@ -446,11 +462,5 @@ describe('parseTeamComparison', () => {
 			] },
 		}, '1', '18');
 		expect(rows.map(r => r.label)).toEqual(['SV', 'shotsOnTarget']);
-	});
-
-	test('reads nothing when only one side has team stats', () => {
-		expect(parseTeamComparison({
-			boxscore: { teams: [{ team: { id: '18' }, homeAway: 'away', statistics: [{ name: 'saves', label: 'Saves', displayValue: '8' }] }] },
-		}, '1', '18')).toEqual([]);
 	});
 });

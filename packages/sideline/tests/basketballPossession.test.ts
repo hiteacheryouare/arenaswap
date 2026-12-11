@@ -18,60 +18,42 @@ const derive = (name: recordedPlay) => {
 const opposite = (side: string) => (side === 'home' ? 'away' : 'home');
 
 describe('deriveBasketballPossession, on recorded plays', () => {
-	test.each<recordedPlay>(['defensiveRebound', 'offensiveRebound', 'teamOffensiveRebound'])('a rebound gives the ball to the rebounding team: %s', name => {
-		expect(derive(name)).toBe(sideOf(name).team);
-	});
+	const expectations: [recordedPlay, 'same' | 'opposite' | undefined][] = [
+		['defensiveRebound', 'same'], ['offensiveRebound', 'same'], ['teamOffensiveRebound', 'same'],
+		['madeThree', 'opposite'], ['madeDunk', 'opposite'],
+		['madeLastOfOne', 'opposite'],
+		['madeFirstOfTwo', 'same'], ['madeSecondOfThree', 'same'],
+		['stealTurnover', 'opposite'], ['badPassTurnover', 'opposite'], ['traveling', 'opposite'], ['eightSeconds', 'opposite'], ['offensiveFoulTurnover', 'opposite'],
+		['shootingFoul', 'opposite'], ['personalFoul', 'opposite'], ['looseBallFoul', 'opposite'], ['offensiveFoul', 'opposite'],
+		['missedShot', undefined], ['blockedShot', undefined], ['missedLastOfTwo', undefined], ['missedLastWithoutTeam', undefined], ['reboundWithoutTeam', undefined],
+		['fullTimeout', undefined], ['substitution', undefined], ['violation', undefined], ['challengeSupported', undefined], ['challengeOverturned', undefined], ['endPeriod', undefined],
+	];
 
-	test.each<recordedPlay>(['madeThree', 'madeDunk'])('a made field goal hands it over: %s', name => {
-		expect(derive(name)).toBe(opposite(sideOf(name).team));
-	});
-
-	test.each<recordedPlay>(['madeLastOfOne'])('a made last free throw hands it over: %s', name => {
-		expect(derive(name)).toBe(opposite(sideOf(name).team));
-	});
-
-	test.each<recordedPlay>(['madeFirstOfTwo', 'madeSecondOfThree'])('the shooter keeps it with free throws still to come: %s', name => {
-		expect(derive(name)).toBe(sideOf(name).team);
-	});
-
-	test.each<recordedPlay>(['stealTurnover', 'badPassTurnover', 'traveling', 'eightSeconds', 'offensiveFoulTurnover'])('a turnover hands it over: %s', name => {
-		expect(derive(name)).toBe(opposite(sideOf(name).team));
-	});
-
-	test.each<recordedPlay>(['shootingFoul', 'personalFoul', 'looseBallFoul', 'offensiveFoul'])('a foul hands it to the fouled team: %s', name => {
-		expect(derive(name)).toBe(opposite(sideOf(name).team));
-	});
-
-	test.each<recordedPlay>([
-		'missedShot', 'blockedShot', 'missedLastOfTwo', 'missedLastWithoutTeam', 'reboundWithoutTeam',
-		'fullTimeout', 'substitution', 'violation', 'challengeSupported', 'challengeOverturned', 'endPeriod',
-	])('says nothing when the play does not: %s', name => {
-		expect(derive(name)).toBeUndefined();
+	test('recorded plays resolve possession', () => {
+		const resolve = (name: recordedPlay, relation: 'same' | 'opposite' | undefined) => {
+			if (relation === undefined) return undefined;
+			return relation === 'same' ? sideOf(name).team : opposite(sideOf(name).team);
+		};
+		for (const [name, relation] of expectations) {
+			expect([name, derive(name)]).toEqual([name, resolve(name, relation)]);
+		}
 	});
 });
 
 const play = (typeText: string, text: string, scoreValue = 0) => ({ type: { text: typeText }, text, team: { id: '1' }, scoreValue });
 
 describe('deriveBasketballPossession, on plays the preseason has not shown yet', () => {
-	test('a technical and its free throw leave the ball where it was', () => {
+	test('plays the preseason has not shown yet', () => {
 		expect(deriveBasketballPossession(play('Technical Foul', 'Jalen Brunson technical foul'), '1', '2')).toBeUndefined();
 		expect(deriveBasketballPossession(play('Free Throw - Technical', 'Jalen Brunson makes technical free throw', 1), '1', '2')).toBeUndefined();
-	});
 
-	test('flagrant and clear-path free throws come with the ball', () => {
 		expect(deriveBasketballPossession(play('Free Throw - Flagrant 2 of 2', 'Jalen Brunson makes free throw flagrant 2 of 2', 1), '1', '2')).toBe('home');
 		expect(deriveBasketballPossession(play('Free Throw - Clear Path 2 of 2', 'Jalen Brunson makes free throw clear path 2 of 2', 1), '1', '2')).toBe('home');
-	});
 
-	test('a jump ball is unknown until the next play', () => {
 		expect(deriveBasketballPossession(play('Jump Ball', 'Karl-Anthony Towns vs. Joel Embiid (Jalen Brunson gains possession)'), '1', '2')).toBeUndefined();
-	});
 
-	test('a charge hands it over', () => {
 		expect(deriveBasketballPossession(play('Offensive Charge', 'Jalen Brunson offensive charge'), '1', '2')).toBe('away');
-	});
 
-	test('a team it does not recognise says nothing', () => {
 		expect(deriveBasketballPossession(play('Defensive Rebound', 'Josh Hart defensive rebound'), '3', '4')).toBeUndefined();
 		expect(deriveBasketballPossession(undefined, '1', '2')).toBeUndefined();
 	});

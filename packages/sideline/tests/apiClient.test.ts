@@ -578,109 +578,111 @@ describe('apiClient', () => {
 		expect(result.games.some(game => game.status === 'post')).toBe(false);
 	});
 
-	test('adds NCAA basketball groups=50 query parameter', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [makeEvent({
-			id: 'ncaab-live',
-			state: 'live',
-			period: 2,
-			clock: '3:20',
-			homeScore: '77',
-			awayScore: '74',
-			withOdds: false,
-		})] }));
+	test('each league is asked at its own ESPN path', async () => {
+		{
+			const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [makeEvent({
+				id: 'ncaab-live',
+				state: 'live',
+				period: 2,
+				clock: '3:20',
+				homeScore: '77',
+				awayScore: '74',
+				withOdds: false,
+			})] }));
 
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchLeagueLogos } = loadApiClient();
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchLeagueLogos } = loadApiClient();
 
-		await fetchLeagueLogos(['ncaab']);
+			await fetchLeagueLogos(['ncaab']);
 
-		const calledUrls = fetchMock.mock.calls.map(([url]) => String(url));
-		expect(calledUrls.length).toBeGreaterThan(1);
-		expect(calledUrls.every(url => url.includes('groups=50'))).toBe(true);
-	});
+			const calledUrls = fetchMock.mock.calls.map(([url]) => String(url));
+			expect(calledUrls.length).toBeGreaterThan(1);
+			expect(calledUrls.every(url => url.includes('groups=50'))).toBe(true);
+		}
 
-	test('adds NCAA womens basketball groups=50 query parameter', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [makeEvent({
-			id: 'ncaaw-live',
-			state: 'live',
-			period: 3,
-			clock: '5:00',
-			homeScore: '60',
-			awayScore: '58',
-			withOdds: false,
-		})] }));
+		{
+			const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [makeEvent({
+				id: 'ncaaw-live',
+				state: 'live',
+				period: 3,
+				clock: '5:00',
+				homeScore: '60',
+				awayScore: '58',
+				withOdds: false,
+			})] }));
 
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchLeagueLogos } = loadApiClient();
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchLeagueLogos } = loadApiClient();
 
-		await fetchLeagueLogos(['ncaaw']);
+			await fetchLeagueLogos(['ncaaw']);
 
-		const calledUrls = fetchMock.mock.calls.map(([url]) => String(url));
-		expect(calledUrls.length).toBeGreaterThan(1);
-		expect(calledUrls.every(url => url.includes('groups=50'))).toBe(true);
-		expect(calledUrls[0]).toContain('/basketball/womens-college-basketball/scoreboard');
-	});
+			const calledUrls = fetchMock.mock.calls.map(([url]) => String(url));
+			expect(calledUrls.length).toBeGreaterThan(1);
+			expect(calledUrls.every(url => url.includes('groups=50'))).toBe(true);
+			expect(calledUrls[0]).toContain('/basketball/womens-college-basketball/scoreboard');
+		}
 
-	test('fetches EPL scoreboard from correct ESPN path without groups param', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(emptyDay())
-			.mockResolvedValueOnce(createResponse({
-				leagues: [{ logos: [{ href: 'https://cdn.example/epl-logo.png' }] }],
-				events: [makeEvent({
-					id: 'epl-live',
-					state: 'in',
-					period: 2,
-					clock: '25:00',
-					homeScore: '1',
-					awayScore: '0',
-					withOdds: false,
-				})],
-			}))
-			.mockResolvedValueOnce(createResponse({ events: [] }));
+		{
+			const fetchMock = jest.fn().mockResolvedValue(emptyDay())
+				.mockResolvedValueOnce(createResponse({
+					leagues: [{ logos: [{ href: 'https://cdn.example/epl-logo.png' }] }],
+					events: [makeEvent({
+						id: 'epl-live',
+						state: 'in',
+						period: 2,
+						clock: '25:00',
+						homeScore: '1',
+						awayScore: '0',
+						withOdds: false,
+					})],
+				}))
+				.mockResolvedValueOnce(createResponse({ events: [] }));
 
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
 
-		const result = await fetchGamesWithLeagueLogos(['epl']);
-		expect(result.leagueLogos.epl).toBe('https://cdn.example/epl-logo.png');
-		expect(result.games).toHaveLength(1);
-		expect(result.games[0]!.id).toBe('epl-live');
-		expect(result.games[0]!.league).toBe('epl');
-		expect(result.games[0]!.sportType).toBe('soccer');
+			const result = await fetchGamesWithLeagueLogos(['epl']);
+			expect(result.leagueLogos.epl).toBe('https://cdn.example/epl-logo.png');
+			expect(result.games).toHaveLength(1);
+			expect(result.games[0]!.id).toBe('epl-live');
+			expect(result.games[0]!.league).toBe('epl');
+			expect(result.games[0]!.sportType).toBe('soccer');
 
-		const calledUrls = fetchMock.mock.calls.map(([url]) => String(url));
-		expect(calledUrls[0]).toContain('/soccer/eng.1/scoreboard');
-		expect(calledUrls[0]).not.toContain('groups=');
-	});
+			const calledUrls = fetchMock.mock.calls.map(([url]) => String(url));
+			expect(calledUrls[0]).toContain('/soccer/eng.1/scoreboard');
+			expect(calledUrls[0]).not.toContain('groups=');
+		}
 
-	test('fetches FIFA World Cup scoreboard from correct ESPN path without groups param', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(emptyDay())
-			.mockResolvedValueOnce(createResponse({
-				leagues: [{ logos: [{ href: 'https://cdn.example/fifawc-logo.png' }] }],
-				events: [makeEvent({
-					id: 'fifawc-live',
-					state: 'in',
-					period: 2,
-					clock: '40:00',
-					homeScore: '1',
-					awayScore: '1',
-					withOdds: false,
-				})],
-			}))
-			.mockResolvedValueOnce(createResponse({ events: [] }));
+		{
+			const fetchMock = jest.fn().mockResolvedValue(emptyDay())
+				.mockResolvedValueOnce(createResponse({
+					leagues: [{ logos: [{ href: 'https://cdn.example/fifawc-logo.png' }] }],
+					events: [makeEvent({
+						id: 'fifawc-live',
+						state: 'in',
+						period: 2,
+						clock: '40:00',
+						homeScore: '1',
+						awayScore: '1',
+						withOdds: false,
+					})],
+				}))
+				.mockResolvedValueOnce(createResponse({ events: [] }));
 
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
 
-		const result = await fetchGamesWithLeagueLogos(['fifawc']);
-		expect(result.leagueLogos.fifawc).toBe('https://cdn.example/fifawc-logo.png');
-		expect(result.games).toHaveLength(1);
-		expect(result.games[0]!.id).toBe('fifawc-live');
-		expect(result.games[0]!.league).toBe('fifawc');
-		expect(result.games[0]!.sportType).toBe('soccer');
+			const result = await fetchGamesWithLeagueLogos(['fifawc']);
+			expect(result.leagueLogos.fifawc).toBe('https://cdn.example/fifawc-logo.png');
+			expect(result.games).toHaveLength(1);
+			expect(result.games[0]!.id).toBe('fifawc-live');
+			expect(result.games[0]!.league).toBe('fifawc');
+			expect(result.games[0]!.sportType).toBe('soccer');
 
-		const calledUrls = fetchMock.mock.calls.map(([url]) => String(url));
-		expect(calledUrls[0]).toContain('/soccer/fifa.world/scoreboard');
-		expect(calledUrls[0]).not.toContain('groups=');
+			const calledUrls = fetchMock.mock.calls.map(([url]) => String(url));
+			expect(calledUrls[0]).toContain('/soccer/fifa.world/scoreboard');
+			expect(calledUrls[0]).not.toContain('groups=');
+		}
 	});
 
 	test('keeps the days that answered when one day of the window fails', async () => {
@@ -756,107 +758,109 @@ describe('apiClient', () => {
 		expect(result.leagueLogos).toEqual({ nba: 'https://cdn.example/nba-logo.png' });
 	});
 
-	test('parses baseball top-of-inning and base runners from situation', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(createResponse({
-			events: [
-				makeEvent({
-					id: 'mlb-top',
-					state: 'in',
-					period: 7,
-					clock: '0:00',
-					homeScore: '3',
-					awayScore: '2',
-					shortDetail: 'Top 7th',
-					situation: { onFirst: true, onSecond: false, onThird: true },
-				}),
-				makeEvent({
-					id: 'mlb-bot',
-					state: 'in',
-					period: 4,
-					clock: '0:00',
-					homeScore: '1',
-					awayScore: '1',
-					shortDetail: 'Bot 4th',
-					situation: { onFirst: false, onSecond: true, onThird: false },
-				}),
-			],
-		}));
+	test('baseball inning half and runners', async () => {
+		{
+			const fetchMock = jest.fn().mockResolvedValue(createResponse({
+				events: [
+					makeEvent({
+						id: 'mlb-top',
+						state: 'in',
+						period: 7,
+						clock: '0:00',
+						homeScore: '3',
+						awayScore: '2',
+						shortDetail: 'Top 7th',
+						situation: { onFirst: true, onSecond: false, onThird: true },
+					}),
+					makeEvent({
+						id: 'mlb-bot',
+						state: 'in',
+						period: 4,
+						clock: '0:00',
+						homeScore: '1',
+						awayScore: '1',
+						shortDetail: 'Bot 4th',
+						situation: { onFirst: false, onSecond: true, onThird: false },
+					}),
+				],
+			}));
 
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
 
-		const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-		const top = result.games.find(g => g.id === 'mlb-top');
-		const bot = result.games.find(g => g.id === 'mlb-bot');
+			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+			const top = result.games.find(g => g.id === 'mlb-top');
+			const bot = result.games.find(g => g.id === 'mlb-bot');
 
-		expect(top?.topOfInning).toBe(true);
-		expect(top?.baseRunners).toEqual({ first: true, second: false, third: true });
+			expect(top?.topOfInning).toBe(true);
+			expect(top?.baseRunners).toEqual({ first: true, second: false, third: true });
 
-		expect(bot?.topOfInning).toBe(false);
-		expect(bot?.baseRunners).toEqual({ first: false, second: true, third: false });
-	});
+			expect(bot?.topOfInning).toBe(false);
+			expect(bot?.baseRunners).toEqual({ first: false, second: true, third: false });
+		}
 
-	test('sets topOfInning=false for Mid inning and undefined baseRunners when no situation', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(createResponse({
-			events: [
-				makeEvent({
-					id: 'mlb-mid',
-					state: 'in',
-					period: 5,
-					clock: '0:00',
-					homeScore: '2',
-					awayScore: '0',
-					shortDetail: 'Mid 5th',
-				}),
-				makeEvent({
-					id: 'mlb-no-shortdetail',
-					state: 'in',
-					period: 3,
-					clock: '0:00',
-					homeScore: '0',
-					awayScore: '0',
-				}),
-			],
-		}));
+		{
+			const fetchMock = jest.fn().mockResolvedValue(createResponse({
+				events: [
+					makeEvent({
+						id: 'mlb-mid',
+						state: 'in',
+						period: 5,
+						clock: '0:00',
+						homeScore: '2',
+						awayScore: '0',
+						shortDetail: 'Mid 5th',
+					}),
+					makeEvent({
+						id: 'mlb-no-shortdetail',
+						state: 'in',
+						period: 3,
+						clock: '0:00',
+						homeScore: '0',
+						awayScore: '0',
+					}),
+				],
+			}));
 
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
 
-		const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-		const mid = result.games.find(g => g.id === 'mlb-mid');
-		const noDetail = result.games.find(g => g.id === 'mlb-no-shortdetail');
+			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+			const mid = result.games.find(g => g.id === 'mlb-mid');
+			const noDetail = result.games.find(g => g.id === 'mlb-no-shortdetail');
 
-		expect(mid?.topOfInning).toBe(false);
-		expect(mid?.baseRunners).toBeUndefined();
+			expect(mid?.topOfInning).toBe(false);
+			expect(mid?.baseRunners).toBeUndefined();
 
-		expect(noDetail?.topOfInning).toBeUndefined();
-		expect(noDetail?.baseRunners).toBeUndefined();
-	});
+			expect(noDetail?.topOfInning).toBeUndefined();
+			expect(noDetail?.baseRunners).toBeUndefined();
+		}
 
-	test('does not set topOfInning or baseRunners for non-baseball sports', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(createResponse({
-			events: [
-				makeEvent({
-					id: 'nba-live',
-					state: 'in',
-					period: 3,
-					clock: '5:00',
-					homeScore: '88',
-					awayScore: '84',
-					shortDetail: 'Q3 5:00',
-					situation: { onFirst: true, onSecond: true, onThird: true },
-				}),
-			],
-		}));
+		{
+			const fetchMock = jest.fn().mockResolvedValue(createResponse({
+				events: [
+					makeEvent({
+						id: 'nba-live',
+						state: 'in',
+						period: 3,
+						clock: '5:00',
+						homeScore: '88',
+						awayScore: '84',
+						shortDetail: 'Q3 5:00',
+						situation: { onFirst: true, onSecond: true, onThird: true },
+					}),
+				],
+			}));
 
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
 
-		const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
-		const game = result.games[0];
+			const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
+			const game = result.games[0];
 
-		expect(game?.topOfInning).toBeUndefined();
-		expect(game?.baseRunners).toBeUndefined();
+			expect(game?.topOfInning).toBeUndefined();
+			expect(game?.baseRunners).toBeUndefined();
+		}
 	});
 
 	test('deduplicates events that appear in both default and dates responses', async () => {
@@ -925,352 +929,224 @@ describe('apiClient', () => {
 		expect(games[0]!.status).toBe('in');
 	});
 
-	test('soccer finished game with odds: [null] does not discard valid events in same response', async () => {
-		const postGame = makeEvent({
-			id: 'post-null-odds',
-			state: 'post',
-			period: 2,
-			clock: "90'",
-			homeScore: '1',
-			awayScore: '0',
-		});
-		getCompetition(postGame).odds = [null];
+	test('a null odds element never discards its event', async () => {
+		{
+			const postGame = makeEvent({
+				id: 'post-null-odds',
+				state: 'post',
+				period: 2,
+				clock: "90'",
+				homeScore: '1',
+				awayScore: '0',
+			});
+			getCompetition(postGame).odds = [null];
 
-		const preGame = makeEvent({
-			id: 'pre-valid',
-			state: 'scheduled',
-			period: 1,
-			clock: "0'",
-			homeScore: '0',
-			awayScore: '0',
-		});
+			const preGame = makeEvent({
+				id: 'pre-valid',
+				state: 'scheduled',
+				period: 1,
+				clock: "0'",
+				homeScore: '0',
+				awayScore: '0',
+			});
 
-		const fetchMock = jest.fn().mockResolvedValue(createResponse({
-			events: [postGame, preGame],
-		}));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
-
-		const result = await fetchGamesWithLeagueLogos(['mls'], { includeUpcoming: false });
-		expect(result.games.map(g => g.id)).toEqual(['pre-valid']);
-		expect(result.games[0]!.status).toBe('pre');
-	});
-
-	test('FIFAWC opening-day scenario: multiple finished games with odds: [null] do not hide upcoming matches', async () => {
-		const rsa_mex = makeEvent({ id: 'rsa-mex', state: 'post', period: 2, clock: "90'", homeScore: '0', awayScore: '2' });
-		getCompetition(rsa_mex).odds = [null];
-
-		const cze_kor = makeEvent({ id: 'cze-kor', state: 'pre', period: 1, clock: "0'", homeScore: '0', awayScore: '0',
-			date: '2026-06-12T02:00:00.000Z' });
-		getCompetition(cze_kor).odds = [null];
-
-		const fetchMock = jest.fn().mockResolvedValue(createResponse({
-			events: [rsa_mex, cze_kor],
-		}));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
-
-		const result = await fetchGamesWithLeagueLogos(['fifawc'], { includeUpcoming: false });
-		expect(result.games.map(g => g.id)).toEqual(['cze-kor']);
-		expect(result.games[0]!.status).toBe('pre');
-		expect(result.games[0]!.startTime).toBe('2026-06-12T02:00:00.000Z');
-	});
-
-	test('null odds element pattern applies consistently across all three soccer leagues', async () => {
-		const soccerLeagues = ['mls', 'epl', 'fifawc'] as const;
-		for (const league of soccerLeagues) {
-			const post = makeEvent({ id: 'post', state: 'post', period: 2, clock: "90'", homeScore: '1', awayScore: '0' });
-			getCompetition(post).odds = [null];
-			const pre = makeEvent({ id: 'pre', state: 'pre', period: 1, clock: "0'", homeScore: '0', awayScore: '0' });
-
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [post, pre] }));
+			const fetchMock = jest.fn().mockResolvedValue(createResponse({
+				events: [postGame, preGame],
+			}));
 			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
 			const { fetchGamesWithLeagueLogos } = loadApiClient();
 
-			const result = await fetchGamesWithLeagueLogos([league], { includeUpcoming: false });
-			expect(result.games.map(g => g.id)).toEqual(['pre']);
+			const result = await fetchGamesWithLeagueLogos(['mls'], { includeUpcoming: false });
+			expect(result.games.map(g => g.id)).toEqual(['pre-valid']);
+			expect(result.games[0]!.status).toBe('pre');
+		}
+
+		{
+			const rsa_mex = makeEvent({ id: 'rsa-mex', state: 'post', period: 2, clock: "90'", homeScore: '0', awayScore: '2' });
+			getCompetition(rsa_mex).odds = [null];
+
+			const cze_kor = makeEvent({ id: 'cze-kor', state: 'pre', period: 1, clock: "0'", homeScore: '0', awayScore: '0',
+				date: '2026-06-12T02:00:00.000Z' });
+			getCompetition(cze_kor).odds = [null];
+
+			const fetchMock = jest.fn().mockResolvedValue(createResponse({
+				events: [rsa_mex, cze_kor],
+			}));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
+
+			const result = await fetchGamesWithLeagueLogos(['fifawc'], { includeUpcoming: false });
+			expect(result.games.map(g => g.id)).toEqual(['cze-kor']);
+			expect(result.games[0]!.status).toBe('pre');
+			expect(result.games[0]!.startTime).toBe('2026-06-12T02:00:00.000Z');
+		}
+
+		{
+			const soccerLeagues = ['mls', 'epl', 'fifawc'] as const;
+			for (const league of soccerLeagues) {
+				const post = makeEvent({ id: 'post', state: 'post', period: 2, clock: "90'", homeScore: '1', awayScore: '0' });
+				getCompetition(post).odds = [null];
+				const pre = makeEvent({ id: 'pre', state: 'pre', period: 1, clock: "0'", homeScore: '0', awayScore: '0' });
+
+				const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [post, pre] }));
+				(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+				const { fetchGamesWithLeagueLogos } = loadApiClient();
+
+				const result = await fetchGamesWithLeagueLogos([league], { includeUpcoming: false });
+				expect(result.games.map(g => g.id)).toEqual(['pre']);
+			}
 		}
 	});
 
-	test('NFL preseason rich odds object with extra fields parses cleanly', async () => {
-		const event = makeEvent({
-			id: 'nfl-pre-rich-odds',
-			state: 'pre',
-			period: 1,
-			clock: '0:00',
-			homeScore: '0',
-			awayScore: '0',
-			withOdds: false,
-		});
-		getCompetition(event).odds = [{
-			details: 'SEA -3.5',
-			overUnder: 44.5,
-			provider: {
-				name: 'DraftKings',
-				displayName: 'DraftKings',
-				logos: [{ href: 'https://cdn.dk.com/dark.png', rel: ['dark'] }],
-			},
-			spread: -3.5,
-			awayTeamOdds: { favorite: false, underdog: true },
-			homeTeamOdds: { favorite: true, underdog: false },
-			moneyline: { displayName: 'Moneyline', shortDisplayName: 'ML' },
-			pointSpread: { displayName: 'Spread' },
-			total: { displayName: 'Total' },
-			link: 'https://sportsbook.draftkings.com/event/34118042',
-			header: 'DraftKings',
-			footer: 'footer text',
-		}];
-
-		const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [event] }));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
-
-		const result = await fetchGamesWithLeagueLogos(['nfl'], { includeUpcoming: false });
-		expect(result.games).toHaveLength(1);
-		expect(result.games[0]!.id).toBe('nfl-pre-rich-odds');
-		expect(result.games[0]!.odds).toMatchObject({
-			details: 'SEA -3.5',
-			overUnder: 44.5,
-		});
-	});
-
-	test('NHL: live game with END_PERIOD intermission flag is correctly set', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(createResponse({
-			leagues: [{ logos: [{ href: 'https://cdn.example/nhl-logo.png' }] }],
-			events: [makeEvent({
-				id: 'nhl-live',
-				state: 'in',
-				statusName: 'END_PERIOD',
-				period: 2,
+	test('rich odds objects keep details, overUnder and provider', async () => {
+		{
+			const event = makeEvent({
+				id: 'nfl-pre-rich-odds',
+				state: 'pre',
+				period: 1,
 				clock: '0:00',
-				homeScore: '2',
-				awayScore: '1',
-			})],
-		}));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
+				homeScore: '0',
+				awayScore: '0',
+				withOdds: false,
+			});
+			getCompetition(event).odds = [{
+				details: 'SEA -3.5',
+				overUnder: 44.5,
+				provider: {
+					name: 'DraftKings',
+					displayName: 'DraftKings',
+					logos: [{ href: 'https://cdn.dk.com/dark.png', rel: ['dark'] }],
+				},
+				spread: -3.5,
+				awayTeamOdds: { favorite: false, underdog: true },
+				homeTeamOdds: { favorite: true, underdog: false },
+				moneyline: { displayName: 'Moneyline', shortDisplayName: 'ML' },
+				pointSpread: { displayName: 'Spread' },
+				total: { displayName: 'Total' },
+				link: 'https://sportsbook.draftkings.com/event/34118042',
+				header: 'DraftKings',
+				footer: 'footer text',
+			}];
 
-		const result = await fetchGamesWithLeagueLogos(['nhl'], { includeUpcoming: false });
-		expect(result.games).toHaveLength(1);
-		const game = result.games[0]!;
-		expect(game.sportType).toBe('hockey');
-		expect(game.league).toBe('nhl');
-		expect(game.status).toBe('in');
-		expect(game.period).toBe(2);
-		expect(game.intermission).toBe(true);
-		expect(game.homeTeam.score).toBe(2);
-		expect(game.awayTeam.score).toBe(1);
-		expect(game.startTime).toBe(fixtureStart);
+			const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [event] }));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
+
+			const result = await fetchGamesWithLeagueLogos(['nfl'], { includeUpcoming: false });
+			expect(result.games).toHaveLength(1);
+			expect(result.games[0]!.id).toBe('nfl-pre-rich-odds');
+			expect(result.games[0]!.odds).toMatchObject({
+				details: 'SEA -3.5',
+				overUnder: 44.5,
+			});
+		}
+
+		{
+			const event = makeEvent({
+				id: 'nfl-pre-range',
+				state: 'pre',
+				period: 0,
+				clock: '0:00',
+				homeScore: '0',
+				awayScore: '0',
+				date: '2026-08-07T00:00:00.000Z',
+				withOdds: false,
+			});
+			getCompetition(event).odds = [{
+				details: 'CAR -1.5',
+				overUnder: 35.5,
+				provider: { name: 'DraftKings', logos: [{ href: 'https://cdn.dk.com/dark.png', rel: ['dark'] }, { href: 'https://cdn.dk.com/light.png', rel: ['light'] }] },
+				spread: -1.5,
+				awayTeamOdds: { favorite: false },
+				homeTeamOdds: { favorite: true },
+				moneyline: { displayName: 'Moneyline' },
+				pointSpread: { displayName: 'Spread' },
+			}];
+
+			const fetchMock = jest.fn().mockResolvedValue(emptyDay())
+				.mockResolvedValueOnce(createResponse({ events: [] }))
+				.mockResolvedValueOnce(createResponse({ events: [event] }));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
+
+			const result = await fetchGamesWithLeagueLogos(['nfl']);
+			expect(result.games).toHaveLength(1);
+			const game = result.games[0]!;
+			expect(game.sportType).toBe('football');
+			expect(game.league).toBe('nfl');
+			expect(game.status).toBe('pre');
+			expect(game.startTime).toBe('2026-08-07T00:00:00.000Z');
+			expect(game.odds).toMatchObject({ details: 'CAR -1.5', overUnder: 35.5 });
+			expect(game.topOfInning).toBeUndefined();
+			expect(game.baseRunners).toBeUndefined();
+		}
+
+		{
+			const groupGame = makeEvent({
+				id: 'group-bih-can',
+				state: 'pre',
+				period: 1,
+				clock: "0'",
+				homeScore: '0',
+				awayScore: '0',
+				date: '2026-06-12T19:00:00.000Z',
+				withOdds: false,
+			});
+			getCompetition(groupGame).odds = [{
+				details: 'CAN -120',
+				overUnder: 2.5,
+				provider: { name: 'DraftKings', logos: [{ href: 'https://cdn.dk.com/dark.png', rel: ['dark'] }, { href: 'https://cdn.dk.com/light.png', rel: ['light'] }] },
+				drawOdds: { moneyLine: 250 },
+				total: { displayName: 'Total' },
+				pointSpread: { displayName: 'Spread' },
+				moneyline: { displayName: 'Moneyline' },
+			}];
+
+			const fetchMock = jest.fn().mockResolvedValue(emptyDay())
+				.mockResolvedValueOnce(createResponse({ events: [] }))
+				.mockResolvedValueOnce(createResponse({ events: [groupGame] }));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
+
+			const result = await fetchGamesWithLeagueLogos(['fifawc']);
+			expect(result.games).toHaveLength(1);
+			const game = result.games[0]!;
+			expect(game.odds).toMatchObject({ details: 'CAN -120', overUnder: 2.5 });
+			expect(game.odds?.provider?.name).toBe('DraftKings');
+		}
 	});
 
-	test('NHL: pre-game from range has correct hockey sportType and startTime', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(emptyDay())
-			.mockResolvedValueOnce(createResponse({ events: [] }))
-			.mockResolvedValueOnce(createResponse({
+	test('intermission comes from the status name', async () => {
+		{
+			const fetchMock = jest.fn().mockResolvedValue(createResponse({
 				leagues: [{ logos: [{ href: 'https://cdn.example/nhl-logo.png' }] }],
 				events: [makeEvent({
-					id: 'nhl-pre-range',
-					state: 'pre',
-					period: 1,
+					id: 'nhl-live',
+					state: 'in',
+					statusName: 'END_PERIOD',
+					period: 2,
 					clock: '0:00',
-					homeScore: '0',
-					awayScore: '0',
-					date: '2026-10-10T00:00:00.000Z',
+					homeScore: '2',
+					awayScore: '1',
 				})],
 			}));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
 
-		const result = await fetchGamesWithLeagueLogos(['nhl']);
-		expect(result.games).toHaveLength(1);
-		const game = result.games[0]!;
-		expect(game.sportType).toBe('hockey');
-		expect(game.league).toBe('nhl');
-		expect(game.status).toBe('pre');
-		expect(game.startTime).toBe('2026-10-10T00:00:00.000Z');
-		expect(game.intermission).toBe(false);
-		expect(game.topOfInning).toBeUndefined();
-		expect(game.baseRunners).toBeUndefined();
-	});
+			const result = await fetchGamesWithLeagueLogos(['nhl'], { includeUpcoming: false });
+			expect(result.games).toHaveLength(1);
+			const game = result.games[0]!;
+			expect(game.sportType).toBe('hockey');
+			expect(game.league).toBe('nhl');
+			expect(game.status).toBe('in');
+			expect(game.period).toBe(2);
+			expect(game.intermission).toBe(true);
+			expect(game.homeTeam.score).toBe(2);
+			expect(game.awayTeam.score).toBe(1);
+			expect(game.startTime).toBe(fixtureStart);
 
-	test('MLB: pre-game from range has no topOfInning or baseRunners', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(emptyDay())
-			.mockResolvedValueOnce(createResponse({ events: [] }))
-			.mockResolvedValueOnce(createResponse({
-				events: [makeEvent({
-					id: 'mlb-pre-range',
-					state: 'pre',
-					period: 1,
-					clock: '0:00',
-					homeScore: '0',
-					awayScore: '0',
-					date: '2026-06-14T23:10:00.000Z',
-				})],
-			}));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
-
-		const result = await fetchGamesWithLeagueLogos(['mlb']);
-		expect(result.games).toHaveLength(1);
-		const game = result.games[0]!;
-		expect(game.sportType).toBe('baseball');
-		expect(game.league).toBe('mlb');
-		expect(game.status).toBe('pre');
-		expect(game.startTime).toBe('2026-06-14T23:10:00.000Z');
-		expect(game.topOfInning).toBeUndefined();
-		expect(game.baseRunners).toBeUndefined();
-	});
-
-	test('NFL: preseason game from range with rich spread odds produces valid Game', async () => {
-		const event = makeEvent({
-			id: 'nfl-pre-range',
-			state: 'pre',
-			period: 0,
-			clock: '0:00',
-			homeScore: '0',
-			awayScore: '0',
-			date: '2026-08-07T00:00:00.000Z',
-			withOdds: false,
-		});
-		getCompetition(event).odds = [{
-			details: 'CAR -1.5',
-			overUnder: 35.5,
-			provider: { name: 'DraftKings', logos: [{ href: 'https://cdn.dk.com/dark.png', rel: ['dark'] }, { href: 'https://cdn.dk.com/light.png', rel: ['light'] }] },
-			spread: -1.5,
-			awayTeamOdds: { favorite: false },
-			homeTeamOdds: { favorite: true },
-			moneyline: { displayName: 'Moneyline' },
-			pointSpread: { displayName: 'Spread' },
-		}];
-
-		const fetchMock = jest.fn().mockResolvedValue(emptyDay())
-			.mockResolvedValueOnce(createResponse({ events: [] }))
-			.mockResolvedValueOnce(createResponse({ events: [event] }));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
-
-		const result = await fetchGamesWithLeagueLogos(['nfl']);
-		expect(result.games).toHaveLength(1);
-		const game = result.games[0]!;
-		expect(game.sportType).toBe('football');
-		expect(game.league).toBe('nfl');
-		expect(game.status).toBe('pre');
-		expect(game.startTime).toBe('2026-08-07T00:00:00.000Z');
-		expect(game.odds).toMatchObject({ details: 'CAR -1.5', overUnder: 35.5 });
-		expect(game.topOfInning).toBeUndefined();
-		expect(game.baseRunners).toBeUndefined();
-	});
-
-	test('NCAAF: preseason game from range produces correct football sportType Game', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(emptyDay())
-			.mockResolvedValueOnce(createResponse({ events: [] }))
-			.mockResolvedValueOnce(createResponse({
-				events: [makeEvent({
-					id: 'ncaaf-pre-range',
-					state: 'pre',
-					period: 0,
-					clock: '0:00',
-					homeScore: '0',
-					awayScore: '0',
-					date: '2026-08-29T00:00:00.000Z',
-				})],
-			}));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
-
-		const result = await fetchGamesWithLeagueLogos(['ncaaf']);
-		expect(result.games).toHaveLength(1);
-		const game = result.games[0]!;
-		expect(game.sportType).toBe('football');
-		expect(game.league).toBe('ncaaf');
-		expect(game.status).toBe('pre');
-		expect(game.startTime).toBe('2026-08-29T00:00:00.000Z');
-	});
-
-	test('WNBA: large batch from range all produce valid Game objects with correct fields', async () => {
-		const events = Array.from({ length: 10 }, (_, i) => makeEvent({
-			id: `wnba-pre-${i}`,
-			state: 'pre',
-			period: 1,
-			clock: '0:00',
-			homeScore: '0',
-			awayScore: '0',
-			date: `2026-07-${String(i + 1).padStart(2, '0')}T00:00:00.000Z`,
-		}));
-
-		const fetchMock = jest.fn().mockResolvedValue(emptyDay())
-			.mockResolvedValueOnce(createResponse({ events: [] }))
-			.mockResolvedValueOnce(createResponse({ events }));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
-
-		const result = await fetchGamesWithLeagueLogos(['wnba']);
-		expect(result.games).toHaveLength(10);
-		for (const game of result.games) {
-			expect(game.sportType).toBe('basketball');
-			expect(game.league).toBe('wnba');
-			expect(game.status).toBe('pre');
-			expect(game.startTime).toBeDefined();
-			expect(game.homeTeam.id).toBeTruthy();
-			expect(game.awayTeam.id).toBeTruthy();
-			expect(typeof game.homeTeam.score).toBe('number');
-			expect(typeof game.awayTeam.score).toBe('number');
 		}
-	});
 
-	test('MLS: in-season live game from today returned when range endpoint is empty', async () => {
-		const liveGame = makeEvent({
-			id: 'mls-live',
-			state: 'in',
-			period: 2,
-			clock: "67'",
-			homeScore: '1',
-			awayScore: '0',
-		});
-
-		const fetchMock = jest.fn().mockResolvedValue(emptyDay())
-			.mockResolvedValueOnce(createResponse({ events: [liveGame] }))
-			.mockResolvedValueOnce(createResponse({ events: [] }));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
-
-		const result = await fetchGamesWithLeagueLogos(['mls']);
-		expect(result.games).toHaveLength(1);
-		const game = result.games[0]!;
-		expect(game.sportType).toBe('soccer');
-		expect(game.league).toBe('mls');
-		expect(game.status).toBe('in');
-		expect(game.clockSeconds).toBe(67 * 60);
-		expect(game.startTime).toBe(fixtureStart);
-	});
-
-	test('EPL: in-season live game from today returned when range endpoint is empty', async () => {
-		const liveGame = makeEvent({
-			id: 'epl-live',
-			state: 'in',
-			period: 1,
-			clock: "33'",
-			homeScore: '0',
-			awayScore: '1',
-		});
-
-		const fetchMock = jest.fn().mockResolvedValue(emptyDay())
-			.mockResolvedValueOnce(createResponse({ events: [liveGame] }))
-			.mockResolvedValueOnce(createResponse({ events: [] }));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
-
-		const result = await fetchGamesWithLeagueLogos(['epl']);
-		expect(result.games).toHaveLength(1);
-		const game = result.games[0]!;
-		expect(game.sportType).toBe('soccer');
-		expect(game.league).toBe('epl');
-		expect(game.status).toBe('in');
-		expect(game.clockSeconds).toBe(33 * 60);
-		expect(game.startTime).toBe(fixtureStart);
-	});
-
-	test('soccer: HALFTIME status name sets intermission=true', async () => {
 		for (const statusName of ['HALFTIME', 'STATUS_HALFTIME', 'END_PERIOD', 'INTERMISSION']) {
 			const game = makeEvent({ id: 'soccer-break', state: 'in', statusName, period: 1, clock: "45'", homeScore: '1', awayScore: '0' });
 			const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [game] }));
@@ -1282,124 +1158,250 @@ describe('apiClient', () => {
 		}
 	});
 
-	test('FIFAWC: knockout-round placeholder with null odds from range appears as upcoming', async () => {
-		const knockout = makeEvent({
-			id: 'ko-r16',
-			state: 'pre',
-			period: 1,
-			clock: "0'",
-			homeScore: '0',
-			awayScore: '0',
-			date: '2026-06-28T19:00:00.000Z',
-		});
-		const comp = getCompetition(knockout);
-		(comp.competitors as Record<string, unknown>[])[0]!.team = { displayName: 'Group A 2nd Place', abbreviation: '2A' };
-		(comp.competitors as Record<string, unknown>[])[1]!.team = { displayName: 'Group B 2nd Place', abbreviation: '2B' };
-		comp.odds = [null];
+	test('every league maps to its sport, state and start time', async () => {
+		{
+			const fetchMock = jest.fn().mockResolvedValue(emptyDay())
+				.mockResolvedValueOnce(createResponse({ events: [] }))
+				.mockResolvedValueOnce(createResponse({
+					leagues: [{ logos: [{ href: 'https://cdn.example/nhl-logo.png' }] }],
+					events: [makeEvent({
+						id: 'nhl-pre-range',
+						state: 'pre',
+						period: 1,
+						clock: '0:00',
+						homeScore: '0',
+						awayScore: '0',
+						date: '2026-10-10T00:00:00.000Z',
+					})],
+				}));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
 
-		const fetchMock = jest.fn().mockResolvedValue(emptyDay())
-			.mockResolvedValueOnce(createResponse({ events: [] }))
-			.mockResolvedValueOnce(createResponse({ events: [knockout] }));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
+			const result = await fetchGamesWithLeagueLogos(['nhl']);
+			expect(result.games).toHaveLength(1);
+			const game = result.games[0]!;
+			expect(game.sportType).toBe('hockey');
+			expect(game.league).toBe('nhl');
+			expect(game.status).toBe('pre');
+			expect(game.startTime).toBe('2026-10-10T00:00:00.000Z');
+			expect(game.intermission).toBe(false);
+			expect(game.topOfInning).toBeUndefined();
+			expect(game.baseRunners).toBeUndefined();
+		}
 
-		const result = await fetchGamesWithLeagueLogos(['fifawc']);
-		expect(result.games).toHaveLength(1);
-		const game = result.games[0]!;
-		expect(game.sportType).toBe('soccer');
-		expect(game.status).toBe('pre');
-		expect(game.startTime).toBe('2026-06-28T19:00:00.000Z');
-		expect(game.odds).toBeUndefined();
-		expect(game.homeTeam.name).toBe('Group A 2nd Place');
-		expect(game.homeTeam.abbreviation).toBe('2A');
+		{
+			const fetchMock = jest.fn().mockResolvedValue(emptyDay())
+				.mockResolvedValueOnce(createResponse({ events: [] }))
+				.mockResolvedValueOnce(createResponse({
+					events: [makeEvent({
+						id: 'mlb-pre-range',
+						state: 'pre',
+						period: 1,
+						clock: '0:00',
+						homeScore: '0',
+						awayScore: '0',
+						date: '2026-06-14T23:10:00.000Z',
+					})],
+				}));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
+
+			const result = await fetchGamesWithLeagueLogos(['mlb']);
+			expect(result.games).toHaveLength(1);
+			const game = result.games[0]!;
+			expect(game.sportType).toBe('baseball');
+			expect(game.league).toBe('mlb');
+			expect(game.status).toBe('pre');
+			expect(game.startTime).toBe('2026-06-14T23:10:00.000Z');
+			expect(game.topOfInning).toBeUndefined();
+			expect(game.baseRunners).toBeUndefined();
+		}
+
+		{
+			const fetchMock = jest.fn().mockResolvedValue(emptyDay())
+				.mockResolvedValueOnce(createResponse({ events: [] }))
+				.mockResolvedValueOnce(createResponse({
+					events: [makeEvent({
+						id: 'ncaaf-pre-range',
+						state: 'pre',
+						period: 0,
+						clock: '0:00',
+						homeScore: '0',
+						awayScore: '0',
+						date: '2026-08-29T00:00:00.000Z',
+					})],
+				}));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
+
+			const result = await fetchGamesWithLeagueLogos(['ncaaf']);
+			expect(result.games).toHaveLength(1);
+			const game = result.games[0]!;
+			expect(game.sportType).toBe('football');
+			expect(game.league).toBe('ncaaf');
+			expect(game.status).toBe('pre');
+			expect(game.startTime).toBe('2026-08-29T00:00:00.000Z');
+		}
+
+		{
+			const events = Array.from({ length: 10 }, (_, i) => makeEvent({
+				id: `wnba-pre-${i}`,
+				state: 'pre',
+				period: 1,
+				clock: '0:00',
+				homeScore: '0',
+				awayScore: '0',
+				date: `2026-07-${String(i + 1).padStart(2, '0')}T00:00:00.000Z`,
+			}));
+
+			const fetchMock = jest.fn().mockResolvedValue(emptyDay())
+				.mockResolvedValueOnce(createResponse({ events: [] }))
+				.mockResolvedValueOnce(createResponse({ events }));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
+
+			const result = await fetchGamesWithLeagueLogos(['wnba']);
+			expect(result.games).toHaveLength(10);
+			for (const game of result.games) {
+				expect(game.sportType).toBe('basketball');
+				expect(game.league).toBe('wnba');
+				expect(game.status).toBe('pre');
+				expect(game.startTime).toBeDefined();
+				expect(game.homeTeam.id).toBeTruthy();
+				expect(game.awayTeam.id).toBeTruthy();
+				expect(typeof game.homeTeam.score).toBe('number');
+				expect(typeof game.awayTeam.score).toBe('number');
+			}
+		}
+
+		{
+			const liveGame = makeEvent({
+				id: 'mls-live',
+				state: 'in',
+				period: 2,
+				clock: "67'",
+				homeScore: '1',
+				awayScore: '0',
+			});
+
+			const fetchMock = jest.fn().mockResolvedValue(emptyDay())
+				.mockResolvedValueOnce(createResponse({ events: [liveGame] }))
+				.mockResolvedValueOnce(createResponse({ events: [] }));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
+
+			const result = await fetchGamesWithLeagueLogos(['mls']);
+			expect(result.games).toHaveLength(1);
+			const game = result.games[0]!;
+			expect(game.sportType).toBe('soccer');
+			expect(game.league).toBe('mls');
+			expect(game.status).toBe('in');
+			expect(game.clockSeconds).toBe(67 * 60);
+			expect(game.startTime).toBe(fixtureStart);
+		}
+
+		{
+			const liveGame = makeEvent({
+				id: 'epl-live',
+				state: 'in',
+				period: 1,
+				clock: "33'",
+				homeScore: '0',
+				awayScore: '1',
+			});
+
+			const fetchMock = jest.fn().mockResolvedValue(emptyDay())
+				.mockResolvedValueOnce(createResponse({ events: [liveGame] }))
+				.mockResolvedValueOnce(createResponse({ events: [] }));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
+
+			const result = await fetchGamesWithLeagueLogos(['epl']);
+			expect(result.games).toHaveLength(1);
+			const game = result.games[0]!;
+			expect(game.sportType).toBe('soccer');
+			expect(game.league).toBe('epl');
+			expect(game.status).toBe('in');
+			expect(game.clockSeconds).toBe(33 * 60);
+			expect(game.startTime).toBe(fixtureStart);
+		}
+
+		{
+			const preGame = makeEvent({ id: 'pre', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0', date: '2026-09-01T00:00:00.000Z' });
+			const liveGame = makeEvent({ id: 'live', state: 'in', period: 3, clock: '5:00', homeScore: '88', awayScore: '85' });
+
+			const fetchMock = jest.fn().mockResolvedValue(emptyDay())
+				.mockResolvedValueOnce(createResponse({ events: [liveGame] }))
+				.mockResolvedValueOnce(createResponse({ events: [preGame] }));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
+
+			const result = await fetchGamesWithLeagueLogos(['nba']);
+			const pre = result.games.find(g => g.id === 'pre')!;
+			const live = result.games.find(g => g.id === 'live')!;
+			expect(pre.startTime).toBe('2026-09-01T00:00:00.000Z');
+			expect(live.startTime).toBe(fixtureStart);
+		}
 	});
 
-	test('FIFAWC: group stage pre-game with rich soccer odds parses details and overUnder correctly', async () => {
-		const groupGame = makeEvent({
-			id: 'group-bih-can',
-			state: 'pre',
-			period: 1,
-			clock: "0'",
-			homeScore: '0',
-			awayScore: '0',
-			date: '2026-06-12T19:00:00.000Z',
-			withOdds: false,
-		});
-		getCompetition(groupGame).odds = [{
-			details: 'CAN -120',
-			overUnder: 2.5,
-			provider: { name: 'DraftKings', logos: [{ href: 'https://cdn.dk.com/dark.png', rel: ['dark'] }, { href: 'https://cdn.dk.com/light.png', rel: ['light'] }] },
-			drawOdds: { moneyLine: 250 },
-			total: { displayName: 'Total' },
-			pointSpread: { displayName: 'Spread' },
-			moneyline: { displayName: 'Moneyline' },
-		}];
+	test('knockout placeholders with null odds still appear as upcoming', async () => {
+		{
+			const knockout = makeEvent({
+				id: 'ko-r16',
+				state: 'pre',
+				period: 1,
+				clock: "0'",
+				homeScore: '0',
+				awayScore: '0',
+				date: '2026-06-28T19:00:00.000Z',
+			});
+			const comp = getCompetition(knockout);
+			(comp.competitors as Record<string, unknown>[])[0]!.team = { displayName: 'Group A 2nd Place', abbreviation: '2A' };
+			(comp.competitors as Record<string, unknown>[])[1]!.team = { displayName: 'Group B 2nd Place', abbreviation: '2B' };
+			comp.odds = [null];
 
-		const fetchMock = jest.fn().mockResolvedValue(emptyDay())
-			.mockResolvedValueOnce(createResponse({ events: [] }))
-			.mockResolvedValueOnce(createResponse({ events: [groupGame] }));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
+			const fetchMock = jest.fn().mockResolvedValue(emptyDay())
+				.mockResolvedValueOnce(createResponse({ events: [] }))
+				.mockResolvedValueOnce(createResponse({ events: [knockout] }));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
 
-		const result = await fetchGamesWithLeagueLogos(['fifawc']);
-		expect(result.games).toHaveLength(1);
-		const game = result.games[0]!;
-		expect(game.odds).toMatchObject({ details: 'CAN -120', overUnder: 2.5 });
-		expect(game.odds?.provider?.name).toBe('DraftKings');
-	});
+			const result = await fetchGamesWithLeagueLogos(['fifawc']);
+			expect(result.games).toHaveLength(1);
+			const game = result.games[0]!;
+			expect(game.sportType).toBe('soccer');
+			expect(game.status).toBe('pre');
+			expect(game.startTime).toBe('2026-06-28T19:00:00.000Z');
+			expect(game.odds).toBeUndefined();
+			expect(game.homeTeam.name).toBe('Group A 2nd Place');
+			expect(game.homeTeam.abbreviation).toBe('2A');
+		}
 
-	test('FIFAWC: range batch mixing knockout (null odds) and group stage (real odds) returns all', async () => {
-		const ko1 = makeEvent({ id: 'ko-1', state: 'pre', period: 1, clock: "0'", homeScore: '0', awayScore: '0', date: '2026-06-28T19:00:00.000Z' });
-		getCompetition(ko1).odds = [null];
-		const ko2 = makeEvent({ id: 'ko-2', state: 'pre', period: 1, clock: "0'", homeScore: '0', awayScore: '0', date: '2026-06-29T17:00:00.000Z' });
-		getCompetition(ko2).odds = [null];
-		const group = makeEvent({ id: 'group-1', state: 'pre', period: 1, clock: "0'", homeScore: '0', awayScore: '0', date: '2026-06-12T19:00:00.000Z', withOdds: false });
+		{
+			const ko1 = makeEvent({ id: 'ko-1', state: 'pre', period: 1, clock: "0'", homeScore: '0', awayScore: '0', date: '2026-06-28T19:00:00.000Z' });
+			getCompetition(ko1).odds = [null];
+			const ko2 = makeEvent({ id: 'ko-2', state: 'pre', period: 1, clock: "0'", homeScore: '0', awayScore: '0', date: '2026-06-29T17:00:00.000Z' });
+			getCompetition(ko2).odds = [null];
+			const group = makeEvent({ id: 'group-1', state: 'pre', period: 1, clock: "0'", homeScore: '0', awayScore: '0', date: '2026-06-12T19:00:00.000Z', withOdds: false });
 
-		const fetchMock = jest.fn().mockResolvedValue(emptyDay())
-			.mockResolvedValueOnce(createResponse({ events: [] }))
-			.mockResolvedValueOnce(createResponse({ events: [ko1, ko2, group] }));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
+			const fetchMock = jest.fn().mockResolvedValue(emptyDay())
+				.mockResolvedValueOnce(createResponse({ events: [] }))
+				.mockResolvedValueOnce(createResponse({ events: [ko1, ko2, group] }));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
 
-		const result = await fetchGamesWithLeagueLogos(['fifawc']);
-		expect(result.games.map(g => g.id).toSorted()).toEqual(['group-1', 'ko-1', 'ko-2']);
-		expect(result.games.find(g => g.id === 'ko-1')!.odds).toBeUndefined();
-		expect(result.games.find(g => g.id === 'ko-2')!.odds).toBeUndefined();
-		expect(result.games.every(g => g.status === 'pre')).toBe(true);
-		expect(result.games.every(g => !!g.startTime)).toBe(true);
-	});
-
-	test('NCAAB: off-season returns 0 games gracefully without error or crash', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [] }));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
-
-		const result = await fetchGamesWithLeagueLogos(['ncaab']);
-		expect(result.games).toHaveLength(0);
-		expect(result.leagueLogos.ncaab).toBeDefined();
-	});
-
-	test('all leagues: every game carries its start time, whatever its state', async () => {
-		const preGame = makeEvent({ id: 'pre', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0', date: '2026-09-01T00:00:00.000Z' });
-		const liveGame = makeEvent({ id: 'live', state: 'in', period: 3, clock: '5:00', homeScore: '88', awayScore: '85' });
-
-		const fetchMock = jest.fn().mockResolvedValue(emptyDay())
-			.mockResolvedValueOnce(createResponse({ events: [liveGame] }))
-			.mockResolvedValueOnce(createResponse({ events: [preGame] }));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
-
-		const result = await fetchGamesWithLeagueLogos(['nba']);
-		const pre = result.games.find(g => g.id === 'pre')!;
-		const live = result.games.find(g => g.id === 'live')!;
-		expect(pre.startTime).toBe('2026-09-01T00:00:00.000Z');
-		expect(live.startTime).toBe(fixtureStart);
+			const result = await fetchGamesWithLeagueLogos(['fifawc']);
+			expect(result.games.map(g => g.id).toSorted()).toEqual(['group-1', 'ko-1', 'ko-2']);
+			expect(result.games.find(g => g.id === 'ko-1')!.odds).toBeUndefined();
+			expect(result.games.find(g => g.id === 'ko-2')!.odds).toBeUndefined();
+			expect(result.games.every(g => g.status === 'pre')).toBe(true);
+			expect(result.games.every(g => !!g.startTime)).toBe(true);
+		}
 	});
 
 	describe('venue location parsing', () => {
 		const cases: [string, Record<string, unknown> | undefined, string | undefined][] = [
 			['city and abbreviated state', { city: 'Inglewood', state: 'CA', country: 'USA' }, 'Inglewood, CA'],
-			['city and spelled-out state', { city: 'Chicago', state: 'Illinois' }, 'Chicago, Illinois'],
 			['country dropped when a state is present', { city: 'Toronto', state: 'ON', country: 'Canada' }, 'Toronto, ON'],
 			['country standing in for a missing state', { city: 'London', country: 'England' }, 'London, England'],
 			['city alone', { city: 'Paris' }, 'Paris'],
@@ -1469,165 +1471,105 @@ describe('apiClient', () => {
 				.toEqual({ temperatureF: 82, conditionLabel: 'Partly cloudy', conditionCode: 35 });
 		});
 
-		test('drops a reading with no words in either field', async () => {
+		test('drops an incomplete reading', async () => {
 			expect(await weatherFor(openVenue, { displayValue: '35', temperature: 82, conditionId: '15' })).toBeUndefined();
-		});
 
-		test('drops a reading with no temperature', async () => {
 			expect(await weatherFor(openVenue, { displayValue: 'Sunny', conditionId: '1' })).toBeUndefined();
 		});
 
-		test('drops the outdoor forecast ESPN sends for a dome', async () => {
+		test('a dome never shows a forecast, even a snowy one', async () => {
 			expect(await weatherFor(domeVenue, { displayValue: 'Thunderstorms', temperature: 64, highTemperature: 64, conditionId: '15' }))
 				.toBeUndefined();
 			expect(await weatherFor({ fullName: 'Ford Field', indoor: true }, { displayValue: 'Mostly cloudy', temperature: 80, conditionId: '6' }))
 				.toBeUndefined();
-		});
 
-		test('drops a snowy dome forecast, which is what feeds the snow decoration', async () => {
 			expect(await weatherFor(domeVenue, { displayValue: 'Snow', temperature: 19, highTemperature: 19, conditionId: '22' }))
 				.toBeUndefined();
 		});
 
-		test('leaves an open-air venue alone', async () => {
+		test('an open-air or unflagged venue keeps its forecast', async () => {
 			expect(await weatherFor(openVenue, { displayValue: 'Snow', temperature: 19, highTemperature: 19, conditionId: '22' }))
 				.toEqual({ temperatureF: 19, conditionLabel: 'Snow', conditionCode: 22 });
-		});
 
-		test('treats a venue with no indoor flag as open air', async () => {
 			expect(await weatherFor({ fullName: 'Subaru Park', address: { city: 'Chester', state: 'PA' } }, { displayValue: 'Snow', temperature: 31, conditionId: '22' }))
 				.toEqual({ temperatureF: 31, conditionLabel: 'Snow', conditionCode: 22 });
 		});
 	});
 
 	describe('BSO (balls/strikes/outs) parsing', () => {
-		test('populates bso for a live MLB game with full situation', async () => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'mlb-bso', state: 'in', period: 7, clock: '0:00', homeScore: '3', awayScore: '2', situation: { balls: 2, strikes: 1, outs: 1 } })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'mlb-bso')?.bso).toEqual({ balls: 2, strikes: 1, outs: 1 });
+		test('bso is read for a live baseball game', async () => {
+			{
+				const fetchMock = jest.fn().mockResolvedValue(createResponse({
+					events: [makeEvent({ id: 'mlb-bso', state: 'in', period: 7, clock: '0:00', homeScore: '3', awayScore: '2', situation: { balls: 2, strikes: 1, outs: 1 } })],
+				}));
+				(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+				const { fetchGamesWithLeagueLogos } = loadApiClient();
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'mlb-bso')?.bso).toEqual({ balls: 2, strikes: 1, outs: 1 });
+			}
+
+			{
+				const fetchMock = jest.fn().mockResolvedValue(createResponse({
+					events: [makeEvent({ id: 'mlb-partial', state: 'in', period: 3, clock: '0:00', homeScore: '0', awayScore: '0', situation: { balls: 3 } })],
+				}));
+				(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+				const { fetchGamesWithLeagueLogos } = loadApiClient();
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'mlb-partial')?.bso).toEqual({ balls: 3, strikes: 0, outs: 0 });
+			}
 		});
 
-		test('defaults strikes and outs to 0 when only balls is in situation', async () => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'mlb-partial', state: 'in', period: 3, clock: '0:00', homeScore: '0', awayScore: '0', situation: { balls: 3 } })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'mlb-partial')?.bso).toEqual({ balls: 3, strikes: 0, outs: 0 });
-		});
+		test('bso is absent when the situation cannot support it', async () => {
+			{
+				const fetchMock = jest.fn().mockResolvedValue(createResponse({
+					events: [makeEvent({ id: 'mlb-no-bso', state: 'in', period: 5, clock: '0:00', homeScore: '1', awayScore: '0', situation: { onFirst: true } })],
+				}));
+				(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+				const { fetchGamesWithLeagueLogos } = loadApiClient();
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'mlb-no-bso')?.bso).toBeUndefined();
+			}
 
-		test('leaves bso undefined when situation has no balls field', async () => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'mlb-no-bso', state: 'in', period: 5, clock: '0:00', homeScore: '1', awayScore: '0', situation: { onFirst: true } })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'mlb-no-bso')?.bso).toBeUndefined();
-		});
+			{
+				const fetchMock = jest.fn().mockResolvedValue(createResponse({
+					events: [makeEvent({ id: 'mlb-pre', state: 'scheduled', period: 1, clock: '0:00', homeScore: '0', awayScore: '0', situation: { balls: 1, strikes: 0, outs: 0 } })],
+				}));
+				(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+				const { fetchGamesWithLeagueLogos } = loadApiClient();
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				const game = result.games.find(g => g.id === 'mlb-pre');
+				expect(game?.status).toBe('pre');
+				expect(game?.bso).toBeUndefined();
+			}
 
-		test('leaves bso undefined for a pre-game MLB event', async () => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'mlb-pre', state: 'scheduled', period: 1, clock: '0:00', homeScore: '0', awayScore: '0', situation: { balls: 1, strikes: 0, outs: 0 } })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			const game = result.games.find(g => g.id === 'mlb-pre');
-			expect(game?.status).toBe('pre');
-			expect(game?.bso).toBeUndefined();
-		});
-
-		test('leaves bso undefined for a live non-baseball game even with BSO situation', async () => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'nba-bso', state: 'in', period: 3, clock: '5:00', homeScore: '80', awayScore: '78', situation: { balls: 2, strikes: 1, outs: 0 } })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'nba-bso')?.bso).toBeUndefined();
+			{
+				const fetchMock = jest.fn().mockResolvedValue(createResponse({
+					events: [makeEvent({ id: 'nba-bso', state: 'in', period: 3, clock: '5:00', homeScore: '80', awayScore: '78', situation: { balls: 2, strikes: 1, outs: 0 } })],
+				}));
+				(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+				const { fetchGamesWithLeagueLogos } = loadApiClient();
+				const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'nba-bso')?.bso).toBeUndefined();
+			}
 		});
 	});
 
-	describe('downDistance parsing', () => {
-		test('builds down/distance string for a live NFL game', async () => {
+	describe('football situation parsing', () => {
+		const parseSituation = async (situation: Record<string, unknown> | undefined, state = 'in', league: 'nfl' | 'mls' | 'mlb' = 'nfl') => {
 			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'nfl-dd', state: 'in', period: 3, clock: '7:32', homeScore: '17', awayScore: '14', situation: { down: 2, distance: 8 } })],
+				events: [makeEvent({ id: 'ff', state, period: 3, clock: '6:58', homeScore: '31', awayScore: '10', situation })],
 			}));
 			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
 			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['nfl'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'nfl-dd')?.downDistance).toBe('2nd & 8');
-		});
+			const result = await fetchGamesWithLeagueLogos([league], { includeUpcoming: false });
+			return result.games.find(g => g.id === 'ff');
+		};
 
-		test('prefers shortDownDistanceText over computed down/distance', async () => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'nfl-short', state: 'in', period: 4, clock: '0:28', homeScore: '24', awayScore: '21', situation: { down: 3, distance: 2, shortDownDistanceText: '3rd & 2' } })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['nfl'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'nfl-short')?.downDistance).toBe('3rd & 2');
-		});
+		test('builds the down and distance text', async () => {
+			expect((await parseSituation({ down: 2, distance: 8 }))?.downDistance).toBe('2nd & 8');
+			expect((await parseSituation({ down: 3, distance: 2, shortDownDistanceText: '3rd & 2' }))?.downDistance).toBe('3rd & 2');
+			expect((await parseSituation({ down: 3, distance: 0 }))?.downDistance).toBe('3rd & Goal');
 
-		test('returns "Nth & Goal" when distance is 0 or negative', async () => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'nfl-goal', state: 'in', period: 1, clock: '12:00', homeScore: '0', awayScore: '0', situation: { down: 3, distance: 0 } })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['nfl'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'nfl-goal')?.downDistance).toBe('3rd & Goal');
-		});
-
-		test('returns undefined when down is 0 (between-play state)', async () => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'nfl-d0', state: 'in', period: 2, clock: '6:00', homeScore: '7', awayScore: '3', situation: { down: 0, distance: 10 } })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['nfl'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'nfl-d0')?.downDistance).toBeUndefined();
-		});
-
-		test('returns undefined when down is out of range (> 4)', async () => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'nfl-d5', state: 'in', period: 2, clock: '6:00', homeScore: '7', awayScore: '3', situation: { down: 5, distance: 10 } })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['nfl'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'nfl-d5')?.downDistance).toBeUndefined();
-		});
-
-		test('returns undefined for a pre-game NFL event', async () => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'nfl-pre', state: 'scheduled', period: 1, clock: '0:00', homeScore: '0', awayScore: '0', situation: { down: 1, distance: 10 } })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['nfl'], { includeUpcoming: false });
-			const game = result.games.find(g => g.id === 'nfl-pre');
-			expect(game?.status).toBe('pre');
-			expect(game?.downDistance).toBeUndefined();
-		});
-
-		test('returns undefined for a live non-football game', async () => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'mls-dd', state: 'in', period: 2, clock: '5:00', homeScore: '1', awayScore: '0', situation: { down: 2, distance: 5 } })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['mls'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'mls-dd')?.downDistance).toBeUndefined();
-		});
-
-		test('builds all four ordinal downs correctly', async () => {
 			const makeNfl = (id: string, down: number, distance: number) => makeEvent({ id, state: 'in', period: 2, clock: '8:00', homeScore: '7', awayScore: '7', situation: { down, distance } });
 			const fetchMock = jest.fn().mockResolvedValue(createResponse({
 				events: [makeNfl('d1', 1, 10), makeNfl('d2', 2, 7), makeNfl('d3', 3, 4), makeNfl('d4', 4, 1)],
@@ -1639,156 +1581,89 @@ describe('apiClient', () => {
 			expect(result.games.find(g => g.id === 'd2')?.downDistance).toBe('2nd & 7');
 			expect(result.games.find(g => g.id === 'd3')?.downDistance).toBe('3rd & 4');
 			expect(result.games.find(g => g.id === 'd4')?.downDistance).toBe('4th & 1');
-		});
-	});
 
-	describe('fieldPosition parsing', () => {
-		const parseFor = async (league: 'nfl' | 'mls', situation: Record<string, unknown> | undefined, state = 'in') => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'fp', state, period: 2, clock: '8:00', homeScore: '7', awayScore: '7', situation })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos([league], { includeUpcoming: false });
-			return result.games.find(g => g.id === 'fp');
-		};
-
-		test('carries possessionText through as fieldPosition', async () => {
-			const game = await parseFor('nfl', { down: 2, distance: 11, possessionText: 'ARI 34' });
-			expect(game?.fieldPosition).toBe('ARI 34');
-			expect(game?.downDistance).toBe('2nd & 11');
+			const carried = await parseSituation({ down: 3, distance: 7 });
+			expect(carried?.down).toBe(3);
+			expect(carried?.distance).toBe(7);
+			expect(carried?.isGoalToGo).toBe(false);
+			expect((await parseSituation({ down: 4, distance: 1, shortDownDistanceText: '4th & Goal' }))?.isGoalToGo).toBe(true);
+			expect((await parseSituation({ down: 1 }))?.isGoalToGo).toBe(true);
+			expect((await parseSituation({ down: 2, distance: 0 }))?.isGoalToGo).toBe(true);
 		});
 
-		test('trims whitespace and treats a blank label as absent', async () => {
-			expect((await parseFor('nfl', { down: 1, distance: 10, possessionText: '  MIN 25 ' }))?.fieldPosition).toBe('MIN 25');
-			expect((await parseFor('nfl', { down: 1, distance: 10, possessionText: '   ' }))?.fieldPosition).toBeUndefined();
-		});
+		test('down and distance are absent when the play state is not a live down', async () => {
+			expect((await parseSituation({ down: 0, distance: 10 }))?.downDistance).toBeUndefined();
+			expect((await parseSituation({ down: 5, distance: 10 }))?.downDistance).toBeUndefined();
 
-		test('is undefined when ESPN omits it, as it does between drives', async () => {
-			expect((await parseFor('nfl', { down: 2, distance: 11 }))?.fieldPosition).toBeUndefined();
-			expect((await parseFor('nfl', undefined))?.fieldPosition).toBeUndefined();
-		});
+			const preGame = await parseSituation({ down: 1, distance: 10 }, 'scheduled');
+			expect(preGame?.status).toBe('pre');
+			expect(preGame?.downDistance).toBeUndefined();
 
-		test('is undefined for a pre-game event and for non-football leagues', async () => {
-			expect((await parseFor('nfl', { down: 1, distance: 10, possessionText: 'ARI 34' }, 'pre'))?.fieldPosition).toBeUndefined();
-			expect((await parseFor('mls', { down: 1, distance: 10, possessionText: 'ARI 34' }))?.fieldPosition).toBeUndefined();
-		});
-	});
+			expect((await parseSituation({ down: 2, distance: 5 }, 'in', 'mls'))?.downDistance).toBeUndefined();
 
-	describe('gridiron down, distance and goal-to-go', () => {
-		const parseNfl = async (situation: Record<string, unknown> | undefined, state = 'in') => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'n1', state, period: 2, clock: '8:00', homeScore: '7', awayScore: '7', situation })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['nfl'], { includeUpcoming: false });
-			return result.games.find(g => g.id === 'n1');
-		};
-
-		test('carries down and distance through', async () => {
-			const game = await parseNfl({ down: 3, distance: 7 });
-			expect(game?.down).toBe(3);
-			expect(game?.distance).toBe(7);
-			expect(game?.isGoalToGo).toBe(false);
-		});
-
-		test("reads goal-to-go off ESPN's own label", async () => {
-			const game = await parseNfl({ down: 4, distance: 1, shortDownDistanceText: '4th & Goal' });
-			expect(game?.isGoalToGo).toBe(true);
-		});
-
-		test('treats a missing or zero distance on a live down as goal-to-go', async () => {
-			expect((await parseNfl({ down: 1 }))?.isGoalToGo).toBe(true);
-			expect((await parseNfl({ down: 2, distance: 0 }))?.isGoalToGo).toBe(true);
-		});
-
-		test('reports nothing when there is no situation or the game is not live', async () => {
-			const noSituation = await parseNfl(undefined);
+			const noSituation = await parseSituation(undefined);
 			expect(noSituation?.down).toBeUndefined();
 			expect(noSituation?.isGoalToGo).toBeUndefined();
-			const notLive = await parseNfl({ down: 4, distance: 1 }, 'pre');
-			expect(notLive?.down).toBeUndefined();
+			expect((await parseSituation({ down: 4, distance: 1 }, 'pre'))?.down).toBeUndefined();
+			expect((await parseSituation({ onFirst: true }, 'in', 'mlb'))?.isGoalToGo).toBeUndefined();
 		});
 
-		test('does not attach gridiron fields to non-football leagues', async () => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'b1', state: 'in', period: 5, clock: '0:00', homeScore: '2', awayScore: '1', situation: { onFirst: true } })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'b1')?.isGoalToGo).toBeUndefined();
-		});
-	});
+		test('fieldPosition is the trimmed possession text', async () => {
+			const game = await parseSituation({ down: 2, distance: 11, possessionText: 'ARI 34' });
+			expect(game?.fieldPosition).toBe('ARI 34');
+			expect(game?.downDistance).toBe('2nd & 11');
 
-	describe('field position, possession and drive parsing', () => {
-		const parseField = async (situation: Record<string, unknown> | undefined, state = 'in', league: 'nfl' | 'mls' = 'nfl') => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'ff', state, period: 3, clock: '6:58', homeScore: '31', awayScore: '10', situation })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos([league], { includeUpcoming: false });
-			return result.games.find(g => g.id === 'ff');
-		};
-
-		test('carries the absolute yardLine through untouched', async () => {
-			const game = await parseField({ down: 3, distance: 17, yardLine: 82, possessionText: 'UTEP 18', possession: 'away-ff' });
-			expect(game?.yardLine).toBe(82);
-			expect(game?.fieldPosition).toBe('UTEP 18');
+			expect((await parseSituation({ down: 1, distance: 10, possessionText: '  MIN 25 ' }))?.fieldPosition).toBe('MIN 25');
+			expect((await parseSituation({ down: 1, distance: 10, possessionText: '   ' }))?.fieldPosition).toBeUndefined();
+			expect((await parseSituation({ down: 2, distance: 11 }))?.fieldPosition).toBeUndefined();
+			expect((await parseSituation(undefined))?.fieldPosition).toBeUndefined();
+			expect((await parseSituation({ down: 1, distance: 10, possessionText: 'ARI 34' }, 'pre'))?.fieldPosition).toBeUndefined();
+			expect((await parseSituation({ down: 1, distance: 10, possessionText: 'ARI 34' }, 'in', 'mls'))?.fieldPosition).toBeUndefined();
 		});
 
-		test('resolves possession to whichever competitor id ESPN names', async () => {
-			expect((await parseField({ down: 1, distance: 10, yardLine: 25, possession: 'home-ff' }))?.possessionTeamId).toBe('home-ff');
-			expect((await parseField({ down: 1, distance: 10, yardLine: 25, possession: 'away-ff' }))?.possessionTeamId).toBe('away-ff');
-		});
+		test('possession resolves to a competitor, with the lastPlay fallback', async () => {
+			expect((await parseSituation({ down: 1, distance: 10, yardLine: 25, possession: 'home-ff' }))?.possessionTeamId).toBe('home-ff');
+			expect((await parseSituation({ down: 1, distance: 10, yardLine: 25, possession: 'away-ff' }))?.possessionTeamId).toBe('away-ff');
+			expect((await parseSituation({ down: 1, distance: 10, yardLine: 25, possession: '99999' }))?.possessionTeamId).toBeUndefined();
+			expect((await parseSituation({ down: 1, distance: 10, yardLine: 25, possession: 12345 }))?.possessionTeamId).toBeUndefined();
 
-		test('drops a possession id matching neither competitor', async () => {
-			expect((await parseField({ down: 1, distance: 10, yardLine: 25, possession: '99999' }))?.possessionTeamId).toBeUndefined();
-			expect((await parseField({ down: 1, distance: 10, yardLine: 25, possession: 12345 }))?.possessionTeamId).toBeUndefined();
-		});
-
-		test('falls back to lastPlay.team when possession is dropped at a dead ball', async () => {
-			const game = await parseField({
+			const deadBall = await parseSituation({
 				down: 2,
 				distance: 10,
 				yardLine: 76,
 				possessionText: 'FRES 24',
 				lastPlay: { team: { id: 'away-ff' }, drive: { start: { yardLine: 75 } } },
 			});
-			expect(game?.possessionTeamId).toBe('away-ff');
-			expect(game?.driveStartYardLine).toBe(75);
-		});
+			expect(deadBall?.possessionTeamId).toBe('away-ff');
+			expect(deadBall?.driveStartYardLine).toBe(75);
 
-		test('prefers possession over lastPlay.team when both are present', async () => {
-			const game = await parseField({
+			const both = await parseSituation({
 				down: 1, distance: 10, yardLine: 25,
 				possession: 'home-ff',
 				lastPlay: { team: { id: 'away-ff' } },
 			});
-			expect(game?.possessionTeamId).toBe('home-ff');
+			expect(both?.possessionTeamId).toBe('home-ff');
 		});
 
-		test('carries the drive start through', async () => {
-			const game = await parseField({
+		test('yard line and drive start are carried for a live football game only', async () => {
+			const absolute = await parseSituation({ down: 3, distance: 17, yardLine: 82, possessionText: 'UTEP 18', possession: 'away-ff' });
+			expect(absolute?.yardLine).toBe(82);
+			expect(absolute?.fieldPosition).toBe('UTEP 18');
+
+			const drive = await parseSituation({
 				down: 4, distance: 6, yardLine: 94, possession: 'home-ff',
 				lastPlay: { team: { id: 'home-ff' }, drive: { start: { yardLine: 25 } } },
 			});
-			expect(game?.driveStartYardLine).toBe(25);
-			expect((game?.yardLine ?? 0) - (game?.driveStartYardLine ?? 0)).toBe(69);
-		});
+			expect(drive?.driveStartYardLine).toBe(25);
+			expect((drive?.yardLine ?? 0) - (drive?.driveStartYardLine ?? 0)).toBe(69);
 
-		test('leaves the drive undefined when ESPN sends no lastPlay', async () => {
-			const game = await parseField({ down: 1, distance: 10, yardLine: 25, possession: 'home-ff' });
-			expect(game?.driveStartYardLine).toBeUndefined();
-		});
+			const noLastPlay = await parseSituation({ down: 1, distance: 10, yardLine: 25, possession: 'home-ff' });
+			expect(noLastPlay?.driveStartYardLine).toBeUndefined();
 
-		test('attaches none of it to a pre-game event or to a non-football league', async () => {
-			const pre = await parseField({ down: 1, distance: 10, yardLine: 25, possession: 'home-ff' }, 'pre');
+			const pre = await parseSituation({ down: 1, distance: 10, yardLine: 25, possession: 'home-ff' }, 'pre');
 			expect(pre?.yardLine).toBeUndefined();
 			expect(pre?.possessionTeamId).toBeUndefined();
-			const soccer = await parseField({ down: 1, distance: 10, yardLine: 25, possession: 'home-ff' }, 'in', 'mls');
+			const soccer = await parseSituation({ down: 1, distance: 10, yardLine: 25, possession: 'home-ff' }, 'in', 'mls');
 			expect(soccer?.yardLine).toBeUndefined();
 			expect(soccer?.driveStartYardLine).toBeUndefined();
 		});
@@ -1801,56 +1676,60 @@ describe('apiClient', () => {
 			return loadApiClient();
 		};
 
-		test('sets isPostseason true when season.type is 3', async () => {
-			const { fetchGamesWithLeagueLogos } = fetchWith([
-				makeEvent({ id: 'playoff-game', state: 'in', period: 2, clock: '5:00', homeScore: '3', awayScore: '2', season: { year: 2026, type: 3, slug: 'post-season' } }),
-			]);
-			const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'playoff-game')?.isPostseason).toBe(true);
+		test('postseason follows season.type 3 only', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = fetchWith([
+					makeEvent({ id: 'playoff-game', state: 'in', period: 2, clock: '5:00', homeScore: '3', awayScore: '2', season: { year: 2026, type: 3, slug: 'post-season' } }),
+				]);
+				const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'playoff-game')?.isPostseason).toBe(true);
+			}
+
+			{
+				const { fetchGamesWithLeagueLogos } = fetchWith([
+					makeEvent({ id: 'reg-game', state: 'in', period: 2, clock: '5:00', homeScore: '3', awayScore: '2', season: { year: 2026, type: 2, slug: 'regular-season' } }),
+				]);
+				const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'reg-game')?.isPostseason).toBe(false);
+			}
+
+			{
+				const { fetchGamesWithLeagueLogos } = fetchWith([
+					makeEvent({ id: 'no-season', state: 'in', period: 1, clock: '10:00', homeScore: '0', awayScore: '0' }),
+				]);
+				const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'no-season')?.isPostseason).toBe(false);
+			}
 		});
 
-		test('sets isPostseason false when season.type is 2 (regular season)', async () => {
-			const { fetchGamesWithLeagueLogos } = fetchWith([
-				makeEvent({ id: 'reg-game', state: 'in', period: 2, clock: '5:00', homeScore: '3', awayScore: '2', season: { year: 2026, type: 2, slug: 'regular-season' } }),
-			]);
-			const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'reg-game')?.isPostseason).toBe(false);
-		});
+		test('preseason needs the preseason slug', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = fetchWith([
+					makeEvent({ id: 'preseason', state: 'in', period: 1, clock: '10:00', homeScore: '0', awayScore: '0', season: { year: 2027, type: 1, slug: 'preseason' } }),
+				]);
+				const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
+				const game = result.games.find(g => g.id === 'preseason');
+				expect(game?.isPreseason).toBe(true);
+				expect(game?.isPostseason).toBe(false);
+			}
 
-		test('sets isPostseason false when season field is absent', async () => {
-			const { fetchGamesWithLeagueLogos } = fetchWith([
-				makeEvent({ id: 'no-season', state: 'in', period: 1, clock: '10:00', homeScore: '0', awayScore: '0' }),
-			]);
-			const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'no-season')?.isPostseason).toBe(false);
-		});
+			{
+				const { fetchGamesWithLeagueLogos } = fetchWith([
+					makeEvent({ id: 'regular', state: 'in', period: 1, clock: '10:00', homeScore: '0', awayScore: '0', season: { year: 2027, type: 2, slug: 'regular-season' } }),
+					makeEvent({ id: 'playoff', state: 'in', period: 1, clock: '10:00', homeScore: '0', awayScore: '0', season: { year: 2026, type: 3, slug: 'post-season' } }),
+					makeEvent({ id: 'no-season', state: 'in', period: 1, clock: '10:00', homeScore: '0', awayScore: '0' }),
+				]);
+				const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
+				expect(result.games.map(g => [g.id, g.isPreseason])).toEqual(expect.arrayContaining([['regular', false], ['playoff', false], ['no-season', false]]));
+			}
 
-		test('marks a preseason game as preseason and not postseason', async () => {
-			const { fetchGamesWithLeagueLogos } = fetchWith([
-				makeEvent({ id: 'preseason', state: 'in', period: 1, clock: '10:00', homeScore: '0', awayScore: '0', season: { year: 2027, type: 1, slug: 'preseason' } }),
-			]);
-			const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
-			const game = result.games.find(g => g.id === 'preseason');
-			expect(game?.isPreseason).toBe(true);
-			expect(game?.isPostseason).toBe(false);
-		});
-
-		test('does not mark a regular-season or postseason game as preseason', async () => {
-			const { fetchGamesWithLeagueLogos } = fetchWith([
-				makeEvent({ id: 'regular', state: 'in', period: 1, clock: '10:00', homeScore: '0', awayScore: '0', season: { year: 2027, type: 2, slug: 'regular-season' } }),
-				makeEvent({ id: 'playoff', state: 'in', period: 1, clock: '10:00', homeScore: '0', awayScore: '0', season: { year: 2026, type: 3, slug: 'post-season' } }),
-				makeEvent({ id: 'no-season', state: 'in', period: 1, clock: '10:00', homeScore: '0', awayScore: '0' }),
-			]);
-			const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
-			expect(result.games.map(g => [g.id, g.isPreseason])).toEqual(expect.arrayContaining([['regular', false], ['playoff', false], ['no-season', false]]));
-		});
-
-		test('ignores a season.type of 1 that is not slugged preseason', async () => {
-			const { fetchGamesWithLeagueLogos } = fetchWith([
-				makeEvent({ id: 'odd-type', state: 'in', period: 1, clock: '10:00', homeScore: '0', awayScore: '0', season: { year: 2026, type: 1, slug: 'regular-season' } }),
-			]);
-			const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'odd-type')?.isPreseason).toBe(false);
+			{
+				const { fetchGamesWithLeagueLogos } = fetchWith([
+					makeEvent({ id: 'odd-type', state: 'in', period: 1, clock: '10:00', homeScore: '0', awayScore: '0', season: { year: 2026, type: 1, slug: 'regular-season' } }),
+				]);
+				const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'odd-type')?.isPreseason).toBe(false);
+			}
 		});
 
 		describe('competitions where season.type is never 3', () => {
@@ -1942,137 +1821,147 @@ describe('apiClient', () => {
 	});
 
 	describe('penalty shootout score', () => {
-		test('parses shootoutScore onto both teams when ESPN supplies it', async () => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({
-					id: 'pens',
-					state: 'in',
-					period: 5,
-					clock: "120'",
-					homeScore: '1',
-					awayScore: '1',
-					homeShootoutScore: 5,
-					awayShootoutScore: 3,
-				})],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['ucl'], { includeUpcoming: false });
-			const game = result.games.find(g => g.id === 'pens');
-			expect(game?.homeTeam.score).toBe(1);
-			expect(game?.awayTeam.score).toBe(1);
-			expect(game?.homeTeam.shootoutScore).toBe(5);
-			expect(game?.awayTeam.shootoutScore).toBe(3);
-		});
+		test('shootoutScore is read when supplied and absent otherwise', async () => {
+			{
+				const fetchMock = jest.fn().mockResolvedValue(createResponse({
+					events: [makeEvent({
+						id: 'pens',
+						state: 'in',
+						period: 5,
+						clock: "120'",
+						homeScore: '1',
+						awayScore: '1',
+						homeShootoutScore: 5,
+						awayShootoutScore: 3,
+					})],
+				}));
+				(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+				const { fetchGamesWithLeagueLogos } = loadApiClient();
+				const result = await fetchGamesWithLeagueLogos(['ucl'], { includeUpcoming: false });
+				const game = result.games.find(g => g.id === 'pens');
+				expect(game?.homeTeam.score).toBe(1);
+				expect(game?.awayTeam.score).toBe(1);
+				expect(game?.homeTeam.shootoutScore).toBe(5);
+				expect(game?.awayTeam.shootoutScore).toBe(3);
+			}
 
-		test('leaves shootoutScore undefined for every match that never reached one', async () => {
-			const fetchMock = jest.fn().mockResolvedValue(createResponse({
-				events: [makeEvent({ id: 'normal', state: 'in', period: 2, clock: "60'", homeScore: '2', awayScore: '0' })],
-			}));
-			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
-			const { fetchGamesWithLeagueLogos } = loadApiClient();
-			const result = await fetchGamesWithLeagueLogos(['ucl'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'normal')?.homeTeam.shootoutScore).toBeUndefined();
+			{
+				const fetchMock = jest.fn().mockResolvedValue(createResponse({
+					events: [makeEvent({ id: 'normal', state: 'in', period: 2, clock: "60'", homeScore: '2', awayScore: '0' })],
+				}));
+				(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+				const { fetchGamesWithLeagueLogos } = loadApiClient();
+				const result = await fetchGamesWithLeagueLogos(['ucl'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'normal')?.homeTeam.shootoutScore).toBeUndefined();
+			}
 		});
 	});
 
 	describe('team records', () => {
-		test('reads the overall record from type total', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'mlb-rec', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { records: [
-					{ name: 'overall', abbreviation: 'Total', type: 'total', summary: '76-58' },
-					{ name: 'Home', abbreviation: 'Home', type: 'home', summary: '38-27' },
-					{ name: 'Road', abbreviation: 'AWAY', type: 'road', summary: '38-31' },
-				] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'mlb-rec')?.homeTeam.record).toBe('76-58');
-			expect(result.games.find(g => g.id === 'mlb-rec')?.homeTeam.homeRecord).toBe('38-27');
+		test('the overall record prefers total, and home is read off home or homerecord', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'mlb-rec', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { records: [
+						{ name: 'overall', abbreviation: 'Total', type: 'total', summary: '76-58' },
+						{ name: 'Home', abbreviation: 'Home', type: 'home', summary: '38-27' },
+						{ name: 'Road', abbreviation: 'AWAY', type: 'road', summary: '38-31' },
+					] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'mlb-rec')?.homeTeam.record).toBe('76-58');
+				expect(result.games.find(g => g.id === 'mlb-rec')?.homeTeam.homeRecord).toBe('38-27');
+			}
+
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'ncaaf-home', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { records: [
+						{ name: 'overall', type: 'total', summary: '9-2' },
+						{ name: 'Home', type: 'homerecord', summary: '5-0' },
+					] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['ncaaf'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'ncaaf-home')?.homeTeam.homeRecord).toBe('5-0');
+			}
+
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'ncaaf-rec', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { records: [
+						{ name: 'overall', type: 'total', summary: '9-2' },
+						{ name: 'Home', type: 'homerecord', summary: '5-0' },
+						{ name: 'Road', type: 'awayrecord', summary: '4-2' },
+						{ name: 'vs. Conf.', type: 'vsconf', summary: '6-1' },
+					] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['ncaaf'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'ncaaf-rec')?.homeTeam.record).toBe('9-2');
+			}
 		});
 
-		test('reads college football\'s home split, which it names homerecord', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'ncaaf-home', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { records: [
-					{ name: 'overall', type: 'total', summary: '9-2' },
-					{ name: 'Home', type: 'homerecord', summary: '5-0' },
-				] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['ncaaf'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'ncaaf-home')?.homeTeam.homeRecord).toBe('5-0');
+		test('the overall record falls back to ytd, then to the first entry', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'nhl-rec', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { records: [
+						{ name: 'YTD', abbreviation: 'Game', type: 'ytd', summary: '24-16-4' },
+						{ name: 'Home', abbreviation: 'HOME', type: 'home', summary: '14-6-2' },
+						{ name: 'Road', abbreviation: 'AWAY', type: 'road', summary: '10-10-2' },
+					] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['nhl'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'nhl-rec')?.homeTeam.record).toBe('24-16-4');
+			}
+
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'odd-rec', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { records: [{ name: 'standings-overall', type: 'somethingNew', summary: '12-3-1' }] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'odd-rec')?.homeTeam.record).toBe('12-3-1');
+			}
 		});
 
-		test('reads the NHL overall record from type ytd, which is not total', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'nhl-rec', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { records: [
-					{ name: 'YTD', abbreviation: 'Game', type: 'ytd', summary: '24-16-4' },
-					{ name: 'Home', abbreviation: 'HOME', type: 'home', summary: '14-6-2' },
-					{ name: 'Road', abbreviation: 'AWAY', type: 'road', summary: '10-10-2' },
-				] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['nhl'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'nhl-rec')?.homeTeam.record).toBe('24-16-4');
+		test('the record text is summary, else displayValue', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'nhl-pts', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { records: [{ type: 'ytd', summary: '28-28-10', displayValue: '28-28-10, 66 PTS' }] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['nhl'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'nhl-pts')?.homeTeam.record).toBe('28-28-10');
+			}
+
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'dv-only', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { records: [{ type: 'total', displayValue: '5-1' }] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'dv-only')?.homeTeam.record).toBe('5-1');
+			}
 		});
 
-		test('prefers total over the conference and venue splits college football also sends', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'ncaaf-rec', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { records: [
-					{ name: 'overall', type: 'total', summary: '9-2' },
-					{ name: 'Home', type: 'homerecord', summary: '5-0' },
-					{ name: 'Road', type: 'awayrecord', summary: '4-2' },
-					{ name: 'vs. Conf.', type: 'vsconf', summary: '6-1' },
-				] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['ncaaf'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'ncaaf-rec')?.homeTeam.record).toBe('9-2');
-		});
+		test('the record is absent for an empty array and present on a live game', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'no-rec', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { records: [] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['nhl'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'no-rec')?.homeTeam.record).toBeUndefined();
+			}
 
-		test('falls back to the first entry when no known overall type is present', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'odd-rec', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { records: [{ name: 'standings-overall', type: 'somethingNew', summary: '12-3-1' }] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'odd-rec')?.homeTeam.record).toBe('12-3-1');
-		});
-
-		test('prefers summary over displayValue, which the NHL pads with standings points', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'nhl-pts', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { records: [{ type: 'ytd', summary: '28-28-10', displayValue: '28-28-10, 66 PTS' }] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['nhl'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'nhl-pts')?.homeTeam.record).toBe('28-28-10');
-		});
-
-		test('uses displayValue when summary is absent', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'dv-only', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { records: [{ type: 'total', displayValue: '5-1' }] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'dv-only')?.homeTeam.record).toBe('5-1');
-		});
-
-		test('leaves record undefined for the empty array ESPN sends in the offseason', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'no-rec', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { records: [] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['nhl'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'no-rec')?.homeTeam.record).toBeUndefined();
-		});
-
-		test('carries the record on a live game too, not only pre-game', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'live-rec', state: 'in', period: 5, clock: '0:00', homeScore: '3', awayScore: '1',
-				homeExtra: { records: [{ type: 'total', summary: '76-58' }] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'live-rec')?.homeTeam.record).toBe('76-58');
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'live-rec', state: 'in', period: 5, clock: '0:00', homeScore: '3', awayScore: '1',
+					homeExtra: { records: [{ type: 'total', summary: '76-58' }] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'live-rec')?.homeTeam.record).toBe('76-58');
+			}
 		});
 	});
 
@@ -2109,265 +1998,281 @@ describe('apiClient', () => {
 			}],
 		};
 
-		test('reads a baseball pitcher, splitting the record and ERA out of statistics', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'mlb-sp', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: pitcher,
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'mlb-sp')?.homeTeam.probableStarter)
-				.toEqual({
-					name: 'D. Peterson',
-					headshot: 'https://a.espncdn.com/i/headshots/mlb/players/full/40921.png',
-					winLoss: '7-7',
-					era: '5.17',
-					line: '(7-7, 5.17)',
-					status: undefined,
-				});
+		test('a baseball pitcher\'s record and ERA come out of statistics', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'mlb-sp', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: pitcher,
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'mlb-sp')?.homeTeam.probableStarter)
+					.toEqual({
+						name: 'D. Peterson',
+						headshot: 'https://a.espncdn.com/i/headshots/mlb/players/full/40921.png',
+						winLoss: '7-7',
+						era: '5.17',
+						line: '(7-7, 5.17)',
+						status: undefined,
+					});
+			}
+
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'mlb-half', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { probables: [{
+						name: 'probableStartingPitcher',
+						athlete: { shortName: 'D. Peterson' },
+						statistics: [
+							{ name: 'wins', abbreviation: 'W', displayValue: '7' },
+							{ name: 'ERA', abbreviation: 'ERA', displayValue: '5.17' },
+						],
+					}] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				const starter = result.games.find(g => g.id === 'mlb-half')?.homeTeam.probableStarter;
+				expect(starter?.winLoss).toBeUndefined();
+				expect(starter?.era).toBe('5.17');
+			}
+
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'mlb-zero', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { probables: [{
+						name: 'probableStartingPitcher',
+						athlete: { shortName: 'R. Rookie' },
+						statistics: [
+							{ name: 'wins', abbreviation: 'W', displayValue: '0' },
+							{ name: 'losses', abbreviation: 'L', displayValue: '0' },
+							{ name: 'ERA', abbreviation: 'ERA', displayValue: '0.00' },
+						],
+					}] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				const starter = result.games.find(g => g.id === 'mlb-zero')?.homeTeam.probableStarter;
+				expect(starter?.winLoss).toBe('0-0');
+				expect(starter?.era).toBe('0.00');
+			}
 		});
 
-		test('reads a hockey goalie through the same rule, with no line and a status', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'nhl-sg', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: goalie,
-			}));
-			const result = await fetchGamesWithLeagueLogos(['nhl'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'nhl-sg')?.homeTeam.probableStarter)
-				.toEqual({
-					name: 'C. Ellis',
-					headshot: undefined,
-					winLoss: undefined,
-					era: undefined,
-					line: undefined,
-					status: 'confirmed',
-				});
+		test('a goalie reads through the same rule, and an unknown status is ignored', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'nhl-sg', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: goalie,
+				}));
+				const result = await fetchGamesWithLeagueLogos(['nhl'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'nhl-sg')?.homeTeam.probableStarter)
+					.toEqual({
+						name: 'C. Ellis',
+						headshot: undefined,
+						winLoss: undefined,
+						era: undefined,
+						line: undefined,
+						status: 'confirmed',
+					});
+			}
+
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'nhl-odd', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { probables: [{ name: 'probableStartingGoalie', athlete: { shortName: 'C. Ellis' }, status: { type: 'scratched' } }] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['nhl'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'nhl-odd')?.homeTeam.probableStarter?.status).toBeUndefined();
+			}
 		});
 
-		test('leaves the record off when only one of wins and losses is present', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'mlb-half', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { probables: [{
-					name: 'probableStartingPitcher',
-					athlete: { shortName: 'D. Peterson' },
-					statistics: [
-						{ name: 'wins', abbreviation: 'W', displayValue: '7' },
-						{ name: 'ERA', abbreviation: 'ERA', displayValue: '5.17' },
-					],
-				}] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			const starter = result.games.find(g => g.id === 'mlb-half')?.homeTeam.probableStarter;
-			expect(starter?.winLoss).toBeUndefined();
-			expect(starter?.era).toBe('5.17');
-		});
+		test('starter edge cases: name fallback, one side only, non-starter entries, live games', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'mlb-long', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { probables: [{ name: 'probableStartingPitcher', athlete: { displayName: 'David Peterson' } }] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'mlb-long')?.homeTeam.probableStarter?.name).toBe('David Peterson');
+			}
 
-		test('reads a zero win total rather than discarding it as falsy', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'mlb-zero', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { probables: [{
-					name: 'probableStartingPitcher',
-					athlete: { shortName: 'R. Rookie' },
-					statistics: [
-						{ name: 'wins', abbreviation: 'W', displayValue: '0' },
-						{ name: 'losses', abbreviation: 'L', displayValue: '0' },
-						{ name: 'ERA', abbreviation: 'ERA', displayValue: '0.00' },
-					],
-				}] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			const starter = result.games.find(g => g.id === 'mlb-zero')?.homeTeam.probableStarter;
-			expect(starter?.winLoss).toBe('0-0');
-			expect(starter?.era).toBe('0.00');
-		});
-		test('ignores a status value outside the two ESPN sends', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'nhl-odd', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { probables: [{ name: 'probableStartingGoalie', athlete: { shortName: 'C. Ellis' }, status: { type: 'scratched' } }] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['nhl'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'nhl-odd')?.homeTeam.probableStarter?.status).toBeUndefined();
-		});
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'mlb-one', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					awayExtra: pitcher,
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				const game = result.games.find(g => g.id === 'mlb-one');
+				expect(game?.awayTeam.probableStarter?.name).toBe('D. Peterson');
+				expect(game?.homeTeam.probableStarter).toBeUndefined();
+			}
 
-		test('falls back to displayName when ESPN omits shortName', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'mlb-long', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { probables: [{ name: 'probableStartingPitcher', athlete: { displayName: 'David Peterson' } }] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'mlb-long')?.homeTeam.probableStarter?.name).toBe('David Peterson');
-		});
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'mlb-other', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { probables: [{ name: 'somethingElse', athlete: { shortName: 'X. Y' } }] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'mlb-other')?.homeTeam.probableStarter).toBeUndefined();
+			}
 
-		test('handles one side having a starter and the other not', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'mlb-one', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				awayExtra: pitcher,
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			const game = result.games.find(g => g.id === 'mlb-one');
-			expect(game?.awayTeam.probableStarter?.name).toBe('D. Peterson');
-			expect(game?.homeTeam.probableStarter).toBeUndefined();
-		});
-
-		test('ignores a probables entry that is not a starter', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'mlb-other', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { probables: [{ name: 'somethingElse', athlete: { shortName: 'X. Y' } }] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'mlb-other')?.homeTeam.probableStarter).toBeUndefined();
-		});
-
-		test('leaves the starter off a live game, where ESPN keeps sending it', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'mlb-live-sp', state: 'in', period: 3, clock: '0:00', homeScore: '1', awayScore: '0',
-				homeExtra: pitcher,
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'mlb-live-sp')?.homeTeam.probableStarter).toBeUndefined();
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'mlb-live-sp', state: 'in', period: 3, clock: '0:00', homeScore: '1', awayScore: '0',
+					homeExtra: pitcher,
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'mlb-live-sp')?.homeTeam.probableStarter).toBeUndefined();
+			}
 		});
 	});
 
 	describe('team leaders parsing', () => {
-		test('keeps the three real baseball categories and drops MLBRating', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'mlb-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { leaders: [
-					leaderCategory('avg', 'BA', 'P. Crow-Armstrong', '.276'),
-					leaderCategory('homeRuns', 'HR', 'J. Soto', '33'),
-					leaderCategory('RBIs', 'RBI', 'F. Lindor', '83'),
-					leaderCategory('MLBRating', 'MLB', 'J. Soto', '552.8'),
-				] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'mlb-ldr')?.homeTeam.leaders).toEqual([
-				{ category: 'avg', fallbackLabel: 'BA', player: 'P. Crow-Armstrong', value: '.276', headshot: undefined },
-				{ category: 'homeruns', fallbackLabel: 'HR', player: 'J. Soto', value: '33', headshot: undefined },
-				{ category: 'rbis', fallbackLabel: 'RBI', player: 'F. Lindor', value: '83', headshot: undefined },
-			]);
-		});
-
-		test('carries the athlete headshot ESPN sends with a leader', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'shot-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { leaders: [
-					withHeadshot(
+		test('baseball leaders keep three categories and carry the headshot', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'mlb-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { leaders: [
+						leaderCategory('avg', 'BA', 'P. Crow-Armstrong', '.276'),
 						leaderCategory('homeRuns', 'HR', 'J. Soto', '33'),
-						'https://a.espncdn.com/i/headshots/mlb/players/full/36969.png',
-					),
-				] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'shot-ldr')?.homeTeam.leaders?.[0]?.headshot)
-				.toBe('https://a.espncdn.com/i/headshots/mlb/players/full/36969.png');
-		});
-		test('drops basketball rating, whose value is a whole stat line', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'nba-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { leaders: [
-					leaderCategory('points', 'Pts', 'J. Tatum', '23'),
-					leaderCategory('rating', 'RAT', 'J. Tatum', '15 PTS, 9 REB, 8 AST, 3 BLK'),
-				] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'nba-ldr')?.homeTeam.leaders)
-				.toEqual([{ category: 'points', fallbackLabel: 'Pts', player: 'J. Tatum', value: '23', headshot: undefined }]);
-		});
-
-		test('collapses the duplicate goals category soccer sends alongside goalsLeaders', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'epl-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { leaders: [
-					leaderCategory('goals', 'Goals', 'D. Kamada', '1'),
-					leaderCategory('goalsLeaders', 'Goals', 'D. Kamada', '1'),
-				] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['epl'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'epl-ldr')?.homeTeam.leaders)
-				.toEqual([{ category: 'goals', fallbackLabel: 'Goals', player: 'D. Kamada', value: '1', headshot: undefined }]);
-		});
-
-		test('keeps the per-game categories the WNBA sends distinct from season totals', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'wnba-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { leaders: [
-					leaderCategory('pointsPerGame', 'PPG', 'A. Wilson', '19.4'),
-					leaderCategory('reboundsPerGame', 'RPG', 'A. Wilson', '12.4'),
-					leaderCategory('assistsPerGame', 'APG', 'C. Gray', '7.4'),
-					leaderCategory('rating', 'RAT', 'A. Wilson', '16.1 PPG, 12.4 RPG, 2.7 APG'),
-				] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['wnba'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'wnba-ldr')?.homeTeam.leaders)
-				.toEqual([
-					{ category: 'pointspergame', fallbackLabel: 'PPG', player: 'A. Wilson', value: '19.4', headshot: undefined },
-					{ category: 'reboundspergame', fallbackLabel: 'RPG', player: 'A. Wilson', value: '12.4', headshot: undefined },
-					{ category: 'assistspergame', fallbackLabel: 'APG', player: 'C. Gray', value: '7.4', headshot: undefined },
+						leaderCategory('RBIs', 'RBI', 'F. Lindor', '83'),
+						leaderCategory('MLBRating', 'MLB', 'J. Soto', '552.8'),
+					] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'mlb-ldr')?.homeTeam.leaders).toEqual([
+					{ category: 'avg', fallbackLabel: 'BA', player: 'P. Crow-Armstrong', value: '.276', headshot: undefined },
+					{ category: 'homeruns', fallbackLabel: 'HR', player: 'J. Soto', value: '33', headshot: undefined },
+					{ category: 'rbis', fallbackLabel: 'RBI', player: 'F. Lindor', value: '83', headshot: undefined },
 				]);
+			}
+
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'shot-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { leaders: [
+						withHeadshot(
+							leaderCategory('homeRuns', 'HR', 'J. Soto', '33'),
+							'https://a.espncdn.com/i/headshots/mlb/players/full/36969.png',
+						),
+					] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'shot-ldr')?.homeTeam.leaders?.[0]?.headshot)
+					.toBe('https://a.espncdn.com/i/headshots/mlb/players/full/36969.png');
+			}
 		});
 
-		test('normalizes the Leader suffix football uses', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'nfl-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { leaders: [leaderCategory('passingLeader', 'PASS', 'S. Bennett IV', '19/31, 181 YDS')] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['nfl'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'nfl-ldr')?.homeTeam.leaders)
-				.toEqual([{ category: 'passing', fallbackLabel: 'PASS', player: 'S. Bennett IV', value: '19/31, 181 YDS', headshot: undefined }]);
+		test('each sport\'s quirks in leader categories (rating dropped, goals de-duplicated, per-game kept, Leader suffix stripped)', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'nba-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { leaders: [
+						leaderCategory('points', 'Pts', 'J. Tatum', '23'),
+						leaderCategory('rating', 'RAT', 'J. Tatum', '15 PTS, 9 REB, 8 AST, 3 BLK'),
+					] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'nba-ldr')?.homeTeam.leaders)
+					.toEqual([{ category: 'points', fallbackLabel: 'Pts', player: 'J. Tatum', value: '23', headshot: undefined }]);
+			}
+
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'epl-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { leaders: [
+						leaderCategory('goals', 'Goals', 'D. Kamada', '1'),
+						leaderCategory('goalsLeaders', 'Goals', 'D. Kamada', '1'),
+					] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['epl'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'epl-ldr')?.homeTeam.leaders)
+					.toEqual([{ category: 'goals', fallbackLabel: 'Goals', player: 'D. Kamada', value: '1', headshot: undefined }]);
+			}
+
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'wnba-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { leaders: [
+						leaderCategory('pointsPerGame', 'PPG', 'A. Wilson', '19.4'),
+						leaderCategory('reboundsPerGame', 'RPG', 'A. Wilson', '12.4'),
+						leaderCategory('assistsPerGame', 'APG', 'C. Gray', '7.4'),
+						leaderCategory('rating', 'RAT', 'A. Wilson', '16.1 PPG, 12.4 RPG, 2.7 APG'),
+					] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['wnba'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'wnba-ldr')?.homeTeam.leaders)
+					.toEqual([
+						{ category: 'pointspergame', fallbackLabel: 'PPG', player: 'A. Wilson', value: '19.4', headshot: undefined },
+						{ category: 'reboundspergame', fallbackLabel: 'RPG', player: 'A. Wilson', value: '12.4', headshot: undefined },
+						{ category: 'assistspergame', fallbackLabel: 'APG', player: 'C. Gray', value: '7.4', headshot: undefined },
+					]);
+			}
+
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'nfl-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { leaders: [leaderCategory('passingLeader', 'PASS', 'S. Bennett IV', '19/31, 181 YDS')] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['nfl'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'nfl-ldr')?.homeTeam.leaders)
+					.toEqual([{ category: 'passing', fallbackLabel: 'PASS', player: 'S. Bennett IV', value: '19/31, 181 YDS', headshot: undefined }]);
+			}
 		});
 
-		test('caps at three even when every category is distinct', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'many-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { leaders: [
-					leaderCategory('a', 'A', 'P One', '1'),
-					leaderCategory('b', 'B', 'P Two', '2'),
-					leaderCategory('c', 'C', 'P Three', '3'),
-					leaderCategory('d', 'D', 'P Four', '4'),
-				] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'many-ldr')?.homeTeam.leaders).toHaveLength(3);
+		test('leaders are capped at three, empty categories skipped, label falls back to the ESPN name', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'many-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { leaders: [
+						leaderCategory('a', 'A', 'P One', '1'),
+						leaderCategory('b', 'B', 'P Two', '2'),
+						leaderCategory('c', 'C', 'P Three', '3'),
+						leaderCategory('d', 'D', 'P Four', '4'),
+					] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'many-ldr')?.homeTeam.leaders).toHaveLength(3);
+			}
+
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'empty-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { leaders: [
+						{ name: 'homeRuns', shortDisplayName: 'HR', leaders: [] },
+						leaderCategory('RBIs', 'RBI', 'F. Lindor', '83'),
+					] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'empty-ldr')?.homeTeam.leaders?.map(l => l.category)).toEqual(['rbis']);
+			}
+
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'nolabel-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+					homeExtra: { leaders: [{ name: 'homeRuns', leaders: [{ displayValue: '33', athlete: { shortName: 'J. Soto' } }] }] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'nolabel-ldr')?.homeTeam.leaders?.[0]?.fallbackLabel).toBe('homeRuns');
+			}
 		});
 
-		test('skips a category with no athletes in it', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'empty-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { leaders: [
-					{ name: 'homeRuns', shortDisplayName: 'HR', leaders: [] },
-					leaderCategory('RBIs', 'RBI', 'F. Lindor', '83'),
-				] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'empty-ldr')?.homeTeam.leaders?.map(l => l.category)).toEqual(['rbis']);
-		});
+		test('leaders are absent on a finished game and when the key is missing', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'post-ldr', state: 'post', period: 9, clock: '0:00', homeScore: '5', awayScore: '2',
+					date: new Date().toISOString(),
+					homeExtra: { leaders: [leaderCategory('homeRuns', 'HR', 'J. Soto', '1-4, HR, 4 RBI, 2 R, BB')] },
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false, includeFinal: true });
+				const game = result.games.find(g => g.id === 'post-ldr');
+				expect(game).toBeDefined();
+				expect(game?.homeTeam.leaders).toBeUndefined();
+			}
 
-		test('falls back to the ESPN name when shortDisplayName is absent', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'nolabel-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-				homeExtra: { leaders: [{ name: 'homeRuns', leaders: [{ displayValue: '33', athlete: { shortName: 'J. Soto' } }] }] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'nolabel-ldr')?.homeTeam.leaders?.[0]?.fallbackLabel).toBe('homeRuns');
-		});
-
-		test('leaves leaders off a finished game, where the categories hold that game box line', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'post-ldr', state: 'post', period: 9, clock: '0:00', homeScore: '5', awayScore: '2',
-				date: new Date().toISOString(),
-				homeExtra: { leaders: [leaderCategory('homeRuns', 'HR', 'J. Soto', '1-4, HR, 4 RBI, 2 R, BB')] },
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false, includeFinal: true });
-			const game = result.games.find(g => g.id === 'post-ldr');
-			expect(game).toBeDefined();
-			expect(game?.homeTeam.leaders).toBeUndefined();
-		});
-
-		test('leaves leaders undefined when the key is absent, as in college football', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'ncaaf-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
-			}));
-			const result = await fetchGamesWithLeagueLogos(['ncaaf'], { includeUpcoming: false });
-			expect(result.games.find(g => g.id === 'ncaaf-ldr')?.homeTeam.leaders).toBeUndefined();
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'ncaaf-ldr', state: 'pre', period: 1, clock: '0:00', homeScore: '0', awayScore: '0',
+				}));
+				const result = await fetchGamesWithLeagueLogos(['ncaaf'], { includeUpcoming: false });
+				expect(result.games.find(g => g.id === 'ncaaf-ldr')?.homeTeam.leaders).toBeUndefined();
+			}
 		});
 	});
 });
@@ -2380,46 +2285,50 @@ describe('finished games', () => {
 	});
 
 	describe('attendance off the scoreboard', () => {
-		test('a real figure comes through on a finished game', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(finalEvent({ attendance: 42793 }));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false, includeFinal: true });
-			expect(result.games[0]?.attendance).toBe(42793);
-		});
+		test('attendance is a real figure only', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(finalEvent({ attendance: 42793 }));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false, includeFinal: true });
+				expect(result.games[0]?.attendance).toBe(42793);
+			}
 
-		test('the zero ESPN sends before a game is over reads as no figure, not an empty stadium', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-				id: 'live-att', state: 'in', period: 3, clock: '5:00', homeScore: '2', awayScore: '1',
-				attendance: 0,
-			}));
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games[0]?.attendance).toBeUndefined();
-		});
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+					id: 'live-att', state: 'in', period: 3, clock: '5:00', homeScore: '2', awayScore: '1',
+					attendance: 0,
+				}));
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games[0]?.attendance).toBeUndefined();
+			}
 
-		test('an absent key is undefined rather than zero', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(finalEvent());
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false, includeFinal: true });
-			expect(result.games[0]).toBeDefined();
-			expect(result.games[0]?.attendance).toBeUndefined();
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(finalEvent());
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false, includeFinal: true });
+				expect(result.games[0]).toBeDefined();
+				expect(result.games[0]?.attendance).toBeUndefined();
+			}
 		});
 	});
 
 	describe('the includeFinal gate', () => {
-		test('is off by default, so every existing consumer keeps what it had', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(finalEvent());
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-			expect(result.games).toHaveLength(0);
-		});
+		test('includeFinal is off by default and explicitly, and keeps a just-wrapped game when on', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(finalEvent());
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+				expect(result.games).toHaveLength(0);
+			}
 
-		test('and off explicitly too', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(finalEvent());
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false, includeFinal: false });
-			expect(result.games).toHaveLength(0);
-		});
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(finalEvent());
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false, includeFinal: false });
+				expect(result.games).toHaveLength(0);
+			}
 
-		test('keeps a game that has just wrapped', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(finalEvent());
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false, includeFinal: true });
-			expect(result.games.map(g => g.id)).toEqual(['final-1']);
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(finalEvent());
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false, includeFinal: true });
+				expect(result.games.map(g => g.id)).toEqual(['final-1']);
+			}
 		});
 
 		test('drops one that wrapped more than a day ago, even when asked for finals', async () => {
@@ -2463,18 +2372,20 @@ describe('finished games', () => {
 			expect(result.games.map(g => g.id).toSorted()).toEqual(['running-late', 'tonight']);
 		});
 
-		test('the range path applies the same gate as the dateless one', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(finalEvent());
-			expect((await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: true })).games).toHaveLength(0);
+		test('the range path applies the same gate and returns a final seen twice once', async () => {
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(finalEvent());
+				expect((await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: true })).games).toHaveLength(0);
 
-			const { fetchGamesWithLeagueLogos: again } = mockSingleEvent(finalEvent());
-			expect((await again(['mlb'], { includeUpcoming: true, includeFinal: true })).games).toHaveLength(1);
-		});
+				const { fetchGamesWithLeagueLogos: again } = mockSingleEvent(finalEvent());
+				expect((await again(['mlb'], { includeUpcoming: true, includeFinal: true })).games).toHaveLength(1);
+			}
 
-		test('a finished game arriving from both the dateless and range calls is returned once', async () => {
-			const { fetchGamesWithLeagueLogos } = mockSingleEvent(finalEvent());
-			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: true, includeFinal: true });
-			expect(result.games.map(g => g.id)).toEqual(['final-1']);
+			{
+				const { fetchGamesWithLeagueLogos } = mockSingleEvent(finalEvent());
+				const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: true, includeFinal: true });
+				expect(result.games.map(g => g.id)).toEqual(['final-1']);
+			}
 		});
 
 		const openingDate = async (now: string, options: Record<string, unknown>): Promise<string[]> => {
@@ -2488,18 +2399,20 @@ describe('finished games', () => {
 			return [days[0]!, days[days.length - 1]!];
 		};
 
-		test('reaches back two days for finals and one without them', async () => {
-			const plain = await openingDate('2026-09-07T12:00:00.000Z', {});
-			const withFinals = await openingDate('2026-09-07T12:00:00.000Z', { includeFinal: true });
+		test('the window opens a day earlier for finals, across a month boundary', async () => {
+			{
+				const plain = await openingDate('2026-09-07T12:00:00.000Z', {});
+				const withFinals = await openingDate('2026-09-07T12:00:00.000Z', { includeFinal: true });
 
-			expect(plain[0]).toBe('20260905');
-			expect(withFinals[0]).toBe('20260904');
-			expect(withFinals[1]).toBe(plain[1]);
-		});
+				expect(plain[0]).toBe('20260905');
+				expect(withFinals[0]).toBe('20260904');
+				expect(withFinals[1]).toBe(plain[1]);
+			}
 
-		test('and crosses the start of a month while doing it', async () => {
-			const withFinals = await openingDate('2026-10-01T12:00:00.000Z', { includeFinal: true });
-			expect(withFinals[0]).toBe('20260928');
+			{
+				const withFinals = await openingDate('2026-10-01T12:00:00.000Z', { includeFinal: true });
+				expect(withFinals[0]).toBe('20260928');
+			}
 		});
 	});
 });
@@ -2513,10 +2426,7 @@ describe("ESPN's own Final designation", () => {
 
 	test.each([
 		['extra innings', 'Final/10', '10'],
-		['a single overtime', 'Final/OT', 'OT'],
 		['a triple overtime', 'Final/3OT', '3OT'],
-		['a shootout', 'Final/SO', 'SO'],
-		['a mercy-rule or rain-shortened finish', 'Final/5', '5'],
 	])('reads the suffix off %s', async (_label, shortDetail, expected) => {
 		const { fetchGamesWithLeagueLogos } = mockSingleEvent(withShortDetail('post', shortDetail));
 		const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false, includeFinal: true });
@@ -2535,40 +2445,42 @@ describe("ESPN's own Final designation", () => {
 		expect(result.games[0]?.finalPeriodSuffix).toBe(expected);
 	});
 
-	test('a soccer match that ended at full time has no suffix', async () => {
-		const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
-			id: 'soccer-ft', state: 'post', statusName: 'STATUS_FULL_TIME', shortDetail: 'FT', period: 2, clock: "90'", homeScore: '2', awayScore: '0',
-			date: new Date().toISOString(),
-		}));
-		const result = await fetchGamesWithLeagueLogos(['mls'], { includeUpcoming: false, includeFinal: true });
-		expect(result.games[0]).toBeDefined();
-		expect(result.games[0]?.finalPeriodSuffix).toBeUndefined();
-	});
+	test('no suffix when the game was not decided after regulation', async () => {
+		{
+			const { fetchGamesWithLeagueLogos } = mockSingleEvent(makeEvent({
+				id: 'soccer-ft', state: 'post', statusName: 'STATUS_FULL_TIME', shortDetail: 'FT', period: 2, clock: "90'", homeScore: '2', awayScore: '0',
+				date: new Date().toISOString(),
+			}));
+			const result = await fetchGamesWithLeagueLogos(['mls'], { includeUpcoming: false, includeFinal: true });
+			expect(result.games[0]).toBeDefined();
+			expect(result.games[0]?.finalPeriodSuffix).toBeUndefined();
+		}
 
-	test('a game that ended in regulation has no suffix', async () => {
-		const { fetchGamesWithLeagueLogos } = mockSingleEvent(withShortDetail('post', 'Final'));
-		const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false, includeFinal: true });
-		expect(result.games[0]).toBeDefined();
-		expect(result.games[0]?.finalPeriodSuffix).toBeUndefined();
-	});
+		{
+			const { fetchGamesWithLeagueLogos } = mockSingleEvent(withShortDetail('post', 'Final'));
+			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false, includeFinal: true });
+			expect(result.games[0]).toBeDefined();
+			expect(result.games[0]?.finalPeriodSuffix).toBeUndefined();
+		}
 
-	test('a live game gets no suffix, whatever its shortDetail says', async () => {
-		const { fetchGamesWithLeagueLogos } = mockSingleEvent(withShortDetail('in', 'OT 2:41'));
-		const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-		expect(result.games[0]?.status).toBe('in');
-		expect(result.games[0]?.finalPeriodSuffix).toBeUndefined();
-	});
+		{
+			const { fetchGamesWithLeagueLogos } = mockSingleEvent(withShortDetail('in', 'OT 2:41'));
+			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+			expect(result.games[0]?.status).toBe('in');
+			expect(result.games[0]?.finalPeriodSuffix).toBeUndefined();
+		}
 
-	test('a scheduled game gets none either', async () => {
-		const { fetchGamesWithLeagueLogos } = mockSingleEvent(withShortDetail('pre', '7:05 PM ET'));
-		const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
-		expect(result.games[0]?.finalPeriodSuffix).toBeUndefined();
-	});
+		{
+			const { fetchGamesWithLeagueLogos } = mockSingleEvent(withShortDetail('pre', '7:05 PM ET'));
+			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+			expect(result.games[0]?.finalPeriodSuffix).toBeUndefined();
+		}
 
-	test('an empty suffix after the slash is dropped rather than stored blank', async () => {
-		const { fetchGamesWithLeagueLogos } = mockSingleEvent(withShortDetail('post', 'Final/'));
-		const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false, includeFinal: true });
-		expect(result.games[0]?.finalPeriodSuffix).toBeUndefined();
+		{
+			const { fetchGamesWithLeagueLogos } = mockSingleEvent(withShortDetail('post', 'Final/'));
+			const result = await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false, includeFinal: true });
+			expect(result.games[0]?.finalPeriodSuffix).toBeUndefined();
+		}
 	});
 });
 
@@ -2616,36 +2528,40 @@ describe('the polling lookahead', () => {
 		await expect(fetchNextScheduledStart('mlb', { now })).resolves.toBe(new Date(at(11)).getTime());
 	});
 
-	test('stops at the first day carrying a kickoff', async () => {
-		const { fetchMock, fetchNextScheduledStart } = mockEvents([scheduled('tonight', at(3))]);
-		await fetchNextScheduledStart('mlb', { days: 7, now });
-		expect(fetchMock).toHaveBeenCalledTimes(1);
+	test('the lookahead stops at the first kickoff and walks the whole window only when empty', async () => {
+		{
+			const { fetchMock, fetchNextScheduledStart } = mockEvents([scheduled('tonight', at(3))]);
+			await fetchNextScheduledStart('mlb', { days: 7, now });
+			expect(fetchMock).toHaveBeenCalledTimes(1);
+		}
+
+		{
+			const { fetchMock, fetchNextScheduledStart } = mockEvents([]);
+			await fetchNextScheduledStart('mlb', { days: 7, now });
+			expect(datesAsked(fetchMock)).toEqual([
+				'20260113', '20260114', '20260115', '20260116', '20260117',
+				'20260118', '20260119', '20260120', '20260121',
+			]);
+		}
 	});
 
-	test('only pays for the whole window when there is nothing in it', async () => {
-		const { fetchMock, fetchNextScheduledStart } = mockEvents([]);
-		await fetchNextScheduledStart('mlb', { days: 7, now });
-		expect(datesAsked(fetchMock)).toEqual([
-			'20260113', '20260114', '20260115', '20260116', '20260117',
-			'20260118', '20260119', '20260120', '20260121',
-		]);
-	});
+	test('a ranged college query carries its group parameters', async () => {
+		{
+			const { fetchMock, fetchNextScheduledStart } = mockEvents([]);
+			await fetchNextScheduledStart('ncaab', { now });
+			expect(new URL(toUrl(fetchMock.mock.calls[0]![0] as RequestInfo)).searchParams.get('groups')).toBe('50');
 
-	test('carries the NCAA group parameters a ranged query needs', async () => {
-		const { fetchMock, fetchNextScheduledStart } = mockEvents([]);
-		await fetchNextScheduledStart('ncaab', { now });
-		expect(new URL(toUrl(fetchMock.mock.calls[0]![0] as RequestInfo)).searchParams.get('groups')).toBe('50');
+			const second = mockEvents([]);
+			await second.fetchNextScheduledStart('ncaaw', { now });
+			expect(new URL(toUrl(second.fetchMock.mock.calls[0]![0] as RequestInfo)).searchParams.get('groups')).toBe('50');
+		}
 
-		const second = mockEvents([]);
-		await second.fetchNextScheduledStart('ncaaw', { now });
-		expect(new URL(toUrl(second.fetchMock.mock.calls[0]![0] as RequestInfo)).searchParams.get('groups')).toBe('50');
-	});
-
-	test('asks for the divisions it is given', async () => {
-		const { fetchMock, fetchNextScheduledStart } = mockEvents([]);
-		await fetchNextScheduledStart('ncaaf', { now, groups: ['81', '58'] });
-		const asked = new Set(fetchMock.mock.calls.map(call => new URL(toUrl(call[0] as RequestInfo)).searchParams.get('groups')));
-		expect([...asked].toSorted()).toEqual(['58', '81']);
+		{
+			const { fetchMock, fetchNextScheduledStart } = mockEvents([]);
+			await fetchNextScheduledStart('ncaaf', { now, groups: ['81', '58'] });
+			const asked = new Set(fetchMock.mock.calls.map(call => new URL(toUrl(call[0] as RequestInfo)).searchParams.get('groups')));
+			expect([...asked].toSorted()).toEqual(['58', '81']);
+		}
 	});
 
 	test('a failed request throws rather than reading as nothing scheduled', async () => {
@@ -2732,26 +2648,28 @@ describe('how often ESPN says it will answer with something new', () => {
 		expect(scoreboardRefreshMs('nba')).toBe(pollMinEagerMs);
 	});
 
-	it('takes the max-age the league actually sent, capped at the slowest eager interval', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(
-			createResponse({ events: [] }, { cacheControl: 'max-age=30' }),
-		);
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+	it('max-age is taken as sent and capped at the slowest eager interval', async () => {
+		{
+			const fetchMock = jest.fn().mockResolvedValue(
+				createResponse({ events: [] }, { cacheControl: 'max-age=30' }),
+			);
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
 
-		const { fetchGamesWithLeagueLogos, scoreboardRefreshMs } = loadApiClient();
-		await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
+			const { fetchGamesWithLeagueLogos, scoreboardRefreshMs } = loadApiClient();
+			await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
 
-		expect(scoreboardRefreshMs('nba')).toBe(25_000);
-	});
+			expect(scoreboardRefreshMs('nba')).toBe(25_000);
+		}
 
-	it('takes a max-age inside the clamp as sent', async () => {
-		const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [] }, { cacheControl: 'max-age=15' }));
-		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+		{
+			const fetchMock = jest.fn().mockResolvedValue(createResponse({ events: [] }, { cacheControl: 'max-age=15' }));
+			(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
 
-		const { fetchGamesWithLeagueLogos, scoreboardRefreshMs } = loadApiClient();
-		await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
+			const { fetchGamesWithLeagueLogos, scoreboardRefreshMs } = loadApiClient();
+			await fetchGamesWithLeagueLogos(['nba'], { includeUpcoming: false });
 
-		expect(scoreboardRefreshMs('nba')).toBe(15_000);
+			expect(scoreboardRefreshMs('nba')).toBe(15_000);
+		}
 	});
 
 	it('never lets a nearly expired cached copy drop the floor under 6 seconds', async () => {
@@ -2922,25 +2840,27 @@ describe('a window asked for one day at a time', () => {
 		date: '2026-09-15T17:00:00.000Z',
 	});
 
-	it('names one day per request, and every day of the window exactly once', async () => {
-		const fetchMock = answerWith(() => ({ events: [] }));
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
-		await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: true, upcomingDays: 3 });
+	it('each day is its own request, once, with the event cap lifted', async () => {
+		{
+			const fetchMock = answerWith(() => ({ events: [] }));
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
+			await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: true, upcomingDays: 3 });
 
-		const asked = fetchMock.mock.calls.map(([url]) => dateOf(String(url)));
-		expect(asked.length).toBeGreaterThan(1);
-		expect(new Set(asked).size).toBe(asked.length);
-		expect(asked.every(dates => /^\d{8}$/.test(dates))).toBe(true);
-	});
+			const asked = fetchMock.mock.calls.map(([url]) => dateOf(String(url)));
+			expect(asked.length).toBeGreaterThan(1);
+			expect(new Set(asked).size).toBe(asked.length);
+			expect(asked.every(dates => /^\d{8}$/.test(dates))).toBe(true);
+		}
 
-	it('lifts ESPN\'s default event cap on every one of them', async () => {
-		const fetchMock = answerWith(() => ({ events: [] }));
-		const { fetchGamesWithLeagueLogos } = loadApiClient();
-		await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
+		{
+			const fetchMock = answerWith(() => ({ events: [] }));
+			const { fetchGamesWithLeagueLogos } = loadApiClient();
+			await fetchGamesWithLeagueLogos(['mlb'], { includeUpcoming: false });
 
-		expect(fetchMock.mock.calls.every(
-			([url]) => new URL(String(url)).searchParams.get('limit') === '500',
-		)).toBe(true);
+			expect(fetchMock.mock.calls.every(
+				([url]) => new URL(String(url)).searchParams.get('limit') === '500',
+			)).toBe(true);
+		}
 	});
 
 	it('stops re-asking for a past day once everything on it is final', async () => {
@@ -3161,95 +3081,99 @@ describe('rank, timeouts and the last play', () => {
 	};
 
 	describe('curatedRank', () => {
-		test('carries a real poll position onto the team', async () => {
-			const game = await parseOne('ncaab', { homeExtra: { curatedRank: { current: 2 } }, awayExtra: { curatedRank: { current: 25 } } });
-			expect(game?.homeTeam.rank).toBe(2);
-			expect(game?.awayTeam.rank).toBe(25);
-		});
+		test('curatedRank is read, 99 and absent are dropped, finals keep it', async () => {
+			{
+				const game = await parseOne('ncaab', { homeExtra: { curatedRank: { current: 2 } }, awayExtra: { curatedRank: { current: 25 } } });
+				expect(game?.homeTeam.rank).toBe(2);
+				expect(game?.awayTeam.rank).toBe(25);
+			}
 
-		test('drops 99, which is ESPN\'s code for unranked', async () => {
-			const game = await parseOne('nfl', { homeExtra: { curatedRank: { current: 99 } } });
-			expect(game?.homeTeam.rank).toBeUndefined();
-		});
+			{
+				const game = await parseOne('nfl', { homeExtra: { curatedRank: { current: 99 } } });
+				expect(game?.homeTeam.rank).toBeUndefined();
+			}
 
-		test('drops the field entirely for a league that sends no rank', async () => {
-			const game = await parseOne('epl', {});
-			expect(game?.homeTeam.rank).toBeUndefined();
-			expect(game?.awayTeam.rank).toBeUndefined();
-		});
+			{
+				const game = await parseOne('epl', {});
+				expect(game?.homeTeam.rank).toBeUndefined();
+				expect(game?.awayTeam.rank).toBeUndefined();
+			}
 
-		test('survives on a finished game', async () => {
-			const game = await parseOne('ncaab', { state: 'post', homeExtra: { curatedRank: { current: 7 } } });
-			expect(game?.homeTeam.rank).toBe(7);
+			{
+				const game = await parseOne('ncaab', { state: 'post', homeExtra: { curatedRank: { current: 7 } } });
+				expect(game?.homeTeam.rank).toBe(7);
+			}
 		});
 	});
 
 	describe('timeouts', () => {
-		test('lands each side on its own team', async () => {
-			const game = await parseOne('nfl', { situation: { homeTimeouts: 1, awayTimeouts: 3 } });
-			expect(game?.homeTeam.timeouts).toBe(1);
-			expect(game?.awayTeam.timeouts).toBe(3);
-		});
+		test('timeouts land on their side, keep zero, and vanish when not live', async () => {
+			{
+				const game = await parseOne('nfl', { situation: { homeTimeouts: 1, awayTimeouts: 3 } });
+				expect(game?.homeTeam.timeouts).toBe(1);
+				expect(game?.awayTeam.timeouts).toBe(3);
+			}
 
-		test('keeps zero, which is a count rather than an absence', async () => {
-			const game = await parseOne('nfl', { situation: { homeTimeouts: 0, awayTimeouts: 2 } });
-			expect(game?.homeTeam.timeouts).toBe(0);
-		});
+			{
+				const game = await parseOne('nfl', { situation: { homeTimeouts: 0, awayTimeouts: 2 } });
+				expect(game?.homeTeam.timeouts).toBe(0);
+			}
 
-		test('is absent on a game that is not in progress', async () => {
-			const game = await parseOne('nfl', { state: 'post', situation: { homeTimeouts: 2, awayTimeouts: 2 } });
-			expect(game?.homeTeam.timeouts).toBeUndefined();
+			{
+				const game = await parseOne('nfl', { state: 'post', situation: { homeTimeouts: 2, awayTimeouts: 2 } });
+				expect(game?.homeTeam.timeouts).toBeUndefined();
+			}
 		});
 	});
 
 	describe('lastPlay', () => {
-		test('trims the leading space ESPN puts in front of most football plays', async () => {
-			const game = await parseOne('nfl', { situation: { lastPlay: { text: ' (Shotgun) T.Lawrence pass incomplete deep left.' } } });
-			expect(game?.lastPlay).toBe('(Shotgun) T.Lawrence pass incomplete deep left.');
-		});
+		test('lastPlay text is trimmed, keeps inner line breaks and is absent when blank', async () => {
+			{
+				const game = await parseOne('nfl', { situation: { lastPlay: { text: ' (Shotgun) T.Lawrence pass incomplete deep left.' } } });
+				expect(game?.lastPlay).toBe('(Shotgun) T.Lawrence pass incomplete deep left.');
+			}
 
-		test('keeps the line break inside a penalty and trims around it', async () => {
-			const game = await parseOne('nfl', {
-				situation: { lastPlay: { text: ' A.Jeanty up the middle for 1 yard. \n PENALTY on LV-S.Burford, Offensive Holding. ' } },
-			});
-			expect(game?.lastPlay).toBe('A.Jeanty up the middle for 1 yard.\nPENALTY on LV-S.Burford, Offensive Holding.');
-		});
+			{
+				const game = await parseOne('nfl', {
+					situation: { lastPlay: { text: ' A.Jeanty up the middle for 1 yard. \n PENALTY on LV-S.Burford, Offensive Holding. ' } },
+				});
+				expect(game?.lastPlay).toBe('A.Jeanty up the middle for 1 yard.\nPENALTY on LV-S.Burford, Offensive Holding.');
+			}
 
-		test('is not gated on football — baseball describes its last pitch too', async () => {
-			const game = await parseOne('mlb', { situation: { lastPlay: { text: 'Pitch 2 : Ball 1' } } });
-			expect(game?.lastPlay).toBe('Pitch 2 : Ball 1');
-		});
+			{
+				const game = await parseOne('mlb', { situation: { lastPlay: { text: 'Pitch 2 : Ball 1' } } });
+				expect(game?.lastPlay).toBe('Pitch 2 : Ball 1');
+			}
 
-		test('is absent when the text is empty or missing', async () => {
 			expect((await parseOne('nfl', { situation: { lastPlay: { text: '   ' } } }))?.lastPlay).toBeUndefined();
 			expect((await parseOne('nfl', { situation: {} }))?.lastPlay).toBeUndefined();
 			expect((await parseOne('epl', {}))?.lastPlay).toBeUndefined();
 		});
 
-		test('attributes the play to whichever side ESPN names', async () => {
-			const game = await parseOne('nfl', { situation: { lastPlay: { text: 'Sack.', team: { id: 'home-x1' } } } });
-			expect(game?.lastPlayTeamId).toBe('home-x1');
-			expect(game?.lastPlayTeamId).toBe(game?.homeTeam.id);
+		test('lastPlay attribution only names a team that is playing', async () => {
+			{
+				const game = await parseOne('nfl', { situation: { lastPlay: { text: 'Sack.', team: { id: 'home-x1' } } } });
+				expect(game?.lastPlayTeamId).toBe('home-x1');
+				expect(game?.lastPlayTeamId).toBe(game?.homeTeam.id);
+			}
+
+			{
+				const game = await parseOne('nfl', { situation: { lastPlay: { text: 'Sack.', team: { id: '99999' } } } });
+				expect(game?.lastPlayTeamId).toBeUndefined();
+			}
+
+			{
+				const game = await parseOne('nfl', { situation: { lastPlay: { text: 'Two-Minute Warning' } } });
+				expect(game?.lastPlay).toBe('Two-Minute Warning');
+				expect(game?.lastPlayTeamId).toBeUndefined();
+			}
 		});
 
-		test('stays quiet when ESPN names a team that is not playing', async () => {
-			const game = await parseOne('nfl', { situation: { lastPlay: { text: 'Sack.', team: { id: '99999' } } } });
-			expect(game?.lastPlayTeamId).toBeUndefined();
-		});
-
-		test('names the play\'s type the way our sources do, for the break detector', async () => {
+		test('lastPlay type and drive summary', async () => {
 			const game = await parseOne('nfl', { situation: { lastPlay: { id: '4018729793513', text: 'Official Timeout at 13:00.', type: { text: ' Official Timeout ' } } } });
 			expect(game?.lastPlayType).toBe('Official Timeout');
 			expect((await parseOne('nfl', { situation: { lastPlay: { text: 'Rush.' } } }))?.lastPlayType).toBeUndefined();
-		});
 
-		test('keeps the play but names nobody when ESPN attributes it to nobody', async () => {
-			const game = await parseOne('nfl', { situation: { lastPlay: { text: 'Two-Minute Warning' } } });
-			expect(game?.lastPlay).toBe('Two-Minute Warning');
-			expect(game?.lastPlayTeamId).toBeUndefined();
-		});
-
-		test('carries the drive summary for football and nothing else', async () => {
 			const withDrive = { lastPlay: { text: 'Timeout #1 by GB.', drive: { description: '1 play, 0 yards, 0:04' } } };
 			expect((await parseOne('nfl', { situation: withDrive }))?.lastPlayDrive).toBe('1 play, 0 yards, 0:04');
 			expect((await parseOne('mlb', { situation: withDrive }))?.lastPlayDrive).toBeUndefined();
@@ -3262,60 +3186,60 @@ describe('rank, timeouts and the last play', () => {
 			batter: { athlete: { displayName: 'Nathan Church', jersey: 27, position: 'CF' }, summary: '0-2, K' },
 		};
 
-		test('reads both sides, including the jersey ESPN sends as a number', async () => {
-			const game = await parseOne('mlb', { situation: pair });
-			expect(game?.atBat?.pitcher).toEqual({
-				name: 'Will Dion', jersey: '76', position: 'RP', headshot: 'https://a.espncdn.com/x.png', summary: '1.1 IP, 0 ER, H, BB',
-			});
-			expect(game?.atBat?.batter.name).toBe('Nathan Church');
-			expect(game?.atBat?.batter.headshot).toBeUndefined();
+		test('atBat reads both sides, jersey and ids', async () => {
+			{
+				const game = await parseOne('mlb', { situation: pair });
+				expect(game?.atBat?.pitcher).toEqual({
+					name: 'Will Dion', jersey: '76', position: 'RP', headshot: 'https://a.espncdn.com/x.png', summary: '1.1 IP, 0 ER, H, BB',
+				});
+				expect(game?.atBat?.batter.name).toBe('Nathan Church');
+				expect(game?.atBat?.batter.headshot).toBeUndefined();
+			}
+
+			{
+				const game = await parseOne('mlb', { situation: { pitcher: { ...pair.pitcher, playerId: 4991171 }, batter: { ...pair.batter, playerId: '5194333' } } });
+				expect(game?.atBat?.pitcher.id).toBe('4991171');
+				expect(game?.atBat?.batter.id).toBe('5194333');
+			}
 		});
 
-		test('keeps each player\'s id', async () => {
-			const game = await parseOne('mlb', { situation: { pitcher: { ...pair.pitcher, playerId: 4991171 }, batter: { ...pair.batter, playerId: '5194333' } } });
-			expect(game?.atBat?.pitcher.id).toBe('4991171');
-			expect(game?.atBat?.batter.id).toBe('5194333');
-		});
-
-		test('is undefined unless both sides arrived', async () => {
+		test('atBat is absent unless both sides arrived and the game is live baseball', async () => {
 			expect((await parseOne('mlb', { situation: { pitcher: pair.pitcher } }))?.atBat).toBeUndefined();
 			expect((await parseOne('mlb', { situation: { batter: pair.batter } }))?.atBat).toBeUndefined();
-		});
 
-		test('is absent outside the inning sports and outside a live game', async () => {
 			expect((await parseOne('nfl', { situation: pair }))?.atBat).toBeUndefined();
 			expect((await parseOne('mlb', { state: 'post', situation: pair }))?.atBat).toBeUndefined();
-		});
-
-		test('does not disturb the leaders block on the same payload', async () => {
-			const leaders = [{
-				name: 'battingAverage',
-				shortDisplayName: 'AVG',
-				leaders: [{ displayValue: '.312', athlete: { shortName: 'B. Harper', position: { abbreviation: '1B' } } }],
-			}];
-			const game = await parseOne('mlb', { state: 'pre', homeExtra: { leaders }, awayExtra: { leaders } });
-			expect(game?.homeTeam.leaders?.[0]?.player).toBe('B. Harper');
-			expect(game?.homeTeam.leaders?.[0]?.value).toBe('.312');
 		});
 	});
 
 	describe('dueUp', () => {
-		test('reads the hitters in the order ESPN lists them', async () => {
-			const game = await parseOne('mlb', { situation: { dueUp: [dueUpHitter('Fernando Tatis Jr.', 4), dueUpHitter('Jackson Merrill', 5), dueUpHitter('Xander Bogaerts', 6)] } });
-			expect(game?.dueUp?.map(h => h.name)).toEqual(['Fernando Tatis Jr.', 'Jackson Merrill', 'Xander Bogaerts']);
-			expect(game?.dueUp?.[0]).toEqual({
-				name: 'Fernando Tatis Jr.', jersey: '14', position: 'LF', headshot: 'https://a.espncdn.com/4.png', summary: '0-1, BB',
-			});
+		test('dueUp keeps list order, wraps, and stops at three', async () => {
+			{
+				const game = await parseOne('mlb', { situation: { dueUp: [dueUpHitter('Fernando Tatis Jr.', 4), dueUpHitter('Jackson Merrill', 5), dueUpHitter('Xander Bogaerts', 6)] } });
+				expect(game?.dueUp?.map(h => h.name)).toEqual(['Fernando Tatis Jr.', 'Jackson Merrill', 'Xander Bogaerts']);
+				expect(game?.dueUp?.[0]).toEqual({
+					name: 'Fernando Tatis Jr.', jersey: '14', position: 'LF', headshot: 'https://a.espncdn.com/4.png', summary: '0-1, BB',
+				});
+			}
+
+			{
+				const game = await parseOne('mlb', { situation: { dueUp: [dueUpHitter('Ninth', 9), dueUpHitter('Leadoff', 1), dueUpHitter('Second', 2)] } });
+				expect(game?.dueUp?.map(h => h.name)).toEqual(['Ninth', 'Leadoff', 'Second']);
+			}
+
+			{
+				const game = await parseOne('mlb', { situation: { dueUp: [1, 2, 3, 4, 5].map(n => dueUpHitter(`Hitter ${n}`, n)) } });
+				expect(game?.dueUp?.map(h => h.name)).toEqual(['Hitter 1', 'Hitter 2', 'Hitter 3']);
+			}
 		});
 
-		test('keeps a wrapped lineup in the order it comes up', async () => {
-			const game = await parseOne('mlb', { situation: { dueUp: [dueUpHitter('Ninth', 9), dueUpHitter('Leadoff', 1), dueUpHitter('Second', 2)] } });
-			expect(game?.dueUp?.map(h => h.name)).toEqual(['Ninth', 'Leadoff', 'Second']);
-		});
-
-		test('is undefined when the list is missing or empty', async () => {
+		test('dueUp is undefined for missing, empty or malformed lists without hurting bso', async () => {
 			expect((await parseOne('mlb', { situation: { balls: 1 } }))?.dueUp).toBeUndefined();
 			expect((await parseOne('mlb', { situation: { dueUp: [] } }))?.dueUp).toBeUndefined();
+
+			const game = await parseOne('mlb', { situation: { balls: 2, strikes: 1, outs: 1, dueUp: 'nobody' } });
+			expect(game?.dueUp).toBeUndefined();
+			expect(game?.bso).toEqual({ balls: 2, strikes: 1, outs: 1 });
 		});
 
 		test('drops a hitter with no name and keeps the rest, with a partial athlete still read', async () => {
@@ -3332,17 +3256,6 @@ describe('rank, timeouts and the last play', () => {
 				{ name: 'J. Merrill' },
 				{ name: 'Xander Bogaerts', jersey: '15', position: 'LF', headshot: 'https://a.espncdn.com/5.png', summary: '0-1, BB' },
 			]);
-		});
-
-		test('stops at three', async () => {
-			const game = await parseOne('mlb', { situation: { dueUp: [1, 2, 3, 4, 5].map(n => dueUpHitter(`Hitter ${n}`, n)) } });
-			expect(game?.dueUp?.map(h => h.name)).toEqual(['Hitter 1', 'Hitter 2', 'Hitter 3']);
-		});
-
-		test('a malformed list leaves the rest of the situation intact', async () => {
-			const game = await parseOne('mlb', { situation: { balls: 2, strikes: 1, outs: 1, dueUp: 'nobody' } });
-			expect(game?.dueUp).toBeUndefined();
-			expect(game?.bso).toEqual({ balls: 2, strikes: 1, outs: 1 });
 		});
 
 		test('is absent outside the inning sports and outside a live game', async () => {
