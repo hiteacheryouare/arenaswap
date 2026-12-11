@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The test suite gets snapped — 2026-12-11
+
+Every test was audited against the Coverage Cowboy's rule (it goes red only when something a fan depends on is broken), so copy and exact-style checks, mock mirrors, duplicates and repeated table rows are gone, and tests that shared one setup became single journeys that keep every check. `inEveryLocale` is now one test per surface that walks all 12 locales: inside it `assertContained` collects overflow instead of failing on the spot, and the test fails once at the end, naming every locale that broke.
+
 ## Search finds the title in the corner of the card — 2026-12-10
 
 The game search on the main list now matches whatever the card shows in its top corner, so "world series", "bowl" or "spring training" find those games. Every postseason game also answers to "playoffs" (and its word in each locale, from `main.gameSearchPostseasonTerms`), even when its label names only the round; `seasonLabelText` is the one source for that corner text, shared by the card and the search.
