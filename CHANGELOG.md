@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The website compares ArenaSwap with other ways to watch — 2026-12-12
+
+A new `/compare/` page, linked only from the footer, sets ArenaSwap next to YouTube TV Multiview, NFL RedZone, Apple TV multiview, DirecTV Multiview and flipping between games by hand, including the rows where the others win. Every yes, no and partial cell lives once in `apps/docs/src/components/compare/comparison.ts` while the locales hold only the words, so when a competitor changes, that file is the one to edit.
+
 ## Scores land from the opening roll without a jump — 2026-12-10
 
 Card scores are DM Sans on purpose now. `.game-score-value` asked for Geist, but `FlipScore` keeps its digits in an inner span that the reboot's `*` rule set to DM Sans, so the Box Score roll (which copies the score's font) rolled in Geist and snapped narrower when it handed over; Geist's wider digits also push three-digit scores into the crests. Component tests stub `FlipScore` as a plain span, so they had only ever measured Geist; `ui/flipScore.cy.tsx` checks the real one.
