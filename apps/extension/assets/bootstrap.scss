@@ -2441,7 +2441,8 @@
 
 	.gd-countdown-value,
 	.gd-countdown-zero {
-		@include gc.scoreboard-figures;
+		font-family: 'DM Sans', system-ui, sans-serif;
+		font-variant-numeric: tabular-nums;
 		font-size: 1.15rem;
 		font-weight: 600;
 		line-height: 1;
