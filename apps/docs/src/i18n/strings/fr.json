@@ -214,14 +214,14 @@
 					"card1": "INSCRIS-TOI MAINTENANT !!!",
 					"card2": "MEGA-BONANZA ULTRA",
 					"card3": "BONUS* GRATUIT* TOUT*",
-					"fine": "*les conditions sont une montagne"
+					"fine": "*Gratuit veut dire facturé chaque mois. Bonus veut dire un autocollant. Tout exclut tout. Nul là où s'applique la gravité. Les cotes, c'est une impression. Ton premier pari est notre deuxième pari. En lisant ceci, tu nous dois une chèvre. Conditions soumises aux conditions de ces conditions."
 				},
 				"tickets": {
-					"label": "Fausse pub pour des billets de dernière minute vendus devant un stade.",
-					"card1": "Billets. Dernière minute.",
-					"card2": "DEAL GUY TICKETS",
-					"card3": "Un gars. Il a de l'eau.",
-					"fine": "Cash. Pose pas de questions."
+					"label": "Fausse pub pour un revendeur de billets qui brandit des pancartes en carton écrites à la main devant un stade, quelques minutes avant le coup d'envoi.",
+					"card1": "Des billets ?",
+					"card2": "Des vrais. Sûrement.",
+					"card3": "Coup d'envoi dans 5. Prix en hausse.",
+					"fine": "Cash seulement. Pas de noms."
 				},
 				"fluid": {
 					"label": "Fausse pub pour du liquide de clignotant pour pick-up grande puissance.",

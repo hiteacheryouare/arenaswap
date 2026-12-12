@@ -15,12 +15,12 @@ export interface StandbyGame {
 
 export interface StandbyAct {
 	deadAir: DeadAir;
+	holdTicks: number;
+	ticks: number;
 	beats: HeroBeat[][];
 }
 
 export const standbyTickMs = 1000;
-export const standbyActTicks = 8;
-export const standbyLagTicks = 2;
 export const studioVideo = 'standby/studio';
 export const halftimeVideo = 'standby/halftime';
 
@@ -73,6 +73,8 @@ export const standbyGames: StandbyGame[] = [
 export const standbyActs: StandbyAct[] = [
 	{
 		deadAir: 'commercial',
+		holdTicks: 7,
+		ticks: 13,
 		beats: [
 			[
 				{ tick: 0, away: 7, home: 7, period: 1, clock: 40, downDistance: '3rd & 2', fieldPosition: 'WSU 34', down: 3, distance: 2 },
@@ -89,6 +91,8 @@ export const standbyActs: StandbyAct[] = [
 	},
 	{
 		deadAir: 'halftime',
+		holdTicks: 4,
+		ticks: 10,
 		beats: [
 			[
 				{ tick: 0, away: 7, home: 20, period: 2, clock: 0, intermission: true },
@@ -105,6 +109,8 @@ export const standbyActs: StandbyAct[] = [
 	},
 	{
 		deadAir: 'blowout',
+		holdTicks: 2,
+		ticks: 8,
 		beats: [
 			[
 				{ tick: 0, away: 7, home: 27, period: 3, clock: 300, downDistance: '1st & 10', fieldPosition: 'ORE 25', down: 1, distance: 10 },

@@ -214,14 +214,14 @@
 					"card1": "REGISTA-TE JÁ!!!",
 					"card2": "MEGA-BONANZA ULTRA",
 					"card3": "GRÁTIS* BÓNUS* TUDO*",
-					"fine": "*os termos são uma montanha"
+					"fine": "*Grátis significa cobrado todos os meses. Bónus significa um autocolante. Tudo exclui tudo. Nulo onde se aplique a gravidade. As odds são uma sensação. A tua primeira aposta é a nossa segunda aposta. Ao leres isto, deves-nos uma cabra. Termos sujeitos aos termos destes termos."
 				},
 				"tickets": {
-					"label": "Um anúncio falso de bilhetes de última hora vendidos à porta de um estádio.",
-					"card1": "Bilhetes. À última hora.",
-					"card2": "DEAL GUY TICKETS",
-					"card3": "Um tipo. Tem água.",
-					"fine": "Dinheiro. Não perguntes."
+					"label": "Um anúncio falso de um revendedor a levantar cartazes de cartão escritos à mão à porta de um estádio, minutos antes de o jogo começar.",
+					"card1": "Precisas de bilhetes?",
+					"card2": "Dos bons. Acho.",
+					"card3": "Jogo daqui a 5. Preço a subir.",
+					"fine": "Só dinheiro. Sem nomes."
 				},
 				"fluid": {
 					"label": "Um anúncio falso de líquido dos piscas para pick-ups de trabalho pesado.",

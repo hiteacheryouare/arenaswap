@@ -11,7 +11,7 @@ import BrowserChrome from '../hero/browserChrome';
 import HeroTabSlot, { tabSlotLabel } from '../hero/heroTabSlot';
 import StandbyAd, { standbyAdKinds } from './standbyAd';
 import type { StandbyAdCopy, StandbyAdKind } from './standbyAd';
-import { halftimeVideo, standbyGames, standbyLagTicks, standbyTickMs, studioVideo } from './standbyActs';
+import { halftimeVideo, standbyActs, standbyGames, standbyTickMs, studioVideo } from './standbyActs';
 import { restingFrameIndex, standbyFrames } from './standbyTimeline';
 import type { StandbyFrame } from './standbyTimeline';
 
@@ -38,9 +38,8 @@ export interface StandbyStrings {
 type Layer = number | 'standby' | 'halftime' | 'ad';
 
 const layerOf = (frame: StandbyFrame): Layer => {
-	const inDeadAir = frame.screen === frame.watching && frame.tick >= 1 && frame.tick <= standbyLagTicks;
-	if (inDeadAir && frame.deadAir === 'commercial') return 'ad';
-	if (inDeadAir && frame.deadAir === 'halftime') return 'halftime';
+	if (frame.inDeadAir && frame.deadAir === 'commercial') return 'ad';
+	if (frame.inDeadAir && frame.deadAir === 'halftime') return 'halftime';
 	return frame.screen;
 };
 
@@ -65,7 +64,7 @@ const StandbyWindow = ({ copy }: { copy: StandbyStrings }) => {
 	const [looped, setLooped] = useState(false);
 	const [running, setRunning] = useState(false);
 	const [reduced, setReduced] = useState(false);
-	const [adKind, setAdKind] = useState<StandbyAdKind>('arenaswap');
+	const [adKind, setAdKind] = useState<StandbyAdKind>(() => nextAd(null));
 
 	const rootRef = useRef<HTMLDivElement>(null);
 	const popupBodyRef = useRef<HTMLDivElement>(null);
@@ -194,7 +193,7 @@ const StandbyWindow = ({ copy }: { copy: StandbyStrings }) => {
 							tabIndex={-1}
 						/>
 					))}
-					{layer === 'ad' && <StandbyAd key={`${adKind}-${frame.act}-${looped}`} kind={adKind} copy={copy.ads[adKind]} />}
+					{layer === 'ad' && <StandbyAd key={`${adKind}-${frame.act}-${looped}`} kind={adKind} copy={copy.ads[adKind]} durationMs={standbyActs[frame.act].holdTicks * standbyTickMs} />}
 				</div>
 
 				<div className='browser-popup standby-popup' data-bs-theme='dark' aria-hidden='true'>

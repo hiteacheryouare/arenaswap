@@ -1,0 +1,509 @@
+@layer custom {
+	$popup-clearance: calc(320px + 4cqi);
+
+	$casino-red: #b3001b;
+	$casino-carpet: #5a0010;
+	$casino-gold: #ffc72c;
+
+	$cardboard: #b98b5a;
+	$sharpie: #1c1a17;
+	$red-marker: #c8102e;
+	$asphalt: #2e2c2a;
+
+	$steel-light: #c9ced3;
+	$steel-dark: #8c9298;
+	$hazard: #ff6a00;
+	$amber: #ffb000;
+	$truck-black: #141414;
+
+	$tread-plate: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f4f6f8'/%3E%3Cstop offset='1' stop-color='%23565c63'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill='url(%23g)'%3E%3Crect x='3' y='8' width='14' height='4' rx='2' transform='rotate(45 10 10)'/%3E%3Crect x='23' y='28' width='14' height='4' rx='2' transform='rotate(45 30 30)'/%3E%3Crect x='23' y='8' width='14' height='4' rx='2' transform='rotate(-45 30 10)'/%3E%3Crect x='3' y='28' width='14' height='4' rx='2' transform='rotate(-45 10 30)'/%3E%3C/g%3E%3C/svg%3E";
+
+	@font-face {
+		font-family: 'Permanent Marker';
+		src: url('/src/fonts/PermanentMarker.woff2') format('woff2');
+		font-weight: 400;
+		font-style: normal;
+		font-display: swap;
+	}
+
+	.standby-ad {
+		--beat-ms: calc(var(--ad-ms) / 3);
+
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		padding: 5cqi $popup-clearance 5cqi 5cqi;
+		overflow: hidden;
+		text-align: center;
+		line-height: 1.05;
+	}
+
+	.standby-ad-beat {
+		grid-area: 1 / 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 2cqi;
+		max-width: 100%;
+		opacity: 0;
+		animation: standby-ad-beat var(--beat-ms) linear calc(var(--beat-ms) * var(--beat-index)) both;
+
+		&.is-last {
+			animation-name: standby-ad-last-beat;
+		}
+	}
+
+	.standby-ad-line {
+		font-size: clamp(1.1rem, 4.8cqi, 3.4rem);
+		font-weight: 700;
+		text-wrap: balance;
+	}
+
+	.standby-ad.is-betting {
+		background: radial-gradient(circle at 50% 50%, #e3122f, $casino-red 45%, $casino-carpet 100%);
+		color: #fff;
+		font-family: 'Geist', var(--as-body-font-family);
+		font-style: italic;
+		text-transform: uppercase;
+
+		.standby-ad-rays {
+			position: absolute;
+			top: 50%;
+			left: calc(5cqi + (100cqi - 5cqi - #{$popup-clearance}) / 2);
+			translate: -50% -50%;
+			width: 140cqi;
+			aspect-ratio: 1;
+			background: repeating-conic-gradient(rgba($casino-gold, 0.28) 0 7deg, transparent 7deg 20deg);
+			mask-image: radial-gradient(circle, #000 15%, transparent 60%);
+			animation: standby-ad-spin 18s linear infinite;
+		}
+
+		.standby-ad-shout {
+			font-size: clamp(1.8rem, 9cqi, 6.5rem);
+			font-weight: 700;
+			text-shadow: 0.04em 0.04em 0 $casino-gold, 0.08em 0.08em 0 $casino-carpet;
+			animation: standby-ad-shake 0.11s steps(2) infinite;
+		}
+
+		.standby-ad-brand {
+			font-size: clamp(1.3rem, 6cqi, 4.4rem);
+			font-weight: 700;
+			background: linear-gradient(180deg, #fff7cf 10%, $casino-gold 48%, #a8740a 52%, #ffe27a 90%);
+			background-clip: text;
+			color: transparent;
+			filter: drop-shadow(0.05em 0.05em 0 $casino-carpet);
+		}
+
+		.standby-ad-line {
+			font-size: clamp(1.4rem, 6.4cqi, 4.6rem);
+			text-shadow: 0.05em 0.05em 0 $casino-carpet;
+		}
+	}
+
+	.standby-ad-odds {
+		display: flex;
+		font-family: 'Geist', var(--as-body-font-family);
+		font-size: clamp(2.2rem, 12cqi, 9rem);
+		font-style: normal;
+		font-weight: 700;
+		line-height: 1;
+		font-variant-numeric: tabular-nums;
+		text-shadow: 0.04em 0.04em 0 $casino-carpet;
+	}
+
+	.standby-ad-reel {
+		display: inline-block;
+		height: 1em;
+		overflow: hidden;
+	}
+
+	.standby-ad-reel-strip {
+		display: flex;
+		flex-direction: column;
+		animation: standby-ad-reel 1.1s cubic-bezier(0.2, 0.9, 0.3, 1.06) calc(var(--beat-ms) + var(--reel) * 100ms) both;
+
+		> span {
+			height: 1em;
+		}
+	}
+
+	.standby-ad-terms {
+		position: absolute;
+		inset: auto $popup-clearance 3cqi 5cqi;
+		overflow: hidden;
+		font-family: var(--as-body-font-family);
+		font-size: clamp(0.55rem, 1.35cqi, 0.85rem);
+		font-style: normal;
+		text-transform: none;
+		white-space: nowrap;
+		color: rgba(255, 255, 255, 0.8);
+		opacity: 0;
+		animation: standby-ad-appear 1ms linear calc(var(--beat-ms) * 2) both;
+
+		> span {
+			display: inline-block;
+			padding-left: 100%;
+			animation: standby-ad-terms 1.8s linear calc(var(--beat-ms) * 2) infinite;
+		}
+	}
+
+	.standby-ad.is-tickets {
+		background:
+			linear-gradient(104deg, transparent 0 78%, rgba(255, 214, 0, 0.5) 78% 80.5%, transparent 80.5%),
+			radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.6px) 0 0 / 5px 5px,
+			radial-gradient(rgba(0, 0, 0, 0.35) 1px, transparent 1.8px) 2px 3px / 7px 7px,
+			radial-gradient(ellipse at 40% 35%, #4a4743, $asphalt 70%);
+
+		.standby-ad-beat {
+			animation-name: standby-ad-flip;
+			animation-timing-function: ease-in-out;
+			backface-visibility: hidden;
+
+			&.is-last {
+				animation-name: standby-ad-last-flip;
+			}
+		}
+	}
+
+	.standby-ad-hold {
+		grid-area: 1 / 1;
+		display: grid;
+		perspective: 90cqi;
+		filter: drop-shadow(0 1.6cqi 1.2cqi rgba(0, 0, 0, 0.55));
+		animation: standby-ad-bob 1.9s ease-in-out infinite alternate;
+	}
+
+	.standby-ad-sign {
+		justify-content: center;
+		gap: 1.2cqi;
+		width: min(48cqi, 100%);
+		min-height: 32cqi;
+		padding: 3cqi 4cqi;
+		background:
+			repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 2px, transparent 2px 10px),
+			radial-gradient(ellipse at 30% 20%, #cfa275, $cardboard 45%, #9c7244);
+		clip-path: polygon(1% 4%, 23% 0, 49% 2.5%, 76% 0, 99.5% 3%, 100% 42%, 98.5% 97%, 71% 100%, 36% 97.5%, 2% 100%, 0 58%);
+		color: $sharpie;
+		font-family: 'Permanent Marker', var(--as-body-font-family);
+		text-transform: uppercase;
+	}
+
+	.standby-ad-scrawl {
+		font-size: clamp(1.3rem, 5.6cqi, 4rem);
+		line-height: 1.02;
+		text-wrap: balance;
+		rotate: -2deg;
+
+		&.is-big {
+			font-size: clamp(2rem, 9.5cqi, 7rem);
+			rotate: -4deg;
+		}
+
+		&.is-small {
+			font-size: clamp(0.8rem, 2.6cqi, 1.8rem);
+			rotate: 1.5deg;
+		}
+	}
+
+	.standby-ad-price {
+		display: flex;
+		align-items: baseline;
+		gap: 3cqi;
+		font-size: clamp(1.3rem, 5.6cqi, 4rem);
+
+		s {
+			position: relative;
+			text-decoration: none;
+
+			&::after {
+				content: '';
+				position: absolute;
+				inset: 45% -12% auto;
+				height: 0.12em;
+				border-radius: 0.06em;
+				background: $red-marker;
+				rotate: -14deg;
+			}
+		}
+
+		b {
+			color: $red-marker;
+			font-weight: 400;
+			rotate: -7deg;
+			scale: 1.2;
+		}
+	}
+
+	.standby-ad.is-fluid {
+		background:
+			radial-gradient(ellipse 55% 65% at 40% 50%, rgba($truck-black, 0.82), rgba($truck-black, 0.35) 70%, transparent),
+			url($tread-plate) 0 0 / 44px 44px,
+			linear-gradient(170deg, $steel-light, $steel-dark 55%, #a7adb3 70%, #6b7178);
+		color: #fff;
+		font-family: 'Geist', var(--as-body-font-family);
+		text-transform: uppercase;
+
+		.standby-ad-line {
+			text-shadow: 0 0.05em 0 #000, 0 0 0.4em rgba(0, 0, 0, 0.6);
+		}
+
+		.standby-ad-brand {
+			font-size: clamp(1.5rem, 7cqi, 5rem);
+			font-weight: 700;
+			line-height: 1;
+			scale: 1 1.25;
+			background: linear-gradient(180deg, #fff 0%, #dfe3e7 44%, #4f555c 50%, #b9bfc5 74%, #fff 100%) 0 0 / 100% 1lh;
+			background-clip: text;
+			color: transparent;
+			filter: drop-shadow(0 0.05em 0 #000) drop-shadow(0 0 0.3em rgba(0, 0, 0, 0.75));
+		}
+
+		.standby-ad-fine {
+			color: $amber;
+			font-size: clamp(0.8rem, 2.4cqi, 1.7rem);
+			font-weight: 700;
+		}
+	}
+
+	.standby-ad-product {
+		flex-direction: row;
+		gap: 4cqi;
+		text-align: start;
+	}
+
+	.standby-ad-pitch {
+		display: flex;
+		flex-direction: column;
+		gap: 2.4cqi;
+	}
+
+	.standby-ad-signal {
+		width: clamp(3rem, 13cqi, 9rem);
+		aspect-ratio: 1.35;
+		background: radial-gradient(circle at 38% 42%, #ffe7a3, $amber 45%, #b86400);
+		clip-path: polygon(0 50%, 46% 0, 46% 27%, 100% 27%, 100% 73%, 46% 73%, 46% 100%);
+		animation: standby-ad-sluggish 2.2s ease-in-out infinite;
+
+		.is-fixed & {
+			animation: standby-ad-blink 0.5s steps(1) infinite;
+		}
+	}
+
+	.standby-ad-jug {
+		position: relative;
+		display: grid;
+		width: clamp(3.5rem, 13cqi, 9rem);
+		aspect-ratio: 0.74;
+		margin-top: 2cqi;
+		border-radius: 24% 30% 12% 12% / 18% 22% 8% 8%;
+		background: linear-gradient(90deg, #a83f00, $hazard 28%, #ffa25e 42%, $hazard 58%, #9a3a00);
+		flex-shrink: 0;
+
+		&::before {
+			content: '';
+			position: absolute;
+			top: -13%;
+			left: 18%;
+			width: 30%;
+			height: 15%;
+			border-radius: 0.2em 0.2em 0 0;
+			background: linear-gradient(90deg, #000, #3a3a3a 45%, #000);
+		}
+
+		&::after {
+			content: '';
+			position: absolute;
+			top: 6%;
+			right: 9%;
+			width: 26%;
+			height: 22%;
+			border-radius: 35%;
+			box-shadow: inset 0 0 0 0.35em #c75200;
+		}
+	}
+
+	.standby-ad-jug-label {
+		align-self: end;
+		margin: 0 9% 22%;
+		padding: 12% 0;
+		background: $truck-black;
+		color: $hazard;
+		font-size: clamp(0.9rem, 4cqi, 2.8rem);
+		font-style: italic;
+		font-weight: 700;
+		text-align: center;
+	}
+
+	.standby-ad.is-arenaswap {
+		background: radial-gradient(ellipse at 50% 120%, rgba(255, 117, 31, 0.55), transparent 65%), #000;
+		color: #fff;
+
+		.standby-ad-icon {
+			color: var(--as-primary-base);
+			font-size: clamp(1.5rem, 7cqi, 4.5rem);
+			line-height: 1;
+		}
+
+		.standby-ad-wordmark {
+			width: clamp(9rem, 38cqi, 26rem);
+			height: auto;
+		}
+	}
+
+	@keyframes standby-ad-beat {
+		0% {
+			opacity: 0;
+			transform: scale(1.06);
+		}
+
+		9%,
+		93% {
+			opacity: 1;
+			transform: none;
+		}
+
+		100% {
+			opacity: 0;
+		}
+	}
+
+	@keyframes standby-ad-last-beat {
+		0% {
+			opacity: 0;
+			transform: scale(1.06);
+		}
+
+		9%,
+		100% {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	@keyframes standby-ad-flip {
+		0% {
+			opacity: 0;
+			transform: rotateY(-90deg);
+		}
+
+		1%,
+		99% {
+			opacity: 1;
+		}
+
+		10%,
+		90% {
+			transform: none;
+		}
+
+		100% {
+			opacity: 0;
+			transform: rotateY(90deg);
+		}
+	}
+
+	@keyframes standby-ad-last-flip {
+		0% {
+			opacity: 0;
+			transform: rotateY(-90deg);
+		}
+
+		1% {
+			opacity: 1;
+		}
+
+		10%,
+		100% {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	@keyframes standby-ad-bob {
+		0% {
+			transform: rotate(-4deg) translateY(0);
+		}
+
+		100% {
+			transform: rotate(-1.5deg) translateY(-1cqi);
+		}
+	}
+
+	@keyframes standby-ad-shake {
+		0% {
+			translate: -0.02em 0;
+		}
+
+		100% {
+			translate: 0.02em 0.01em;
+		}
+	}
+
+	@keyframes standby-ad-spin {
+		100% {
+			rotate: 1turn;
+		}
+	}
+
+	@keyframes standby-ad-reel {
+		0% {
+			transform: translateY(0);
+		}
+
+		100% {
+			transform: translateY(calc(-1em * (10 + var(--digit))));
+		}
+	}
+
+	@keyframes standby-ad-appear {
+		100% {
+			opacity: 1;
+		}
+	}
+
+	@keyframes standby-ad-terms {
+		0% {
+			transform: translateX(0);
+		}
+
+		100% {
+			transform: translateX(-100%);
+		}
+	}
+
+	@keyframes standby-ad-sluggish {
+		0%,
+		100% {
+			opacity: 0.12;
+		}
+
+		50% {
+			opacity: 1;
+		}
+	}
+
+	@keyframes standby-ad-blink {
+		0% {
+			opacity: 1;
+		}
+
+		50% {
+			opacity: 0.12;
+		}
+	}
+
+	@media (max-width: 991.98px) {
+		.standby-ad {
+			padding: 6cqi;
+		}
+
+		.standby-ad-terms {
+			inset-inline: 6cqi;
+		}
+
+		.standby-ad.is-betting .standby-ad-rays {
+			left: 50%;
+		}
+	}
+}

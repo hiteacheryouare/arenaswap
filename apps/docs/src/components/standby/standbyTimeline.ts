@@ -2,7 +2,7 @@ import { computeStandbyStreamDecision } from '@arenaswap/core';
 import { createDefaultUserPreferences } from '@arenaswap/core/constants';
 import { bestOf, scoreScriptsAt } from '../hero/heroTimeline';
 import type { ScoredGame } from '../hero/heroTimeline';
-import { actScripts, standbyActTicks, standbyActs, standbyLagTicks } from './standbyActs';
+import { actScripts, standbyActs } from './standbyActs';
 import type { DeadAir } from './standbyActs';
 
 export const standbyThreshold = createDefaultUserPreferences().standbyStreamThreshold;
@@ -18,18 +18,20 @@ export interface StandbyFrame {
 	screen: Screen;
 	watching: number;
 	returnedTo: number | null;
+	inDeadAir: boolean;
 }
 
 const standbyTabId = 1;
 
 const decideAct = (actIndex: number, watching: number) => {
-	const scripts = actScripts(standbyActs[actIndex]);
+	const act = standbyActs[actIndex];
+	const scripts = actScripts(act);
 	const boards: ScoredGame[][] = [];
 	const decided: Screen[] = [];
 	let onStandby = false;
 	let screen: Screen = watching;
 
-	for (let tick = 0; tick < standbyActTicks; tick++) {
+	for (let tick = 0; tick < act.ticks; tick++) {
 		const board = scoreScriptsAt(scripts, tick);
 		const decision = computeStandbyStreamDecision({
 			standbyStreamEnabled: true,
@@ -61,9 +63,9 @@ const buildFrames = (): StandbyFrame[] => {
 	standbyActs.forEach((act, actIndex) => {
 		const { boards, decided } = decideAct(actIndex, watching);
 		const ending = decided[decided.length - 1];
-		for (let tick = 0; tick < standbyActTicks; tick++) {
-			const seen = Math.max(0, tick - standbyLagTicks);
-			const screen = tick < standbyLagTicks ? watching : decided[seen];
+		for (let tick = 0; tick < act.ticks; tick++) {
+			const seen = Math.max(0, tick - act.holdTicks);
+			const screen = tick < act.holdTicks ? watching : decided[seen];
 			frames.push({
 				act: actIndex,
 				tick,
@@ -72,6 +74,7 @@ const buildFrames = (): StandbyFrame[] => {
 				screen,
 				watching,
 				returnedTo: typeof screen === 'number' && screen !== watching ? screen : null,
+				inDeadAir: screen === watching && tick >= 1 && tick <= act.holdTicks,
 			});
 		}
 		watching = typeof ending === 'number' ? ending : watching;

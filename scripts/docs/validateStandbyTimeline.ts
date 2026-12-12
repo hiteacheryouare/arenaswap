@@ -1,4 +1,4 @@
-import { standbyActTicks, standbyActs, standbyGames, standbyLagTicks } from '../../apps/docs/src/components/standby/standbyActs';
+import { standbyActs, standbyGames } from '../../apps/docs/src/components/standby/standbyActs';
 import { openingGameIndex, standbyFrames, standbyThreshold } from '../../apps/docs/src/components/standby/standbyTimeline';
 import { bestOf } from '../../apps/docs/src/components/hero/heroTimeline';
 
@@ -15,7 +15,7 @@ standbyFrames.forEach(frame => {
 	});
 	console.log(pad(`${frame.act}.${frame.tick}`, 10) + cells.join('') + label(frame.screen));
 });
-console.log(`\nstandby below ${standbyThreshold}, the switch lands ${standbyLagTicks} ticks after the scoreboard`);
+console.log(`\nstandby below ${standbyThreshold}, holds ${standbyActs.map(act => `${act.deadAir} ${act.holdTicks}`).join(', ')} ticks before the switch`);
 
 standbyActs.forEach((act, actIndex) => {
 	const frames = standbyFrames.filter(frame => frame.act === actIndex);
@@ -28,7 +28,8 @@ standbyActs.forEach((act, actIndex) => {
 
 	const standbyTicks = frames.filter(frame => frame.screen === 'standby').map(frame => frame.tick);
 	if (standbyTicks.length < 2) failures.push(`${name}: on Highlights for ${standbyTicks.length} ticks, needs at least 2`);
-	if (standbyTicks[0] !== standbyLagTicks + 1) failures.push(`${name}: reaches Highlights at tick ${standbyTicks[0]}, the dead air before it is timed for tick ${standbyLagTicks + 1}`);
+	if (standbyTicks[0] !== act.holdTicks + 1) failures.push(`${name}: reaches Highlights at tick ${standbyTicks[0]}, the dead air before it is timed for tick ${act.holdTicks + 1}`);
+	if (frames.filter(frame => frame.inDeadAir).length !== act.holdTicks) failures.push(`${name}: dead air plays for ${frames.filter(frame => frame.inDeadAir).length} ticks, expected ${act.holdTicks}`);
 
 	const last = frames[frames.length - 1];
 	if (last.screen === 'standby' || last.screen === opening.watching) {
@@ -63,7 +64,7 @@ standbyActs.forEach((act, actIndex) => {
 
 const finalScreen = standbyFrames[standbyFrames.length - 1].screen;
 if (finalScreen !== openingGameIndex) failures.push(`the loop ends on ${label(finalScreen)} but restarts on ${label(openingGameIndex)}`);
-if (standbyFrames.length !== standbyActs.length * standbyActTicks) failures.push('frame count does not match the acts');
+if (standbyFrames.length !== standbyActs.reduce((sum, act) => sum + act.ticks, 0)) failures.push('frame count does not match the acts');
 
 if (failures.length > 0) {
 	console.error(`\n${failures.length} problem(s):`);

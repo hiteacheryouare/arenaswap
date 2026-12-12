@@ -214,14 +214,14 @@
 					"card1": "¡¡¡REGÍSTRATE YA!!!",
 					"card2": "MEGA-BONANZA ULTRA",
 					"card3": "GRATIS* BONO* TODO*",
-					"fine": "*los términos son una montaña"
+					"fine": "*Gratis significa cobro mensual. Bono significa una calcomanía. Todo excluye todo. Nulo donde aplique la gravedad. Los momios son una corazonada. Tu primera apuesta es nuestra segunda apuesta. Al leer esto nos debes una cabra. Términos sujetos a los términos de estos términos."
 				},
 				"tickets": {
-					"label": "Un anuncio falso de boletos de último minuto que se venden afuera de un estadio.",
-					"card1": "Boletos. A última hora.",
-					"card2": "DEAL GUY TICKETS",
-					"card3": "Un tipo. Tiene agua.",
-					"fine": "Efectivo. No preguntes."
+					"label": "Un anuncio falso de un revendedor que sostiene letreros de cartón escritos a mano afuera de un estadio, minutos antes de que empiece el partido.",
+					"card1": "¿Boletos?",
+					"card2": "De los buenos. Creo.",
+					"card3": "Arranca en 5. Sube el precio.",
+					"fine": "Solo efectivo. Sin nombres."
 				},
 				"fluid": {
 					"label": "Un anuncio falso de líquido de direccionales para camionetas de uso rudo.",
