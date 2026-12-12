@@ -200,11 +200,43 @@
 		},
 		"standby": {
 			"title": "Nichts los? Wir springen ein.",
-			"copy": "Fällt jedes Spiel unter den PowerScore, den du festgelegt hast, wechselt ArenaSwap zu einem Tab deiner Wahl, etwa einer Vorberichtssendung oder einem Highlight-Feed.",
-			"threshold": "Standby unter {score}",
-			"onStandby": "Auf deinem Standby-Tab",
-			"backToGame": "Zurück zum Spiel",
-			"label": "Drei Spiele fallen unter die Linie von Standby Stream. ArenaSwap wechselt zu deinem Standby-Tab und dann zurück zum Spiel, das darüber steigt."
+			"copy": "Richte deinen Standby Stream auf eine Highlight-Show, eine Vorberichtssendung oder einen Konferenz-Kanal aus, und ArenaSwap bringt dich bei Werbepausen, zur Halbzeit und bei Kantersiegen dorthin, dann zurück, sobald ein Spiel heiß wird.",
+			"browserLabel": "Ein Browser mit drei Spielen und einer Highlight-Show, in dem ArenaSwap läuft",
+			"tabTitle": "Highlights",
+			"captionWatching": "Du schaust {game}.",
+			"captionCommercial": "Alle Spiele sind in der Werbepause. ArenaSwap hat dich von {game} zu {tab} gebracht.",
+			"captionHalftime": "Bei allen Spielen ist Halbzeit. ArenaSwap hat dich von {game} zu {tab} gebracht.",
+			"captionBlowout": "Alle Spiele sind entschieden. ArenaSwap hat dich von {game} zu {tab} gebracht.",
+			"captionBack": "{game} wird heiß. ArenaSwap hat dich von {tab} zurück zu {game} gebracht.",
+			"ads": {
+				"betting": {
+					"label": "Eine Fake-Werbung für eine laute, maßlos übertriebene Wettseite.",
+					"card1": "JETZT ANMELDEN!!!",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "GRATIS* BONUS* ALLES*",
+					"fine": "*Bedingungen sind ein Gebirge"
+				},
+				"tickets": {
+					"label": "Eine Fake-Werbung für Last-Minute-Tickets, die vor einem Stadion verkauft werden.",
+					"card1": "Tickets. Last Minute.",
+					"card2": "DEAL GUY TICKETS",
+					"card3": "Ein Typ. Hat Wasser.",
+					"fine": "Bar. Frag nicht."
+				},
+				"fluid": {
+					"label": "Eine Fake-Werbung für Blinkerwasser für schwere Pickups.",
+					"card1": "Blinker lahm?",
+					"card2": "TORQUE-ALL HD",
+					"card3": "Blinkerwasser für Trucks so groß wie Gefühle.",
+					"fine": "Für harte Jobs. Sehr hart."
+				},
+				"arenaswap": {
+					"label": "Eine ArenaSwap-Werbung, die gezeigt wird, während ein Spiel in der Werbepause ist.",
+					"card1": "Von dieser Werbung genervt?",
+					"card2": "ArenaSwap",
+					"card3": "Gleich zurück."
+				}
+			}
 		},
 		"free": {
 			"title": "Gratis. Privat. Offen.",
@@ -340,11 +372,12 @@
 		"privacy": {
 			"title": "Datenschutz.",
 			"updated": "Zuletzt aktualisiert am {date}",
-			"updatedDate": "3. November 2026",
+			"updatedDate": "12. Dezember 2026",
 			"retainsHeading": "Informationen, die die Erweiterung speichert",
-			"retains1": "Die Erweiterung speichert die von dir festgelegten Einstellungen. Dazu zählen die Ligen, denen du folgst, die Teams, die du als Favoriten markiert hast, deine Einstellungen für Empfindlichkeit, Cooldown und Wechselverzögerung, deine Einstellungen für Standby Stream und Multiview, die Art und Weise, wie der Punktwert zusammengesetzt wird, die Spieler in deinem Fantasy-Kader sowie der Name des verwendeten Profils. Dein Browser speichert diese Einstellungen genauso wie deine Lesezeichen und kann sie dir dementsprechend auch auf jedem anderen Computer zur Verfügung stellen, auf dem du mit demselben Browserprofil angemeldet bist.",
-			"retainsLocal": "Manche Informationen bleiben ausschließlich auf diesem Computer gespeichert und werden nie synchronisiert: alle Profile außer dem gerade verwendeten, dein Fortschritt bei den Einführungen und Hinweisen der Erweiterung, Kopien von Teamwappen, Teamfarben und Listen der College-Conferences sowie die Zeitpunkte, zu denen kürzlich gespielte Spiele endeten. Diese Informationen bleiben bestehen, bis du die Erweiterung entfernst.",
-			"retains2": "Alles Übrige gehört zu der Browsing-Sitzung, in der es entsteht, und wird verworfen, sobald diese Sitzung endet. Dazu zählen die Tabs, die du bestimmten Spielen zugewiesen hast, der Tab, den du als deinen Standby Stream festgelegt hast, der Multiview-Tab und die darin gezeigten Spiele, jede manuelle Anpassung, die du an einem Spiel vorgenommen hast, sowie der jüngste Punkteverlauf, aus dem die Diagramme gezeichnet werden.",
+			"retains1": "Die Erweiterung speichert die von dir festgelegten Einstellungen. Dazu zählen die Ligen, denen du folgst, die Teams, die du als Favoriten oder als Rivalen markiert hast, die Spieler in deinem Fantasy-Kader, die Adresse der von dir gewählten Tarnseite, der Name des verwendeten Profils sowie die übrigen Einstellungen, von Empfindlichkeit und Cooldown bis zu deinen Einstellungen für Standby Stream, Multiview und Anzeige. Dein Browser speichert diese Einstellungen genauso wie deine Lesezeichen und kann sie dir dementsprechend auch auf jedem anderen Computer zur Verfügung stellen, auf dem du mit demselben Browserprofil angemeldet bist.",
+			"retainsLocal": "Manche Informationen bleiben ausschließlich auf diesem Computer gespeichert und werden nie synchronisiert: alle Profile außer dem gerade verwendeten, dein Fortschritt bei den Einführungen und Hinweisen der Erweiterung, ob der Demo-Modus aktiviert ist, Kopien von Teamwappen, Ligalogos, Spielplänen der Ligen, Teamfarben und Listen der College-Conferences sowie die Zeitpunkte, zu denen kürzlich gespielte Spiele endeten. Diese Informationen bleiben bestehen, bis du die Erweiterung entfernst.",
+			"retains2": "Alles Übrige gehört zu der Browsing-Sitzung, in der es entsteht, und wird verworfen, sobald diese Sitzung endet. Dazu zählen die Tabs, die du bestimmten Spielen zugewiesen hast, der Tab, den du als deinen Standby Stream festgelegt hast, der Multiview-Tab und die darin gezeigten Spiele, die von der Erweiterung stummgeschalteten Tabs, die Tab-Vorschläge, die du verworfen hast, jede manuelle Anpassung, die du an einem Spiel vorgenommen hast, sowie der jüngste Punkteverlauf, aus dem die Diagramme gezeichnet werden.",
+			"retainsExport": "Wenn du deine Einstellungen exportierst, schreibt die Erweiterung sie in eine Datei, die dein Browser wie jeden anderen Download speichert, und sendet sie nirgendwohin sonst. Wenn du diese Datei später importierst, wird ihr Inhalt ausschließlich auf diesem Computer gelesen.",
 			"retains3": "Die Erweiterung speichert weder deinen Namen noch deine Adresse, kein Konto, keine Kontaktdaten und keine anderen Angaben, durch die du identifiziert werden könntest. Zu keinem Zeitpunkt wird eine solche Angabe von dir verlangt.",
 			"transmitsHeading": "Informationen, die die Erweiterung überträgt",
 			"transmits1": "Die Erweiterung kommuniziert mit drei Hosts, die alle von ESPN betrieben werden, und fordert bei keinen anderen Informationen an:",

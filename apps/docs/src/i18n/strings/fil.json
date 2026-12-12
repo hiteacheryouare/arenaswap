@@ -200,11 +200,43 @@
 		},
 		"standby": {
 			"title": "Walang exciting? Kami na'ng bahala.",
-			"copy": "Kapag bumaba sa PowerScore na tinakda mo ang lahat ng laro, lilipat ang ArenaSwap sa tab na pinili mo, gaya ng pregame show o highlights feed.",
-			"threshold": "Standby kapag mas mababa sa {score}",
-			"onStandby": "Nasa standby tab mo",
-			"backToGame": "Balik sa laro",
-			"label": "Tatlong laro ang bumaba sa linya ng Standby Stream. Lilipat ang ArenaSwap sa standby tab mo, tapos babalik sa larong aakyat sa ibabaw nito."
+			"copy": "I-point ang Standby Stream mo sa highlights show, pregame show o channel na paiba-iba ng laro, at dadalhin ka ng ArenaSwap doon tuwing commercial, halftime at blowout, tapos ibabalik ka kapag umiinit na ang isang laro.",
+			"browserLabel": "Isang browser na may tatlong laro at isang highlights show na bukas, at gumagana ang ArenaSwap",
+			"tabTitle": "Highlights",
+			"captionWatching": "Nanonood ka ng {game}.",
+			"captionCommercial": "Commercial ang lahat ng laro. Inilipat ka ng ArenaSwap mula {game} papuntang {tab}.",
+			"captionHalftime": "Halftime na ang lahat ng laro. Inilipat ka ng ArenaSwap mula {game} papuntang {tab}.",
+			"captionBlowout": "Blowout ang lahat ng laro. Inilipat ka ng ArenaSwap mula {game} papuntang {tab}.",
+			"captionBack": "Umiinit na ang {game}. Ibinalik ka ng ArenaSwap mula {tab} papuntang {game}.",
+			"ads": {
+				"betting": {
+					"label": "Pekeng ad ng maingay at OA na betting website.",
+					"card1": "MAG-SIGN UP NA!!!",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "LIBRENG* BONUS* LAHAT*",
+					"fine": "*bundok ang terms"
+				},
+				"tickets": {
+					"label": "Pekeng ad ng last-minute na ticket na ibinebenta sa labas ng stadium.",
+					"card1": "Ticket. Last minute.",
+					"card2": "DEAL GUY TICKETS",
+					"card3": "May tao. May tubig.",
+					"fine": "Cash lang. Huwag nang magtanong."
+				},
+				"fluid": {
+					"label": "Pekeng ad ng signal light fluid para sa mga heavy-duty na pickup truck.",
+					"card1": "Mabagal ang signal light?",
+					"card2": "TORQUE-ALL HD",
+					"card3": "Signal light fluid para sa mga trak na kasing laki ng damdamin.",
+					"fine": "Heavy duty. Sobrang bigat."
+				},
+				"arenaswap": {
+					"label": "Ad ng ArenaSwap na ipinapakita habang commercial ang isang laro.",
+					"card1": "Sawa ka na sa ad na ito?",
+					"card2": "ArenaSwap",
+					"card3": "Balik agad."
+				}
+			}
 		},
 		"free": {
 			"title": "Libre. Pribado. Open.",
@@ -340,11 +372,12 @@
 		"privacy": {
 			"title": "Privacy.",
 			"updated": "Huling na-update noong {date}",
-			"updatedDate": "Nobyembre 3, 2026",
+			"updatedDate": "Disyembre 12, 2026",
 			"retainsHeading": "Impormasyong iniingatan ng extension",
-			"retains1": "Iniingatan ng extension ang mga preference na itinakda mo. Kabilang dito ang mga liga na sinusundan mo, ang mga team na minarkahan mong paborito, ang iyong mga setting sa sensitivity, cooldown, at switch delay, ang iyong mga setting sa Standby Stream at Multiview, kung paano binubuo ang score, ang mga player sa Fantasy roster mo, at ang pangalan ng profile na ginagamit. Iniingatan ng browser mo ang mga preference na ito gaya ng pag-iingat nito sa iyong mga bookmark, kaya maaari nitong gawing available ang mga ito sa iyo sa kahit anong ibang computer kung saan naka-sign in ka sa parehong browser profile.",
-			"retainsLocal": "May ilang impormasyong nananatili sa computer na ito lamang at hindi kailanman sini-sync: ang anumang profile maliban sa ginagamit mo, ang progress mo sa mga introduction at prompt ng extension, mga kopya ng crest ng team, kulay ng team, at listahan ng college conference, at ang mga oras kung kailan natapos ang mga kamakailang laro. Nananatili ang impormasyong ito hanggang alisin mo ang extension.",
-			"retains2": "Ang lahat ng iba pa ay pag-aari ng browsing session kung saan ito nabuo at itinatapon kapag natapos ang session na iyon. Kabilang dito ang mga tab na ini-assign mo sa partikular na mga laro, ang tab na itinalaga mo bilang iyong Standby Stream, ang Multiview tab at ang mga larong ipinapakita rito, anumang manual na pagbabago na inilapat mo sa isang laro, at ang kamakailang score history kung saan hinuhugot ang mga chart.",
+			"retains1": "Iniingatan ng extension ang mga preference na itinakda mo. Kabilang dito ang mga liga na sinusundan mo, ang mga team na minarkahan mong paborito o rival, ang mga player sa Fantasy roster mo, ang address ng pekeng pahina na pinili mo, ang pangalan ng profile na ginagamit, at ang natitira mong mga setting, mula sa sensitivity at cooldown hanggang sa mga preference mo sa Standby Stream, Multiview, at display. Iniingatan ng browser mo ang mga preference na ito gaya ng pag-iingat nito sa iyong mga bookmark, kaya maaari nitong gawing available ang mga ito sa iyo sa kahit anong ibang computer kung saan naka-sign in ka sa parehong browser profile.",
+			"retainsLocal": "May ilang impormasyong nananatili sa computer na ito lamang at hindi kailanman sini-sync: ang anumang profile maliban sa ginagamit mo, ang progress mo sa mga introduction at prompt ng extension, kung naka-on ang Demo Mode, mga kopya ng crest ng team, logo ng liga, iskedyul ng liga, kulay ng team, at listahan ng college conference, at ang mga oras kung kailan natapos ang mga kamakailang laro. Nananatili ang impormasyong ito hanggang alisin mo ang extension.",
+			"retains2": "Ang lahat ng iba pa ay pag-aari ng browsing session kung saan ito nabuo at itinatapon kapag natapos ang session na iyon. Kabilang dito ang mga tab na ini-assign mo sa partikular na mga laro, ang tab na itinalaga mo bilang iyong Standby Stream, ang Multiview tab at ang mga larong ipinapakita rito, ang mga tab na na-mute ng extension, ang mga suhestiyon sa tab na na-dismiss mo, anumang manual na pagbabago na inilapat mo sa isang laro, at ang kamakailang score history kung saan hinuhugot ang mga chart.",
+			"retainsExport": "Kapag ine-export mo ang mga setting mo, isinusulat ito ng extension sa isang file na sine-save ng browser mo gaya ng anumang ibang download, at wala nang ibang pinagpapadalhan. Kapag ini-import mo naman ang file na iyon sa ibang pagkakataon, binabasa ang nilalaman nito sa computer na ito lamang.",
 			"retains3": "Hindi iniingatan ng extension ang pangalan mo, address mo, isang account, contact detail, o anumang iba pang detalye na maaaring gamitin para makilala ka. Wala sa mga ito ang hinihiling sa iyo kahit kailan.",
 			"transmitsHeading": "Impormasyong ipinapadala ng extension",
 			"transmits1": "Nakikipag-communicate ang extension sa tatlong host, pawang pinapatakbo ng ESPN, at wala itong hinihingan ng impormasyon sa iba pa:",

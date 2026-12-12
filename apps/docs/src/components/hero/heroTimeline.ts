@@ -3,6 +3,7 @@ import type { ScoreSnapshot } from 'powerscore';
 import { defaultCooldownSecs, defaultSensitivity, pollIntervalMs, sensitivityThresholds } from '@arenaswap/core/constants';
 import type { Game, PowerScoreResult } from '@arenaswap/core/types';
 import { heroGameAt, heroGames } from './heroGames';
+import type { HeroGameScript } from './heroGames';
 
 export const switchThreshold = sensitivityThresholds[defaultSensitivity];
 export const reducedMotionTick = 18;
@@ -30,7 +31,7 @@ const winProbabilityFromMargin = (game: Game): number => (
 	Math.min(0.97, Math.max(0.03, 0.5 + (game.homeTeam.score - game.awayTeam.score) * winProbabilityPerPoint))
 );
 
-export const scoreBoardAt = (tick: number): ScoredGame[] => heroGames.map((script, index) => {
+export const scoreScriptsAt = (scripts: HeroGameScript[], tick: number): ScoredGame[] => scripts.map((script, index) => {
 	const snapshots: ScoreSnapshot[] = [];
 	const probabilities: number[] = [];
 
@@ -48,6 +49,8 @@ export const scoreBoardAt = (tick: number): ScoredGame[] => heroGames.map((scrip
 	const game = heroGameAt(script, tick);
 	return { id: script.base.id, game, index, result: computePowerScore(game, snapshots, probabilities) };
 });
+
+export const scoreBoardAt = (tick: number): ScoredGame[] => scoreScriptsAt(heroGames, tick);
 
 export const bestOf = (board: ScoredGame[]): ScoredGame => (
 	board.reduce((a, b) => (b.result.total > a.result.total ? b : a))

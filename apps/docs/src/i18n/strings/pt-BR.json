@@ -200,11 +200,43 @@
 		},
 		"standby": {
 			"title": "Nada emocionante? A gente cobre.",
-			"copy": "Quando todos os jogos ficam abaixo do PowerScore que você definiu, o ArenaSwap muda para uma aba que você escolhe, como um pré-jogo ou um canal de melhores momentos.",
-			"threshold": "Standby abaixo de {score}",
-			"onStandby": "Na sua aba de standby",
-			"backToGame": "De volta ao jogo",
-			"label": "Três jogos caem abaixo da linha do Standby Stream. O ArenaSwap vai para sua aba de standby e depois volta ao jogo que passa dela."
+			"copy": "Aponte seu Standby Stream para um programa de melhores momentos, um pré-jogo ou um canal que pula de jogo em jogo, e o ArenaSwap leva você até lá nos comerciais, no intervalo e nas goleadas, e traz de volta quando um jogo esquenta.",
+			"browserLabel": "Um navegador com três jogos e um programa de melhores momentos abertos, com o ArenaSwap rodando",
+			"tabTitle": "Melhores momentos",
+			"captionWatching": "Você está assistindo a {game}.",
+			"captionCommercial": "Todos os jogos estão no comercial. O ArenaSwap levou você de {game} para {tab}.",
+			"captionHalftime": "Todos os jogos estão no intervalo. O ArenaSwap levou você de {game} para {tab}.",
+			"captionBlowout": "Todos os jogos estão decididos. O ArenaSwap levou você de {game} para {tab}.",
+			"captionBack": "{game} está esquentando. O ArenaSwap levou você de {tab} de volta para {game}.",
+			"ads": {
+				"betting": {
+					"label": "Um anúncio falso de um site de apostas barulhento e exagerado.",
+					"card1": "CADASTRE-SE JÁ!!!",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "GRÁTIS* BÔNUS* TUDO*",
+					"fine": "*os termos são uma montanha"
+				},
+				"tickets": {
+					"label": "Um anúncio falso de ingressos de última hora vendidos na porta do estádio.",
+					"card1": "Ingressos. Em cima da hora.",
+					"card2": "DEAL GUY TICKETS",
+					"card3": "Um cara. Tem água.",
+					"fine": "Dinheiro vivo. Não pergunte."
+				},
+				"fluid": {
+					"label": "Um anúncio falso de fluido de pisca para picapes de serviço pesado.",
+					"card1": "Pisca lento?",
+					"card2": "TORQUE-ALL HD",
+					"card3": "Fluido de pisca para picapes do tamanho de sentimentos.",
+					"fine": "Uso pesado. Muito pesado."
+				},
+				"arenaswap": {
+					"label": "Um anúncio do ArenaSwap, exibido enquanto um jogo está no comercial.",
+					"card1": "Cansou desse anúncio?",
+					"card2": "ArenaSwap",
+					"card3": "Já voltamos."
+				}
+			}
 		},
 		"free": {
 			"title": "Grátis. Privado. Aberto.",
@@ -340,11 +372,12 @@
 		"privacy": {
 			"title": "Privacidade.",
 			"updated": "Última atualização em {date}",
-			"updatedDate": "3 de novembro de 2026",
+			"updatedDate": "12 de dezembro de 2026",
 			"retainsHeading": "Informações que a extensão retém",
-			"retains1": "A extensão retém as preferências que você define. Isso inclui as ligas que você acompanha, os times que você marcou como favoritos, suas configurações de sensibilidade, cooldown e atraso de troca, suas configurações de Standby Stream e Multiview, a forma como a pontuação é composta, os jogadores do seu elenco de Fantasy e o nome do perfil em uso. Seu navegador guarda essas preferências como guarda seus favoritos, e por isso pode disponibilizá-las em qualquer outro computador em que você esteja conectado com o mesmo perfil de navegador.",
-			"retainsLocal": "Algumas informações ficam somente neste computador e nunca são sincronizadas: os perfis diferentes do que está em uso, seu progresso nas apresentações e avisos da extensão, cópias de escudos de times, cores de times e listas de conferências universitárias, e os horários em que os jogos recentes terminaram. Essas informações permanecem até você remover a extensão.",
-			"retains2": "Todo o resto pertence à sessão de navegação em que surge e é descartado quando essa sessão termina. Isso inclui as abas que você vinculou a jogos específicos, a aba que você designou como seu Standby Stream, a aba do Multiview e os jogos exibidos nela, qualquer ajuste manual que você tenha aplicado a um jogo, e o histórico recente de pontuação a partir do qual os gráficos são desenhados.",
+			"retains1": "A extensão retém as preferências que você define. Isso inclui as ligas que você acompanha, os times que você marcou como favoritos ou como rivais, os jogadores do seu elenco de Fantasy, o endereço da página de disfarce que você escolheu, o nome do perfil em uso e o restante das suas configurações, da sensibilidade e do cooldown até suas preferências de Standby Stream, Multiview e exibição. Seu navegador guarda essas preferências como guarda seus favoritos, e por isso pode disponibilizá-las em qualquer outro computador em que você esteja conectado com o mesmo perfil de navegador.",
+			"retainsLocal": "Algumas informações ficam somente neste computador e nunca são sincronizadas: os perfis diferentes do que está em uso, seu progresso nas apresentações e avisos da extensão, se o modo demonstração está ativado, cópias de escudos de times, logotipos de ligas, calendários de ligas, cores de times e listas de conferências universitárias, e os horários em que os jogos recentes terminaram. Essas informações permanecem até você remover a extensão.",
+			"retains2": "Todo o resto pertence à sessão de navegação em que surge e é descartado quando essa sessão termina. Isso inclui as abas que você vinculou a jogos específicos, a aba que você designou como seu Standby Stream, a aba do Multiview e os jogos exibidos nela, as abas que a extensão silenciou, as sugestões de abas que você dispensou, qualquer ajuste manual que você tenha aplicado a um jogo, e o histórico recente de pontuação a partir do qual os gráficos são desenhados.",
+			"retainsExport": "Quando você exporta suas configurações, a extensão as grava em um arquivo que seu navegador salva como qualquer outro download, e não as envia a nenhum outro lugar. Quando você importa esse arquivo depois, o conteúdo dele é lido somente neste computador.",
 			"retains3": "A extensão não retém seu nome, seu endereço, uma conta, um dado de contato ou qualquer outra informação pela qual você possa ser identificado. Nenhuma dessas informações é solicitada a você em nenhum momento.",
 			"transmitsHeading": "Informações que a extensão transmite",
 			"transmits1": "A extensão se comunica com três hosts, todos operados pela ESPN, e não solicita informações a nenhum outro:",
