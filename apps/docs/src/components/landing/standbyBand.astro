@@ -11,7 +11,7 @@ const ads = Object.fromEntries(standbyAdKinds.map(kind => [kind, {
 	card1: t(`home.standby.ads.${kind}.card1`),
 	card2: t(`home.standby.ads.${kind}.card2`),
 	card3: t(`home.standby.ads.${kind}.card3`),
-	fine: kind === 'arenaswap' ? undefined : t(`home.standby.ads.${kind}.fine`),
+	fine: t(`home.standby.ads.${kind}.fine`),
 }]));
 ---
 <section class='band band-centred' id='standby'>

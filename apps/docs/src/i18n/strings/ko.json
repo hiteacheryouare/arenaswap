@@ -229,12 +229,6 @@
 					"card2": "TORQUE-ALL HD",
 					"card3": "감정만큼 큰 트럭용 깜빡이액.",
 					"fine": "중장비급. 아주 무거움."
-				},
-				"arenaswap": {
-					"label": "경기가 광고 중일 때 나오는 ArenaSwap 광고예요.",
-					"card1": "이 광고 지겹죠?",
-					"card2": "ArenaSwap",
-					"card3": "잠시 후 돌아와요."
 				}
 			}
 		},

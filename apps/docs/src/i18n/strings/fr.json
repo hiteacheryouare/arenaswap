@@ -229,12 +229,6 @@
 					"card2": "TORQUE-ALL HD",
 					"card3": "Liquide de clignotant pour pick-up grands comme des sentiments.",
 					"fine": "Usage intensif. Très intensif."
-				},
-				"arenaswap": {
-					"label": "Une pub ArenaSwap, diffusée pendant la pub d'un match.",
-					"card1": "Marre de cette pub ?",
-					"card2": "ArenaSwap",
-					"card3": "On revient tout de suite."
 				}
 			}
 		},

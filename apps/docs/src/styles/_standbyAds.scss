@@ -335,22 +335,6 @@
 		text-align: center;
 	}
 
-	.standby-ad.is-arenaswap {
-		background: radial-gradient(ellipse at 50% 120%, rgba(255, 117, 31, 0.55), transparent 65%), #000;
-		color: #fff;
-
-		.standby-ad-icon {
-			color: var(--as-primary-base);
-			font-size: clamp(1.5rem, 7cqi, 4.5rem);
-			line-height: 1;
-		}
-
-		.standby-ad-wordmark {
-			width: clamp(9rem, 38cqi, 26rem);
-			height: auto;
-		}
-	}
-
 	@keyframes standby-ad-beat {
 		0% {
 			opacity: 0;

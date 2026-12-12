@@ -1,16 +1,15 @@
 import type { CSSProperties, ReactNode } from 'react';
-import Wordmark from '@arenaswap/ui/src/components/wordmark';
 
-export type StandbyAdKind = 'betting' | 'tickets' | 'fluid' | 'arenaswap';
+export type StandbyAdKind = 'betting' | 'tickets' | 'fluid';
 
-export const standbyAdKinds: StandbyAdKind[] = ['betting', 'tickets', 'fluid', 'arenaswap'];
+export const standbyAdKinds: StandbyAdKind[] = ['betting', 'tickets', 'fluid'];
 
 export interface StandbyAdCopy {
 	label: string;
 	card1: string;
 	card2: string;
 	card3: string;
-	fine?: string;
+	fine: string;
 }
 
 const lastBeat = 2;
@@ -99,26 +98,10 @@ const FluidAd = ({ copy }: { copy: StandbyAdCopy }) => (
 	</>
 );
 
-const ArenaSwapAd = ({ copy }: { copy: StandbyAdCopy }) => (
-	<>
-		<Beat index={0}>
-			<span className='standby-ad-line'>{copy.card1}</span>
-		</Beat>
-		<Beat index={1}>
-			<i className='bi bi-arrow-left-right standby-ad-icon' />
-			<Wordmark className='standby-ad-wordmark' />
-		</Beat>
-		<Beat index={2}>
-			<span className='standby-ad-line'>{copy.card3}</span>
-		</Beat>
-	</>
-);
-
 const adBodies: Record<StandbyAdKind, (props: { copy: StandbyAdCopy }) => ReactNode> = {
 	betting: BettingAd,
 	tickets: TicketsAd,
 	fluid: FluidAd,
-	arenaswap: ArenaSwapAd,
 };
 
 const StandbyAd = ({ kind, copy, durationMs }: { kind: StandbyAdKind; copy: StandbyAdCopy; durationMs: number }) => {
