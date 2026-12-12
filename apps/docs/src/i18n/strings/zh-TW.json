@@ -20,7 +20,9 @@
 		"licensesDescription": "ArenaSwap 依 ISC 授權條款發布。它所依賴的開放原始碼軟體與字型都列於此處，並附上各自的授權條款。",
 		"notFoundTitle": "404 | ArenaSwap",
 		"notFoundDescription": "這個頁面不在賽程表上。回到 ArenaSwap。",
-		"releaseFeedTitle": "ArenaSwap 更新紀錄"
+		"releaseFeedTitle": "ArenaSwap 更新紀錄",
+		"compareTitle": "ArenaSwap 與 Multiview、RedZone 比較 | ArenaSwap",
+		"compareDescription": "把 ArenaSwap 與 YouTube TV Multiview、NFL RedZone、Apple TV 和 DirecTV 多畫面，以及手動切換分頁放在一起比較：各自能做什麼，又各自強在哪裡。"
 	},
 	"nav": {
 		"home": "首頁",
@@ -271,6 +273,75 @@
 				"a": "有，公開在 GitHub 上，其中包含 PowerScore 演算法。這個演算法也單獨發布在 npm 上，所以就算不用擴充功能，你也能為比賽評分。"
 			}
 		]
+	},
+	"compare": {
+		"title": "ArenaSwap 與其他方式比較。",
+		"lede": "同時追多場比賽有幾種辦法：YouTube TV、Apple TV 和 DirecTV 的多畫面功能、NFL RedZone，或是自己在各個串流之間來回切換。以下是各自的強項，也包括 ArenaSwap 不是最佳解答的地方。",
+		"tableLabel": "ArenaSwap 與其他觀看多場比賽方式的比較",
+		"yes": "是",
+		"no": "否",
+		"products": {
+			"arenaswap": "ArenaSwap",
+			"youtubeTv": "YouTube TV Multiview",
+			"redZone": "NFL RedZone",
+			"appleTv": "Apple TV 多畫面",
+			"directv": "DirecTV Multiview",
+			"diy": "自己動手"
+		},
+		"groups": {
+			"watching": {
+				"title": "螢幕上放哪場比賽。",
+				"note": "ArenaSwap 會在 {leagues} 個聯盟中替你選好比賽，只要當天有比賽就行。RedZone 靠製作人和主持人做同樣的事，這點我們比不上，但它只涵蓋週日下午的 NFL。"
+			},
+			"subscriptions": {
+				"title": "你已經在付的費用。",
+				"note": "其他方案大多只在單一服務或方案內運作。ArenaSwap 在你已有的串流之間切換，所以不用再訂閱新的。"
+			},
+			"preferences": {
+				"title": "你在乎的球隊。",
+				"note": "你可以告訴 ArenaSwap 要盯著誰：你的球隊、你的宿敵、切換有多積極，以及要納入哪些大學組別和聯盟。"
+			},
+			"where": {
+				"title": "費用與適用環境。",
+				"note": "ArenaSwap 免費且開源，可在電腦的 Chrome、Firefox 和 Edge 中執行。如果你用電視觀看，其他幾個才是為沙發設計的。"
+			}
+		},
+		"rows": {
+			"autoSwitch": "自動切換到最精彩的比賽",
+			"rates": "為每場比賽的精彩程度評分",
+			"sports": "涵蓋不只一種運動",
+			"whenever": "有比賽的日子隨時可用",
+			"splitScreen": "一個螢幕顯示多場比賽",
+			"backup": "沒有精彩比賽時的備用串流",
+			"host": "有真人主持人現場講解",
+			"existing": "使用你已訂閱的服務",
+			"mixServices": "混合來自不同服務的比賽",
+			"noNewSubscription": "不需新訂閱",
+			"favorites": "優先你的球隊",
+			"rivals": "可選擇希望其落敗的宿敵",
+			"tuning": "由你設定切換頻率",
+			"collegeDivisions": "可選擇大學組別和聯盟",
+			"free": "免費",
+			"openSource": "開源",
+			"browser": "在電腦瀏覽器中執行",
+			"tv": "可在電視上使用"
+		},
+		"notes": {
+			"producerPicks": "由製作人挑選",
+			"leagueCount": "{leagues} 個聯盟",
+			"nflOnly": "僅限 NFL",
+			"oneSportPerScreen": "每個畫面一種運動",
+			"nflSundays": "週日下午的 NFL",
+			"upToEight": "最多 8 個",
+			"upToFour": "最多 4 個",
+			"studioShow": "Big Inning，可選",
+			"ownChannels": "自有頻道",
+			"ownGames": "僅限 Apple 的比賽",
+			"suggestions": "推薦比賽",
+			"notAnApp": "不是 App",
+			"appleTvOnly": "Apple TV 4K",
+			"plugIn": "接上你的電腦"
+		}
 	},
 	"about": {
 		"hero": {

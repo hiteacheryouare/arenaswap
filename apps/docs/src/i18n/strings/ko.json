@@ -20,7 +20,9 @@
 		"licensesDescription": "ArenaSwap은 ISC 라이선스로 배포돼요. 의존하고 있는 오픈소스 소프트웨어와 서체를 각각의 라이선스와 함께 여기에 정리했어요.",
 		"notFoundTitle": "404 | ArenaSwap",
 		"notFoundDescription": "이 페이지는 경기 일정에 없어요. ArenaSwap으로 돌아가기.",
-		"releaseFeedTitle": "ArenaSwap 릴리스 노트"
+		"releaseFeedTitle": "ArenaSwap 릴리스 노트",
+		"compareTitle": "ArenaSwap과 Multiview, RedZone 비교 | ArenaSwap",
+		"compareDescription": "ArenaSwap을 YouTube TV Multiview, NFL RedZone, Apple TV와 DirecTV 멀티뷰, 직접 탭 넘기기와 나란히 비교해요. 각각 무엇을 하고 어디서 앞서는지 알아보세요."
 	},
 	"nav": {
 		"home": "홈",
@@ -271,6 +273,75 @@
 				"a": "네, GitHub에 공개돼 있어요. PowerScore 알고리즘도 포함되어 있는데, 따로 npm에도 배포되어 있어서 확장 프로그램 없이도 경기를 채점할 수 있어요."
 			}
 		]
+	},
+	"compare": {
+		"title": "ArenaSwap 비교.",
+		"lede": "여러 경기를 동시에 따라가는 방법은 몇 가지 있어요. YouTube TV, Apple TV, DirecTV의 멀티뷰 기능, NFL RedZone, 그리고 직접 스트림을 넘나드는 방법이에요. 각각 잘하는 점을 ArenaSwap이 답이 아닌 경우까지 포함해서 정리했어요.",
+		"tableLabel": "ArenaSwap과 여러 경기를 보는 다른 방법 비교",
+		"yes": "있음",
+		"no": "없음",
+		"products": {
+			"arenaswap": "ArenaSwap",
+			"youtubeTv": "YouTube TV Multiview",
+			"redZone": "NFL RedZone",
+			"appleTv": "Apple TV 멀티뷰",
+			"directv": "DirecTV Multiview",
+			"diy": "직접 하기"
+		},
+		"groups": {
+			"watching": {
+				"title": "화면에 뜨는 경기.",
+				"note": "ArenaSwap은 경기가 있는 날이면 언제든 {leagues}개 리그에서 경기를 골라줘요. RedZone은 프로듀서와 진행자로 같은 일을 하는데, 이건 따라갈 수 없지만 일요일 오후 NFL만 해당돼요."
+			},
+			"subscriptions": {
+				"title": "이미 내고 있는 비용.",
+				"note": "다른 서비스 대부분은 하나의 서비스나 패키지 안에서만 움직여요. ArenaSwap은 이미 가진 스트림 사이를 오가서 새로 구독할 게 없어요."
+			},
+			"preferences": {
+				"title": "신경 쓰는 팀.",
+				"note": "ArenaSwap에 누구를 지켜볼지 알려줄 수 있어요. 응원팀, 라이벌, 전환을 얼마나 적극적으로 할지, 어떤 대학 디비전과 컨퍼런스를 포함할지요."
+			},
+			"where": {
+				"title": "비용과 사용 환경.",
+				"note": "ArenaSwap은 무료 오픈소스이고, 컴퓨터의 Chrome, Firefox, Edge에서 작동해요. TV로 본다면 거실용으로 만든 다른 서비스가 맞아요."
+			}
+		},
+		"rows": {
+			"autoSwitch": "가장 흥미진진한 경기로 알아서 전환",
+			"rates": "각 경기가 얼마나 흥미진진한지 평가",
+			"sports": "여러 종목 지원",
+			"whenever": "경기가 있는 날이면 언제든 사용 가능",
+			"splitScreen": "한 화면에 여러 경기",
+			"backup": "흥미진진한 경기가 없을 때 예비 스트림",
+			"host": "생방송 진행자가 안내",
+			"existing": "이미 구독 중인 서비스 사용",
+			"mixServices": "서로 다른 서비스의 경기를 섞어서 보기",
+			"noNewSubscription": "새 구독 불필요",
+			"favorites": "응원팀 우선",
+			"rivals": "지기를 바라는 라이벌 선택 가능",
+			"tuning": "전환 빈도를 직접 설정",
+			"collegeDivisions": "대학 디비전과 컨퍼런스 선택",
+			"free": "무료",
+			"openSource": "오픈소스",
+			"browser": "컴퓨터 브라우저에서 작동",
+			"tv": "TV에서 작동"
+		},
+		"notes": {
+			"producerPicks": "프로듀서가 선택",
+			"leagueCount": "{leagues}개 리그",
+			"nflOnly": "NFL만",
+			"oneSportPerScreen": "그리드당 한 종목",
+			"nflSundays": "일요일 오후 NFL",
+			"upToEight": "최대 8개",
+			"upToFour": "최대 4개",
+			"studioShow": "Big Inning, 선택 사항",
+			"ownChannels": "자체 채널",
+			"ownGames": "Apple 경기만",
+			"suggestions": "추천 제공",
+			"notAnApp": "앱이 아님",
+			"appleTvOnly": "Apple TV 4K",
+			"plugIn": "컴퓨터를 연결해요"
+		}
 	},
 	"about": {
 		"hero": {

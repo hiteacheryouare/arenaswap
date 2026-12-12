@@ -20,7 +20,9 @@
 		"licensesDescription": "O ArenaSwap é distribuído sob a Licença ISC. O software de código aberto e os tipos de letra dos quais depende estão listados aqui com a licença de cada um.",
 		"notFoundTitle": "404 | ArenaSwap",
 		"notFoundDescription": "Esta página não está no calendário. Volta ao ArenaSwap.",
-		"releaseFeedTitle": "Notas de versão do ArenaSwap"
+		"releaseFeedTitle": "Notas de versão do ArenaSwap",
+		"compareTitle": "Compara o ArenaSwap com Multiview e RedZone | ArenaSwap",
+		"compareDescription": "ArenaSwap ao lado do YouTube TV Multiview, do NFL RedZone, do multiview da Apple TV e da DirecTV, e de mudar de separador à mão: o que cada um faz e onde cada um se sai melhor."
 	},
 	"nav": {
 		"home": "Início",
@@ -271,6 +273,75 @@
 				"a": "Sim, no GitHub, incluindo o algoritmo PowerScore, publicado separadamente no npm para que possas pontuar jogos mesmo sem a extensão."
 			}
 		]
+	},
+	"compare": {
+		"title": "Como o ArenaSwap se compara.",
+		"lede": "Há várias maneiras de acompanhar mais de um jogo ao mesmo tempo: as funcionalidades de multiview do YouTube TV, da Apple TV e da DirecTV, o NFL RedZone, ou saltar tu próprio entre transmissões. Aqui está o que cada uma faz bem, incluindo onde o ArenaSwap não é a resposta.",
+		"tableLabel": "ArenaSwap comparado com outras formas de ver vários jogos",
+		"yes": "Sim",
+		"no": "Não",
+		"products": {
+			"arenaswap": "ArenaSwap",
+			"youtubeTv": "YouTube TV Multiview",
+			"redZone": "NFL RedZone",
+			"appleTv": "Apple TV multiview",
+			"directv": "DirecTV Multiview",
+			"diy": "Faz tu mesmo"
+		},
+		"groups": {
+			"watching": {
+				"title": "Que jogo aparece no teu ecrã.",
+				"note": "O ArenaSwap escolhe o jogo por ti em {leagues} ligas, em qualquer dia com jogos. O RedZone faz o mesmo trabalho com um produtor e um apresentador, coisa que não conseguimos igualar, mas só para a NFL nas tardes de domingo."
+			},
+			"subscriptions": {
+				"title": "O que já pagas.",
+				"note": "A maioria dos outros fica dentro de um só serviço ou pacote. O ArenaSwap muda entre as transmissões que já tens, por isso não há nada de novo a subscrever."
+			},
+			"preferences": {
+				"title": "As equipas que te interessam.",
+				"note": "Dizes ao ArenaSwap quem acompanhar: as tuas equipas, os teus rivais, a vontade com que muda e que divisões e conferências universitárias contam."
+			},
+			"where": {
+				"title": "Custo e onde funciona.",
+				"note": "O ArenaSwap é gratuito e de código aberto, e funciona no Chrome, no Firefox e no Edge, no computador. Se vês na televisão, os outros é que foram feitos para o sofá."
+			}
+		},
+		"rows": {
+			"autoSwitch": "Muda sozinho para o jogo mais emocionante",
+			"rates": "Avalia quão emocionante é cada jogo",
+			"sports": "Abrange mais do que um desporto",
+			"whenever": "Funciona em qualquer dia com jogos",
+			"splitScreen": "Vários jogos num só ecrã",
+			"backup": "Transmissão de reserva quando nada empolga",
+			"host": "Um apresentador em direto guia-te",
+			"existing": "Usa os serviços que já pagas",
+			"mixServices": "Mistura jogos de serviços diferentes",
+			"noNewSubscription": "Sem nova subscrição",
+			"favorites": "Dá preferência às tuas equipas",
+			"rivals": "Deixa-te escolher rivais a quem queres ver perder",
+			"tuning": "Defines a frequência das mudanças",
+			"collegeDivisions": "Escolhes divisões e conferências universitárias",
+			"free": "Grátis",
+			"openSource": "Código aberto",
+			"browser": "Funciona no navegador do teu computador",
+			"tv": "Funciona na tua televisão"
+		},
+		"notes": {
+			"producerPicks": "Um produtor escolhe",
+			"leagueCount": "{leagues} ligas",
+			"nflOnly": "Só NFL",
+			"oneSportPerScreen": "Um desporto por grelha",
+			"nflSundays": "NFL, tardes de domingo",
+			"upToEight": "Até 8",
+			"upToFour": "Até 4",
+			"studioShow": "Big Inning, opcional",
+			"ownChannels": "Canais próprios",
+			"ownGames": "Só jogos da Apple",
+			"suggestions": "Sugestões",
+			"notAnApp": "Não é uma app",
+			"appleTvOnly": "Apple TV 4K",
+			"plugIn": "Liga o teu computador"
+		}
 	},
 	"about": {
 		"hero": {
