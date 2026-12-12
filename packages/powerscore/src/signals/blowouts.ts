@@ -34,10 +34,10 @@ export const computeTiming = ({ sport, progress, margin, game }: SignalInput): S
 
 export const computePileOn = ({ game, context, sport, now }: SignalInput): SignalOutput => {
 	const history = context.history ?? [];
-	if (history.length < 3) return none;
+	if (history.length < 3 || game.homeTeam.score === game.awayTeam.score) return none;
 	const oldest = history[0]!;
 	const newest = history[history.length - 1]!;
-	const homeLeads = newest.homeScore >= newest.awayScore;
+	const homeLeads = game.homeTeam.score > game.awayTeam.score;
 	const leaderGain = Math.max(0, homeLeads ? newest.homeScore - oldest.homeScore : newest.awayScore - oldest.awayScore);
 	const trailerGain = Math.max(0, homeLeads ? newest.awayScore - oldest.awayScore : newest.homeScore - oldest.homeScore);
 	const run = leaderGain - trailerGain;

@@ -72,6 +72,13 @@ describe('piling on', () => {
 		expect(signal(result, 'pileOn')).toBe(0);
 	});
 
+	test('pays nothing in a tied game, whichever side made the run', () => {
+		const homeRun = blowouts(nba(3, 300, 60, 60), window([36, 44], [60, 60]));
+		const awayRun = blowouts(nba(3, 300, 60, 60), window([44, 36], [60, 60]));
+		expect(signal(homeRun, 'pileOn')).toBe(0);
+		expect(signal(awayRun, 'pileOn')).toBe(0);
+	});
+
 	test('fades once the leader stops scoring', () => {
 		const stillRunning = blowouts(nba(3, 300, 90, 62), window([78, 62], [90, 62]));
 		const history = window([78, 62], [90, 62], 120_000).map(snapshot => ({ ...snapshot, timestamp: snapshot.timestamp - 180_000 }));

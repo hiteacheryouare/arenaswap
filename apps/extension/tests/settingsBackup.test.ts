@@ -9,6 +9,7 @@ import {
 	createSettingsFile,
 	loadSettingsProfile,
 	parseSettingsFile,
+	readBackupHash,
 	settingsFileName,
 	settingsFileVersion,
 } from '../utils/settingsBackup';
@@ -172,6 +173,11 @@ describe('settings backup', () => {
 		if (!parsed.ok) throw new Error(`parse failed: ${parsed.problem}`);
 		expect(parsed.file.profile.device.multiviewOnboardingDone).toBe(false);
 		expect(parsed.file.profile.device.standbyOnboardingDone).toBe(true);
+	});
+
+	test('opens on the right section even when the profile in its address is mangled', () => {
+		expect(readBackupHash('#export=caf%C3%A9')).toEqual({ section: 'export', profileId: 'café' });
+		expect(readBackupHash('#export=%E0%A4%A')).toEqual({ section: 'export', profileId: undefined });
 	});
 
 	test('names the file after the profile and the day it was made', () => {

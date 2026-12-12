@@ -133,6 +133,26 @@ describe('multiview', () => {
 		expect(deps.leaveTo).not.toHaveBeenCalled();
 	});
 
+	test('opens one tab when two leagues finish polling at the same moment', async () => {
+		const deps = createDeps();
+		const multiview = createMultiview(deps);
+
+		await Promise.all([multiview.update(pass()), multiview.update(pass())]);
+		expect(deps.createTab).toHaveBeenCalledTimes(1);
+		expect(deps.removeTab).not.toHaveBeenCalled();
+	});
+
+	test('lets go of a tab the user closes while it is still opening', async () => {
+		const deps = createDeps();
+		const multiview = createMultiview(deps);
+
+		const opening = multiview.update(pass());
+		const closed = multiview.forget(multiviewTabId, 100_000);
+		await opening;
+		expect(await closed).toBe(true);
+		expect(multiview.tabId()).toBeNull();
+	});
+
 	test('does not warm up again inside the cooldown after the user closes a warm tab', async () => {
 		const deps = createDeps();
 		const multiview = createMultiview(deps);

@@ -165,9 +165,17 @@ export const openBackupTab = (section?: backupSection, profileId?: string) => {
 	void browser.tabs.create({ url: browser.runtime.getURL(`/settingsBackup.html${hash}`) });
 };
 
+const decodedOrUndefined = (encoded: string): string | undefined => {
+	try {
+		return decodeURIComponent(encoded);
+	} catch {
+		return undefined;
+	}
+};
+
 export const readBackupHash = (hash: string): { section: string; profileId?: string } => {
 	const [section = '', profileId] = hash.replace(/^#/, '').split('=');
-	return { section, profileId: profileId ? decodeURIComponent(profileId) : undefined };
+	return { section, profileId: profileId ? decodedOrUndefined(profileId) : undefined };
 };
 
 export const applySettingsProfile = async (profile: settingsProfile): Promise<profileList> => {

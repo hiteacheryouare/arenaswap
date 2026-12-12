@@ -107,6 +107,14 @@ export const createMultiview = (deps: multiviewDeps) => {
 	let hijackHolds: Record<string, number> = {};
 	let qualifiedAt: number | null = null;
 	let warmLapsedAt: number | null = null;
+	let queue: Promise<unknown> = Promise.resolve();
+
+	// Quirk: Every league's poll timer feeds update, and the tab can close while one is still opening it.
+	const inTurn = <A extends unknown[], R>(run: (...args: A) => Promise<R>) => (...args: A): Promise<R> => {
+		const result = queue.then(() => run(...args));
+		queue = result.catch(() => {});
+		return result;
+	};
 
 	const lineup = (): MultiviewLineup => {
 		const boxedIds = new Set(session?.boxes.map(box => box.gameId));
@@ -287,21 +295,21 @@ export const createMultiview = (deps: multiviewDeps) => {
 	};
 
 	return {
-		update,
-		markReady: async (tabId: number, gameIds: string[]) => {
+		update: inTurn(update),
+		markReady: inTurn(async (tabId: number, gameIds: string[]) => {
 			if (session?.tabId !== tabId) return;
 			const boxed = new Set(session.boxes.map(box => box.gameId));
 			session.readyGameIds = gameIds.filter(gameId => boxed.has(gameId));
 			await persist();
-		},
+		}),
 		lineupFor: (tabId: number | undefined): MultiviewLineup | null => (session && session.tabId === tabId ? lineup() : null),
-		forget,
-		hijacked: async (tabId: number, now: number) => {
+		forget: inTurn(forget),
+		hijacked: inTurn(async (tabId: number, now: number) => {
 			if (session?.tabId !== tabId) return false;
 			hijackHolds = Object.fromEntries(session.boxes.map(box => [box.gameId, now]));
 			return forget(tabId, now);
-		},
-		stop: end,
+		}),
+		stop: inTurn(end),
 		tabId: (): number | null => session?.tabId ?? null,
 		restore: (stored: unknown) => {
 			session = readSession(stored);

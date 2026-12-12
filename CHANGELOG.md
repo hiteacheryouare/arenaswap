@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Multiview opens one tab when two leagues poll at once — 2026-12-12
+
+Every league's poll timer calls `createMultiview`'s `update`, so two overlapping passes could each open a Multiview tab and orphan the first, and a tab closed while it was still opening left the session pointing at it; the session's methods now run one at a time. The same model-testing pass found two smaller slips: Blowouts' `pileOn` paid the home side for any run in a tied game (it now takes the leader from the live score and skips ties), and a mangled profile id in the backup tab's address threw before the page loaded.
+
 ## The Standby Stream band plays the backup stream — 2026-12-12
 
 The home page's Standby Stream band is now a browser demo with video, in three acts: every game goes to commercial (one of three fake ads, each dressed like the real kind of ad it mocks, picked at random), to halftime, then into blowouts, and ArenaSwap cuts to a studio highlight show and back. The acts are authored data scored by the real `computePowerScore` and switched by the real `computeStandbyStreamDecision` (moved into `@arenaswap/core` for this), and each act's `holdTicks` sets how long the dead air plays before the cut, so run `npm run docs:validate-standby` after editing a beat. The studio clip is FOX's CC BY Whiparound with the set's logos painted out by fixed patches in `fetchHeroClips.sh`, which only hold because the camera is locked off for that window.
