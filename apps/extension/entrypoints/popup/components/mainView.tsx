@@ -14,7 +14,7 @@ import type {
 } from '@arenaswap/core/types';
 import { resolveTeamColorPair } from '@arenaswap/chromatic';
 import { isHomeFirst } from '@arenaswap/core/constants';
-import { LeagueSectionHeader, PopupHeader, PopupSectionTitle } from '@arenaswap/ui/src/components/popupChrome';
+import { LeagueSectionHeader, PopupHeader, PopupSectionTitle, PopupStatusNotice } from '@arenaswap/ui/src/components/popupChrome';
 import GameCard from './gameCard';
 import GameCardReveal from './gameCardReveal';
 import PopupFooter from './popupFooter';
@@ -479,18 +479,14 @@ const mainView = ({
 			</NoticeReveal>
 
 			<NoticeReveal show={onStandbyStream} animate={listShown}>
-				<div className='alert popup-notice theme-info align-items-center gap-3' role='status' data-testid='standby-banner'>
-					<i className='bi bi-broadcast popup-notice-icon flex-shrink-0' aria-hidden='true' />
-					<span>{i18n.t('main.onStandbyStream')}</span>
-				</div>
+				<PopupStatusNotice icon='bi-broadcast' testId='standby-banner'>{i18n.t('main.onStandbyStream')}</PopupStatusNotice>
 			</NoticeReveal>
 
 			<NoticeReveal show={Boolean(heldGame && heldSwitch)} animate={listShown}>
 				{heldGame && heldSwitch && (
-					<div className='alert popup-notice theme-info align-items-center gap-3' role='status' data-testid='held-switch-banner'>
-						<i className='bi bi-pause-circle popup-notice-icon flex-shrink-0' aria-hidden='true' />
-						<span>{i18n.t(`main.heldSwitch.${heldSwitch.sport}`, { game: matchupLabel(heldGame) })}</span>
-					</div>
+					<PopupStatusNotice icon='bi-pause-circle' testId='held-switch-banner'>
+						{i18n.t(`main.heldSwitch.${heldSwitch.sport}`, { game: matchupLabel(heldGame) })}
+					</PopupStatusNotice>
 				)}
 			</NoticeReveal>
 
