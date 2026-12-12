@@ -11,17 +11,17 @@ describe('the hero runs the extension', () => {
 	it('draws three live cards and then switches the tab on its own', () => {
 		cy.visit('/');
 
-		cy.get('.browser-popup .game-card').should('have.length', 3);
-		cy.get('.browser-popup .game-card').first().should('be.visible');
+		cy.get('#hero .browser-popup .game-card').should('have.length', 3);
+		cy.get('#hero .browser-popup .game-card').first().should('be.visible');
 
-		cy.get('.browser-popup .game-card').each($card => {
+		cy.get('#hero .browser-popup .game-card').each($card => {
 			expect($card.text(), 'card rendered a score').to.match(/\d/);
 		});
 
-		cy.get('.browser-caption').should('not.be.empty');
+		cy.get('#hero .browser-caption').should('not.be.empty');
 
-		cy.get('.browser-caption').invoke('text').then(opening => {
-			cy.get('.browser-caption', { timeout: 20000 })
+		cy.get('#hero .browser-caption').invoke('text').then(opening => {
+			cy.get('#hero .browser-caption', { timeout: 20000 })
 				.should($caption => {
 					expect($caption.text(), 'the caption announced a switch').to.not.equal(opening);
 				});
@@ -30,14 +30,36 @@ describe('the hero runs the extension', () => {
 
 	it('speaks the language of the page it is on', () => {
 		cy.visit('/');
-		cy.get('.browser-popup .popup-section-title').first().invoke('text').then(english => {
+		cy.get('#hero .browser-popup .popup-section-title').first().invoke('text').then(english => {
 			expect(english.trim(), 'the English popup has a section title').to.have.length.greaterThan(0);
 
 			cy.visit('/de/');
-			cy.get('.browser-popup .popup-section-title').first().invoke('text').then(german => {
+			cy.get('#hero .browser-popup .popup-section-title').first().invoke('text').then(german => {
 				expect(german.trim(), 'the German page did not fall back to English').to.not.equal(english);
 			});
 		});
+	});
+});
+
+describe('the Standby Stream demo', () => {
+	it('cuts to the highlight show when every game goes dead, then back to a game', () => {
+		cy.visit('/');
+		cy.get('#standby .standby-demo').scrollIntoView();
+
+		cy.get('#standby .browser-popup .game-card').should('have.length', 3);
+		cy.get('#standby .browser-tab').should('have.length', 4);
+		cy.get('#standby .browser-tab').last().should('not.have.attr', 'aria-current');
+
+		cy.get('#standby .standby-ad .standby-ad-beat', { timeout: 5000 }).should('have.length', 3);
+		cy.get('#standby .browser-tab').last().should('not.have.attr', 'aria-current');
+
+		cy.get('#standby .browser-tab').last({ timeout: 15000 }).should('have.attr', 'aria-current', 'true');
+		cy.get('#standby .standby-ad').should('not.exist');
+		cy.get('#standby .standby-notice').should('have.class', 'is-shown');
+
+		cy.get('#standby .browser-tab').last({ timeout: 10000 }).should('not.have.attr', 'aria-current');
+		cy.get('#standby .browser-tab[aria-current="true"]').should('have.length', 1);
+		cy.get('#standby .standby-notice').should('not.have.class', 'is-shown');
 	});
 });
 

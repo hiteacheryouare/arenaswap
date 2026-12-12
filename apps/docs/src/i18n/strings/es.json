@@ -200,11 +200,37 @@
 		},
 		"standby": {
 			"title": "¿Nada emocionante? Aquí estamos.",
-			"copy": "Cuando todos los partidos caen por debajo del PowerScore que fijaste, ArenaSwap cambia a una pestaña que tú eliges, como un programa previo al partido o un canal de resúmenes.",
-			"threshold": "Standby por debajo de {score}",
-			"onStandby": "En tu pestaña de standby",
-			"backToGame": "De vuelta al partido",
-			"label": "Tres partidos caen por debajo de la línea de Standby Stream. ArenaSwap pasa a tu pestaña de standby y luego vuelve al partido que la supera."
+			"copy": "Apunta tu Standby Stream a un programa de resúmenes, un programa previo al partido o un canal que salta de partido en partido, y ArenaSwap te lleva ahí en los comerciales, el medio tiempo y las palizas, y te regresa cuando un partido se pone bueno.",
+			"browserLabel": "Un navegador con tres partidos y un programa de resúmenes abiertos, con ArenaSwap funcionando",
+			"tabTitle": "Resúmenes",
+			"captionWatching": "Estás viendo {game}.",
+			"captionCommercial": "Todos los partidos están en comerciales. ArenaSwap te pasó de {game} a {tab}.",
+			"captionHalftime": "Todos los partidos están en el medio tiempo. ArenaSwap te pasó de {game} a {tab}.",
+			"captionBlowout": "Todos los partidos son una paliza. ArenaSwap te pasó de {game} a {tab}.",
+			"captionBack": "{game} se está poniendo emocionante. ArenaSwap te regresó de {tab} a {game}.",
+			"ads": {
+				"betting": {
+					"label": "Un anuncio falso de un sitio de apuestas escandaloso y exagerado.",
+					"card1": "¡¡¡REGÍSTRATE YA!!!",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "GRATIS* BONO* TODO*",
+					"fine": "*Gratis significa cobro mensual. Bono significa una calcomanía. Todo excluye todo. Nulo donde aplique la gravedad. Los momios son una corazonada. Tu primera apuesta es nuestra segunda apuesta. Al leer esto nos debes una cabra. Términos sujetos a los términos de estos términos."
+				},
+				"tickets": {
+					"label": "Un anuncio falso de un revendedor que sostiene letreros de cartón escritos a mano afuera de un estadio, minutos antes de que empiece el partido.",
+					"card1": "¿Boletos?",
+					"card2": "De los buenos. Creo.",
+					"card3": "Arranca en 5. Sube el precio.",
+					"fine": "Solo efectivo. Sin nombres."
+				},
+				"fluid": {
+					"label": "Un anuncio falso de líquido de direccionales para camionetas de uso rudo.",
+					"card1": "¿Direccionales lentas?",
+					"card2": "TORQUE-ALL HD",
+					"card3": "Líquido de direccionales para camionetas del tamaño de los sentimientos.",
+					"fine": "Uso rudo. Muy rudo."
+				}
+			}
 		},
 		"free": {
 			"title": "Gratis. Privado. Abierto.",

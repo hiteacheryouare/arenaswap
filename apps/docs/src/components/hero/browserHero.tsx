@@ -7,6 +7,8 @@ import { PopupHeader, PopupSectionTitle } from '@arenaswap/ui/src/components/pop
 import { useT } from '@arenaswap/ui/src/components/i18nContext';
 import useReorderGlide from '@arenaswap/ui/src/components/useReorderGlide';
 import { TranslationContext, islandTranslator, tokenize } from '../../i18n/islandStrings';
+import BrowserChrome from './browserChrome';
+import HeroTabSlot, { tabSlotLabel } from './heroTabSlot';
 import { heroGames, heroTickCount, heroTickMs } from './heroGames';
 import { cooldownTicks, openingIndex, reducedMotionTick, replayThrough, scoreBoardAt, shouldSwitch } from './heroTimeline';
 import type { HeroSwitch } from './heroTimeline';
@@ -15,14 +17,6 @@ const base = import.meta.env.BASE_URL;
 const emptyLeagueLogos = {} as Record<LeagueId, string>;
 const noFavorites = new Set<string>();
 const noop = () => {};
-
-const HeroTabSlot = ({ label }: { label: string }) => (
-	<div className='game-card-tab-assign' data-card-control='true'>
-		<select className='form-control form-control-sm' value={label} disabled aria-label={label} onChange={noop}>
-			<option>{label}</option>
-		</select>
-	</div>
-);
 
 export interface HeroStrings {
 	browserLabel: string;
@@ -153,47 +147,15 @@ const HeroWindow = ({ copy }: { copy: HeroStrings }) => {
 		<div className='browser-hero' ref={rootRef}>
 			<div className='browser' role='group' aria-label={copy.browserLabel} data-bs-theme='dark'>
 
-				<div className='browser-titlebar'>
-					<span className='browser-lights' aria-hidden='true'><i /><i /><i /></span>
-					<div className='browser-tabs'>
-						{heroGames.map((script, index) => (
-							<span
-								key={script.base.id}
-								className={`browser-tab${index === onScreenIndex ? ' is-active' : ''}`}
-								aria-current={index === onScreenIndex ? 'true' : undefined}
-							>
-								<Crest logo={`${base}images/leagues/${script.base.league}.png`} abbreviation='' icon='bi-globe2' className='browser-tab-favicon' />
-								<span className='browser-tab-title'>{script.tabTitle}</span>
-								<span className='browser-tab-close' aria-hidden='true'><i className='bi bi-x-lg' /></span>
-								<span className='browser-tab-flare' aria-hidden='true' />
-							</span>
-						))}
-						<span className='browser-newtab' aria-hidden='true'><i className='bi bi-plus-lg' /></span>
-					</div>
-				</div>
-
-				<div className='browser-toolbar'>
-					<span className='browser-nav' aria-hidden='true'>
-						<i className='bi bi-arrow-left' />
-						<i className='bi bi-arrow-right' />
-						<i className='bi bi-arrow-clockwise' />
-					</span>
-					<span className='browser-omnibox'>
-						<i className='bi bi-sliders2 browser-omnibox-info' aria-hidden='true' />
-						<span className='browser-omnibox-url'>
-							{onScreen.tabHost}<span className='browser-omnibox-path'>/watch/live</span>
-						</span>
-						<i className='bi bi-star browser-omnibox-star' aria-hidden='true' />
-					</span>
-					<span className='browser-toolbar-end' aria-hidden='true'>
-						<i className='bi bi-puzzle' />
-						<span className='browser-extension'>
-							<img src={`${base}images/icon_white_on_transparent.svg`} alt='' />
-						</span>
-						<span className='browser-avatar' />
-						<i className='bi bi-three-dots-vertical' />
-					</span>
-				</div>
+				<BrowserChrome
+					host={onScreen.tabHost}
+					tabs={heroGames.map((script, index) => ({
+						key: script.base.id,
+						title: script.tabTitle,
+						active: index === onScreenIndex,
+						favicon: <Crest logo={`${base}images/leagues/${script.base.league}.png`} abbreviation='' icon='bi-globe2' className='browser-tab-favicon' />,
+					}))}
+				/>
 
 				<div className='browser-viewport'>
 					{heroGames.map((script, index) => (
@@ -236,7 +198,7 @@ const HeroWindow = ({ copy }: { copy: HeroStrings }) => {
 								onOpenGameDetail={noop}
 								interactive={false}
 								bettingPrefs={{ bettingEnabled: false }}
-								tabSlot={<HeroTabSlot label={copy.tabLabel.split('{number}').join(String(entry.index + 1)).split('{host}').join(heroGames[entry.index].tabHost)} />}
+								tabSlot={<HeroTabSlot label={tabSlotLabel(copy.tabLabel, entry.index + 1, heroGames[entry.index].tabHost)} />}
 								leagueSlot={<LeagueMark league={entry.game.league} logos={emptyLeagueLogos} />}
 							/>
 						</div>

@@ -200,11 +200,37 @@
 		},
 		"standby": {
 			"title": "盛り上がる試合がない？ お任せを。",
-			"copy": "すべての試合が設定したPowerScoreを下回ると、ArenaSwapは試合前番組やハイライト配信など、選んだタブに切り替えます。",
-			"threshold": "{score}未満でStandby",
-			"onStandby": "スタンバイタブを表示中",
-			"backToGame": "試合に戻る",
-			"label": "3試合がStandby Streamのラインを下回る。ArenaSwapはスタンバイタブに移り、ラインを超えた試合へ戻ります。"
+			"copy": "Standby Streamには、ハイライト番組や試合前番組、試合を次々に回るチャンネルを設定できます。CM中、ハーフタイム、大差の試合ではArenaSwapがそこへ切り替え、試合が盛り上がったら元に戻します。",
+			"browserLabel": "3試合とハイライト番組を開いたブラウザで、ArenaSwapが動作中",
+			"tabTitle": "ハイライト",
+			"captionWatching": "{game}を視聴中です。",
+			"captionCommercial": "全試合がCM中です。ArenaSwapが{game}から{tab}に切り替えました。",
+			"captionHalftime": "全試合がハーフタイムです。ArenaSwapが{game}から{tab}に切り替えました。",
+			"captionBlowout": "全試合が大差の展開です。ArenaSwapが{game}から{tab}に切り替えました。",
+			"captionBack": "{game}が盛り上がってきました。ArenaSwapが{tab}から{game}に戻しました。",
+			"ads": {
+				"betting": {
+					"label": "派手で大げさなベッティングサイトの偽広告。",
+					"card1": "今すぐ登録！！！",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "無料*ボーナス*なんでも*",
+					"fine": "*無料とは毎月請求のこと。ボーナスとはシールのこと。なんでもは、なんでも除く。重力のある場所では無効。オッズは気分。初回ベットは当社の2回目ベット。これを読んだ時点でヤギ1頭の借りです。規約は本規約の規約に従う。"
+				},
+				"tickets": {
+					"label": "スタジアムの外で、試合開始の数分前に手書きの段ボール看板を掲げるダフ屋の偽広告。",
+					"card1": "チケットあるよ",
+					"card2": "本物。たぶん。",
+					"card3": "あと5分で開始。値上がり中。",
+					"fine": "現金のみ。名前は聞くな。"
+				},
+				"fluid": {
+					"label": "大型ピックアップトラック向けウインカー液の偽広告。",
+					"card1": "ウインカーが遅い？",
+					"card2": "TORQUE-ALL HD",
+					"card3": "気持ちくらいデカいトラック用ウインカー液。",
+					"fine": "ヘビーデューティー。かなり重い。"
+				}
+			}
 		},
 		"free": {
 			"title": "無料。プライベート。オープン。",

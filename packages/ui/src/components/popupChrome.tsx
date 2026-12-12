@@ -107,6 +107,13 @@ export const PopupSectionTitle = ({ children, first, action }: { children: strin
 	</div>
 );
 
+export const PopupStatusNotice = ({ icon, children, testId }: { icon: string; children: ReactNode; testId?: string }) => (
+	<div className='alert popup-notice theme-info align-items-center gap-3' role='status' data-testid={testId}>
+		<i className={`bi ${icon} popup-notice-icon flex-shrink-0`} aria-hidden='true' />
+		<span>{children}</span>
+	</div>
+);
+
 export const LeagueSectionHeader = ({ league, logos }: { league: LeagueId; logos: LeagueLogoMap }) => {
 	const theme = useDocumentTheme();
 	const logoUrl = resolveLeagueLogoUrl(league, logos[league], theme);

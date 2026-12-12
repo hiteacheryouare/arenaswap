@@ -200,11 +200,37 @@
 		},
 		"standby": {
 			"title": "Nichts los? Wir springen ein.",
-			"copy": "Fällt jedes Spiel unter den PowerScore, den du festgelegt hast, wechselt ArenaSwap zu einem Tab deiner Wahl, etwa einer Vorberichtssendung oder einem Highlight-Feed.",
-			"threshold": "Standby unter {score}",
-			"onStandby": "Auf deinem Standby-Tab",
-			"backToGame": "Zurück zum Spiel",
-			"label": "Drei Spiele fallen unter die Linie von Standby Stream. ArenaSwap wechselt zu deinem Standby-Tab und dann zurück zum Spiel, das darüber steigt."
+			"copy": "Richte deinen Standby Stream auf eine Highlight-Show, eine Vorberichtssendung oder einen Konferenz-Kanal aus, und ArenaSwap bringt dich bei Werbepausen, zur Halbzeit und bei Kantersiegen dorthin, dann zurück, sobald ein Spiel heiß wird.",
+			"browserLabel": "Ein Browser mit drei Spielen und einer Highlight-Show, in dem ArenaSwap läuft",
+			"tabTitle": "Highlights",
+			"captionWatching": "Du schaust {game}.",
+			"captionCommercial": "Alle Spiele sind in der Werbepause. ArenaSwap hat dich von {game} zu {tab} gebracht.",
+			"captionHalftime": "Bei allen Spielen ist Halbzeit. ArenaSwap hat dich von {game} zu {tab} gebracht.",
+			"captionBlowout": "Alle Spiele sind entschieden. ArenaSwap hat dich von {game} zu {tab} gebracht.",
+			"captionBack": "{game} wird heiß. ArenaSwap hat dich von {tab} zurück zu {game} gebracht.",
+			"ads": {
+				"betting": {
+					"label": "Eine Fake-Werbung für eine laute, maßlos übertriebene Wettseite.",
+					"card1": "JETZT ANMELDEN!!!",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "GRATIS* BONUS* ALLES*",
+					"fine": "*Gratis heißt monatlich abgebucht. Bonus heißt ein Aufkleber. Alles schließt alles aus. Ungültig, wo die Schwerkraft gilt. Quoten sind ein Gefühl. Deine erste Wette ist unsere zweite Wette. Mit dem Lesen schuldest du uns eine Ziege. Bedingungen vorbehaltlich der Bedingungen dieser Bedingungen."
+				},
+				"tickets": {
+					"label": "Eine Fake-Werbung für einen Kartenhändler, der kurz vor Spielbeginn vor dem Stadion handgemalte Pappschilder hochhält.",
+					"card1": "Tickets gefällig?",
+					"card2": "Echte. Wahrscheinlich.",
+					"card3": "Anpfiff in 5. Preis steigt.",
+					"fine": "Nur bar. Keine Namen."
+				},
+				"fluid": {
+					"label": "Eine Fake-Werbung für Blinkerwasser für schwere Pickups.",
+					"card1": "Blinker lahm?",
+					"card2": "TORQUE-ALL HD",
+					"card3": "Blinkerwasser für Trucks so groß wie Gefühle.",
+					"fine": "Für harte Jobs. Sehr hart."
+				}
+			}
 		},
 		"free": {
 			"title": "Gratis. Privat. Offen.",

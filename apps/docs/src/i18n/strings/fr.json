@@ -200,11 +200,37 @@
 		},
 		"standby": {
 			"title": "Rien d'excitant ? On gère.",
-			"copy": "Quand tous les matchs passent sous le PowerScore que tu as fixé, ArenaSwap bascule sur un onglet de ton choix, comme une émission d'avant-match ou un flux de temps forts.",
-			"threshold": "Standby sous {score}",
-			"onStandby": "Sur ton onglet de standby",
-			"backToGame": "Retour au match",
-			"label": "Trois matchs passent sous la ligne de Standby Stream. ArenaSwap bascule sur ton onglet de standby, puis revient au match qui repasse au-dessus."
+			"copy": "Oriente ton Standby Stream vers une émission de temps forts, une émission d'avant-match ou une chaîne qui zappe d'un match à l'autre, et ArenaSwap t'y emmène pendant les pubs, à la mi-temps et dans les matchs pliés, puis te ramène quand un match s'emballe.",
+			"browserLabel": "Un navigateur avec trois matchs et une émission de temps forts ouverts, et ArenaSwap en marche",
+			"tabTitle": "Temps forts",
+			"captionWatching": "Tu regardes {game}.",
+			"captionCommercial": "Tous les matchs sont en pub. ArenaSwap t'a fait passer de {game} à {tab}.",
+			"captionHalftime": "Tous les matchs sont à la mi-temps. ArenaSwap t'a fait passer de {game} à {tab}.",
+			"captionBlowout": "Tous les matchs sont pliés. ArenaSwap t'a fait passer de {game} à {tab}.",
+			"captionBack": "{game} s'emballe. ArenaSwap t'a fait repasser de {tab} à {game}.",
+			"ads": {
+				"betting": {
+					"label": "Fausse pub pour un site de paris bruyant et outrancier.",
+					"card1": "INSCRIS-TOI MAINTENANT !!!",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "BONUS* GRATUIT* TOUT*",
+					"fine": "*Gratuit veut dire facturé chaque mois. Bonus veut dire un autocollant. Tout exclut tout. Nul là où s'applique la gravité. Les cotes, c'est une impression. Ton premier pari est notre deuxième pari. En lisant ceci, tu nous dois une chèvre. Conditions soumises aux conditions de ces conditions."
+				},
+				"tickets": {
+					"label": "Fausse pub pour un revendeur de billets qui brandit des pancartes en carton écrites à la main devant un stade, quelques minutes avant le coup d'envoi.",
+					"card1": "Des billets ?",
+					"card2": "Des vrais. Sûrement.",
+					"card3": "Coup d'envoi dans 5. Prix en hausse.",
+					"fine": "Cash seulement. Pas de noms."
+				},
+				"fluid": {
+					"label": "Fausse pub pour du liquide de clignotant pour pick-up grande puissance.",
+					"card1": "Clignotant paresseux ?",
+					"card2": "TORQUE-ALL HD",
+					"card3": "Liquide de clignotant pour pick-up grands comme des sentiments.",
+					"fine": "Usage intensif. Très intensif."
+				}
+			}
 		},
 		"free": {
 			"title": "Gratuit. Privé. Ouvert.",
