@@ -31,12 +31,16 @@
 			vertical-align: middle;
 		}
 
+		thead td,
+		thead th {
+			border-bottom-color: var(--as-border-color);
+		}
+
 		thead th {
 			font-weight: 600;
 			color: var(--as-fg-3);
 			text-align: center;
 			line-height: 1.25;
-			border-bottom-color: var(--as-border-color);
 
 			&.is-arenaswap {
 				color: var(--as-fg-body);
