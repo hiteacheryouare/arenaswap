@@ -119,3 +119,52 @@ for clip in "${multiview[@]}"; do
 
 	printf '%-15s %7s  %s\n' "$name" "$(du -h "multiview/$name.mp4" | cut -f1)" "$file"
 done
+
+# The home page's Standby Stream demo: a studio show for the standby tab and a halftime band, cut to
+# the demo window's 15:8.
+#
+# The studio window is the 4.5 s of FOX's MLB Whiparound where the camera is locked off, because the
+# set's own logos are painted out with fixed patches and a moving camera would slide them off their
+# marks. The three desk screens are covered with a copy of the centre screen whose logo has been
+# cloned over with the dot field beside it, the FOX marks on the mugs and the back doors are blurred,
+# and the crop takes the top logo and the corner watermark. Re-check every patch by eye if the window
+# or the crop moves.
+mkdir -p standby
+
+studio_file='Dontrelle_Willis_on_AL_title_contenders_and_Kris_Bryant%27s_role_in_Chicago%27s_lineup_-_MLB_WHIPAROUND.webm'
+studio_src="$work/standby-studio.webm"
+curl -sSfL -A "$ua" -o "$studio_src" "$commons/transcoded/5/5f/$studio_file/$studio_file.480p.vp9.webm"
+
+ffmpeg -nostdin -hide_banner -loglevel error -ss 11 -i "$studio_src" -frames:v 1 -filter_complex "
+	[0]split=3[base][a][b];
+	[a]crop=24:92:424:278,split=2[r1][r3];
+	[b]crop=24:92:424:278,hflip[r2];
+	[base][r1]overlay=348:278[x1];[x1][r2]overlay=372:278[x2];[x2][r3]overlay=396:278[x3];
+	[x3]split[y0][y1];[y1]crop=80:28:346:314[mid];[y0][mid]overlay=346:370,crop=238:132:265:269" \
+	-y "$work/standby-panel.png"
+
+ffmpeg -nostdin -hide_banner -loglevel error -ss 9 -t 4.5 -i "$studio_src" -i "$work/standby-panel.png" -an -filter_complex "
+	[1]split=3[centre][left0][right0];[left0]scale=222:122[left];[right0]scale=206:116[right];
+	[0]split=6[v][m1][m2][m3][d1][d2];
+	[m1]crop=18:16:224:222,gblur=sigma=3[b1];[m2]crop=18:16:370:215,gblur=sigma=3[b2];[m3]crop=18:16:649:224,gblur=sigma=3[b3];
+	[d1]crop=28:14:109:154,gblur=sigma=3[b4];[d2]crop=28:14:153:154,gblur=sigma=3[b5];
+	[v][centre]overlay=265:269[p1];[p1][left]overlay=0:288[p2];[p2][right]overlay=542:286[p3];
+	[p3][b1]overlay=224:222[p4];[p4][b2]overlay=370:215[p5];[p5][b3]overlay=649:224[p6];
+	[p6][b4]overlay=109:154[p7];[p7][b5]overlay=153:154,crop=720:384:80:95,setsar=1,fps=24" \
+	-c:v libx264 -profile:v high -pix_fmt yuv420p -crf 30 -preset veryslow -movflags +faststart \
+	-y standby/studio.mp4
+
+halftime_file='Centennial_Band_Show_-_Halftime_show.webm'
+halftime_src="$work/standby-halftime.webm"
+curl -sSfL -A "$ua" -o "$halftime_src" "$commons/transcoded/9/97/$halftime_file/$halftime_file.480p.vp9.webm"
+
+ffmpeg -nostdin -hide_banner -loglevel error -ss 180 -t 4 -i "$halftime_src" -an \
+	-vf "crop=854:455:0:10,scale=720:384,setsar=1,fps=24" \
+	-c:v libx264 -profile:v high -pix_fmt yuv420p -crf 30 -preset veryslow -movflags +faststart \
+	-y standby/halftime.mp4
+
+for name in studio halftime; do
+	ffmpeg -nostdin -hide_banner -loglevel error \
+		-i "standby/$name.mp4" -frames:v 1 -vf "scale=480:-2" -q:v 6 -y "standby/$name.jpg"
+	printf '%-15s %7s\n' "standby/$name" "$(du -h "standby/$name.mp4" | cut -f1)"
+done
