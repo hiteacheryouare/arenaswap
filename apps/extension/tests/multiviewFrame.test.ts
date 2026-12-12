@@ -85,9 +85,10 @@ afterEach(() => {
 });
 
 describe('a frame whose top origin is hidden', () => {
-	test('never touches its video when Multiview does not answer', async () => {
+	test('asks once the moment it loads and never touches its video when Multiview does not answer', async () => {
 		const { listeners, video, sendMessage } = setup({ ancestorOrigins: [] });
 		await run();
+		expect(sendMessage).toHaveBeenCalledTimes(1);
 		jest.advanceTimersByTime(1000);
 		await drain();
 
@@ -95,13 +96,6 @@ describe('a frame whose top origin is hidden', () => {
 		expect(listeners.size).toBe(0);
 		expect(jest.getTimerCount()).toBe(0);
 		expect(video.volume).toBe(1);
-	});
-
-	test('asks the moment it loads, before any timer runs', async () => {
-		const { sendMessage } = setup({ ancestorOrigins: [] });
-		await run();
-
-		expect(sendMessage).toHaveBeenCalledTimes(1);
 	});
 
 	test('keeps asking when Multiview has not placed it yet, then silences it once told to', async () => {

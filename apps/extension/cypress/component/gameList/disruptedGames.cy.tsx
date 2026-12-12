@@ -89,13 +89,6 @@ describe('games that are over for today without an ordinary result', () => {
 		cy.get('.game-detail-score-value').should('not.exist');
 	});
 
-	it('a suspended game keeps its score and where it stopped, with no loser', () => {
-		mountCard(suspended);
-		cy.get('.final-status-label').should('have.text', en.gameCard.suspended);
-		cy.get('.game-score-value.is-loser').should('not.exist');
-		cy.contains('.game-period', 'Inn 7').should('be.visible');
-	});
-
 	it('a forfeit names the winner the scoreline would have got wrong', () => {
 		mountCard(forfeit);
 		cy.get('.final-status-label').should('have.text', en.gameCard.forfeit);
@@ -110,7 +103,12 @@ describe('games that are over for today without an ordinary result', () => {
 		cy.get('.pre-game-vs').should('be.visible');
 	});
 
-	it('an abandoned match keeps its score and the minute it stopped, with no loser', () => {
+	it('a game stopped mid-play keeps its score and where it stopped, with no loser', () => {
+		mountCard(suspended);
+		cy.get('.final-status-label').should('have.text', en.gameCard.suspended);
+		cy.get('.game-score-value.is-loser').should('not.exist');
+		cy.contains('.game-period', 'Inn 7').should('be.visible');
+
 		mountCard(abandoned);
 		cy.get('.final-status-label').should('have.text', en.gameCard.abandoned);
 		cy.get('.game-score-value').should('have.length', 2);

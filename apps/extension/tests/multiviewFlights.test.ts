@@ -15,17 +15,11 @@ const pathEnds = (path: string) => {
 };
 
 describe('multiview flights', () => {
-	test('the margins two boxes leave are the strips above and below them', () => {
+	test('the margins two boxes leave are the strips above and below them, a filled grid leaves none, and no boxes leave the whole window open', () => {
 		const bands = openBands(page, twoBoxes);
 		expect(bands.map(band => band.outer)).toEqual(['top', 'bottom']);
 		expect(bands[0].height).toBe(228);
-	});
-
-	test('a grid that fills the window leaves no margin wide enough to fly along', () => {
 		expect(openBands(page, fiveBoxes)).toEqual([]);
-	});
-
-	test('with no boxes, the whole window is open', () => {
 		expect(openBands(page, null).map(band => band.outer)).toEqual(['top', 'bottom', 'left', 'right']);
 	});
 
@@ -57,14 +51,20 @@ describe('multiview flights', () => {
 		}
 	});
 
-	test('corners are cut by no more than their rounding, so the line runs straight between turns', () => {
-		const path = angularPath([{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }]);
-		expect(path).toBe('M 0.0 0.0 L 92.0 0.0 Q 100.0 0.0 100.0 8.0 L 100.0 100.0');
-	});
+	test('rounds each turn by the nominal radius, or by half the gap to its neighbours when they are closer', () => {
+		const numbersOf = (path: string) => path.match(/-?\d+(\.\d+)?/g)!.map(Number);
+		const distance = (a: flightPoint, b: flightPoint) => Math.hypot(a.x - b.x, a.y - b.y);
+		const spacious = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }];
+		const cramped = [{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }];
 
-	test('a turn too close to the next one is rounded by half the gap rather than overshooting it', () => {
-		const path = angularPath([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }]);
-		expect(path).toBe('M 0.0 0.0 L 5.0 0.0 Q 10.0 0.0 10.0 5.0 L 10.0 10.0');
+		for (const [points, cut] of [[spacious, 8], [cramped, 5]] as const) {
+			const [startX, startY, beforeX, beforeY, controlX, controlY, afterX, afterY, endX, endY] = numbersOf(angularPath(points, 8));
+			expect({ x: startX, y: startY }).toEqual(points[0]);
+			expect({ x: endX, y: endY }).toEqual(points[2]);
+			expect({ x: controlX, y: controlY }).toEqual(points[1]);
+			expect(distance({ x: beforeX!, y: beforeY! }, points[1]!)).toBeCloseTo(cut, 6);
+			expect(distance({ x: afterX!, y: afterY! }, points[1]!)).toBeCloseTo(cut, 6);
+		}
 	});
 
 	test('when the boxes fill the window, every flight still comes in and goes out of sight', () => {

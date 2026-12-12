@@ -35,14 +35,11 @@ describe('Custom scoring, one mode per league', () => {
 		enabledLeagues: ['nba', 'nfl', 'mlb'] as LeagueId[],
 	});
 
-	test('scores each game in the mode its league was given, and the rest in Classic', () => {
+	test('scores each league in its own mode, with a Fantasy league\'s game as Classic when none of the user\'s players are in it', () => {
 		const receiver = { id: 'wr', name: 'Receiver', side: 'home' as const, position: 'WR' as const };
 		expect(score(rout, custom).modeId).toBe('blowouts');
 		expect(score(nflOneScore, custom, { fantasy: [receiver] }).modeId).toBe('fantasy');
 		expect(score(mlbTied, custom).modeId).toBe('classic');
-	});
-
-	test('scores a Fantasy league\'s game as Classic when none of the user\'s players are in it', () => {
 		const classic = scoringPrefs({ scoringMode: 'classic' });
 		expect(score(nflOneScore, custom).modeId).toBe('classic');
 		expect(score(nflOneScore, custom).total).toBe(score(nflOneScore, classic).total);
@@ -54,13 +51,10 @@ describe('Custom scoring, one mode per league', () => {
 		expect(score(mlbTied, custom).total).toBe(score(mlbTied, classic).total);
 	});
 
-	test('lists only the modes an enabled league actually uses', () => {
+	test('lists only the modes an enabled league actually uses, and ignores the per-league table unless Custom is chosen', () => {
 		expect(modesInUse(custom)).toEqual(['classic', 'blowouts', 'fantasy']);
 		expect(modesInUse({ ...custom, enabledLeagues: ['nba'] as LeagueId[] })).toEqual(['blowouts']);
 		expect(modesInUse({ ...custom, scoringMode: 'fantasy' })).toEqual(['fantasy']);
-	});
-
-	test('ignores the per-league table unless Custom is chosen', () => {
 		expect(resolveModeForGame({ scoringMode: 'blowouts', leagueModes: { nba: 'fantasy' } }, rout)).toBe('blowouts');
 	});
 
@@ -72,13 +66,10 @@ describe('Custom scoring, one mode per league', () => {
 });
 
 describe('scoring settings read back from sync storage', () => {
-	test('drops a league or a mode it does not know, keeping the rest of the table', () => {
+	test('drops a league or a mode it does not know, and falls back to Classic for a mode name from another version', () => {
 		const prefs = normalizeUserPreferences({ scoringMode: 'custom', leagueModes: { nba: 'blowouts', xfl: 'classic', nfl: 'chaos' } });
 		expect(prefs.scoringMode).toBe('custom');
 		expect(prefs.leagueModes).toEqual({ nba: 'blowouts' });
-	});
-
-	test('falls back to Classic for a mode name from a future or past version', () => {
 		expect(normalizeUserPreferences({ scoringMode: 'drama' }).scoringMode).toBe('classic');
 	});
 
@@ -87,18 +78,14 @@ describe('scoring settings read back from sync storage', () => {
 		expect(prefs.modeDisabledSignals).toEqual({ fantasy: ['exposure'] });
 	});
 
-	test('keeps a fantasy rule inside its bounds and the Fantasy blend inside 0 to 100', () => {
+	test('keeps a fantasy rule inside its bounds, the Fantasy blend inside 0 to 100, and discards an out-of-range rule outright', () => {
 		const prefs = normalizeUserPreferences({
 			fantasyBlend: 140,
 			fantasyScoring: { football: { passingTouchdowns: 6, receptions: 0.5, madeUpRule: 3 }, hockey: { goals: '3' } },
 		});
 		expect(prefs.fantasyBlend).toBe(100);
 		expect(prefs.fantasyScoring).toEqual({ football: { passingTouchdowns: 6, receptions: 0.5 } });
-	});
-
-	test('discards an out-of-range rule outright rather than clamping it to the bound', () => {
-		const prefs = normalizeUserPreferences({ fantasyScoring: { football: { passingTouchdowns: 12 } } });
-		expect(prefs.fantasyScoring).toEqual({});
+		expect(normalizeUserPreferences({ fantasyScoring: { football: { passingTouchdowns: 12 } } }).fantasyScoring).toEqual({});
 	});
 });
 
@@ -107,7 +94,7 @@ const entry = (athleteId: string, overrides: Record<string, unknown> = {}) => ({
 });
 
 describe('a fantasy roster read back from storage', () => {
-	test('keeps the first of a player added twice and drops entries it cannot use', () => {
+	test('keeps the first of a player added twice, drops entries it cannot use, and reads anything that is not a list as an empty roster', () => {
 		const roster = normalizeFantasyRoster([
 			entry('1'),
 			entry('1', { name: 'Duplicate' }),
@@ -120,17 +107,14 @@ describe('a fantasy roster read back from storage', () => {
 		]);
 		expect(roster.map(player => `${player.league}:${player.athleteId}`)).toEqual(['nfl:1', 'nba:5']);
 		expect(roster[0]!.name).toBe('Player 1');
+		expect(normalizeFantasyRoster({ '0': entry('1') })).toEqual([]);
+		expect(normalizeFantasyRoster(undefined)).toEqual([]);
 	});
 
 	test('holds the roster to its limit and a name to sixty characters', () => {
 		const roster = normalizeFantasyRoster(Array.from({ length: fantasyRosterLimit + 10 }, (_, i) => entry(String(i), { name: 'x'.repeat(80) })));
 		expect(roster).toHaveLength(fantasyRosterLimit);
 		expect(roster[0]!.name).toHaveLength(60);
-	});
-
-	test('reads anything that is not a list as an empty roster', () => {
-		expect(normalizeFantasyRoster({ '0': entry('1') })).toEqual([]);
-		expect(normalizeFantasyRoster(undefined)).toEqual([]);
 	});
 
 	test('matches a player to a game by league as well as team id', () => {

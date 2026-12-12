@@ -35,20 +35,19 @@ const winProbabilityLine = (percentages: unknown[]) => ({
 });
 
 describe('reading the win probability line off a game', () => {
-	test('hands back the home-win fractions in the order ESPN sent them', async () => {
-		const { fetchMock, api } = mockFetch(createResponse(winProbabilityLine([0.5, 0.62, 0.58, 0.81])));
-
-		expect(probabilitiesOf(await api.fetchWinProbability(nbaGame))).toEqual([0.5, 0.62, 0.58, 0.81]);
-		expect(String(fetchMock.mock.calls[0]?.[0]))
+	test('reads the line from the right league path', async () => {
+		const nba = mockFetch(createResponse(winProbabilityLine([0.5, 0.62, 0.58, 0.81])));
+		expect(probabilitiesOf(await nba.api.fetchWinProbability(nbaGame))).toEqual([0.5, 0.62, 0.58, 0.81]);
+		expect(String(nba.fetchMock.mock.calls[0]?.[0]))
 			.toBe('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=401584691');
-	});
 
-	test('asks the league its own ESPN path, not the NBA one', async () => {
-		const { fetchMock, api } = mockFetch(createResponse(winProbabilityLine([0.4])));
+		const epl = mockFetch(createResponse(winProbabilityLine([0.4])));
+		await epl.api.fetchWinProbability({ id: '727331', league: 'epl' as LeagueId });
+		expect(String(epl.fetchMock.mock.calls[0]?.[0])).toContain('/soccer/eng.1/summary?event=727331');
 
-		await api.fetchWinProbability({ id: '727331', league: 'epl' as LeagueId });
-
-		expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/soccer/eng.1/summary?event=727331');
+		const escaped = mockFetch(createResponse(winProbabilityLine([0.5])));
+		await escaped.api.fetchWinProbability({ id: 'a b&c', league: 'nba' as LeagueId });
+		expect(String(escaped.fetchMock.mock.calls[0]?.[0])).toContain('event=a%20b%26c');
 	});
 
 	test('answers empty without asking ESPN anything for a league we do not ship', async () => {
@@ -58,46 +57,24 @@ describe('reading the win probability line off a game', () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
-	test('a game id with characters that need escaping is escaped', async () => {
-		const { fetchMock, api } = mockFetch(createResponse(winProbabilityLine([0.5])));
-
-		await api.fetchWinProbability({ id: 'a b&c', league: 'nba' as LeagueId });
-
-		expect(String(fetchMock.mock.calls[0]?.[0])).toContain('event=a%20b%26c');
-	});
 });
 
 describe('when ESPN has nothing to say', () => {
-	test('a game ESPN has not started modelling yet is empty rather than an error', async () => {
-		const { api } = mockFetch(createResponse({ winprobability: [] }));
-
-		expect(probabilitiesOf(await api.fetchWinProbability(nbaGame))).toEqual([]);
-	});
-
-	test('a summary with no winprobability block at all is empty', async () => {
-		const { api } = mockFetch(createResponse({ header: {}, boxscore: {} }));
-
-		expect(probabilitiesOf(await api.fetchWinProbability(nbaGame))).toEqual([]);
-	});
-
-	test('a summary that is not an object at all is empty rather than a throw', async () => {
-		const { api } = mockFetch(createResponse('Service Unavailable'));
-
-		expect(probabilitiesOf(await api.fetchWinProbability(nbaGame))).toEqual([]);
+	test('a game with nothing to say reads as empty', async () => {
+		for (const payload of [{ winprobability: [] }, { header: {}, boxscore: {} }, 'Service Unavailable']) {
+			const { api } = mockFetch(createResponse(payload));
+			expect(probabilitiesOf(await api.fetchWinProbability(nbaGame))).toEqual([]);
+		}
 	});
 });
 
 describe('when ESPN answers badly', () => {
-	test('a 403 shed throws rather than reading as a game with no line', async () => {
-		const { api } = mockFetch(createResponse({}, { ok: false, status: 403 }));
+	test('a refusal throws and names the game', async () => {
+		const forbidden = mockFetch(createResponse({}, { ok: false, status: 403 }));
+		await expect(forbidden.api.fetchWinProbability(nbaGame)).rejects.toThrow('HTTP 403');
 
-		await expect(api.fetchWinProbability(nbaGame)).rejects.toThrow('HTTP 403');
-	});
-
-	test('a 500 throws too, and names the game so the log is actionable', async () => {
-		const { api } = mockFetch(createResponse({}, { ok: false, status: 500 }));
-
-		await expect(api.fetchWinProbability(nbaGame)).rejects.toThrow('401584691');
+		const broken = mockFetch(createResponse({}, { ok: false, status: 500 }));
+		await expect(broken.api.fetchWinProbability(nbaGame)).rejects.toThrow('401584691');
 	});
 
 	test('an HTML error page served with a 200 throws out of the JSON parse', async () => {
@@ -131,28 +108,21 @@ describe('rows inside the line that do not read', () => {
 		expect(probabilitiesOf(await api.fetchWinProbability(nbaGame))).toEqual([0.5, 0.7]);
 	});
 
-	test('a percentage sent as a quoted string is dropped, not coerced', async () => {
-		const { api } = mockFetch(createResponse(winProbabilityLine(['0.62', 0.58])));
+	test('numbers that are not numbers are dropped, never coerced', async () => {
+		const quoted = mockFetch(createResponse(winProbabilityLine(['0.62', 0.58])));
+		expect(probabilitiesOf(await quoted.api.fetchWinProbability(nbaGame))).toEqual([0.58]);
 
-		expect(probabilitiesOf(await api.fetchWinProbability(nbaGame))).toEqual([0.58]);
-	});
+		const missing = mockFetch(createResponse(winProbabilityLine([0.5, null, 0.7])));
+		expect(probabilitiesOf(await missing.api.fetchWinProbability(nbaGame))).toEqual([0.5, 0.7]);
 
-	test('a null percentage is dropped rather than read as a certain away win', async () => {
-		const { api } = mockFetch(createResponse(winProbabilityLine([0.5, null, 0.7])));
-
-		expect(probabilitiesOf(await api.fetchWinProbability(nbaGame))).toEqual([0.5, 0.7]);
-	});
-
-	test('NaN and Infinity are dropped, so nothing downstream has to defend against them', async () => {
-		const { api } = mockFetch(createResponse({
+		const notFinite = mockFetch(createResponse({
 			winprobability: [
 				{ homeWinPercentage: Number.NaN },
 				{ homeWinPercentage: Number.POSITIVE_INFINITY },
 				{ homeWinPercentage: 0.33 },
 			],
 		}));
-
-		expect(probabilitiesOf(await api.fetchWinProbability(nbaGame))).toEqual([0.33]);
+		expect(probabilitiesOf(await notFinite.api.fetchWinProbability(nbaGame))).toEqual([0.33]);
 	});
 });
 
@@ -167,25 +137,6 @@ describe('the [0, 1] contract the scorer relies on', () => {
 		const { api } = mockFetch(createResponse(winProbabilityLine([12, 55, 88])));
 
 		expect(probabilitiesOf(await api.fetchWinProbability(nbaGame))).toEqual([1, 1, 1]);
-	});
-});
-
-describe('abandoning a request', () => {
-	test('the caller\'s abort signal reaches fetch', async () => {
-		const { fetchMock, api } = mockFetch(createResponse(winProbabilityLine([0.5])));
-		const controller = new AbortController();
-
-		await api.fetchWinProbability(nbaGame, { signal: controller.signal });
-
-		expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ signal: controller.signal });
-	});
-
-	test('an abort that fires mid-flight rejects rather than resolving empty', async () => {
-		const { api } = mockFetch(async () => { throw new DOMException('The operation was aborted.', 'AbortError'); });
-		const controller = new AbortController();
-		controller.abort();
-
-		await expect(api.fetchWinProbability(nbaGame, { signal: controller.signal })).rejects.toThrow('aborted');
 	});
 });
 

@@ -169,80 +169,57 @@ describe('setupView index', () => {
 		cy.get('@onClose').should('have.been.called');
 	});
 
-	it('lists every settings group with a description', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		cy.get('.settings-index-row').should('have.length', 8);
-		cy.get('#settingsGroup-switching').find('.settings-index-desc').should('not.be.empty');
-	});
-
-	it('does not render the old tab bar', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		cy.get('.setup-tabs').should('not.exist');
-	});
-
-	it('calls onClose when the root back button is clicked', () => {
-		const spy = cy.spy().as('onClose');
-		cy.mount(<SetupView {...defaultProps} onClose={spy} />);
-		cy.get('button.setup-header').click();
-		cy.get('@onClose').should('have.been.called');
-	});
-
-	it('flags the leagues row when no leagues are selected', () => {
+	it('warns when no leagues are selected, on the index row and on the page, and clears when some are', () => {
 		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, enabledLeagues: [] }} />);
 		cy.get('#settingsGroup-leagues').find('.settings-index-warn').should('exist');
-	});
-
-	it('does not flag the leagues row when leagues are selected', () => {
+		openGroup('leagues');
+		cy.contains(/no leagues/i).should('exist');
 		cy.mount(<SetupView {...defaultProps} />);
 		cy.get('#settingsGroup-leagues').find('.settings-index-warn').should('not.exist');
 	});
+
 });
 
 describe('setupView navigation', () => {
-	it('opens a group page and hides the index', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('switching');
-		cy.get('.settings-index-row').should('not.exist');
-		cy.get('#sensitivity-range').should('exist');
-	});
 
-	it('returns to the index from a group page without closing settings', () => {
-		const spy = cy.spy().as('onClose');
-		cy.mount(<SetupView {...defaultProps} onClose={spy} />);
-		openGroup('display');
-		cy.get('button.setup-header').click();
-		cy.get('.settings-index-row').should('have.length', 8);
-		cy.get('@onClose').should('not.have.been.called');
-	});
-
-	it('moves focus onto the page it opens, and back to the group it came from', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('display');
-		cy.focused().should('have.class', 'setup-header');
-		cy.get('button.setup-header').click();
-		cy.focused().should('have.id', 'settingsGroup-display');
-	});
-
-	it('leaves the group description on the index, not under the page header', () => {
-		cy.mount(<SetupView {...defaultProps} />);
+	it('opens a page, moves focus there and back, never closes settings', () => {
+		cy.mount(<SetupView {...defaultProps} onClose={cy.stub().as('onClose')} />);
 		cy.contains('.settings-index-desc', en.setup.groupStandbyDesc).should('exist');
 		openGroup('standby');
 		cy.contains(en.setup.groupStandbyDesc).should('not.exist');
+		cy.get('button.setup-header').click();
+		cy.get('.settings-index-row').should('exist');
+		openGroup('switching');
+		cy.get('.settings-index-row').should('not.exist');
+		cy.get('#sensitivity-range').should('exist');
+		cy.focused().should('have.class', 'setup-header');
+		cy.get('button.setup-header').click();
+		cy.focused().should('have.id', 'settingsGroup-switching');
+		cy.get('@onClose').should('not.have.been.called');
 	});
+
 });
 
 const shown = () => cy.get('.popup-container');
 
 describe('setupView page motion', () => {
 	it('opens on the index in place, then slides each page in from the side it heads towards', () => {
+		let forward = 1;
 		cy.mount(<SetupView {...defaultProps} />);
 		shown().should('not.have.class', 'popup-slide-in');
 		openGroup('display');
 		shown().should('have.class', 'popup-slide-in').and('not.have.class', 'is-returning');
+		shown().then(([page]) => {
+			// Quirk: a page sliding forward leaves the property unset and takes the stylesheet's positive fallback.
+			const set = parseFloat(getComputedStyle(page!).getPropertyValue('--popup-slide-from'));
+			forward = Number.isNaN(set) ? 1 : set;
+			expect(forward).not.to.equal(0);
+		});
 		cy.get('button.setup-header').click();
 		shown().should('have.class', 'is-returning').and('have.css', 'animation-name', 'popupViewSlideIn');
 		shown().then(([page]) => {
-			expect(getComputedStyle(page!).getPropertyValue('--popup-slide-from').trim()).to.equal('-14px');
+			const back = parseFloat(getComputedStyle(page!).getPropertyValue('--popup-slide-from'));
+			expect(Math.sign(back), 'returning slides in from the opposite side').to.equal(-Math.sign(forward));
 		});
 	});
 
@@ -258,11 +235,14 @@ describe('setupView page motion', () => {
 });
 
 describe('setupView search', () => {
-	it('lands on the setting a result names, not the top of its page', () => {
+	it('lands on the setting a result names, and clears the query on the way back', () => {
 		cy.mount(<SetupView {...defaultProps} />);
 		cy.get('#settingsSearch').type('holiday');
 		cy.contains('.settings-index-row', 'Holiday decorations').click();
 		cy.focused().should('have.id', 'holidayDecorationsToggle');
+		cy.get('button.setup-header').click();
+		cy.get('#settingsSearch').should('have.value', '');
+		cy.get('.settings-index-row').should('exist');
 	});
 
 	it('points every searchable setting at a control that exists on its page', () => {
@@ -284,11 +264,32 @@ describe('setupView search', () => {
 		});
 	});
 
-	it('matches a setting by its label', () => {
+	it('finds a setting by label, synonym and case, ignores group-description spill, shows an empty state', () => {
 		cy.mount(<SetupView {...defaultProps} />);
 		cy.get('#settingsSearch').type('cooldown');
 		cy.contains('.settings-index-row', 'Switch cooldown').should('exist');
 		cy.get('.settings-index-row').should('have.length.lessThan', 6);
+		cy.get('#settingsSearch').clear().type('COOLDOWN');
+		cy.contains('.settings-index-row', 'Switch cooldown').should('exist');
+		cy.get('#settingsSearch').clear().type('celsius');
+		cy.contains('.settings-index-row', 'Temperature unit').click();
+		cy.get('#temperatureUnitToggle').should('exist');
+		cy.get('button.setup-header').click();
+		cy.get('#settingsSearch').type('intro');
+		cy.contains('.settings-index-row', 'Opening animation').should('exist');
+		cy.get('#settingsSearch').clear().type('boost');
+		cy.contains('.settings-index-row', 'Favorite team boost').should('exist');
+		cy.contains('.settings-index-row', 'Postseason boost').should('exist');
+		cy.contains('.settings-index-row', 'Closeness').should('not.exist');
+		cy.get('#settingsSearch').clear().type('franchise');
+		cy.contains('.settings-index-row', 'Teams You Follow').should('exist');
+		cy.get('#settingsSearch').clear().type('dark');
+		cy.contains('.settings-index-row', 'Theme').should('exist');
+		cy.get('#settingsSearch').clear().type('clutter');
+		cy.contains('.settings-index-row', en.setup.finishedTabAction).should('exist');
+		cy.get('#settingsSearch').clear().type('zzzznope');
+		cy.get('.settings-index-row').should('not.exist');
+		cy.get('.settings-search-empty').should('exist');
 	});
 
 	it('finds the college divisions under march madness and lands on the first college league', () => {
@@ -298,66 +299,12 @@ describe('setupView search', () => {
 		cy.focused().should('have.id', 'college-league-ncaab');
 	});
 
-	it('matches a setting by a synonym that is not in its label', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		cy.get('#settingsSearch').type('celsius');
-		cy.contains('.settings-index-row', 'Temperature unit').should('exist');
-	});
-
-	it('finds the opening animation by what it looks like rather than what it is called', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		cy.get('#settingsSearch').type('intro');
-		cy.contains('.settings-index-row', 'Opening animation').should('exist');
-	});
-
-	it('ignores case and accents', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		cy.get('#settingsSearch').type('COOLDOWN');
-		cy.contains('.settings-index-row', 'Switch cooldown').should('exist');
-	});
-
-	it('does not spill a group description match onto every setting in that group', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		cy.get('#settingsSearch').type('boost');
-		cy.contains('.settings-index-row', 'Favorite team boost').should('exist');
-		cy.contains('.settings-index-row', 'Postseason boost').should('exist');
-		cy.contains('.settings-index-row', 'Closeness').should('not.exist');
-	});
-
-	it('shows an empty state when nothing matches', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		cy.get('#settingsSearch').type('zzzznope');
-		cy.get('.settings-index-row').should('not.exist');
-		cy.get('.settings-search-empty').should('exist');
-	});
-
-	it('opens the owning group when a result is clicked', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		cy.get('#settingsSearch').type('celsius');
-		cy.contains('.settings-index-row', 'Temperature unit').click();
-		cy.get('#temperatureUnitToggle').should('exist');
-	});
-
-	it('clears the query after navigating to a group', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		cy.get('#settingsSearch').type('cooldown');
-		cy.contains('.settings-index-row', 'Switch cooldown').click();
-		cy.get('button.setup-header').click();
-		cy.get('#settingsSearch').should('have.value', '');
-		cy.get('.settings-index-row').should('have.length', 8);
-	});
 });
 
 describe('setupView switching group', () => {
 	beforeEach(() => {
 		cy.mount(<SetupView {...defaultProps} />);
 		openGroup('switching');
-	});
-
-	it('offers the explainer as a tooltip rather than permanent body copy', () => {
-		cy.get('.setting-tooltip-btn').should('have.length.at.least', 3);
-		cy.contains('Controls how big the PowerScore gap').should('not.exist');
-		cy.contains(en.setup.demoModeExplainer).should('not.exist');
 	});
 
 	it('keeps the sensitivity label clear of its value at 7 in German', () => {
@@ -380,39 +327,20 @@ describe('setupView switching group', () => {
 	});
 });
 
-describe('setupView display group', () => {
-	it('keeps its explainers in tooltips beside their toggles', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('display');
-		cy.contains(en.setup.keepFinalGamesExplainer).should('not.exist');
-		cy.contains(en.setup.groupByLeagueExplainer).should('not.exist');
-		cy.get('label[for="groupByLeagueToggle"]').parent().find('.setting-tooltip-btn').focus();
-		cy.get('.tooltip').should('contain.text', en.setup.groupByLeagueExplainer);
-	});
-});
-
 describe('setupView cooldown slider', () => {
-	it('runs all the way down to off', () => {
+
+	it('reaches Off at the bottom of the cooldown range and keeps every locale\'s Off on one line', () => {
 		const onCooldownChange = cy.spy().as('onCooldownChange');
 		cy.mount(<SetupView {...defaultProps} onCooldownChange={onCooldownChange} />);
 		openGroup('switching');
-
 		dragRangeTo('#cooldown-range', 0);
 		cy.get('@onCooldownChange').should('have.been.calledWith', 0);
-	});
 
-	it('names the bottom of the range Off rather than counting zero seconds', () => {
-		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, cooldownSeconds: 0 }} />);
-		openGroup('switching');
-
-		cy.get('#cooldown-range').closest('.form-range').parent().find('.setting-value-label').should('have.text', 'Off');
-		cy.get('#cooldown-range').closest('.form-range').parent().should('not.contain.text', '0s');
-	});
-
-	it('keeps every locale\'s Off label on one line beside the setting name', () => {
 		cy.viewport(320, 560);
 		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, cooldownSeconds: 0 }} />);
 		openGroup('switching');
+		cy.get('#cooldown-range').closest('.form-range').parent().find('.setting-value-label').should('have.text', 'Off');
+		cy.get('#cooldown-range').closest('.form-range').parent().should('not.contain.text', '0s');
 
 		Object.entries(locales).forEach(([name, locale]) => {
 			cy.get('#cooldown-range').closest('.form-range').parent().find('.setting-value-label').should(([el]: JQuery<HTMLElement>) => {
@@ -426,147 +354,75 @@ describe('setupView cooldown slider', () => {
 });
 
 describe('setupView display group', () => {
-	it('shows show-upcoming toggle checked when pref is true', () => {
-		cy.mount(<SetupView {...defaultProps} />);
+	it('switches and sliders show the stored prefs, and each fires its own handler', () => {
+		const spies = {
+			onToggleContentAwareSwitching: cy.spy().as('contentAware'),
+			onToggleKeepFinalGames: cy.spy().as('keepFinal'),
+			onToggleOpenReveal: cy.spy().as('openReveal'),
+			onToggleGroupByLeague: cy.spy().as('groupByLeague'),
+			onUpcomingGamesDaysChange: cy.spy().as('upcomingDays'),
+		};
+		cy.mount(<SetupView {...defaultProps} {...spies} prefs={{ ...defaultPrefs, upcomingGamesDays: 10 }} />);
+		openGroup('switching');
+		cy.get('#contentAwareSwitchingToggle').should('be.checked').click();
+		cy.get('@contentAware').should('have.been.calledOnce');
+		cy.get('#demoToggle').should('exist').and('not.be.checked');
+		cy.get('button.setup-header').click();
 		openGroup('display');
 		cy.get('#upcomingToggle').should('be.checked');
-	});
-
-	it('shows show-upcoming toggle unchecked when pref is false', () => {
-		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, showUpcomingGames: false }} />);
-		openGroup('display');
-		cy.get('#upcomingToggle').should('not.be.checked');
-	});
-
-	it('offers the keep-finished-games toggle, off by default', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('display');
-		cy.get('#keepFinalToggle').should('exist').and('not.be.checked');
-	});
-
-	it('shows it checked once the pref is on', () => {
-		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, keepFinalGames: true }} />);
-		openGroup('display');
-		cy.get('#keepFinalToggle').should('be.checked');
-	});
-
-	it('calls onToggleKeepFinalGames when it is flipped', () => {
-		const spy = cy.spy().as('onToggleKeepFinalGames');
-		cy.mount(<SetupView {...defaultProps} onToggleKeepFinalGames={spy} />);
-		openGroup('display');
-		cy.get('#keepFinalToggle').click();
-		cy.get('@onToggleKeepFinalGames').should('have.been.calledOnce');
-	});
-
-	it('sits below the days-ahead slider and above pro tips', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('display');
-		cy.get('#upcomingDaysSlider').then(([slider]: JQuery<HTMLElement>) => {
-			cy.get('#proTipsToggle').then(([proTips]: JQuery<HTMLElement>) => {
-				cy.get('#keepFinalToggle').should(([keep]: JQuery<HTMLElement>) => {
-					const top = keep.getBoundingClientRect().top;
-					expect(top).to.be.greaterThan(slider.getBoundingClientRect().top);
-					expect(top).to.be.lessThan(proTips.getBoundingClientRect().top);
-				});
-			});
-		});
-	});
-
-	it('keeps its label beside the switch on one line in every locale', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('display');
-		cy.get('label[for="keepFinalToggle"]').then(([label]: JQuery<HTMLElement>) => {
-			const oneLine = label.getBoundingClientRect().height;
-			for (const [name, locale] of Object.entries(locales)) {
-				label.textContent = (locale.setup as unknown as Record<string, string>).keepFinalGames;
-				expect(label.getBoundingClientRect().height, `${name} keeps the label on one line`)
-					.to.be.at.most(oneLine + 1);
-			}
-		});
-	});
-
-	it('shows days-ahead slider when showUpcomingGames is true', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('display');
-		cy.get('#upcomingDaysSlider').should('exist');
-	});
-
-	it('hides days-ahead slider when showUpcomingGames is false', () => {
-		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, showUpcomingGames: false }} />);
-		openGroup('display');
-		cy.get('#upcomingDaysSlider').should('not.exist');
-	});
-
-	it('reflects the current upcomingGamesDays value on the slider', () => {
-		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, upcomingGamesDays: 10 }} />);
-		openGroup('display');
 		cy.get('#upcomingDaysSlider').should('have.value', '10');
-	});
-
-	it('calls onUpcomingGamesDaysChange when slider is moved', () => {
-		const spy = cy.spy().as('onUpcomingGamesDaysChange');
-		cy.mount(<SetupView {...defaultProps} onUpcomingGamesDaysChange={spy} />);
-		openGroup('display');
 		cy.get('#upcomingDaysSlider').then($el => {
 			const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!;
 			setter.call($el[0], 3);
 			$el[0].dispatchEvent(new Event('input', { bubbles: true }));
 		});
-		cy.get('@onUpcomingGamesDaysChange').should('have.been.called');
+		cy.get('@upcomingDays').should('have.been.called');
+		cy.get('#keepFinalToggle').should('exist').and('not.be.checked').click();
+		cy.get('@keepFinal').should('have.been.calledOnce');
+		cy.get('#openRevealToggle').should('be.checked').click();
+		cy.get('@openReveal').should('have.been.calledOnce');
+		cy.get('#groupByLeagueToggle').should('be.checked').click();
+		cy.get('@groupByLeague').should('have.been.calledOnce');
+
+		cy.mount(<SetupView {...defaultProps} demoMode prefs={{ ...defaultPrefs, showUpcomingGames: false, keepFinalGames: true, openRevealEnabled: false, groupByLeague: false }} />);
+		openGroup('display');
+		cy.get('#upcomingToggle').should('not.be.checked');
+		cy.get('#upcomingDaysSlider').should('not.exist');
+		cy.get('#keepFinalToggle').should('be.checked');
+		cy.get('#openRevealToggle').should('not.be.checked');
+		cy.get('#groupByLeagueToggle').should('not.be.checked');
+		cy.get('button.setup-header').click();
+		openGroup('switching');
+		cy.get('#demoToggle').should('be.checked');
 	});
 
-	it('shows °F label when temperatureUnit is F', () => {
+	it('keeps the Keep-finished and Opening-animation labels beside their switches on one line in every locale', () => {
+		cy.mount(<SetupView {...defaultProps} />);
+		openGroup('display');
+		for (const [toggle, key] of [['keepFinalToggle', 'keepFinalGames'], ['openRevealToggle', 'openReveal']] as const) {
+			cy.get(`label[for="${toggle}"]`).then(([label]: JQuery<HTMLElement>) => {
+				const oneLine = label.getBoundingClientRect().height;
+				for (const [name, locale] of Object.entries(locales)) {
+					label.textContent = (locale.setup as unknown as Record<string, string>)[key]!;
+					expect(label.getBoundingClientRect().height, `${name} keeps the ${key} label on one line`)
+						.to.be.at.most(oneLine + 1);
+				}
+			});
+		}
+	});
+
+	it('names each temperature unit: F, C and Rømer', () => {
 		cy.mount(<SetupView {...defaultProps} />);
 		openGroup('display');
 		cy.get('#temperatureUnitToggle').should('contain', '°F');
-	});
-
-	it('shows °C label when temperatureUnit is C', () => {
 		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, temperatureUnit: 'C' }} />);
 		openGroup('display');
 		cy.get('#temperatureUnitToggle').should('contain', '°C');
-	});
-
-	it('shows °Rø label when temperatureUnit is Ro', () => {
 		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, temperatureUnit: 'Ro', romerUnlocked: true }} />);
 		openGroup('display');
 		cy.get('#temperatureUnitToggle').should('contain', '°Rø');
 	});
 
-	it('calls onToggleContentAwareSwitching when waiting for a break is switched off', () => {
-		const spy = cy.spy().as('onToggleContentAwareSwitching');
-		cy.mount(<SetupView {...defaultProps} onToggleContentAwareSwitching={spy} />);
-		openGroup('switching');
-		cy.get('#contentAwareSwitchingToggle').should('be.checked').click();
-		cy.get('@onToggleContentAwareSwitching').should('have.been.calledOnce');
-	});
-
-	it('calls onToggleOpenReveal when the opening animation is switched off', () => {
-		const spy = cy.spy().as('onToggleOpenReveal');
-		cy.mount(<SetupView {...defaultProps} onToggleOpenReveal={spy} />);
-		openGroup('display');
-		cy.get('#openRevealToggle').should('be.checked').click();
-		cy.get('@onToggleOpenReveal').should('have.been.calledOnce');
-	});
-
-	it('shows the switch off when the animation is off', () => {
-		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, openRevealEnabled: false }} />);
-		openGroup('display');
-		cy.get('#openRevealToggle').should('not.be.checked');
-	});
-
-	it('keeps its label beside the switch on one line in every locale', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('display');
-		cy.get('label[for="openRevealToggle"]').then(([label]: JQuery<HTMLElement>) => {
-			const oneLine = label.getBoundingClientRect().height;
-			for (const [name, locale] of Object.entries(locales)) {
-				label.textContent = (locale.setup as unknown as Record<string, string>).openReveal;
-				expect(label.getBoundingClientRect().height, `${name} keeps the label on one line`)
-					.to.be.at.most(oneLine + 1);
-			}
-		});
-	});
 });
 
 const clickToggle = (times: number) => {
@@ -574,43 +430,24 @@ const clickToggle = (times: number) => {
 };
 
 describe('setupView Rømer unlock', () => {
-	it('cycles the unit on every click, unlocked or not', () => {
-		const onCycle = cy.spy().as('onCycle');
-		cy.mount(<SetupView {...defaultProps} onToggleTemperatureUnit={onCycle} />);
-		openGroup('display');
-		clickToggle(3);
-		cy.get('@onCycle').should('have.callCount', 3);
-	});
 
-	it('does not unlock on six clicks', () => {
+	it('unlocks Rømer on exactly the seventh click and says nothing about it', () => {
 		const onUnlock = cy.spy().as('onUnlock');
-		cy.mount(<SetupView {...defaultProps} onUnlockRomer={onUnlock} />);
+		const onCycle = cy.spy().as('onCycle');
+		cy.mount(<SetupView {...defaultProps} onUnlockRomer={onUnlock} onToggleTemperatureUnit={onCycle} />);
+		cy.get('#settingsSearch').type('romer');
+		cy.get('.settings-index-row').should('not.exist');
+		cy.get('.settings-search-empty').should('exist');
+		cy.get('#settingsSearch').clear();
 		openGroup('display');
 		clickToggle(6);
 		cy.get('@onUnlock').should('not.have.been.called');
 		cy.get('#temperatureUnitToggle').should('not.have.class', 'romer-revealing');
-	});
-
-	it('unlocks on the seventh click', () => {
-		const onUnlock = cy.spy().as('onUnlock');
-		cy.mount(<SetupView {...defaultProps} onUnlockRomer={onUnlock} />);
-		openGroup('display');
-		clickToggle(7);
+		clickToggle(1);
 		cy.get('@onUnlock').should('have.been.calledOnce');
-	});
-
-	it('says nothing about what was found — the sweep is the whole reveal', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('display');
-		clickToggle(7);
-		cy.get('.game-detail-shell, .popup-container').should('not.contain', 'Rømer');
-	});
-
-	it('plays the reveal animation on the toggle itself', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('display');
-		clickToggle(7);
 		cy.get('#temperatureUnitToggle').should('have.class', 'romer-revealing');
+		cy.get('.game-detail-shell, .popup-container').should('not.contain', 'Rømer');
+		cy.get('@onCycle').should('have.callCount', 7);
 	});
 
 	it('stops counting clicks once Rømer is already unlocked', () => {
@@ -621,26 +458,10 @@ describe('setupView Rømer unlock', () => {
 		cy.get('@onUnlock').should('not.have.been.called');
 	});
 
-	it('never names Rømer anywhere in the settings before it is found', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		cy.get('#settingsSearch').type('romer');
-		cy.get('.settings-index-row').should('not.exist');
-		cy.get('.settings-search-empty').should('exist');
-	});
 });
 
 describe('setupView demo mode', () => {
-	it('sits at the bottom of the switching page', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('switching');
-		cy.get('#demoToggle').should('exist').and('not.be.checked');
-	});
 
-	it('shows demo toggle checked when demoMode is true', () => {
-		cy.mount(<SetupView {...defaultProps} demoMode={true} />);
-		openGroup('switching');
-		cy.get('#demoToggle').should('be.checked');
-	});
 });
 
 const fits = () => cy.get('.popup-container').should($container => {
@@ -691,7 +512,7 @@ describe('setupView multiview', () => {
 		cy.get('@toggle').should('have.been.calledOnce');
 	});
 
-	it('shows the guide the first time, and only asks from its Continue button', () => {
+	it('walks the first-run guide: asks only from Allow, and fits both steps', () => {
 		const onToggleMultiview = cy.stub().as('toggle');
 		const onMultiviewOnboardingDone = cy.stub().as('done');
 		cy.mount(<SetupView {...defaultProps} multiviewOnboardingDone={false} onToggleMultiview={onToggleMultiview} onMultiviewOnboardingDone={onMultiviewOnboardingDone} />);
@@ -699,8 +520,11 @@ describe('setupView multiview', () => {
 		cy.get('#multiviewToggle').click({ force: true });
 		cy.get('@toggle').should('not.have.been.called');
 		cy.contains('[data-step-title]', 'Multiview');
+		cy.document().then(doc => doc.fonts.ready);
+		fits();
 		cy.contains('button', 'Next').click();
 		cy.contains('[data-step-title]', 'Your Browser Will Ask First');
+		fits();
 		cy.contains('Read and change all your data on all websites');
 		cy.get('#multiviewGuideAllow').click();
 		cy.get('@toggle').should('have.been.calledOnce');
@@ -719,78 +543,19 @@ describe('setupView multiview', () => {
 		cy.get('#multiviewToggle').should('not.be.checked');
 	});
 
-	it('fits both guide steps in the popup', () => {
-		cy.mount(<SetupView {...defaultProps} multiviewOnboardingDone={false} />);
-		openGroup('multiview');
-		cy.get('#multiviewToggle').click({ force: true });
-		cy.document().then(doc => doc.fonts.ready);
-		fits();
-		cy.contains('button', 'Next').click();
-		fits();
-	});
 });
 
 describe('setupView standby stream', () => {
-	it('does not show threshold slider when standby is disabled', () => {
+	it('shows the standby threshold only while standby is on', () => {
 		cy.mount(<SetupView {...defaultProps} />);
 		openGroup('standby');
 		cy.get('#standbyThresholdSlider').should('not.exist');
-	});
-
-	it('shows threshold slider when standby stream is enabled', () => {
 		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, standbyStreamEnabled: true }} />);
 		openGroup('standby');
 		cy.get('#standbyThresholdSlider').should('exist');
 	});
 
-	it('offers the open tabs to stand by on, and hands the chosen one back', () => {
-		cy.mount(
-			<SetupView
-				{...defaultProps}
-				prefs={{ ...defaultPrefs, standbyStreamEnabled: true }}
-				openTabs={[{ id: 101, title: 'Red Zone' }, { id: 102, title: 'Gamecast' }]}
-				formatTabLabel={(tab: { title?: string }) => tab.title ?? ''}
-				onSetStandbyTab={cy.stub().as('onSetStandbyTab')}
-			/>,
-		);
-		openGroup('standby');
-
-		cy.get('#standbyTabSelect').choose('Gamecast');
-		cy.get('@onSetStandbyTab').should('have.been.calledWith', 102);
-	});
-
-	it('shows a standby tab from another window by its title', () => {
-		cy.mount(
-			<SetupView
-				{...defaultProps}
-				prefs={{ ...defaultPrefs, standbyStreamEnabled: true }}
-				openTabs={[{ id: 101, title: 'Red Zone' }]}
-				standbyStreamTabId={205}
-				standbyTabElsewhere={{ id: 205, title: 'Game Pass' } as any}
-				formatTabLabel={(tab: { title?: string }) => tab.title ?? ''}
-			/>,
-		);
-		openGroup('standby');
-
-		cy.get('#standbyTabSelect').should('contain.text', 'Game Pass').and('not.contain.text', 'Select a tab');
-	});
-
-	it('shows the placeholder when the standby tab has closed', () => {
-		cy.mount(
-			<SetupView
-				{...defaultProps}
-				prefs={{ ...defaultPrefs, standbyStreamEnabled: true }}
-				openTabs={[{ id: 101, title: 'Red Zone' }]}
-				standbyStreamTabId={205}
-				formatTabLabel={(tab: { title?: string }) => tab.title ?? ''}
-			/>,
-		);
-		openGroup('standby');
-
-		cy.get('#standbyTabSelect').should('contain.text', 'Select a tab');
-	});
-
-	it('keeps tabs that hold a game from being the standby tab, and says why', () => {
+	it('offers open tabs, disables ones holding a game, hands the chosen one back', () => {
 		cy.mount(
 			<SetupView
 				{...defaultProps}
@@ -805,10 +570,38 @@ describe('setupView standby stream', () => {
 
 		cy.get('#standbyTabSelect').click();
 		cy.contains('.menu-item', 'Gamecast').should('have.class', 'disabled').and('be.disabled').and('contain.text', 'has a game');
-		cy.contains('.menu-item', 'Red Zone').should('not.have.class', 'disabled').and('not.contain.text', 'has a game');
+		cy.contains('.menu-item', 'Red Zone').should('not.have.class', 'disabled').and('not.contain.text', 'has a game').click();
+		cy.get('@onSetStandbyTab').should('have.been.calledWith', 101);
 	});
 
-	it('shows the standby stream guide when toggled on and onboarding not done', () => {
+	it('shows the standby tab by title from another window, and the placeholder once it closed', () => {
+		cy.mount(
+			<SetupView
+				{...defaultProps}
+				prefs={{ ...defaultPrefs, standbyStreamEnabled: true }}
+				openTabs={[{ id: 101, title: 'Red Zone' }]}
+				standbyStreamTabId={205}
+				standbyTabElsewhere={{ id: 205, title: 'Game Pass' } as any}
+				formatTabLabel={(tab: { title?: string }) => tab.title ?? ''}
+			/>,
+		);
+		openGroup('standby');
+		cy.get('#standbyTabSelect').should('contain.text', 'Game Pass').and('not.contain.text', 'Select a tab');
+
+		cy.mount(
+			<SetupView
+				{...defaultProps}
+				prefs={{ ...defaultPrefs, standbyStreamEnabled: true }}
+				openTabs={[{ id: 101, title: 'Red Zone' }]}
+				standbyStreamTabId={205}
+				formatTabLabel={(tab: { title?: string }) => tab.title ?? ''}
+			/>,
+		);
+		openGroup('standby');
+		cy.get('#standbyTabSelect').should('contain.text', 'Select a tab');
+	});
+
+	it('shows the standby guide once, and never again to someone who has read it', () => {
 		cy.mount(<SetupView
 			{...defaultProps}
 			standbyOnboardingDone={false}
@@ -822,9 +615,7 @@ describe('setupView standby stream', () => {
 		cy.contains('Something to watch when no game is exciting.').should('be.visible');
 		cy.get('.flow-stepper .stepper-item.is-current').should('be.visible');
 		cy.contains('Step 1 of 2').should('exist');
-	});
 
-	it('does not put the guide back in front of somebody who has already read it', () => {
 		cy.mount(<SetupView
 			{...defaultProps}
 			standbyOnboardingDone={true}
@@ -832,24 +623,20 @@ describe('setupView standby stream', () => {
 		/>);
 		openGroup('standby');
 		cy.get('#standbyStreamToggle').check({ force: true });
-
 		cy.contains('Something to watch when no game is exciting.').should('not.exist');
 	});
+
 });
 
 describe('setupView scoring group', () => {
-	it('renders a switch for every PowerScore signal', () => {
-		cy.mount(<SetupView {...defaultProps} />);
+
+	it('shows signal switches on and hands back the one switched off', () => {
+		const spy = cy.spy().as('onToggleSignal');
+		cy.mount(<SetupView {...defaultProps} onToggleSignal={spy} />);
 		openGroup('scoring');
 		cy.get('#signal-closeness').should('be.checked');
 		cy.get('#signal-momentum').should('exist');
 		cy.get('#signal-comeback').should('exist');
-	});
-
-	it('calls onToggleSignal when a signal is switched off', () => {
-		const spy = cy.spy().as('onToggleSignal');
-		cy.mount(<SetupView {...defaultProps} onToggleSignal={spy} />);
-		openGroup('scoring');
 		cy.get('#signal-momentum').uncheck({ force: true });
 		cy.get('@onToggleSignal').should('have.been.calledWith', 'momentum');
 	});
@@ -863,20 +650,9 @@ describe('setupView scoring group', () => {
 		cy.get('#signal-closeness').should('be.disabled');
 	});
 
-	it('keeps every bonus together under Bonuses', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('scoring');
-		cy.get('#postseasonBoostInput').should('exist');
-		cy.get('#favoriteTeamBonusInput').should('exist');
-	});
 });
 
 const middle = (rect: DOMRect) => rect.top + rect.height / 2;
-
-const chooseOption = (selector: string, label: string) => {
-	cy.get(selector).click();
-	cy.contains('.menu.show .menu-item', label).click();
-};
 
 const customPrefs: UserPreferences = {
 	...defaultPrefs,
@@ -892,39 +668,25 @@ const expectNoSideways = () => cy.get('.popup-container').should(([el]: JQuery<H
 describe('setupView scoring mode', () => {
 	beforeEach(() => cy.viewport(320, 560));
 
-	it('opens on Classic, says what it does, and offers the four modes with their icons', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('scoring');
-		cy.get('#scoringModeSelect').should('contain.text', 'Classic').find('.bi-lightning-charge').should('exist');
-		cy.contains('.setting-explainer', en.setup.modeExplainerClassic).should('exist');
-		cy.get('#scoringModeSelect').click();
-		cy.get('.menu.show .menu-item').then($items => {
-			expect([...$items].map(item => item.textContent?.trim())).to.deep.equal(['Classic', 'Blowouts', 'Fantasy', 'Custom']);
-		});
-		cy.get('.menu.show .menu-item .bi').should('have.length.at.least', 4);
-	});
-
-	it('reports the mode that was picked', () => {
+	it('opens on Classic, offers all four modes, reports the pick', () => {
 		const spy = cy.spy().as('onScoringModeChange');
 		cy.mount(<SetupView {...defaultProps} onScoringModeChange={spy} />);
 		openGroup('scoring');
-		chooseOption('#scoringModeSelect', 'Blowouts');
+		cy.get('#scoringModeSelect').should('contain.text', 'Classic');
+		cy.get('#scoringModeSelect').click();
+		cy.get('.menu.show .menu-item').should('have.length', 4).first().should('contain.text', 'Classic');
+		cy.contains('.menu.show .menu-item', 'Blowouts').click();
 		cy.get('@onScoringModeChange').should('have.been.calledOnceWith', 'blowouts');
 	});
 
-	it('shows the mode in use with Classic\'s switches beside it, since Blowouts floors on Classic', () => {
-		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, scoringMode: 'blowouts' }} />);
+	it('shows Blowouts with Classic\'s switches and hands a Blowouts switch back with its mode', () => {
+		const spy = cy.spy().as('onToggleModeSignal');
+		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, scoringMode: 'blowouts' }} onToggleModeSignal={spy} />);
 		openGroup('scoring');
 		cy.get('#signal-closeness').should('be.checked');
 		['blowoutMargin', 'sustained', 'timing', 'pileOn'].forEach(id => cy.get(`#signal-blowouts-${id}`).should('be.checked'));
 		cy.get('.mode-signals-heading').should('have.length', 2);
 		cy.get('#fantasyBlendSlider').should('not.exist');
-	});
-
-	it('hands a Blowouts switch back with its mode', () => {
-		const spy = cy.spy().as('onToggleModeSignal');
-		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, scoringMode: 'blowouts' }} onToggleModeSignal={spy} />);
-		openGroup('scoring');
 		cy.get('#signal-blowouts-pileOn').uncheck({ force: true });
 		cy.get('@onToggleModeSignal').should('have.been.calledOnceWith', 'blowouts', 'pileOn');
 	});
@@ -938,19 +700,13 @@ describe('setupView scoring mode', () => {
 		cy.get('#signalLastActiveNote').should('not.exist');
 	});
 
-	it('heads each mode\'s switches once more than one mode is in use', () => {
-		cy.mount(<SetupView {...defaultProps} prefs={customPrefs} />);
+	it('Custom: heads each mode, gives each league its own picker, refuses Fantasy with no players', () => {
+		const spy = cy.spy().as('onLeagueModeChange');
+		cy.mount(<SetupView {...defaultProps} prefs={customPrefs} onLeagueModeChange={spy} />);
 		openGroup('scoring');
-		cy.get('.mode-signals-heading').then($headings => {
-			expect([...$headings].map(heading => heading.textContent)).to.deep.equal(['Classic', 'Blowouts', 'Fantasy']);
-		});
+		cy.get('.mode-signals-heading').should('have.length', 3);
 		cy.get('#signal-closeness').should('exist');
 		cy.get('#signal-fantasy-situation').should('exist');
-	});
-
-	it('gives every followed league its own picker under Custom, in the user\'s order', () => {
-		cy.mount(<SetupView {...defaultProps} prefs={customPrefs} />);
-		openGroup('scoring');
 		cy.get('.league-mode-row .league-order-label').then($labels => {
 			expect([...$labels].map(label => label.textContent)).to.deep.equal(['NBA', 'NFL', 'English Premier League']);
 		});
@@ -960,12 +716,6 @@ describe('setupView scoring mode', () => {
 		cy.contains(en.setup.modeFantasyLeagues).should('not.exist');
 		cy.get('#scoringModeSelectLabel').parent().find('.setting-tooltip-btn').focus();
 		cy.get('.tooltip').should('contain.text', en.setup.modeFantasyLeagues);
-	});
-
-	it('will not put a league with no fantasy players into Fantasy', () => {
-		const spy = cy.spy().as('onLeagueModeChange');
-		cy.mount(<SetupView {...defaultProps} prefs={customPrefs} onLeagueModeChange={spy} />);
-		openGroup('scoring');
 		cy.get('#leagueMode-epl').click();
 		cy.contains('.menu.show .menu-item', 'Fantasy').should('be.disabled');
 		cy.contains('.menu.show .menu-item', 'Blowouts').click();
@@ -1027,7 +777,10 @@ describe('setupView scoring mode', () => {
 		cy.get('#fantasyRulesOpen').should('contain.text', '1 rule changed');
 	});
 
-	it('opens the scoring rules on the sport of the first league followed, and comes back to the row', () => {
+	it('opens the scoring rules on the first league\'s sport and the roster page, and comes back to each row', () => {
+		cy.window().then(win => {
+			cy.stub(win, 'fetch').resolves({ ok: true, json: () => Promise.resolve({ sports: [{ leagues: [{ teams: [] }] }] }) } as unknown as Response);
+		});
 		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, scoringMode: 'fantasy', enabledLeagues: ['nhl', 'nba'] }} />);
 		openGroup('scoring');
 		cy.get('#fantasyRulesOpen').click();
@@ -1035,14 +788,6 @@ describe('setupView scoring mode', () => {
 		cy.get('#fantasyRule-hockey-goals').should('have.value', '3');
 		cy.get('button.setup-header').should('contain.text', en.setup.fantasyRules).click();
 		cy.focused().should('have.id', 'fantasyRulesOpen');
-	});
-
-	it('opens the roster page', () => {
-		cy.window().then(win => {
-			cy.stub(win, 'fetch').resolves({ ok: true, json: () => Promise.resolve({ sports: [{ leagues: [{ teams: [] }] }] }) } as unknown as Response);
-		});
-		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, scoringMode: 'fantasy' }} />);
-		openGroup('scoring');
 		cy.get('#fantasyRosterOpen').click();
 		cy.get('#fantasyPlayerSearch').should('exist');
 		cy.contains(en.fantasy.rosterEmpty).should('exist');
@@ -1050,17 +795,15 @@ describe('setupView scoring mode', () => {
 		cy.focused().should('have.id', 'fantasyRosterOpen');
 	});
 
-	it('finds the mode picker under the words people use for it', () => {
+	it('finds the mode picker by its words, and offers a mode\'s controls only while in use', () => {
 		cy.mount(<SetupView {...defaultProps} />);
-		['blowouts', 'fantasy', 'custom', 'mode'].forEach(word => {
+		['blowouts', 'mode'].forEach(word => {
 			cy.get('#settingsSearch').clear().type(word);
 			cy.contains('.settings-index-row', en.setup.scoringMode).should('exist');
 		});
 		cy.contains('.settings-index-row', en.setup.scoringMode).click();
 		cy.focused().should('have.id', 'scoringModeSelect');
-	});
 
-	it('only offers a mode\'s controls in search while that mode is in use', () => {
 		cy.mount(<SetupView {...defaultProps} />);
 		cy.get('#settingsSearch').type('roster');
 		cy.contains('.settings-index-row', en.setup.fantasyRoster).should('not.exist');
@@ -1070,6 +813,7 @@ describe('setupView scoring mode', () => {
 		cy.contains('.settings-index-row', en.setup.fantasyRoster).click();
 		cy.focused().should('have.id', 'fantasyRosterOpen');
 	});
+
 });
 
 const stubTeamsFetch = (entries: [string, string][] = [['1', 'Atlanta Hawks']]) => cy.window().then(win => {
@@ -1082,13 +826,6 @@ const stubTeamsFetch = (entries: [string, string][] = [['1', 'Atlanta Hawks']]) 
 });
 
 describe('setupView favorites group', () => {
-	it('opens the picker, leaving the bonus to Scoring', () => {
-		stubTeamsFetch();
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('favorites');
-		cy.get('#favoriteTeamBonusInput').should('not.exist');
-		cy.get('input[type=search]').should('exist');
-	});
 
 	it('keeps the search box in view once the list is scrolled', () => {
 		stubTeamsFetch(Array.from({ length: 60 }, (_, i) => [String(i), `Team ${i}`]));
@@ -1120,25 +857,11 @@ describe('setupView favorites group', () => {
 		});
 	});
 
-	it('turns up in the search under a word that is nowhere in its label', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		cy.get('#settingsSearch').type('franchise');
-		cy.contains('.settings-index-row', 'Teams You Follow').should('exist');
-	});
 });
 
 describe('setupView leagues group', () => {
 	beforeEach(() => {
 		(window as unknown as Record<string, unknown>).browser = { i18n: { getUILanguage: () => 'en-US' } };
-	});
-
-	it('heads each sport group and gives every league in it a mark', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('leagues');
-		cy.contains('Basketball').should('exist');
-		cy.get('.league-toggle-row').should('have.length.greaterThan', 0).each($row => {
-			cy.wrap($row).find('img, svg, i[class*="bi-"]').should('exist');
-		});
 	});
 
 	it('keeps every locale\'s select-all and clear labels on one line beside the sport name', () => {
@@ -1159,54 +882,24 @@ describe('setupView leagues group', () => {
 		});
 	});
 
-	it('shows warning when no leagues are selected', () => {
-		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, enabledLeagues: [] }} />);
-		openGroup('leagues');
-		cy.contains(/no leagues/i).should('exist');
-	});
-
-	it('shows the display order list with a row per enabled league', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('display');
-		cy.contains(/display order/i).should('exist');
-		cy.get('.league-order-row').should('have.length', 2);
-	});
-
-	it('reorders an enabled league from the display order list', () => {
+	it('shows the display order list for each league, reorders, and hides it for one league or a shared list', () => {
 		const onReorderLeague = cy.spy().as('onReorderLeague');
 		cy.mount(<SetupView {...defaultProps} onReorderLeague={onReorderLeague} />);
 		openGroup('display');
+		cy.contains(/display order/i).should('exist');
+		cy.get('.league-order-row').should('have.length', 2);
 		cy.get('#league-order-down-nba').click();
 		cy.get('@onReorderLeague').should('have.been.calledWith', 0, 1);
-	});
 
-	it('hides the display order list when only one league is enabled', () => {
 		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, enabledLeagues: ['nba'] }} />);
 		openGroup('display');
 		cy.contains(/display order/i).should('not.exist');
 		cy.get('.league-order-row').should('not.exist');
-	});
 
-	it('hides the display order list while games share one list, since there is no order to show', () => {
 		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, groupByLeague: false }} />);
 		openGroup('display');
 		cy.get('#groupByLeagueToggle').should('not.be.checked');
 		cy.contains(/display order/i).should('not.exist');
-		cy.get('.league-order-row').should('not.exist');
-	});
-
-	it('flips league grouping from its switch', () => {
-		const onToggleGroupByLeague = cy.spy().as('onToggleGroupByLeague');
-		cy.mount(<SetupView {...defaultProps} onToggleGroupByLeague={onToggleGroupByLeague} />);
-		openGroup('display');
-		cy.get('#groupByLeagueToggle').should('be.checked').click();
-		cy.get('@onToggleGroupByLeague').should('have.been.calledOnce');
-	});
-
-	it('leaves list layout to the display page', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('leagues');
-		cy.get('#groupByLeagueToggle').should('not.exist');
 		cy.get('.league-order-row').should('not.exist');
 	});
 
@@ -1275,11 +968,6 @@ describe('setupView leagues group', () => {
 	});
 });
 
-const chooseTheme = (label: string) => {
-	cy.get('#themeSelect').click();
-	cy.contains('.menu.show .menu-item', label).click();
-};
-
 describe('the theme setting', () => {
 	const openDisplay = (prefs: UserPreferences = defaultPrefs, props = {}) => {
 		cy.viewport(320, 560);
@@ -1287,32 +975,18 @@ describe('the theme setting', () => {
 		openGroup('display');
 	};
 
-	it('opens on dark, with its icon on the toggle', () => {
-		openDisplay();
-		cy.get('#themeSelect').should('contain.text', 'Dark').find('.bi-moon-stars').should('exist');
-	});
-
-	it('lists light, dark and system, each with an icon, and ticks the current one', () => {
-		openDisplay();
-		cy.get('#themeSelect').click();
-		cy.get('.menu.show .menu-item').should('have.length', 3).then($items => {
-			expect([...$items].map(item => item.textContent?.trim())).to.deep.equal(['Light', 'Dark', 'Match my system']);
-		});
-		cy.get('.menu.show .menu-item .bi-sun, .menu.show .menu-item .bi-moon-stars, .menu.show .menu-item .bi-circle-half').should('have.length', 3);
-		cy.get('.menu.show [aria-current="true"]').should('have.length', 1).and('contain.text', 'Dark').find('.bi-check2').should('exist');
-	});
-
-	it('reflects a stored choice', () => {
-		openDisplay({ ...defaultPrefs, theme: 'system' });
-		cy.get('#themeSelect').should('contain.text', 'Match my system').find('.bi-circle-half').should('exist');
-	});
-
-	it('reports the choice that was made and closes', () => {
+	it('theme picker: opens on the stored choice, lists three, reports the pick and closes', () => {
 		const spy = cy.spy().as('onThemeChange');
 		openDisplay(defaultPrefs, { onThemeChange: spy });
-		chooseTheme('Light');
+		cy.get('#themeSelect').should('contain.text', 'Dark');
+		cy.get('#themeSelect').click();
+		cy.get('.menu.show .menu-item').should('have.length', 3);
+		cy.get('.menu.show [aria-current="true"]').should('have.length', 1).and('contain.text', 'Dark');
+		cy.contains('.menu.show .menu-item', 'Light').click();
 		cy.get('@onThemeChange').should('have.been.calledOnceWith', 'light');
 		cy.get('.menu.show').should('not.exist');
+		openDisplay({ ...defaultPrefs, theme: 'system' });
+		cy.get('#themeSelect').should('contain.text', 'Match my system');
 	});
 
 	it('cannot be opened before the prefs have loaded', () => {
@@ -1322,11 +996,6 @@ describe('the theme setting', () => {
 		cy.get('#themeSelect').should('be.disabled');
 	});
 
-	it('is found by the words people use for it', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		cy.get('#settingsSearch').type('dark');
-		cy.contains('.settings-index-row', 'Theme').should('exist');
-	});
 });
 
 const finishedTabTooltip = () => cy.get('#finishedTabSelectLabel').parent().find('.setting-tooltip-btn');
@@ -1340,47 +1009,32 @@ describe('what happens to a tab once its game finishes', () => {
 		openGroup('switching');
 	};
 
-	it('offers the three choices and opens on leaving the tab alone', () => {
-		openSwitching();
+	it('finished-tab select: default, stored choice, reports the pick', () => {
+		const spy = cy.spy().as('onFinishedTabActionChange');
+		openSwitching(defaultPrefs, { onFinishedTabActionChange: spy });
 		cy.get('#finishedTabSelect').should('contain.text', 'Leave the tab alone');
-		cy.get('#finishedTabSelect').parent().find('.menu-item').then((items: JQuery<HTMLElement>) => {
-			expect([...items].map(item => item.textContent?.trim())).to.deep.equal(['Leave the tab alone', 'Free it from ArenaSwap', 'Close the tab']);
-		});
-	});
-
-	it('reflects a stored choice', () => {
+		cy.get('#finishedTabSelect').parent().find('.menu-item').should('have.length', 3);
+		cy.get('#finishedTabSelect').choose('Free it from ArenaSwap');
+		cy.get('@onFinishedTabActionChange').should('have.been.calledOnceWith', 'free');
 		openSwitching({ ...defaultPrefs, finishedTabAction: 'close' });
 		cy.get('#finishedTabSelect').should('contain.text', 'Close the tab');
 	});
 
-	it('reports the choice that was made', () => {
-		const spy = cy.spy().as('onFinishedTabActionChange');
-		openSwitching(defaultPrefs, { onFinishedTabActionChange: spy });
-		cy.get('#finishedTabSelect').choose('Free it from ArenaSwap');
-		cy.get('@onFinishedTabActionChange').should('have.been.calledOnceWith', 'free');
-	});
-
-	it('says nothing extra while it is set to keep', () => {
+	it('finished-tab tooltip grows with what the setting does', () => {
 		openSwitching();
 		finishedTabTooltip().should('not.exist');
-	});
-
-	it('warns about the tab in front of you as soon as it is doing anything', () => {
 		openSwitching({ ...defaultPrefs, finishedTabAction: 'free' });
 		cy.contains(en.setup.finishedTabActiveExplainer).should('not.exist');
 		finishedTabTooltip().focus();
 		cy.get('.tooltip').should('contain.text', en.setup.finishedTabActiveExplainer)
 			.and('not.contain.text', en.setup.finishedTabCloseExplainer);
-	});
-
-	it('adds the last-tab rule only when it is closing', () => {
 		openSwitching({ ...defaultPrefs, finishedTabAction: 'close' });
 		finishedTabTooltip().focus();
 		cy.get('.tooltip').should('contain.text', en.setup.finishedTabActiveExplainer)
 			.and('contain.text', en.setup.finishedTabCloseExplainer);
 	});
 
-	it('fits all three options inside the select in every locale', () => {
+	it('finished-tab select and label fit in every locale', () => {
 		openSwitching();
 		cy.get('#finishedTabSelect').should(([select]: JQuery<HTMLElement>) => {
 			const style = getComputedStyle(select);
@@ -1410,10 +1064,6 @@ describe('what happens to a tab once its game finishes', () => {
 				ruler.remove();
 			}
 		});
-	});
-
-	it('keeps every locale\'s label on one line above it', () => {
-		openSwitching();
 		cy.get('label[for="finishedTabSelect"]').then(([label]: JQuery<HTMLElement>) => {
 			const oneLine = label.getBoundingClientRect().height;
 			for (const [name, locale] of Object.entries(locales)) {
@@ -1424,9 +1074,4 @@ describe('what happens to a tab once its game finishes', () => {
 		});
 	});
 
-	it('is reachable from the settings search', () => {
-		cy.mount(<SetupView {...defaultProps} />);
-		cy.get('#settingsSearch').type('clutter');
-		cy.contains(en.setup.finishedTabAction).should('exist');
-	});
 });

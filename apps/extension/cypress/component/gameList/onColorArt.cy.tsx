@@ -44,15 +44,10 @@ describe('a crest lost in its own team colour', () => {
 			.each($crest => cy.wrap($crest).should('have.attr', 'data-crest-state', 'loaded'));
 	});
 
-	it('swaps to ESPN\'s art for that colour', () => {
+	it('swaps a crest lost in its team colour to the on-colour art and leaves one that reads alone', () => {
 		crestSources().should(sources => {
 			expect(sources).to.include(whiteGriz);
 			expect(sources).not.to.include(mutedGriz);
-		});
-	});
-
-	it('keeps the crest that already reads, even with art on offer', () => {
-		crestSources().should(sources => {
 			expect(sources).to.include(whiteLion);
 			expect(sources).not.to.include(navyArt);
 		});

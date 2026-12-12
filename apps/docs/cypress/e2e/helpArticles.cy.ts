@@ -55,19 +55,17 @@ const faqInData = (doc: Document) => [...doc.querySelectorAll('script[type="appl
 const readPage = (path: string) => cy.request(path).its('body').then((html: string) => new DOMParser().parseFromString(html, 'text/html'));
 
 describe('the questions search engines are told about', () => {
-	for (const locale of localeCodes) {
-		const prefix = locale === 'en' ? '' : `${locale}/`;
-		it(`match the questions and answers on the FAQ page, word for word: /${prefix}faq/`, () => {
+	it('match the visible FAQ, in every locale and on every help article that has one', () => {
+		for (const locale of localeCodes) {
+			const prefix = locale === 'en' ? '' : `${locale}/`;
 			readPage(`${prefix}faq/`).then(doc => {
 				const shown = faqOnPage(doc);
-				expect(shown, 'questions on the page').to.have.length.greaterThan(3);
-				expect(faqInData(doc)).to.deep.equal(shown);
-				for (const { q, a } of shown) expect(`${q} ${a}`, 'no unfilled placeholder').not.to.match(/\{\w+\}/);
+				expect(shown, `questions on the /${prefix}faq/ page`).to.have.length.greaterThan(3);
+				expect(faqInData(doc), `structured data on /${prefix}faq/`).to.deep.equal(shown);
+				for (const { q, a } of shown) expect(`${q} ${a}`, `no unfilled placeholder on /${prefix}faq/`).not.to.match(/\{\w+\}/);
 			});
-		});
-	}
+		}
 
-	it('match the common questions on every help article that has them', () => {
 		cy.visit('docs/extension/');
 		cy.get('nav.docs-nav ul a').then($links => {
 			const paths = [...new Set($links.toArray().map(link => new URL((link as HTMLAnchorElement).href).pathname.replace(/^\/arenaswap\//, '')))];

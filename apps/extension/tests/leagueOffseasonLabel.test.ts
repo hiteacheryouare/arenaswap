@@ -12,12 +12,9 @@ afterEach(() => {
 });
 
 describe('leagueOffseasonLabel', () => {
-	it('writes the return date in English when the browser is Dutch', () => {
+	it('writes the return date in the browser\'s language, English when it is unshipped', () => {
 		withUiLanguage('nl');
 		expect(leagueOffseasonLabel({ startsAt: returnsAt, endsAt: returnsAt + 1 }, now)).toMatch(/Mar.15/);
-	});
-
-	it('writes the return date in German when the browser is German', () => {
 		withUiLanguage('de');
 		expect(leagueOffseasonLabel({ startsAt: returnsAt, endsAt: returnsAt + 1 }, now)).toContain('März');
 	});
@@ -36,12 +33,9 @@ describe('offseasonReturnLine', () => {
 		expect(line.replace(/\u00a0/g, ' ')).toBe('Back soon: NFL Sep 9 · NHL Oct 7 · NBA Oct 20');
 	});
 
-	it('says nothing while any of your leagues is still in season', () => {
+	it('says nothing while any of your leagues is in season or when none has a date', () => {
 		withUiLanguage('en');
 		expect(offseasonReturnLine(['nba', 'nfl'], { nba: season(now - 1000), nfl: season(nfl) }, now)).toBeNull();
-	});
-
-	it('says nothing when no league has a date to come back on', () => {
 		withUiLanguage('en');
 		expect(offseasonReturnLine(['nba'], { nba: {} }, now)).toBeNull();
 		expect(offseasonReturnLine([], {}, now)).toBeNull();

@@ -7,23 +7,11 @@ const team = (leagueId: LeagueId, id: string, name: string, abbreviation = name.
 );
 
 describe('leaguesForFavoritePicker', () => {
-	test('returns the enabled leagues in the popup\'s own league order', () => {
+	test('orders enabled leagues as the popup does, adds favorite leagues once and ignores junk keys', () => {
 		expect(leaguesForFavoritePicker(['nfl', 'nba', 'nhl'], [])).toEqual(['nba', 'nhl', 'nfl']);
-	});
-
-	test('pulls in the league of a favorite whose league has been switched off', () => {
 		expect(leaguesForFavoritePicker(['nba'], ['nhl:6'])).toEqual(['nba', 'nhl']);
-	});
-
-	test('does not list a league twice when it is both enabled and holds a favorite', () => {
 		expect(leaguesForFavoritePicker(['nba'], ['nba:2', 'nba:17'])).toEqual(['nba']);
-	});
-
-	test('ignores a stored key that names no league we ship', () => {
 		expect(leaguesForFavoritePicker(['nba'], ['quidditch:9', 'not-a-key', ''])).toEqual(['nba']);
-	});
-
-	test('is empty when nothing is enabled and nothing is starred', () => {
 		expect(leaguesForFavoritePicker([], [])).toEqual([]);
 	});
 });
@@ -31,27 +19,18 @@ describe('leaguesForFavoritePicker', () => {
 describe('matchesTeamQuery', () => {
 	const celtics = team('nba', '2', 'Boston Celtics', 'BOS');
 
-	test('an empty or blank query matches every team', () => {
+	test('matches name, abbreviation and case, matches everything when blank, and reports a miss', () => {
 		expect(matchesTeamQuery(celtics, '')).toBe(true);
 		expect(matchesTeamQuery(celtics, '   ')).toBe(true);
-	});
-
-	test('matches part of the name regardless of case', () => {
 		expect(matchesTeamQuery(celtics, 'CELT')).toBe(true);
 		expect(matchesTeamQuery(celtics, 'boston')).toBe(true);
+		expect(matchesTeamQuery(celtics, 'bos')).toBe(true);
+		expect(matchesTeamQuery(celtics, 'lakers')).toBe(false);
 	});
 
 	test('ignores accents on either side, as the settings search does', () => {
 		expect(matchesTeamQuery(team('laliga', '1068', 'Atlético Madrid', 'ATM'), 'atletico')).toBe(true);
 		expect(matchesTeamQuery(team('mls', '9720', 'CF Montreal', 'MTL'), 'montréal')).toBe(true);
-	});
-
-	test('matches the abbreviation', () => {
-		expect(matchesTeamQuery(celtics, 'bos')).toBe(true);
-	});
-
-	test('reports a miss', () => {
-		expect(matchesTeamQuery(celtics, 'lakers')).toBe(false);
 	});
 });
 
@@ -63,30 +42,26 @@ describe('favoriteTeamRows', () => {
 		team('nhl', '6', 'Boston Bruins'),
 	];
 
-	test('keeps only the teams that are actually starred', () => {
+	test('keeps only the teams that are actually starred and leaves out a favorite with no team behind it', () => {
 		const rows = favoriteTeamRows(teams, new Set(['nba:2']), ['nba', 'nhl']);
 
 		expect(rows.map(row => row.team.name)).toEqual(['Boston Celtics']);
+
+		const withMissing = favoriteTeamRows(teams, new Set(['nba:2', 'nba:999']), ['nba']);
+
+		expect(withMissing).toHaveLength(1);
+		expect(withMissing[0]!.key).toBe('nba:2');
 	});
 
-	test('leaves out a stored favorite with no team behind it', () => {
-		const rows = favoriteTeamRows(teams, new Set(['nba:2', 'nba:999']), ['nba']);
-
-		expect(rows).toHaveLength(1);
-		expect(rows[0]!.key).toBe('nba:2');
-	});
-
-	test('marks a favorite whose league is switched off as untracked', () => {
+	test('marks a favorite whose league is switched off as untracked and sorts it last, whatever the league order', () => {
 		const rows = favoriteTeamRows(teams, new Set(['nba:2', 'nhl:6']), ['nba']);
 
 		expect(rows.find(row => row.team.name === 'Boston Celtics')!.isTracked).toBe(true);
 		expect(rows.find(row => row.team.name === 'Boston Bruins')!.isTracked).toBe(false);
-	});
 
-	test('sorts the untracked favorites last, whatever their league order', () => {
-		const rows = favoriteTeamRows(teams, new Set(['nba:2', 'nhl:6']), ['nhl']);
+		const nhlTracked = favoriteTeamRows(teams, new Set(['nba:2', 'nhl:6']), ['nhl']);
 
-		expect(rows.map(row => row.team.name)).toEqual(['Boston Bruins', 'Boston Celtics']);
+		expect(nhlTracked.map(row => row.team.name)).toEqual(['Boston Bruins', 'Boston Celtics']);
 	});
 
 	test('sorts alphabetically within a league', () => {

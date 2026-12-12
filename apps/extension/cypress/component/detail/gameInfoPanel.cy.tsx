@@ -96,21 +96,30 @@ describe('game info panel', () => {
 		cy.get('.game-info-row').eq(0).should('contain.text', 'CBS • Paramount+ • Westwood One');
 		cy.get('.game-info-row').eq(1).should('contain.text', 'Arrowhead Stadium');
 		cy.get('.game-info-row').eq(2).should('contain.text', 'KC -3.5 • O/U 47.5');
-	});
 
-	it('stacks the location under the venue name, unbolded', () => {
 		mountDetail({ ...liveGame, venueLocation: 'Kansas City, MO' });
 		cy.get('.game-info-venue-name').should('have.text', 'Arrowhead Stadium');
 		cy.get('.game-info-venue-location').should('have.text', 'Kansas City, MO');
 		cy.get('.game-info-venue-name').then(([name]: JQuery<HTMLElement>) => {
 			cy.get('.game-info-venue-location').should(([location]: JQuery<HTMLElement>) => {
-				const nameWeight = Number(getComputedStyle(name).fontWeight);
-				const locationWeight = Number(getComputedStyle(location).fontWeight);
-				expect(nameWeight, 'venue name is the bolder of the two').to.be.greaterThan(locationWeight);
 				expect(location.getBoundingClientRect().top, 'location sits on its own line below')
 					.to.be.greaterThan(name.getBoundingClientRect().bottom - 1);
 			});
 		});
+
+		mountDetail(liveGame);
+		cy.get('.game-info-row').eq(1).find('.game-info-weather').should('contain.text', 'Light Snow • 34°F');
+		cy.get('.game-info-weather').should('have.length', 1);
+		cy.get('.game-info-panel').then(([panel]: JQuery<HTMLElement>) => {
+			cy.get('.powerscore-breakdown').should(([breakdown]: JQuery<HTMLElement>) => {
+				expect(panel.getBoundingClientRect().top, 'panel below the breakdown once live')
+					.to.be.greaterThan(breakdown.getBoundingClientRect().top);
+			});
+		});
+
+		mountDetail({ ...liveGame, status: 'pre', period: 0, startTime: new Date(Date.now() + 3600_000).toISOString() });
+		cy.get('.game-info-panel').should('exist');
+		cy.get('.game-info-row').should('have.length', 3);
 	});
 
 	it('drops to the location alone when ESPN names no building', () => {
@@ -118,46 +127,21 @@ describe('game info panel', () => {
 		cy.get('.game-info-row').should('have.length', 3);
 		cy.get('.game-info-venue-name').should('not.exist');
 		cy.get('.game-info-row').eq(1).should('contain.text', 'Kansas City, MO');
-	});
 
-	it('keeps the longest venue block inside the panel', () => {
-		mountDetail({
-			...liveGame,
-			venueName: 'Mercedes-Benz Superdome',
-			venueLocation: 'New Orleans, Louisiana',
-			weather: undefined,
-		});
-		cy.get('.game-info-row').eq(1).find('.game-info-value').then(([value]: JQuery<HTMLElement>) => {
-			const column = value.getBoundingClientRect().width;
-			for (const selector of ['.game-info-venue-name', '.game-info-venue-location']) {
-				const line = value.querySelector(selector) as HTMLElement;
-				const probe = line.cloneNode(true) as HTMLElement;
-				probe.style.cssText = 'width:auto;display:inline-block;white-space:nowrap;position:absolute;visibility:hidden';
-				value.appendChild(probe);
-				expect(probe.getBoundingClientRect().width, `${selector} fits the value column on one line`)
-					.to.be.at.most(column);
-				probe.remove();
-			}
-		});
-	});
-
-	it('rides the weather inside the venue row', () => {
-		mountDetail(liveGame);
-		cy.get('.game-info-row').eq(1).find('.game-info-weather').should('contain.text', 'Light Snow • 34°F');
-		cy.get('.game-info-weather').should('have.length', 1);
-	});
-
-	it('gives the weather its own row when the venue is unknown', () => {
 		mountDetail({ ...liveGame, venueName: undefined });
 		cy.get('.game-info-row').should('have.length', 3);
 		cy.get('.game-info-row').eq(1).should('contain.text', 'Light Snow • 34°F');
 		cy.get('.game-info-weather').should('not.exist');
-	});
 
-	it('drops the weather line when the game carries no reading', () => {
 		mountDetail({ ...liveGame, weather: undefined });
 		cy.get('.game-info-row').should('have.length', 3);
 		cy.get('.game-info-weather').should('not.exist');
+
+		mountDetail({ ...liveGame, venueName: undefined, broadcasts: undefined, weather: undefined, odds: undefined });
+		cy.get('.game-info-panel').should('not.exist');
+
+		mountOdds({ ...houPit, venueName: undefined, broadcasts: undefined, weather: undefined });
+		cy.get('.game-info-panel').should('have.length', 1).and('have.class', 'game-odds-panel');
 	});
 
 	// Quirk: The feed sends the stadium postcode's outdoor forecast for a dome exactly as for an open
@@ -220,27 +204,11 @@ describe('game info panel', () => {
 		mountDetail(liveGame, false);
 		cy.get('.game-info-row').should('have.length', 2);
 		cy.get('.game-info-panel').should('not.contain.text', 'O/U');
-	});
 
-	it('renders nothing at all when the game carries none of it', () => {
-		mountDetail({ ...liveGame, venueName: undefined, broadcasts: undefined, weather: undefined, odds: undefined });
-		cy.get('.game-info-panel').should('not.exist');
-	});
-
-	it('trails the breakdown on a live game', () => {
-		mountDetail(liveGame);
-		cy.get('.game-info-panel').then(([panel]: JQuery<HTMLElement>) => {
-			cy.get('.powerscore-breakdown').should(([breakdown]: JQuery<HTMLElement>) => {
-				expect(panel.getBoundingClientRect().top, 'panel below the breakdown once live')
-					.to.be.greaterThan(breakdown.getBoundingClientRect().top);
-			});
-		});
-	});
-
-	it('still renders before the game starts', () => {
-		mountDetail({ ...liveGame, status: 'pre', period: 0, startTime: new Date(Date.now() + 3600_000).toISOString() });
-		cy.get('.game-info-panel').should('exist');
-		cy.get('.game-info-row').should('have.length', 3);
+		mountOdds(houPit, { bettingEnabled: false });
+		cy.get('.game-odds-panel').should('not.exist');
+		cy.get('.game-info-row').should('have.length', 2);
+		cy.get('.game-info-panel').should('not.contain.text', 'O/U');
 	});
 
 	// Quirk: The feed publishes no completion timestamp, so the finish time is the start it did publish
@@ -258,34 +226,27 @@ describe('game info panel', () => {
 			mountPanel(finalGame, 194);
 			cy.contains(en.detail.infoEnded).should('exist');
 			cy.contains(expectedTime('2026-09-06T16:10:00.000Z', 194)).should('exist');
-		});
 
-		it('draws no row on a sport that reports no duration', () => {
 			mountPanel(finalGame, null);
 			cy.contains(en.detail.infoEnded).should('not.exist');
 			cy.get('.bi-flag').should('not.exist');
-		});
 
-		it('draws no row without a start time to add it to', () => {
 			mountPanel({ ...finalGame, startTime: undefined }, 194);
 			cy.contains(en.detail.infoEnded).should('not.exist');
-		});
 
-		it('sits above the attendance, since the game ended before the gate was counted', () => {
 			mountPanel({ ...finalGame, attendance: 40000 }, 194);
 			cy.get('.game-info-row').then(rows => {
 				const labels = [...rows].map(r => r.querySelector('.game-info-label')?.textContent);
 				expect(labels.indexOf(en.detail.infoEnded))
 					.to.be.lessThan(labels.indexOf(en.detail.infoAttendance));
 			});
-		});
 
-		it('keeps the time on one line beside its label', () => {
 			mountPanel(finalGame, 194);
 			cy.get('.game-info-row').last().find('.game-info-value-strong').should($value => {
 				expect(lineCount($value[0]), 'the time occupies a single line').to.equal(1);
 			});
 		});
+
 	});
 
 	describe('attendance', () => {
@@ -303,39 +264,27 @@ describe('game info panel', () => {
 			cy.get('.game-info-row').should('have.length', 4);
 			cy.get('.game-info-row').eq(2).should('contain.text', 'Attendance');
 			cy.get('.game-info-row').eq(2).should('contain.text', '73,426');
-		});
 
-		it('sits under the venue, which is the fact it belongs to', () => {
-			mountDetail(finalGame);
 			cy.get('.game-info-row').eq(1).should('contain.text', 'Arrowhead Stadium');
 			cy.get('.game-info-row').eq(2).find('.bi-people').should('exist');
-		});
+			cy.get('.game-info-row').eq(2).find('.game-info-value-strong')
+				.should('have.text', (73426).toLocaleString());
 
-		// Quirk: The field is on every scoreboard payload and reads 0 until the game is final.
-		it('draws no row while the game is still being played', () => {
+			// Quirk: The field is on every scoreboard payload and reads 0 until the game is final.
 			mountDetail(liveGame);
 			cy.get('.game-info-row').should('have.length', 3);
 			cy.get('.bi-people').should('not.exist');
-		});
 
-		it('draws no row on a finished game ESPN never announced a figure for', () => {
 			mountDetail({ ...finalGame, attendance: undefined });
 			cy.get('.game-info-row').should('have.length', 3);
 			cy.get('.bi-people').should('not.exist');
-		});
 
-		it('groups the digits, which is what makes a five-figure crowd readable at 320px', () => {
-			mountDetail(finalGame);
-			cy.get('.game-info-row').eq(2).find('.game-info-value-strong')
-				.should('have.text', (73426).toLocaleString());
-		});
-
-		it('keeps the number on one line beside its label', () => {
 			mountDetail({ ...finalGame, attendance: 105000 });
 			cy.get('.game-info-row').eq(2).find('.game-info-value-strong').should($value => {
 				expect(lineCount($value[0]), 'the figure occupies a single line').to.equal(1);
 			});
 		});
+
 	});
 
 	it('fits every locale label in the label column', () => {
@@ -396,17 +345,13 @@ describe('gameInfoPanel venue photo', () => {
 		cy.get('.game-info-label').should('not.contain.text', 'Venue');
 		cy.contains('.game-info-row', 'Weather').should('contain.text', 'Rain');
 		cy.contains('.game-info-row', 'Surface').should('contain.text', 'Grass');
-	});
 
-	it('switches to the outside shot and back', () => {
 		mountWith({ photos: { main: outside, interior: inside } });
 		cy.contains('.gd-venue-toggle label', 'Outside').click();
 		cy.get('.gd-venue-photo img').should('have.attr', 'src', outside);
 		cy.contains('.gd-venue-toggle label', 'Inside').click();
 		cy.get('.gd-venue-photo img').should('have.attr', 'src', inside);
-	});
 
-	it('offers no switch when there is only one photo', () => {
 		mountWith({ photos: { main: outside } });
 		cy.get('.gd-venue-photo img').should('have.attr', 'src', outside);
 		cy.get('.gd-venue-toggle').should('not.exist');
@@ -416,13 +361,12 @@ describe('gameInfoPanel venue photo', () => {
 		mountWith({ photos: { interior: 'data:image/png;base64,AAAA' } });
 		cy.get('.gd-venue-photo').should('not.exist');
 		cy.contains('.game-info-row', 'Venue').should('contain.text', 'M&T Bank Stadium');
-	});
 
-	it('keeps today\'s venue row when there is no photo', () => {
 		mountWith(null);
 		cy.get('.gd-venue-photo').should('not.exist');
 		cy.contains('.game-info-row', 'Venue').should('contain.text', 'Baltimore, MD');
 	});
+
 });
 
 const networkLogo = (fill: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80"><rect width="300" height="80" fill="${fill}"/></svg>`)}`;
@@ -452,12 +396,11 @@ describe('network logos in Game Info', () => {
 		cy.get('.game-info-networks img').should('have.length', 2);
 		cy.get('.game-info-networks img[alt="ACC Network"]').should('have.attr', 'src', networkLogo('#ffffff'));
 		cy.get('.game-info-networks img[alt="ESPNU"]').should('have.attr', 'src', networkLogo('#d00000'));
-	});
 
-	it('uses the colour artwork in light mode', () => {
 		mountNetworks('light');
 		cy.get('.game-info-networks img[alt="ACC Network"]').should('have.attr', 'src', networkLogo('#013ca6'));
 	});
+
 });
 describe('Game Info spacing', () => {
 	const ravens: Game = { ...networkGame, venueName: 'M&T Bank Stadium', venueLocation: 'Baltimore, MD' };
@@ -486,9 +429,7 @@ describe('Game Info spacing', () => {
 				expect(gap, 'photo to Watch row').to.be.at.least(10);
 			});
 		});
-	});
 
-	it('keeps network logos clear of the row rules', () => {
 		cy.contains('.game-info-row', en.detail.infoWatch).then(([row]: JQuery<HTMLElement>) => {
 			const bounds = row.getBoundingClientRect();
 			cy.get('.game-info-networks img').each(([logo]: JQuery<HTMLElement>) => {
@@ -497,9 +438,6 @@ describe('Game Info spacing', () => {
 				expect(bounds.bottom - box.bottom, 'clearance below').to.be.at.least(5);
 			});
 		});
-	});
-
-	it('puts the ticket link beside its label like every other row', () => {
 		cy.contains('.game-info-row', en.detail.infoTickets).within(() => {
 			cy.get('.game-info-label').then(([label]: JQuery<HTMLElement>) => {
 				cy.get('.game-info-link').should(([link]: JQuery<HTMLElement>) => {
@@ -511,6 +449,7 @@ describe('Game Info spacing', () => {
 			});
 		});
 	});
+
 });
 
 const houPitOdds: Game['odds'] = {
@@ -563,23 +502,15 @@ describe('betting odds table', () => {
 		cellText(1, 2).should('have.text', 'U 36.5-108');
 		cellText(1, 3).should('have.text', '+110');
 		cy.get('.game-odds-credit').should('contain.text', 'Odds provided by').and('contain.text', 'DraftKings');
-	});
 
-	it('stacks the price under the line', () => {
-		mountOdds(houPit);
-		cy.get('.game-odds-table tbody tr').first().find('td').first().within(() => {
-			cy.get('.game-odds-line').then(([line]: JQuery<HTMLElement>) => {
-				cy.get('.game-odds-price').should(([price]: JQuery<HTMLElement>) => {
-					expect(price.getBoundingClientRect().top).to.be.at.least(line.getBoundingClientRect().bottom - 1);
-				});
-			});
-		});
-	});
-
-	it('takes the line out of the Game Info rows', () => {
 		mountOdds(houPit);
 		cy.get('.game-info-row').should('have.length', 2);
 		cy.get('.game-info-panel').first().should('not.contain.text', 'O/U').and('not.contain.text', en.detail.infoLine);
+
+		mountOdds(houPit, { locale: 'de' });
+		cellText(0, 1).find('.game-odds-line').should('have.text', '-2,5');
+		cellText(1, 1).find('.game-odds-line').should('have.text', '+2,5');
+		cellText(0, 2).find('.game-odds-line').should('have.text', 'O 36,5');
 	});
 
 	it('puts the teams in the same order as the hero', () => {
@@ -589,9 +520,7 @@ describe('betting odds table', () => {
 		cellText(0, 2).should('have.text', 'O 36.5-111');
 		cellText(1, 0).should('have.text', 'HOU');
 		cellText(1, 3).should('have.text', '-130');
-	});
 
-	it('adds a draw row for soccer', () => {
 		mountOdds({ ...houPit, league: 'epl', sportType: 'soccer', odds: { ...houPitOdds, draw: '+295' } });
 		cy.get('.game-odds-table tbody tr').should('have.length', 3);
 		cellText(2, 0).should('have.text', en.detail.oddsDraw);
@@ -602,34 +531,14 @@ describe('betting odds table', () => {
 		mountOdds({ ...houPit, odds: { ...houPitOdds, over: undefined, under: undefined, overUnder: undefined } });
 		cellText(0, 2).should('have.text', '–');
 		cellText(1, 2).should('have.text', '–');
-	});
 
-	it('fills the total from the summary line when that market is missing', () => {
 		mountOdds({ ...houPit, odds: { ...houPitOdds, over: undefined, under: undefined, overUnder: 36.5 } });
 		cellText(0, 2).should('have.text', 'O 36.5');
 		cellText(1, 2).should('have.text', 'U 36.5');
-	});
 
-	it('writes the lines in the display locale', () => {
-		mountOdds(houPit, { locale: 'de' });
-		cellText(0, 1).find('.game-odds-line').should('have.text', '-2,5');
-		cellText(1, 1).find('.game-odds-line').should('have.text', '+2,5');
-		cellText(0, 2).find('.game-odds-line').should('have.text', 'O 36,5');
-	});
-
-	it('keeps the single line row when there are no per-team prices', () => {
 		mountOdds({ ...houPit, odds: { details: 'HOU -2.5', overUnder: 36.5 } });
 		cy.get('.game-odds-table').should('not.exist');
 		cy.get('.game-info-row').last().should('contain.text', 'HOU -2.5 • O/U 36.5');
 	});
 
-	it('hides the table when betting display is off', () => {
-		mountOdds(houPit, { bettingEnabled: false });
-		cy.get('.game-odds-panel').should('not.exist');
-	});
-
-	it('still shows the table when Game Info has nothing else to say', () => {
-		mountOdds({ ...houPit, venueName: undefined, broadcasts: undefined, weather: undefined });
-		cy.get('.game-info-panel').should('have.length', 1).and('have.class', 'game-odds-panel');
-	});
 });

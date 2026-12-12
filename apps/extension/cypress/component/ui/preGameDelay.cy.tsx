@@ -33,20 +33,16 @@ const mount = (subject: Game) => {
 };
 
 describe('pre-game card delay', () => {
-	it('names a delay before the start in the status row, beside the original start time', () => {
+	it('names a delay in the status row beside the original start time, falls back to the plain label, and shows nothing on schedule', () => {
 		mount({ ...game, delayed: true, delayDescription: 'Rain Delay' });
 		cy.get('.game-card').should('have.class', 'is-delayed');
 		cy.get('.delay-status-label').should('contain.text', 'Rain Delay');
 		cy.get('.delay-status-label .bi-pause-fill').should('exist');
 		cy.get('.pre-game-start-time').should('have.text', formatStartDateTime(startTime));
-	});
 
-	it('falls back to the plain label when our sources give no reason', () => {
 		mount({ ...game, delayed: true });
 		cy.get('.delay-status-label').should('contain.text', 'DELAY');
-	});
 
-	it('shows no delay on a game that is on schedule', () => {
 		mount(game);
 		cy.get('.game-card').should('not.have.class', 'is-delayed');
 		cy.get('.delay-status-label').should('not.exist');

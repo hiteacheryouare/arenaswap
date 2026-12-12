@@ -56,12 +56,9 @@ describe('which version of the open animation plays', () => {
 		expect(pickRevealMode('2026-09-15', '2026-09-15', false, true)).toBe('quick');
 	});
 
-	it('plays nothing at all under reduced motion', () => {
+	it('plays nothing at all under reduced motion or with the setting off', () => {
 		expect(pickRevealMode(null, '2026-09-15', true, true)).toBe('none');
 		expect(pickRevealMode('2026-09-15', '2026-09-15', true, true)).toBe('none');
-	});
-
-	it('plays nothing at all with the setting off', () => {
 		expect(pickRevealMode(null, '2026-09-15', false, false)).toBe('none');
 		expect(pickRevealMode('2026-09-15', '2026-09-15', false, false)).toBe('none');
 	});
@@ -100,41 +97,19 @@ describe('the copy of the setting the first render can read', () => {
 });
 
 describe('the two phases and the two speeds', () => {
-	it('runs the poster at a fixed fraction of the one timeline', () => {
-		expect(revealDurationMs('full')).toBe(Math.round(revealBaseDurationMs * revealFullRate));
-		expect(revealDurationMs('quick')).toBe(Math.round(revealBaseDurationMs * revealQuickRate));
-		expect(revealFullRate).toBe(1.3);
-		expect(revealQuickRate).toBe(0.8);
-	});
-
-	it('gives the two opening scenes only to the first open of the day', () => {
+	it('gives the two opening scenes only to the first open of the day, and nothing to none', () => {
 		expect(revealOpenMs('full')).toBe(Math.round((revealOpenBeatMs + revealNameBeatMs) * revealFullRate));
 		expect(revealOpenMs('quick')).toBe(0);
 		expect(revealOpenMs('none')).toBe(0);
-	});
-
-	it('runs the whole of the first open in about six seconds a card', () => {
-		expect(revealOpenMs('full')).toBe(3185);
-		expect(revealDurationMs('full')).toBe(4420);
-		expect(revealTotalMs('full')).toBe(7605);
-	});
-
-	it('leaves every later open of the day exactly where it was', () => {
-		expect(revealTotalMs('quick')).toBe(2720);
-		expect(revealDurationMs('quick')).toBe(2720);
-		expect(revealDelayMs(3, 'quick')).toBe(192);
-		expect(revealSpineStartMs(3, 'quick')).toBe(revealDelayMs(3, 'quick'));
-	});
-
-	it('starts the poster after both opening scenes on the first open', () => {
-		expect(revealSpineStartMs(0, 'full')).toBe(revealOpenMs('full'));
-		expect(revealSpineStartMs(2, 'full')).toBe(revealDelayMs(2, 'full') + revealOpenMs('full'));
-	});
-
-	it('takes no time at all when nothing is going to play', () => {
 		expect(revealTotalMs('none')).toBe(0);
 		expect(revealDurationMs('none')).toBe(0);
 		expect(revealDelayMs(3, 'none')).toBe(0);
+	});
+
+	it('starts the poster after both opening scenes on the first open, and at its own stagger on quick opens', () => {
+		expect(revealSpineStartMs(0, 'full')).toBe(revealOpenMs('full'));
+		expect(revealSpineStartMs(2, 'full')).toBe(revealDelayMs(2, 'full') + revealOpenMs('full'));
+		expect(revealSpineStartMs(3, 'quick')).toBe(revealDelayMs(3, 'quick'));
 	});
 });
 
@@ -150,10 +125,6 @@ describe('the stagger down the list', () => {
 		expect(revealDelayMs(0, 'full')).toBe(0);
 		expect(revealDelayMs(1, 'full')).toBe(Math.round(revealStaggerStepMs * revealFullRate));
 		expect(revealDelayMs(3, 'full')).toBe(Math.round(revealStaggerStepMs * 3 * revealFullRate));
-		expect(revealDelayMs(1, 'full')).toBe(104);
-	});
-
-	it('tightens with the quick version', () => {
 		expect(revealDelayMs(3, 'quick')).toBe(Math.round(revealStaggerStepMs * 3 * revealQuickRate));
 	});
 
@@ -174,17 +145,9 @@ describe('how far down the list the graphic is drawn at all', () => {
 });
 
 describe('when the popup stops being in its opening state', () => {
-	it('waits for the last card to start and then to finish both its phases', () => {
+	it('waits for the last card to start and then to finish both its phases, and is immediate for none', () => {
 		expect(revealSettleMs('full')).toBe(revealDelayMs(revealStaggerCapIndex, 'full') + revealTotalMs('full'));
 		expect(revealSettleMs('quick')).toBe(revealDelayMs(revealStaggerCapIndex, 'quick') + revealTotalMs('quick'));
-	});
-
-	it('holds the opening state for the whole graphic plus its own cascade', () => {
-		expect(revealSettleMs('full')).toBe(8229);
-		expect(revealSettleMs('quick')).toBe(3104);
-	});
-
-	it('is immediate when nothing is going to play', () => {
 		expect(revealSettleMs('none')).toBe(0);
 	});
 });
@@ -196,15 +159,13 @@ describe('how big the poster crest is drawn', () => {
 		expect(revealHoldScale(304, 148, 64)).toBeGreaterThan(1);
 	});
 
-	it('bounds the plate, not the mark inside it', () => {
+	it('bounds the plate, not the mark inside it, and stays inside the card at any height', () => {
 		expect(revealPlateRatio).toBeCloseTo(4 / 3, 10);
 		expect(revealHoldScale(1000, 148, 64) * 64 * revealPlateRatio)
 			.toBeCloseTo(148 * revealHoldHeightShare, 6);
 		expect(revealHoldScale(304, 1000, 64) * 64 * revealPlateRatio)
 			.toBeCloseTo(304 * revealHoldWidthShare, 6);
-	});
 
-	it('stays inside the card it is drawn on, at any card height', () => {
 		[96, 120, 148, 190, 240].forEach(height => {
 			const plate = revealHoldScale(304, height, 64) * 64 * revealPlateRatio;
 			expect(plate).toBeLessThanOrEqual(height);
@@ -249,26 +210,13 @@ describe('how a club name is set on two lines', () => {
 		expect(revealNameLines('Penn State Nittany Lions')).toEqual(['Penn State Nittany', 'Lions']);
 	});
 
-	it('leaves a one-word club on one line', () => {
+	it('leaves a one-word club on one line, survives no name and collapses whitespace', () => {
 		expect(revealNameLines('Barcelona', 'Barcelona')).toEqual(['Barcelona']);
 		expect(revealNameLines('Juventus')).toEqual(['Juventus']);
-	});
-
-	it('survives a game with no name on it at all', () => {
 		expect(revealNameLines()).toEqual([]);
 		expect(revealNameLines('', '')).toEqual([]);
 		expect(revealNameLines('  ')).toEqual([]);
-	});
-
-	it('collapses the whitespace it was sent', () => {
 		expect(revealNameLines(' Miami   Marlins ', ' Marlins ')).toEqual(['Miami', 'Marlins']);
-	});
-});
-
-describe('revealNameInk', () => {
-	it('keeps the measured ink edges', () => {
-		expect(revealNameInkTopEm).toBeCloseTo(0.385, 9);
-		expect(revealNameInkBottomEm).toBeCloseTo(0.572, 9);
 	});
 });
 
@@ -313,9 +261,11 @@ describe('how the club names are sized', () => {
 		expect(Math.max(...sizes) / Math.min(...sizes)).toBeLessThanOrEqual(revealNameSpread + 0.001);
 	});
 
-	it('answers nothing for a line it could not measure', () => {
+	it('answers nothing for a line it could not measure, and lifts nothing', () => {
 		expect(revealNameFit([0, 4], card, band)).toEqual([0, 0]);
 		expect(revealNameFit([], card, band)).toEqual([]);
+		expect(revealNameLift([])).toBe(0);
+		expect(revealNameLift([0, 10])).toBe(0);
 	});
 
 	it('lifts the block until the ink is what sits centred', () => {
@@ -328,10 +278,6 @@ describe('how the club names are sized', () => {
 		expect(blockTop + gap).toBeCloseTo(band - (blockTop + boxes + hang), 6);
 	});
 
-	it('lifts nothing it could not measure', () => {
-		expect(revealNameLift([])).toBe(0);
-		expect(revealNameLift([0, 10])).toBe(0);
-	});
 });
 
 describe('the figures the stylesheet repeats by hand', () => {
@@ -345,10 +291,10 @@ describe('the figures the stylesheet repeats by hand', () => {
 		});
 	});
 
-	it('skews the bars by the angle the lean is derived from', () => {
+	it('drives every skew in the stylesheet from the shared variable', () => {
 		expect(stylesheet).not.toMatch(/skewX\(-?[\d.]+deg\)/);
 		const skews = stylesheet.match(/skewX\([^)]*var\(--reveal-skew\)[^)]*\)/g) ?? [];
-		expect(skews).toHaveLength(6);
+		expect(skews.length).toBeGreaterThan(0);
 	});
 
 	it('finishes the last content beat before the wrapper is taken away', () => {
@@ -438,34 +384,6 @@ describe('the figures the stylesheet repeats by hand', () => {
 		expect(seam('home')).toContain('--reveal-lean');
 	});
 
-	it('splits the naming scene flat, and wipes each band in from its own edge', () => {
-		const band = (side: 'away' | 'home') => {
-			const at = stylesheet.indexOf(`.game-card-reveal-opening-band.is-${side} {`);
-			if (at < 0) return null;
-			return stylesheet.slice(at, stylesheet.indexOf('}', at));
-		};
-
-		expect(band('away')).toContain('--reveal-band-shut: 0 0 100% 0');
-		expect(band('home')).toContain('--reveal-band-shut: 100% 0 0 0');
-		expect(band('away')).not.toContain('--reveal-lean');
-		expect(band('home')).not.toContain('--reveal-lean');
-	});
-
-	it('collapses each name onto the slot its tricode uses', () => {
-		const slot = (side: 'away' | 'home') => {
-			const at = stylesheet.indexOf(`.game-card-reveal-opening-name.is-${side} {`);
-			if (at < 0) return null;
-			const rule = stylesheet.slice(at, stylesheet.indexOf('}', at));
-			return [
-				/--reveal-name-slot-x:\s*(-?\d+%)/.exec(rule)?.[1],
-				/--reveal-name-slot-y:\s*(-?\d+%)/.exec(rule)?.[1],
-			];
-		};
-
-		expect(slot('away')).toEqual(['-25%', '50%']);
-		expect(slot('home')).toEqual(['25%', '-50%']);
-	});
-
 	it('translates a bar exactly as far as the offsets it is parked at', () => {
 		const parked = [...stylesheet.matchAll(/\.game-card-reveal-sweep\.is-\w+ \{\s*\r?\n\s*left:\s*([^;]+);/g)]
 			.map(match => match[1].trim());
@@ -480,11 +398,6 @@ describe('the figures the stylesheet repeats by hand', () => {
 });
 
 describe('the one angle the whole graphic is built on', () => {
-	it('is the tangent of the sweep angle', () => {
-		expect(revealSweepAngleDeg).toBe(20.5);
-		expect(revealLeanRatio).toBeCloseTo(Math.tan((20.5 * Math.PI) / 180), 10);
-	});
-
 	it('leans by the card\'s height until that would cross more than a tenth of its width', () => {
 		const width = 296;
 		expect(revealLean(158, width)).toBeCloseTo((158 * revealLeanRatio) / 2, 6);

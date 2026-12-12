@@ -13,24 +13,15 @@ const oneLeague = (): TeamMonoLogoMap => ({ nba: { '1': marks } }) as TeamMonoLo
 describe('what the guide can draw without asking ESPN for team marks again', () => {
 	const now = 1_700_000_000_000;
 
-	it('accepts a stamp inside the window', () => {
+	it('accepts a stamp inside the window and rejects one past it or from the future', () => {
 		expect(isMonoLogoCacheFresh({ version: monoLogoCacheVersion, fetchedAt: now - 1_000, logos: oneLeague() }, now)).toBe(true);
-	});
-
-	it('rejects a stamp past the window', () => {
 		expect(isMonoLogoCacheFresh({ version: monoLogoCacheVersion, fetchedAt: now - monoLogoCacheTtlMs - 1, logos: oneLeague() }, now)).toBe(false);
-	});
-
-	it('treats a stamp in the future as stale rather than as fresh forever', () => {
 		expect(isMonoLogoCacheFresh({ version: monoLogoCacheVersion, fetchedAt: now + 60_000, logos: oneLeague() }, now)).toBe(false);
 	});
 
-	it('fetches again over a cache written before its entries carried on-colour art', () => {
+	it('fetches again over a cache with no version, an old version, or the wrong shape', () => {
 		expect(isMonoLogoCacheFresh({ fetchedAt: now - 1_000, logos: oneLeague() }, now)).toBe(false);
 		expect(isMonoLogoCacheFresh({ version: monoLogoCacheVersion - 1, fetchedAt: now - 1_000, logos: oneLeague() }, now)).toBe(false);
-	});
-
-	it('rejects anything that is not the shape it wrote', () => {
 		for (const stored of [null, undefined, 'nope', 42, {}, { fetchedAt: now }, { logos: oneLeague() },
 			{ fetchedAt: 'soon', logos: oneLeague() }, { fetchedAt: now, logos: null },
 			{ fetchedAt: Number.NaN, logos: oneLeague() }]) {
@@ -40,15 +31,9 @@ describe('what the guide can draw without asking ESPN for team marks again', () 
 });
 
 describe('which leagues still have to be asked for', () => {
-	it('asks for nothing when every league is held', () => {
+	it('asks only for the leagues not held, and counts one that answered with nothing as held', () => {
 		expect(missingMonoLogoLeagues(oneLeague(), ['nba'])).toEqual([]);
-	});
-
-	it('asks only for the leagues that are not held', () => {
 		expect(missingMonoLogoLeagues(oneLeague(), ['nba', 'nhl', 'mlb'])).toEqual(['nhl', 'mlb']);
-	});
-
-	it('counts a league that answered with nothing as held', () => {
 		expect(missingMonoLogoLeagues({ nhl: {} } as TeamMonoLogoMap, ['nhl'])).toEqual([]);
 	});
 });

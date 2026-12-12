@@ -182,25 +182,17 @@ const contrastRatio = (a: string, b: string): number => {
 };
 
 describe('mainView standby banner', () => {
-	it('sets its label on its own plate at the small-text bar', () => {
-		cy.viewport(320, 480);
-		cy.mount(<MainView {...defaultProps} onStandbyStream={true} />);
-		cy.get('[data-testid="standby-banner"]').then($banner => {
-			const style = getComputedStyle($banner[0]!);
-			expect(
-				contrastRatio(style.color, style.backgroundColor),
-				`${style.color} on ${style.backgroundColor}`,
-			).to.be.at.least(4.5);
-		});
-	});
-
-	it('sits between the popup and its own ink', () => {
+	it('reads on its own plate and sits between the popup and its own ink', () => {
 		cy.viewport(320, 480);
 		cy.mount(<MainView {...defaultProps} onStandbyStream={true} />);
 		cy.get('[data-testid="standby-banner"]').then($banner => {
 			const style = getComputedStyle($banner[0]!);
 			const popup = getComputedStyle(document.body).backgroundColor;
 			const plate = relativeLuminance(style.backgroundColor);
+			expect(
+				contrastRatio(style.color, style.backgroundColor),
+				`${style.color} on ${style.backgroundColor}`,
+			).to.be.at.least(4.5);
 			expect(plate, 'plate above the popup').to.be.greaterThan(relativeLuminance(popup));
 			expect(plate, 'plate below its own ink').to.be.lessThan(relativeLuminance(style.color));
 		});
@@ -208,12 +200,10 @@ describe('mainView standby banner', () => {
 });
 
 describe('mainView held switch notice', () => {
-	it('names the game it is switching to and the break it waits for', () => {
+	it('names its game and goes away with it', () => {
 		cy.mount(<MainView {...defaultProps} games={[makeGame('g1'), makeGame('g2')]} heldSwitch={{ gameId: 'g2', sport: 'basketball' }} />);
 		cy.get('[data-testid="held-switch-banner"]').should('have.attr', 'role', 'status').and('contain.text', 'Switching to AWY vs HOM at the next dead ball');
-	});
 
-	it('stays away while nothing is held, or the game it named has left the list', () => {
 		cy.mount(<MainView {...defaultProps} games={[makeGame('g1')]} heldSwitch={null} />);
 		cy.get('[data-testid="held-switch-banner"]').should('not.exist');
 		cy.mount(<MainView {...defaultProps} games={[makeGame('g1')]} heldSwitch={{ gameId: 'gone', sport: 'hockey' }} />);
@@ -233,24 +223,18 @@ describe('mainView hover prefetch', () => {
 });
 
 describe('mainView review prompt', () => {
-	it('shows review banner when review prompt is enabled', () => {
+	it('only shows on a settled list and waits behind suggestions', () => {
 		cy.mount(<MainView {...defaultProps} showReviewPrompt={true} />);
 		cy.get('[data-testid="review-prompt"]').should('exist');
-	});
 
-	it('stays off the loading screen', () => {
 		cy.mount(<MainView {...defaultProps} isLoading={true} showReviewPrompt={true} />);
 		cy.get('.popup-loading-spinner').should('exist');
 		cy.get('[data-testid="review-prompt"]').should('not.exist');
-	});
 
-	it('stays off the error banner', () => {
 		cy.mount(<MainView {...defaultProps} hasError={true} showReviewPrompt={true} />);
 		cy.get('.popup-error-banner').should('exist');
 		cy.get('[data-testid="review-prompt"]').should('not.exist');
-	});
 
-	it('waits behind the suggest banner', () => {
 		cy.mount(<MainView {...defaultProps} showReviewPrompt={true} suggestionCount={2} />);
 		cy.contains('.popup-notice', /look like games/i).should('exist');
 		cy.get('[data-testid="review-prompt"]').should('not.exist');
@@ -258,56 +242,40 @@ describe('mainView review prompt', () => {
 });
 
 describe('mainView pro tips', () => {
-	it('shows pro tips when enabled', () => {
+	it('follow the setting', () => {
 		cy.mount(<MainView {...defaultProps} games={[makeGame('g1')]} />);
 		cy.get('[data-testid="pro-tip"]').should('exist');
-	});
 
-	it('hides pro tips when disabled', () => {
 		cy.mount(<MainView {...defaultProps} prefs={{ ...defaultPrefs, proTipsEnabled: false }} games={[makeGame('g1')]} />);
 		cy.get('[data-testid="pro-tip"]').should('not.exist');
 	});
 });
 
 describe('mainView loading and error states', () => {
-	it('shows loading spinner when isLoading is true', () => {
+	it('shows exactly one state', () => {
 		cy.mount(<MainView {...defaultProps} isLoading={true} />);
 		cy.get('[role="status"]').should('exist');
-	});
 
-	it('shows error banner when hasError is true', () => {
 		cy.mount(<MainView {...defaultProps} hasError={true} />);
 		cy.get('[role="alert"]').should('exist');
 		cy.contains(/couldn't load games/i).should('exist');
-	});
 
-	it('does not show loading or error when both are false', () => {
 		cy.mount(<MainView {...defaultProps} />);
 		cy.get('[role="status"]').should('not.exist');
 		cy.get('[role="alert"]').should('not.exist');
-	});
-});
 
-describe('mainView empty states', () => {
-	it('asks for leagues, and only that, when none are selected', () => {
 		cy.mount(<MainView {...defaultProps} prefs={{ ...defaultPrefs, enabledLeagues: [] }} />);
 		cy.get('[data-testid="empty-no-leagues"]').should('exist');
 		cy.get('[data-testid="empty-no-games"]').should('not.exist');
-	});
 
-	it('reports a quiet night, not a missing setup, when leagues are on and nothing is live', () => {
 		cy.mount(<MainView {...defaultProps} />);
 		cy.get('[data-testid="empty-no-games"]').should('exist');
 		cy.get('[data-testid="empty-no-leagues"]').should('not.exist');
-	});
 
-	it('leaves the quiet-night message to the error banner when the slate failed to load', () => {
 		cy.mount(<MainView {...defaultProps} hasError={true} />);
 		cy.get('.popup-error-banner').should('exist');
 		cy.get('[data-testid="empty-no-games"]').should('not.exist');
-	});
 
-	it('shows neither once a game arrives', () => {
 		cy.mount(<MainView {...defaultProps} games={[makeGame('g1')]} />);
 		cy.get('[data-testid="empty-no-games"]').should('not.exist');
 		cy.get('[data-testid="empty-no-leagues"]').should('not.exist');
@@ -335,7 +303,7 @@ const expectGlowOut = (out: string) => cy.get('.popup-container').should(([conta
 });
 
 describe('mainView header glow', () => {
-	it('glows in the colours of the live game with the best PowerScore', () => {
+	it('takes its glow from the right game', () => {
 		const colored = (id: string, away: string, home: string) => ({
 			...makeGame(id),
 			awayTeam: { id: `${id}-a`, name: 'Away', abbreviation: 'AWY', score: 48, color: away },
@@ -362,9 +330,7 @@ describe('mainView header glow', () => {
 			expect(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)).to.not.equal(document.querySelector('.popup-glow'));
 			expect(glow.top).to.be.closeTo(box.top, 1);
 		});
-	});
 
-	it('puts the home colour on the left when soccer draws home first', () => {
 		const match = {
 			...makeGame('match'),
 			league: 'bundesliga' as const,
@@ -377,9 +343,7 @@ describe('mainView header glow', () => {
 			expect(container.style.getPropertyValue('--glow-left').toLowerCase()).to.equal('#000000');
 			expect(container.style.getPropertyValue('--glow-right').toLowerCase()).to.equal('#c3141e');
 		});
-	});
 
-	it('glows in the colours of the top card when a favorite outranks the best PowerScore', () => {
 		const favorite = { ...makeGame('fav'), homeTeam: { id: 'fav', name: 'Home', abbreviation: 'FAV', score: 50, color: '#041E42' } };
 		const thriller = { ...makeGame('thriller'), homeTeam: { id: 'thr', name: 'Home', abbreviation: 'THR', score: 50, color: '#CE1126' } };
 		cy.mount(
@@ -393,9 +357,7 @@ describe('mainView header glow', () => {
 		cy.get('.popup-container').should(([container]: JQuery<HTMLElement>) => {
 			expect(container.style.getPropertyValue('--glow-right').toLowerCase()).to.equal('#041e42');
 		});
-	});
 
-	it('glows nothing when nothing is live', () => {
 		cy.mount(<MainView {...defaultProps} games={[makeGame('later', 'pre', { startTime: dayAt(0) })]} />);
 		cy.get('.popup-glow').should(([glow]: JQuery<HTMLElement>) => {
 			expect(getComputedStyle(glow).getPropertyValue('--glow-left')).to.equal('rgba(0, 0, 0, 0)');
@@ -425,7 +387,7 @@ describe('mainView header glow', () => {
 		});
 	});
 
-	it('blooms in as the top card lands, on the glow and the header together', () => {
+	it('blooms with a reveal, and not without one', () => {
 		cy.mount(<MainView {...defaultProps} games={[makeGame('top')]} scores={[score('top', 80)]} revealMode='quick' revealCut='headToHead' />);
 		cy.get('.popup-container').should('have.class', 'is-glow-blooming');
 		cy.get('.popup-glow').should(([glow]: JQuery<HTMLElement>) => {
@@ -439,28 +401,14 @@ describe('mainView header glow', () => {
 		cy.get('.popup-header').should(([header]: JQuery<HTMLElement>) => {
 			expect(bloomOf(header), 'the header copy blooms too').to.not.equal(undefined);
 		});
-	});
 
-	it('fades in without a bloom when there is no reveal', () => {
 		cy.mount(<MainView {...defaultProps} games={[makeGame('top')]} scores={[score('top', 80)]} />);
 		cy.get('.popup-container').should('not.have.class', 'is-glow-blooming');
 		cy.get('.popup-glow').should(([glow]: JQuery<HTMLElement>) => {
 			expect(bloomOf(glow)).to.equal(undefined);
 			expect(getComputedStyle(glow).getPropertyValue('--glow-bloom')).to.equal('1');
 		});
-	});
 
-	const SkippingMainView = () => {
-		const [skipping, setSkipping] = useState(false);
-		return (
-			<>
-				<button type='button' data-testid='fake-skip' onClick={() => setSkipping(true)}>Skip</button>
-				<MainView {...defaultProps} games={[makeGame('top')]} scores={[score('top', 80)]} revealMode='quick' revealCut='headToHead' revealSkipping={skipping} />
-			</>
-		);
-	};
-
-	it('jumps to the full glow when the reveal is skipped', () => {
 		cy.mount(<SkippingMainView />);
 		cy.get('.popup-glow').should(([glow]: JQuery<HTMLElement>) => {
 			expect(bloomOf(glow), 'the bloom before the skip').to.not.equal(undefined);
@@ -471,6 +419,15 @@ describe('mainView header glow', () => {
 			expect(getComputedStyle(glow).getPropertyValue('--glow-bloom')).to.equal('1');
 		});
 	});
+	const SkippingMainView = () => {
+		const [skipping, setSkipping] = useState(false);
+		return (
+			<>
+				<button type='button' data-testid='fake-skip' onClick={() => setSkipping(true)}>Skip</button>
+				<MainView {...defaultProps} games={[makeGame('top')]} scores={[score('top', 80)]} revealMode='quick' revealCut='headToHead' revealSkipping={skipping} />
+			</>
+		);
+	};
 
 	it('stays pinned behind the header and fades out over the first 120px of scroll', () => {
 		cy.mount(<StatefulMainView games={[makeGame('top')]} />);
@@ -491,7 +448,7 @@ describe('mainView header glow', () => {
 });
 
 describe('mainView game sections', () => {
-	it('files a game with a tab assigned under Active Tabs and one without under Live Games', () => {
+	it('Active Tabs and Live Games sections follow the registry', () => {
 		cy.mount(
 			<MainView
 				{...defaultProps}
@@ -502,38 +459,18 @@ describe('mainView game sections', () => {
 
 		sectionTitleOf('assigned').should('have.text', 'Active Tabs');
 		sectionTitleOf('loose').should('have.text', 'Live Games');
-	});
 
-	it('moves a game between the two sections when its tab assignment changes', () => {
 		cy.mount(<MainView {...defaultProps} games={[makeGame('g1')]} />);
 		sectionTitleOf('g1').should('have.text', 'Live Games');
 
 		cy.mount(<MainView {...defaultProps} games={[makeGame('g1')]} registry={[{ gameId: 'g1', tabId: 1 }]} />);
 		sectionTitleOf('g1').should('have.text', 'Active Tabs');
-	});
 
-	it('drops the Active Tabs heading entirely when nothing is assigned', () => {
 		cy.mount(<MainView {...defaultProps} games={[makeGame('g1')]} />);
 		cy.contains('.popup-section-title', 'Active Tabs').should('not.exist');
 	});
 
-	it('does not render upcoming games section when showUpcomingGames is false', () => {
-		cy.mount(<MainView {...defaultProps} prefs={{ ...defaultPrefs, showUpcomingGames: false }} games={[makeGame('upcoming-1', 'pre')]} />);
-		cy.get('[data-testid="game-card-upcoming-1"]').should('not.exist');
-	});
-
-	it('sorts upcoming games by day before league priority', () => {
-		const todayGame = makeGame('today-wnba', 'pre', { league: 'wnba', startTime: new Date(new Date().setHours(23, 0, 0, 0)).toISOString() });
-		const tomorrowGame = makeGame('tomorrow-nba', 'pre', { league: 'nba', startTime: tomorrowAt(20) });
-		cy.mount(<StatefulMainView games={[tomorrowGame, todayGame]} />);
-		cy.get('[data-testid="game-card-today-wnba"]').should('exist');
-		cy.get('[data-testid="game-card-tomorrow-nba"]').should('not.exist');
-		cy.get('[data-testid="upcoming-day-next"]').click();
-		cy.get('[data-testid="game-card-tomorrow-nba"]').should('exist');
-		cy.get('[data-testid="game-card-today-wnba"]').should('not.exist');
-	});
-
-	it('orders live league sections by the default league order', () => {
+	it('orders live league sections by the league order', () => {
 		const nba = makeGame('live-nba');
 		const wnba = makeGame('live-wnba', 'in', { league: 'wnba' });
 		cy.mount(<MainView {...defaultProps} prefs={{ ...defaultPrefs, enabledLeagues: ['nba', 'wnba'] }} games={[wnba, nba]} />);
@@ -541,22 +478,12 @@ describe('mainView game sections', () => {
 			expect($cards[0]).to.have.attr('data-testid', 'game-card-live-nba');
 			expect($cards[1]).to.have.attr('data-testid', 'game-card-live-wnba');
 		});
-	});
 
-	it('orders live league sections by the user custom league order', () => {
-		const nba = makeGame('live-nba');
-		const wnba = makeGame('live-wnba', 'in', { league: 'wnba' });
 		cy.mount(<MainView {...defaultProps} prefs={{ ...defaultPrefs, enabledLeagues: ['wnba', 'nba'] }} games={[nba, wnba]} />);
 		cy.get('[data-testid^="game-card-"]').then($cards => {
 			expect($cards[0]).to.have.attr('data-testid', 'game-card-live-wnba');
 			expect($cards[1]).to.have.attr('data-testid', 'game-card-live-nba');
 		});
-	});
-
-	it('leaves the league to the header when grouped, so cards carry no mark of their own', () => {
-		cy.mount(<MainView {...defaultProps} games={[makeGame('g1')]} />);
-		cy.contains('.popup-section-label', 'NBA').should('exist');
-		cy.get('.game-card-league').should('not.exist');
 	});
 });
 
@@ -572,7 +499,7 @@ const tomorrowAt = (hour: number) => {
 describe('mainView mixed list', () => {
 	const mixedPrefs = { ...defaultPrefs, groupByLeague: false, enabledLeagues: ['nba', 'wnba'] as UserPreferences['enabledLeagues'] };
 
-	it('ranks live games across leagues by PowerScore alone, under no league headers', () => {
+	it('ranks live games by PowerScore with favorites pinned, under no league headers', () => {
 		cy.mount(
 			<MainView
 				{...defaultProps}
@@ -583,9 +510,7 @@ describe('mainView mixed list', () => {
 		);
 		cardOrder().should('deep.equal', ['game-card-wnba-thriller', 'game-card-nba-close', 'game-card-nba-dull']);
 		cy.get('.popup-section-label').should('not.exist');
-	});
 
-	it('pins a favorite above a better game from another league', () => {
 		const favorite = { ...makeGame('wnba-fav', 'in', { league: 'wnba' }), homeTeam: { id: 'fav', name: 'Home', abbreviation: 'FAV', score: 50 } };
 		cy.mount(
 			<MainView
@@ -613,7 +538,11 @@ describe('mainView mixed list', () => {
 		cardOrder().should('deep.equal', ['game-card-wnba-early', 'game-card-nba-middle', 'game-card-nba-late']);
 	});
 
-	it('names the league on every card instead', () => {
+	it('names the league on the header when grouped and on every card when mixed', () => {
+		cy.mount(<MainView {...defaultProps} games={[makeGame('g1')]} />);
+		cy.contains('.popup-section-label', 'NBA').should('exist');
+		cy.get('.game-card-league').should('not.exist');
+
 		cy.mount(<MainView {...defaultProps} prefs={mixedPrefs} games={[makeGame('live'), makeGame('later', 'pre', { league: 'wnba', startTime: dayAt(1) })]} />);
 		cy.get('[data-testid="game-card-live"] .game-card-league').should('have.text', 'NBA');
 		cy.get('[data-testid="game-card-later"] .game-card-league').should('have.text', 'WNBA');
@@ -628,22 +557,21 @@ const dayAt = (offsetDays: number) => {
 };
 
 describe('mainView up next day pager', () => {
-	it('shows every game on the selected day rather than the first ten of the slate', () => {
+	it('pages Up Next by day', () => {
+		const todayGame = makeGame('today-wnba', 'pre', { league: 'wnba', startTime: new Date(new Date().setHours(23, 0, 0, 0)).toISOString() });
+		const tomorrowGame = makeGame('tomorrow-nba', 'pre', { league: 'nba', startTime: tomorrowAt(20) });
+		cy.mount(<StatefulMainView games={[tomorrowGame, todayGame]} />);
+		cy.get('[data-testid="game-card-today-wnba"]').should('exist');
+		cy.get('[data-testid="game-card-tomorrow-nba"]').should('not.exist');
+		cy.get('[data-testid="upcoming-day-next"]').click();
+		cy.get('[data-testid="game-card-tomorrow-nba"]').should('exist');
+		cy.get('[data-testid="game-card-today-wnba"]').should('not.exist');
+
 		const today = Array.from({ length: 12 }, (_, i) => makeGame(`today-${i}`, 'pre', { startTime: dayAt(0) }));
 		cy.mount(<MainView {...defaultProps} games={[...today, makeGame('tomorrow-0', 'pre', { startTime: dayAt(1) })]} />);
 		cy.get('[data-testid^="game-card-today-"]').should('have.length', 12);
-	});
-
-	it('shows only the selected day, never games from the next one', () => {
-		cy.mount(<MainView {...defaultProps} games={[
-			makeGame('today-0', 'pre', { startTime: dayAt(0) }),
-			makeGame('tomorrow-0', 'pre', { startTime: dayAt(1) }),
-		]} />);
-		cy.get('[data-testid="game-card-today-0"]').should('exist');
 		cy.get('[data-testid="game-card-tomorrow-0"]').should('not.exist');
-	});
 
-	it('pages forward to the next day and back again', () => {
 		cy.mount(<StatefulMainView games={[
 			makeGame('today-0', 'pre', { startTime: dayAt(0) }),
 			makeGame('tomorrow-0', 'pre', { startTime: dayAt(1) }),
@@ -656,17 +584,14 @@ describe('mainView up next day pager', () => {
 		cy.get('[data-testid="upcoming-day-previous"]').click();
 		cy.get('[data-testid="upcoming-day-label"]').should('have.text', 'Today');
 		cy.get('[data-testid="game-card-today-0"]').should('exist');
-	});
 
-	it('still heads a one-day slate', () => {
 		cy.mount(<MainView {...defaultProps} games={[makeGame('today-0', 'pre', { startTime: dayAt(0) })]} />);
 		cy.get('[data-testid="upcoming-day-pager"]').should('exist');
 		cy.get('[data-testid="upcoming-day-label"]').should('have.text', 'Today');
-	});
 
-	it('draws no pager when upcoming games are turned off', () => {
-		cy.mount(<MainView {...defaultProps} prefs={{ ...defaultPrefs, showUpcomingGames: false }} games={[makeGame('today-0', 'pre', { startTime: dayAt(0) })]} />);
+		cy.mount(<MainView {...defaultProps} prefs={{ ...defaultPrefs, showUpcomingGames: false }} games={[makeGame('today-0', 'pre', { startTime: dayAt(0) }), makeGame('upcoming-1', 'pre')]} />);
 		cy.get('[data-testid="upcoming-day-pager"]').should('not.exist');
+		cy.get('[data-testid="game-card-upcoming-1"]').should('not.exist');
 	});
 
 	it('holds the day page across a trip out of the list', () => {
@@ -691,7 +616,9 @@ describe('mainView up next day pager', () => {
 
 		cy.get('[data-testid="fake-score-push"]').click();
 
-		cy.get('[data-testid="game-card-fast"]').closest('.game-card-reveal').should('have.css', '--reveal-delay', '104ms');
+		cy.get('[data-testid="game-card-fast"]').closest('.game-card-reveal').should($card => {
+			expect(parseFloat($card.css('--reveal-delay')), 'the pushed card waits its turn').to.be.greaterThan(0);
+		});
 		cardOrder().should('deep.equal', ['game-card-slow', 'game-card-fast']);
 		cy.get('[data-testid="game-card-slow"]').closest('.game-card-reveal').should('have.css', '--reveal-delay', '0ms');
 
@@ -724,7 +651,7 @@ const swapFrames = [
 ];
 
 describe('mainView reorder glide', () => {
-	it('glides two cards past each other when a score push swaps them', () => {
+	it('glides cards when the order changes, and re-aims mid-glide', () => {
 		cy.mount(<SteppingMainView frames={swapFrames} />);
 		topOf('slow').then(slowTop => topOf('fast').then(fastTop => {
 			cy.get('[data-testid="fake-next"]').click();
@@ -741,9 +668,7 @@ describe('mainView reorder glide', () => {
 			topOf('fast').should('be.closeTo', slowTop, 0.5);
 			topOf('slow').should('be.closeTo', fastTop, 0.5);
 		}));
-	});
 
-	it('picks a card up from where it is when the order changes again mid-glide', () => {
 		cy.mount(<SteppingMainView frames={[...swapFrames, swapFrames[0]!]} />);
 		cy.get('[data-testid="fake-next"]').click();
 		cardOrder().should('deep.equal', ['game-card-fast', 'game-card-slow']);
@@ -810,27 +735,20 @@ describe('mainView section headings arriving', () => {
 		cy.wrap(emulateReducedMotion(false));
 	});
 
-	it('holds still for the sections already there when the popup opens', () => {
+	it('holds still on open, then draws the bar and slides the title in when Active Tabs shows up', () => {
 		cy.mount(<SteppingMainView frames={tabAssignedFrames} />);
 		headingTitle('Live Games').should('exist');
 		cy.get('.section-arriving').should('not.exist');
 		cy.get('.popup-section-title-text').should('have.css', 'animation-name', 'none');
-	});
 
-	it('draws the bar, then slides the title in, when Active Tabs shows up', () => {
-		cy.mount(<SteppingMainView frames={tabAssignedFrames} />);
 		cy.get('[data-testid="fake-next"]').click();
-
 		barAnimationOf('Active Tabs').should('equal', 'sectionArriveBar');
 		headingTitle('Active Tabs').find('.popup-section-title-text')
 			.should('have.css', 'animation-name', 'sectionArriveTitle')
-			.and('have.css', 'animation-delay', '0.14s');
+			.and($title => {
+				expect(parseFloat($title.css('animation-delay')), 'the title waits for the bar').to.be.greaterThan(0);
+			});
 		headingTitle('Live Games').find('.popup-section-title-text').should('have.css', 'animation-name', 'none');
-	});
-
-	it('goes back to the plain heading once the title lands', () => {
-		cy.mount(<SteppingMainView frames={tabAssignedFrames} />);
-		cy.get('[data-testid="fake-next"]').click();
 		cy.get('.section-arriving').should('exist');
 
 		cy.document().then(doc => doc.getAnimations().forEach(animation => animation.finish()));

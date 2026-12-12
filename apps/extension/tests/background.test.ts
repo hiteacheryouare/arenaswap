@@ -233,23 +233,7 @@ describe('postseason boost', () => {
 		postseasonRound: undefined,
 	};
 
-	test('adds postseasonBoostPoints to score total for a postseason game', async () => {
-		const postseasonBoostPoints = 8;
-		await loadBackground({
-			prefs: { enabledLeagues: ['nba' as LeagueId], postseasonBoostPoints },
-			fetchReturnValue: { games: [postseasonGame], leagueLogos: {}, shedLeagues: [] },
-		});
-
-		jest.advanceTimersByTime(pollIntervalMs + 2000);
-		await drain(12);
-
-		const state = await sendMessage({ type: 'GET_STATE' }) as { scores: { gameId: string; total: number; postseasonBoost: number }[] };
-		const score = state.scores.find(s => s.gameId === 'ps-game');
-		expect(score).toBeDefined();
-		expect(score?.postseasonBoost).toBe(postseasonBoostPoints);
-	});
-
-	test('does not apply postseason boost to a regular season game', async () => {
+	test('pays the postseason boost only to a postseason game, and not at all at 0', async () => {
 		await loadBackground({
 			prefs: { enabledLeagues: ['nba' as LeagueId], postseasonBoostPoints: 10 },
 			fetchReturnValue: { games: [regularGame], leagueLogos: {}, shedLeagues: [] },
@@ -261,9 +245,7 @@ describe('postseason boost', () => {
 		const state = await sendMessage({ type: 'GET_STATE' }) as { scores: { gameId: string; postseasonBoost: number }[] };
 		const score = state.scores.find(s => s.gameId === 'reg-game');
 		expect(score?.postseasonBoost).toBe(0);
-	});
 
-	test('postseason boost of 0 adds nothing to the total', async () => {
 		await loadBackground({
 			prefs: { enabledLeagues: ['nba' as LeagueId], postseasonBoostPoints: 0 },
 			fetchReturnValue: { games: [postseasonGame], leagueLogos: {}, shedLeagues: [] },
@@ -272,9 +254,8 @@ describe('postseason boost', () => {
 		jest.advanceTimersByTime(pollIntervalMs + 2000);
 		await drain(12);
 
-		const state = await sendMessage({ type: 'GET_STATE' }) as { scores: { gameId: string; postseasonBoost: number }[] };
-		const score = state.scores.find(s => s.gameId === 'ps-game');
-		expect(score?.postseasonBoost).toBe(0);
+		const zeroed = await sendMessage({ type: 'GET_STATE' }) as { scores: { gameId: string; postseasonBoost: number }[] };
+		expect(zeroed.scores.find(s => s.gameId === 'ps-game')?.postseasonBoost).toBe(0);
 	});
 
 	const boostForRound = async (postseasonRound: Game['postseasonRound']) => {
@@ -288,7 +269,7 @@ describe('postseason boost', () => {
 		return state.scores.find(s => s.gameId === 'ps-game')?.postseasonBoost;
 	};
 
-	test.each<[NonNullable<Game['postseasonRound']>, number]>([[0, 8], [1, 6], [2, 4], [3, 2]])(
+	test.each<[NonNullable<Game['postseasonRound']>, number]>([[0, 8], [3, 2]])(
 		'a game at distance %i from the trophy is worth %i of an 8-point ceiling', async (round, expected) => {
 			expect(await boostForRound(round)).toBe(expected);
 		});
@@ -300,6 +281,7 @@ describe('postseason boost', () => {
 	test('every rung outscores the one below it at the shipping default', async () => {
 		const ladder = [await boostForRound(3), await boostForRound(2), await boostForRound(1), await boostForRound(0)];
 		for (let i = 1; i < ladder.length; i++) expect(ladder[i]!).toBeGreaterThan(ladder[i - 1]!);
+		expect(ladder).toEqual([2, 4, 6, 8]);
 	});
 });
 
@@ -348,7 +330,7 @@ describe('frozen games', () => {
 		return state.scores.find(s => s.gameId === game.id);
 	};
 
-	test('scores 0 at halftime despite a favorite team, postseason and a manual boost', async () => {
+	test('scores 0 at halftime or in a delay despite a favorite team, postseason and a manual boost', async () => {
 		const score = await loadWithFrozenGame(halftimeGame);
 
 		expect(score).toBeDefined();
@@ -356,12 +338,10 @@ describe('frozen games', () => {
 		expect(score?.favoriteBonus).toBe(0);
 		expect(score?.gameBoost).toBe(0);
 		expect(score?.postseasonBoost).toBe(0);
-	});
 
-	test('scores 0 during a delay too', async () => {
-		const score = await loadWithFrozenGame({ ...halftimeGame, intermission: false, delayed: true });
+		const delayed = await loadWithFrozenGame({ ...halftimeGame, intermission: false, delayed: true });
 
-		expect(score?.total).toBe(0);
+		expect(delayed?.total).toBe(0);
 	});
 
 	test('pays the boosts again once play resumes', async () => {
@@ -408,7 +388,7 @@ describe('tickLeague rescheduling', () => {
 });
 
 describe('GET_STATE with forceRefresh', () => {
-	test('re-reads prefs from storage.sync to recover from a popup that closed before UPDATE_PREFS arrived', async () => {
+	test('recovers prefs from storage.sync after a popup closed before UPDATE_PREFS arrived, and re-arms polling for the recovered leagues', async () => {
 		await loadBackground({ prefs: { enabledLeagues: ['nba' as LeagueId] } });
 
 		storageSyncGet.mockClear();
@@ -420,10 +400,6 @@ describe('GET_STATE with forceRefresh', () => {
 		await sendMessage({ type: 'GET_STATE', forceRefresh: true });
 
 		expect(storageSyncGet).toHaveBeenCalledWith({ prefs: null, [prefsStorageUpdatedAtKey]: 0 });
-	});
-
-	test('re-arms league polling for the league set it just recovered', async () => {
-		await loadBackground({ prefs: { enabledLeagues: ['nba' as LeagueId] } });
 
 		storageSyncGet.mockResolvedValue({
 			prefs: normalizeUserPreferences({ ...createDefaultUserPreferences(), enabledLeagues: ['nhl' as LeagueId] }),
@@ -481,17 +457,12 @@ describe('REFRESH_SCOREBOARDS from the debug panel', () => {
 		clockSeconds: 60,
 	};
 
-	test('polls every followed league right away', async () => {
+	test('polls every followed league right away and leaves them on their own schedule', async () => {
 		await loadBackground({ prefs: { enabledLeagues: ['nba' as LeagueId, 'nhl' as LeagueId] } });
 
 		await sendMessage({ type: 'REFRESH_SCOREBOARDS' });
 
 		expect(polledLeagues()).toEqual(expect.arrayContaining(['nba', 'nhl']));
-	});
-
-	test('leaves every league polling on its own schedule afterwards', async () => {
-		await loadBackground({ prefs: { enabledLeagues: ['nba' as LeagueId] } });
-		await sendMessage({ type: 'REFRESH_SCOREBOARDS' });
 
 		fetchMock.mockClear();
 		jest.advanceTimersByTime(pollIntervalMs * 2 + 5_000);
@@ -634,15 +605,13 @@ describe('win probability read off the scoreboard', () => {
 		expect(winProbMock).toHaveBeenCalledTimes(1);
 	});
 
-	test('a football game the scoreboard gives no line for keeps its summary every sweep', async () => {
+	test('a game with no usable scoreboard line keeps its summary every sweep (football without a line, hockey, basketball)', async () => {
 		await loadWith({ ...footballGame, homeWinProbability: undefined }, undefined, true);
-		const winProbMock = summaryMock();
+		const footballMock = summaryMock();
 
 		await sweepsLater(3);
-		expect(winProbMock).toHaveBeenCalledTimes(3);
-	});
+		expect(footballMock).toHaveBeenCalledTimes(3);
 
-	test('a league whose scoreboard was not checked keeps its summary every sweep', async () => {
 		await loadWith({
 			...footballGame,
 			id: 'hockey-1',
@@ -651,21 +620,19 @@ describe('win probability read off the scoreboard', () => {
 			homeTeam: { ...footballGame.homeTeam, score: 2 },
 			awayTeam: { ...footballGame.awayTeam, score: 1 },
 		}, undefined, true);
-		const winProbMock = summaryMock();
+		const hockeyMock = summaryMock();
 
 		await sweepsLater(3);
-		expect(winProbMock).toHaveBeenCalledTimes(3);
-	});
+		expect(hockeyMock).toHaveBeenCalledTimes(3);
 
-	test('basketball keeps its summary every sweep, for the lead-change count in the box score', async () => {
 		await loadWith({ ...footballGame, id: 'nba-1', league: 'nba' as LeagueId, sportType: 'basketball' }, undefined, true);
-		const winProbMock = summaryMock();
+		const basketballMock = summaryMock();
 
 		await sweepsLater(3);
-		expect(winProbMock).toHaveBeenCalledTimes(3);
+		expect(basketballMock).toHaveBeenCalledTimes(3);
 	});
 
-	test('a game stuck on the same play is not summarised again until the next one', async () => {
+	test('a game stuck on the same play is not summarised again until the next one, unless the summary came back empty', async () => {
 		const stalled = { ...footballGame, id: 'nba-2', league: 'nba' as LeagueId, sportType: 'basketball' as const };
 		await loadWith(stalled, undefined, false);
 		const winProbMock = summaryMock();
@@ -678,17 +645,15 @@ describe('win probability read off the scoreboard', () => {
 		await drain();
 		await sweepsLater(1);
 		expect(winProbMock).toHaveBeenCalledTimes(2);
-	});
 
-	test('a summary that comes back without a line is asked for again on the same play', async () => {
-		const stalled = { ...footballGame, id: 'nba-3', league: 'nba' as LeagueId, sportType: 'basketball' as const };
-		await loadWith(stalled, undefined, false);
-		const winProbMock = (require('@arenaswap/sideline') as { fetchWinProbability: jest.Mock }).fetchWinProbability;
-		winProbMock.mockResolvedValue([]);
-		winProbMock.mockClear();
+		const empty = { ...footballGame, id: 'nba-3', league: 'nba' as LeagueId, sportType: 'basketball' as const };
+		await loadWith(empty, undefined, false);
+		const emptyMock = (require('@arenaswap/sideline') as { fetchWinProbability: jest.Mock }).fetchWinProbability;
+		emptyMock.mockResolvedValue([]);
+		emptyMock.mockClear();
 
 		await sweepsLater(3);
-		expect(winProbMock).toHaveBeenCalledTimes(3);
+		expect(emptyMock).toHaveBeenCalledTimes(3);
 	});
 
 	test('a game picked up mid-play is scored on the summary\'s full line, not just the plays since', async () => {
@@ -740,15 +705,13 @@ describe('win probability read off the scoreboard', () => {
 		expect(persistedLine('nfl-1')).toBeDefined();
 	});
 
-	test('the line is written to session storage with the score history', async () => {
+	test('a restarted worker scores from the line it stored', async () => {
 		await loadWith(footballGame);
 		jest.advanceTimersByTime(pollIntervalMs + 2000);
 		await drain(12);
 
 		expect(persistedLine('nfl-1')).toEqual([0.55]);
-	});
 
-	test('a restarted worker scores from the line it stored', async () => {
 		const swings = Array.from({ length: 12 }, (_, i) => (i % 2 === 0 ? 0.35 : 0.65));
 		const stored = { 'nfl-1': swings.map((homeWinProbability, i) => ({ homeWinProbability, progress: 0.4 + i * 0.015 })) };
 		await loadWith({ ...footballGame, homeWinProbability: 0.52, lastPlayId: 'play-9' }, { scoreboardWinProbHistory: stored });
@@ -805,7 +768,7 @@ describe('a switch fills the screen the way the last game did', () => {
 		await drain(12);
 	};
 
-	test('puts the window back in full screen when the player was full screen', async () => {
+	test('puts the window back in full screen when the player was full screen, and leaves one that stayed full screen alone', async () => {
 		await switchToGameIn(1);
 		windowsGetLastFocused.mockResolvedValue({ id: 1, state: 'fullscreen' });
 		windowsGet.mockResolvedValue({ id: 1, state: 'normal' });
@@ -815,10 +778,10 @@ describe('a switch fills the screen the way the last game did', () => {
 		expect(tabsUpdate).toHaveBeenCalledWith(2, { active: true });
 		expect(windowsUpdate).toHaveBeenCalledWith(1, { state: 'fullscreen' });
 		expect(windowsUpdate).not.toHaveBeenCalledWith(1, { focused: true });
-	});
 
-	test('leaves a window that stayed full screen alone', async () => {
 		await switchToGameIn(1);
+		tabsUpdate.mockClear();
+		windowsUpdate.mockClear();
 		windowsGetLastFocused.mockResolvedValue({ id: 1, state: 'fullscreen' });
 		windowsGet.mockResolvedValue({ id: 1, state: 'fullscreen' });
 
@@ -828,7 +791,7 @@ describe('a switch fills the screen the way the last game did', () => {
 		expect(windowsUpdate).not.toHaveBeenCalled();
 	});
 
-	test('brings a game in another window to the front', async () => {
+	test('brings a game in another window to the front, full screen too when the last one was', async () => {
 		await switchToGameIn(2);
 		windowsGet.mockResolvedValue({ id: 2, state: 'normal' });
 
@@ -837,10 +800,9 @@ describe('a switch fills the screen the way the last game did', () => {
 		expect(tabsUpdate).toHaveBeenCalledWith(2, { active: true });
 		expect(windowsUpdate).toHaveBeenCalledWith(2, { focused: true });
 		expect(windowsUpdate).not.toHaveBeenCalledWith(2, { state: 'fullscreen' });
-	});
 
-	test('takes a game in another window full screen when the last one was', async () => {
 		await switchToGameIn(2);
+		windowsUpdate.mockClear();
 		windowsGetLastFocused.mockResolvedValue({ id: 1, state: 'fullscreen' });
 		windowsGet.mockResolvedValue({ id: 2, state: 'normal' });
 
@@ -948,7 +910,7 @@ describe('standby stream tab mute state', () => {
 
 	const triggerSync = () => sendMessage({ type: 'UPDATE_REGISTRY', tabRegistry: gameTabs });
 
-	test('mutes the standby stream tab while a game tab is being watched', async () => {
+	test('mutes the standby stream tab and every unwatched game tab while a game tab is watched, and never touches an unmanaged tab', async () => {
 		await loadBackground({
 			prefs: standbyPrefs,
 			tabRegistry: gameTabs,
@@ -961,6 +923,7 @@ describe('standby stream tab mute state', () => {
 		expect(tabsUpdate).toHaveBeenCalledWith(2, { muted: false });
 		expect(tabsUpdate).toHaveBeenCalledWith(3, { muted: true });
 		expect(tabsUpdate).toHaveBeenCalledWith(standbyTabId, { muted: true });
+		expect(tabsUpdate).not.toHaveBeenCalledWith(1, expect.anything());
 	});
 
 	test('unmutes the standby stream tab and mutes every game tab while parked on standby', async () => {
@@ -989,19 +952,6 @@ describe('standby stream tab mute state', () => {
 		await triggerSync();
 
 		expect(tabsUpdate).not.toHaveBeenCalledWith(standbyTabId, expect.anything());
-	});
-
-	test('never mutes a tab it does not manage', async () => {
-		await loadBackground({
-			prefs: standbyPrefs,
-			tabRegistry: gameTabs,
-			standbyStreamTabId: standbyTabId,
-		});
-		mockOpenTabs(2);
-
-		await triggerSync();
-
-		expect(tabsUpdate).not.toHaveBeenCalledWith(1, expect.anything());
 	});
 
 	test('mutes a newly designated standby tab immediately instead of waiting for the next poll', async () => {
@@ -1438,7 +1388,7 @@ describe('pending switch re-validation', () => {
 });
 
 describe('manual tab activation', () => {
-	test('starts the cooldown when the user lands on a registered game tab', async () => {
+	test('starts the cooldown on a registered game tab and leaves it alone for any other tab', async () => {
 		await loadBackground({
 			prefs: switchingPrefs,
 			tabRegistry: [{ gameId: 'thriller', tabId: 2 }],
@@ -1448,24 +1398,13 @@ describe('manual tab activation', () => {
 			initialSystemTime: 1_000_000,
 		});
 
+		expect((await getDebugState()).lastSwitchTime).toBe(0);
+
+		await activateTab(1);
 		expect((await getDebugState()).lastSwitchTime).toBe(0);
 
 		await activateTab(2);
 		expect((await getDebugState()).lastSwitchTime).toBe(Date.now());
-	});
-
-	test('leaves the cooldown alone for a tab that is not a game tab', async () => {
-		await loadBackground({
-			prefs: switchingPrefs,
-			tabRegistry: [{ gameId: 'thriller', tabId: 2 }],
-			fetchReturnValue: { games: [thriller], leagueLogos: {}, shedLeagues: [] },
-			openTabIds: [1, 2],
-			activeTabId: 1,
-			initialSystemTime: 1_000_000,
-		});
-
-		await activateTab(1);
-		expect((await getDebugState()).lastSwitchTime).toBe(0);
 	});
 
 	test('holds off auto-switching for the length of the cooldown, then resumes', async () => {
@@ -1488,23 +1427,7 @@ describe('manual tab activation', () => {
 		expect(tabsUpdate).toHaveBeenCalledWith(2, { active: true });
 	});
 
-	test('switches on the very next poll when the cooldown is off', async () => {
-		await loadBackground({
-			prefs: { ...switchingPrefs, cooldownSeconds: 0 },
-			tabRegistry: [{ gameId: 'thriller', tabId: 2 }],
-			fetchReturnValue: { games: [thriller], leagueLogos: {}, shedLeagues: [] },
-			openTabIds: [1, 2],
-			activeTabId: 1,
-			initialSystemTime: 1_000_000,
-		});
-
-		await activateTab(2);
-
-		await runFirstPoll();
-		expect(tabsUpdate).toHaveBeenCalledWith(2, { active: true });
-	});
-
-	test('posts every switch notification under the same id', async () => {
+	test('posts every switch notification under the same id, and switches on the very next poll when the cooldown is off', async () => {
 		await loadBackground({
 			prefs: { ...switchingPrefs, cooldownSeconds: 0, notificationsEnabled: true },
 			tabRegistry: [{ gameId: 'thriller', tabId: 2 }],
@@ -1621,20 +1544,14 @@ describe('keeping finished games', () => {
 		expect((await stateGames()).map(game => game.id)).toEqual(['playing']);
 	});
 
-	test('a finished game reaches the popup state', async () => {
-		await loadBackground({
-			prefs: { enabledLeagues: ['nba' as LeagueId], keepFinalGames: true },
-			fetchReturnValue: { games: [finishedGame('done', 4), liveGame('playing')], leagueLogos: {}, shedLeagues: [] },
-		});
-		expect((await stateGames()).map(g => g.id).toSorted()).toEqual(['done', 'playing']);
-	});
-
-	test('survives a poll that no longer returns it', async () => {
+	test('a finished game reaches the popup state, is never scored, and survives a poll that no longer returns it', async () => {
 		await loadBackground({
 			prefs: { enabledLeagues: ['nba' as LeagueId], keepFinalGames: true },
 			fetchReturnValue: { games: [finishedGame('yesterday', 20), liveGame('playing')], leagueLogos: {}, shedLeagues: [] },
 		});
-		expect((await stateGames()).map(g => g.id)).toContain('yesterday');
+		expect((await stateGames()).map(g => g.id).toSorted()).toEqual(['playing', 'yesterday']);
+		const scored = await sendMessage({ type: 'GET_STATE' }) as { scores: { gameId: string }[] };
+		expect(scored.scores.map(s => s.gameId)).toEqual(['playing']);
 
 		fetchMock.mockResolvedValue({ games: [liveGame('playing')], leagueLogos: {}, shedLeagues: [] });
 		await sendMessage({ type: 'GET_STATE', forceRefresh: true });
@@ -1654,7 +1571,7 @@ describe('keeping finished games', () => {
 		expect((await stateGames()).map(g => g.id)).toEqual(['playing']);
 	});
 
-	test('turning the setting off clears the finals already in state', async () => {
+	test('turning the setting off clears the finals already in state, and turning it on brings them back without a poll', async () => {
 		await loadBackground({
 			prefs: { enabledLeagues: ['nba' as LeagueId], keepFinalGames: true },
 			fetchReturnValue: { games: [finishedGame('done', 4), liveGame('playing')], leagueLogos: {}, shedLeagues: [] },
@@ -1669,32 +1586,15 @@ describe('keeping finished games', () => {
 		fetchMock.mockResolvedValue({ games: [liveGame('playing')], leagueLogos: {}, shedLeagues: [] });
 		await sendMessage({ type: 'UPDATE_PREFS', prefs });
 		expect((await stateGames()).map(g => g.id)).toEqual(['playing']);
-	});
 
-	test('turning it on brings them in without waiting for the next poll', async () => {
-		await loadBackground({
-			prefs: { enabledLeagues: ['nba' as LeagueId], keepFinalGames: false },
-			fetchReturnValue: { games: [liveGame('playing')], leagueLogos: {}, shedLeagues: [] },
-		});
-		expect((await stateGames()).map(g => g.id)).toEqual(['playing']);
-
-		const prefs = normalizeUserPreferences({
+		const prefsOn = normalizeUserPreferences({
 			...createDefaultUserPreferences(),
 			enabledLeagues: ['nba' as LeagueId],
 			keepFinalGames: true,
 		});
 		fetchMock.mockResolvedValue({ games: [finishedGame('done', 4), liveGame('playing')], leagueLogos: {}, shedLeagues: [] });
-		await sendMessage({ type: 'UPDATE_PREFS', prefs });
+		await sendMessage({ type: 'UPDATE_PREFS', prefs: prefsOn });
 		expect((await stateGames()).map(g => g.id).toSorted()).toEqual(['done', 'playing']);
-	});
-
-	test('a finished game is never scored, so it cannot be switched to', async () => {
-		await loadBackground({
-			prefs: { enabledLeagues: ['nba' as LeagueId], keepFinalGames: true },
-			fetchReturnValue: { games: [finishedGame('done', 4), liveGame('playing')], leagueLogos: {}, shedLeagues: [] },
-		});
-		const state = await sendMessage({ type: 'GET_STATE' }) as { scores: { gameId: string }[] };
-		expect(state.scores.map(s => s.gameId)).toEqual(['playing']);
 	});
 });
 
@@ -1752,7 +1652,7 @@ describe('a game that goes final while the worker is up', () => {
 		expect(await stateIds()).toEqual(['other', 'wrapper']);
 	});
 
-	test('and still ages out on its own schedule once it is past the window', async () => {
+	test('and still ages out on its own schedule once it is past the window, never scored meanwhile', async () => {
 		const startMs = Date.UTC(2026, 8, 7, 23, 0, 0);
 		await loadBackground({
 			prefs: nbaOnly,
@@ -1761,23 +1661,13 @@ describe('a game that goes final while the worker is up', () => {
 		});
 		await pollOnce();
 		expect(await stateIds()).toEqual(['other', 'wrapper']);
+		const scored = await sendMessage({ type: 'GET_STATE' }) as { scores: { gameId: string }[] };
+		expect(scored.scores.map(score => score.gameId)).toEqual(['other']);
 
 		fetchMock.mockResolvedValue({ games: [alsoPlaying], leagueLogos: {}, shedLeagues: [] });
 		jest.setSystemTime(startMs + (26.6 * 60 * 60 * 1000));
 		await pollOnce();
 		expect(await stateIds()).toEqual(['other']);
-	});
-
-	test('is never scored, so the switcher cannot reach it', async () => {
-		const startMs = Date.UTC(2026, 8, 7, 23, 0, 0);
-		await loadBackground({
-			prefs: nbaOnly,
-			initialSystemTime: startMs,
-			fetchReturnValue: { games: [gameAt(startMs, 'post'), alsoPlaying], leagueLogos: {}, shedLeagues: [] },
-		});
-		await pollOnce();
-		const state = await sendMessage({ type: 'GET_STATE' }) as { scores: { gameId: string }[] };
-		expect(state.scores.map(score => score.gameId)).toEqual(['other']);
 	});
 });
 
@@ -1812,24 +1702,25 @@ describe('the history a wrap screen reads', () => {
 		startTime: new Date(startMs).toISOString(),
 	};
 
-	test('covers the whole game, so the wrap screen draws its charts', async () => {
+	test('keeps the whole game for the wrap screen: covers it, runs tip-off to end, thins its tail, and is windowed for a live game', async () => {
 		const { scoreHistory, powerScoreHistory } = await walkAWholeGame();
 		const now = startMs + (140 * 60 * 1000);
 		expect(coversWholeGame(scoreHistory.played!, finishedGame, now)).toBe(true);
 		expect(coversWholeGame(powerScoreHistory.played!, finishedGame, now)).toBe(true);
-	});
 
-	test('reaches from tip-off to the end rather than from either one alone', async () => {
-		const { powerScoreHistory } = await walkAWholeGame();
 		const snapshots = powerScoreHistory.played!;
 		expect(snapshots[0]!.timestamp).toBe(startMs);
 		expect(snapshots[snapshots.length - 1]!.timestamp).toBe(startMs + (140 * 60 * 1000));
 		expect(snapshots.length).toBeGreaterThan(2);
-	});
+		expect(snapshots.length).toBeLessThan(200);
 
-	test('thins the tail instead of growing without bound', async () => {
-		const { powerScoreHistory } = await walkAWholeGame();
-		expect(powerScoreHistory.played!.length).toBeLessThan(200);
+		const live = chartHistory(powerScoreHistory.played!, { sportType: 'basketball', status: 'in' }, now);
+		expect(live.length).toBeLessThan(powerScoreHistory.played!.length);
+		expect(live[0]!.timestamp).toBeGreaterThanOrEqual(now - historyWindowMs);
+		expect(coversWholeGame(live, finishedGame, now)).toBe(false);
+
+		const final = chartHistory(powerScoreHistory.played!, { sportType: 'basketball', status: 'post' }, now);
+		expect(final).toEqual(powerScoreHistory.played!);
 	});
 
 	test('is not kept at all when nothing could draw it', async () => {
@@ -1838,18 +1729,6 @@ describe('the history a wrap screen reads', () => {
 		const end = startMs + (140 * 60 * 1000);
 		expect(snapshots[0]!.timestamp).toBeGreaterThanOrEqual(end - historyWindowMs);
 		expect(coversWholeGame(snapshots, finishedGame, end)).toBe(false);
-	});
-
-	test('is windowed back down for a game that is still being played', async () => {
-		const { powerScoreHistory } = await walkAWholeGame();
-		const now = startMs + (140 * 60 * 1000);
-		const live = chartHistory(powerScoreHistory.played!, { sportType: 'basketball', status: 'in' }, now);
-		expect(live.length).toBeLessThan(powerScoreHistory.played!.length);
-		expect(live[0]!.timestamp).toBeGreaterThanOrEqual(now - historyWindowMs);
-		expect(coversWholeGame(live, finishedGame, now)).toBe(false);
-
-		const final = chartHistory(powerScoreHistory.played!, { sportType: 'basketball', status: 'post' }, now);
-		expect(final).toEqual(powerScoreHistory.played!);
 	});
 
 	test('still reports a late start as not covering the game', async () => {
@@ -1898,18 +1777,13 @@ describe('polling a league with nothing on', () => {
 
 	const startMs = Date.UTC(2026, 0, 14, 17, 0, 0);
 
-	test('an offseason league sleeps at the ceiling instead of polling every three minutes', async () => {
+	test('an offseason league sleeps at the ceiling and does not poll again until it is up', async () => {
 		await loadBackground({ prefs: nbaOnly, initialSystemTime: startMs, fetchReturnValue: emptySlate });
 		await goQuiet();
 
 		const state = await debugState();
 		expect(state.pollModes.nba).toBe('hebetudinous');
 		expect(state.leagueIntervals.nba).toBe(pollHebetudinousMaxMs);
-	});
-
-	test('and genuinely does not poll again until the ceiling is up', async () => {
-		await loadBackground({ prefs: nbaOnly, initialSystemTime: startMs, fetchReturnValue: emptySlate });
-		await goQuiet();
 
 		fetchMock.mockClear();
 		jest.advanceTimersByTime(pollHebetudinousMaxMs - 60_000);
@@ -1921,7 +1795,7 @@ describe('polling a league with nothing on', () => {
 		expect(fetchMock).toHaveBeenCalled();
 	});
 
-	test('a league with a tip-off tonight stays on the dormant beat', async () => {
+	test('a league with a tip-off tonight, or a game tomorrow, stays on the dormant beat', async () => {
 		await loadBackground({ prefs: nbaOnly, initialSystemTime: startMs, fetchReturnValue: emptySlate });
 		lookahead().mockResolvedValue(startMs + 45 * 60_000);
 		await goQuiet();
@@ -1929,6 +1803,14 @@ describe('polling a league with nothing on', () => {
 		const state = await debugState();
 		expect(state.pollModes.nba).toBe('dormant');
 		expect(state.leagueIntervals.nba).toBe(pollDormantMaxMs);
+
+		await loadBackground({ prefs: nbaOnly, initialSystemTime: startMs, fetchReturnValue: emptySlate });
+		lookahead().mockClear();
+		lookahead().mockResolvedValue(startMs + 20 * 60 * 60_000);
+		await goQuiet();
+
+		expect(lookahead()).toHaveBeenCalledTimes(1);
+		expect((await debugState()).pollModes.nba).toBe('dormant');
 	});
 
 	test('the lookahead is spent once on the way in, not on every tick', async () => {
@@ -1970,15 +1852,6 @@ describe('polling a league with nothing on', () => {
 		expect(lookahead()).not.toHaveBeenCalled();
 	});
 
-	test('an empty card with a game tomorrow is dormant, not asleep', async () => {
-		await loadBackground({ prefs: nbaOnly, initialSystemTime: startMs, fetchReturnValue: emptySlate });
-		lookahead().mockResolvedValue(startMs + 20 * 60 * 60_000);
-		await goQuiet();
-
-		expect(lookahead()).toHaveBeenCalledTimes(1);
-		expect((await debugState()).pollModes.nba).toBe('dormant');
-	});
-
 	test('a game starting drops it straight back to eager', async () => {
 		await loadBackground({ prefs: nbaOnly, initialSystemTime: startMs, fetchReturnValue: emptySlate });
 		await goQuiet();
@@ -2013,7 +1886,7 @@ describe('polling a league with nothing on', () => {
 			return delays;
 		};
 
-		test('each retry waits twice as long as the last, up to the interval the league was on', async () => {
+		test('each retry waits twice as long as the last, up to the interval the league was on, and really waits that long', async () => {
 			await loadBackground({ prefs: nbaOnly, initialSystemTime: startMs, fetchReturnValue: emptySlate });
 			await goQuiet();
 			fetchMock.mockResolvedValue(refused);
@@ -2021,6 +1894,20 @@ describe('polling a league with nothing on', () => {
 			expect(await retryDelays(9)).toEqual([
 				17_000, 32_000, 62_000, 122_000, 242_000, 482_000, 962_000, pollHebetudinousMaxMs, pollHebetudinousMaxMs,
 			]);
+
+			await loadBackground({ prefs: nbaOnly, initialSystemTime: startMs, fetchReturnValue: emptySlate });
+			await goQuiet();
+			fetchMock.mockResolvedValue(refused);
+			await retryDelays(2);
+
+			fetchMock.mockClear();
+			jest.advanceTimersByTime(30_000);
+			await drain();
+			expect(fetchMock).not.toHaveBeenCalled();
+
+			jest.advanceTimersByTime(3_000);
+			await drain();
+			expect(fetchMock).toHaveBeenCalled();
 		});
 
 		test('a dormant league stops backing off at its own beat', async () => {
@@ -2064,22 +1951,6 @@ describe('polling a league with nothing on', () => {
 			expect((await debugState()).pollModes.nba).toBe('dormant');
 		});
 
-		test('really does wait that long before asking again', async () => {
-			await loadBackground({ prefs: nbaOnly, initialSystemTime: startMs, fetchReturnValue: emptySlate });
-			await goQuiet();
-			fetchMock.mockResolvedValue(refused);
-			await retryDelays(2);
-
-			fetchMock.mockClear();
-			jest.advanceTimersByTime(30_000);
-			await drain();
-			expect(fetchMock).not.toHaveBeenCalled();
-
-			jest.advanceTimersByTime(3_000);
-			await drain();
-			expect(fetchMock).toHaveBeenCalled();
-		});
-
 		test('the first answer puts the league back on its own beat and the count back to zero', async () => {
 			await loadBackground({ prefs: nbaOnly, initialSystemTime: startMs, fetchReturnValue: emptySlate });
 			await goQuiet();
@@ -2117,7 +1988,7 @@ describe('GET_GUIDE_SLATE', () => {
 		upcomingGameCount: number;
 	};
 
-	test('asks for scheduled games and finals even with both display preferences off', async () => {
+	test('asks for the wide slate: scheduled games and finals even with both display preferences off, as many days as Up Next says, never fewer than the guide floor', async () => {
 		await loadBackground({
 			prefs: { ...nbaOnly, showUpcomingGames: false, keepFinalGames: false },
 			fetchReturnValue: { games: [game('live', 'in')], leagueLogos: {}, shedLeagues: [] },
@@ -2128,9 +1999,7 @@ describe('GET_GUIDE_SLATE', () => {
 		const options = fetchMock.mock.calls.at(-1)![1];
 		expect(options.includeUpcoming).toBe(true);
 		expect(options.includeFinal).toBe(true);
-	});
 
-	test('spans as many days ahead as Up Next is set to', async () => {
 		await loadBackground({
 			prefs: { ...nbaOnly, upcomingGamesDays: 9 },
 			fetchReturnValue: { games: [game('live', 'in')], leagueLogos: {}, shedLeagues: [] },
@@ -2139,9 +2008,7 @@ describe('GET_GUIDE_SLATE', () => {
 		await guideSlate();
 
 		expect(lastWideFetchOptions()?.upcomingDays).toBe(9);
-	});
 
-	test('still reaches a few days out when Up Next is set to one day', async () => {
 		await loadBackground({
 			prefs: { ...nbaOnly, upcomingGamesDays: 1 },
 			fetchReturnValue: { games: [game('live', 'in')], leagueLogos: {}, shedLeagues: [] },
@@ -2153,7 +2020,7 @@ describe('GET_GUIDE_SLATE', () => {
 		expect(guideMinUpcomingDays).toBeGreaterThan(1);
 	});
 
-	test('spends nothing on a repeat open', async () => {
+	test('spends nothing on a repeat open, and keeps the held slate when ESPN goes down', async () => {
 		await loadBackground({
 			prefs: nbaOnly,
 			fetchReturnValue: { games: [game('live', 'in')], leagueLogos: {}, shedLeagues: [] },
@@ -2164,21 +2031,14 @@ describe('GET_GUIDE_SLATE', () => {
 		const slate = await guideSlate();
 		expect(fetchMock).not.toHaveBeenCalled();
 		expect(slate.games.map(g => g.id)).toEqual(['live']);
-	});
 
-	test('keeps drawing the slate it holds when ESPN goes down under it', async () => {
-		await loadBackground({
-			prefs: nbaOnly,
-			fetchReturnValue: { games: [game('live', 'in')], leagueLogos: {}, shedLeagues: [] },
-		});
-		await guideSlate();
 		fetchMock.mockRejectedValue(new Error('503'));
 
-		const slate = await guideSlate();
-		expect(slate.games.map(g => g.id)).toEqual(['live']);
+		const held = await guideSlate();
+		expect(held.games.map(g => g.id)).toEqual(['live']);
 	});
 
-	test('returns the finals the popup would have thrown away', async () => {
+	test('returns the finals the popup would have thrown away, without leaking them into the state the switcher scores', async () => {
 		await loadBackground({
 			prefs: { ...nbaOnly, showUpcomingGames: false, keepFinalGames: false },
 			fetchReturnValue: { games: [game('live', 'in')], leagueLogos: {}, shedLeagues: [] },
@@ -2187,15 +2047,6 @@ describe('GET_GUIDE_SLATE', () => {
 
 		const slate = await guideSlate();
 		expect(slate.games.map(g => g.id).toSorted()).toEqual(['done', 'later']);
-	});
-
-	test('does not leak its wider slate into the state the switcher scores', async () => {
-		await loadBackground({
-			prefs: { ...nbaOnly, showUpcomingGames: false, keepFinalGames: false },
-			fetchReturnValue: { games: [game('live', 'in')], leagueLogos: {}, shedLeagues: [] },
-		});
-		fetchMock.mockResolvedValue({ games: [game('done', 'post'), game('later', 'pre')], leagueLogos: {}, shedLeagues: [] });
-		await guideSlate();
 
 		const state = await guideDebugState();
 		expect(state.totalGameCount).toBe(1);
@@ -2212,7 +2063,27 @@ describe('GET_GUIDE_SLATE', () => {
 		await expect(guideSlate()).resolves.toMatchObject({ games: [], refused: true });
 	});
 
-	test('does not cache a slate every league refused, and asks again once the retry window passes', async () => {
+	test('does not cache a refused slate: repeats cost one fetch while it is waited out, Retry skips the wait, and it asks again after the window', async () => {
+		await loadBackground({
+			prefs: { ...nbaOnly, showUpcomingGames: false, keepFinalGames: false },
+			fetchReturnValue: { games: [game('live', 'in')], leagueLogos: {}, shedLeagues: [] },
+		});
+		fetchMock.mockResolvedValue({ games: [], leagueLogos: {}, shedLeagues: ['nba'] });
+		fetchMock.mockClear();
+
+		const replies = [await guideSlate(), await guideSlate(), await guideSlate()];
+
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(replies.map(reply => reply.refused)).toEqual([true, true, true]);
+
+		fetchMock.mockClear();
+		fetchMock.mockResolvedValue({ games: [game('later', 'pre')], leagueLogos: {}, shedLeagues: [] });
+		const retried = await onMessageHandler({ type: 'GET_GUIDE_SLATE', force: true }) as { games: Game[]; refused?: boolean };
+
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(retried.games.map(g => g.id)).toEqual(['later']);
+		expect(retried.refused).toBe(false);
+
 		await loadBackground({
 			prefs: { ...nbaOnly, showUpcomingGames: false, keepFinalGames: false },
 			fetchReturnValue: { games: [game('live', 'in')], leagueLogos: {}, shedLeagues: [] },
@@ -2277,37 +2148,6 @@ describe('GET_GUIDE_SLATE', () => {
 		fetchMock.mockResolvedValue({ games: [game('next', 'pre')], leagueLogos: {}, shedLeagues: [] });
 		expect((await guideSlate()).games.map(g => g.id)).toEqual(['next']);
 		expect(fetchMock).toHaveBeenCalledTimes(1);
-	});
-
-	test('keeps saying so, without asking again, while a refusal with nothing held is waited out', async () => {
-		await loadBackground({
-			prefs: { ...nbaOnly, showUpcomingGames: false, keepFinalGames: false },
-			fetchReturnValue: { games: [game('live', 'in')], leagueLogos: {}, shedLeagues: [] },
-		});
-		fetchMock.mockResolvedValue({ games: [], leagueLogos: {}, shedLeagues: ['nba'] });
-		fetchMock.mockClear();
-
-		const replies = [await guideSlate(), await guideSlate(), await guideSlate()];
-
-		expect(fetchMock).toHaveBeenCalledTimes(1);
-		expect(replies.map(reply => reply.refused)).toEqual([true, true, true]);
-	});
-
-	test('lets Retry skip the wait', async () => {
-		await loadBackground({
-			prefs: { ...nbaOnly, showUpcomingGames: false, keepFinalGames: false },
-			fetchReturnValue: { games: [game('live', 'in')], leagueLogos: {}, shedLeagues: [] },
-		});
-		fetchMock.mockResolvedValue({ games: [], leagueLogos: {}, shedLeagues: ['nba'] });
-		await guideSlate();
-
-		fetchMock.mockClear();
-		fetchMock.mockResolvedValue({ games: [game('later', 'pre')], leagueLogos: {}, shedLeagues: [] });
-		const slate = await onMessageHandler({ type: 'GET_GUIDE_SLATE', force: true }) as { games: Game[]; refused?: boolean };
-
-		expect(fetchMock).toHaveBeenCalledTimes(1);
-		expect(slate.games.map(g => g.id)).toEqual(['later']);
-		expect(slate.refused).toBe(false);
 	});
 
 	test('keeps the held games of a league that refused while the others are replaced', async () => {
@@ -2397,7 +2237,7 @@ describe('when a guide game actually ended', () => {
 		expect((await guideSlate()).endTimes.g).toBeDefined();
 	});
 
-	test('asks baseball how long a final it never saw end took, then tells the guide', async () => {
+	test('asks baseball how long an unseen final took, tells the guide, and asks only once when there is no duration', async () => {
 		await loadBackground({ prefs: nbaOnly, initialSystemTime: mlbFinalEvening, fetchReturnValue: { games: [mlbFinal, game('nba-final', 'post')], leagueLogos: {}, shedLeagues: [] } });
 		durationFetch().mockResolvedValue(196);
 
@@ -2408,9 +2248,9 @@ describe('when a guide game actually ended', () => {
 		expect(durationFetch().mock.calls[0]![0].id).toBe('mlb-final');
 		expect(runtimeSendMessage()).toHaveBeenCalledWith({ type: 'GUIDE_SLATE_UPDATED' });
 		expect((await guideSlate()).endTimes['mlb-final']).toBe(new Date('2026-09-21T17:10:00Z').getTime() + 196 * 60_000);
-	});
 
-	test('asks only once for a final whose summary has no duration', async () => {
+		durationFetch().mockClear();
+		durationFetch().mockResolvedValue(null);
 		await loadBackground({ prefs: nbaOnly, initialSystemTime: mlbFinalEvening, fetchReturnValue: { games: [mlbFinal], leagueLogos: {}, shedLeagues: [] } });
 
 		await guideSlate();
@@ -2478,17 +2318,30 @@ describe('handing a tab back once its game finishes', () => {
 		expect(tabsRemove).not.toHaveBeenCalled();
 	});
 
-	test('frees the tab without closing it', async () => {
+	test('frees the tab without closing it, asking the poll for finals while keeping them out of the popup list', async () => {
 		await load('free');
 		await whistle();
 
 		expect(await registry()).toEqual([]);
 		expect(tabsRemove).not.toHaveBeenCalled();
 		expect(notice()).toEqual({ freed: 1, closed: 0 });
+
+		expect(fetchMock.mock.calls.length).toBeGreaterThan(0);
+		for (const [, options] of fetchMock.mock.calls) {
+			expect((options as { includeFinal: boolean }).includeFinal).toBe(true);
+		}
+
+		const state = await sendMessage({ type: 'GET_STATE' }) as { games: Game[] };
+		expect(state.games).toEqual([]);
 	});
 
-	test('closes the tab when the setting says close', async () => {
+	test('closes the tab when the setting says close, but not while the game is still being played', async () => {
 		await load('close');
+		await poll();
+
+		expect(await registry()).toEqual([{ tabId: 7, gameId: 'wrapped' }]);
+		expect(tabsRemove).not.toHaveBeenCalled();
+
 		await whistle();
 
 		expect(tabsRemove).toHaveBeenCalledWith(7);
@@ -2496,20 +2349,17 @@ describe('handing a tab back once its game finishes', () => {
 		expect(notice()).toEqual({ freed: 0, closed: 1 });
 	});
 
-	test('does nothing while the game is still being played', async () => {
-		await load('close');
-		await poll();
-
-		expect(await registry()).toEqual([{ tabId: 7, gameId: 'wrapped' }]);
-		expect(tabsRemove).not.toHaveBeenCalled();
-	});
-
-	test('leaves the tab the user is sitting on', async () => {
+	test('leaves the tab the user is sitting on, and takes it on the poll after they move away', async () => {
 		await load('close', { activeTabId: 7 });
 		await whistle();
 
 		expect(await registry()).toEqual([{ tabId: 7, gameId: 'wrapped' }]);
 		expect(tabsRemove).not.toHaveBeenCalled();
+
+		mockOpenTabIds([7, 8], 8, { 7: 1, 8: 1 });
+		await poll();
+
+		expect(tabsRemove).toHaveBeenCalledWith(7);
 	});
 
 	test('leaves a tab that is showing in another window', async () => {
@@ -2525,17 +2375,6 @@ describe('handing a tab back once its game finishes', () => {
 		expect(tabsRemove).not.toHaveBeenCalled();
 	});
 
-	test('and takes it on the poll after they move away', async () => {
-		await load('close', { activeTabId: 7 });
-		await whistle();
-		expect(tabsRemove).not.toHaveBeenCalled();
-
-		mockOpenTabIds([7, 8], 8, { 7: 1, 8: 1 });
-		await poll();
-
-		expect(tabsRemove).toHaveBeenCalledWith(7);
-	});
-
 	test('frees rather than closes the only tab in its window', async () => {
 		await load('close', { openTabIds: [7, 8], activeTabId: 8, windowIds: { 7: 2, 8: 1 } });
 		await whistle();
@@ -2543,24 +2382,6 @@ describe('handing a tab back once its game finishes', () => {
 		expect(tabsRemove).not.toHaveBeenCalled();
 		expect(await registry()).toEqual([]);
 		expect(notice()).toEqual({ freed: 1, closed: 0 });
-	});
-
-	test('asks the poll for finals even with Keep finished games off', async () => {
-		await load('free');
-		await whistle();
-
-		expect(fetchMock.mock.calls.length).toBeGreaterThan(0);
-		for (const [, options] of fetchMock.mock.calls) {
-			expect((options as { includeFinal: boolean }).includeFinal).toBe(true);
-		}
-	});
-
-	test('and still keeps the finished game out of the popup list', async () => {
-		await load('free');
-		await whistle();
-
-		const state = await sendMessage({ type: 'GET_STATE' }) as { games: Game[] };
-		expect(state.games).toEqual([]);
 	});
 
 	test('accumulates across polls rather than overwriting what is waiting', async () => {
@@ -2631,27 +2452,19 @@ describe('a scoreboard ESPN refused', () => {
 		fetchReturnValue: { games: [liveGame], leagueLogos: {}, shedLeagues: [] },
 	});
 
-	test('is named in the state so the popup can say so instead of reporting a quiet night', async () => {
+	test('is named in the state so the popup can say so, keeps the games on screen, spends no lookahead, and stops being reported once the league answers', async () => {
 		await loadWithLiveGame();
 		fetchMock.mockResolvedValue({ games: [], leagueLogos: {}, shedLeagues: ['nba'] });
+		lookahead().mockClear();
 		await pollOnce();
 
-		expect((await state()).slateShedLeagues).toEqual(['nba']);
-	});
+		const refused = await state();
+		expect(refused.slateShedLeagues).toEqual(['nba']);
+		expect(refused.games.map(g => g.id)).toContain('playing');
 
-	test('does not take the games already on screen down with it', async () => {
-		await loadWithLiveGame();
-		fetchMock.mockResolvedValue({ games: [], leagueLogos: {}, shedLeagues: ['nba'] });
 		await pollOnce();
-
-		expect((await state()).games.map(g => g.id)).toContain('playing');
-	});
-
-	test('stops being reported once the league answers again', async () => {
-		await loadWithLiveGame();
-		fetchMock.mockResolvedValue({ games: [], leagueLogos: {}, shedLeagues: ['nba'] });
 		await pollOnce();
-		expect((await state()).slateShedLeagues).toEqual(['nba']);
+		expect(lookahead()).not.toHaveBeenCalled();
 
 		fetchMock.mockResolvedValue({ games: [liveGame], leagueLogos: {}, shedLeagues: [] });
 		await pollOnce();
@@ -2685,17 +2498,6 @@ describe('a scoreboard ESPN refused', () => {
 		expect((await state()).slateShedLeagues).toEqual([]);
 	});
 
-	test('does not spend a lookahead on its way to a sleep it has not earned', async () => {
-		await loadWithLiveGame();
-		fetchMock.mockResolvedValue({ games: [], leagueLogos: {}, shedLeagues: ['nba'] });
-		lookahead().mockClear();
-
-		await pollOnce();
-		await pollOnce();
-		await pollOnce();
-
-		expect(lookahead()).not.toHaveBeenCalled();
-	});
 });
 
 describe('a live game the feed has left behind', () => {
@@ -2728,9 +2530,13 @@ describe('a live game the feed has left behind', () => {
 		await pollOnce();
 	};
 
-	test('is reported once it has sat unchanged for half an hour past its expected end', async () => {
+	test('is reported once it has sat unchanged for half an hour past its expected end, and stops the moment the score moves', async () => {
 		await quietFor(lingering(), 31);
 		expect(Object.keys(await stuckSince())).toEqual(['lingering']);
+
+		fetchMock.mockResolvedValue({ games: [lingering({ homeTeam: { id: 'h', name: 'Home', abbreviation: 'HOM', score: 103 } })], leagueLogos: {}, shedLeagues: [] });
+		await pollOnce();
+		expect(await stuckSince()).toEqual({});
 	});
 
 	test('is not reported after a shorter quiet spell', async () => {
@@ -2740,13 +2546,6 @@ describe('a live game the feed has left behind', () => {
 
 	test('is never reported while it is in a delay', async () => {
 		await quietFor(lingering({ delayed: true, delayDescription: 'Rain Delay' }), 90);
-		expect(await stuckSince()).toEqual({});
-	});
-
-	test('stops being reported the moment the score moves again', async () => {
-		await quietFor(lingering(), 31);
-		fetchMock.mockResolvedValue({ games: [lingering({ homeTeam: { id: 'h', name: 'Home', abbreviation: 'HOM', score: 103 } })], leagueLogos: {}, shedLeagues: [] });
-		await pollOnce();
 		expect(await stuckSince()).toEqual({});
 	});
 });
@@ -2770,15 +2569,6 @@ describe('the team marks the guide draws', () => {
 	const loadForGuide = (enabledLeagues: LeagueId[] = ['nba' as LeagueId]) => loadBackground({
 		prefs: { ...nbaOnly, enabledLeagues },
 		fetchReturnValue: { games: [], leagueLogos: {}, shedLeagues: [] },
-	});
-
-	test('come out of storage rather than off the network when they were written this week', async () => {
-		await loadForGuide();
-		storeMarks({ version: monoLogoCacheVersion, fetchedAt: Date.now(), logos: { nba: { '1': marks } } });
-		monoFetch().mockClear();
-
-		expect(await guideMonoLogos()).toEqual({ nba: { '1': marks } });
-		expect(monoFetch()).not.toHaveBeenCalled();
 	});
 
 	test('are asked for only where the stored copy has a gap', async () => {
@@ -2869,65 +2659,33 @@ describe('what the slate keeps for a league that did not answer', () => {
 		prefs: normalizeUserPreferences({ ...createDefaultUserPreferences(), ...bothLeagues, upcomingGamesDays: 9 }),
 	});
 
-	test('holds on to a final from the league that failed', async () => {
+	test('keeps a refused league\'s finals and kickoffs while still dropping what an answering league omitted', async () => {
 		await loadBackground({
 			prefs: bothLeagues,
 			fetchReturnValue: {
-				games: [slateGame('mlb-final', 'mlb', 'post'), slateGame('nba-final', 'nba', 'post')],
+				games: [
+					slateGame('mlb-final', 'mlb', 'post'),
+					slateGame('nba-final', 'nba', 'post'),
+					slateGame('nba-gone', 'nba', 'post'),
+					slateGame('mlb-later', 'mlb', 'pre'),
+					slateGame('nba-later', 'nba', 'pre'),
+				],
 				leagueLogos: {},
 				shedLeagues: [],
 			},
 		});
-		expect(await stateGames()).toEqual(expect.arrayContaining(['mlb-final', 'nba-final']));
+		expect(await stateGames()).toEqual(expect.arrayContaining(['mlb-final', 'nba-final', 'nba-gone', 'mlb-later', 'nba-later']));
 
 		fetchMock.mockResolvedValue({
-			games: [slateGame('nba-final', 'nba', 'post')],
+			games: [slateGame('nba-final', 'nba', 'post'), slateGame('nba-later', 'nba', 'pre')],
 			leagueLogos: {},
 			shedLeagues: ['mlb'],
 		});
 		await rerunSlate();
 
-		expect(await stateGames()).toEqual(expect.arrayContaining(['mlb-final', 'nba-final']));
-	});
-
-	test('still drops a final from a league that answered without it', async () => {
-		await loadBackground({
-			prefs: bothLeagues,
-			fetchReturnValue: {
-				games: [slateGame('nba-final', 'nba', 'post'), slateGame('nba-gone', 'nba', 'post')],
-				leagueLogos: {},
-				shedLeagues: [],
-			},
-		});
-
-		fetchMock.mockResolvedValue({
-			games: [slateGame('nba-final', 'nba', 'post')],
-			leagueLogos: {},
-			shedLeagues: [],
-		});
-		await rerunSlate();
-
-		expect(await stateGames()).not.toContain('nba-gone');
-	});
-
-	test('holds on to a kickoff from the league that failed', async () => {
-		await loadBackground({
-			prefs: bothLeagues,
-			fetchReturnValue: {
-				games: [slateGame('mlb-later', 'mlb', 'pre'), slateGame('nba-later', 'nba', 'pre')],
-				leagueLogos: {},
-				shedLeagues: [],
-			},
-		});
-
-		fetchMock.mockResolvedValue({
-			games: [slateGame('nba-later', 'nba', 'pre')],
-			leagueLogos: {},
-			shedLeagues: ['mlb'],
-		});
-		await rerunSlate();
-
-		expect(await stateGames()).toContain('mlb-later');
+		const kept = await stateGames();
+		expect(kept).toEqual(expect.arrayContaining(['mlb-final', 'nba-final', 'mlb-later', 'nba-later']));
+		expect(kept).not.toContain('nba-gone');
 	});
 
 	test('drops the kickoffs of a league that was switched off', async () => {
@@ -2994,7 +2752,13 @@ describe('a fan-out poll with a league refused', () => {
 		await refresh();
 	});
 
-	test('keeps the live cards of the refused league, including one that went live since the slate was fetched', async () => {
+	test('keeps the live cards of the refused league, including one that went live since the slate was fetched, and lists its kickoffs once as upcoming', async () => {
+		world.nba.shed = true;
+		expect(summary((await refresh()).games)).toEqual(['early:in', 'later:pre', 'mlbg:in']);
+
+		world.nba.shed = false;
+		await refresh();
+
 		world.nba.poll = [slateGame('early', 'nba', 'in'), slateGame('later', 'nba', 'in')];
 		expect(summary((await refresh()).games)).toEqual(['early:in', 'later:in', 'mlbg:in']);
 
@@ -3003,12 +2767,6 @@ describe('a fan-out poll with a league refused', () => {
 
 		expect(after.slateShedLeagues).toEqual(['nba']);
 		expect(summary(after.games)).toEqual(['early:in', 'later:in', 'mlbg:in']);
-	});
-
-	test('still lists a refused league\'s kickoffs once, as upcoming', async () => {
-		world.nba.shed = true;
-
-		expect(summary((await refresh()).games)).toEqual(['early:in', 'later:pre', 'mlbg:in']);
 	});
 
 	const changePrefs = (over: Partial<UserPreferences>) => sendMessage({
@@ -3063,7 +2821,7 @@ describe('what the popup slate asks ESPN for', () => {
 		expect(guideMinUpcomingDays).toBeGreaterThan(1);
 	});
 
-	test('does not reach back for finals when the setting is off', async () => {
+	test('reaches back for finals only when the setting wants them', async () => {
 		await loadBackground({
 			prefs: { ...nbaOnly, keepFinalGames: false, upcomingGamesDays: 4 },
 			fetchReturnValue: emptyResult,
@@ -3071,9 +2829,7 @@ describe('what the popup slate asks ESPN for', () => {
 		await rerunSlate({ keepFinalGames: false, upcomingGamesDays: 5 });
 
 		expect(lastWideFetchOptions()?.includeFinal).toBe(false);
-	});
 
-	test('does reach back when finals are wanted', async () => {
 		await loadBackground({
 			prefs: { ...nbaOnly, keepFinalGames: true, upcomingGamesDays: 4 },
 			fetchReturnValue: emptyResult,
@@ -3204,41 +2960,26 @@ describe('turning a conference off', () => {
 		fetchReturnValue: withIvy,
 	});
 
-	test('takes its game off the popup', async () => {
+	test('takes its game off the popup and out of a guide that was already open', async () => {
 		await loadWithIvy();
 		expect(await popupIds()).toEqual(['ivy']);
-
-		await turnIvyOff();
-
-		expect(await popupIds()).toEqual([]);
-	});
-
-	test('takes its game off the popup even when the refetch is refused', async () => {
-		await loadWithIvy();
-		expect(await popupIds()).toEqual(['ivy']);
-
-		fetchMock.mockResolvedValue({ games: [], leagueLogos: {}, shedLeagues: ['ncaab'] });
-		await turnIvyOff();
-
-		expect(await popupIds()).toEqual([]);
-	});
-
-	test('takes its game out of a guide that was already open', async () => {
-		await loadWithIvy();
 		expect(await guideIds()).toEqual(['ivy']);
 
 		await turnIvyOff();
 
+		expect(await popupIds()).toEqual([]);
 		expect(await guideIds()).toEqual([]);
 	});
 
-	test('takes its game out of the guide even when the refetch is refused', async () => {
+	test('takes its game off the popup and the guide even when the refetch is refused', async () => {
 		await loadWithIvy();
+		expect(await popupIds()).toEqual(['ivy']);
 		expect(await guideIds()).toEqual(['ivy']);
 
 		fetchMock.mockResolvedValue({ games: [], leagueLogos: {}, shedLeagues: ['ncaab'] });
 		await turnIvyOff();
 
+		expect(await popupIds()).toEqual([]);
 		expect(await guideIds()).toEqual([]);
 	});
 

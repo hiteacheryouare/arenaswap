@@ -19,23 +19,17 @@ const teamsPayload = (teams: unknown[]) => ({ sports: [{ leagues: [{ teams }] }]
 const teamRow = (id: string, logos: unknown[]) => ({ team: { id, displayName: `Team ${id}`, logos } });
 
 describe('resizing a mark through ESPN\'s own combiner', () => {
-	test('rewrites a 4096px source to the size the bar actually draws', () => {
+	test('resizes through ESPN\'s combiner and refuses anything else', () => {
 		expect(loadTeamLogos().monoLogoUrl(espnHref('det'), 120))
 			.toBe('https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/det.png&w=120&h=120');
-	});
-
-	test('refuses a host that is not ESPN\'s image CDN, which is all-or-nothing', () => {
 		expect(loadTeamLogos().monoLogoUrl('https://cdn.example.com/i/det.png', 120)).toBeUndefined();
 		expect(loadTeamLogos().monoLogoUrl('https://a.espncdn.com.evil.test/i/det.png', 120)).toBeUndefined();
-	});
-
-	test('an absent href is absent rather than a broken URL', () => {
 		expect(loadTeamLogos().monoLogoUrl(undefined, 120)).toBeUndefined();
 	});
 });
 
 describe('picking the white and black marks out of a team\'s logo list', () => {
-	test('takes both when ESPN has drawn both', () => {
+	test('takes the white and black marks it finds', () => {
 		const marks = loadTeamLogos().monoMarksFromLogos([
 			{ href: espnHref('det'), rel: ['full', 'default'] },
 			{ href: espnHref('det-white'), rel: ['full', 'primary_logo_white'] },
@@ -46,19 +40,13 @@ describe('picking the white and black marks out of a team\'s logo list', () => {
 			white: 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/det-white.png&w=120&h=120',
 			black: 'https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/det-black.png&w=120&h=120',
 		});
+
+		const onlyWhite = loadTeamLogos().monoMarksFromLogos([{ href: espnHref('det-white'), rel: ['primary_logo_white'] }]);
+		expect(Object.keys(onlyWhite ?? {})).toEqual(['white']);
 	});
 
-	test('takes the one it has rather than insisting on the pair', () => {
-		const marks = loadTeamLogos().monoMarksFromLogos([{ href: espnHref('det-white'), rel: ['primary_logo_white'] }]);
-
-		expect(Object.keys(marks ?? {})).toEqual(['white']);
-	});
-
-	test('answers null when the team has only its ordinary colour logo', () => {
+	test('answers null when there are no marks', () => {
 		expect(loadTeamLogos().monoMarksFromLogos([{ href: espnHref('det'), rel: ['default'] }])).toBeNull();
-	});
-
-	test('answers null for a team with no logos at all rather than an empty object', () => {
 		expect(loadTeamLogos().monoMarksFromLogos(undefined)).toBeNull();
 		expect(loadTeamLogos().monoMarksFromLogos([])).toBeNull();
 	});
@@ -95,37 +83,29 @@ describe('fetching a whole league\'s marks', () => {
 		return { fetchMock, api: loadTeamLogos() };
 	};
 
-	test('keys the league\'s teams by id', async () => {
+	test('keys a league\'s marks by team id at the size asked for', async () => {
 		const { api } = mockFetch(() => createResponse(teamsPayload([
 			teamRow('19', [{ href: espnHref('det-white'), rel: ['primary_logo_white'] }]),
 			teamRow('25', [{ href: espnHref('bos-white'), rel: ['primary_logo_white'] }]),
 		])));
 
 		const marks = await api.fetchTeamMonoLogos(['nba'] as LeagueId[]);
-
 		expect(Object.keys(marks.nba ?? {})).toEqual(['19', '25']);
+
+		const sized = await api.fetchTeamMonoLogos(['nba'] as LeagueId[], 48);
+		expect(sized.nba?.['19']?.white).toContain('w=48&h=48');
 	});
 
-	test('honours the size the caller asked for', async () => {
-		const { api } = mockFetch(() => createResponse(teamsPayload([
-			teamRow('19', [{ href: espnHref('det-white'), rel: ['primary_logo_white'] }]),
-		])));
-
-		const marks = await api.fetchTeamMonoLogos(['nba'] as LeagueId[], 48);
-
-		expect(marks.nba?.['19']?.white).toContain('w=48&h=48');
-	});
-
-	test('a league ESPN refuses drops out and the others still land', async () => {
-		const { api } = mockFetch(url => (
+	test('a refused league drops out, and all of them failing is an empty map', async () => {
+		const mixed = mockFetch(url => (
 			url.includes('/nhl/')
 				? createResponse({}, { ok: false, status: 403 })
 				: createResponse(teamsPayload([teamRow('19', [{ href: espnHref('det-white'), rel: ['primary_logo_white'] }])]))
 		));
+		expect(Object.keys(await mixed.api.fetchTeamMonoLogos(['nba', 'nhl'] as LeagueId[]))).toEqual(['nba']);
 
-		const marks = await api.fetchTeamMonoLogos(['nba', 'nhl'] as LeagueId[]);
-
-		expect(Object.keys(marks)).toEqual(['nba']);
+		const refused = mockFetch(() => createResponse({}, { ok: false, status: 403 }));
+		expect(await refused.api.fetchTeamMonoLogos(['nba', 'nhl'] as LeagueId[])).toEqual({});
 	});
 
 	test('a league whose teams have no marks gets no entry rather than an empty one', async () => {
@@ -141,11 +121,5 @@ describe('fetching a whole league\'s marks', () => {
 
 		expect(await api.fetchTeamMonoLogos(['quidditch'] as unknown as LeagueId[])).toEqual({});
 		expect(fetchMock).not.toHaveBeenCalled();
-	});
-
-	test('every league failing is an empty map rather than a throw', async () => {
-		const { api } = mockFetch(() => createResponse({}, { ok: false, status: 403 }));
-
-		expect(await api.fetchTeamMonoLogos(['nba', 'nhl'] as LeagueId[])).toEqual({});
 	});
 });

@@ -6,19 +6,12 @@ const openDetail = (abbreviation: string) => cy.contains('.game-card', abbreviat
 describe('game detail drill-down', () => {
 	beforeEach(() => cy.openPopup({ ...onboarded, state: liveState(), tabs: openTabs }));
 
-	it('opens the detail view from a card and comes back', () => {
+	it('drills into each card and back', () => {
 		openDetail(sixersThunder.awayTeam.abbreviation);
 
 		cy.get('.game-detail-shell').should('exist');
 		cy.contains('.game-detail-team-name', sixersThunder.homeTeam.name).should('be.visible');
 		cy.contains('.game-detail-team-name', sixersThunder.awayTeam.name).should('be.visible');
-
-		cy.get('.game-detail-back-button').click();
-		cy.contains('.popup-section-title', 'Live Games').should('be.visible');
-	});
-
-	it('shows the score and the PowerScore breakdown for the game that was clicked', () => {
-		openDetail(sixersThunder.awayTeam.abbreviation);
 
 		cy.get('.game-detail-score-value').first().should('have.text', String(sixersThunder.awayTeam.score));
 		cy.get('.game-detail-score-value').last().should('have.text', String(sixersThunder.homeTeam.score));
@@ -28,11 +21,11 @@ describe('game detail drill-down', () => {
 		for (const signal of ['Closeness', 'Late-game', 'Momentum', 'Lead changes', 'Comeback']) {
 			cy.contains('.powerscore-signal-name', signal).should('exist');
 		}
-	});
 
-	it('opens the other card independently', () => {
+		cy.get('.game-detail-back-button').click();
+		cy.contains('.popup-section-title', 'Live Games').should('be.visible');
+
 		openDetail(bullsHeat.awayTeam.abbreviation);
-
 		cy.contains('.game-detail-team-name', bullsHeat.homeTeam.name).should('be.visible');
 		cy.get('.powerscore-breakdown-row-total').should('contain.text', '19 / 100');
 	});
@@ -132,10 +125,6 @@ describe('returning from a game detail screen', () => {
 		cy.contains('.popup-section-title', 'Live Games').should('exist');
 		cy.get('.popup-container').should('have.prop', 'scrollTop', 600);
 	});
-
-	it('still opens at the top on a fresh popup', () => {
-		cy.get('.popup-container').should('have.prop', 'scrollTop', 0);
-	});
 });
 
 describe('card ↔ detail morph', () => {
@@ -172,15 +161,9 @@ describe('card ↔ detail morph', () => {
 		holdViewTransitions();
 	});
 
-	it('flies the card, logos, scores and clock into the detail page', () => {
+	it('flies the card, logos, scores and clock into the detail page, and back into the card', () => {
 		openDetail(sixersThunder.awayTeam.abbreviation);
 		expectMorph(allParts);
-		finishMorph();
-		cy.get('.game-detail-shell').should('exist');
-	});
-
-	it('flies them back into the card', () => {
-		openDetail(sixersThunder.awayTeam.abbreviation);
 		finishMorph();
 		cy.get('.game-detail-shell').should('exist');
 

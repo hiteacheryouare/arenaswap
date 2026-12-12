@@ -56,12 +56,9 @@ describe('telling a league between seasons from one playing through them', () =>
 		expect(resolveOffseason(schedule, at('2026-10-02T19:00Z'))).toEqual({});
 	});
 
-	it('calls a league with no calendar at all out of season, with no date to promise', () => {
+	it('calls a league with no calendar out of season, and says nothing about one it never heard from', () => {
 		expect(resolveOffseason(scheduleOf(undefined), at('2026-10-02T19:00Z'))).toEqual({});
 		expect(resolveOffseason(scheduleOf([]), at('2026-10-02T19:00Z'))).toEqual({});
-	});
-
-	it('says nothing about a league it never heard back from', () => {
 		expect(resolveOffseason(undefined, at('2026-10-02T19:00Z'))).toBeNull();
 	});
 

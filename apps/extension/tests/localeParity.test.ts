@@ -20,63 +20,53 @@ const english = flatten(readLocale('en.json'));
 
 const isFragment = (text: string) => /^\s|\s$/.test(text);
 
-describe.each(localeFiles)('%s', file => {
-	const translated = flatten(readLocale(file));
+const dashKeys = (strings: Strings) => [...flatten(strings)].filter(([, text]) => text.includes('—')).map(([key]) => key);
 
-	test('has every string English has', () => {
-		expect([...english.keys()].filter(key => !translated.has(key))).toEqual([]);
-	});
+const bannedHockeyWords: Record<string, string> = { 'zh_CN.json': '强打', 'zh_TW.json': '強打' };
 
-	test('has no strings English has dropped', () => {
-		expect([...translated.keys()].filter(key => !english.has(key))).toEqual([]);
-	});
-
-	test('fills in the same placeholders English does', () => {
-		const mismatched = [...english].flatMap(([key, text]) => {
-			const theirs = translated.get(key);
-			if (theirs === undefined) return [];
-			const expected = placeholders(text);
-			const actual = placeholders(theirs);
-			return expected.join() === actual.join() ? [] : [{ key, expected, actual }];
-		});
-
-		expect(mismatched).toEqual([]);
-	});
-
-	test('leaves no whole string blank where English has words', () => {
-		expect([...english].filter(([key, text]) => text.trim() !== '' && !isFragment(text) && translated.get(key)?.trim() === '').map(([key]) => key)).toEqual([]);
-	});
-});
-
-describe('store listing limits', () => {
-	test.each(['en.json', ...localeFiles])('%s fits the 75-character name and 132-character description caps', file => {
-		const strings = readLocale(file);
-
+describe('locale files', () => {
+	test('en.json fits the store listing limits and has no em dash', () => {
+		const strings = readLocale('en.json');
 		expect([...String(strings.extName)].length).toBeLessThanOrEqual(75);
 		expect([...String(strings.extDescription)].length).toBeLessThanOrEqual(132);
-	});
-});
-
-describe('em dashes', () => {
-	test.each(['en.json', ...localeFiles])('%s has none in the popup copy or the store name', file => {
-		const withDash = [...flatten(readLocale(file))].filter(([, text]) => text.includes('—')).map(([key]) => key);
-
-		expect(withDash).toEqual([]);
+		expect(dashKeys(strings)).toEqual([]);
 	});
 
-	test.each(readdirSync(join(__dirname, '../../docs/src/i18n/strings')).filter(file => file.endsWith('.json')))('docs bundle %s has none under ui', file => {
-		const ui = readFileSync(join(__dirname, '../../docs/src/i18n/strings', file), 'utf8');
-		const strings = JSON.parse(ui) as { ui: Strings };
-		const withDash = [...flatten(strings.ui)].filter(([, text]) => text.includes('—')).map(([key]) => key);
+	test.each(localeFiles)('%s is complete, consistent and within limits', file => {
+		const strings = readLocale(file);
+		const translated = flatten(strings);
+		const banned = bannedHockeyWords[file];
+		const problems = {
+			missing: [...english.keys()].filter(key => !translated.has(key)),
+			extra: [...translated.keys()].filter(key => !english.has(key)),
+			mismatchedPlaceholders: [...english].flatMap(([key, text]) => {
+				const theirs = translated.get(key);
+				if (theirs === undefined) return [];
+				const expected = placeholders(text);
+				const actual = placeholders(theirs);
+				return expected.join() === actual.join() ? [] : [{ key, expected, actual }];
+			}),
+			blank: [...english].filter(([key, text]) => text.trim() !== '' && !isFragment(text) && translated.get(key)?.trim() === '').map(([key]) => key),
+			overLimit: [
+				...[...String(strings.extName)].length > 75 ? ['extName'] : [],
+				...[...String(strings.extDescription)].length > 132 ? ['extDescription'] : [],
+			],
+			emDash: dashKeys(strings),
+			bannedHockeyWord: banned ? [...translated].filter(([, text]) => text.includes(banned)).map(([key]) => key) : [],
+		};
 
-		expect(withDash).toEqual([]);
+		expect(problems).toEqual({ missing: [], extra: [], mismatchedPlaceholders: [], blank: [], overLimit: [], emDash: [], bannedHockeyWord: [] });
 	});
-});
 
-describe('Chinese hockey terms', () => {
-	test.each([['zh_CN.json', '强打'], ['zh_TW.json', '強打']])('%s never says %s for a power play', (file, word) => {
-		const withWord = [...flatten(readLocale(file))].filter(([, text]) => text.includes(word)).map(([key]) => key);
+	test('docs bundles have no em dash under ui', () => {
+		const docsStrings = join(__dirname, '../../docs/src/i18n/strings');
+		const withDash: Record<string, string[]> = {};
+		for (const file of readdirSync(docsStrings).filter(name => name.endsWith('.json'))) {
+			const bundle = JSON.parse(readFileSync(join(docsStrings, file), 'utf8')) as { ui: Strings };
+			const keys = dashKeys(bundle.ui);
+			if (keys.length) withDash[file] = keys;
+		}
 
-		expect(withWord).toEqual([]);
+		expect(withDash).toEqual({});
 	});
 });

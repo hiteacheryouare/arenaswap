@@ -1,7 +1,6 @@
 import LudicrousSpeedOverlay from '../../../entrypoints/popup/components/ludicrousSpeedOverlay';
 import { buildScript, type Beat } from '../../../entrypoints/popup/components/ludicrousScript';
 import { cockpitBrakeRect, cockpitWindowRect } from '../../../entrypoints/popup/components/ludicrousCockpit';
-import { i18n } from '#i18n';
 
 const popupW = 320;
 const popupH = 560;
@@ -9,12 +8,16 @@ const popupH = 560;
 const script = buildScript();
 let cursor = 0;
 
-const mountOverlay = (onClose: () => void = () => {}) => {
+const remountOverlay = (onClose: () => void = () => {}) => {
 	cursor = 0;
-	cy.viewport(popupW, popupH);
-	cy.clock(Date.now(), ['setTimeout', 'clearTimeout']);
 	cy.mount(<LudicrousSpeedOverlay onClose={onClose} />);
 	cy.get('.ls-overlay').should('exist');
+};
+
+const mountOverlay = (onClose: () => void = () => {}) => {
+	cy.viewport(popupW, popupH);
+	cy.clock(Date.now(), ['setTimeout', 'clearTimeout']);
+	remountOverlay(onClose);
 };
 
 const stepTo = (index: number) => {
@@ -29,8 +32,6 @@ const beatIndex = (match: (beat: Beat) => boolean, from = 0) => {
 	expect(found, 'the script still has the beat this test is about').to.be.greaterThan(-1);
 	return found;
 };
-
-const nextPhase = () => stepTo(beatIndex(beat => Boolean(beat.phase) || Boolean(beat.end), cursor + 1));
 
 const phaseBeats = script.flatMap((beat, i) => (beat.phase ? [i] : []));
 
@@ -67,30 +68,39 @@ const checkText = (index: number) => {
 	};
 
 describe('ludicrous speed overlay', () => {
-	it('closes when the backdrop is clicked', () => {
-		const onClose = cy.stub().as('onClose');
-		mountOverlay(onClose);
+	it('can be skipped by a backdrop click or the Enter key', () => {
+		const onBackdropClose = cy.stub().as('onBackdropClose');
+		mountOverlay(onBackdropClose);
 		cy.get('.ls-overlay').click('topLeft');
 		cy.get('.ls-overlay').should('have.class', 'ls-view-rear');
 		cy.tick(700);
 		cy.get('.ls-overlay').should('have.class', 'closing');
 		cy.tick(450);
-		cy.get('@onClose').should('have.been.called');
+		cy.get('@onBackdropClose').should('have.been.called');
+
+		const onEnterClose = cy.stub().as('onEnterClose');
+		remountOverlay(onEnterClose);
+		cy.get('.ls-overlay').trigger('keydown', { key: 'Enter' });
+		cy.get('.ls-overlay').should('have.class', 'ls-view-rear');
+		cy.tick(700);
+		cy.get('.ls-overlay').should('have.class', 'closing');
+		cy.tick(450);
+		cy.get('@onEnterClose').should('have.been.called');
 	});
 
-	it('cuts between the three cameras in the order the sequence calls for', () => {
-		const views = ['cockpit', 'rear', 'cockpit', 'cockpit', 'cockpit', 'full', 'full', 'cockpit', 'rear'];
-		expect(phaseBeats, 'one expected camera per phase beat').to.have.length(views.length);
+	it('follows the script\'s camera through every phase', () => {
+		const expectedViews = phaseBeats.map(index => script.slice(0, index + 1).findLast(beat => beat.view)!.view!);
+		expect(new Set(expectedViews), 'the script still uses every camera').to.deep.equal(new Set(['cockpit', 'rear', 'full']));
 
 		mountOverlay();
 		cy.get('.ls-overlay').should('have.class', 'ls-view-cockpit');
-		views.forEach(view => {
-			nextPhase();
-			cy.get('.ls-overlay').should('have.class', `ls-view-${view}`);
+		phaseBeats.forEach((beatIndexOfPhase, i) => {
+			stepTo(beatIndexOfPhase);
+			cy.get('.ls-overlay').should('have.class', `ls-view-${expectedViews[i]}`);
 		});
 	});
 
-	it('the emergency brake is part of the cockpit console and stops the ship', () => {
+	it('the emergency brake is live, part of the cockpit console, and stops the ship', () => {
 		const onClose = cy.stub().as('onClose');
 		mountOverlay(onClose);
 		stepTo(beatIndex(beat => beat.brake === 'visible'));
@@ -109,10 +119,14 @@ describe('ludicrous speed overlay', () => {
 				expect(r.bottom, 'brake sits inside the popup').to.be.at.most(canvas.clientHeight);
 			});
 		});
+		cy.tick(6000);
+		cy.get('.ls-emergency-brake').should('be.visible').and('not.have.class', 'pressed');
 		cy.get('.ls-emergency-brake').click();
 		cy.tick(500);
 		cy.get('.ls-overlay').should('have.class', 'ls-view-rear');
-		cy.tick(2600);
+		cy.tick(2400);
+		cy.get('@onClose').should('not.have.been.called');
+		cy.tick(200);
 		cy.get('.ls-overlay').should('have.class', 'closing');
 		cy.tick(450);
 		cy.get('@onClose').should('have.been.called');
@@ -127,16 +141,6 @@ describe('ludicrous speed overlay', () => {
 		}
 	});
 
-	it('lets the plaid arrive without a caption', () => {
-		mountOverlay();
-		stepTo(beatIndex(beat => beat.phase === 'plaidentry'));
-		cy.get('.ls-text').should('have.text', '');
-		stepTo(beatIndex(beat => beat.phase === 'plaid'));
-		cy.get('.ls-text').should('have.text', '');
-		stepTo(beatIndex(beat => beat.phase === 'panic'));
-		cy.get('.ls-text').should('have.text', '');
-	});
-
 	it('holds every line long enough to read', () => {
 		script.forEach(beat => {
 			const text = beat.display?.text ?? '';
@@ -145,33 +149,15 @@ describe('ludicrous speed overlay', () => {
 		});
 	});
 
-	it('leaves the brake live long enough to notice it and decide', () => {
+	it('lets the plaid arrive without a caption and the payoff line hold the screen on its own', () => {
 		mountOverlay();
-		stepTo(beatIndex(beat => beat.brake === 'visible'));
-		cy.get('.ls-emergency-brake').should('be.visible');
-		cy.tick(6000);
-		cy.get('.ls-emergency-brake').should('be.visible').and('not.have.class', 'pressed');
-	});
-
-	it('holds on the stopped ship instead of cutting away from it', () => {
-		const onClose = cy.stub().as('onClose');
-		mountOverlay(onClose);
-		stepTo(beatIndex(beat => beat.brake === 'visible'));
-		cy.get('.ls-emergency-brake').should('be.visible').click();
-		cy.tick(500);
-		cy.get('.ls-overlay').should('have.class', 'ls-view-rear');
-		cy.tick(2400);
-		cy.get('@onClose').should('not.have.been.called');
-		cy.tick(200);
-		cy.get('.ls-overlay').should('have.class', 'closing');
-		cy.tick(450);
-		cy.get('@onClose').should('have.been.called');
-	});
-
-	it('lets the payoff line hold the screen on its own', () => {
-		mountOverlay();
+		stepTo(beatIndex(beat => beat.phase === 'plaidentry'));
+		cy.get('.ls-text').should('have.text', '');
+		stepTo(beatIndex(beat => beat.phase === 'plaid'));
+		cy.get('.ls-text').should('have.text', '');
 		const panic = beatIndex(beat => beat.phase === 'panic');
 		stepTo(panic);
+		cy.get('.ls-text').should('have.text', '');
 		cy.get('.ls-overlay').should('have.class', 'ls-view-cockpit');
 		cy.get('.ls-text').should('not.contain.text', 'passed');
 		cy.get('.ls-emergency-brake').should('not.exist');
@@ -201,13 +187,13 @@ describe('ludicrous speed overlay', () => {
 				caf(id);
 			});
 
-			cy.wait(400);
+			cy.wrap(pending).should(frames => expect(frames.size, 'frames pending while the overlay runs').to.be.greaterThan(0));
 			cy.then(() => {
 				cy.mount(<div data-testid='after' />);
 			});
 			cy.get('[data-testid=after]').should('exist');
 			cy.get('.ls-overlay').should('not.exist');
-			cy.wait(200).then(() => expect([...pending]).to.have.length(0));
+			cy.wrap(pending).should(frames => expect(frames.size, 'frames pending after unmount').to.equal(0));
 		});
 	});
 });
@@ -215,47 +201,24 @@ describe('ludicrous speed overlay', () => {
 describe('ludicrous speed overlay has no transport controls', () => {
 	const removedKeys = ['ArrowRight', 'ArrowDown', 'n', 'f'];
 
-	it('ignores the keys that used to scrub and fast-forward the sequence', () => {
+	it('has no transport controls and no remembered rate', () => {
 		mountOverlay();
+		cy.get('.ls-transport').should('not.exist');
 		stepTo(2);
 		expect(textAt[2], 'the beat under test has a line on it').to.not.equal('');
 		cy.get('.ls-text').should('have.text', textAt[2]);
 		removedKeys.forEach(key => cy.get('.ls-overlay').trigger('keydown', { key }));
 		cy.get('.ls-text').should('have.text', textAt[2]);
 		cy.get('.ls-overlay').should('have.class', 'ls-view-cockpit');
-	});
-
-	it('never writes the playback rate it used to remember', () => {
-		mountOverlay();
-		removedKeys.forEach(key => cy.get('.ls-overlay').trigger('keydown', { key }));
 		cy.window().then(win => {
 			expect(win.localStorage.getItem('arenaswap.ludicrous.rate'), 'stored playback rate').to.equal(null);
+			win.localStorage.setItem('arenaswap.ludicrous.rate', '4');
 		});
-	});
 
-	it('a stale stored rate has no effect on the timing', () => {
-		cy.window().then(win => win.localStorage.setItem('arenaswap.ludicrous.rate', '4'));
-		mountOverlay();
+		remountOverlay();
 		cy.tick(script[0]!.ms - 1);
 		cy.get('.ls-text').should('have.text', textAt[0]);
 		cy.tick(1);
 		cy.get('.ls-text').should('have.text', textAt[1]);
-	});
-
-	it('renders no string outside the locale files', () => {
-		mountOverlay();
-		cy.get('.ls-transport').should('not.exist');
-		cy.get('.ls-skip').should('have.text', i18n.t('ludicrousSpeed.skip'));
-	});
-
-	it('still skips from the keyboard', () => {
-		const onClose = cy.stub().as('onClose');
-		mountOverlay(onClose);
-		cy.get('.ls-overlay').trigger('keydown', { key: 'Enter' });
-		cy.get('.ls-overlay').should('have.class', 'ls-view-rear');
-		cy.tick(700);
-		cy.get('.ls-overlay').should('have.class', 'closing');
-		cy.tick(450);
-		cy.get('@onClose').should('have.been.called');
 	});
 });

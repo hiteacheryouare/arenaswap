@@ -15,20 +15,16 @@ const mlbAt = (shortDetail: string, outs: number) => parseScoreboardEvents({
 	}],
 }, 'mlb')[0]!;
 
-test('the break between halves starts the bottom half with no outs', () => {
-	const game = mlbAt('Mid 7th', 3);
-	expect(game.topOfInning).toBe(false);
-	expect(game.bso?.outs).toBe(0);
-});
-
-test('Mid and End are the teams changing sides; Top and Bot are play', () => {
-	expect(mlbAt('Mid 7th', 3).inningBreak).toBe(true);
+test('reads the half-inning state off shortDetail', () => {
+	const midSeventh = mlbAt('Mid 7th', 3);
+	expect(midSeventh.topOfInning).toBe(false);
+	expect(midSeventh.bso?.outs).toBe(0);
+	expect(midSeventh.inningBreak).toBe(true);
 	expect(mlbAt('End 7th', 3).inningBreak).toBe(true);
-	expect(mlbAt('Top 7th', 1).inningBreak).toBe(false);
-	expect(mlbAt('Bot 7th', 2).inningBreak).toBe(false);
-});
-
-test('outs inside a half are read as sent', () => {
-	expect(mlbAt('Bot 7th', 2).bso?.outs).toBe(2);
-	expect(mlbAt('Top 7th', 1).bso?.outs).toBe(1);
+	const topSeventh = mlbAt('Top 7th', 1);
+	expect(topSeventh.inningBreak).toBe(false);
+	expect(topSeventh.bso?.outs).toBe(1);
+	const botSeventh = mlbAt('Bot 7th', 2);
+	expect(botSeventh.inningBreak).toBe(false);
+	expect(botSeventh.bso?.outs).toBe(2);
 });

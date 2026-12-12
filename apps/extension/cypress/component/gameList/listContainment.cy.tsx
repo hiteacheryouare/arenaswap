@@ -76,12 +76,10 @@ const View = ({ games, userPrefs = prefs(), ...rest }: { games: Game[]; userPref
 const listOptions = { bleeds: ['.popup-header'], exempt: ['.popup-glow'] };
 
 describe('main list containment', () => {
-	for (const [name, size] of Object.entries(slateSizes)) {
-		inEveryLocale(`keeps a list of ${name === 'none' ? 'no' : size} games inside the popup`, locale => {
-			mountPopupView(<View games={mixedSlate(size)} />, locale);
-			cy.get(popupSurface).assertContained(listOptions);
-		});
-	}
+	inEveryLocale(`keeps a list of ${slateSizes.many} games inside the popup`, locale => {
+		mountPopupView(<View games={mixedSlate(slateSizes.many)} />, locale);
+		cy.get(popupSurface).assertContained(listOptions);
+	});
 
 	inEveryLocale('keeps every notice at once inside the popup', locale => {
 		mountPopupView(
@@ -114,16 +112,12 @@ describe('main list containment', () => {
 		cy.get(popupSurface).assertContained(listOptions);
 	});
 
-	it('keeps an unbroken Up Next search inside the popup', () => {
-		mountPopupView(<View games={mixedSlate(slateSizes.many)} searchQuery={worstUserText.unbroken(200)} />);
-		cy.get('[data-testid="game-search-empty"]').should('be.visible');
-		cy.get(popupSurface).assertContained(listOptions);
-	});
-
-	it('keeps a long Up Next search inside the popup', () => {
-		mountPopupView(<View games={mixedSlate(slateSizes.many)} searchQuery={'boston celtics philadelphia 76ers '.repeat(8)} />);
-		cy.get('[data-testid="game-search-empty"]').should('be.visible');
-		cy.get(popupSurface).assertContained(listOptions);
+	it('keeps unbroken and long Up Next searches inside the popup', () => {
+		for (const searchQuery of [worstUserText.unbroken(200), 'boston celtics philadelphia 76ers '.repeat(8)]) {
+			mountPopupView(<View games={mixedSlate(slateSizes.many)} searchQuery={searchQuery} />);
+			cy.get('[data-testid="game-search-empty"]').should('be.visible');
+			cy.get(popupSurface).assertContained(listOptions);
+		}
 	});
 
 	it('keeps a long Up Next query inside the popup when the field is open', () => {

@@ -4,6 +4,7 @@ import { pressEscape } from '../keyboard';
 // tests that close it wait for the open to finish first.
 const openFully = () => {
 	cy.get('#nav-drawer').then(([drawer]) => {
+		drawer.removeAttribute('data-test-shown');
 		drawer.addEventListener('shown.bs.drawer', () => drawer.setAttribute('data-test-shown', ''), { once: true });
 	});
 	cy.get('#nav-toggle').click();
@@ -16,18 +17,26 @@ describe('the phone menu', () => {
 		cy.visit('/');
 	});
 
-	it('opens as a modal dialog hung under the bar', () => {
+	it('opens under the bar, closes from the X in the bar, and hands focus back on Escape', () => {
 		cy.get('#nav-toggle').click();
 		cy.get('#nav-toggle').should('have.attr', 'aria-expanded', 'true');
 		cy.get('#nav-drawer').should('have.attr', 'open');
-		cy.get('#nav-drawer').should(([drawer]) => {
-			expect(drawer.matches(':modal')).to.equal(true);
-			expect(drawer.getBoundingClientRect().top).to.equal(64);
+		cy.get('#site-header').then(([header]) => {
+			const barBottom = header.getBoundingClientRect().bottom;
+			cy.get('#nav-drawer').should(([drawer]) => {
+				expect(drawer.matches(':modal')).to.equal(true);
+				expect(drawer.getBoundingClientRect().top, 'drawer hangs from the bottom of the bar').to.equal(barBottom);
+			});
 		});
 		cy.get('#nav-drawer a').first().should('be.visible');
-	});
 
-	it('closes on Escape and hands focus back to the button', () => {
+		cy.get('#nav-toggle').then(([toggle]) => {
+			const box = toggle.getBoundingClientRect();
+			cy.get('body').click(box.left + box.width / 2, box.top + box.height / 2);
+		});
+		cy.get('#nav-drawer').should('not.have.attr', 'open');
+		cy.get('#nav-toggle').should('have.attr', 'aria-expanded', 'false');
+
 		openFully();
 		// Quirk: Chrome sends the key to whichever frame has focus, and that starts out as Cypress's own.
 		cy.window().then(win => win.focus());
@@ -35,15 +44,5 @@ describe('the phone menu', () => {
 		pressEscape();
 		cy.get('#nav-drawer').should('not.have.attr', 'open');
 		cy.get('#nav-toggle').should('have.attr', 'aria-expanded', 'false').and('have.focus');
-	});
-
-	it('closes from the X in the bar', () => {
-		openFully();
-		cy.get('#nav-toggle').then(([toggle]) => {
-			const box = toggle.getBoundingClientRect();
-			cy.get('body').click(box.left + box.width / 2, box.top + box.height / 2);
-		});
-		cy.get('#nav-drawer').should('not.have.attr', 'open');
-		cy.get('#nav-toggle').should('have.attr', 'aria-expanded', 'false');
 	});
 });

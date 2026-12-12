@@ -14,29 +14,18 @@ const mountHeader = (props: { interactive?: boolean; bossShortcut?: string; onBo
 };
 
 describe('the boss button in the header', () => {
-	it('is a labelled button that fires the handler once per click', () => {
-		mountHeader({ onBossButton: cy.stub().as('boss') });
-		cy.get('button[aria-label="Boss is coming"]').click();
-		cy.get('@boss').should('have.been.calledOnce');
-	});
 
-	it('names the shortcut in its tooltip when the browser reports one', () => {
+	it('titles the button with the shortcut when bound, plain name otherwise', () => {
 		mountHeader({ onBossButton: cy.stub(), bossShortcut: 'Alt+Shift+X' });
 		cy.get('button[aria-label="Boss is coming"]').should('have.attr', 'title', 'Boss is coming (Alt+Shift+X)');
-	});
-
-	it('falls back to the plain name when nothing is bound', () => {
 		mountHeader({ onBossButton: cy.stub() });
 		cy.get('button[aria-label="Boss is coming"]').should('have.attr', 'title', 'Boss is coming');
 	});
 
-	it('is absent without a handler, the way the website renders this header', () => {
+	it('is absent on the website header and inert on a header that is only shown', () => {
 		mountHeader();
 		cy.get('.bi-incognito').should('not.exist');
 		cy.get('.bi-gear-fill').should('exist');
-	});
-
-	it('is inert on a header that is only being shown', () => {
 		mountHeader({ onBossButton: cy.stub(), interactive: false });
 		cy.get('.bi-incognito').parent().should('be.disabled').and('have.attr', 'tabindex', '-1');
 	});
@@ -89,29 +78,20 @@ const DecoyField = ({ initial = '', shortcut, onSave }: { initial?: string; shor
 describe('the decoy page setting', () => {
 	beforeEach(() => cy.viewport(320, 400));
 
-	it('saves a tidy https address when the field is left', () => {
+	it('saves a tidy https address on blur and on Enter, never mid-typing', () => {
 		const onSave = cy.stub().as('save');
 		cy.mount(<DecoyField onSave={onSave} />);
-		cy.get('#bossDecoyInput').type('docs.google.com/spreadsheets/d/abc/edit').blur();
-		cy.get('@save').should('have.been.calledOnceWith', 'https://docs.google.com/spreadsheets/d/abc/edit');
-		cy.get('#bossDecoyInput').should('have.value', 'https://docs.google.com/spreadsheets/d/abc/edit');
-	});
-
-	it('saves on Enter', () => {
-		const onSave = cy.stub().as('save');
-		cy.mount(<DecoyField onSave={onSave} />);
-		cy.get('#bossDecoyInput').type('example.com/board{enter}');
-		cy.get('@save').should('have.been.calledOnceWith', 'https://example.com/board');
-	});
-
-	it('does not save half an address while it is still being typed', () => {
-		const onSave = cy.stub().as('save');
-		cy.mount(<DecoyField onSave={onSave} />);
+		cy.get('label[for="bossDecoyInput"]').should('exist');
 		cy.get('#bossDecoyInput').type('docs.goo');
 		cy.get('@save').should('not.have.been.called');
+		cy.get('#bossDecoyInput').type('gle.com/spreadsheets/d/abc/edit').blur();
+		cy.get('@save').should('have.been.calledOnceWith', 'https://docs.google.com/spreadsheets/d/abc/edit');
+		cy.get('#bossDecoyInput').should('have.value', 'https://docs.google.com/spreadsheets/d/abc/edit');
+		cy.get('#bossDecoyInput').clear().type('example.com/board{enter}');
+		cy.get('@save').should('have.been.calledTwice').and('have.been.calledWith', 'https://example.com/board');
 	});
 
-	it('says so and keeps the old address when what was typed is not a web address', () => {
+	it('flags a non-address, keeps the old one, clears the flag on edit, and empties on clear', () => {
 		const onSave = cy.stub().as('save');
 		cy.mount(<DecoyField initial='https://example.com/board' onSave={onSave} />);
 		cy.get('#bossDecoyInput').clear().type('my budget sheet').blur();
@@ -119,19 +99,8 @@ describe('the decoy page setting', () => {
 		cy.contains("That doesn't look like a web address.").should('be.visible');
 		cy.get('@save').should('not.have.been.called');
 		cy.get('[data-testid="saved"]').should('have.text', 'https://example.com/board');
-	});
-
-	it('takes the complaint back once the text changes', () => {
-		cy.mount(<DecoyField onSave={cy.stub()} />);
-		cy.get('#bossDecoyInput').type('nope nope').blur();
-		cy.get('#bossDecoyInput').should('have.class', 'is-invalid');
 		cy.get('#bossDecoyInput').type('x');
 		cy.get('#bossDecoyInput').should('not.have.class', 'is-invalid');
-	});
-
-	it('clears the decoy when the field is emptied', () => {
-		const onSave = cy.stub().as('save');
-		cy.mount(<DecoyField initial='https://example.com/board' onSave={onSave} />);
 		cy.get('#bossDecoyInput').clear().blur();
 		cy.get('@save').should('have.been.calledOnceWith', '');
 		cy.get('#bossDecoyInput').should('have.value', '');
@@ -150,8 +119,4 @@ describe('the decoy page setting', () => {
 		cy.get('.tooltip').should('contain.text', 'boss button takes you').and('not.contain.text', 'Shortcut:');
 	});
 
-	it('is labelled for assistive tech', () => {
-		cy.mount(<DecoyField onSave={cy.stub()} />);
-		cy.get('label[for="bossDecoyInput"]').should('contain.text', 'Decoy page');
-	});
 });

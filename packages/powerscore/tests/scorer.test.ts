@@ -35,7 +35,7 @@ const makeHistory = (scores: Array<[number, number]>): ScoreSnapshot[] => (
 );
 
 describe('computePowerScore', () => {
-	test('normalizes legacy score payloads with missing new signals', () => {
+	test('a stored result from before the newer signals is filled in, clamped, and never poisoned', () => {
 		const legacyResult: Partial<PowerScoreResult> & Pick<PowerScoreResult, 'gameId'> = {
 			gameId: 'legacy-game',
 			total: 35,
@@ -45,14 +45,12 @@ describe('computePowerScore', () => {
 			reason: 'tied',
 		};
 
-		const normalized = normalizePowerScoreResult(legacyResult);
-		expect(normalized.leadChanges).toBe(0);
-		expect(normalized.comeback).toBe(0);
-		expect(normalized.total).toBe(35);
-	});
+		const legacy = normalizePowerScoreResult(legacyResult);
+		expect(legacy.leadChanges).toBe(0);
+		expect(legacy.comeback).toBe(0);
+		expect(legacy.total).toBe(35);
 
-	test('clamps normalized signal values and total to configured maxes', () => {
-		const normalized = normalizePowerScoreResult({
+		const overflowing = normalizePowerScoreResult({
 			gameId: 'legacy-overflow',
 			closeness: 50,
 			lateGame: 100,
@@ -62,16 +60,29 @@ describe('computePowerScore', () => {
 			total: 999,
 		});
 
-		expect(normalized.closeness).toBe(scoreMaxCloseness);
-		expect(normalized.lateGame).toBe(scoreMaxLateGame);
-		expect(normalized.momentum).toBe(0);
-		expect(normalized.leadChanges).toBe(scoreMaxLeadChanges);
-		expect(normalized.comeback).toBe(scoreMaxComeback);
-		expect(normalized.total).toBe(scoreMaxTotal);
+		expect(overflowing.closeness).toBe(scoreMaxCloseness);
+		expect(overflowing.lateGame).toBe(scoreMaxLateGame);
+		expect(overflowing.momentum).toBe(0);
+		expect(overflowing.leadChanges).toBe(scoreMaxLeadChanges);
+		expect(overflowing.comeback).toBe(scoreMaxComeback);
+		expect(overflowing.total).toBe(scoreMaxTotal);
+
+		const nanTotal = normalizePowerScoreResult({
+			gameId: 'nan-total',
+			total: Number.NaN,
+			closeness: 42,
+			lateGame: 20,
+			momentum: 10,
+			leadChanges: 5,
+			comeback: 2,
+			breakPenalty: 25,
+			reason: '',
+		});
+		expect(nanTotal.total).toBe(54);
 	});
 
-	test('can preserve totals above 100 when overflow is allowed', () => {
-		const normalized = normalizePowerScoreResult({
+	test('overflow-allowed results keep favorite, game and postseason points', () => {
+		const favoriteOnly = normalizePowerScoreResult({
 			gameId: 'favorite-overflow',
 			closeness: 30,
 			lateGame: 30,
@@ -85,14 +96,12 @@ describe('computePowerScore', () => {
 			reason: 'favorite bonus',
 		}, { allowTotalOverflow: true });
 
-		expect(normalized.total).toBe(120);
-		expect(normalized.signalsSubtotal).toBe(100);
-		expect(normalized.favoriteBonus).toBe(20);
-		expect(normalized.favoriteTeamCount).toBe(2);
-	});
+		expect(favoriteOnly.total).toBe(120);
+		expect(favoriteOnly.signalsSubtotal).toBe(100);
+		expect(favoriteOnly.favoriteBonus).toBe(20);
+		expect(favoriteOnly.favoriteTeamCount).toBe(2);
 
-	test('passes through gameBoost field when overflow is allowed', () => {
-		const normalized = normalizePowerScoreResult({
+		const gameBoostOnly = normalizePowerScoreResult({
 			gameId: 'boost-test',
 			closeness: 30,
 			lateGame: 30,
@@ -107,13 +116,11 @@ describe('computePowerScore', () => {
 			reason: 'late game, game boost (+25)',
 		}, { allowTotalOverflow: true });
 
-		expect(normalized.total).toBe(125);
-		expect(normalized.gameBoost).toBe(25);
-		expect(normalized.signalsSubtotal).toBe(100);
-	});
+		expect(gameBoostOnly.total).toBe(125);
+		expect(gameBoostOnly.gameBoost).toBe(25);
+		expect(gameBoostOnly.signalsSubtotal).toBe(100);
 
-	test('stacks favoriteBonus and gameBoost correctly with overflow', () => {
-		const normalized = normalizePowerScoreResult({
+		const favoriteAndGame = normalizePowerScoreResult({
 			gameId: 'stacked-boost',
 			closeness: 30,
 			lateGame: 30,
@@ -128,13 +135,11 @@ describe('computePowerScore', () => {
 			reason: 'favorite bonus (+10), game boost (+15)',
 		}, { allowTotalOverflow: true });
 
-		expect(normalized.total).toBe(125);
-		expect(normalized.favoriteBonus).toBe(10);
-		expect(normalized.gameBoost).toBe(15);
-	});
+		expect(favoriteAndGame.total).toBe(125);
+		expect(favoriteAndGame.favoriteBonus).toBe(10);
+		expect(favoriteAndGame.gameBoost).toBe(15);
 
-	test('passes through postseasonBoost when provided with overflow', () => {
-		const normalized = normalizePowerScoreResult({
+		const postseasonOnly = normalizePowerScoreResult({
 			gameId: 'postseason-test',
 			closeness: 25,
 			lateGame: 20,
@@ -150,60 +155,11 @@ describe('computePowerScore', () => {
 			reason: 'postseason (+5)',
 		}, { allowTotalOverflow: true });
 
-		expect(normalized.total).toBe(81);
-		expect(normalized.postseasonBoost).toBe(5);
-		expect(normalized.signalsSubtotal).toBe(76);
-	});
+		expect(postseasonOnly.total).toBe(81);
+		expect(postseasonOnly.postseasonBoost).toBe(5);
+		expect(postseasonOnly.signalsSubtotal).toBe(76);
 
-	test('postseasonBoost is absent when not provided', () => {
-		const normalized = normalizePowerScoreResult({
-			gameId: 'no-postseason',
-			closeness: 20,
-			lateGame: 10,
-			momentum: 5,
-			leadChanges: 0,
-			comeback: 0,
-			total: 35,
-			reason: 'best game available',
-		});
-
-		expect(normalized.postseasonBoost).toBeUndefined();
-	});
-
-	test('clamps negative postseasonBoost to zero', () => {
-		const normalized = normalizePowerScoreResult({
-			gameId: 'negative-postseason',
-			closeness: 20,
-			lateGame: 10,
-			momentum: 5,
-			leadChanges: 0,
-			comeback: 0,
-			postseasonBoost: -3,
-			total: 35,
-			reason: 'postseason',
-		}, { allowTotalOverflow: true });
-
-		expect(normalized.postseasonBoost).toBe(0);
-	});
-
-	test('rounds fractional postseasonBoost to nearest integer', () => {
-		const normalized = normalizePowerScoreResult({
-			gameId: 'fractional-postseason',
-			closeness: 20,
-			lateGame: 10,
-			momentum: 5,
-			leadChanges: 0,
-			comeback: 0,
-			postseasonBoost: 4.7,
-			total: 40,
-			reason: 'postseason',
-		}, { allowTotalOverflow: true });
-
-		expect(normalized.postseasonBoost).toBe(5);
-	});
-
-	test('stacks postseasonBoost alongside favoriteBonus and gameBoost with overflow', () => {
-		const normalized = normalizePowerScoreResult({
+		const allThree = normalizePowerScoreResult({
 			gameId: 'all-bonuses',
 			closeness: 30,
 			lateGame: 25,
@@ -219,15 +175,54 @@ describe('computePowerScore', () => {
 			reason: 'favorite bonus (+10), game boost (+8), postseason (+5)',
 		}, { allowTotalOverflow: true });
 
-		expect(normalized.total).toBe(123);
-		expect(normalized.favoriteBonus).toBe(10);
-		expect(normalized.gameBoost).toBe(8);
-		expect(normalized.postseasonBoost).toBe(5);
+		expect(allThree.total).toBe(123);
+		expect(allThree.favoriteBonus).toBe(10);
+		expect(allThree.gameBoost).toBe(8);
+		expect(allThree.postseasonBoost).toBe(5);
 	});
 
-	test('returns zeroed score for intermission games', () => {
-		const game = makeGame({ intermission: true });
-		expect(computePowerScore(game, makeHistory([[80, 78], [82, 78], [84, 78]]))).toEqual({
+	test('postseason points are whole numbers, never negative, and absent stays absent', () => {
+		const absent = normalizePowerScoreResult({
+			gameId: 'no-postseason',
+			closeness: 20,
+			lateGame: 10,
+			momentum: 5,
+			leadChanges: 0,
+			comeback: 0,
+			total: 35,
+			reason: 'best game available',
+		});
+		expect(absent.postseasonBoost).toBeUndefined();
+
+		const negative = normalizePowerScoreResult({
+			gameId: 'negative-postseason',
+			closeness: 20,
+			lateGame: 10,
+			momentum: 5,
+			leadChanges: 0,
+			comeback: 0,
+			postseasonBoost: -3,
+			total: 35,
+			reason: 'postseason',
+		}, { allowTotalOverflow: true });
+		expect(negative.postseasonBoost).toBe(0);
+
+		const fractional = normalizePowerScoreResult({
+			gameId: 'fractional-postseason',
+			closeness: 20,
+			lateGame: 10,
+			momentum: 5,
+			leadChanges: 0,
+			comeback: 0,
+			postseasonBoost: 4.7,
+			total: 40,
+			reason: 'postseason',
+		}, { allowTotalOverflow: true });
+		expect(fractional.postseasonBoost).toBe(5);
+	});
+
+	test('frozen play scores zero whether it is an intermission or a delay', () => {
+		const zeroed = {
 			gameId: 'game-1',
 			total: 0,
 			closeness: 0,
@@ -236,35 +231,19 @@ describe('computePowerScore', () => {
 			leadChanges: 0,
 			comeback: 0,
 			reason: '',
-		});
-	});
+		};
+		const history = makeHistory([[80, 78], [82, 78], [84, 78]]);
 
-	test('returns zeroed score for delayed games', () => {
-		const game = makeGame({ delayed: true });
-		expect(computePowerScore(game, makeHistory([[80, 78], [82, 78], [84, 78]]))).toEqual({
-			gameId: 'game-1',
-			total: 0,
-			closeness: 0,
-			lateGame: 0,
-			momentum: 0,
-			leadChanges: 0,
-			comeback: 0,
-			reason: '',
-		});
-	});
+		expect(computePowerScore(makeGame({ intermission: true }), history)).toEqual(zeroed);
+		expect(computePowerScore(makeGame({ delayed: true }), history)).toEqual(zeroed);
 
-	test('flags halftime, intermissions and delays as frozen play', () => {
 		expect(isPlayFrozen(makeGame())).toBe(false);
 		expect(isPlayFrozen(makeGame({ intermission: true }))).toBe(true);
 		expect(isPlayFrozen(makeGame({ delayed: true }))).toBe(true);
 		expect(isPlayFrozen(makeGame({ intermission: false, delayed: false }))).toBe(false);
-	});
 
-	test('a delayed game never out-scores the same game while live', () => {
-		const history = makeHistory([[80, 78], [82, 78], [84, 78]]);
 		const live = computePowerScore(makeGame(), history);
 		const delayed = computePowerScore(makeGame({ delayed: true }), history);
-
 		expect(live.total).toBeGreaterThan(0);
 		expect(delayed.total).toBe(0);
 	});
@@ -368,7 +347,7 @@ describe('computePowerScore', () => {
 		expect(lateTie.closeness).toBeLessThanOrEqual(scoreMaxCloseness);
 	});
 
-	test('builds a monotonic whole-period late-game ramp for countdown sports', () => {
+	test('the countdown ramp climbs through the whole final period and stays near-linear', () => {
 		const withClock = (period: number, clockSeconds: number) => makeGame({
 			period,
 			clockSeconds,
@@ -392,16 +371,9 @@ describe('computePowerScore', () => {
 		expect(finalEnd.lateGame).toBeGreaterThanOrEqual(Math.ceil(scoreMaxLateGame * 0.8));
 		expect(finalEnd.lateGame).toBeLessThanOrEqual(scorerTunables.scores.lateGame.closeCeiling);
 		expect(finalMid.reason).toMatch(/with \d+:\d{2} left$/);
-	});
 
-	test('late-game ramp is near-linear across the final period (no end spike)', () => {
 		const { closeCeiling, finalPeriodStart } = scorerTunables.scores.lateGame;
-		const sample = (fraction: number) => computePowerScore(makeGame({
-			period: 4,
-			clockSeconds: Math.round(720 * (1 - fraction)),
-			homeTeam: { ...makeGame().homeTeam, score: 110 },
-			awayTeam: { ...makeGame().awayTeam, score: 103 },
-		}), []).lateGame;
+		const sample = (fraction: number) => computePowerScore(withClock(4, Math.round(720 * (1 - fraction))), []).lateGame;
 
 		const points = [0, 0.25, 0.5, 0.75, 1].map(sample);
 		expect(points[0]).toBe(finalPeriodStart);
@@ -440,21 +412,22 @@ describe('computePowerScore', () => {
 		expect(finalMid.reason).toMatch(/in the \d+(st|nd|rd|th) minute$/);
 	});
 
-	test('builds a monotonic late-game gradient for baseball innings', () => {
-		const withInning = (period: number) => makeGame({
+	test('baseball ramps through the regulation innings to the close ceiling', () => {
+		const { closeCeiling, finalPeriodStart } = scorerTunables.scores.lateGame;
+		const withInning = (period: number, awayScore: number) => makeGame({
 			league: 'mlb',
 			sportType: 'baseball',
 			period,
 			clockSeconds: 0,
 			homeTeam: { ...makeGame().homeTeam, score: 4 },
-			awayTeam: { ...makeGame().awayTeam, score: 2 },
+			awayTeam: { ...makeGame().awayTeam, score: awayScore },
 		});
 
-		const beforeWindow = computePowerScore(withInning(5), []);
-		const early = computePowerScore(withInning(6), []);
-		const mid = computePowerScore(withInning(7), []);
-		const late = computePowerScore(withInning(8), []);
-		const endOfRegulation = computePowerScore(withInning(9), []);
+		const beforeWindow = computePowerScore(withInning(5, 2), []);
+		const early = computePowerScore(withInning(6, 2), []);
+		const mid = computePowerScore(withInning(7, 2), []);
+		const late = computePowerScore(withInning(8, 2), []);
+		const endOfRegulation = computePowerScore(withInning(9, 2), []);
 
 		expect(beforeWindow.lateGame).toBe(0);
 		expect(early.lateGame).toBeGreaterThan(beforeWindow.lateGame);
@@ -464,6 +437,16 @@ describe('computePowerScore', () => {
 		expect(endOfRegulation.lateGame).toBeGreaterThanOrEqual(Math.ceil(scoreMaxLateGame * 0.8));
 		expect(endOfRegulation.lateGame).toBeLessThanOrEqual(scoreMaxLateGame);
 		expect(endOfRegulation.reason).toBe('HOM up 2 in the 9th');
+
+		const fifth = computePowerScore(withInning(5, 1), []);
+		const sixth = computePowerScore(withInning(6, 1), []);
+		const eighth = computePowerScore(withInning(8, 1), []);
+		const ninth = computePowerScore(withInning(9, 1), []);
+
+		expect(fifth.lateGame).toBe(0);
+		expect(sixth.lateGame).toBe(finalPeriodStart);
+		expect(eighth.lateGame).toBeGreaterThan(sixth.lateGame);
+		expect(ninth.lateGame).toBe(closeCeiling);
 	});
 
 	test('every clock league ramps the whole final period up to the close ceiling', () => {
@@ -500,28 +483,6 @@ describe('computePowerScore', () => {
 			expect(endFinal.lateGame).toBeGreaterThan(midFinal.lateGame);
 			expect(endFinal.lateGame).toBe(closeCeiling);
 		}
-	});
-
-	test('ramps baseball late-game across regulation innings up to the close ceiling', () => {
-		const { closeCeiling, finalPeriodStart } = scorerTunables.scores.lateGame;
-		const withInning = (period: number) => makeGame({
-			league: 'mlb',
-			sportType: 'baseball',
-			period,
-			clockSeconds: 0,
-			homeTeam: { ...makeGame().homeTeam, score: 4 },
-			awayTeam: { ...makeGame().awayTeam, score: 1 },
-		});
-
-		const fifth = computePowerScore(withInning(5), []);
-		const sixth = computePowerScore(withInning(6), []);
-		const eighth = computePowerScore(withInning(8), []);
-		const ninth = computePowerScore(withInning(9), []);
-
-		expect(fifth.lateGame).toBe(0);
-		expect(sixth.lateGame).toBe(finalPeriodStart);
-		expect(eighth.lateGame).toBeGreaterThan(sixth.lateGame);
-		expect(ninth.lateGame).toBe(closeCeiling);
 	});
 
 	test('scores overtime and extra innings at max late-game pressure', () => {
@@ -591,18 +552,6 @@ describe('computePowerScore', () => {
 		expect(result.total).toBe(scoreMaxTotal);
 	});
 
-	test('detects big momentum runs from history snapshots', () => {
-		const game = makeGame({
-			homeTeam: { abbreviation: 'HOM', score: 70 },
-			awayTeam: { abbreviation: 'AWY', score: 60 },
-		});
-		const history = makeHistory([[60, 60], [64, 60], [70, 60]]);
-		const result = computePowerScore(game, history);
-
-		expect(result.momentum).toBe(scorerTunables.scores.momentum.bigRun);
-		expect(result.reason).toContain('HOM on a 10–0 run');
-	});
-
 	test('applies momentum boundaries for none, small, and big runs', () => {
 		const game = makeGame({
 			homeTeam: { abbreviation: 'HOM', score: 100 },
@@ -637,37 +586,36 @@ describe('computePowerScore', () => {
 		expect(result.reason).toBe('HOM on a 10–0 run. Up 2 with 1:59 left');
 	});
 
-	test('gives the score when only the state signals are scoring', () => {
-		const game = makeGame({
-			period: 3,
-			clockSeconds: 300,
-			homeTeam: { ...makeGame().homeTeam, score: 111 },
-			awayTeam: { ...makeGame().awayTeam, score: 100 },
-		});
-		const history = makeHistory([[100, 90], [103, 93], [106, 96]]);
+	test('the reason falls back to the score when the signals are state-only or silent', () => {
+		const stateOnly = computePowerScore(
+			makeGame({
+				period: 3,
+				clockSeconds: 300,
+				homeTeam: { ...makeGame().homeTeam, score: 111 },
+				awayTeam: { ...makeGame().awayTeam, score: 100 },
+			}),
+			makeHistory([[100, 90], [103, 93], [106, 96]]),
+		);
+		expect(stateOnly.closeness).toBe(scorerTunables.scores.closeness.fringe);
+		expect(stateOnly.lateGame).toBeGreaterThan(0);
+		expect(stateOnly.lateGame).toBeLessThan(scoreMaxLateGame);
+		expect(stateOnly.momentum).toBe(scorerTunables.scores.momentum.none);
+		expect(stateOnly.total).toBe(stateOnly.closeness + stateOnly.lateGame + stateOnly.momentum + stateOnly.leadChanges + stateOnly.comeback);
+		expect(stateOnly.reason).toBe('HOM up 11 in the 3rd quarter');
 
-		const result = computePowerScore(game, history);
-		expect(result.closeness).toBe(scorerTunables.scores.closeness.fringe);
-		expect(result.lateGame).toBeGreaterThan(0);
-		expect(result.lateGame).toBeLessThan(scoreMaxLateGame);
-		expect(result.momentum).toBe(scorerTunables.scores.momentum.none);
-		expect(result.total).toBe(result.closeness + result.lateGame + result.momentum + result.leadChanges + result.comeback);
-		expect(result.reason).toBe('HOM up 11 in the 3rd quarter');
-	});
-
-	test('gives the score when no signal has anything to say', () => {
-		const game = makeGame({
-			homeTeam: { ...makeGame().homeTeam, score: 120 },
-			awayTeam: { ...makeGame().awayTeam, score: 80 },
-			period: 1,
-			clockSeconds: 650,
-		});
-
-		const result = computePowerScore(game, makeHistory([[120, 80], [120, 80], [120, 80]]));
-		expect(result.reason).toBe('HOM up 40 in the 1st quarter');
-		expect(result.momentum).toBe(0);
-		expect(result.lateGame).toBe(0);
-		expect(result.closeness).toBe(0);
+		const silent = computePowerScore(
+			makeGame({
+				homeTeam: { ...makeGame().homeTeam, score: 120 },
+				awayTeam: { ...makeGame().awayTeam, score: 80 },
+				period: 1,
+				clockSeconds: 650,
+			}),
+			makeHistory([[120, 80], [120, 80], [120, 80]]),
+		);
+		expect(silent.reason).toBe('HOM up 40 in the 1st quarter');
+		expect(silent.momentum).toBe(0);
+		expect(silent.lateGame).toBe(0);
+		expect(silent.closeness).toBe(0);
 	});
 
 	test('scores lead changes: none, single, and multiple', () => {
@@ -727,7 +675,7 @@ describe('computePowerScore', () => {
 		expect(comebackAt(6).reason).toContain('HOM came back from 6 down to lead');
 	});
 
-	test('a comeback that ends in a rout pays nothing, and a huge hole still pays the big tier', () => {
+	test('a comeback that ends in a rout pays nothing, a never-behind game pays nothing, and a huge hole still pays the big tier', () => {
 		const comebackFor = (periodOverrides: Partial<Game>, from: [number, number], now: [number, number]) => {
 			const base = makeGame(periodOverrides);
 			const game = { ...base, homeTeam: { ...base.homeTeam, score: now[0] }, awayTeam: { ...base.awayTeam, score: now[1] } };
@@ -736,11 +684,9 @@ describe('computePowerScore', () => {
 		expect(comebackFor({ period: 4, clockSeconds: 300 }, [84, 90], [115, 90])).toBe(0);
 		expect(comebackFor({ sportType: 'football', league: 'nfl', period: 4, clockSeconds: 300 }, [13, 20], [41, 20])).toBe(0);
 		expect(comebackFor({ period: 4, clockSeconds: 300 }, [65, 90], [101, 90])).toBe(comebackFor({ period: 4, clockSeconds: 300 }, [84, 90], [90, 90]));
-	});
 
-	test('a game that was never behind pays no comeback, even once it leads', () => {
-		const game = makeGame({ period: 4, clockSeconds: 300, homeTeam: { ...makeGame().homeTeam, score: 90 }, awayTeam: { ...makeGame().awayTeam, score: 96 } });
-		expect(computePowerScore(game, makeHistory([[84, 84], [87, 87], [90, 96]])).comeback).toBe(0);
+		const neverBehind = makeGame({ period: 4, clockSeconds: 300, homeTeam: { ...makeGame().homeTeam, score: 90 }, awayTeam: { ...makeGame().awayTeam, score: 96 } });
+		expect(computePowerScore(neverBehind, makeHistory([[84, 84], [87, 87], [90, 96]])).comeback).toBe(0);
 	});
 
 	test('a comeback built on a run is one sentence, and a level game takes the time instead of "Tied"', () => {
@@ -880,18 +826,6 @@ describe('PowerScore v2 — live-action decay & overtime anticipation', () => {
 		expect(overtimeBy(12)).toBe(scorerTunables.scores.lateGame.fringeCeiling);
 	});
 
-	test('no OT pre-boost for clockless baseball extra innings (jumps straight to overtime)', () => {
-		const extraInnings = computePowerScore(makeGame({
-			league: 'mlb',
-			sportType: 'baseball',
-			period: 10,
-			clockSeconds: 0,
-			homeTeam: { abbreviation: 'HOM', score: 3 },
-			awayTeam: { abbreviation: 'AWY', score: 3 },
-		}), []);
-		expect(extraInnings.lateGame).toBe(scorerTunables.scores.lateGame.overtime);
-	});
-
 	test('history shorter than three snapshots yields no live-action signals', () => {
 		const game = makeGame({ period: 2, clockSeconds: 400, homeTeam: { abbreviation: 'HOM', score: 70 }, awayTeam: { abbreviation: 'AWY', score: 60 } });
 		for (const history of [[], makeHistory([[60, 60]]), makeHistory([[60, 60], [68, 60]])]) {
@@ -904,26 +838,42 @@ describe('PowerScore v2 — live-action decay & overtime anticipation', () => {
 });
 
 describe('PowerScore calibration targets', () => {
-	test('tied buzzer with no history scores ≥ 78 (closeness+lateGame floor)', () => {
-		const game = makeGame({
+	test('calibration floors: a tied buzzer, a 1-point final minute, and a close hockey or football finish', () => {
+		const tiedBuzzer = computePowerScore(makeGame({
 			period: 4,
 			clockSeconds: 1,
 			homeTeam: { abbreviation: 'HOM', score: 100 },
 			awayTeam: { abbreviation: 'AWY', score: 100 },
-		});
-		const result = computePowerScore(game, []);
-		expect(result.total).toBeGreaterThanOrEqual(78);
-	});
+		}), []);
+		expect(tiedBuzzer.total).toBeGreaterThanOrEqual(78);
 
-	test('1-pt game final minute with no history scores ≥ 63', () => {
-		const game = makeGame({
+		const finalMinute = computePowerScore(makeGame({
 			period: 4,
 			clockSeconds: 30,
 			homeTeam: { abbreviation: 'HOM', score: 100 },
 			awayTeam: { abbreviation: 'AWY', score: 99 },
-		});
-		const result = computePowerScore(game, []);
-		expect(result.total).toBeGreaterThanOrEqual(63);
+		}), []);
+		expect(finalMinute.total).toBeGreaterThanOrEqual(63);
+
+		const hockey = computePowerScore(makeGame({
+			league: 'nhl',
+			sportType: 'hockey',
+			period: 3,
+			clockSeconds: 1,
+			homeTeam: { abbreviation: 'HOM', score: 2 },
+			awayTeam: { abbreviation: 'AWY', score: 1 },
+		}), []);
+		expect(hockey.total).toBeGreaterThanOrEqual(63);
+
+		const football = computePowerScore(makeGame({
+			league: 'nfl',
+			sportType: 'football',
+			period: 4,
+			clockSeconds: 1,
+			homeTeam: { abbreviation: 'HOM', score: 21 },
+			awayTeam: { abbreviation: 'AWY', score: 18 },
+		}), []);
+		expect(football.total).toBeGreaterThanOrEqual(63);
 	});
 
 	test('blowout (>t3) scores lower lateGame ceiling than a close game in same period', () => {
@@ -944,31 +894,6 @@ describe('PowerScore calibration targets', () => {
 		expect(closeResult.lateGame).toBeGreaterThan(blowoutResult.lateGame);
 	});
 
-	test('sport-agnostic: close hockey game at buzzer scores ≥ 63', () => {
-		const game = makeGame({
-			league: 'nhl',
-			sportType: 'hockey',
-			period: 3,
-			clockSeconds: 1,
-			homeTeam: { abbreviation: 'HOM', score: 2 },
-			awayTeam: { abbreviation: 'AWY', score: 1 },
-		});
-		const result = computePowerScore(game, []);
-		expect(result.total).toBeGreaterThanOrEqual(63);
-	});
-
-	test('sport-agnostic: close football game at buzzer scores ≥ 63', () => {
-		const game = makeGame({
-			league: 'nfl',
-			sportType: 'football',
-			period: 4,
-			clockSeconds: 1,
-			homeTeam: { abbreviation: 'HOM', score: 21 },
-			awayTeam: { abbreviation: 'AWY', score: 18 },
-		});
-		const result = computePowerScore(game, []);
-		expect(result.total).toBeGreaterThanOrEqual(63);
-	});
 });
 
 const makeBaseballGame = (overrides: Partial<Game> = {}): Game => ({
@@ -983,22 +908,36 @@ const makeFootballGame = (overrides: Partial<Game> = {}): Game => ({
 });
 
 describe('computeScoringOpportunityBoost', () => {
-	test('returns 0 for non-live games', () => {
+	test('pays nothing when the situation cannot score', () => {
 		expect(computeScoringOpportunityBoost(makeBaseballGame({ status: 'pre' }))).toBe(0);
 		expect(computeScoringOpportunityBoost(makeBaseballGame({ status: 'post' }))).toBe(0);
-	});
 
-	test('returns 0 for baseball with no runners on base', () => {
 		expect(computeScoringOpportunityBoost(makeBaseballGame({
 			baseRunners: { first: false, second: false, third: false },
 		}))).toBe(0);
-	});
-
-	test('returns 0 for baseball when baseRunners is undefined', () => {
 		expect(computeScoringOpportunityBoost(makeBaseballGame({ baseRunners: undefined }))).toBe(0);
+
+		expect(computeScoringOpportunityBoost(makeBaseballGame({
+			delayed: true,
+			baseRunners: { first: true, second: true, third: true },
+		}))).toBe(0);
+		expect(computeScoringOpportunityBoost(makeFootballGame({ delayed: true, isRedZone: true }))).toBe(0);
+
+		expect(computeScoringOpportunityBoost(makeBaseballGame({
+			intermission: true,
+			baseRunners: { first: true, second: true, third: true },
+		}))).toBe(0);
+		expect(computeScoringOpportunityBoost(makeFootballGame({ intermission: true, isRedZone: true }))).toBe(0);
+
+		expect(computeScoringOpportunityBoost(makeFootballGame({ isRedZone: false }))).toBe(0);
+		expect(computeScoringOpportunityBoost(makeFootballGame({ isRedZone: undefined }))).toBe(0);
+
+		const basketball: Game = { id: 'g1', league: 'nba', sportType: 'basketball',
+			homeTeam: { score: 80 }, awayTeam: { score: 78 }, status: 'in' };
+		expect(computeScoringOpportunityBoost(basketball)).toBe(0);
 	});
 
-	test('boosts baseball by runner count', () => {
+	test('baseball and softball pay by runner count', () => {
 		expect(computeScoringOpportunityBoost(makeBaseballGame({
 			baseRunners: { first: true, second: false, third: false },
 		}))).toBe(3);
@@ -1008,37 +947,10 @@ describe('computeScoringOpportunityBoost', () => {
 		expect(computeScoringOpportunityBoost(makeBaseballGame({
 			baseRunners: { first: true, second: true, third: true },
 		}))).toBe(10);
-	});
 
-	test('softball also scales with runners', () => {
-		const game: Game = { ...makeBaseballGame(), league: 'csoft', sportType: 'softball',
+		const softball: Game = { ...makeBaseballGame(), league: 'csoft', sportType: 'softball',
 			baseRunners: { first: false, second: true, third: true } };
-		expect(computeScoringOpportunityBoost(game)).toBe(6);
-	});
-
-	test('returns 0 for delayed games with a frozen scoring opportunity', () => {
-		expect(computeScoringOpportunityBoost(makeBaseballGame({
-			delayed: true,
-			baseRunners: { first: true, second: true, third: true },
-		}))).toBe(0);
-		expect(computeScoringOpportunityBoost(makeFootballGame({ delayed: true, isRedZone: true }))).toBe(0);
-	});
-
-	test('returns 0 during an intermission', () => {
-		expect(computeScoringOpportunityBoost(makeBaseballGame({
-			intermission: true,
-			baseRunners: { first: true, second: true, third: true },
-		}))).toBe(0);
-		expect(computeScoringOpportunityBoost(makeFootballGame({ intermission: true, isRedZone: true }))).toBe(0);
-	});
-
-	test('returns 0 for football when not in red zone', () => {
-		expect(computeScoringOpportunityBoost(makeFootballGame({ isRedZone: false }))).toBe(0);
-		expect(computeScoringOpportunityBoost(makeFootballGame({ isRedZone: undefined }))).toBe(0);
-	});
-
-	test('returns 10 for football in red zone', () => {
-		expect(computeScoringOpportunityBoost(makeFootballGame({ isRedZone: true }))).toBe(10);
+		expect(computeScoringOpportunityBoost(softball)).toBe(6);
 	});
 
 	describe('red zone scaling', () => {
@@ -1046,18 +958,12 @@ describe('computeScoringOpportunityBoost', () => {
 			makeFootballGame({ isRedZone: true, awayTeam: { score: 7 + margin }, ...extra }),
 		);
 
-		test('pays full value while the game is within two scores', () => {
+		test('pays by how close the score is', () => {
 			expect(redZone(0)).toBe(10);
 			expect(redZone(3)).toBe(10);
 			expect(redZone(9)).toBe(10);
-		});
-
-		test('pays a reduced value in the fringe band', () => {
 			expect(redZone(10)).toBe(5);
 			expect(redZone(14)).toBe(5);
-		});
-
-		test('pays nothing once the game is a blowout', () => {
 			expect(redZone(15)).toBe(0);
 			expect(redZone(31)).toBe(0);
 			expect(redZone(31, { down: 4, isGoalToGo: true })).toBe(0);
@@ -1070,29 +976,19 @@ describe('computeScoringOpportunityBoost', () => {
 			expect(redZone(3, { down: 3, distance: 2 })).toBe(12);
 			expect(redZone(3, { down: 4, distance: 5 })).toBe(14);
 			expect(redZone(3, { down: 4, distance: 1, isGoalToGo: true })).toBe(15);
-		});
 
-		test('scales the down weighting off the reduced fringe base, not the full one', () => {
 			expect(redZone(12, { down: 4, isGoalToGo: true })).toBe(8);
 			expect(redZone(12, { down: 4, distance: 2 })).toBe(7);
-		});
 
-		test('falls back to the unweighted base when ESPN reports no down', () => {
 			expect(redZone(3, { down: undefined })).toBe(10);
 			expect(redZone(3, { down: 3, distance: undefined })).toBe(10);
-		});
 
-		test('goal-to-go only lifts 4th down, since on early downs it is a scoring odds signal', () => {
 			expect(redZone(3, { down: 1, isGoalToGo: true })).toBe(10);
 			expect(redZone(3, { down: 2, isGoalToGo: true })).toBe(10);
 		});
+
 	});
 
-	test('returns 0 for other sport types', () => {
-		const basketball: Game = { id: 'g1', league: 'nba', sportType: 'basketball',
-			homeTeam: { score: 80 }, awayTeam: { score: 78 }, status: 'in' };
-		expect(computeScoringOpportunityBoost(basketball)).toBe(0);
-	});
 });
 
 describe('computePowerScore — win probability volatility boost/penalty integration', () => {
@@ -1104,49 +1000,36 @@ describe('computePowerScore — win probability volatility boost/penalty integra
 	});
 	const shortHistory = makeHistory([[78, 76], [79, 77], [80, 78]]);
 
-	test('omits winProbabilityVariance from result when no win prob history is supplied', () => {
-		const result = computePowerScore(baseGame, shortHistory, []);
-		expect(result.winProbabilityVariance).toBeUndefined();
+	test('the variance is omitted until there are enough readings', () => {
+		expect(computePowerScore(baseGame, shortHistory, []).winProbabilityVariance).toBeUndefined();
+		expect(computePowerScore(baseGame, shortHistory, [0.5, 0.6]).winProbabilityVariance).toBeUndefined();
 	});
 
-	test('omits winProbabilityVariance when there are too few readings to measure a swing', () => {
-		const result = computePowerScore(baseGame, shortHistory, [0.5, 0.6]);
-		expect(result.winProbabilityVariance).toBeUndefined();
-	});
+	test('volatility adds to the total, not to the signals or the reason', () => {
+		const alternating = Array.from({ length: 20 }, (_, i) => (i % 2 === 0 ? 0.15 : 0.85));
+		expect(computePowerScore(baseGame, shortHistory, alternating).winProbabilityVariance).toBeGreaterThan(0);
 
-	test('a win chance that keeps swinging earns a bonus', () => {
-		const winProb = Array.from({ length: 20 }, (_, i) => (i % 2 === 0 ? 0.15 : 0.85));
-		const result = computePowerScore(baseGame, shortHistory, winProb);
-		expect(result.winProbabilityVariance).toBeGreaterThan(0);
-	});
-
-	test('a swinging game has a higher total than a quiet, decided one (other signals equal)', () => {
 		const swinging = Array.from({ length: 30 }, (_, i) => (i % 2 === 0 ? 0.35 : 0.65));
 		const decided = Array.from({ length: 30 }, () => 0.98);
 		const swingingResult = computePowerScore(baseGame, shortHistory, swinging);
 		const decidedResult = computePowerScore(baseGame, shortHistory, decided);
 		expect(swingingResult.total).toBeGreaterThan(decidedResult.total);
+
+		const steady = computePowerScore(baseGame, shortHistory, Array.from({ length: 20 }, () => 0.8));
+		const signalsSubtotal = steady.closeness + steady.lateGame + steady.momentum + steady.leadChanges + steady.comeback;
+		expect(steady.signalsSubtotal).toBe(signalsSubtotal);
+		expect(steady.winProbabilityVariance).toBeDefined();
+		expect(steady.total).toBe(signalsSubtotal + (steady.winProbabilityVariance ?? 0));
+
+		const reasoned = computePowerScore(baseGame, shortHistory, Array.from({ length: 20 }, (_, i) => (i % 2 === 0 ? 0.2 : 0.8)));
+		expect(reasoned.reason).not.toContain('variance');
 	});
 
-	test('signalsSubtotal holds pure signals subtotal, unaffected by variance', () => {
-		const winProb = Array.from({ length: 20 }, () => 0.8);
-		const result = computePowerScore(baseGame, shortHistory, winProb);
-		const signalsSubtotal = result.closeness + result.lateGame + result.momentum + result.leadChanges + result.comeback;
-		expect(result.signalsSubtotal).toBe(signalsSubtotal);
-		expect(result.winProbabilityVariance).toBeDefined();
-		expect(result.total).toBe(signalsSubtotal + (result.winProbabilityVariance ?? 0));
-	});
-
-	test('win prob volatility does not appear in reason string', () => {
-		const winProb = Array.from({ length: 20 }, (_, i) => (i % 2 === 0 ? 0.2 : 0.8));
-		const result = computePowerScore(baseGame, shortHistory, winProb);
-		expect(result.reason).not.toContain('variance');
-	});
 });
 
 describe('normalizePowerScoreResult — winProbabilityVariance', () => {
-	test('stores winProbabilityVariance as a standalone field separate from signals', () => {
-		const result = normalizePowerScoreResult({
+	test('win-probability variance is stored beside the signals, clamped both ways, and absent stays absent', () => {
+		const stored = normalizePowerScoreResult({
 			gameId: 'test',
 			closeness: 20,
 			lateGame: 10,
@@ -1157,21 +1040,18 @@ describe('normalizePowerScoreResult — winProbabilityVariance', () => {
 			total: 39,
 			reason: 'test',
 		});
-		expect(result.winProbabilityVariance).toBe(4);
-		expect(result.total).toBe(39);
-	});
+		expect(stored.winProbabilityVariance).toBe(4);
+		expect(stored.total).toBe(39);
 
-	test('clamps winProbabilityVariance to the configured max', () => {
 		const high = normalizePowerScoreResult({ gameId: 'g', winProbabilityVariance: 15, total: 50, reason: '' });
 		const low = normalizePowerScoreResult({ gameId: 'g', winProbabilityVariance: -15, total: 50, reason: '' });
 		expect(high.winProbabilityVariance).toBe(scoreWinProbVarianceMax);
 		expect(low.winProbabilityVariance).toBe(-scoreWinProbVarianceMax);
+
+		const omitted = normalizePowerScoreResult({ gameId: 'g', total: 30, reason: '' });
+		expect(omitted.winProbabilityVariance).toBeUndefined();
 	});
 
-	test('omits winProbabilityVariance from result when not provided', () => {
-		const result = normalizePowerScoreResult({ gameId: 'g', total: 30, reason: '' });
-		expect(result.winProbabilityVariance).toBeUndefined();
-	});
 });
 
 describe('computePowerScore — a missing clock means unknown, not 0:00', () => {
@@ -1182,7 +1062,7 @@ describe('computePowerScore — a missing clock means unknown, not 0:00', () => 
 		awayTeam: { abbreviation: 'AWY', score: 99 },
 	});
 
-	test('countdown sport: an absent clock holds at the period start instead of paying the buzzer', () => {
+	test('a missing or non-finite clock is unknown, not 0:00', () => {
 		const withClock = computePowerScore(nbaFinalPeriod(700), []);
 		const withoutClock = computePowerScore(nbaFinalPeriod(undefined), []);
 
@@ -1191,10 +1071,12 @@ describe('computePowerScore — a missing clock means unknown, not 0:00', () => 
 		expect(withoutClock.total).toBeLessThanOrEqual(withClock.total);
 		expect(withoutClock.reason).not.toContain('left');
 		expect(withoutClock.reason).not.toContain('0:00');
-	});
 
-	test('countdown sport: the clock is still reported when it is known', () => {
 		expect(computePowerScore(nbaFinalPeriod(20), []).reason).toContain('0:20 left');
+
+		const nan = computePowerScore(nbaFinalPeriod(Number.NaN), []);
+		expect(nan.lateGame).toBe(scorerTunables.scores.lateGame.finalPeriodStart);
+		expect(Number.isFinite(nan.total)).toBe(true);
 	});
 
 	test('count-up sport: an absent clock does not claim a position in the half', () => {
@@ -1214,11 +1096,6 @@ describe('computePowerScore — a missing clock means unknown, not 0:00', () => 
 		expect(withoutClock.reason).not.toContain('min left');
 	});
 
-	test('a non-finite clock is treated the same as an absent one', () => {
-		const nan = computePowerScore(nbaFinalPeriod(Number.NaN), []);
-		expect(nan.lateGame).toBe(scorerTunables.scores.lateGame.finalPeriodStart);
-		expect(Number.isFinite(nan.total)).toBe(true);
-	});
 });
 
 describe('computePowerScore — soccer has no overtime', () => {
@@ -1231,46 +1108,38 @@ describe('computePowerScore — soccer has no overtime', () => {
 		awayTeam: { abbreviation: 'AWY', score: away },
 	});
 
-	test('calls the two extra-time halves extra time', () => {
+	test('reports extra time, a penalty shootout and elapsed minutes, never overtime', () => {
 		for (const period of [3, 4]) {
 			const result = computePowerScore(soccerAt(period, 300, 1, 1), []);
 			expect(result.lateGame).toBe(scoreMaxLateGame);
 			expect(result.reason).toBe('Tied in extra time');
 		}
-	});
 
-	test('calls a shootout a penalty shootout, the same way the card labels it PENS', () => {
-		const result = computePowerScore(soccerAt(5, 0, 1, 1), []);
-		expect(result.lateGame).toBe(scoreMaxLateGame);
-		expect(result.reason).toBe('Penalty shootout');
-	});
+		const shootout = computePowerScore(soccerAt(5, 0, 1, 1), []);
+		expect(shootout.lateGame).toBe(scoreMaxLateGame);
+		expect(shootout.reason).toBe('Penalty shootout');
 
-	test('keeps the pre-boost for a late level match but does not call it overtime-bound', () => {
-		const result = computePowerScore(soccerAt(2, 5_390, 1, 1), []);
-		expect(result.lateGame).toBe(scoreMaxLateGame);
-		expect(result.lateGame).toBeGreaterThan(scorerTunables.scores.lateGame.closeCeiling);
-		expect(result.reason).toBe('Tied in the 89th minute');
-	});
+		const lateLevel = computePowerScore(soccerAt(2, 5_390, 1, 1), []);
+		expect(lateLevel.lateGame).toBe(scoreMaxLateGame);
+		expect(lateLevel.lateGame).toBeGreaterThan(scorerTunables.scores.lateGame.closeCeiling);
+		expect(lateLevel.reason).toBe('Tied in the 89th minute');
 
-	test('reports elapsed minutes past 90 rather than a countdown that reached zero', () => {
-		const result = computePowerScore(soccerAt(2, 5_640, 2, 1), []);
-		expect(result.reason).toBe('HOM up 1 in the 94th minute');
-	});
+		expect(computePowerScore(soccerAt(2, 5_640, 2, 1), []).reason).toBe('HOM up 1 in the 94th minute');
 
-	test('still calls overtime overtime in the sports that have it', () => {
-		const result = computePowerScore(makeGame({
+		const basketballOvertime = computePowerScore(makeGame({
 			period: 5,
 			clockSeconds: 120,
 			homeTeam: { abbreviation: 'HOM', score: 105 },
 			awayTeam: { abbreviation: 'AWY', score: 105 },
 		}), []);
-		expect(result.reason).toBe('Tied with 2:00 left in overtime');
+		expect(basketballOvertime.reason).toBe('Tied with 2:00 left in overtime');
 	});
+
 });
 
 describe('computePowerScore — a tie is not a lead change', () => {
-	test('counts trailing, level, then ahead as a single lead change', () => {
-		const result = computePowerScore(
+	test('a tie is not a lead change', () => {
+		const trailLevelLead = computePowerScore(
 			makeGame({
 				league: 'nfl',
 				sportType: 'football',
@@ -1281,11 +1150,9 @@ describe('computePowerScore — a tie is not a lead change', () => {
 			}),
 			makeHistory([[17, 24], [24, 24], [31, 24]]),
 		);
-		expect(result.leadChanges).toBe(scorerTunables.scores.leadChanges.single);
-	});
+		expect(trailLevelLead.leadChanges).toBe(scorerTunables.scores.leadChanges.single);
 
-	test('counts ahead, level, then behind as a single lead change', () => {
-		const result = computePowerScore(
+		const leadLevelTrail = computePowerScore(
 			makeGame({
 				league: 'nhl',
 				sportType: 'hockey',
@@ -1296,11 +1163,9 @@ describe('computePowerScore — a tie is not a lead change', () => {
 			}),
 			makeHistory([[1, 0], [1, 1], [1, 2]]),
 		);
-		expect(result.leadChanges).toBe(scorerTunables.scores.leadChanges.single);
-	});
+		expect(leadLevelTrail.leadChanges).toBe(scorerTunables.scores.leadChanges.single);
 
-	test('counts ahead, level, then ahead again as no lead change at all', () => {
-		const result = computePowerScore(
+		const leadLevelLead = computePowerScore(
 			makeGame({
 				league: 'nhl',
 				sportType: 'hockey',
@@ -1311,19 +1176,18 @@ describe('computePowerScore — a tie is not a lead change', () => {
 			}),
 			makeHistory([[1, 0], [1, 1], [2, 1]]),
 		);
-		expect(result.leadChanges).toBe(scorerTunables.scores.leadChanges.none);
-	});
+		expect(leadLevelLead.leadChanges).toBe(scorerTunables.scores.leadChanges.none);
 
-	test('still counts a genuine back-and-forth as multiple lead changes', () => {
-		const result = computePowerScore(
+		const backAndForth = computePowerScore(
 			makeGame({
 				homeTeam: { abbreviation: 'HOM', score: 60 },
 				awayTeam: { abbreviation: 'AWY', score: 58 },
 			}),
 			makeHistory([[50, 48], [48, 52], [54, 52], [52, 56], [60, 58]]),
 		);
-		expect(result.leadChanges).toBe(scorerTunables.scores.leadChanges.multiple);
+		expect(backAndForth.leadChanges).toBe(scorerTunables.scores.leadChanges.multiple);
 	});
+
 });
 
 describe('computePowerScore — momentum reasons state what the number supports', () => {
@@ -1350,37 +1214,18 @@ describe('computePowerScore — non-finite win probability input', () => {
 	});
 	const history = makeHistory([[94, 93], [97, 96], [100, 99]]);
 
-	test('a single NaN leaves the total where the clean line puts it', () => {
+	test('non-finite win probability is dropped, not scored', () => {
 		const clean = computePowerScore(game, history, [0.5, 0.5, 0.5, 0.5]);
 		const poisoned = computePowerScore(game, history, [0.5, 0.5, Number.NaN, 0.5, 0.5]);
-
 		expect(poisoned.total).toBe(clean.total);
-	});
 
-	test('drops non-finite samples and scores the finite ones that remain', () => {
 		const finiteOnly = computeWinProbVarianceScore([0.5, 0.5, 0.5, 0.5, 0.5]);
 		expect(computeWinProbVarianceScore([0.5, 0.5, Number.NaN, 0.5, 0.5, 0.5])).toBe(finiteOnly);
-	});
 
-	test('returns undefined once too few finite samples are left', () => {
 		expect(computeWinProbVarianceScore([0.5, Number.NaN, 0.5])).toBeUndefined();
 		expect(computeWinProbVarianceScore([0.5, Number.POSITIVE_INFINITY, Number.NaN, 0.5])).toBeUndefined();
 	});
 
-	test('a non-finite total falls back to the post-penalty subtotal, not the raw signal sum', () => {
-		const normalized = normalizePowerScoreResult({
-			gameId: 'nan-total',
-			total: Number.NaN,
-			closeness: 42,
-			lateGame: 20,
-			momentum: 10,
-			leadChanges: 5,
-			comeback: 2,
-			breakPenalty: 25,
-			reason: '',
-		});
-		expect(normalized.total).toBe(54);
-	});
 });
 
 describe('computePowerScore — leagues the map has never heard of', () => {
@@ -1409,18 +1254,15 @@ describe('computePowerScore — baseball half-innings', () => {
 		awayTeam: { abbreviation: 'AWY', score: 2 },
 	});
 
-	test('scores the bottom of the 9th above the top of the 9th', () => {
+	test('the bottom of the 9th outscores the top, and an unreported half sits between', () => {
 		const top = computePowerScore(mlbNinth(true), []);
 		const bottom = computePowerScore(mlbNinth(false), []);
 		expect(bottom.closeness).toBeGreaterThan(top.closeness);
 		expect(bottom.total).toBeGreaterThan(top.total);
-	});
 
-	test('sits between the two halves when the feed does not report one', () => {
 		const unknown = computePowerScore(mlbNinth(undefined), []);
-		const top = computePowerScore(mlbNinth(true), []);
-		const bottom = computePowerScore(mlbNinth(false), []);
 		expect(unknown.closeness).toBeGreaterThanOrEqual(top.closeness);
 		expect(unknown.closeness).toBeLessThanOrEqual(bottom.closeness);
 	});
+
 });

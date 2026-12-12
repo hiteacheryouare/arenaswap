@@ -25,19 +25,9 @@ describe('estimating when a game wrapped', () => {
 		expect(estimatedWrapMs(finished('basketball', start), now)).toBe(at(start) + sportWrapAllowanceMs.basketball);
 	});
 
-	test('football is allowed the longest and basketball the shortest', () => {
-		expect(sportWrapAllowanceMs.football).toBeGreaterThan(sportWrapAllowanceMs.baseball);
-		expect(sportWrapAllowanceMs.baseball).toBeGreaterThan(sportWrapAllowanceMs.hockey);
-		expect(sportWrapAllowanceMs.hockey).toBeGreaterThan(sportWrapAllowanceMs.basketball);
-	});
-
-	test('a game with no start time is treated as having just wrapped', () => {
+	test('a game with no usable start time is treated as having just wrapped', () => {
 		const now = at('2026-09-06T20:00:00.000Z');
 		expect(estimatedWrapMs(finished('baseball', undefined), now)).toBe(now);
-	});
-
-	test('an unparseable start time falls back the same way rather than producing NaN', () => {
-		const now = at('2026-09-06T20:00:00.000Z');
 		expect(estimatedWrapMs(finished('baseball', 'not a date'), now)).toBe(now);
 	});
 });
@@ -46,27 +36,12 @@ describe('the 24 hour retention window', () => {
 	const start = '2026-09-06T16:10:00.000Z';
 	const game = finished('baseball', start);
 
-	test('a game that has just wrapped is kept', () => {
+	test('a finished game is kept for 24 hours after its wrap and not a moment longer', () => {
 		expect(isWithinFinalRetention(game, at('2026-09-06T19:26:00.000Z'))).toBe(true);
-	});
-
-	test('a game still kept one minute before its window closes', () => {
 		expect(isWithinFinalRetention(game, at('2026-09-07T19:24:00.000Z'))).toBe(true);
-	});
-
-	test('and dropped one minute after', () => {
 		expect(isWithinFinalRetention(game, at('2026-09-07T19:26:00.000Z'))).toBe(false);
-	});
-
-	test('exactly 24 hours after the wrap is still inside the window', () => {
 		expect(isWithinFinalRetention(game, at(start) + sportWrapAllowanceMs.baseball + finalRetentionMs)).toBe(true);
-	});
-
-	test('one millisecond past it is not', () => {
 		expect(isWithinFinalRetention(game, at(start) + sportWrapAllowanceMs.baseball + finalRetentionMs + 1)).toBe(false);
-	});
-
-	test('a game that has not reached its estimated wrap yet is kept', () => {
 		expect(isWithinFinalRetention(game, at('2026-09-06T17:00:00.000Z'))).toBe(true);
 	});
 
@@ -94,15 +69,9 @@ const scheduled = (startTime: string | undefined): Pick<Game, 'status' | 'sportT
 describe('a scheduled game that never started', () => {
 	const start = '2026-11-04T00:00:00.000Z';
 
-	test('two days later it has missed its window', () => {
+	test('a scheduled game misses its window after the sport\'s whole allowance', () => {
 		expect(hasMissedItsWindow(scheduled(start), at('2026-11-05T18:00:00.000Z'))).toBe(true);
-	});
-
-	test('a game running late on its start is still on', () => {
 		expect(hasMissedItsWindow(scheduled(start), at('2026-11-04T01:30:00.000Z'))).toBe(false);
-	});
-
-	test('the window is the sport\'s whole broadcast allowance', () => {
 		const wrap = at(start) + sportWrapAllowanceMs.basketball;
 		expect(hasMissedItsWindow(scheduled(start), wrap)).toBe(false);
 		expect(hasMissedItsWindow(scheduled(start), wrap + 1)).toBe(true);

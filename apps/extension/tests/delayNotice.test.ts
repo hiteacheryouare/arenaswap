@@ -19,12 +19,9 @@ const game = (id: string, extra: Partial<Game> = {}): Game => ({
 });
 
 describe('the note for leaving a game that stopped', () => {
-	test('names the kind of delay and the city', () => {
+	test('names the kind of delay and the city, and drops the city when there is none', () => {
 		expect(describeDelayLeft({ delayKind: 'rain', venueLocation: 'Boston, MA' }, t)).toBe('Rain delay in Boston.');
 		expect(describeDelayLeft({ venueLocation: 'Madrid, Spain' }, t)).toBe('Play stopped in Madrid.');
-	});
-
-	test('drops the city when there is none', () => {
 		expect(describeDelayLeft({ delayKind: 'rain' }, t)).toBe('Rain delay.');
 	});
 

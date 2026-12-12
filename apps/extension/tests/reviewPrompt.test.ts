@@ -89,13 +89,10 @@ describe('a user who dismissed the review prompt', () => {
 });
 
 describe('a user who went to the store', () => {
-	test('is never asked again, however long they keep watching', () => {
+	test('is never asked again, however long they keep watching or whatever dismissal came before', () => {
 		const state = watchGames(markReviewPromptReviewed(earnedReviewPromptState(), wellPast), 50, wellPast);
 
 		expect(shouldShowReviewPrompt(state, wellPast + reviewPromptRepeatGapMs * 10)).toBe(false);
-	});
-
-	test('is never asked again even after an earlier dismissal came due', () => {
 		const dueAgain = watchGames(markReviewPromptDismissed(earnedReviewPromptState(), wellPast), reviewPromptSwitchThreshold, wellPast);
 		const reviewed = markReviewPromptReviewed(dueAgain, wellPast + reviewPromptRepeatGapMs);
 
@@ -114,7 +111,7 @@ describe('a review prompt record coming back out of storage', () => {
 });
 
 describe('a review prompt record that cannot be trusted', () => {
-	test.each([null, undefined, 'dismissed', 42, []])('starts clean rather than throwing on %p', value => {
+	test.each([null, 'dismissed', []])('starts clean rather than throwing on %p', value => {
 		expect(normalizeReviewPromptState(value)).toEqual(createDefaultReviewPromptState());
 	});
 

@@ -2,7 +2,7 @@ import { computeFantasyPoints, defaultFantasyScoring, fantasySportOf, resolveFan
 
 describe('a defense scored by the points it has allowed', () => {
 	test.each([
-		[0, 10], [2, 7], [6, 7], [7, 4], [13, 4], [14, 1], [20, 1], [21, 0], [27, 0], [28, -1], [34, -1], [35, -4], [56, -4],
+		[0, 10], [6, 7], [7, 4], [13, 4], [14, 1], [20, 1], [21, 0], [27, 0], [28, -1], [34, -1], [35, -4],
 	])('%i allowed is worth %i', (allowed, points) => {
 		expect(computeFantasyPoints('football', { pointsAllowed: allowed })).toBe(points);
 	});

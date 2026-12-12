@@ -74,18 +74,15 @@ const nflSummary = {
 };
 
 describe('parseRecentForm', () => {
-	it('pairs each team by id, oldest game first, scored from that team\'s side', () => {
+	it('pairs each team by id, scores from its side, keeps a tie a tie', () => {
 		const form = parseRecentForm(nflSummary, nflIds);
 		expect(form.home.map(result => result.id)).toEqual(['401872929', '401872944', '401872955']);
 		expect(form.home[0]).toMatchObject({ result: 'L', isAway: true, teamScore: '22', opponentScore: '24', opponentAbbreviation: 'PHI' });
 		expect(form.home[2]).toMatchObject({ result: 'W', isAway: false, teamScore: '33', opponentScore: '31' });
+		expect(form.away[0]?.result).toBe('T');
 	});
 
-	it('keeps a football tie a tie', () => {
-		expect(parseRecentForm(nflSummary, nflIds).away[0]?.result).toBe('T');
-	});
-
-	it('falls back to the header side when an id is not ours', () => {
+	it('falls back to the header side, and drops a block it cannot pin', () => {
 		const data = {
 			header: { competitions: [{ competitors: [{ id: '111', homeAway: 'home' }, { id: '103', homeAway: 'away' }] }] },
 			lastFiveGames: [{ team: { id: '103' }, events: [formEvent('1', '@', '2026-01-02T00:00Z', '104', '2', '1', 'L', 'BU')] }],
@@ -93,6 +90,9 @@ describe('parseRecentForm', () => {
 		const form = parseRecentForm(data, { home: '111', away: 'ncaamh-57' });
 		expect(form.away).toHaveLength(1);
 		expect(form.home).toEqual([]);
+
+		const unpinned = { lastFiveGames: [{ team: { id: '999' }, events: [formEvent('1', 'vs', '2026-01-02T00:00Z', '999', '1', '0', 'W', 'X')] }] };
+		expect(parseRecentForm(unpinned, nflIds)).toEqual({ away: [], home: [] });
 	});
 
 	it('leaves out the preseason games the NFL sends ahead of week 1', () => {
@@ -127,14 +127,10 @@ describe('parseRecentForm', () => {
 		expect(parseRecentForm(data, nflIds).home.map(result => result.id)).toEqual(['a', 'b', 'c']);
 	});
 
-	it('drops a block it cannot pin to either side', () => {
-		const data = { lastFiveGames: [{ team: { id: '999' }, events: [formEvent('1', 'vs', '2026-01-02T00:00Z', '999', '1', '0', 'W', 'X')] }] };
-		expect(parseRecentForm(data, nflIds)).toEqual({ away: [], home: [] });
-	});
 });
 
 describe('parseInjuries', () => {
-	it('keeps only game-day statuses, Out first', () => {
+	it('keeps game-day injuries, Out first, with position, body part and headshot', () => {
 		const injuries = parseInjuries(nflSummary, nflIds);
 		expect(injuries.home.map(injury => [injury.name, injury.status])).toEqual([
 			['J. Daniels', 'out'],
@@ -142,31 +138,25 @@ describe('parseInjuries', () => {
 			['T. McLaurin', 'questionable'],
 		]);
 		expect(injuries.away).toEqual([]);
-	});
 
-	it('carries position, body part and headshot, minus the placeholder body part', () => {
-		const [daniels, player] = parseInjuries(nflSummary, nflIds).home;
+		const [daniels, player] = injuries.home;
 		expect(daniels).toMatchObject({ position: 'QB', detail: 'Elbow', headshot: 'https://a.espncdn.com/i/headshots/nfl/players/full/4426348.png' });
 		expect(player?.detail).toBeUndefined();
 	});
 });
 
 describe('parseSeasonStats', () => {
-	it('lines up the curated football stats, away then home', () => {
+	it('lines up football stats, with the longer bar half to the better side', () => {
 		const stats = parseSeasonStats(nflSummary, 'football', nflIds);
 		expect(stats.map(stat => [stat.labelKey, stat.away, stat.home, stat.better])).toEqual([
 			['detail.statPoints', '24.0', '25.0', 'home'],
 			['detail.statPointsAllowed', '30.3', '28.7', 'home'],
 			['detail.statYards', '307.0', '342.7', 'home'],
 		]);
+		expect(stats[1]?.awayShare).toBeCloseTo(28.7 / (30.3 + 28.7));
 	});
 
-	it('gives the longer half of the bar to the better side when lower wins', () => {
-		const allowed = parseSeasonStats(nflSummary, 'football', nflIds)[1];
-		expect(allowed?.awayShare).toBeCloseTo(28.7 / (30.3 + 28.7));
-	});
-
-	it('reads baseball\'s grouped stats and their league ranks', () => {
+	it('reads baseball grouped stats and a thousands comma', () => {
 		const data = {
 			boxscore: {
 				teams: [
@@ -185,10 +175,8 @@ describe('parseSeasonStats', () => {
 		expect(stats[0]).toMatchObject({ labelKey: 'detail.statRuns', away: '612', home: '776', awayRank: 28, homeRank: 5 });
 		expect(stats[1]).toMatchObject({ awayRank: 24 });
 		expect(stats[2]).toMatchObject({ labelKey: 'detail.statEra', better: 'home', homeRank: 3 });
-	});
-
-	it('reads a season total with a thousands comma', () => {
-		const data = {
+	
+		const thousands = {
 			boxscore: {
 				teams: [
 					{ team: { id: '4' }, statistics: [{ name: 'batting', stats: [{ name: 'runs', displayValue: '1,012' }] }] },
@@ -196,12 +184,11 @@ describe('parseSeasonStats', () => {
 				],
 			},
 		};
-		const stats = parseSeasonStats(data, 'baseball', { home: '5', away: '4' });
-		expect(stats[0]).toMatchObject({ labelKey: 'detail.statRuns', away: '1,012', better: 'away' });
+		expect(parseSeasonStats(thousands, 'baseball', { home: '5', away: '4' })[0]).toMatchObject({ labelKey: 'detail.statRuns', away: '1,012', better: 'away' });
 	});
 
-	it('drops a stat neither team has played into, and one only one side has', () => {
-		const data = {
+	it('drops a stat unless both sides have played into it', () => {
+		const neitherPlayed = {
 			boxscore: {
 				teams: [
 					{ team: { id: '11' }, statistics: [{ name: 'avgPoints', displayValue: '0.0' }, { name: 'avgRebounds', displayValue: '34.6' }, { name: 'streak', displayValue: '-' }] },
@@ -209,11 +196,9 @@ describe('parseSeasonStats', () => {
 				],
 			},
 		};
-		expect(parseSeasonStats(data, 'basketball', nflIds)).toEqual([]);
-	});
+		expect(parseSeasonStats(neitherPlayed, 'basketball', nflIds)).toEqual([]);
 
-	it('drops a row where only one side has played', () => {
-		const data = {
+		const onlyOnePlayed = {
 			boxscore: {
 				teams: [
 					{ team: { id: '11' }, statistics: [{ name: 'avgPointsAgainst', displayValue: '0.0' }, { name: 'avgPoints', displayValue: '0.0' }] },
@@ -221,11 +206,11 @@ describe('parseSeasonStats', () => {
 				],
 			},
 		};
-		expect(parseSeasonStats(data, 'basketball', nflIds)).toEqual([]);
+		expect(parseSeasonStats(onlyOnePlayed, 'basketball', nflIds)).toEqual([]);
 	});
 
-	it('keeps a real soccer zero, like a clean sheet', () => {
-		const data = {
+	it('keeps a real soccer zero and draws no bar around zero goal difference', () => {
+		const cleanSheet = {
 			boxscore: {
 				teams: [
 					{ team: { id: '359' }, statistics: [{ name: 'goalsConceded', displayValue: '0' }] },
@@ -233,11 +218,9 @@ describe('parseSeasonStats', () => {
 				],
 			},
 		};
-		expect(parseSeasonStats(data, 'soccer', { home: '359', away: '357' })[0]).toMatchObject({ better: 'home', awayShare: 0 });
-	});
+		expect(parseSeasonStats(cleanSheet, 'soccer', { home: '359', away: '357' })[0]).toMatchObject({ better: 'home', awayShare: 0 });
 
-	it('draws no bar for a goal difference either side of zero', () => {
-		const data = {
+		const goalDifference = {
 			boxscore: {
 				teams: [
 					{ team: { id: '359' }, statistics: [{ name: 'goalDifference', displayValue: '9' }] },
@@ -245,25 +228,19 @@ describe('parseSeasonStats', () => {
 				],
 			},
 		};
-		const [difference] = parseSeasonStats(data, 'soccer', { home: '359', away: '357' });
+		const [difference] = parseSeasonStats(goalDifference, 'soccer', { home: '359', away: '357' });
 		expect(difference).toMatchObject({ better: 'home', awayShare: null });
 	});
 });
 
 describe('parseTickets', () => {
-	it('strips the referral tag and reads the lowest price', () => {
+	it('reads the tickets link and lowest price in every shape', () => {
 		expect(parseTickets(nflSummary)).toEqual({
 			url: 'https://www.vividseats.com/washington-commanders-tickets-tottenham-hotspur-stadium-10-4-2026--sports-nfl-football/production/7027951',
 			minPrice: 91,
 		});
-	});
-
-	it('keeps the seller\'s other parameters and a price with a thousands separator', () => {
-		const tickets = parseTickets({ ticketsInfo: { seatSituation: { eventLink: 'https://example.com/e?a=1&wsUser=717&b=2', summary: 'Tickets as low as $1,250' } } });
-		expect(tickets).toEqual({ url: 'https://example.com/e?a=1&b=2', minPrice: 1250 });
-	});
-
-	it('shows the link without a price when none is sent', () => {
+		expect(parseTickets({ ticketsInfo: { seatSituation: { eventLink: 'https://example.com/e?a=1&wsUser=717&b=2', summary: 'Tickets as low as $1,250' } } }))
+			.toEqual({ url: 'https://example.com/e?a=1&b=2', minPrice: 1250 });
 		expect(parseTickets({ ticketsInfo: { seatSituation: { eventLink: 'https://example.com/e' } } })).toEqual({ url: 'https://example.com/e', minPrice: undefined });
 	});
 
@@ -276,20 +253,19 @@ describe('parseTickets', () => {
 });
 
 describe('hasMatchupContent', () => {
-	it('is false only when every block came back empty', () => {
+	it('has content when any block does', () => {
 		expect(hasMatchupContent(emptyMatchup)).toBe(false);
 		expect(hasMatchupContent({ ...emptyMatchup, injuries: { away: [], home: parseInjuries(nflSummary, nflIds).home } })).toBe(true);
+		expect(hasMatchupContent({ ...emptyMatchup, winChance: { away: 60, home: 40 } })).toBe(true);
 	});
 });
+
 describe('parseWinChance', () => {
 	const madrid = { predictor: { header: 'Matchup Predictor', homeTeam: { id: '1', gameProjection: '22.2' }, awayTeam: { id: '4', gameProjection: '77.7' } } };
 	const ids = { home: '1', away: '4' };
 
-	it('turns the two projections into whole percentages that add up to 100', () => {
+	it('reads win chance by team id', () => {
 		expect(parseWinChance(madrid, ids)).toEqual({ away: 78, home: 22 });
-	});
-
-	it('matches sides by team id rather than by which key they arrive under', () => {
 		expect(parseWinChance(madrid, { home: '4', away: '1' })).toEqual({ away: 22, home: 78 });
 	});
 
@@ -298,7 +274,4 @@ describe('parseWinChance', () => {
 		expect(parseWinChance(madrid, { home: '9', away: '4' })).toBeNull();
 	});
 
-	it('counts as Matchup content on its own', () => {
-		expect(hasMatchupContent({ ...emptyMatchup, winChance: { away: 60, home: 40 } })).toBe(true);
-	});
 });

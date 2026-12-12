@@ -28,10 +28,7 @@ describe('lineups panel', () => {
 		cy.get('.gd-lineup-player').should('have.length', 22);
 		cy.get('.gd-lineup-team').first().should('contain.text', 'Everton').and('contain.text', '4-2-3-1');
 		cy.get('.gd-lineup-team').last().should('contain.text', 'Sassuolo').and('contain.text', '4-3-3');
-	});
 
-	it('draws each team facing the other, so the top team\'s left back is on the screen\'s right', () => {
-		mountInPopup(<LineupsPanel game={game} lineups={lineups} awayColor='#339933' homeColor='#0606FA' />);
 		centreOf('Mykolenko').then(leftBack => centreOf('Röhl').then(rightBack => {
 			expect(leftBack.x, 'Everton LB right of RB').to.be.greaterThan(rightBack.x);
 		}));
@@ -46,9 +43,7 @@ describe('lineups panel', () => {
 			expect(getComputedStyle($shirt[0]).backgroundColor, 'kit colour').to.equal('rgb(0, 0, 204)');
 			expect(getComputedStyle($shirt[0]).color, 'kit number colour').to.equal('rgb(255, 255, 255)');
 		});
-	});
 
-	it('picks a readable number when the kit\'s own number colour would vanish', () => {
 		const pale = { ...lineups, home: { ...lineups.home!, shirtColor: '#F8F8FF', numberColor: '#FFFFFF' } };
 		mountInPopup(<LineupsPanel game={game} lineups={pale} awayColor='#339933' homeColor='#0606FA' />);
 		cy.contains('.gd-lineup-player', 'Pickford').find('.gd-lineup-shirt').should($shirt => {
@@ -98,13 +93,11 @@ describe('lineups tab', () => {
 		cy.wait('@summary');
 		cy.contains('.gd-tabs .nav-link', 'Lineups').click();
 		cy.get('.gd-lineup-player').should('have.length', 22);
-	});
 
-	it('is absent while the teams have not named them', () => {
-		cy.intercept({ url: /\/summary\?/ }, { body: {} }).as('summary');
-		cy.intercept({ url: /\/standings/ }, { body: {} });
+		cy.then(() => clearSharedRequests());
+		cy.intercept({ url: /\/summary\?/ }, { body: {} }).as('emptySummary');
 		mountDetail();
-		cy.wait('@summary');
+		cy.wait('@emptySummary');
 		cy.contains('.nav-link', 'Lineups').should('not.exist');
 		cy.get('.game-detail-matchup').should('exist');
 	});

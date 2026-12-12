@@ -8,20 +8,21 @@ describe('pickSeriesEntry', () => {
 			{ type: 'season', summary: 'MIA leads series 9-3', totalCompetitions: 13 },
 		]);
 		expect(picked?.summary).toBe('WSH leads series 2-1');
-	});
 
-	test('draws nothing for a series opener, where only the season head-to-head exists', () => {
-		expect(pickSeriesEntry([
-			{ type: 'season', summary: 'ARI leads series 2-1', totalCompetitions: 6 },
-		])).toBeNull();
-	});
-
-	test('finds the current series wherever it sits in the array', () => {
-		const picked = pickSeriesEntry([
+		const reordered = pickSeriesEntry([
 			{ type: 'preseason', summary: 'Series tied 1-1', totalCompetitions: 2 },
 			{ type: 'current', summary: 'SD leads series 2-1', totalCompetitions: 3 },
 		]);
-		expect(picked?.totalCompetitions).toBe(3);
+		expect(reordered?.totalCompetitions).toBe(3);
+	});
+
+	test('draws nothing for a series opener, or a missing, empty or unrecognized payload', () => {
+		expect(pickSeriesEntry([
+			{ type: 'season', summary: 'ARI leads series 2-1', totalCompetitions: 6 },
+		])).toBeNull();
+		expect(pickSeriesEntry(undefined)).toBeNull();
+		expect(pickSeriesEntry([])).toBeNull();
+		expect(pickSeriesEntry([{ type: 'preseason', totalCompetitions: 2 }])).toBeNull();
 	});
 
 	test('takes the playoff series over the current one, which forgets the series length', () => {
@@ -40,11 +41,5 @@ describe('pickSeriesEntry', () => {
 			{ type: 'playoff', summary: 'GS leads series 3-1', totalCompetitions: 7 },
 		]);
 		expect(picked?.summary).toBe('GS leads series 3-1');
-	});
-
-	test('draws nothing for a missing, empty or unrecognized payload', () => {
-		expect(pickSeriesEntry(undefined)).toBeNull();
-		expect(pickSeriesEntry([])).toBeNull();
-		expect(pickSeriesEntry([{ type: 'preseason', totalCompetitions: 2 }])).toBeNull();
 	});
 });

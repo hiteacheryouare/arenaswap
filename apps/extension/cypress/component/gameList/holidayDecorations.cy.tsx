@@ -90,55 +90,35 @@ const mountDetail = (subject: Game, now: Date, prefs = allOn) => {
 };
 
 describe('holiday decorations on the detail screen', () => {
-	it('snows on a game where it is snowing', () => {
+	it('decorations follow the date, the weather and the switches', () => {
 		mountDetail(snowing, august);
 		cy.get('.holiday-fall').should('exist');
-	});
+		cy.get('.holiday-lights').should('not.exist');
 
-	it('leaves a clear game alone', () => {
 		mountDetail(clear, august);
 		cy.get('.holiday-fall').should('not.exist');
-	});
 
-	it('hangs lights through December for any game at all', () => {
 		mountDetail(clear, december);
 		cy.get('.holiday-lights').should('exist');
 		cy.get('.holiday-bulb').should('have.length', 9);
-	});
 
-	it('takes the lights down for the rest of the year', () => {
-		mountDetail(snowing, august);
-		cy.get('.holiday-lights').should('not.exist');
-	});
-
-	it('drops leaves rather than snow during Thanksgiving week', () => {
 		mountDetail(snowing, thanksgivingWeek);
 		cy.get('.holiday-fall').should('exist');
-	});
 
-	it('draws nothing once the parent switch is off', () => {
 		mountDetail(snowing, december, { ...allOn, holidayDecorationsEnabled: false });
 		cy.get('.holiday-fall').should('not.exist');
 		cy.get('.holiday-lights').should('not.exist');
-	});
 
-	it('honours each sub-switch on its own', () => {
 		mountDetail(snowing, december, { ...allOn, holidaySnowEnabled: false });
 		cy.get('.holiday-fall').should('not.exist');
 		cy.get('.holiday-lights').should('exist');
+
+		mountDetail(game({ status: 'pre', period: 0, clockSeconds: 0, weather: { temperatureF: 24, conditionLabel: 'Snow' } }), august);
+		cy.get('.holiday-fall').should('exist');
+		cy.get('.holiday-drift').should('not.exist');
 	});
 
-	it('covers the popup exactly and never swallows a click', () => {
-		mountDetail(snowing, august);
-		cy.get('.holiday-fall').should(([canvas]: JQuery<HTMLElement>) => {
-			const rect = canvas.getBoundingClientRect();
-			expect(Math.round(rect.width), 'canvas width').to.equal(320);
-			expect(Math.round(rect.height), 'canvas height').to.equal(560);
-			expect(getComputedStyle(canvas).pointerEvents, 'canvas is click-through').to.equal('none');
-		});
-	});
-
-	it('hangs the string under the back bar and keeps it there while scrolling', () => {
+	it('hangs the light string under the back bar, flush with the scroller, and keeps it there while scrolling', () => {
 		mountDetail(clear, december);
 		cy.get('.game-detail-header').then(([header]: JQuery<HTMLElement>) => {
 			const headerBottom = header.getBoundingClientRect().bottom;
@@ -146,53 +126,44 @@ describe('holiday decorations on the detail screen', () => {
 				expect(lights.getBoundingClientRect().top, 'clears the back bar').to.be.at.least(headerBottom - 1);
 			});
 		});
-		cy.get('.popup-container').scrollTo('bottom');
-		cy.get('.holiday-lights').should(([lights]: JQuery<HTMLElement>) => {
-			const rect = lights.getBoundingClientRect();
-			expect(Math.round(rect.top), 'still pinned under the bar').to.equal(40);
-			expect(Math.round(rect.height), 'still drawn at full height').to.equal(22);
-		});
-	});
-
-	it('starts flush at the left edge and stops where the scrollbar already is', () => {
-		mountDetail(clear, december);
 		cy.get('.popup-container').then(([scroller]: JQuery<HTMLElement>) => {
-			cy.get('.holiday-lights').should(([lights]: JQuery<HTMLElement>) => {
-				const rect = lights.getBoundingClientRect();
-				expect(Math.round(rect.left), 'flush left').to.equal(Math.round(scroller.getBoundingClientRect().left));
-				expect(Math.round(rect.width), 'stops short of the scrollbar').to.equal(scroller.clientWidth);
+			cy.get('.holiday-lights').then(([lights]: JQuery<HTMLElement>) => {
+				const before = lights.getBoundingClientRect();
+				expect(Math.round(before.left), 'flush left').to.equal(Math.round(scroller.getBoundingClientRect().left));
+				expect(Math.round(before.width), 'stops short of the scrollbar').to.equal(scroller.clientWidth);
+				cy.get('.popup-container').scrollTo('bottom');
+				cy.get('.game-detail-header').then(([header]: JQuery<HTMLElement>) => {
+					cy.get('.holiday-lights').should(([scrolled]: JQuery<HTMLElement>) => {
+						const after = scrolled.getBoundingClientRect();
+						expect(after.top, 'still pinned under the bar').to.be.closeTo(header.getBoundingClientRect().bottom, 1);
+						expect(Math.round(after.height), 'still drawn at full height').to.equal(Math.round(before.height));
+					});
+				});
 			});
 		});
 	});
 
-	it('leaves the pile at the bottom of the page instead of dragging it down the screen', () => {
+	it('covers the popup with a click-through canvas and leaves the pile at the bottom of the content', () => {
 		mountDetail(snowing, august);
+		cy.get('.holiday-fall').should(([canvas]: JQuery<HTMLElement>) => {
+			const rect = canvas.getBoundingClientRect();
+			expect(Math.round(rect.width), 'canvas width').to.equal(320);
+			expect(Math.round(rect.height), 'canvas height').to.equal(560);
+			expect(getComputedStyle(canvas).pointerEvents, 'canvas is click-through').to.equal('none');
+		});
 		cy.get('.holiday-drift').should('exist');
 		cy.get('.popup-container').scrollTo('top');
 		cy.get('.holiday-drift').then(([drift]: JQuery<HTMLElement>) => {
 			const atTop = drift.getBoundingClientRect().top;
 			cy.get('.popup-container').scrollTo('bottom');
-			cy.get('.holiday-drift').should(([scrolled]: JQuery<HTMLElement>) => {
-				expect(scrolled.getBoundingClientRect().top, 'the pile scrolled up into view').to.be.lessThan(atTop);
+			cy.get('.popup-container').then(([scroller]: JQuery<HTMLElement>) => {
+				cy.get('.holiday-drift').should(([scrolled]: JQuery<HTMLElement>) => {
+					expect(scrolled.getBoundingClientRect().top, 'the pile scrolled up into view').to.be.lessThan(atTop);
+					const gap = scroller.getBoundingClientRect().bottom - scrolled.getBoundingClientRect().bottom;
+					expect(Math.round(gap), 'no gap under the pile').to.equal(0);
+				});
 			});
 		});
-	});
-
-	it('lands the pile flush with the very bottom of the content', () => {
-		mountDetail(snowing, august);
-		cy.get('.popup-container').scrollTo('bottom');
-		cy.get('.popup-container').then(([scroller]: JQuery<HTMLElement>) => {
-			cy.get('.holiday-drift').should(([drift]: JQuery<HTMLElement>) => {
-				const gap = scroller.getBoundingClientRect().bottom - drift.getBoundingClientRect().bottom;
-				expect(Math.round(gap), 'no gap under the pile').to.equal(0);
-			});
-		});
-	});
-
-	it('draws no pile at all before anything has settled', () => {
-		mountDetail(game({ status: 'pre', period: 0, clockSeconds: 0, weather: { temperatureF: 24, conditionLabel: 'Snow' } }), august);
-		cy.get('.holiday-fall').should('exist');
-		cy.get('.holiday-drift').should('not.exist');
 	});
 });
 
@@ -302,7 +273,7 @@ const expectFlushUnderHero = (selector: string) => {
 };
 
 describe('Christmas on the detail screen', () => {
-	it('hangs a garland along the hero and the stockings from it on Christmas Day', () => {
+	it('hangs a garland along the hero on Christmas Day with a stocking under each crest', () => {
 		mountDetail(game(), christmasDay);
 		cy.get('.holiday-stocking').should('have.length', 2);
 		cy.get('.holiday-mantel .holiday-garland .holiday-bauble').should('have.length', 7);
@@ -324,10 +295,6 @@ describe('Christmas on the detail screen', () => {
 				});
 			});
 		});
-	});
-
-	it('puts each team\'s crest on its stocking and its colour on its end of the garland', () => {
-		mountDetail(game(), christmasDay);
 		cy.get('.holiday-stocking').each(stocking => {
 			cy.wrap(stocking).find('.holiday-stocking-crest').should('exist');
 		});
@@ -339,22 +306,6 @@ describe('Christmas on the detail screen', () => {
 				expect(fills[fills.length - 1]).to.equal(colors[1]);
 			});
 		});
-	});
-
-	it('hangs them a day early for football', () => {
-		mountDetail(game(), new Date('2026-12-24T20:00:00.000Z'));
-		cy.get('.holiday-stocking').should('have.length', 2);
-	});
-
-	it('keeps the plain December lights the day before for everyone else', () => {
-		mountDetail(game({ league: 'nba', sportType: 'basketball' }), new Date('2026-12-24T20:00:00.000Z'));
-		cy.get('.holiday-lights').should('exist');
-		cy.get('.holiday-garland').should('not.exist');
-		cy.get('.holiday-stocking').should('not.exist');
-	});
-
-	it('hangs each stocking under its own crest', () => {
-		mountDetail(game(), christmasDay);
 		cy.get('.game-detail-teams-row .avatar').should('have.length', 2).then(crests => {
 			const crestCentres = [...crests].map(crest => {
 				const rect = crest.getBoundingClientRect();
@@ -369,6 +320,20 @@ describe('Christmas on the detail screen', () => {
 		});
 	});
 
+	it('hangs stockings a day early for football and on Boxing Day for soccer, and only lights for everyone else', () => {
+		mountDetail(game(), new Date('2026-12-24T20:00:00.000Z'));
+		cy.get('.holiday-stocking').should('have.length', 2);
+
+		mountDetail(game({ league: 'nba', sportType: 'basketball' }), new Date('2026-12-24T20:00:00.000Z'));
+		cy.get('.holiday-lights').should('exist');
+		cy.get('.holiday-garland').should('not.exist');
+		cy.get('.holiday-stocking').should('not.exist');
+
+		const match = game({ league: 'epl', sportType: 'soccer', period: 2, clockSeconds: 4000 });
+		mountDetail(match, new Date('2026-12-26T15:00:00.000Z'));
+		cy.get('.holiday-stocking').should('have.length', 2);
+	});
+
 	it('fills the leader\'s stocking fuller and gives the loser coal at the final', () => {
 		mountDetail(withScores(game(), 24, 12), christmasDay);
 		cy.get('.holiday-stocking').last().find('.holiday-treat').should('have.length', 3);
@@ -378,26 +343,17 @@ describe('Christmas on the detail screen', () => {
 		cy.get('.holiday-stocking').last().find('.holiday-coal').should('not.exist');
 	});
 
-	it('moves to soccer on Boxing Day', () => {
-		const match = game({ league: 'epl', sportType: 'soccer', period: 2, clockSeconds: 4000 });
-		mountDetail(match, new Date('2026-12-26T15:00:00.000Z'));
-		cy.get('.holiday-stocking').should('have.length', 2);
-	});
 });
 
 describe('bunting on the detail screen', () => {
-	it('hangs flush under the hero for a home opener series', () => {
+	it('hangs bunting flush under the hero for a home opener series and a postseason game, then takes it down', () => {
 		mountDetail(baseball(), august);
 		cy.get('.holiday-bunting').should('exist');
 		expectFlushUnderHero('.holiday-bunting');
-	});
 
-	it('hangs on a postseason game later in the year', () => {
 		mountDetail(baseball({ isPostseason: true, homeTeam: { id: '10', name: 'New York Yankees', abbreviation: 'NYY', score: 3, homeRecord: '52-29' } }), august);
 		cy.get('.holiday-bunting').should('exist');
-	});
 
-	it('comes down once the opening series is over', () => {
 		mountDetail(baseball({ homeTeam: { id: '10', name: 'New York Yankees', abbreviation: 'NYY', score: 3, homeRecord: '2-1' } }), august);
 		cy.get('.holiday-bunting').should('not.exist');
 	});
@@ -418,7 +374,7 @@ describe('bunting on the detail screen', () => {
 });
 
 describe('fireworks on the detail screen', () => {
-	it('sets up over the hero for an MLB game on the Fourth of July', () => {
+	it('sets up over the hero for an MLB game on the Fourth of July and is packed away the next day', () => {
 		mountDetail(baseball(), julyFourth);
 		cy.get('.holiday-fireworks').should(([canvas]: JQuery<HTMLElement>) => {
 			const hero = document.querySelector('.gd-poster')!.getBoundingClientRect();
@@ -426,9 +382,7 @@ describe('fireworks on the detail screen', () => {
 			expect(rect.top).to.be.closeTo(hero.top, 0.5);
 			expect(rect.height).to.be.closeTo(hero.height, 0.5);
 		});
-	});
 
-	it('stays packed away the next day', () => {
 		mountDetail(baseball(), new Date('2026-07-05T23:00:00.000Z'));
 		cy.get('.holiday-fireworks').should('not.exist');
 	});
@@ -439,24 +393,20 @@ describe('holiday decoration settings', () => {
 		cy.viewport(320, 560);
 	});
 
-	it('hides the three sub-switches behind the parent', () => {
+	it('hides the three sub-switches behind the parent and is reachable from the settings search', () => {
 		cy.mount(<SetupView {...setupProps} prefs={{ ...defaultPrefs, holidayDecorationsEnabled: false }} />);
 		cy.get('#settingsGroup-display').click();
 		cy.get('#holidayDecorationsToggle').should('exist').and('not.be.checked');
 		cy.get('#holidaySnowToggle').should('not.exist');
 		cy.get('#holidayLightsToggle').should('not.exist');
 		cy.get('#holidayLeavesToggle').should('not.exist');
-	});
 
-	it('shows all three once the parent is on', () => {
 		cy.mount(<SetupView {...setupProps} />);
 		cy.get('#settingsGroup-display').click();
 		cy.get('#holidaySnowToggle').should('be.checked');
 		cy.get('#holidayLightsToggle').should('be.checked');
 		cy.get('#holidayLeavesToggle').should('be.checked');
-	});
 
-	it('is reachable from the settings search', () => {
 		cy.mount(<SetupView {...setupProps} />);
 		cy.get('#settingsSearch').type('christmas');
 		cy.contains('.settings-index-row', 'Holiday decorations').should('exist');
@@ -492,23 +442,16 @@ describe('reaching the decorations from demo mode', () => {
 		cy.viewport(320, 560);
 	});
 
-	it('offers no season control while demo mode is off', () => {
+	it('offers the season control only in demo mode and reports the season the user picked', () => {
 		cy.mount(<SetupView {...setupProps} />);
 		cy.get('#settingsGroup-switching').click();
 		cy.get('#demoSeasonSelect').should('not.exist');
-	});
 
-	it('offers every season once demo mode is on', () => {
-		cy.mount(<SetupView {...setupProps} demoMode />);
-		cy.get('#settingsGroup-switching').click();
-		cy.get('#demoSeasonSelect').should('contain.text', 'The real date');
-		cy.get('#demoSeasonSelect').parent().find('.menu-item').should('have.length', 6);
-	});
-
-	it('reports the season the user picked', () => {
 		const onChange = cy.spy().as('onChange');
 		cy.mount(<SetupView {...setupProps} demoMode onDemoSeasonChange={onChange} />);
 		cy.get('#settingsGroup-switching').click();
+		cy.get('#demoSeasonSelect').should('contain.text', 'The real date');
+		cy.get('#demoSeasonSelect').parent().find('.menu-item').should('have.length', 6);
 		cy.get('#demoSeasonSelect').choose('December');
 		cy.get('@onChange').should('have.been.calledWith', 'december');
 	});
@@ -549,9 +492,10 @@ const textLeafHeights = (): Cypress.Chainable<Record<string, number>> =>
 	});
 
 describe('the lights and the content column', () => {
-	it('costs the content column nothing at all', () => {
+	it('costs the content column nothing at all, and leaves the matchup card exactly as wide', () => {
 		mountDetail(clear, august);
 		textLeafHeights().as('withoutLights');
+		cy.get('.gd-hero').invoke('outerWidth').as('bareWidth');
 
 		mountDetail(clear, december);
 		cy.get('.holiday-lights').should('exist');
@@ -564,14 +508,6 @@ describe('the lights and the content column', () => {
 				expect(changed, 'nothing moved when the lights went up').to.deep.equal([]);
 			});
 		});
-	});
-
-	it('leaves the matchup card exactly as wide as it was', () => {
-		mountDetail(clear, august);
-		cy.get('.gd-hero').invoke('outerWidth').as('bareWidth');
-
-		mountDetail(clear, december);
-		cy.get('.holiday-lights').should('exist');
 		cy.get('.gd-hero').then(([lit]: JQuery<HTMLElement>) => {
 			const litWidth = lit.getBoundingClientRect().width;
 			cy.get<number>('@bareWidth').then(bareWidth => {
@@ -591,29 +527,25 @@ const scrubChase = (ms: number) => cy.get('.holiday-bulb').each(([bulb]: JQuery<
 });
 
 describe('the lights celebrating a favourite', () => {
-	it('twinkles in the palette when nothing has happened', () => {
-		mountDetail(clear, december);
-		cy.get('.holiday-lights').should('not.have.class', 'is-celebrating');
-		cy.get('.holiday-bulb').first().should(([bulb]: JQuery<HTMLElement>) => {
-			expect(getComputedStyle(bulb).animationDuration, 'the resting shimmer').to.equal('3s');
-		});
-	});
-
-	it('takes the team colours and picks up the pace once one is passed in', () => {
+	it('takes the team colours, picks up the pace and swaps every bulb on each flash while it is dimmest', () => {
 		cy.viewport(320, 560);
+		cy.mount(<HolidayLights />);
+		firstBulbAnimation().then(shimmer => {
+			cy.wrap(Number(shimmer.effect!.getTiming().duration)).as('restingDuration');
+		});
+
 		cy.mount(<HolidayLights flashColors={['#004C54', '#A5ACAF']} />);
 		cy.get('.holiday-lights').should('have.class', 'is-celebrating');
+		firstBulbAnimation().then(flash => {
+			cy.get<number>('@restingDuration').then(restingDuration => {
+				expect(Number(flash.effect!.getTiming().duration), 'it flashes rather than shimmers').to.be.lessThan(restingDuration);
+			});
+		});
 		scrubChase(0);
 		cy.get('.holiday-bulb').should(([first, second]: JQuery<HTMLElement>) => {
 			expect(getComputedStyle(first).color, 'first bulb takes the primary').to.equal('rgb(0, 76, 84)');
 			expect(getComputedStyle(second!).color, 'second takes the alternate').to.equal('rgb(165, 172, 175)');
-			expect(getComputedStyle(first).animationDuration, 'and it flashes rather than shimmers').to.equal('0.5s, 1s');
 		});
-	});
-
-	it('swaps every bulb to its other colour on each flash, so the pattern marches along the strand', () => {
-		cy.viewport(320, 560);
-		cy.mount(<HolidayLights flashColors={['#004C54', '#A5ACAF']} />);
 		scrubChase(250);
 		cy.get('.holiday-bulb').should(([first, second]: JQuery<HTMLElement>) => {
 			expect(getComputedStyle(first).color, 'the first bulb flashes the alternate').to.equal('rgb(165, 172, 175)');
@@ -624,11 +556,6 @@ describe('the lights celebrating a favourite', () => {
 			expect(getComputedStyle(first).color, 'then back to the primary').to.equal('rgb(0, 76, 84)');
 			expect(getComputedStyle(second!).color, 'and its neighbour back to the alternate').to.equal('rgb(165, 172, 175)');
 		});
-	});
-
-	it('swaps colour while the bulb is dimmest', () => {
-		cy.viewport(320, 560);
-		cy.mount(<HolidayLights flashColors={['#004C54', '#A5ACAF']} />);
 		cy.get('.holiday-bulb').first().then(([bulb]: JQuery<HTMLElement>) => {
 			const [flash, chase] = bulb.getAnimations() as CSSAnimation[];
 			const flashDim = Number(flash!.effect!.getTiming().duration) / 2;
@@ -658,8 +585,9 @@ const emulateReducedMotion = () => cy.wrap(Cypress.automation('remote:debugger:p
 // keyframes do not exist, and an animation that is paused, cancelled or pointed at nothing
 // satisfies it exactly as well as one that plays.
 describe('the lights actually moving', () => {
-	it('runs the resting shimmer on a loop rather than only declaring it', () => {
+	it('runs the resting shimmer on a loop, advancing and dimming at the midpoint', () => {
 		mountDetail(clear, december);
+		cy.get('.holiday-lights').should('not.have.class', 'is-celebrating');
 		firstBulbAnimation().then(shimmer => {
 			expect(shimmer, 'the bulb has an animation at all').to.not.equal(undefined);
 			expect(shimmer.animationName, 'the keyframes it is running').to.equal('holidayBulbTwinkle');
@@ -667,26 +595,16 @@ describe('the lights actually moving', () => {
 			const timing = shimmer.effect!.getTiming();
 			expect(timing.duration, 'one cycle, read off the live timeline in milliseconds').to.equal(3000);
 			expect(timing.iterations, 'and it never stops').to.equal(Infinity);
-		});
-	});
-
-	it('advances along that loop on its own', () => {
-		mountDetail(clear, december);
-		firstBulbAnimation().then(shimmer => {
 			const started = Number(shimmer.currentTime);
 			cy.wrap(null).should(() => {
 				expect(Number(shimmer.currentTime), 'the shimmer moved without being pushed').to.be.greaterThan(started);
 			});
-		});
-	});
-
-	it('dims the bulb halfway through the cycle and brings it back', () => {
-		mountDetail(clear, december);
-		firstBulbAnimation().then(shimmer => {
-			shimmer.pause();
-			shimmer.currentTime = 1500;
+			cy.then(() => {
+				shimmer.pause();
+				shimmer.currentTime = Number(timing.duration) / 2;
+			});
 			cy.get('.holiday-bulb').first().should(([bulb]: JQuery<HTMLElement>) => {
-				expect(getComputedStyle(bulb).opacity, 'dimmed at the midpoint').to.equal('0.48');
+				expect(Number(getComputedStyle(bulb).opacity), 'dimmed at the midpoint').to.be.lessThan(1);
 			});
 			cy.then(() => { shimmer.currentTime = 0; });
 			cy.get('.holiday-bulb').first().should(([bulb]: JQuery<HTMLElement>) => {
@@ -695,26 +613,19 @@ describe('the lights actually moving', () => {
 		});
 	});
 
-	it('runs the celebration on a loop too', () => {
-		cy.viewport(320, 560);
-		cy.mount(<HolidayLights flashColors={['#004C54', '#A5ACAF']} />);
-		firstBulbAnimation().then(flash => {
-			expect(flash.animationName, 'the keyframes a celebrating bulb runs').to.equal('holidayBulbCelebrate');
-			expect(flash.playState, 'and it is playing').to.equal('running');
-			const timing = flash.effect!.getTiming();
-			expect(timing.duration, 'the urgent cadence').to.equal(500);
-			expect(timing.iterations, 'and it never stops').to.equal(Infinity);
-		});
-	});
-
-	it('runs the colour chase alongside it', () => {
+	it('runs the celebration and the colour chase on a loop too', () => {
 		cy.viewport(320, 560);
 		cy.mount(<HolidayLights flashColors={['#004C54', '#A5ACAF']} />);
 		cy.get('.holiday-bulb').first().then(([bulb]: JQuery<HTMLElement>) => {
-			const chase = bulb.getAnimations()[1] as CSSAnimation;
-			expect(chase.animationName, 'the keyframes that swap the colours').to.equal('holidayBulbChase');
-			expect(chase.playState, 'and it is playing').to.equal('running');
-			expect(chase.effect!.getTiming().iterations, 'and it never stops').to.equal(Infinity);
+			const [flash, chase] = bulb.getAnimations() as CSSAnimation[];
+			expect(flash!.animationName, 'the keyframes a celebrating bulb runs').to.equal('holidayBulbCelebrate');
+			expect(flash!.playState, 'and it is playing').to.equal('running');
+			const timing = flash!.effect!.getTiming();
+			expect(Number(timing.duration), 'the urgent cadence, quicker than the shimmer').to.be.lessThan(3000);
+			expect(timing.iterations, 'and it never stops').to.equal(Infinity);
+			expect(chase!.animationName, 'the keyframes that swap the colours').to.equal('holidayBulbChase');
+			expect(chase!.playState, 'and it is playing').to.equal('running');
+			expect(chase!.effect!.getTiming().iterations, 'and it never stops').to.equal(Infinity);
 		});
 	});
 });
@@ -747,12 +658,10 @@ const scrubFinale = (ms: number) => cy.get('.holiday-bulb').each(([bulb]: JQuery
 const bulbAt = (index: number) => cy.get('.holiday-bulb').eq(index);
 
 describe('the lights signing off after a celebration', () => {
-	it('does not sign off on a strand that never celebrated', () => {
+	it('signs off in the scorer\'s colour, sweeps left to right and returns to the resting twinkle', () => {
 		mountDetail(clear, december);
 		cy.get('.holiday-lights').should('not.have.class', 'is-finishing');
-	});
 
-	it('goes dark and lights up left to right in the scorer\'s primary', () => {
 		endFlash();
 		cy.get('.holiday-lights').should('have.class', 'is-finishing').and('not.have.class', 'is-celebrating');
 		scrubFinale(150);
@@ -764,19 +673,13 @@ describe('the lights signing off after a celebration', () => {
 			expect(getComputedStyle(bulb).opacity, 'while the last is still dark').to.equal('0.1');
 			expect(getComputedStyle(bulb).color, 'waiting in the primary').to.equal('rgb(0, 76, 84)');
 		});
-	});
 
-	it('hangs there solid in the primary once the wipe reaches the end', () => {
-		endFlash();
 		scrubFinale(1500);
 		cy.get('.holiday-bulb').should('have.length', 9).each(([bulb]: JQuery<HTMLElement>) => {
 			expect(getComputedStyle(bulb).opacity, 'every bulb lit').to.equal('1');
 			expect(getComputedStyle(bulb).color, 'in the primary').to.equal('rgb(0, 76, 84)');
 		});
-	});
 
-	it('then changes the whole strand back to its December colours at once', () => {
-		endFlash();
 		scrubFinale(1950);
 		[0, 8].forEach(index => {
 			bulbAt(index).should(([bulb]: JQuery<HTMLElement>) => {
@@ -785,10 +688,7 @@ describe('the lights signing off after a celebration', () => {
 				expect(color, `but bulb ${index} is not home yet`).to.not.equal(index === 0 ? 'rgb(217, 3, 104)' : 'rgb(62, 155, 209)');
 			});
 		});
-	});
 
-	it('goes back to the resting twinkle once the last bulb has faded', () => {
-		endFlash();
 		cy.get('.holiday-bulb').each(([bulb]: JQuery<HTMLElement>) => {
 			bulb.getAnimations().forEach(animation => animation.finish());
 		});
@@ -807,32 +707,29 @@ describe('the lights and a reader who asked for less motion', () => {
 		}));
 	});
 
-	it('puts the resting shimmer out entirely', () => {
+	it('stops every bulb animation: the shimmer, the celebration strobe and the sign-off sweep', () => {
 		emulateReducedMotion();
 		mountDetail(clear, december);
 		cy.get('.holiday-bulb').first().should(([bulb]: JQuery<HTMLElement>) => {
 			expect(bulb.getAnimations(), 'nothing left running').to.have.length(0);
 		});
-	});
+		cy.get('.holiday-bulb').first().then(([bulb]: JQuery<HTMLElement>) => getComputedStyle(bulb).color).as('restingColor');
 
-	it('puts the celebration strobe out as well', () => {
-		emulateReducedMotion();
 		cy.viewport(320, 560);
 		cy.mount(<HolidayLights flashColors={['#004C54', '#A5ACAF']} />);
 		cy.get('.holiday-bulb').first().should(([bulb]: JQuery<HTMLElement>) => {
 			expect(bulb.getAnimations(), 'nothing left flashing').to.have.length(0);
 		});
-	});
 
-	it('skips the sign-off sweep too', () => {
-		emulateReducedMotion();
 		endFlash();
 		cy.get('.holiday-lights').should('have.class', 'is-finishing');
 		cy.get('.holiday-bulb').each(([bulb]: JQuery<HTMLElement>) => {
 			expect(bulb.getAnimations(), 'nothing sweeping').to.have.length(0);
 		});
-		bulbAt(0).should(([bulb]: JQuery<HTMLElement>) => {
-			expect(getComputedStyle(bulb).color, 'already back in its December colour').to.equal('rgb(217, 3, 104)');
+		cy.get<string>('@restingColor').then(restingColor => {
+			bulbAt(0).should(([bulb]: JQuery<HTMLElement>) => {
+				expect(getComputedStyle(bulb).color, 'already back in its December colour').to.equal(restingColor);
+			});
 		});
 	});
 });

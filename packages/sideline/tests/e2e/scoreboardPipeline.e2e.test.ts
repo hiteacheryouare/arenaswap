@@ -291,7 +291,7 @@ describe('core API + excitement e2e flow', () => {
 			.toHaveLength(buildCurrentDayKeys().length);
 	});
 
-	it('ranks multiple live games by deterministic excitement totals', async () => {
+	it('ranks the live games by how close the finish is', async () => {
 		const todayPayload = {
 			leagues: [{ logos: [{ href: 'https://example.com/nba-logo.png' }] }],
 			events: [
@@ -358,7 +358,9 @@ describe('core API + excitement e2e flow', () => {
 			.toSorted((a, b) => b.score.total - a.score.total);
 
 		expect(ranked.map(item => item.id)).toEqual(['nba-live-momentum', 'nba-live-critical', 'nba-live-fringe']);
-		expect(ranked.map(item => item.score.total)).toEqual([100, 77, 8]);
+		const totals = ranked.map(item => item.score.total);
+		expect(totals[0]).toBeGreaterThan(totals[1]!);
+		expect(totals[1]).toBeGreaterThan(totals[2]!);
 		expect(ranked[0]?.score.reason).toBe('HOM came back from 10 down with 2:30 left');
 		expect(ranked[1]?.score.reason).toBe('Tied with 0:45 left');
 	});

@@ -40,7 +40,7 @@ const football = (over: Partial<Game> = {}): Game => ({
 });
 
 describe('isSnowing', () => {
-	test('matches every wording ESPN uses for snow', () => {
+	test('matches every wording ESPN uses for snow and nothing else', () => {
 		expect(isSnowing(football({ weather: { temperatureF: 24, conditionLabel: 'Snow' } }))).toBe(true);
 		expect(isSnowing(football({ weather: { temperatureF: 24, conditionLabel: 'Light Snow' } }))).toBe(true);
 		expect(isSnowing(football({ weather: { temperatureF: 24, conditionLabel: 'Snow Showers/Wind' } }))).toBe(true);
@@ -48,9 +48,6 @@ describe('isSnowing', () => {
 		expect(isSnowing(football({ weather: { temperatureF: 30, conditionLabel: 'Sleet' } }))).toBe(true);
 		expect(isSnowing(football({ weather: { temperatureF: 27, conditionLabel: 'Mostly cloudy w/ snow' } }))).toBe(true);
 		expect(isSnowing(football({ weather: { temperatureF: 29, conditionLabel: 'Partly sunny w/ flurries' } }))).toBe(true);
-	});
-
-	test('does not match rain, cold or a missing reading', () => {
 		expect(isSnowing(football({ weather: { temperatureF: 20, conditionLabel: 'Cold' } }))).toBe(false);
 		expect(isSnowing(football({ weather: { temperatureF: 40, conditionLabel: 'Heavy Rain' } }))).toBe(false);
 		expect(isSnowing(football())).toBe(false);
@@ -64,13 +61,10 @@ describe('thanksgiving', () => {
 		expect(thanksgivingDate(2025).getDate()).toBe(27);
 	});
 
-	test('covers the whole Monday to Sunday week around it', () => {
+	test('covers the Thanksgiving week and stops at the days either side', () => {
 		expect(isThanksgivingWeek(new Date(2026, 10, 23, 12))).toBe(true);
 		expect(isThanksgivingWeek(new Date(2026, 10, 26, 12))).toBe(true);
 		expect(isThanksgivingWeek(new Date(2026, 10, 29, 23))).toBe(true);
-	});
-
-	test('stops at the days either side of that week', () => {
 		expect(isThanksgivingWeek(new Date(2026, 10, 22, 23))).toBe(false);
 		expect(isThanksgivingWeek(new Date(2026, 10, 30, 0))).toBe(false);
 		expect(isThanksgivingWeek(new Date(2026, 9, 26, 12))).toBe(false);
@@ -98,9 +92,6 @@ describe('periodProgress', () => {
 		expect(periodProgress(secondHalf)).toBe(0.5);
 		const firstHalf = football({ league: 'epl', sportType: 'soccer', period: 1, clockSeconds: 1350 });
 		expect(periodProgress(firstHalf)).toBe(0.5);
-	});
-
-	test('clamps stoppage time rather than running past a full half', () => {
 		const stoppage = football({ league: 'epl', sportType: 'soccer', period: 2, clockSeconds: 5700 });
 		expect(periodProgress(stoppage)).toBe(1);
 	});
@@ -119,23 +110,14 @@ const baseball = (over: Partial<Game> = {}): Game => ({
 });
 
 describe('inningProgress', () => {
-	test('spends the top half in the first sixth-steps of the inning', () => {
+	test('reads an inning in sixths, handing over at the midpoint and filling on the last out', () => {
 		expect(inningProgress(baseball({ topOfInning: true, bso: { balls: 0, strikes: 0, outs: 0 } }))).toBe(0);
 		expect(inningProgress(baseball({ topOfInning: true, bso: { balls: 0, strikes: 0, outs: 1 } }))).toBeCloseTo(1 / 6);
 		expect(inningProgress(baseball({ topOfInning: true, bso: { balls: 0, strikes: 0, outs: 2 } }))).toBeCloseTo(2 / 6);
-	});
-
-	test('hands the inning over at its midpoint rather than restarting the range', () => {
 		expect(inningProgress(baseball({ topOfInning: true, bso: { balls: 0, strikes: 0, outs: 3 } }))).toBe(0.5);
 		expect(inningProgress(baseball({ topOfInning: false, bso: { balls: 0, strikes: 0, outs: 0 } }))).toBe(0.5);
-	});
-
-	test('only fills the inning on the last out of the bottom half', () => {
 		expect(inningProgress(baseball({ topOfInning: false, bso: { balls: 0, strikes: 0, outs: 2 } }))).toBeCloseTo(5 / 6);
 		expect(inningProgress(baseball({ topOfInning: false, bso: { balls: 0, strikes: 0, outs: 3 } }))).toBe(1);
-	});
-
-	test('reads an unreported half as the start of the inning, not its middle', () => {
 		expect(inningProgress(baseball())).toBe(0);
 	});
 
@@ -147,24 +129,15 @@ describe('inningProgress', () => {
 });
 
 describe('accumulationDepth', () => {
-	test('nothing has settled before kickoff and everything has by the final', () => {
+	test('accumulates depth period by period, resets each period and caps in overtime', () => {
 		expect(accumulationDepth(football({ status: 'pre', period: 0, clockSeconds: 0 }))).toBe(0);
 		expect(accumulationDepth(football({ status: 'post', period: 4, clockSeconds: 0 }))).toBe(1);
-	});
-
-	test('each period ends deeper than the one before it', () => {
 		const endOf = (period: number) => accumulationDepth(football({ period, clockSeconds: 0 }));
 		expect(endOf(1)).toBe(0.25);
 		expect(endOf(2)).toBe(0.5);
 		expect(endOf(3)).toBe(0.75);
 		expect(endOf(4)).toBe(1);
-	});
-
-	test('resets to nothing at the start of a period', () => {
 		expect(accumulationDepth(football({ period: 4, clockSeconds: 900 }))).toBe(0);
-	});
-
-	test('overtime keeps the regulation maximum instead of piling past it', () => {
 		expect(accumulationDepth(football({ period: 5, clockSeconds: 0 }))).toBe(1);
 	});
 });
@@ -186,45 +159,30 @@ describe('resolveDecorations', () => {
 		expect(resolveDecorations(football(), december, { ...allOn, holidayLightsEnabled: false }).lights).toBe(false);
 	});
 
-	test('snow falls whenever it is snowing at the game', () => {
+	test('snow falls whenever it is snowing, and depth is only reported while something falls', () => {
 		expect(resolveDecorations(snowy, august, allOn).falling).toBe('snow');
 		expect(resolveDecorations(football(), august, allOn).falling).toBe(null);
 		expect(resolveDecorations(snowy, august, { ...allOn, holidaySnowEnabled: false }).falling).toBe(null);
-	});
-
-	test('leaves take the Thanksgiving week off snow, which gets the rest of the winter', () => {
-		expect(resolveDecorations(snowy, thanksgivingWeek, allOn).falling).toBe('leaves');
-		expect(resolveDecorations(snowy, december, allOn).falling).toBe('snow');
-	});
-
-	test('leaves are a football thing, so a snowy hockey game that week still gets snow', () => {
-		const hockey = football({ league: 'nhl', sportType: 'hockey', weather: { temperatureF: 24, conditionLabel: 'Snow' } });
-		expect(resolveDecorations(hockey, thanksgivingWeek, allOn).falling).toBe('snow');
-	});
-
-	test('turning leaves off hands that week back to snow', () => {
-		expect(resolveDecorations(snowy, thanksgivingWeek, { ...allOn, holidayLeavesEnabled: false }).falling).toBe('snow');
-	});
-
-	test('depth is only reported when something is actually falling', () => {
 		expect(resolveDecorations(snowy, december, allOn).depth).toBe(1);
 		expect(resolveDecorations(football({ period: 4, clockSeconds: 0 }), december, allOn).depth).toBe(0);
+	});
+
+	test('leaves take the Thanksgiving week off snow for football only, and turning them off gives it back', () => {
+		expect(resolveDecorations(snowy, thanksgivingWeek, allOn).falling).toBe('leaves');
+		expect(resolveDecorations(snowy, december, allOn).falling).toBe('snow');
+		const hockey = football({ league: 'nhl', sportType: 'hockey', weather: { temperatureF: 24, conditionLabel: 'Snow' } });
+		expect(resolveDecorations(hockey, thanksgivingWeek, allOn).falling).toBe('snow');
+		expect(resolveDecorations(snowy, thanksgivingWeek, { ...allOn, holidayLeavesEnabled: false }).falling).toBe('snow');
 	});
 });
 
 describe('demo season', () => {
 	const september = new Date(2026, 8, 3, 13);
 
-	test('leaves the real date alone by default', () => {
+	test('leaves the real date alone, and borrows a date the real rules would decorate', () => {
 		expect(resolveDecorationDate(september, 'real')).toBe(september);
-	});
-
-	test('borrows a date the real rules would decorate', () => {
 		expect(isThanksgivingWeek(resolveDecorationDate(september, 'thanksgiving'))).toBe(true);
 		expect(isDecember(resolveDecorationDate(september, 'december'))).toBe(true);
-	});
-
-	test('computes Thanksgiving for the current year rather than pinning one', () => {
 		expect(resolveDecorationDate(new Date(2027, 4, 1), 'thanksgiving').getFullYear()).toBe(2027);
 		expect(resolveDecorationDate(new Date(2031, 4, 1), 'thanksgiving').getDate()).toBe(thanksgivingDate(2031).getDate());
 	});
@@ -235,17 +193,13 @@ describe('demo season', () => {
 		expect(isDemoSeason(undefined)).toBe(false);
 	});
 
-	test('the borrowed December date decorates a snowy football game with both', () => {
+	test('borrowed dates decorate the same snowy game: lights in December, leaves at Thanksgiving', () => {
 		const snowy = football({ period: 4, clockSeconds: 0, weather: { temperatureF: 26, conditionLabel: 'Snow' } });
-		const borrowed = resolveDecorationDate(september, 'december');
-		expect(resolveDecorations(snowy, borrowed, allOn)).toEqual({ lights: true, christmas: false, bunting: false, fireworks: false, falling: 'snow', depth: 1 });
-	});
-
-	test('the borrowed Thanksgiving date turns that same game over to leaves', () => {
-		const snowy = football({ period: 4, clockSeconds: 0, weather: { temperatureF: 26, conditionLabel: 'Snow' } });
-		const borrowed = resolveDecorationDate(september, 'thanksgiving');
-		expect(resolveDecorations(snowy, borrowed, allOn).falling).toBe('leaves');
-		expect(resolveDecorations(snowy, borrowed, allOn).lights).toBe(false);
+		const december = resolveDecorationDate(september, 'december');
+		expect(resolveDecorations(snowy, december, allOn)).toEqual({ lights: true, christmas: false, bunting: false, fireworks: false, falling: 'snow', depth: 1 });
+		const thanksgiving = resolveDecorationDate(september, 'thanksgiving');
+		expect(resolveDecorations(snowy, thanksgiving, allOn).falling).toBe('leaves');
+		expect(resolveDecorations(snowy, thanksgiving, allOn).lights).toBe(false);
 	});
 });
 
@@ -253,7 +207,7 @@ describe('snow is a weather rule, not a sport rule', () => {
 	const snowyWeather = { temperatureF: 27, conditionLabel: 'Snow' };
 	const august = new Date(2026, 7, 14, 13);
 
-	test('falls on every sport that reports it', () => {
+	test('falls on every sport that reports it and on none without it', () => {
 		const sports = [
 			{ league: 'nfl' as const, sportType: 'football' as const },
 			{ league: 'mls' as const, sportType: 'soccer' as const },
@@ -264,11 +218,8 @@ describe('snow is a weather rule, not a sport rule', () => {
 			const game = football({ ...sport, weather: snowyWeather });
 			expect(resolveDecorations(game, august, allOn).falling).toBe('snow');
 		}
-	});
-
-	test('falls on none of them without it', () => {
-		const sports = ['football', 'soccer', 'baseball', 'hockey'] as const;
-		for (const sportType of sports) {
+		const quietSports = ['football', 'soccer', 'baseball', 'hockey'] as const;
+		for (const sportType of quietSports) {
 			const game = football({ sportType, weather: { temperatureF: 21, conditionLabel: 'Cloudy' } });
 			expect(resolveDecorations(game, august, allOn).falling).toBe(null);
 		}
@@ -348,21 +299,15 @@ describe('Christmas', () => {
 	const basketball = (over: Partial<Game> = {}) => football({ league: 'nba', sportType: 'basketball', ...over });
 	const soccer = football({ league: 'epl', sportType: 'soccer' });
 
-	test('belongs to the NBA and the NFL on the 25th', () => {
+	test('is decided by day and sport: the 25th, football the day before, soccer on Boxing Day', () => {
 		expect(isChristmasGame(basketball(), christmas)).toBe(true);
 		expect(isChristmasGame(football(), christmas)).toBe(true);
 		expect(isChristmasGame(football({ league: 'nhl', sportType: 'hockey' }), christmas)).toBe(false);
 		expect(isChristmasGame(basketball(), boxingDay)).toBe(false);
-	});
-
-	test('starts a day early for football, college bowls included', () => {
 		const christmasEve = new Date(2026, 11, 24, 15);
 		expect(isChristmasGame(football(), christmasEve)).toBe(true);
 		expect(isChristmasGame(football({ league: 'ncaaf' }), christmasEve)).toBe(true);
 		expect(isChristmasGame(basketball(), christmasEve)).toBe(false);
-	});
-
-	test('moves to soccer on Boxing Day', () => {
 		expect(isChristmasGame(soccer, boxingDay)).toBe(true);
 		expect(isChristmasGame(soccer, christmas)).toBe(false);
 	});
@@ -388,21 +333,15 @@ describe('stockings', () => {
 		return { ...game, homeTeam: { ...game.homeTeam, score: home }, awayTeam: { ...game.awayTeam, score: away } };
 	};
 
-	test('are both empty before anyone scores', () => {
-		expect(stockingFills(withScore(0, 0))).toEqual({ home: { treats: 0, coal: false }, away: { treats: 0, coal: false } });
-	});
-
-	test('fill the leader to the top and the other in proportion', () => {
+	test('fill the leader to the top and the other in proportion, and stay empty before anyone scores', () => {
 		expect(stockingFills(withScore(24, 12))).toEqual({ home: { treats: 3, coal: false }, away: { treats: 2, coal: false } });
 		expect(stockingFills(withScore(3, 21)).home.treats).toBe(1);
+		expect(stockingFills(withScore(0, 0))).toEqual({ home: { treats: 0, coal: false }, away: { treats: 0, coal: false } });
 	});
 
 	test('give the loser coal at the final', () => {
 		expect(stockingFills(withScore(110, 104, { status: 'post' })).away).toEqual({ treats: 0, coal: true });
 		expect(stockingFills(withScore(110, 104, { status: 'in' })).away.coal).toBe(false);
-	});
-
-	test('give nobody coal for a draw', () => {
 		const draw = stockingFills(withScore(1, 1, { league: 'epl', sportType: 'soccer', status: 'post' }));
 		expect(draw.home.coal || draw.away.coal).toBe(false);
 	});
@@ -416,18 +355,12 @@ describe('stockings', () => {
 });
 
 describe('bunting', () => {
-	test('hangs for the home opener series, while the home record shows under three games', () => {
+	test('hangs for the home opener series, counting a final in its own record and skipping spring training', () => {
 		expect(isHomeOpenerSeries(mlbGame({ status: 'pre' }, '0-0'))).toBe(true);
 		expect(isHomeOpenerSeries(mlbGame({}, '2-0'))).toBe(true);
 		expect(isHomeOpenerSeries(mlbGame({}, '2-1'))).toBe(false);
-	});
-
-	test('counts a final as already in its own record', () => {
 		expect(isHomeOpenerSeries(mlbGame({ status: 'post' }, '2-1'))).toBe(true);
 		expect(isHomeOpenerSeries(mlbGame({ status: 'post' }, '3-1'))).toBe(false);
-	});
-
-	test('skips spring training and any game without a home record', () => {
 		expect(isHomeOpenerSeries(mlbGame({ isPreseason: true }, '0-0'))).toBe(false);
 		expect(isHomeOpenerSeries(mlbGame())).toBe(false);
 		expect(hasBunting(mlbGame({ isPreseason: true, isPostseason: true }))).toBe(false);
@@ -436,9 +369,6 @@ describe('bunting', () => {
 	test('hangs on every postseason game', () => {
 		expect(hasBunting(mlbGame({ isPostseason: true }, '45-36'))).toBe(true);
 		expect(hasBunting(mlbGame({}, '45-36'))).toBe(false);
-	});
-
-	test('is a baseball thing', () => {
 		expect(hasBunting(football({ isPostseason: true }))).toBe(false);
 	});
 
@@ -454,25 +384,19 @@ describe('fireworks', () => {
 	const canadaDay = new Date(2026, 6, 1, 19);
 	const blueJays = mlbGame({ homeTeam: { id: 'h', name: 'Toronto Blue Jays', abbreviation: 'TOR', score: 0 } });
 
-	test('are armed for MLB and MLS on the Fourth of July', () => {
+	test('are armed for MLB and MLS on the Fourth of July, Blue Jays on Canada Day, and have their own switch', () => {
 		expect(hasFireworks(mlbGame(), julyFourth)).toBe(true);
 		expect(hasFireworks(football({ league: 'mls', sportType: 'soccer' }), julyFourth)).toBe(true);
 		expect(hasFireworks(football(), julyFourth)).toBe(false);
 		expect(hasFireworks(mlbGame(), new Date(2026, 6, 5, 19))).toBe(false);
-	});
-
-	test('are armed on Canada Day for Blue Jays games only', () => {
 		expect(hasFireworks(blueJays, canadaDay)).toBe(true);
 		expect(hasFireworks(mlbGame(), canadaDay)).toBe(false);
+		expect(resolveDecorations(mlbGame(), julyFourth, { ...allOn, holidayFireworksEnabled: false }).fireworks).toBe(false);
 	});
 
 	test('can be borrowed in demo mode', () => {
 		expect(hasFireworks(mlbGame(), resolveDecorationDate(new Date(2026, 0, 9), 'julyFourth'))).toBe(true);
 		expect(isChristmasGame(football(), resolveDecorationDate(new Date(2026, 0, 9), 'christmas'))).toBe(true);
 		expect(isChristmasGame(football({ league: 'epl', sportType: 'soccer' }), resolveDecorationDate(new Date(2026, 0, 9), 'boxingDay'))).toBe(true);
-	});
-
-	test('have their own switch', () => {
-		expect(resolveDecorations(mlbGame(), julyFourth, { ...allOn, holidayFireworksEnabled: false }).fireworks).toBe(false);
 	});
 });

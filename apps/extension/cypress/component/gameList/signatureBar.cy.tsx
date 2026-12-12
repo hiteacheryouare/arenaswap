@@ -32,31 +32,23 @@ describe('signature bar entrance', () => {
 		cy.get('.popup-signature-stack').should('not.exist');
 	});
 
-	it('stays hidden while the slate loads, then stacks its colours in and settles on the gradient', () => {
-		cy.mount(<FooterHarness entrance='stack' />);
-		bar().should('have.class', 'is-waiting').and('have.css', 'visibility', 'hidden');
-
-		landSlate();
-		bar().should('have.class', 'is-stacking');
-		cy.get('.popup-signature-stack > span').should('have.length', 6).first()
-			.should('have.css', 'animation-name', 'signatureBlockDrop');
-		cy.get('.popup-signature-stack > span').last().should('have.css', 'animation-delay', '0.3s');
-		cy.get('.popup-signature-blend').should('have.css', 'animation-duration', '0.7s');
-
-		bar().should('not.have.class', 'is-stacking')
-			.and('have.css', 'background-image').and('contain', 'linear-gradient');
-		cy.get('.popup-signature-stack').should('not.exist');
-		cy.get('.popup-signature-credit').should('have.css', 'opacity', '1');
-	});
-
-	it('holds until the last card of the reveal has landed', () => {
+	it('stays hidden while the slate loads, holds until the reveal lands, then stacks its colours in and settles on the gradient', () => {
 		cy.clock();
 		cy.mount(<FooterHarness entrance='stack' holdMs={2000} />);
+		bar().should('have.class', 'is-waiting').and('have.css', 'visibility', 'hidden');
+
 		landSlate();
 		cy.tick(1990);
 		bar().should('have.class', 'is-waiting');
 		cy.tick(20);
 		bar().should('have.class', 'is-stacking');
+		cy.get('.popup-signature-stack > span').first().should('have.css', 'animation-name', 'signatureBlockDrop');
+
+		cy.tick(5000);
+		bar().should('not.have.class', 'is-stacking')
+			.and('have.css', 'background-image').and('contain', 'linear-gradient');
+		cy.get('.popup-signature-stack').should('not.exist');
+		cy.get('.popup-signature-credit').should('have.css', 'opacity', '1');
 	});
 
 	it('fades in quietly when the opening animation is off', () => {

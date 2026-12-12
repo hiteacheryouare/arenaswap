@@ -5,18 +5,18 @@ const teamsLoaded = 15_000;
 describe('onboarding', () => {
 	beforeEach(() => cy.openPopup({ state: liveState() }));
 
-	it('opens on the tab-control step', () => {
+	it('walks all three steps, lands on the games list, and persists the leagues and favorites', () => {
 		cy.contains('Step 1 of 3').should('be.visible');
 		cy.contains('Welcome to ArenaSwap').should('be.visible');
 		cy.contains('Automatic Tab Switching').should('be.visible');
-	});
-
-	it('walks all three steps and lands on the games list', () => {
 		cy.contains('button', 'Got it').click();
 
 		cy.contains('Step 2 of 3').should('be.visible');
 		cy.contains('Which sports do you watch?').should('be.visible');
 		cy.get('#onb-league-nba').should('be.checked');
+		cy.get('#onb-league-nfl').uncheck({ force: true });
+		cy.get('#onb-league-nhl').uncheck({ force: true });
+		cy.get('#onb-league-mlb').uncheck({ force: true });
 		cy.contains('button', 'Next').click();
 
 		cy.wait('@espnTeams');
@@ -30,19 +30,6 @@ describe('onboarding', () => {
 
 		cy.contains('.popup-section-title', 'Live Games').should('be.visible');
 		cy.get('.game-card').should('have.length.at.least', 1);
-	});
-
-	it('persists the picked leagues and favorites through to the background', () => {
-		cy.contains('button', 'Got it').click();
-		cy.get('#onb-league-nfl').uncheck({ force: true });
-		cy.get('#onb-league-nhl').uncheck({ force: true });
-		cy.get('#onb-league-mlb').uncheck({ force: true });
-		cy.contains('button', 'Next').click();
-
-		cy.wait('@espnTeams');
-		cy.get('[aria-label="Add Philadelphia 76ers to favorites"]').click();
-		cy.contains('button', 'Done').click();
-		cy.contains('button', 'Jump right in').click();
 
 		cy.background().should(background => {
 			expect(background.prefs?.enabledLeagues).to.deep.equal(['nba']);
@@ -62,7 +49,12 @@ describe('onboarding', () => {
 		cy.contains('button', 'Next').should('be.enabled');
 	});
 
-	it('skips onboarding entirely when a profile is already stored', () => {
+	it('lets somebody with a backup skip setup for the import tab', () => {
+		cy.get('#onboardingImport').click();
+		cy.background().its('openedUrls').should('deep.equal', ['chrome-extension://arenaswap-e2e/settingsBackup.html#import']);
+	});
+
+	it('goes straight to the games when a profile is stored, whatever the file said about onboarding', () => {
 		cy.openPopup({
 			state: liveState(),
 			local: { onboardingCompleted: true },
@@ -71,14 +63,7 @@ describe('onboarding', () => {
 
 		cy.contains('Step 1 of 3').should('not.exist');
 		cy.contains('.game-card', sixersThunder.homeTeam.abbreviation).should('be.visible');
-	});
 
-	it('lets somebody with a backup skip setup for the import tab', () => {
-		cy.get('#onboardingImport').click();
-		cy.background().its('openedUrls').should('deep.equal', ['chrome-extension://arenaswap-e2e/settingsBackup.html#import']);
-	});
-
-	it('goes straight to the games after an import, whatever the file said about onboarding', () => {
 		cy.openPopup({
 			state: liveState(),
 			local: { onboardingCompleted: false },

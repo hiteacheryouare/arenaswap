@@ -18,12 +18,9 @@ const game = (extra: Partial<Game> = {}): Game => ({
 });
 
 describe('matchesGameQuery', () => {
-	test('matches every game on an empty or blank query', () => {
+	test('finds either team by name, city, nickname or abbreviation, in any case, and everything on a blank query', () => {
 		expect(matchesGameQuery(game(), '')).toBe(true);
 		expect(matchesGameQuery(game(), '   ')).toBe(true);
-	});
-
-	test('finds either team by name, city, nickname or abbreviation, in any case', () => {
 		expect(matchesGameQuery(game(), 'celtics')).toBe(true);
 		expect(matchesGameQuery(game(), 'PHILADELPHIA')).toBe(true);
 		expect(matchesGameQuery(game(), 'phi')).toBe(true);
@@ -50,13 +47,10 @@ describe('matchesGameQuery', () => {
 		expect(matchesGameQuery(game(), 'college')).toBe(false);
 	});
 
-	test('finds the networks carrying the game', () => {
+	test('finds the networks and venue', () => {
 		expect(matchesGameQuery(game({ broadcasts: ['TNT', 'truTV'] }), 'tru')).toBe(true);
 		expect(matchesGameQuery(game({ broadcasts: ['TNT'] }), 'peacock')).toBe(false);
 		expect(matchesGameQuery(game(), 'tnt')).toBe(false);
-	});
-
-	test('finds the venue by name or place', () => {
 		const atTheLinc = game({ venueName: 'Lincoln Financial Field', venueLocation: 'Philadelphia, PA' });
 		expect(matchesGameQuery(atTheLinc, 'lincoln financial')).toBe(true);
 		expect(matchesGameQuery(atTheLinc, 'pa')).toBe(true);

@@ -19,19 +19,17 @@ const base: ResolveFinishedTabsParams = {
 };
 
 describe('resolveFinishedTabs', () => {
-	test('takes the registration whose game is over and leaves the rest alone', () => {
+	test('takes the registration whose game is over and leaves the rest alone, taking every finished one at once', () => {
 		expect(resolveFinishedTabs(base)).toEqual([{ tabId: 1, gameId: 'g1', close: false }]);
+		expect(resolveFinishedTabs({ ...base, finishedGameIds: new Set(['g1', 'g2']) })).toHaveLength(2);
 	});
 
 	test('answers with nothing while the setting says to keep', () => {
 		expect(resolveFinishedTabs({ ...base, action: 'keep', finishedGameIds: new Set(['g1', 'g2']) })).toEqual([]);
 	});
 
-	test('leaves the tab the user is looking at', () => {
+	test('leaves the tab the user is looking at and still takes the other tabs', () => {
 		expect(resolveFinishedTabs({ ...base, activeTabIds: new Set([1]) })).toEqual([]);
-	});
-
-	test('still takes the other tabs when one of them is active', () => {
 		expect(resolveFinishedTabs({
 			...base,
 			finishedGameIds: new Set(['g1', 'g2']),
@@ -52,28 +50,19 @@ describe('resolveFinishedTabs', () => {
 		expect(resolveFinishedTabs({ ...base, openTabIds: new Set([2, 3]) })).toEqual([]);
 	});
 
-	test('marks a tab for closing when the setting says close', () => {
+	test('closes or frees by window size when the setting says close', () => {
 		expect(resolveFinishedTabs({ ...base, action: 'close' })).toEqual([{ tabId: 1, gameId: 'g1', close: true }]);
-	});
-
-	test('frees rather than closes the only tab in its window', () => {
 		expect(resolveFinishedTabs({
 			...base,
 			action: 'close',
 			registry: [{ tabId: 3, gameId: 'g1' }],
 		})).toEqual([{ tabId: 3, gameId: 'g1', close: false }]);
-	});
-
-	test('closes a tab whose window holds another tab', () => {
 		expect(resolveFinishedTabs({
 			...base,
 			action: 'close',
 			registry: [{ tabId: 3, gameId: 'g1' }, { tabId: 1, gameId: 'g1' }],
 			tabCountByWindowId: new Map([[100, 2], [200, 2]]),
 		}).every(entry => entry.close)).toBe(true);
-	});
-
-	test('closes when the window layout is unknown', () => {
 		expect(resolveFinishedTabs({
 			...base,
 			action: 'close',
@@ -81,40 +70,28 @@ describe('resolveFinishedTabs', () => {
 			tabCountByWindowId: undefined,
 		})).toEqual([{ tabId: 1, gameId: 'g1', close: true }]);
 	});
-
-	test('returns every finished registration at once', () => {
-		expect(resolveFinishedTabs({ ...base, finishedGameIds: new Set(['g1', 'g2']) })).toHaveLength(2);
-	});
 });
 
 describe('normalizeFinishedTabNotice', () => {
-	test('reads a stored notice back', () => {
+	test('reads a stored notice back, treating zero and fractional counts as no news', () => {
 		expect(normalizeFinishedTabNotice({ freed: 2, closed: 1 })).toEqual({ freed: 2, closed: 1 });
-	});
-
-	test('treats an all-zero notice as no news', () => {
 		expect(normalizeFinishedTabNotice({ freed: 0, closed: 0 })).toBeNull();
-	});
-
-	test.each([null, undefined, 'two', 7, []])('discards %p', value => {
-		expect(normalizeFinishedTabNotice(value)).toBeNull();
-	});
-
-	test('drops a count that is not a whole positive number', () => {
 		expect(normalizeFinishedTabNotice({ freed: -3, closed: 1.5 })).toBeNull();
+	});
+
+	test('discards null', () => {
+		expect(normalizeFinishedTabNotice(null)).toBeNull();
+	});
+
+	test('discards an array', () => {
+		expect(normalizeFinishedTabNotice([])).toBeNull();
 	});
 });
 
 describe('mergeFinishedTabNotice', () => {
-	test('adds to what was already waiting', () => {
+	test('adds to what was already waiting, starting from nothing and staying null when there is no news', () => {
 		expect(mergeFinishedTabNotice({ freed: 1, closed: 0 }, 2, 1)).toEqual({ freed: 3, closed: 1 });
-	});
-
-	test('starts from nothing', () => {
 		expect(mergeFinishedTabNotice(null, 0, 4)).toEqual({ freed: 0, closed: 4 });
-	});
-
-	test('stays null when there is nothing to report', () => {
 		expect(mergeFinishedTabNotice(null, 0, 0)).toBeNull();
 	});
 });

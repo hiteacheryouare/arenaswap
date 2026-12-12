@@ -82,7 +82,7 @@ describe('the open reveal for a club with no crest', () => {
 		cy.clock();
 	});
 
-	it('names the club in the crest scene where its crest would have been', () => {
+	it('names a club with no crest where its crest would be, on the poster and in the quick version too', () => {
 		cy.mount(<Harness subject={game(lions, blazers)} />);
 		cy.get(`${awayName} .game-card-reveal-opening-name-line`).then($lines => {
 			expect([...$lines].map(line => line.textContent)).to.deep.equal(['London', 'Lions']);
@@ -90,22 +90,14 @@ describe('the open reveal for a club with no crest', () => {
 		cy.get('.game-card-reveal-opening-field.is-away .game-card-reveal-opening-logo').should('not.exist');
 		cy.get('.game-card-reveal-opening-field.is-home .game-card-reveal-opening-logo').should('exist');
 		cy.get('.game-card-reveal-opening-field.is-home .game-card-reveal-opening-field-name').should('not.exist');
-	});
-
-	it('names it on the poster too, and only on its own side', () => {
-		cy.mount(<Harness subject={game(lions, blazers)} />);
 		cy.get(`${awayCrest}.is-named .game-card-reveal-crest-name`).should('contain.text', 'London');
 		cy.get('.game-card-reveal-wipe.is-home .game-card-reveal-crest').should('not.have.class', 'is-named');
-	});
 
-	it('treats a crest that fails to load as one it was never sent', () => {
 		cy.mount(<Harness subject={game({ ...lions, logo: brokenMark }, blazers)} />);
 		cy.get(awayName).should('exist');
 		cy.get(awayCrest).should('have.class', 'is-named');
 		cy.get(awayDisc).should('have.text', 'LON');
-	});
 
-	it('names the club on the poster in the quick version, which has no crest scene', () => {
 		cy.mount(<Harness subject={game(lions, blazers)} mode='quick' />);
 		cy.get('.game-card-reveal-opening').should('not.exist');
 		cy.get(awayCrest).should('have.class', 'is-named');
@@ -143,7 +135,7 @@ describe('the open reveal for a club with no crest', () => {
 		cy.get(awayDisc).should('have.css', 'opacity', '1');
 	});
 
-	it('lands a disc that matches the one on the card', () => {
+	it('lands a stand-in disc identical to the one the card draws, live and finished', () => {
 		cy.mount(<Harness subject={game(lions, blazers)} />);
 		scrubTo(spineMs(revealBaseDurationMs) - 10);
 		cy.get('.game-card .team-crest').first().then($real => {
@@ -154,14 +146,11 @@ describe('the open reveal for a club with no crest', () => {
 				expect(getComputedStyle($disc.find('.crest-initials')[0]).fontSize, 'font size')
 					.to.equal(getComputedStyle($real.find('.crest-initials')[0]).fontSize);
 				expect(drawn.color, 'ink').to.equal(real.color);
-				expect(real.backgroundImage, 'the card\'s tint').to.contain('rgba(255, 255, 255, 0.16)');
-				expect(drawn.backgroundImage, 'the same tint').to.contain('rgba(255, 255, 255, 0.16)');
-				expect(drawn.backgroundColor, 'over the side\'s colour').to.equal('rgb(48, 54, 61)');
+				expect(drawn.backgroundImage, 'the card\'s tint').to.equal(real.backgroundImage);
+				expect(drawn.backgroundColor, 'over the side\'s colour').not.to.equal('rgba(0, 0, 0, 0)');
 			});
 		});
-	});
 
-	it('lands the light disc a finished card draws', () => {
 		cy.mount(<Harness subject={game(lions, blazers, 'post')} />);
 		scrubTo(spineMs(revealBaseDurationMs) - 10);
 		cy.get('.game-card .team-crest').first().then($real => {

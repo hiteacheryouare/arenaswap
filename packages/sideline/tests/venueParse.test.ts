@@ -53,12 +53,9 @@ describe('parseVenueDetails', () => {
 		expect(parseVenueDetails({ gameInfo: { venue: { grass: false } } }, 'football')).toEqual({ photos: {}, surface: 'turf' });
 	});
 
-	it('has nothing for a venue with no photo', () => {
+	it('has nothing when there is no usable photo', () => {
 		expect(parseVenueDetails({ gameInfo: { venue: { images: [] } } }, 'soccer')).toBeNull();
 		expect(parseVenueDetails(undefined, 'soccer')).toBeNull();
-	});
-
-	it('ignores a photo hosted anywhere else', () => {
 		expect(parseVenueDetails({ gameInfo: { venue: { images: [{ href: 'https://example.com/a.jpg', rel: ['full'] }] } } }, 'hockey')).toBeNull();
 	});
 });

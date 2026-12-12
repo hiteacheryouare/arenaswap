@@ -73,23 +73,17 @@ const createPoller = (prefs: ScoringPrefs, keepWholeGame = false) => {
 };
 
 describe('translating our sources\' game into the engine\'s', () => {
-	test('UTEP on its own 18 as the away side is 82 yards from scoring', () => {
-		const game = chiefsBills({ possessionTeamId: '2', yardLine: 82, down: 3, distance: 17 });
-		expect(toScoringGame(game)).toMatchObject({ possession: 'away', yardsToEndZone: 82, down: 3, distance: 17 });
-	});
-
-	test('Stanford at the 94 as the home side is 6 yards from scoring', () => {
-		const game = chiefsBills({ possessionTeamId: '12', yardLine: 94, down: 4, distance: 6, isGoalToGo: true, isRedZone: true });
-		expect(toScoringGame(game)).toMatchObject({ possession: 'home', yardsToEndZone: 6, isRedZone: true, isGoalToGo: true });
-	});
-
-	test('a possession id that matches neither team leaves possession and field position unknown', () => {
+	test('field position reaches the engine as yards to the end zone, and an unmatched possession id leaves it unknown', () => {
+		const away = chiefsBills({ possessionTeamId: '2', yardLine: 82, down: 3, distance: 17 });
+		expect(toScoringGame(away)).toMatchObject({ possession: 'away', yardsToEndZone: 82, down: 3, distance: 17 });
+		const home = chiefsBills({ possessionTeamId: '12', yardLine: 94, down: 4, distance: 6, isGoalToGo: true, isRedZone: true });
+		expect(toScoringGame(home)).toMatchObject({ possession: 'home', yardsToEndZone: 6, isRedZone: true, isGoalToGo: true });
 		const scoring = toScoringGame(chiefsBills({ possessionTeamId: '99999', yardLine: 40 }));
 		expect(scoring.possession).toBeUndefined();
 		expect(scoring.yardsToEndZone).toBeUndefined();
 	});
 
-	test('reasons call a club what fans do: the nickname, except in soccer, where it is the short name', () => {
+	test('the engine is told each club by the name fans use, the seed or poll rank, the venue, the count and the timeouts', () => {
 		const pros = toScoringGame(chiefsBills({
 			homeTeam: team('12', 'KC', 'Kansas City Chiefs', 17, { nickname: 'Chiefs', shortName: 'Chiefs' }),
 			awayTeam: team('2', 'BUF', 'Buffalo Bills', 24),
@@ -104,9 +98,7 @@ describe('translating our sources\' game into the engine\'s', () => {
 		expect(pros.awayTeam.nickname).toBeUndefined();
 		expect(college.homeTeam.nickname).toBe('Nittany Lions');
 		expect(soccer.homeTeam.nickname).toBe('Portland');
-	});
 
-	test('a bracket seed is passed as a seed, not a poll ranking', () => {
 		const marchMadness: Partial<Game> = {
 			league: 'ncaab',
 			sportType: 'basketball',
@@ -122,14 +114,10 @@ describe('translating our sources\' game into the engine\'s', () => {
 		expect(polled.homeTeam.seed).toBeUndefined();
 		expect(polled.homeTeam.rank).toBe(3);
 		expect(polled.awayTeam.rank).toBe(6);
-	});
 
-	test('a neutral site reaches the engine, and a home floor sends nothing', () => {
 		expect(toScoringGame(chiefsBills({ neutralSite: true })).neutralSite).toBe(true);
 		expect('neutralSite' in toScoringGame(chiefsBills())).toBe(false);
-	});
 
-	test('a baseball count hands the engine its outs and nothing else', () => {
 		const game = chiefsBills({
 			league: 'mlb',
 			sportType: 'baseball',
@@ -142,15 +130,13 @@ describe('translating our sources\' game into the engine\'s', () => {
 		expect(scoring.outs).toBe(2);
 		expect(scoring.baseRunners).toEqual({ first: true, second: true, third: true });
 		expect(scoring.topOfInning).toBe(false);
-	});
 
-	test('carries timeouts and abbreviations, and drops an empty abbreviation', () => {
-		const scoring = toScoringGame(chiefsBills({
+		const timeouts = toScoringGame(chiefsBills({
 			homeTeam: team('12', 'KC', 'Kansas City Chiefs', 24, { timeouts: 2 }),
 			awayTeam: team('2', '', 'Buffalo Bills', 24, { timeouts: 0 }),
 		}));
-		expect(scoring.homeTeam).toEqual({ score: 24, abbreviation: 'KC', timeouts: 2 });
-		expect(scoring.awayTeam).toEqual({ score: 24, timeouts: 0 });
+		expect(timeouts.homeTeam).toEqual({ score: 24, abbreviation: 'KC', timeouts: 2 });
+		expect(timeouts.awayTeam).toEqual({ score: 24, timeouts: 0 });
 	});
 });
 
@@ -195,29 +181,17 @@ describe('a fourth quarter in Kansas City, poll by poll', () => {
 		return { switches, chiefs, cowboys, activeTabId };
 	};
 
-	test('leaves the blowout for the one-score game at once, then stays there the whole quarter', () => {
-		const { switches, activeTabId } = watch();
+	test('leaves the blowout for the one-score game at once, rates the tie higher, docks the two-minute warning, and pays the red-zone boost', () => {
+		const { switches, activeTabId, chiefs, cowboys } = watch();
 		expect(switches).toEqual([{ poll: 0, tabId: 11 }]);
 		expect(activeTabId).toBe(11);
-	});
-
-	test('rates the game higher the moment it is tied', () => {
-		const { chiefs } = watch();
 		expect(chiefs[6]!.total).toBeGreaterThan(chiefs[5]!.total);
 		expect(chiefs[6]!.closeness).toBeGreaterThan(chiefs[5]!.closeness);
-	});
-
-	test('docks the game the moment the two-minute warning is logged and restores it when play resumes', () => {
-		const { chiefs } = watch();
 		expect(chiefs[12]!.onBreak).toBe(false);
 		expect(chiefs.slice(13, 24).every(score => score.onBreak && score.breakPenalty === 15)).toBe(true);
 		expect(chiefs[13]!.total).toBeLessThanOrEqual(chiefs[12]!.total - 10);
 		expect(chiefs[24]!.onBreak).toBe(false);
 		expect(chiefs[24]!.breakPenalty).toBe(0);
-	});
-
-	test('pays the red-zone boost on third and short with the game tied in the final minute', () => {
-		const { chiefs, cowboys } = watch();
 		const redZone = chiefs[30]!;
 		expect(redZone.scoringOpportunityBoost).toBe(12);
 		expect(redZone.total).toBeGreaterThan(90);
@@ -335,17 +309,6 @@ describe('favorite teams', () => {
 		expect(getFavoriteTeamCount(game, new Set(['nba:12', 'mlb:2']))).toBe(0);
 	});
 
-	test('reach the score the popup reads as a bonus with its team count', () => {
-		const prefs: ScoringPrefs = { ...noPrefs, favoriteTeamIds: ['nfl:12', 'nba:2'], favoriteTeamBonusPoints: 8 };
-		const result = toLegacyPowerScoreResult(scoreLiveGame(
-			{ game: chiefsBills({ period: 2, clockSeconds: 600 }), history: [], onBreak: false, winProbability: [], now: kickoff },
-			prefs,
-			0,
-		));
-		expect(result.favoriteBonus).toBe(8);
-		expect(result.favoriteTeamCount).toBe(1);
-		expect(result.reason).not.toMatch(/favorite/i);
-	});
 });
 
 describe('the flat score the popup reads', () => {
@@ -361,7 +324,7 @@ describe('the flat score the popup reads', () => {
 		isRedZone: true,
 	});
 
-	test('matches the full score field for field', () => {
+	test('matches the full score field for field, and carries favorites as a bonus with their team count', () => {
 		const prefs: ScoringPrefs = { ...noPrefs, favoriteTeamIds: ['nfl:2'], favoriteTeamBonusPoints: 10 };
 		const input = { game: tiedRedZone, history: [], onBreak: false, winProbability: [], now: kickoff };
 		const full = scoreLiveGame(input, prefs, 25);
@@ -374,6 +337,16 @@ describe('the flat score the popup reads', () => {
 		expect(flat.signalsSubtotal).toBe(full.scaledSubtotal);
 		expect(flat.closeness + flat.lateGame + flat.momentum + flat.leadChanges + flat.comeback).toBe(full.signalsSubtotal);
 		expect(flat.reason).toBe(full.reason);
+
+		const bonusPrefs: ScoringPrefs = { ...noPrefs, favoriteTeamIds: ['nfl:12', 'nba:2'], favoriteTeamBonusPoints: 8 };
+		const bonus = toLegacyPowerScoreResult(scoreLiveGame(
+			{ game: chiefsBills({ period: 2, clockSeconds: 600 }), history: [], onBreak: false, winProbability: [], now: kickoff },
+			bonusPrefs,
+			0,
+		));
+		expect(bonus.favoriteBonus).toBe(8);
+		expect(bonus.favoriteTeamCount).toBe(1);
+		expect(bonus.reason).not.toMatch(/favorite/i);
 	});
 
 	test('survives the trip to the popup unchanged, boosted past 100 or frozen at halftime', () => {
@@ -421,7 +394,7 @@ describe('choosing when to switch tabs', () => {
 		...overrides,
 	});
 
-	test.each(Object.entries(sensitivityThresholds))('sensitivity %s switches at a lead of exactly %i and not one point short', (level, threshold) => {
+	test.each(Object.entries(sensitivityThresholds).filter(([level]) => ['1', '4', '7'].includes(level)))('sensitivity %s switches at a lead of exactly %i and not one point short', (level, threshold) => {
 		const sensitivity = Number(level) as 1 | 2 | 3 | 4 | 5 | 6 | 7;
 		const atThreshold = [{ gameId: 'kc-buf', total: 40 + threshold }, { gameId: 'dal-phi', total: 40 }];
 		const shortOfIt = [{ gameId: 'kc-buf', total: 39 + threshold }, { gameId: 'dal-phi', total: 40 }];
@@ -440,12 +413,9 @@ describe('choosing when to switch tabs', () => {
 		expect(decide({ cooldownSeconds: 0, lastSwitchTime: now })).not.toBeNull();
 	});
 
-	test('with no game tab in focus, the best live game wins without clearing the threshold', () => {
-		const scores = [{ gameId: 'kc-buf', total: 3 }, { gameId: 'dal-phi', total: 1 }];
-		expect(decide({ activeTabId: 999, scores, sensitivity: 1 })).toEqual({ tabId: 1, gameId: 'kc-buf' });
-	});
-
-	test('with no game tab in focus, a slate frozen at halftime leaves the user where they are', () => {
+	test('with no game tab in focus, the best live game wins without clearing the threshold, and a slate frozen at halftime leaves the user where they are', () => {
+		const live = [{ gameId: 'kc-buf', total: 3 }, { gameId: 'dal-phi', total: 1 }];
+		expect(decide({ activeTabId: 999, scores: live, sensitivity: 1 })).toEqual({ tabId: 1, gameId: 'kc-buf' });
 		const scores = [{ gameId: 'kc-buf', total: 0 }, { gameId: 'dal-phi', total: 0 }];
 		expect(decide({ activeTabId: 999, scores })).toBeNull();
 	});

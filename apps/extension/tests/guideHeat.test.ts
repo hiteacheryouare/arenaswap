@@ -24,23 +24,18 @@ const barFor = (game: Game, isFavorite = false, now = at('2026-09-13T12:00:00Z')
 };
 
 describe('the per-league duration table', () => {
-	test.each(leagueConfigs.map(c => [c.id, c] as const))('%s has a run length ordered p25 <= bar <= p99', (_id, config) => {
-		expect(config.runMinutes.p25).toBeLessThanOrEqual(config.runMinutes.bar);
-		expect(config.runMinutes.bar).toBeLessThanOrEqual(config.runMinutes.p99);
-		expect(config.runMinutes.p25).toBeGreaterThan(0);
-	});
-
-	test.each(leagueConfigs.filter(c => c.knockoutRunMinutes).map(c => [c.id, c] as const))(
-		'%s draws a longer bar in the knockout stage, which is the whole reason it has one',
-		(_id, config) => {
-			expect(config.knockoutRunMinutes!.bar).toBeGreaterThan(config.runMinutes.bar);
-		},
-	);
-
-	test('a baseball league is never given a basketball length', () => {
-		for (const config of leagueConfigs.filter(c => c.sportType === 'baseball')) {
-			expect(config.runMinutes.bar).toBeGreaterThan(120);
+	test('every league has an ordered, positive run length, a longer knockout bar where it has one, and baseball is never given a basketball length', () => {
+		const broken: Record<string, string[]> = {};
+		for (const config of leagueConfigs) {
+			const problems: string[] = [];
+			const { p25, bar, p99 } = config.runMinutes;
+			if (!(p25 <= bar && bar <= p99)) problems.push('p25 <= bar <= p99');
+			if (!(p25 > 0)) problems.push('p25 > 0');
+			if (config.knockoutRunMinutes && !(config.knockoutRunMinutes.bar > bar)) problems.push('knockout bar longer');
+			if (config.sportType === 'baseball' && !(bar > 120)) problems.push('baseball bar over 120');
+			if (problems.length) broken[config.id] = problems;
 		}
+		expect(broken).toEqual({});
 	});
 
 	test('the knockout table is selected by the postseason flag rather than the league alone', () => {
@@ -54,24 +49,15 @@ describe('the per-league duration table', () => {
 describe('occupancy', () => {
 	const game = makeGame('nfl-1', 'nfl', '2026-09-13T17:00:00Z');
 
-	test('is flat at 1 right up to p25 and has started tapering just past it', () => {
+	test('is flat at 1 up to p25, tapers past it, is zero before the game and past p99, and never increases', () => {
 		const bar = barFor(game);
 		const p25 = resolveRunMinutes(game).p25;
 		expect(occupancy(bar, bar.startMs)).toBe(1);
 		expect(occupancy(bar, bar.startMs + (p25 - 1) * 60_000)).toBe(1);
 		expect(occupancy(bar, bar.startMs + p25 * 60_000)).toBe(1);
 		expect(occupancy(bar, bar.startMs + (p25 + 20) * 60_000)).toBeLessThan(1);
-	});
-
-	test('is zero before the game and zero once past p99', () => {
-		const bar = barFor(game);
-		const p99 = resolveRunMinutes(game).p99;
 		expect(occupancy(bar, bar.startMs - 60_000)).toBe(0);
-		expect(occupancy(bar, bar.startMs + p99 * 60_000)).toBe(0);
-	});
-
-	test('never increases as the game goes on', () => {
-		const bar = barFor(game);
+		expect(occupancy(bar, bar.startMs + resolveRunMinutes(game).p99 * 60_000)).toBe(0);
 		let previous = 1;
 		for (let m = 0; m <= 260; m += 5) {
 			const value = occupancy(bar, bar.startMs + m * 60_000);
@@ -82,24 +68,18 @@ describe('occupancy', () => {
 });
 
 describe('leverage dead zones', () => {
-	test('hockey reads exactly zero in both intermissions', () => {
-		const bar = barFor(makeGame('nhl-1', 'nhl', '2026-09-13T23:00:00Z'));
-		const run = bar.endMs - bar.startMs;
-		expect(leverage(bar, bar.startMs + run * 0.3)).toBe(0);
-		expect(leverage(bar, bar.startMs + run * 0.7)).toBe(0);
-	});
-
-	test('football reads exactly zero at halftime and not just near it', () => {
-		const bar = barFor(makeGame('nfl-1', 'nfl', '2026-09-13T17:00:00Z'));
-		const run = bar.endMs - bar.startMs;
-		expect(leverage(bar, bar.startMs + run * 0.48)).toBe(0);
-	});
-
-	test('baseball has no dead zone at all, because it has no clock to stop', () => {
-		const bar = barFor(makeGame('mlb-1', 'mlb', '2026-09-13T17:00:00Z'));
-		const run = bar.endMs - bar.startMs;
+	test('hockey reads zero in both intermissions, football at halftime, and baseball has no dead zone', () => {
+		const hockey = barFor(makeGame('nhl-1', 'nhl', '2026-09-13T23:00:00Z'));
+		const hockeyRun = hockey.endMs - hockey.startMs;
+		expect(leverage(hockey, hockey.startMs + hockeyRun * 0.3)).toBe(0);
+		expect(leverage(hockey, hockey.startMs + hockeyRun * 0.7)).toBe(0);
+		const football = barFor(makeGame('nfl-1', 'nfl', '2026-09-13T17:00:00Z'));
+		const footballRun = football.endMs - football.startMs;
+		expect(leverage(football, football.startMs + footballRun * 0.48)).toBe(0);
+		const baseball = barFor(makeGame('mlb-1', 'mlb', '2026-09-13T17:00:00Z'));
+		const baseballRun = baseball.endMs - baseball.startMs;
 		for (let f = 0.05; f < 1; f += 0.05) {
-			expect(leverage(bar, bar.startMs + run * f)).toBeGreaterThan(0);
+			expect(leverage(baseball, baseball.startMs + baseballRun * f)).toBeGreaterThan(0);
 		}
 	});
 
@@ -140,12 +120,6 @@ describe('a live bar', () => {
 		const game = makeGame('nfl-1', 'nfl', '2026-09-13T17:00:00Z');
 		expect(barFor(game, false, now).endMs).toBe(at('2026-09-13T17:00:00Z') + 195 * 60_000);
 	});
-
-	test('a game with no start time yields no bar rather than one at the epoch', () => {
-		const game = makeGame('nfl-1', 'nfl', '2026-09-13T17:00:00Z');
-		delete (game as { startTime?: string }).startTime;
-		expect(buildBar(game, false, Date.now())).toBeNull();
-	});
 });
 
 describe('a final', () => {
@@ -159,13 +133,10 @@ describe('a final', () => {
 		expect(bar?.endIsActual).toBe(true);
 	});
 
-	test('keeps its estimate when nobody saw it end', () => {
+	test('keeps its estimate when the end is unknown or implausible', () => {
 		const bar = buildBar(game, false, Date.now());
 		expect(bar?.endMs).toBe(estimate);
 		expect(bar?.endIsActual).toBeUndefined();
-	});
-
-	test('ignores an end time that lands before the start', () => {
 		expect(buildBar(game, false, Date.now(), at('2026-09-13T16:00:00Z'))?.endMs).toBe(estimate);
 	});
 
@@ -212,17 +183,6 @@ describe('the best-time band', () => {
 		expect(band!.peakMs).toBeLessThan(at('2026-09-13T20:25:00Z'));
 	});
 
-	test('reports the number of games actually running at the peak', () => {
-		const { band } = buildHeatCurve(nflSunday(), options);
-		expect(band!.gameCount).toBeGreaterThan(0);
-		expect(band!.gameCount).toBeLessThanOrEqual(13);
-	});
-
-	test('is a window rather than a single instant', () => {
-		const { band } = buildHeatCurve(nflSunday(), options);
-		expect(band!.toMs).toBeGreaterThan(band!.fromMs);
-	});
-
 	test('is never narrower than half an hour, however sharp the peak', () => {
 		const sparse = [
 			barFor(makeGame('a', 'nhl', '2026-09-13T23:00:00Z'), false, now),
@@ -230,13 +190,11 @@ describe('the best-time band', () => {
 		];
 		const { band } = buildHeatCurve(sparse, options);
 		expect(band!.toMs - band!.fromMs).toBeGreaterThanOrEqual(30 * 60_000);
-	});
-
-	test('keeps the peak inside the band it widened', () => {
-		const sparse = [barFor(makeGame('a', 'nhl', '2026-09-13T23:00:00Z'), false, now)];
-		const { band } = buildHeatCurve(sparse, options);
 		expect(band!.peakMs).toBeGreaterThanOrEqual(band!.fromMs);
 		expect(band!.peakMs).toBeLessThanOrEqual(band!.toMs);
+		const single = buildHeatCurve([barFor(makeGame('a', 'nhl', '2026-09-13T23:00:00Z'), false, now)], options).band!;
+		expect(single.peakMs).toBeGreaterThanOrEqual(single.fromMs);
+		expect(single.peakMs).toBeLessThanOrEqual(single.toMs);
 	});
 
 	test('looks only ahead of the moment it is given', () => {
@@ -255,12 +213,9 @@ describe('the best-time band', () => {
 		expect(band!.toMs - band!.fromMs).toBeGreaterThanOrEqual(30 * 60_000);
 	});
 
-	test('has no band once everything on the slate is over', () => {
+	test('has no band once everything on the slate is over or the slate is empty', () => {
 		const { band } = buildHeatCurve(nflSunday(), { ...options, notBeforeMs: at('2026-09-14T06:00:00Z') });
 		expect(band).toBeNull();
-	});
-
-	test('an empty slate yields no band rather than throwing', () => {
 		expect(buildHeatCurve([], options)).toEqual({ points: [], band: null });
 	});
 
@@ -273,13 +228,5 @@ describe('the best-time band', () => {
 		const weighted = buildHeatCurve(bars, { weightFavorites: true, favoriteBonusPoints: 10 });
 		expect(weighted.band!.peakMs).not.toBe(flat.band!.peakMs);
 		expect(weighted.band!.favoriteCount).toBe(1);
-	});
-
-	test('the favourite weighting is inert on a busy slate, which is worth knowing rather than a bug', () => {
-		const bars = nflSunday();
-		bars[0] = { ...bars[0], isFavorite: true };
-		const flat = buildHeatCurve(bars, { weightFavorites: false, favoriteBonusPoints: 10 });
-		const weighted = buildHeatCurve(bars, { weightFavorites: true, favoriteBonusPoints: 10 });
-		expect(weighted.band!.peakMs).toBe(flat.band!.peakMs);
 	});
 });

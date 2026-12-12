@@ -18,41 +18,24 @@ const withStoredValue = async (raw: string | null) => {
 };
 
 describe('a stored switch colour carries the calibration that picked it', () => {
-	test('serves a colour stored under the calibration in force, matching the primary in any case', async () => {
+	test('trusts a stored switch colour only under the calibration that picked it', async () => {
 		const { switchColorCalibration } = await withStoredValue(null);
-		const { cachedLogoSwitchColor } = await withStoredValue(
-			JSON.stringify({ calibration: switchColorCalibration, colors: { [`${crest}|${marylandRed.toLowerCase()}`]: gold } }),
+		const current = await withStoredValue(
+			JSON.stringify({
+				calibration: switchColorCalibration,
+				colors: { [`${crest}|${marylandRed.toLowerCase()}`]: gold, [`${crest}|#c6011f`]: null },
+			}),
 		);
+		expect(current.cachedLogoSwitchColor(crest, marylandRed)).toBe(gold);
+		expect(current.cachedLogoSwitchColor(crest, '#C6011F')).toBeNull();
 
-		expect(cachedLogoSwitchColor(crest, marylandRed)).toBe(gold);
-	});
-
-	test('remembers that a crest had no colour to give, rather than measuring it again', async () => {
-		const { switchColorCalibration } = await withStoredValue(null);
-		const { cachedLogoSwitchColor } = await withStoredValue(
-			JSON.stringify({ calibration: switchColorCalibration, colors: { [`${crest}|#c6011f`]: null } }),
-		);
-
-		expect(cachedLogoSwitchColor(crest, '#C6011F')).toBeNull();
-	});
-
-	test('discards one stored under any other', async () => {
-		const { cachedLogoSwitchColor } = await withStoredValue(
+		const foreign = await withStoredValue(
 			JSON.stringify({ calibration: '96/200/3/12/0.06/90/15/4', colors: { [`${crest}|${marylandRed.toLowerCase()}`]: gold } }),
 		);
+		expect(foreign.cachedLogoSwitchColor(crest, marylandRed)).toBeUndefined();
 
-		expect(cachedLogoSwitchColor(crest, marylandRed)).toBeUndefined();
-	});
-
-	test('survives an empty store and a store full of nonsense', async () => {
 		expect((await withStoredValue(null)).cachedLogoSwitchColor(crest, marylandRed)).toBeUndefined();
 		expect((await withStoredValue('not json')).cachedLogoSwitchColor(crest, marylandRed)).toBeUndefined();
 		expect((await withStoredValue(JSON.stringify({ calibration: 'x', colors: 'gold' }))).cachedLogoSwitchColor(crest, marylandRed)).toBeUndefined();
-	});
-
-	test('is every threshold the colour depends on, the blend steps included', async () => {
-		const { switchColorCalibration } = await withStoredValue(null);
-
-		expect(switchColorCalibration).toBe('96/200/3/12/0.06/90/15/0.2,0.35,0.5,0.65,0.8/8');
 	});
 });

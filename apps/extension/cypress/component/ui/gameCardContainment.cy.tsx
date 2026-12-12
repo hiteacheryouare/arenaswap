@@ -31,33 +31,23 @@ const upcoming = (game: Game): Game => ({ ...game, status: 'pre', period: 0, clo
 const finished = (game: Game): Game => ({ ...game, status: 'post', finalPeriodSuffix: 'OT' });
 
 describe('game card containment', () => {
-	for (const { label, game } of worstCaseGames) {
-		inEveryLocale(`keeps the ${label} inside the card`, locale => {
+	inEveryLocale('keeps every card state inside the card', locale => {
+		for (const { label, game } of worstCaseGames) {
+			cy.log(label);
 			mountInPopup(card(game, worstUserText.tabTitle), locale);
 			cy.get(popupSurface).assertContained();
-		});
-	}
-
-	it('keeps a tab titled with its bare URL inside the card', () => {
-		mountInPopup(card(worstCaseGames[0].game, worstUserText.tabTitleUrl));
+			mountInPopup(<PreGameCard {...cardProps(upcoming(game), worstUserText.tabTitle)} />, locale);
+			cy.get(popupSurface).assertContained();
+			mountInPopup(<FinalGameCard {...cardProps(finished(game), worstUserText.tabTitle)} />, locale);
+			cy.get(popupSurface).assertContained();
+		}
+		cy.log('delayed');
+		mountInPopup(card({ ...worstCaseGames[0].game, delayed: true }, worstUserText.tabTitle), locale);
 		cy.get(popupSurface).assertContained();
 	});
 
-	for (const { label, game } of worstCaseGames) {
-		inEveryLocale(`keeps the ${label} inside the upcoming card`, locale => {
-			mountInPopup(<PreGameCard {...cardProps(upcoming(game), worstUserText.tabTitle)} />, locale);
-			cy.get(popupSurface).assertContained();
-		});
-
-		inEveryLocale(`keeps the ${label} inside the final card`, locale => {
-			mountInPopup(<FinalGameCard {...cardProps(finished(game), worstUserText.tabTitle)} />, locale);
-			cy.get(popupSurface).assertContained();
-		});
-	}
-
-	inEveryLocale('keeps a delayed game\'s status inside the card', locale => {
-		const game = { ...worstCaseGames[0].game, delayed: true };
-		mountInPopup(card(game, worstUserText.tabTitle), locale);
+	it('keeps a tab titled with its bare URL inside the card', () => {
+		mountInPopup(card(worstCaseGames[0].game, worstUserText.tabTitleUrl));
 		cy.get(popupSurface).assertContained();
 	});
 });

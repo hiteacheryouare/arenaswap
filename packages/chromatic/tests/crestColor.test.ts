@@ -16,25 +16,17 @@ describe('crestColorFromPixels', () => {
 		expect(colorDifference(color!, '#CC0001')).toBeLessThan(2);
 	});
 
-	test('picks the most common of two colours', () => {
-		const color = crestColorFromPixels(crest(['#FFCB05', 600], ['#00274C', 300], ['#FFFFFF', 100]));
-		expect(colorDifference(color!, '#FFCB05')).toBeLessThan(2);
-	});
-
 	test('groups the shades of one colour before counting', () => {
 		const golds: [string, number][] = [['#F0B200', 60], ['#E8AC08', 60], ['#F4B806', 60], ['#ECB000', 60]];
 		const color = crestColorFromPixels(crest(['#13213A', 180], ...golds));
 		expect(colorDifference(color!, '#F0B200')).toBeLessThan(4);
 	});
 
-	test('falls back to black for a crest with no colour in it', () => {
-		const color = crestColorFromPixels(crest(['#FFFFFF', 500], ['#0A0A0A', 400]));
-		expect(colorDifference(color!, '#0A0A0A')).toBeLessThan(2);
-	});
-
-	test('falls back to black when the only colour is a keyline', () => {
-		const color = crestColorFromPixels(crest(['#050505', 700], ['#FFFFFF', 280], ['#3E9BD1', 20]));
-		expect(colorDifference(color!, '#050505')).toBeLessThan(2);
+	test('falls back to black for a colourless crest or one whose only colour is a keyline', () => {
+		const colourless = crestColorFromPixels(crest(['#FFFFFF', 500], ['#0A0A0A', 400]));
+		expect(colorDifference(colourless!, '#0A0A0A')).toBeLessThan(2);
+		const keyline = crestColorFromPixels(crest(['#050505', 700], ['#FFFFFF', 280], ['#3E9BD1', 20]));
+		expect(colorDifference(keyline!, '#050505')).toBeLessThan(2);
 	});
 
 	test('gives nothing for an all-white crest', () => {

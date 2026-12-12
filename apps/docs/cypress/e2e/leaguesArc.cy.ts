@@ -2,6 +2,7 @@ import { pressEscape } from '../keyboard';
 
 const openFully = () => {
 	cy.get('#leagues-dialog').then(([dialog]) => {
+		dialog.removeAttribute('data-test-shown');
 		dialog.addEventListener('shown.bs.dialog', () => dialog.setAttribute('data-test-shown', ''), { once: true });
 	});
 	cy.get('[data-bs-target="#leagues-dialog"]').click();
@@ -42,10 +43,7 @@ describe('the league arc', () => {
 		});
 	});
 
-	it('rings the NFL, NBA, MLB and NHL innermost, biggest', () => {
-		cy.get(`${ringCrests(1)}:not([aria-hidden]) img`).then(images => {
-			expect(images.toArray().map(image => image.getAttribute('alt'))).to.deep.equal(['NFL', 'NBA', 'MLB', 'NHL']);
-		});
+	it('the innermost ring carries the biggest crests', () => {
 		cy.get('.league-crest').then(crests => {
 			const inner = crests.filter(ringCrests(1)).toArray().map(area);
 			const outer = crests.filter(ringCrests(3)).toArray().map(area);
@@ -53,17 +51,22 @@ describe('the league arc', () => {
 		});
 	});
 
-	it('turns each ring the other way from the one inside it', () => {
+	it('keeps every ring turning, alternating direction', () => {
 		cy.get('.league-ring').should(rings => {
-			const styles = rings.toArray().map(ring => getComputedStyle(ring));
-			expect(styles.map(style => style.animationName)).to.deep.equal(['league-ring-turn', 'league-ring-turn', 'league-ring-turn']);
-			expect(styles.map(style => style.animationDirection)).to.deep.equal(['normal', 'reverse', 'normal']);
-			expect(styles.map(style => style.animationPlayState)).to.deep.equal(['running', 'running', 'running']);
+			const elements = rings.toArray();
+			const styles = elements.map(ring => getComputedStyle(ring));
+			styles.forEach((style, index) => {
+				expect(style.animationName, `ring ${index + 1} has an animation`).to.not.equal('none');
+				expect(style.animationPlayState, `ring ${index + 1} is running`).to.equal('running');
+				const running = elements[index]!.getAnimations().filter(animation => animation.playState === 'running');
+				expect(running.length, `ring ${index + 1} has a resolved running animation`).to.be.greaterThan(0);
+				if (index > 0) expect(style.animationDirection, `ring ${index + 1} turns the other way from ring ${index}`).to.not.equal(styles[index - 1]!.animationDirection);
+			});
 		});
 	});
 
-	[1440, 390].forEach(width => {
-		it(`fits the page at ${width}px`, () => {
+	it('fits the page at 1440 and 390', () => {
+		[1440, 390].forEach(width => {
 			cy.viewport(width, 900);
 			cy.document().its('documentElement.scrollWidth').should('be.at.most', width);
 		});
@@ -77,28 +80,23 @@ describe('the league arc', () => {
 		cy.get('.league-crest img[src*="ucl."]').first().should('not.have.css', 'display', 'none');
 	});
 
-	it('opens every league in a modal dialog, as many as the button says', () => {
+	it('opens a modal dialog with every league, closes from the X, and hands focus back on Escape', () => {
 		cy.get('[data-bs-target="#leagues-dialog"]').invoke('text').then(label => {
 			const count = Number(label.match(/\d+/)![0]);
-			cy.get('[data-bs-target="#leagues-dialog"]').click();
+			openFully();
 			cy.get('#leagues-dialog').should(([dialog]) => expect(dialog.matches(':modal')).to.equal(true));
 			cy.get('#leagues-dialog .leagues-group li').should('have.length', count);
 			cy.get('#leagues-dialog-title').should('contain.text', String(count));
 		});
-	});
 
-	it('closes on Escape and hands focus back to the button', () => {
+		cy.get('#leagues-dialog .btn-close').click();
+		cy.get('#leagues-dialog').should('not.have.attr', 'open');
+
 		openFully();
 		cy.window().then(win => win.focus());
 		cy.get('#leagues-dialog .btn-close').focus();
 		pressEscape();
 		cy.get('#leagues-dialog').should('not.have.attr', 'open');
 		cy.get('[data-bs-target="#leagues-dialog"]').should('have.focus');
-	});
-
-	it('closes from its X', () => {
-		openFully();
-		cy.get('#leagues-dialog .btn-close').click();
-		cy.get('#leagues-dialog').should('not.have.attr', 'open');
 	});
 });

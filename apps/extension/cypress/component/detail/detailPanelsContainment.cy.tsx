@@ -26,27 +26,24 @@ const withVenue = (game: Game, venue: Pick<Game, 'venueName' | 'venueLocation'>)
 	odds: { details: 'STONEHILL -12.5', overUnder: 231.5, provider: { name: 'DraftKings' } },
 });
 
+const widestOdds: Game['odds'] = {
+	provider: { name: 'Caesars Sportsbook' },
+	away: { spread: { line: '+45.5', price: '-1100' }, moneyline: '+2500' },
+	home: { spread: { line: '-45.5', price: '+750' }, moneyline: '-10000' },
+	over: { line: '231.5', price: '-1100' },
+	under: { line: '231.5', price: '+750' },
+	draw: '+2500',
+};
+
 describe('game info panel containment', () => {
-	for (const [name, venue] of Object.entries(worstVenues)) {
-		inEveryLocale(`keeps the ${name} venue, every network and the line inside the panel`, locale => {
+	inEveryLocale('keeps every venue, every network, the line and the widest odds inside the panel', locale => {
+		for (const venue of Object.values(worstVenues)) {
 			const game = withVenue(worstCaseGames[0].game, venue);
 			mountInPopup(<GameInfoPanel game={game} bettingPrefs={{ bettingEnabled: true }} weatherPrefs={{ temperatureUnit: 'F' }} gameDurationMins={207} tickets={{ url: 'https://tickets.test/x', minPrice: 1234567 }} />, locale);
 			cy.get(popupSurface).assertContained();
-		});
-	}
-});
+		}
 
-describe('betting odds table containment', () => {
-	const odds: Game['odds'] = {
-		provider: { name: 'Caesars Sportsbook' },
-		away: { spread: { line: '+45.5', price: '-1100' }, moneyline: '+2500' },
-		home: { spread: { line: '-45.5', price: '+750' }, moneyline: '-10000' },
-		over: { line: '231.5', price: '-1100' },
-		under: { line: '231.5', price: '+750' },
-		draw: '+2500',
-	};
-	inEveryLocale('keeps the widest prices and labels inside the table', locale => {
-		const game = { ...worstCaseGames[0].game, odds };
+		const game = { ...worstCaseGames[0].game, odds: widestOdds };
 		mountInPopup(<GameInfoPanel game={game} bettingPrefs={{ bettingEnabled: true }} weatherPrefs={{ temperatureUnit: 'F' }} />, locale);
 		cy.get('.game-odds-table').assertContained();
 		cy.get(popupSurface).assertContained();
@@ -63,8 +60,8 @@ const leaders = (side: string, value: string) => ([
 const starter = { name: `${longPlayer} ${longPlayer}`, winLoss: '12-14', era: '10.57', status: 'confirmed' as const };
 
 describe('pregame stats containment', () => {
-	for (const sport of [{ league: 'nfl', sportType: 'football' }, { league: 'mlb', sportType: 'baseball' }, { league: 'nhl', sportType: 'hockey' }] as const) {
-		inEveryLocale(`keeps ${sport.sportType} leaders and starters with long names inside the card`, locale => {
+	inEveryLocale('keeps football, baseball and hockey leaders and starters with long names inside the card', locale => {
+		for (const sport of [{ league: 'nfl', sportType: 'football' }, { league: 'mlb', sportType: 'baseball' }, { league: 'nhl', sportType: 'hockey' }] as const) {
 			const base = worstCaseGames[0].game;
 			const game: Game = {
 				...base,
@@ -75,8 +72,8 @@ describe('pregame stats containment', () => {
 			};
 			mountInPopup(<PregameStats game={game} />, locale);
 			cy.get(popupSurface).assertContained();
-		});
-	}
+		}
+	});
 });
 
 const form = (opponent: string, isAway: boolean, index: number) => ({
@@ -117,13 +114,13 @@ const crowdedMatchup: Matchup = {
 };
 
 describe('matchup panel containment', () => {
-	for (const { label, game } of worstCaseGames) {
-		inEveryLocale(`keeps the ${label} matchup inside the card`, locale => {
+	inEveryLocale('keeps every worst-case matchup inside the card', locale => {
+		for (const { game } of worstCaseGames) {
 			const upcoming: Game = { ...game, status: 'pre', startTime: '2026-10-11T23:30:00Z' };
 			mountInPopup(<MatchupPanel game={upcoming} matchup={crowdedMatchup} />, locale);
 			cy.get(popupSurface).assertContained();
-		});
-	}
+		}
+	});
 
 	it('keeps every injury inside the card once the list is expanded', () => {
 		mountInPopup(<MatchupPanel game={worstCaseGames[0].game} matchup={crowdedMatchup} />);
@@ -145,13 +142,13 @@ const standingsGroup = (teams: readonly Omit<Team, 'score'>[]): StandingsGroup =
 });
 
 describe('standings containment', () => {
-	for (const { label, game } of worstCaseGames) {
-		inEveryLocale(`keeps the ${label} rows inside the table`, locale => {
+	inEveryLocale('keeps every worst-case game\'s rows inside the table', locale => {
+		for (const { game } of worstCaseGames) {
 			const group = standingsGroup([game.awayTeam, game.homeTeam, worstTeams.longIsland, worstTeams.stonehill]);
 			mountInPopup(<StandingsTable game={game} standings={[group]} />, locale);
 			cy.get(popupSurface).assertContained({ sidewaysScrollers: ['.table-responsive'] });
-		});
-	}
+		}
+	});
 });
 
 describe('due up containment', () => {
@@ -166,13 +163,13 @@ describe('due up containment', () => {
 });
 
 describe('sticky bar containment', () => {
-	for (const { label, game } of worstCaseGames) {
-		inEveryLocale(`keeps the compact ${label} and a delay notice inside the bar`, locale => {
+	inEveryLocale('keeps every worst-case compact bar and a delay notice inside the bar', locale => {
+		for (const { game } of worstCaseGames) {
 			const delayed = { ...game, delayed: true, delayDescription: 'Delayed' };
 			mountInPopup(<DetailStickyBar game={delayed} status={{ text: delayed.delayDescription }} compact={true} monoLogos={{ home: null, away: null }} onBack={() => {}} />, locale);
 			cy.get(popupSurface).assertContained({ bleeds: ['.game-detail-header'] });
-		});
-	}
+		}
+	});
 });
 
 describe('power score breakdown containment', () => {

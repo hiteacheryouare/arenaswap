@@ -108,11 +108,13 @@ describe('profiles & backup page', () => {
 		cy.get('#backupSummary-roster').should('have.text', '1');
 	});
 
-	it('opens the backup tab from its one button', () => {
+	it('opens the backup tab, plain and for a profile\'s export', () => {
 		const fake = installExtension();
 		mountPage();
 		cy.get('#backupOpen').should('have.text', en.backup.open).click();
 		cy.wrap(fake.createdTabs).should('deep.equal', ['chrome-extension://arenaswap/settingsBackup.html']);
+		openRowMenu('w1', en.profiles.export);
+		cy.wrap(fake.createdTabs).should('deep.equal', ['chrome-extension://arenaswap/settingsBackup.html', 'chrome-extension://arenaswap/settingsBackup.html#export=w1']);
 	});
 
 	it('switches profiles from the list, and the one in use stays put', () => {
@@ -177,12 +179,6 @@ describe('profiles & backup page', () => {
 		cy.get('@delete').should('have.been.calledOnceWith', 'w1');
 	});
 
-	it('exports any profile from its row', () => {
-		const fake = installExtension();
-		mountPage();
-		openRowMenu('w1', en.profiles.export);
-		cy.wrap(fake.createdTabs).should('deep.equal', ['chrome-extension://arenaswap/settingsBackup.html#export=w1']);
-	});
 });
 
 describe('backup tab', () => {
@@ -310,19 +306,14 @@ describe('backup tab', () => {
 		cy.get('#setupRow-scoring .bi-arrow-right').should('not.exist');
 	});
 
-	it('lands on the drop zone when onboarding sends someone to import', () => {
+	it('lands on the drop zone, and takes a file dropped anywhere', () => {
 		installExtension();
 		cy.window().then(win => { win.location.hash = 'import'; });
 		cy.mount(<BackupApp />);
 		cy.focused().should('have.id', 'importFile');
-		cy.window().then(win => { win.history.replaceState(null, '', win.location.pathname + win.location.search); });
-	});
-
-	it('takes a file dropped anywhere on the page', () => {
-		installExtension();
-		cy.mount(<BackupApp />);
 		pickFile(exportedFile(), 'drag-drop');
 		cy.get('#importReplace').should('be.visible');
+		cy.window().then(win => { win.history.replaceState(null, '', win.location.pathname + win.location.search); });
 	});
 
 	it('turns away files that are not ours, and lets the next pick start clean', () => {

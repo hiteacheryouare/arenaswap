@@ -133,20 +133,14 @@ const seed = (prefs: Partial<UserPreferences>, session: Record<string, unknown> 
 afterEach(() => jest.useRealTimers());
 
 describe('re-scoring games already in hand is not another poll', () => {
-	test('a fresh worker does not count its own startup re-score as a frozen clock', async () => {
-		seed({ enabledLeagues: ['ncaamh'], enabled: true });
-		currentGames = [mkGame('g1', 'ncaamh', 'hockey', 'in', 0)];
-		await startWorker(1_000_000);
-
-		const debug = await sendMessage({ type: 'GET_DEBUG_STATE' }) as { commercialBreaks: Record<string, { kind?: string; clockStall?: { stallCount: number } }> };
-		expect(debug.commercialBreaks.g1?.clockStall?.stallCount ?? 0).toBe(0);
-		expect(debug.commercialBreaks.g1?.kind).toBeUndefined();
-	});
-
-	test('nudging a game boost up sixteen times puts no game on a break', async () => {
+	test('startup re-score and sixteen boost nudges put no game on a break', async () => {
 		seed({ enabledLeagues: ['ncaamh'], enabled: true });
 		currentGames = [mkGame('g1', 'ncaamh', 'hockey', 'in', 0), mkGame('g2', 'ncaamh', 'hockey', 'in', 0)];
 		await startWorker(1_000_000);
+
+		const fresh = await sendMessage({ type: 'GET_DEBUG_STATE' }) as { commercialBreaks: Record<string, { kind?: string; clockStall?: { stallCount: number } }> };
+		expect(fresh.commercialBreaks.g1?.clockStall?.stallCount ?? 0).toBe(0);
+		expect(fresh.commercialBreaks.g1?.kind).toBeUndefined();
 
 		for (let boost = 1; boost <= 16; boost++) await sendMessage({ type: 'SET_GAME_BOOST', gameId: 'g1', boost });
 
@@ -178,16 +172,6 @@ describe('re-scoring games already in hand is not another poll', () => {
 		expect(debug.scores.find(score => score.gameId === 'g1')?.onBreak).toBe(true);
 	});
 
-	test('a boost edit adds no score snapshot of its own', async () => {
-		seed({ enabledLeagues: ['nba'], enabled: true });
-		currentGames = [mkGame('g1', 'nba', 'basketball', 'in', 0)];
-		await startWorker(1_000_000);
-		const before = (sessionStore.scoreHistory as Record<string, unknown[]>).g1!.length;
-
-		await sendMessage({ type: 'SET_GAME_BOOST', gameId: 'g1', boost: 5 });
-
-		expect((sessionStore.scoreHistory as Record<string, unknown[]>).g1).toHaveLength(before);
-	});
 });
 
 describe('a per-game boost', () => {
@@ -196,24 +180,20 @@ describe('a per-game boost', () => {
 			.scores.find(score => score.gameId === gameId)?.gameBoost ?? 0
 	);
 
-	test('is stored when set and gone from storage and the score once set back to 0', async () => {
+	test('is stored when set, gone once set back to 0, ignored when not a number, and adds no score snapshot', async () => {
 		seed({ enabledLeagues: ['nba'], enabled: true });
 		currentGames = [mkGame('g1', 'nba', 'basketball', 'in', 0)];
 		await startWorker(1_000_000);
+		const snapshotsBefore = (sessionStore.scoreHistory as Record<string, unknown[]>).g1!.length;
 
 		await sendMessage({ type: 'SET_GAME_BOOST', gameId: 'g1', boost: 5 });
 		expect(sessionStore.gameBoosts).toEqual({ g1: 5 });
 		expect(await boostOf('g1')).toBe(5);
+		expect((sessionStore.scoreHistory as Record<string, unknown[]>).g1).toHaveLength(snapshotsBefore);
 
 		await sendMessage({ type: 'SET_GAME_BOOST', gameId: 'g1', boost: 0 });
 		expect(sessionStore.gameBoosts).not.toHaveProperty('g1');
 		expect(await boostOf('g1')).toBe(0);
-	});
-
-	test('stores nothing for input that is not a number', async () => {
-		seed({ enabledLeagues: ['nba'], enabled: true });
-		currentGames = [mkGame('g1', 'nba', 'basketball', 'in', 0)];
-		await startWorker(1_000_000);
 
 		await sendMessage({ type: 'SET_GAME_BOOST', gameId: 'g1', boost: 'abc' });
 

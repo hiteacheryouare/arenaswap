@@ -60,16 +60,12 @@ const LeavingHarness = () => {
 describe('walkthroughStepPowerScore', () => {
 	afterEach(() => emulateReducedMotion(false));
 
-	it('narrates the braid before anything is split out', () => {
+	it('narrates the braid, then dives into each ray in turn, filling the screen with its color', () => {
 		mountStep();
 		cy.contains('[data-step-title]', en.stepPowerScore.title).should('be.visible');
 		narrationLine(0).should('contain.text', en.stepPowerScore.filmGather).and($line => expect(Number($line.css('opacity'))).to.be.greaterThan(0.9));
 		narrationLine(1, { timeout: filmTiming.blend + 3000 }).should('contain.text', en.stepPowerScore.filmMerge).and($line => expect(Number($line.css('opacity'))).to.be.greaterThan(0.9));
 		shell().should('not.have.attr', 'data-buttons-on');
-	});
-
-	it('dives into each ray in turn, filling the screen with its color', () => {
-		mountStep();
 		filmSignals.forEach(signal => {
 			nextButton().click();
 			settledOn(signal.id);

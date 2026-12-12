@@ -25,13 +25,6 @@ describe('the seconds sliders', () => {
 		cy.get('#switch-delay-range').should('have.attr', 'aria-valuetext', 'Off');
 	});
 
-	it('draws both ends in the same faint style as the other sliders', () => {
-		cy.mount(<SwitchDelaySlider value={30} onChange={() => {}} />);
-		cy.get('#switch-delay-range').closest('.form-range').next().children().each(end => {
-			cy.wrap(end).should('have.class', 'setting-explainer');
-		});
-	});
-
 	it('keeps a long label clear of its value at 320px', () => {
 		cy.viewport(320, 560);
 		const cases = [

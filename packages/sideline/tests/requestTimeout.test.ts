@@ -115,6 +115,10 @@ describe('a request that never answers', () => {
 			jest.resetModules();
 			return (require('../src/playerSearch') as typeof import('../src/playerSearch')).resolveRosterEntry({ league: 'nfl', athleteId: '1', name: 'A Player' });
 		}],
+		['player search', () => {
+			jest.resetModules();
+			return (require('../src/playerSearch') as typeof import('../src/playerSearch')).searchPlayers('mahomes');
+		}],
 	])('gives up on the %s request after ten seconds', async (_name, call) => {
 		setFetch(jest.fn(hangsUntilAborted));
 		let settled = false;

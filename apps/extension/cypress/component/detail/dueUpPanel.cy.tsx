@@ -104,6 +104,9 @@ describe('the due-up block', () => {
 			if (!line) return;
 			expect(line.getBoundingClientRect().right, 'the line hugs the right edge').to.be.closeTo($row[0]!.getBoundingClientRect().right, 1);
 		});
+		cy.get('.gd-dueup-row').eq(0).find('img').should('exist');
+		cy.get('.gd-dueup-row').eq(1).find('.crest-initials').should('contain.text', 'CE');
+		cy.get('.gd-dueup-row').eq(2).find('.crest-initials').should('contain.text', 'XB');
 	});
 
 	it('truncates a long name and keeps the position and the line on the row', () => {
@@ -127,36 +130,17 @@ describe('the due-up block', () => {
 		});
 	});
 
-	it('draws a portrait where there is one and initials where there is not', () => {
-		mountPanel(liveGame);
-		cy.get('.gd-dueup-row').eq(0).find('img').should('exist');
-		cy.get('.gd-dueup-row').eq(1).find('.crest-initials').should('contain.text', 'CE');
-		cy.get('.gd-dueup-row').eq(2).find('.crest-initials').should('contain.text', 'XB');
-	});
-
-	describe('the disc colour', () => {
+	it('colours the disc by the half-inning: home after the middle, away after the end and at a top half, grey when unknown', () => {
 		const home = 'rgb(62, 155, 209)';
 		const away = 'rgb(189, 48, 57)';
-
-		it('is the home club after the middle of an inning', () => {
-			mountPanel({ ...liveGame, topOfInning: false, inningEnded: undefined });
-			cy.get('.gd-pregame-leader-shot').first().should('have.css', 'background-color', home);
-		});
-
-		it('is the away club after the end of an inning', () => {
-			mountPanel({ ...liveGame, topOfInning: undefined, inningEnded: true });
-			cy.get('.gd-pregame-leader-shot').first().should('have.css', 'background-color', away);
-		});
-
-		it('is the away club at the start of a top half', () => {
-			mountPanel({ ...liveGame, topOfInning: true, inningEnded: undefined });
-			cy.get('.gd-pregame-leader-shot').first().should('have.css', 'background-color', away);
-		});
-
-		it('is neutral grey when no half-inning is known', () => {
-			mountPanel({ ...liveGame, topOfInning: undefined, inningEnded: undefined });
-			cy.get('.gd-pregame-leader-shot').first().should('have.css', 'background-color', 'rgb(229, 231, 235)');
-		});
+		mountPanel({ ...liveGame, topOfInning: false, inningEnded: undefined });
+		cy.get('.gd-pregame-leader-shot').first().should('have.css', 'background-color', home);
+		mountPanel({ ...liveGame, topOfInning: undefined, inningEnded: true });
+		cy.get('.gd-pregame-leader-shot').first().should('have.css', 'background-color', away);
+		mountPanel({ ...liveGame, topOfInning: true, inningEnded: undefined });
+		cy.get('.gd-pregame-leader-shot').first().should('have.css', 'background-color', away);
+		mountPanel({ ...liveGame, topOfInning: undefined, inningEnded: undefined });
+		cy.get('.gd-pregame-leader-shot').first().should('have.css', 'background-color', 'rgb(229, 231, 235)');
 	});
 
 	it('keeps every locale heading on one line', () => {
@@ -173,18 +157,15 @@ describe('the due-up block', () => {
 		});
 	});
 
-	it('hides when ESPN names nobody', () => {
+	it('hides when ESPN names nobody or sends an empty list', () => {
 		mountPanel({ ...liveGame, dueUp: undefined });
 		cy.get('.gd-dueup-row').should('not.exist');
 		cy.get('.gd-play-heading').should('not.exist');
-	});
-
-	it('hides on an empty list', () => {
 		mountPanel({ ...liveGame, dueUp: [] });
 		cy.get('.gd-play-panel').should('not.exist');
 	});
 
-	it('takes the at-bat panel\'s place under the hero on the detail screen', () => {
+	it('takes the at-bat panel\'s place under the hero on the detail screen, and is absent without it', () => {
 		mountDetail(liveGame);
 		cy.get('.gd-atbat-panel').should('not.exist');
 		cy.get('.gd-dueup-row').should('have.length', 3);
@@ -193,9 +174,6 @@ describe('the due-up block', () => {
 				expect(row.getBoundingClientRect().top).to.be.greaterThan(hero.getBoundingClientRect().bottom);
 			});
 		});
-	});
-
-	it('is not on the detail screen without it', () => {
 		mountDetail({ ...liveGame, dueUp: undefined });
 		cy.get('.gd-hero-live').should('exist');
 		cy.get('.gd-dueup-row').should('not.exist');

@@ -88,27 +88,16 @@ describe('confetti when a favorite team scores', () => {
 		cy.contains('.game-card', 'PHI').should('be.visible');
 	});
 
-	it('goes off when the favorite scores while the games list is open', () => {
-		favoriteScores(110);
-
-		expectConfetti();
-		cy.get('@confettiChunk.all').should('have.length', 1);
-	});
-
-	it('does not celebrate a lead the favorite already had when the popup opened', () => {
+	it('celebrates only the favorite scoring, never a lead it already had', () => {
 		expectNoConfetti();
 
-		favoriteScores(110);
-		expectConfetti();
-	});
-
-	it('does not go off for the other team scoring', () => {
 		cy.pushScores(withScores(108, 109));
 		cy.contains('.game-card', '109').should('be.visible');
 		expectNoConfetti();
 
-		favoriteScores(111);
+		favoriteScores(110);
 		expectConfetti();
+		cy.get('@confettiChunk.all').should('have.length', 1);
 	});
 
 	it('goes off from the scoring team\'s crest, wherever the list is scrolled to', () => {

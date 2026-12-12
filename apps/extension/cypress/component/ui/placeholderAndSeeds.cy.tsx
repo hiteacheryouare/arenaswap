@@ -43,16 +43,14 @@ const frame = (children: ReactNode) => {
 };
 
 describe('a bracket game whose teams are not set yet', () => {
-	it('names both sides TBD on blank crests, with no star to favorite them by', () => {
+	it('names both sides TBD on blank crests with no star to favorite them by, and keeps one set team level with the blank', () => {
 		const onToggleFavoriteTeam = cy.spy().as('favorite');
 		frame(<PreGameCard {...cardProps} onToggleFavoriteTeam={onToggleFavoriteTeam} game={bracketGame} />);
 		cy.get('.team-abbreviation').each(label => expect(label).to.have.text('TBD'));
 		cy.get('.team-crest').each(crest => expect(crest.text().trim()).to.equal(''));
 		cy.get('[data-team-star="true"]').each(star => expect(star).to.have.class('invisible'));
 		cy.get('@favorite').should('not.have.been.called');
-	});
 
-	it('keeps both crests level, because the hidden star still holds its place', () => {
 		frame(<PreGameCard {...cardProps} game={{ ...bracketGame, awayTeam: { id: '2561', name: 'Siena Saints', abbreviation: 'SIE', score: 0, color: '#006B54' } }} />);
 		cy.get('.team-crest').then(crests => {
 			const [first, second] = [...crests].map(crest => crest.getBoundingClientRect().top);
@@ -62,13 +60,11 @@ describe('a bracket game whose teams are not set yet', () => {
 });
 
 describe('a seeded tournament game', () => {
-	it('shows the seed as a bare number', () => {
+	it('shows the seed as a bare number and keeps the # on an AP ranking outside the bracket', () => {
 		frame(<LiveGameCard {...cardProps} game={firstRound} />);
 		cy.contains('.team-rank', /^1$/).should('have.attr', 'title', 'No. 1 seed');
 		cy.contains('.team-rank', /^16$/).should('have.attr', 'title', 'No. 16 seed');
-	});
 
-	it('keeps the # on an AP ranking outside the bracket', () => {
 		frame(<LiveGameCard {...cardProps} game={{ ...firstRound, collegeSeeded: undefined }} />);
 		cy.contains('.team-rank', /^#16$/).should('have.attr', 'title', 'Ranked #16');
 	});

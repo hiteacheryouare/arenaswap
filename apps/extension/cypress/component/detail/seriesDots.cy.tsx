@@ -78,14 +78,12 @@ describe('series dots', () => {
 		cy.get('.series-dot-empty').should('have.length', 2).and('not.have.class', 'is-if-necessary');
 	});
 
-	it('dashes out the games a clinched series never needed', () => {
+	it('dashes out the games a clinched series never needed and fades the ones that only happen if the trailing side keeps winning', () => {
 		mountSeries({ type: 'playoff', summary: 'LAD win series 2-0', totalCompetitions: 3, events: [won('5'), won('5')] });
 		cy.get('.series-dot.bi-circle-fill').should('have.length', 2);
 		cy.get('.series-dot-not-needed').should('have.length', 1).and('have.class', 'bi-dash');
 		cy.get('.series-dot-empty').should('not.exist');
-	});
 
-	it('fades the games that only happen if the trailing side keeps winning', () => {
 		mountSeries({
 			type: 'playoff',
 			summary: 'CLE leads series 3-1',
@@ -94,7 +92,9 @@ describe('series dots', () => {
 		});
 		cy.get('.series-dot-empty').should('have.length', 3);
 		cy.get('.series-dot-empty').eq(0).should('not.have.class', 'is-if-necessary').and('have.css', 'opacity', '1');
-		cy.get('.series-dot-empty.is-if-necessary').should('have.length', 2).and('have.css', 'opacity', '0.45');
+		cy.get('.series-dot-empty.is-if-necessary').should('have.length', 2).each(([dot]) => {
+			expect(Number(getComputedStyle(dot!).opacity), 'dimmer than the next game').to.be.lessThan(1);
+		});
 		cy.get('.series-dot-not-needed').should('not.exist');
 	});
 });

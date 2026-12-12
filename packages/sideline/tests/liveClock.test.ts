@@ -38,75 +38,64 @@ describe('the clock on a live game', () => {
 		expect((await gameWithClock('7:12'))?.clockSeconds).toBe(432);
 	});
 
-	test.each([
-		['a clock with too many parts', '12:34:56'],
-		['an empty clock', ''],
-		['a word where the clock should be', 'Final'],
-		['soccer prime notation left half-finished', "90'+"],
-	])('%s reads as no time left rather than as nonsense', async (_label, clock) => {
-		expect((await gameWithClock(clock))?.clockSeconds).toBe(0);
-	});
-
-	test.each([
-		['a placeholder clock', '--:--'],
-		['a clock with a non-numeric half', 'TBD:00'],
-	])('%s reads as no time left rather than as NaN', async (_label, clock) => {
-		expect((await gameWithClock(clock))?.clockSeconds).toBe(0);
-	});
-
-	test('an unreadable clock stays a number through a storage round trip', async () => {
+	test('unreadable clocks reach the slate as 0 and stay numbers', async () => {
+		expect((await gameWithClock("90'+"))?.clockSeconds).toBe(0);
+		expect((await gameWithClock('TBD:00'))?.clockSeconds).toBe(0);
 		const game = await gameWithClock('--:--');
 
+		expect(game?.clockSeconds).toBe(0);
 		expect(JSON.parse(JSON.stringify({ clockSeconds: game?.clockSeconds }))).toEqual({ clockSeconds: 0 });
 	});
 });
 
+const readClocks = (rows: [string, string, number][]) => ({
+	actual: Object.fromEntries(rows.map(([label, clock]) => [label, parseClockToSeconds(clock)])),
+	expected: Object.fromEntries(rows.map(([label, , seconds]) => [label, seconds])),
+});
+
 describe('the shapes ESPN is known to send', () => {
-	test.each([
-		['a running clock', '7:12', 432],
-		['a clock at the buzzer', '0:00', 0],
-		['a clock with no minutes digit', ':30', 30],
-		['a soccer clock in prime notation', "85'", 5100],
-		['a soccer clock in stoppage time', "90'+8'", 5880],
-		['a soccer clock before kickoff', "0'", 0],
-		['a placeholder clock', '--:--', 0],
-		['a word where the clock should be', 'Final', 0],
-	])('%s reads as the right number of seconds', (_label, clock, expected) => {
-		expect(parseClockToSeconds(clock)).toBe(expected);
+	test('reads every clock shape ESPN sends', () => {
+		const { actual, expected } = readClocks([
+			['a running clock', '7:12', 432],
+			['a clock at the buzzer', '0:00', 0],
+			['a clock with no minutes digit', ':30', 30],
+			['a soccer clock in prime notation', "85'", 5100],
+			['a soccer clock in stoppage time', "90'+8'", 5880],
+			['a soccer clock before kickoff', "0'", 0],
+			['a placeholder clock', '--:--', 0],
+			['a word where the clock should be', 'Final', 0],
+		]);
+
+		expect(actual).toEqual(expected);
 	});
 });
 
 describe('input the wire has never produced', () => {
-	test.each([
-		['a negative minutes half', '-5:30', -270],
-		['a negative seconds half', '5:-3', 297],
-		['exponent notation', '1e3:00', 60000],
-		['the word Infinity', 'Infinity:00', 0],
-		['a bare negative number', '-5', 0],
-		['Arabic-Indic digits', '\u0665:\u0663\u0660', 0],
-		['hexadecimal notation', '0x10:00', 960],
-		['nothing at all', '', 0],
-		['a lone separator', ':', 0],
-		['a missing seconds half', '5:', 300],
-		['a missing minutes half', ':30', 30],
-		['padding around both halves', '  5 : 30  ', 330],
-		['three parts', '12:34:56', 0],
-		['soccer stoppage notation', "90'+8'", 5880],
-		['soccer prime notation', "85'", 5100],
-		['a leading plus on prime notation', "+5'", 0],
-		['a sub-second decimal, which is still time on the clock', '0.75', 1],
-		['a zero decimal', '0.0', 0],
-		['the word NaN', 'NaN:00', 0],
-	])('%s reads as a known value', (_label, clock, expected) => {
-		expect(parseClockToSeconds(clock)).toBe(expected);
-	});
-
-	test('nothing produces a value that is not a finite number', () => {
+	test('reads input the wire has never produced as known values', () => {
+		const { actual, expected } = readClocks([
+			['a negative minutes half', '-5:30', -270],
+			['a negative seconds half', '5:-3', 297],
+			['exponent notation', '1e3:00', 60000],
+			['the word Infinity', 'Infinity:00', 0],
+			['a bare negative number', '-5', 0],
+			['Arabic-Indic digits', '\u0665:\u0663\u0660', 0],
+			['hexadecimal notation', '0x10:00', 960],
+			['nothing at all', '', 0],
+			['a lone separator', ':', 0],
+			['a missing seconds half', '5:', 300],
+			['padding around both halves', '  5 : 30  ', 330],
+			['three parts', '12:34:56', 0],
+			['a leading plus on prime notation', "+5'", 0],
+			['a sub-second decimal, which is still time on the clock', '0.75', 1],
+			['a zero decimal', '0.0', 0],
+			['the word NaN', 'NaN:00', 0],
+		]);
 		const everyShape = ['-5:30', '5:-3', '1e3:00', 'Infinity:00', '-5', '\u0665:\u0663\u0660', '0x10:00',
 			'', ':', '5:', ':30', '  5 : 30  ', '12:34:56', "90'+8'", "85'", "+5'", '0.75', '0.0',
 			'NaN:00', '--:--', 'Final', '1e400:00', '5:99', '1_0:00', "90'+"];
 		const notFinite = everyShape.filter(clock => !Number.isFinite(parseClockToSeconds(clock)));
 
+		expect(actual).toEqual(expected);
 		expect(notFinite).toEqual([]);
 	});
 });

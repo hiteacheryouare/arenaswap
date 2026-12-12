@@ -1,4 +1,4 @@
-import { contrast } from '../colour';
+import { contrast, luminance } from '../colour';
 
 const emulateScheme = (scheme: 'light' | 'dark') => {
 	cy.then(() => Cypress.automation('remote:debugger:protocol', {
@@ -78,15 +78,30 @@ describe('the site theme', () => {
 		});
 	});
 
-	it('puts the Bootstrap surfaces the dark page re-themed on light ones', () => {
-		emulateScheme('light');
-		cy.visit('/de/docs/extension/getting-started/');
+	it('makes the language menu follow the theme in both directions', () => {
+		const menuBackgrounds: Record<string, string> = {};
+		(['light', 'dark'] as const).forEach(scheme => {
+			emulateScheme(scheme);
+			cy.visit('/de/docs/extension/getting-started/');
+			expectTheme(scheme);
 
-		cy.get('.lang-switch-trigger').click();
-		cy.get('.lang-switch-menu').should('have.css', 'background-color', 'rgb(245, 245, 245)');
-		cy.get('.lang-switch-menu .menu-item:not(.active)').first().should($item => {
-			const style = getComputedStyle($item[0]);
-			expect(contrast('rgb(245, 245, 245)', style.color), 'menu item contrast').to.be.greaterThan(4.5);
+			cy.get('.lang-switch-trigger').click();
+			cy.get('.lang-switch-menu').should('be.visible').then($menu => {
+				const menu = getComputedStyle($menu[0]);
+				menuBackgrounds[scheme] = menu.backgroundColor;
+				expect(contrast(menu.backgroundColor, getComputedStyle($menu[0].ownerDocument.body).color), `${scheme} menu against its ink`).to.be.at.least(4.5);
+			});
+			cy.get('.lang-switch-menu .menu-item:not(.active)').first().should($item => {
+				const menu = getComputedStyle($item.closest('.lang-switch-menu')[0]);
+				expect(contrast(menu.backgroundColor, getComputedStyle($item[0]).color), `${scheme} menu item against the menu`).to.be.at.least(4.5);
+			});
+			cy.get('.lang-switch-menu .menu-item.active').should($item => {
+				const style = getComputedStyle($item[0]);
+				expect(contrast(style.backgroundColor, style.color), `${scheme} active item against its own fill`).to.be.at.least(4.5);
+			});
+		});
+		cy.then(() => {
+			expect(luminance(menuBackgrounds.dark!), 'the dark menu is darker than the light menu').to.be.lessThan(luminance(menuBackgrounds.light!));
 		});
 	});
 });

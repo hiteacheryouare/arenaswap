@@ -3,10 +3,6 @@ import SettingTooltipIcon from '../../../entrypoints/popup/components/settingToo
 const explainer = 'Minimum seconds between automatic switches.';
 
 describe('settingTooltipIcon', () => {
-	it('names the button after its setting, not its explainer', () => {
-		cy.mount(<SettingTooltipIcon text={explainer} label='Switch cooldown' />);
-		cy.get('.setting-tooltip-btn').should('have.attr', 'aria-label', 'About Switch cooldown');
-	});
 
 	it('is a 24px target that takes up only its glyph\'s room', () => {
 		cy.mount(<span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}><span id='before'>Label</span><SettingTooltipIcon text={explainer} label='x' /><span id='after'>end</span></span>);
@@ -20,8 +16,9 @@ describe('settingTooltipIcon', () => {
 		});
 	});
 
-	it('closes its tooltip on Escape', () => {
+	it('opens a named tooltip and closes it on Escape', () => {
 		cy.mount(<SettingTooltipIcon text={explainer} label='Switch cooldown' />);
+		cy.get('.setting-tooltip-btn').should('have.attr', 'aria-label', 'About Switch cooldown');
 		cy.get('.setting-tooltip-btn').focus();
 		cy.get('.tooltip').should('contain.text', explainer);
 		cy.get('.setting-tooltip-btn').type('{esc}');

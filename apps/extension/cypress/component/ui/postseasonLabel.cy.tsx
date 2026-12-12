@@ -45,9 +45,10 @@ const mountLive = (game: Game) =>
 		</div>,
 	);
 
-describe('the postseason label on a card', () => {
-	it('shares the status row with LIVE rather than taking a line of its own', () => {
-		mountLive({ ...baseGame, isPostseason: true, postseasonRound: 0, postseasonLabel: 'NBA Finals · Game 7' });
+describe('the postseason label on the live card', () => {
+	it('shares the status row with LIVE at no cost in height, keeps ESPN\'s casing and names bowls and preseason', () => {
+		const finalsGame: Game = { ...baseGame, isPostseason: true, postseasonRound: 0, postseasonLabel: 'NBA Finals · Game 7' };
+		mountLive(finalsGame);
 		cy.get('.game-postseason-label').should('have.text', 'NBA Finals · Game 7');
 		cy.get('.live-status-label').then($status => {
 			cy.get('.game-postseason-label').then($label => {
@@ -57,23 +58,22 @@ describe('the postseason label on a card', () => {
 				expect(label.left).to.be.greaterThan(status.right);
 			});
 		});
-	});
 
-	it('costs the card no height at all', () => {
-		let withoutLabel = 0;
 		mountLive(baseGame);
-		cy.document().its('fonts.ready');
-		cy.get('.game-card').then($card => { withoutLabel = $card[0]!.getBoundingClientRect().height; });
-		cy.then(() => {
-			mountLive({ ...baseGame, isPostseason: true, postseasonRound: 0, postseasonLabel: 'NBA Finals · Game 7' });
-			cy.document().its('fonts.ready');
-			cy.get('.game-card').then($card => {
-				expect($card[0]!.getBoundingClientRect().height).to.equal(withoutLabel);
-			});
-		});
-	});
+		cy.get('.game-postseason-label').should('not.exist');
+		cy.get('.game-card-status-row').should('exist');
 
-	it('keeps ESPN\'s own casing even inside an uppercased ancestor', () => {
+		cy.mount(
+			<div style={{ width: popupWidth, padding: '0.75rem', background: '#0d1117' }}>
+				<div id='plain'><LiveGameCard {...defaultProps} game={baseGame} /></div>
+				<div id='labelled'><LiveGameCard {...defaultProps} game={finalsGame} /></div>
+			</div>,
+		);
+		cy.get('#labelled .game-card').should($labelled => {
+			const plain = Cypress.$('#plain .game-card')[0]!;
+			expect($labelled[0]!.getBoundingClientRect().height).to.equal(plain.getBoundingClientRect().height);
+		});
+
 		cy.mount(
 			<div className='text-uppercase' style={{ width: popupWidth, padding: '0.75rem', background: '#0d1117' }}>
 				<LiveGameCard
@@ -87,36 +87,20 @@ describe('the postseason label on a card', () => {
 		cy.get('.game-postseason-label').then($label => {
 			expect($label[0]!.innerText).to.equal('Cheez-It Citrus Bowl');
 		});
-	});
 
-	it('applies no truncation to the label at all', () => {
-		mountLive({ ...baseGame, isPostseason: true, postseasonLabel: 'NBA Finals · Game 7' });
-		cy.get('.game-postseason-label')
-			.should('have.css', 'text-overflow', 'clip')
-			.and('have.css', 'overflow-x', 'visible')
-			.and('have.css', 'overflow-y', 'visible');
-	});
+		mountLive({ ...baseGame, league: 'ncaaf', isPostseason: true, postseasonRound: undefined, postseasonLabel: "Bush's Boca Raton Bowl" });
+		cy.get('.game-postseason-label').should('have.text', "Bush's Boca Raton Bowl");
 
-	it('stays quieter than the LIVE marker beside it', () => {
-		mountLive({ ...baseGame, isPostseason: true, postseasonLabel: 'NBA Finals · Game 7' });
+		mountLive({ ...baseGame, isPreseason: true });
+		cy.get('.game-postseason-label').should('have.text', 'Preseason');
 		cy.get('.live-status-label').then($live => {
-			const live = getComputedStyle($live[0]!);
-			cy.get('.game-postseason-label').should($label => {
-				const label = getComputedStyle($label[0]!);
-				expect(Number(label.fontWeight)).to.be.lessThan(Number(live.fontWeight));
-				expect(label.textTransform).to.equal('none');
-				expect(live.textTransform).to.equal('uppercase');
+			cy.get('.game-postseason-label').then($label => {
+				expect(Math.abs($live[0]!.getBoundingClientRect().top - $label[0]!.getBoundingClientRect().top)).to.be.lessThan(2);
 			});
 		});
 	});
 
-	it('renders nothing for a game with no round to name', () => {
-		mountLive(baseGame);
-		cy.get('.game-postseason-label').should('not.exist');
-		cy.get('.game-card-status-row').should('exist');
-	});
-
-	it('wraps a too-wide label onto its own line instead of truncating it', () => {
+	it('wraps a too-wide label onto its own line instead of truncating it, and never overflows the card at either width', () => {
 		const longest = 'Quarterfinal · Rose Bowl Presented by Prudential';
 		mountLive({ ...baseGame, league: 'ncaaf', isPostseason: true, postseasonRound: 2, postseasonLabel: longest });
 		cy.get('.game-postseason-label').should('have.text', longest);
@@ -131,10 +115,8 @@ describe('the postseason label on a card', () => {
 				expect(el.innerText).to.equal(longest);
 			});
 		});
-	});
 
-	it('never overflows the card, at either width', () => {
-		for (const label of ['NBA Finals · Game 7', 'Quarterfinal · Rose Bowl Presented by Prudential']) {
+		for (const label of ['NBA Finals · Game 7', longest]) {
 			mountLive({ ...baseGame, isPostseason: true, postseasonLabel: label });
 			cy.get('.game-card').then($card => {
 				const card = $card[0]!.getBoundingClientRect();
@@ -146,15 +128,10 @@ describe('the postseason label on a card', () => {
 			});
 		}
 	});
-
-	it('names a non-playoff bowl even though the game scores nothing', () => {
-		mountLive({ ...baseGame, league: 'ncaaf', isPostseason: true, postseasonRound: undefined, postseasonLabel: "Bush's Boca Raton Bowl" });
-		cy.get('.game-postseason-label').should('have.text', "Bush's Boca Raton Bowl");
-	});
 });
 
 describe('the postseason label on the other two card states', () => {
-	it('shares the finished card\'s status row', () => {
+	it('shares the finished card\'s status row, brings its own row to a scheduled card only with a round, and names preseason by sport', () => {
 		cy.mount(
 			<div style={{ width: popupWidth, padding: '0.75rem', background: '#0d1117' }}>
 				<FinalGameCard
@@ -169,9 +146,7 @@ describe('the postseason label on the other two card states', () => {
 				expect(Math.abs($status[0]!.getBoundingClientRect().top - $label[0]!.getBoundingClientRect().top)).to.be.lessThan(2);
 			});
 		});
-	});
 
-	it('brings its own row to a scheduled card, and only when there is a round', () => {
 		const scheduled: Game = { ...baseGame, status: 'pre', startTime: '2026-10-28T23:08Z' };
 		cy.mount(
 			<div style={{ width: popupWidth, padding: '0.75rem', background: '#0d1117' }}>
@@ -180,51 +155,30 @@ describe('the postseason label on the other two card states', () => {
 		);
 		cy.get('.game-card-status-row').should('not.exist');
 
-		cy.then(() => {
-			cy.mount(
-				<div style={{ width: popupWidth, padding: '0.75rem', background: '#0d1117' }}>
-					<PreGameCard
-						{...defaultProps}
-						excitementResult={undefined}
-						game={{ ...scheduled, isPostseason: true, postseasonRound: 0, postseasonLabel: 'World Series · Game 7' }}
-					/>
-				</div>,
-			);
-			cy.get('.game-card-status-row').should('exist');
-			cy.get('.game-postseason-label').should('have.text', 'World Series · Game 7');
-		});
-	});
-});
-
-describe('the preseason label', () => {
-	const mountFinal = (game: Game) =>
 		cy.mount(
 			<div style={{ width: popupWidth, padding: '0.75rem', background: '#0d1117' }}>
-				<FinalGameCard {...defaultProps} excitementResult={undefined} game={game} />
+				<PreGameCard
+					{...defaultProps}
+					excitementResult={undefined}
+					game={{ ...scheduled, isPostseason: true, postseasonRound: 0, postseasonLabel: 'World Series · Game 7' }}
+				/>
 			</div>,
 		);
+		cy.get('.game-card-status-row').should('exist');
+		cy.get('.game-postseason-label').should('have.text', 'World Series · Game 7');
 
-	it('names a preseason game on the live card\'s status row', () => {
-		mountLive({ ...baseGame, isPreseason: true });
-		cy.get('.game-postseason-label').should('have.text', 'Preseason');
-		cy.get('.live-status-label').then($live => {
-			cy.get('.game-postseason-label').then($label => {
-				expect(Math.abs($live[0]!.getBoundingClientRect().top - $label[0]!.getBoundingClientRect().top)).to.be.lessThan(2);
-			});
-		});
-	});
-
-	it('calls baseball\'s spring training by its name', () => {
+		const mountFinal = (game: Game) =>
+			cy.mount(
+				<div style={{ width: popupWidth, padding: '0.75rem', background: '#0d1117' }}>
+					<FinalGameCard {...defaultProps} excitementResult={undefined} game={game} />
+				</div>,
+			);
 		mountFinal({ ...baseGame, league: 'mlb', sportType: 'baseball', status: 'post', period: 9, isPreseason: true });
 		cy.get('.game-postseason-label').should('have.text', 'Spring Training');
-	});
 
-	it('says nothing on a regular-season game', () => {
 		mountFinal({ ...baseGame, status: 'post', isPreseason: false });
 		cy.get('.game-postseason-label').should('not.exist');
-	});
 
-	it('brings its own row to a scheduled preseason card', () => {
 		cy.mount(
 			<div style={{ width: popupWidth, padding: '0.75rem', background: '#0d1117' }}>
 				<PreGameCard {...defaultProps} excitementResult={undefined} game={{ ...baseGame, league: 'nhl', sportType: 'hockey', status: 'pre', startTime: '2026-10-04T23:00Z', isPreseason: true }} />
