@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The privacy notice catches up with the extension — 2026-12-12
+
+The privacy page now names what the extension keeps that it didn't before: rivals, the decoy page address, demo mode, league marks and schedules, muted tabs and dismissed tab suggestions. It also gains a paragraph saying a settings export goes only to a downloaded file. The synced-preferences sentence lists the identifying settings and sums up the rest, so a new toggle doesn't make the page stale again.
+
 ## Scores land from the opening roll without a jump — 2026-12-10
 
 Card scores are DM Sans on purpose now. `.game-score-value` asked for Geist, but `FlipScore` keeps its digits in an inner span that the reboot's `*` rule set to DM Sans, so the Box Score roll (which copies the score's font) rolled in Geist and snapped narrower when it handed over; Geist's wider digits also push three-digit scores into the crests. Component tests stub `FlipScore` as a plain span, so they had only ever measured Geist; `ui/flipScore.cy.tsx` checks the real one.
