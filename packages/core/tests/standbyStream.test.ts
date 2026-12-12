@@ -1,4 +1,4 @@
-import { computeStandbyStreamDecision, usableStandbyTabId } from '../utils/standbyStreamLogic';
+import { computeStandbyStreamDecision, usableStandbyTabId } from '../src/standbyStream';
 
 const makeScores = (...totals: number[]) => totals.map(total => ({ total }));
 
