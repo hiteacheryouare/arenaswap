@@ -11,6 +11,10 @@
 
 The home page's Standby Stream band is now a browser demo with video, in three acts: every game goes to commercial (one of three fake ads, each dressed like the real kind of ad it mocks, picked at random), to halftime, then into blowouts, and ArenaSwap cuts to a studio highlight show and back. The acts are authored data scored by the real `computePowerScore` and switched by the real `computeStandbyStreamDecision` (moved into `@arenaswap/core` for this), and each act's `holdTicks` sets how long the dead air plays before the cut, so run `npm run docs:validate-standby` after editing a beat. The studio clip is FOX's CC BY Whiparound with the set's logos painted out by fixed patches in `fetchHeroClips.sh`, which only hold because the camera is locked off for that window.
 
+## The website compares ArenaSwap with other ways to watch — 2026-12-12
+
+A new `/compare/` page, linked only from the footer, sets ArenaSwap next to YouTube TV Multiview, NFL RedZone, Apple TV multiview, DirecTV Multiview and flipping between games by hand, including the rows where the others win. Every yes, no and partial cell lives once in `apps/docs/src/components/compare/comparison.ts` while the locales hold only the words, so when a competitor changes, that file is the one to edit.
+
 ## The privacy notice catches up with the extension — 2026-12-12
 
 The privacy page now names what the extension keeps that it didn't before: rivals, the decoy page address, demo mode, league marks and schedules, muted tabs and dismissed tab suggestions. It also gains a paragraph saying a settings export goes only to a downloaded file. The synced-preferences sentence lists the identifying settings and sums up the rest, so a new toggle doesn't make the page stale again.
