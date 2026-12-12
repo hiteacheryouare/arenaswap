@@ -20,7 +20,9 @@
 		"licensesDescription": "ArenaSwapはISCライセンスのもとで配布されています。依存しているオープンソースソフトウェアと書体を、それぞれのライセンスとともにここに一覧しています。",
 		"notFoundTitle": "404 | ArenaSwap",
 		"notFoundDescription": "このページはスケジュールにありません。ArenaSwapに戻る。",
-		"releaseFeedTitle": "ArenaSwapのリリースノート"
+		"releaseFeedTitle": "ArenaSwapのリリースノート",
+		"compareTitle": "ArenaSwapとMultiview・RedZoneの比較 | ArenaSwap",
+		"compareDescription": "ArenaSwapを、YouTube TV Multiview、NFL RedZone、Apple TVとDirecTVのマルチビュー、手動のタブ切り替えと比較。それぞれの特徴と、どこが強いかをまとめました。"
 	},
 	"nav": {
 		"home": "ホーム",
@@ -80,6 +82,7 @@
 	"footer": {
 		"tagline": "スポーツファンによる、スポーツファンのためのプロダクト。",
 		"product": "プロダクト",
+		"compare": "比較",
 		"documentation": "ドキュメント",
 		"powerscorePackage": "PowerScoreパッケージ",
 		"releaseNotes": "リリースノート",
@@ -271,6 +274,75 @@
 				"a": "はい、GitHubで公開しています。PowerScoreアルゴリズムも含まれており、それ単体でnpmに公開されているため、拡張機能なしで試合を採点することもできます。"
 			}
 		]
+	},
+	"compare": {
+		"title": "ArenaSwapを比べてみる。",
+		"lede": "複数の試合を同時に追う方法はいくつかあります。YouTube TV、Apple TV、DirecTVのマルチビュー機能、NFL RedZone、そして自分でストリームを切り替える方法です。それぞれの得意なところを、ArenaSwapが答えではない場面も含めて紹介します。",
+		"tableLabel": "ArenaSwapと、複数の試合を観る他の方法との比較",
+		"yes": "あり",
+		"no": "なし",
+		"products": {
+			"arenaswap": "ArenaSwap",
+			"youtubeTv": "YouTube TV Multiview",
+			"redZone": "NFL RedZone",
+			"appleTv": "Apple TVのマルチビュー",
+			"directv": "DirecTV Multiview",
+			"diy": "手動"
+		},
+		"groups": {
+			"watching": {
+				"title": "どの試合が画面に出るか。",
+				"note": "ArenaSwapは{leagues}リーグから、試合のある日ならいつでも試合を選びます。RedZoneはプロデューサーと司会者で同じ役目を果たし、これは私たちには真似できませんが、対象はNFLの日曜午後だけです。"
+			},
+			"subscriptions": {
+				"title": "すでに払っているもの。",
+				"note": "他の多くは1つのサービスやパッケージの中だけで完結します。ArenaSwapは、すでに契約しているストリーム間を移動するので、新しく契約するものはありません。"
+			},
+			"preferences": {
+				"title": "気になるチーム。",
+				"note": "ArenaSwapに見てほしいものを伝えられます。応援するチーム、ライバル、切り替えの積極さ、対象にする大学のディビジョンやカンファレンスです。"
+			},
+			"where": {
+				"title": "料金と使える場所。",
+				"note": "ArenaSwapは無料のオープンソースで、パソコンのChrome、Firefox、Edgeで動きます。テレビで観るなら、ソファ向けに作られた他のサービスが向いています。"
+			}
+		},
+		"rows": {
+			"autoSwitch": "一番盛り上がっている試合に自動で切り替える",
+			"rates": "各試合の盛り上がりを評価する",
+			"sports": "複数の競技に対応",
+			"whenever": "試合のある日はいつでも使える",
+			"splitScreen": "1画面で複数の試合",
+			"backup": "盛り上がる試合がないときの予備ストリーム",
+			"host": "生放送の司会者が案内してくれる",
+			"existing": "すでに契約しているサービスを使う",
+			"mixServices": "異なるサービスの試合を組み合わせる",
+			"noNewSubscription": "新しい契約が不要",
+			"favorites": "応援チームを優先する",
+			"rivals": "負けてほしいライバルを選べる",
+			"tuning": "切り替えの頻度を自分で決められる",
+			"collegeDivisions": "大学のディビジョンとカンファレンスを選べる",
+			"free": "無料",
+			"openSource": "オープンソース",
+			"browser": "パソコンのブラウザで動く",
+			"tv": "テレビで使える"
+		},
+		"notes": {
+			"producerPicks": "プロデューサーが選択",
+			"leagueCount": "{leagues}リーグ",
+			"nflOnly": "NFLのみ",
+			"oneSportPerScreen": "1グリッド1競技",
+			"nflSundays": "NFLの日曜午後",
+			"upToEight": "最大8",
+			"upToFour": "最大4",
+			"studioShow": "Big Inning（任意）",
+			"ownChannels": "専用チャンネル",
+			"ownGames": "Appleの試合のみ",
+			"suggestions": "おすすめ表示",
+			"notAnApp": "アプリではない",
+			"appleTvOnly": "Apple TV 4K",
+			"plugIn": "パソコンをつなごう"
+		}
 	},
 	"about": {
 		"hero": {

@@ -20,7 +20,9 @@
 		"licensesDescription": "O ArenaSwap é distribuído sob a Licença ISC. O software de código aberto e as fontes dos quais ele depende estão listados aqui com a licença de cada um.",
 		"notFoundTitle": "404 | ArenaSwap",
 		"notFoundDescription": "Essa página não está na agenda. Volte para o ArenaSwap.",
-		"releaseFeedTitle": "Notas de versão do ArenaSwap"
+		"releaseFeedTitle": "Notas de versão do ArenaSwap",
+		"compareTitle": "Compare o ArenaSwap com Multiview e RedZone | ArenaSwap",
+		"compareDescription": "ArenaSwap ao lado do YouTube TV Multiview, do NFL RedZone, do multiview da Apple TV e da DirecTV, e de trocar de aba na mão: o que cada um faz e onde cada um se sai melhor."
 	},
 	"nav": {
 		"home": "Início",
@@ -80,6 +82,7 @@
 	"footer": {
 		"tagline": "Feito por fãs de esporte, para fãs de esporte.",
 		"product": "Produto",
+		"compare": "Comparação",
 		"documentation": "Documentação",
 		"powerscorePackage": "Pacote PowerScore",
 		"releaseNotes": "Notas de versão",
@@ -271,6 +274,75 @@
 				"a": "Sim, no GitHub, incluindo o algoritmo do PowerScore, que é publicado separadamente no npm para que você possa pontuar jogos mesmo sem a extensão."
 			}
 		]
+	},
+	"compare": {
+		"title": "Como o ArenaSwap se compara.",
+		"lede": "Há algumas formas de acompanhar mais de um jogo ao mesmo tempo: os recursos de multiview do YouTube TV, da Apple TV e da DirecTV, o NFL RedZone, ou trocar de transmissão por conta própria. Aqui está o que cada uma faz bem, inclusive onde o ArenaSwap não é a resposta.",
+		"tableLabel": "ArenaSwap comparado a outras formas de assistir a vários jogos",
+		"yes": "Sim",
+		"no": "Não",
+		"products": {
+			"arenaswap": "ArenaSwap",
+			"youtubeTv": "YouTube TV Multiview",
+			"redZone": "NFL RedZone",
+			"appleTv": "Apple TV multiview",
+			"directv": "DirecTV Multiview",
+			"diy": "Faça você mesmo"
+		},
+		"groups": {
+			"watching": {
+				"title": "Qual jogo aparece na sua tela.",
+				"note": "O ArenaSwap escolhe o jogo por você em {leagues} ligas, em qualquer dia que tenha jogo. O RedZone faz o mesmo trabalho com um produtor e um apresentador, algo que não conseguimos igualar, mas só para a NFL nas tardes de domingo."
+			},
+			"subscriptions": {
+				"title": "O que você já paga.",
+				"note": "A maioria dos outros fica dentro de um serviço ou pacote. O ArenaSwap troca entre as transmissões que você já tem, então não tem nada novo para assinar."
+			},
+			"preferences": {
+				"title": "Os times que importam para você.",
+				"note": "Você diz ao ArenaSwap quem acompanhar: seus times, seus rivais, o quanto ele se anima a trocar e quais divisões e conferências universitárias contam."
+			},
+			"where": {
+				"title": "Custo e onde funciona.",
+				"note": "O ArenaSwap é gratuito e de código aberto, e roda no Chrome, no Firefox e no Edge, no computador. Se você assiste na TV, os outros é que foram feitos para o sofá."
+			}
+		},
+		"rows": {
+			"autoSwitch": "Troca sozinho para o jogo mais emocionante",
+			"rates": "Mede o quanto cada jogo é emocionante",
+			"sports": "Cobre mais de um esporte",
+			"whenever": "Funciona em qualquer dia com jogos",
+			"splitScreen": "Vários jogos em uma tela",
+			"backup": "Transmissão reserva quando nada empolga",
+			"host": "Um apresentador ao vivo guia você",
+			"existing": "Usa os serviços que você já paga",
+			"mixServices": "Mistura jogos de serviços diferentes",
+			"noNewSubscription": "Sem nova assinatura",
+			"favorites": "Dá preferência aos seus times",
+			"rivals": "Deixa você escolher rivais para torcer contra",
+			"tuning": "Você define a frequência das trocas",
+			"collegeDivisions": "Você escolhe divisões e conferências universitárias",
+			"free": "Grátis",
+			"openSource": "Código aberto",
+			"browser": "Funciona no navegador do seu computador",
+			"tv": "Funciona na sua TV"
+		},
+		"notes": {
+			"producerPicks": "Um produtor escolhe",
+			"leagueCount": "{leagues} ligas",
+			"nflOnly": "Só NFL",
+			"oneSportPerScreen": "Um esporte por grade",
+			"nflSundays": "NFL, tardes de domingo",
+			"upToEight": "Até 8",
+			"upToFour": "Até 4",
+			"studioShow": "Big Inning, opcional",
+			"ownChannels": "Canais próprios",
+			"ownGames": "Só jogos da Apple",
+			"suggestions": "Sugestões",
+			"notAnApp": "Não é um app",
+			"appleTvOnly": "Apple TV 4K",
+			"plugIn": "Conecte seu computador"
+		}
 	},
 	"about": {
 		"hero": {

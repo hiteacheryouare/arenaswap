@@ -20,7 +20,9 @@
 		"licensesDescription": "ArenaSwap is distributed under the ISC License. The open-source software and typefaces upon which it depends are listed here with the license each carries.",
 		"notFoundTitle": "404 | ArenaSwap",
 		"notFoundDescription": "That page isn't on the schedule. Head back to ArenaSwap.",
-		"releaseFeedTitle": "ArenaSwap release notes"
+		"releaseFeedTitle": "ArenaSwap release notes",
+		"compareTitle": "Compare ArenaSwap to Multiview and RedZone | ArenaSwap",
+		"compareDescription": "ArenaSwap next to YouTube TV Multiview, NFL RedZone, Apple TV and DirecTV multiview, and flipping tabs by hand: what each does and where each one wins."
 	},
 	"nav": {
 		"home": "Home",
@@ -80,6 +82,7 @@
 	"footer": {
 		"tagline": "Built by sports fans, for sports fans.",
 		"product": "Product",
+		"compare": "Compare",
 		"documentation": "Documentation",
 		"powerscorePackage": "PowerScore package",
 		"releaseNotes": "Release notes",
@@ -271,6 +274,75 @@
 				"a": "Yes, on GitHub, including the PowerScore algorithm, which is published on npm on its own so you can score games without the extension."
 			}
 		]
+	},
+	"compare": {
+		"title": "How ArenaSwap Compares.",
+		"lede": "There are a few ways to follow more than one game at a time: the multiview features on YouTube TV, Apple TV and DirecTV, NFL RedZone, or flipping between streams yourself. Here's what each one does well, including where ArenaSwap isn't the answer.",
+		"tableLabel": "ArenaSwap compared with other ways to watch several games",
+		"yes": "Yes",
+		"no": "No",
+		"products": {
+			"arenaswap": "ArenaSwap",
+			"youtubeTv": "YouTube TV Multiview",
+			"redZone": "NFL RedZone",
+			"appleTv": "Apple TV multiview",
+			"directv": "DirecTV Multiview",
+			"diy": "Doing it yourself"
+		},
+		"groups": {
+			"watching": {
+				"title": "Which Game Is on Your Screen.",
+				"note": "ArenaSwap picks the game for you in {leagues} leagues, any day there's one on. RedZone does the same job with a producer and a host, which we can't match, but only for the NFL on Sunday afternoons."
+			},
+			"subscriptions": {
+				"title": "What You Already Pay For.",
+				"note": "Most of the others stay inside one service or package. ArenaSwap moves between the streams you already have, so there's nothing new to subscribe to."
+			},
+			"preferences": {
+				"title": "The Teams You Care About.",
+				"note": "You tell ArenaSwap who to look out for: your teams, your rivals, how eager it is to switch and which college divisions and conferences count."
+			},
+			"where": {
+				"title": "Cost and Where It Works.",
+				"note": "ArenaSwap is free and open source, and it runs in Chrome, Firefox and Edge on a computer. If you watch on a TV, the others are the ones built for the couch."
+			}
+		},
+		"rows": {
+			"autoSwitch": "Switches to the most exciting game on its own",
+			"rates": "Rates how exciting each game is",
+			"sports": "Covers more than one sport",
+			"whenever": "Works any day games are on",
+			"splitScreen": "Several games on one screen",
+			"backup": "Backup stream when nothing is exciting",
+			"host": "A live host talks you through it",
+			"existing": "Uses the services you already pay for",
+			"mixServices": "Mixes games from different services",
+			"noNewSubscription": "No new subscription",
+			"favorites": "Favors your teams",
+			"rivals": "Lets you pick rivals to root against",
+			"tuning": "You set how often it switches",
+			"collegeDivisions": "You pick college divisions and conferences",
+			"free": "Free",
+			"openSource": "Open source",
+			"browser": "Works in your computer's browser",
+			"tv": "Works on your TV"
+		},
+		"notes": {
+			"producerPicks": "A producer picks",
+			"leagueCount": "{leagues} leagues",
+			"nflOnly": "NFL only",
+			"oneSportPerScreen": "One sport per grid",
+			"nflSundays": "NFL Sunday afternoons",
+			"upToEight": "Up to 8",
+			"upToFour": "Up to 4",
+			"studioShow": "Big Inning, optional",
+			"ownChannels": "Its own channels",
+			"ownGames": "Apple's games only",
+			"suggestions": "Suggested picks",
+			"notAnApp": "Not an app",
+			"appleTvOnly": "Apple TV 4K",
+			"plugIn": "Plug in your computer"
+		}
 	},
 	"about": {
 		"hero": {

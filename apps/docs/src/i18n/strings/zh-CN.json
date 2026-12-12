@@ -20,7 +20,9 @@
 		"licensesDescription": "ArenaSwap 依据 ISC 许可分发。此处列出了其所依赖的开源软件与字体，并附有各自的许可协议。",
 		"notFoundTitle": "404 | ArenaSwap",
 		"notFoundDescription": "该页面不在赛程表上。返回 ArenaSwap。",
-		"releaseFeedTitle": "ArenaSwap 更新日志"
+		"releaseFeedTitle": "ArenaSwap 更新日志",
+		"compareTitle": "ArenaSwap 与 Multiview、RedZone 对比 | ArenaSwap",
+		"compareDescription": "把 ArenaSwap 与 YouTube TV Multiview、NFL RedZone、Apple TV 和 DirecTV 多画面，以及手动切换标签页放在一起比较：各自能做什么，又各自强在哪里。"
 	},
 	"nav": {
 		"home": "首页",
@@ -80,6 +82,7 @@
 	"footer": {
 		"tagline": "由体育迷打造，为体育迷服务。",
 		"product": "产品",
+		"compare": "对比",
 		"documentation": "文档",
 		"powerscorePackage": "PowerScore 包",
 		"releaseNotes": "更新日志",
@@ -271,6 +274,75 @@
 				"a": "是的，公开在 GitHub 上，其中包括 PowerScore 算法。该算法也单独发布在 npm 上，因此您即使不使用扩展程序，也可以为比赛评分。"
 			}
 		]
+	},
+	"compare": {
+		"title": "ArenaSwap 与其他方式对比。",
+		"lede": "同时关注多场比赛有几种办法：YouTube TV、Apple TV 和 DirecTV 的多画面功能，NFL RedZone，或者自己在各个直播流之间来回切换。下面是各自擅长什么，包括 ArenaSwap 不是最佳答案的地方。",
+		"tableLabel": "ArenaSwap 与其他观看多场比赛方式的对比",
+		"yes": "是",
+		"no": "否",
+		"products": {
+			"arenaswap": "ArenaSwap",
+			"youtubeTv": "YouTube TV Multiview",
+			"redZone": "NFL RedZone",
+			"appleTv": "Apple TV 多画面",
+			"directv": "DirecTV Multiview",
+			"diy": "自己动手"
+		},
+		"groups": {
+			"watching": {
+				"title": "屏幕上放哪场比赛。",
+				"note": "ArenaSwap 会在 {leagues} 个联赛中替您选好比赛，只要当天有比赛就行。RedZone 靠制作人和主持人做同样的事，这一点我们比不了，但它只覆盖周日下午的 NFL。"
+			},
+			"subscriptions": {
+				"title": "您已经在付的费用。",
+				"note": "其他方案大多只在一个服务或套餐内运作。ArenaSwap 在您已有的直播流之间切换，所以不用再订阅新的。"
+			},
+			"preferences": {
+				"title": "您关心的球队。",
+				"note": "您可以告诉 ArenaSwap 该盯着谁：您的球队、您的宿敌、切换有多积极，以及计入哪些大学联赛级别和联盟。"
+			},
+			"where": {
+				"title": "费用与适用环境。",
+				"note": "ArenaSwap 免费且开源，可在电脑上的 Chrome、Firefox 和 Edge 中运行。如果您用电视观看，其他几个才是为沙发准备的。"
+			}
+		},
+		"rows": {
+			"autoSwitch": "自动切换到最精彩的比赛",
+			"rates": "为每场比赛的精彩程度打分",
+			"sports": "覆盖不止一种运动",
+			"whenever": "有比赛的日子随时可用",
+			"splitScreen": "一个屏幕显示多场比赛",
+			"backup": "没有精彩比赛时的备用直播流",
+			"host": "有真人主持人现场讲解",
+			"existing": "使用您已订阅的服务",
+			"mixServices": "混合来自不同服务的比赛",
+			"noNewSubscription": "无需新订阅",
+			"favorites": "优先您的球队",
+			"rivals": "可选择希望其落败的宿敌",
+			"tuning": "由您设定切换频率",
+			"collegeDivisions": "可选择大学联赛级别和联盟",
+			"free": "免费",
+			"openSource": "开源",
+			"browser": "在电脑浏览器中运行",
+			"tv": "可在电视上使用"
+		},
+		"notes": {
+			"producerPicks": "由制作人挑选",
+			"leagueCount": "{leagues} 个联赛",
+			"nflOnly": "仅限 NFL",
+			"oneSportPerScreen": "每个画面一种运动",
+			"nflSundays": "周日下午的 NFL",
+			"upToEight": "最多 8 个",
+			"upToFour": "最多 4 个",
+			"studioShow": "Big Inning，可选",
+			"ownChannels": "自有频道",
+			"ownGames": "仅限 Apple 的比赛",
+			"suggestions": "推荐比赛",
+			"notAnApp": "不是应用",
+			"appleTvOnly": "Apple TV 4K",
+			"plugIn": "连上你的电脑"
+		}
 	},
 	"about": {
 		"hero": {

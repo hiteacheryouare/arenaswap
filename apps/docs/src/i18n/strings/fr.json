@@ -20,7 +20,9 @@
 		"licensesDescription": "ArenaSwap est distribué sous la licence ISC. Les logiciels open source et les polices dont il dépend sont listés ici avec la licence de chacun.",
 		"notFoundTitle": "404 | ArenaSwap",
 		"notFoundDescription": "Cette page n'est pas au calendrier. Retourne sur ArenaSwap.",
-		"releaseFeedTitle": "Notes de version d'ArenaSwap"
+		"releaseFeedTitle": "Notes de version d'ArenaSwap",
+		"compareTitle": "Compare ArenaSwap à Multiview et RedZone | ArenaSwap",
+		"compareDescription": "ArenaSwap face à YouTube TV Multiview, NFL RedZone, le multiview d'Apple TV et de DirecTV, et le changement d'onglet à la main : ce que fait chacun et où chacun l'emporte."
 	},
 	"nav": {
 		"home": "Accueil",
@@ -80,6 +82,7 @@
 	"footer": {
 		"tagline": "Construit par des fans de sport, pour des fans de sport.",
 		"product": "Produit",
+		"compare": "Comparatif",
 		"documentation": "Documentation",
 		"powerscorePackage": "Paquet PowerScore",
 		"releaseNotes": "Notes de version",
@@ -271,6 +274,75 @@
 				"a": "Oui, sur GitHub, y compris l'algorithme PowerScore, publié séparément sur npm pour que tu puisses noter des matchs sans l'extension."
 			}
 		]
+	},
+	"compare": {
+		"title": "ArenaSwap face aux autres.",
+		"lede": "Il existe plusieurs façons de suivre plus d'un match à la fois : les fonctions multiview de YouTube TV, d'Apple TV et de DirecTV, NFL RedZone, ou jongler toi-même entre les flux. Voici ce que chacune fait bien, y compris là où ArenaSwap n'est pas la réponse.",
+		"tableLabel": "ArenaSwap comparé aux autres façons de regarder plusieurs matchs",
+		"yes": "Oui",
+		"no": "Non",
+		"products": {
+			"arenaswap": "ArenaSwap",
+			"youtubeTv": "YouTube TV Multiview",
+			"redZone": "NFL RedZone",
+			"appleTv": "Apple TV multiview",
+			"directv": "DirecTV Multiview",
+			"diy": "Tout faire à la main"
+		},
+		"groups": {
+			"watching": {
+				"title": "Quel match est à l'écran.",
+				"note": "ArenaSwap choisit le match à ta place dans {leagues} ligues, tous les jours où il y en a un. RedZone fait le même travail avec un producteur et un animateur, ce qu'on ne peut pas égaler, mais seulement pour la NFL le dimanche après-midi."
+			},
+			"subscriptions": {
+				"title": "Ce que tu paies déjà.",
+				"note": "La plupart des autres restent dans un seul service ou une seule offre. ArenaSwap passe d'un flux que tu as déjà à l'autre, donc rien de nouveau à souscrire."
+			},
+			"preferences": {
+				"title": "Les équipes qui comptent pour toi.",
+				"note": "Tu dis à ArenaSwap qui surveiller : tes équipes, tes rivaux, son empressement à changer et les divisions et conférences universitaires qui comptent."
+			},
+			"where": {
+				"title": "Prix et compatibilité.",
+				"note": "ArenaSwap est gratuit et open source, et fonctionne dans Chrome, Firefox et Edge sur ordinateur. Si tu regardes sur une télé, les autres sont conçues pour le canapé."
+			}
+		},
+		"rows": {
+			"autoSwitch": "Passe tout seul au match le plus palpitant",
+			"rates": "Note à quel point chaque match est palpitant",
+			"sports": "Couvre plus d'un sport",
+			"whenever": "Marche tous les jours de match",
+			"splitScreen": "Plusieurs matchs sur un écran",
+			"backup": "Flux de secours quand rien n'est palpitant",
+			"host": "Un animateur en direct te guide",
+			"existing": "Utilise les services que tu paies déjà",
+			"mixServices": "Mélange des matchs de services différents",
+			"noNewSubscription": "Aucun nouvel abonnement",
+			"favorites": "Favorise tes équipes",
+			"rivals": "Te laisse choisir des rivaux à voir perdre",
+			"tuning": "Tu règles la fréquence des changements",
+			"collegeDivisions": "Tu choisis divisions et conférences universitaires",
+			"free": "Gratuit",
+			"openSource": "Open source",
+			"browser": "Marche dans le navigateur de ton ordinateur",
+			"tv": "Marche sur ta télé"
+		},
+		"notes": {
+			"producerPicks": "Un producteur choisit",
+			"leagueCount": "{leagues} ligues",
+			"nflOnly": "NFL uniquement",
+			"oneSportPerScreen": "Un sport par grille",
+			"nflSundays": "NFL, dimanche après-midi",
+			"upToEight": "Jusqu'à 8",
+			"upToFour": "Jusqu'à 4",
+			"studioShow": "Big Inning, en option",
+			"ownChannels": "Ses propres chaînes",
+			"ownGames": "Matchs d'Apple seulement",
+			"suggestions": "Suggestions",
+			"notAnApp": "Pas une appli",
+			"appleTvOnly": "Apple TV 4K",
+			"plugIn": "Branche ton ordinateur"
+		}
 	},
 	"about": {
 		"hero": {

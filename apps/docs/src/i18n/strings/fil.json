@@ -20,7 +20,9 @@
 		"licensesDescription": "Ipinapamahagi ang ArenaSwap sa ilalim ng ISC License. Nakalista dito ang open-source software at typeface na kinadedepende nito, kasama ang lisensyang taglay ng bawat isa.",
 		"notFoundTitle": "404 | ArenaSwap",
 		"notFoundDescription": "Wala sa schedule ang page na ito. Bumalik sa ArenaSwap.",
-		"releaseFeedTitle": "Mga release note ng ArenaSwap"
+		"releaseFeedTitle": "Mga release note ng ArenaSwap",
+		"compareTitle": "Ihambing ang ArenaSwap sa Multiview at RedZone | ArenaSwap",
+		"compareDescription": "Ang ArenaSwap katabi ng YouTube TV Multiview, NFL RedZone, multiview ng Apple TV at DirecTV, at ang mano-manong paglipat ng tab: ano ang ginagawa ng bawat isa at saan nananalo ang bawat isa."
 	},
 	"nav": {
 		"home": "Home",
@@ -80,6 +82,7 @@
 	"footer": {
 		"tagline": "Ginawa ng mga sports fan, para sa mga sports fan.",
 		"product": "Produkto",
+		"compare": "Paghahambing",
 		"documentation": "Dokumentasyon",
 		"powerscorePackage": "PowerScore package",
 		"releaseNotes": "Mga Release Note",
@@ -271,6 +274,75 @@
 				"a": "Oo, nasa GitHub, kasama ang PowerScore algorithm, na hiwalay na na-publish sa npm para makapag-score ka ng mga laro kahit walang extension."
 			}
 		]
+	},
+	"compare": {
+		"title": "ArenaSwap Kumpara sa Iba.",
+		"lede": "May ilang paraan para sundan ang higit sa isang laro nang sabay: ang mga multiview feature ng YouTube TV, Apple TV at DirecTV, ang NFL RedZone, o ikaw mismo ang lilipat-lipat ng stream. Narito kung ano ang mahusay sa bawat isa, pati kung saan hindi ang ArenaSwap ang sagot.",
+		"tableLabel": "Paghahambing ng ArenaSwap sa iba pang paraan ng panonood ng maraming laro",
+		"yes": "Oo",
+		"no": "Hindi",
+		"products": {
+			"arenaswap": "ArenaSwap",
+			"youtubeTv": "YouTube TV Multiview",
+			"redZone": "NFL RedZone",
+			"appleTv": "Apple TV multiview",
+			"directv": "DirecTV Multiview",
+			"diy": "Mano-mano"
+		},
+		"groups": {
+			"watching": {
+				"title": "Aling Laro ang Nasa Screen Mo.",
+				"note": "Ang ArenaSwap ang pumipili ng laro para sa iyo sa {leagues} liga, sa anumang araw na may laro. Ganito rin ang trabaho ng RedZone gamit ang producer at host, na hindi namin matatapatan, pero para lang sa NFL tuwing Linggo ng hapon."
+			},
+			"subscriptions": {
+				"title": "Ang Binabayaran Mo Na.",
+				"note": "Karamihan sa iba ay nasa loob lang ng isang service o package. Lumilipat ang ArenaSwap sa mga stream na meron ka na, kaya walang bagong kailangang i-subscribe."
+			},
+			"preferences": {
+				"title": "Ang mga Team na Mahalaga sa Iyo.",
+				"note": "Sinasabi mo sa ArenaSwap kung sino ang babantayan: ang mga team mo, ang mga rival mo, gaano ito kabilis lumipat, at kung aling mga college division at conference ang bibilangin."
+			},
+			"where": {
+				"title": "Gastos at Kung Saan Gumagana.",
+				"note": "Libre at open source ang ArenaSwap, at gumagana ito sa Chrome, Firefox at Edge sa computer. Kung sa TV ka nanonood, ang iba ang gawa para sa sofa."
+			}
+		},
+		"rows": {
+			"autoSwitch": "Kusang lumilipat sa pinaka-exciting na laro",
+			"rates": "Sinusukat kung gaano ka-exciting ang bawat laro",
+			"sports": "Sakop ang higit sa isang sport",
+			"whenever": "Gumagana sa anumang araw na may laro",
+			"splitScreen": "Maraming laro sa iisang screen",
+			"backup": "Backup na stream kapag walang exciting",
+			"host": "May live na host na gumagabay sa iyo",
+			"existing": "Gamit ang mga service na binabayaran mo na",
+			"mixServices": "Pinaghahalo ang mga laro mula sa iba't ibang service",
+			"noNewSubscription": "Walang bagong subscription",
+			"favorites": "Pinapaboran ang mga team mo",
+			"rivals": "Puwede kang pumili ng mga rival na gusto mong matalo",
+			"tuning": "Ikaw ang magtatakda kung gaano kadalas lumipat",
+			"collegeDivisions": "Ikaw ang pipili ng mga college division at conference",
+			"free": "Libre",
+			"openSource": "Open source",
+			"browser": "Gumagana sa browser ng computer mo",
+			"tv": "Gumagana sa TV mo"
+		},
+		"notes": {
+			"producerPicks": "Producer ang pumipili",
+			"leagueCount": "{leagues} liga",
+			"nflOnly": "NFL lang",
+			"oneSportPerScreen": "Isang sport bawat grid",
+			"nflSundays": "NFL tuwing Linggo ng hapon",
+			"upToEight": "Hanggang 8",
+			"upToFour": "Hanggang 4",
+			"studioShow": "Big Inning, opsyonal",
+			"ownChannels": "Sariling mga channel",
+			"ownGames": "Mga laro lang ng Apple",
+			"suggestions": "Mga suhestiyon",
+			"notAnApp": "Hindi app",
+			"appleTvOnly": "Apple TV 4K",
+			"plugIn": "Isaksak ang computer mo"
+		}
 	},
 	"about": {
 		"hero": {
