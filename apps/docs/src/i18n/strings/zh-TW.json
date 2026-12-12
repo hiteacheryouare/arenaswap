@@ -200,11 +200,43 @@
 		},
 		"standby": {
 			"title": "沒有精彩比賽？有我們在。",
-			"copy": "當所有比賽都低於你設定的 PowerScore 時，ArenaSwap 會切換到你指定的分頁，例如賽前節目或精華串流。",
-			"threshold": "低於 {score} 時進入 Standby",
-			"onStandby": "正在你的 Standby 分頁",
-			"backToGame": "回到比賽",
-			"label": "三場比賽跌破 Standby Stream 的分數線。ArenaSwap 切到你的 Standby 分頁，接著回到升過分數線的那場比賽。"
+			"copy": "把 Standby Stream 指向精華節目、賽前節目或輪播多場比賽的頻道，遇到廣告、中場休息和一面倒的比賽時，ArenaSwap 會帶你過去，等有比賽打得火熱再帶你回來。",
+			"browserLabel": "開著三場比賽和一檔精華節目、ArenaSwap 正在運作的瀏覽器",
+			"tabTitle": "精華",
+			"captionWatching": "你正在觀看 {game}。",
+			"captionCommercial": "所有比賽都在播廣告。ArenaSwap 已將你從 {game} 切換到 {tab}。",
+			"captionHalftime": "所有比賽都在中場休息。ArenaSwap 已將你從 {game} 切換到 {tab}。",
+			"captionBlowout": "所有比賽都是一面倒。ArenaSwap 已將你從 {game} 切換到 {tab}。",
+			"captionBack": "{game} 打得火熱了。ArenaSwap 已將你從 {tab} 切回 {game}。",
+			"ads": {
+				"betting": {
+					"label": "一則吵鬧誇張的投注網站假廣告。",
+					"card1": "立即註冊！！！",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "免費* 獎金* 全都有*",
+					"fine": "*條款堆成山"
+				},
+				"tickets": {
+					"label": "一則在體育場外販售臨時票券的假廣告。",
+					"card1": "票券。臨場現買。",
+					"card2": "DEAL GUY TICKETS",
+					"card3": "一個人。有水。",
+					"fine": "只收現金。別問。"
+				},
+				"fluid": {
+					"label": "一則重型皮卡方向燈液的假廣告。",
+					"card1": "方向燈太慢？",
+					"card2": "TORQUE-ALL HD",
+					"card3": "給大如心事的皮卡用的方向燈液。",
+					"fine": "重型。非常重。"
+				},
+				"arenaswap": {
+					"label": "一則 ArenaSwap 廣告，在比賽播廣告時顯示。",
+					"card1": "看膩這則廣告了？",
+					"card2": "ArenaSwap",
+					"card3": "馬上回來。"
+				}
+			}
 		},
 		"free": {
 			"title": "免費。私密。開源。",

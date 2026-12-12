@@ -200,11 +200,43 @@
 		},
 		"standby": {
 			"title": "盛り上がる試合がない？ お任せを。",
-			"copy": "すべての試合が設定したPowerScoreを下回ると、ArenaSwapは試合前番組やハイライト配信など、選んだタブに切り替えます。",
-			"threshold": "{score}未満でStandby",
-			"onStandby": "スタンバイタブを表示中",
-			"backToGame": "試合に戻る",
-			"label": "3試合がStandby Streamのラインを下回る。ArenaSwapはスタンバイタブに移り、ラインを超えた試合へ戻ります。"
+			"copy": "Standby Streamには、ハイライト番組や試合前番組、試合を次々に回るチャンネルを設定できます。CM中、ハーフタイム、大差の試合ではArenaSwapがそこへ切り替え、試合が盛り上がったら元に戻します。",
+			"browserLabel": "3試合とハイライト番組を開いたブラウザで、ArenaSwapが動作中",
+			"tabTitle": "ハイライト",
+			"captionWatching": "{game}を視聴中です。",
+			"captionCommercial": "全試合がCM中です。ArenaSwapが{game}から{tab}に切り替えました。",
+			"captionHalftime": "全試合がハーフタイムです。ArenaSwapが{game}から{tab}に切り替えました。",
+			"captionBlowout": "全試合が大差の展開です。ArenaSwapが{game}から{tab}に切り替えました。",
+			"captionBack": "{game}が盛り上がってきました。ArenaSwapが{tab}から{game}に戻しました。",
+			"ads": {
+				"betting": {
+					"label": "派手で大げさなベッティングサイトの偽広告。",
+					"card1": "今すぐ登録！！！",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "無料*ボーナス*なんでも*",
+					"fine": "*規約は山のよう"
+				},
+				"tickets": {
+					"label": "スタジアムの外で売られる直前チケットの偽広告。",
+					"card1": "チケット。直前OK。",
+					"card2": "DEAL GUY TICKETS",
+					"card3": "男が一人。水あり。",
+					"fine": "現金のみ。詮索無用。"
+				},
+				"fluid": {
+					"label": "大型ピックアップトラック向けウインカー液の偽広告。",
+					"card1": "ウインカーが遅い？",
+					"card2": "TORQUE-ALL HD",
+					"card3": "気持ちくらいデカいトラック用ウインカー液。",
+					"fine": "ヘビーデューティー。かなり重い。"
+				},
+				"arenaswap": {
+					"label": "試合がCM中に表示されるArenaSwapの広告。",
+					"card1": "このCM、飽きた？",
+					"card2": "ArenaSwap",
+					"card3": "すぐ戻ります。"
+				}
+			}
 		},
 		"free": {
 			"title": "無料。プライベート。オープン。",

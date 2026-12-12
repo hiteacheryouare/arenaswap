@@ -200,11 +200,43 @@
 		},
 		"standby": {
 			"title": "Nothing Exciting? We've Got You Covered.",
-			"copy": "When every game drops below the PowerScore you set, ArenaSwap switches to a tab you choose, like a pregame show or a highlights feed.",
-			"threshold": "Standby below {score}",
-			"onStandby": "On your standby tab",
-			"backToGame": "Back to the game",
-			"label": "Three games drop below the Standby Stream line. ArenaSwap moves to your standby tab, then back to the game that climbs over it."
+			"copy": "Point your Standby Stream at a highlight show, a pregame show or a whip-around channel, and ArenaSwap takes you there for commercials, halftime and blowouts, then back when a game heats up.",
+			"browserLabel": "A browser with three games and a highlight show open, and ArenaSwap running",
+			"tabTitle": "Highlights",
+			"captionWatching": "You are watching {game}.",
+			"captionCommercial": "Every game is on commercial. ArenaSwap moved you from {game} to {tab}.",
+			"captionHalftime": "Every game is at halftime. ArenaSwap moved you from {game} to {tab}.",
+			"captionBlowout": "Every game is a blowout. ArenaSwap moved you from {game} to {tab}.",
+			"captionBack": "{game} is heating up. ArenaSwap moved you from {tab} back to {game}.",
+			"ads": {
+				"betting": {
+					"label": "A fake ad for a loud, over-the-top betting website.",
+					"card1": "SIGN UP NOW!!!",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "FREE* BONUS* EVERYTHING*",
+					"fine": "*terms are a mountain"
+				},
+				"tickets": {
+					"label": "A fake ad for last-minute tickets sold outside a stadium.",
+					"card1": "Tickets. Last minute.",
+					"card2": "DEAL GUY TICKETS",
+					"card3": "A guy. Has water.",
+					"fine": "Cash. Don't ask."
+				},
+				"fluid": {
+					"label": "A fake ad for blinker fluid for heavy-duty pickup trucks.",
+					"card1": "Slow blinker?",
+					"card2": "TORQUE-ALL HD",
+					"card3": "Blinker fluid for trucks the size of feelings.",
+					"fine": "Heavy duty. Very heavy."
+				},
+				"arenaswap": {
+					"label": "An ArenaSwap ad, shown while a game is on commercial.",
+					"card1": "Bored of this ad?",
+					"card2": "ArenaSwap",
+					"card3": "Back in a moment."
+				}
+			}
 		},
 		"free": {
 			"title": "Free. Private. Open.",

@@ -33,7 +33,8 @@
 		"film:render": "npm run render -w @arenaswap/film --",
 		"film:extract": "npm run extract -w @arenaswap/film --",
 		"film:pregame": "npm run pregame -w @arenaswap/film --",
-		"docs:validate-hero": "rolldown scripts/docs/validateHeroTimeline.ts --platform=node --file=scripts/docs/validateHeroTimeline.cjs --format=cjs --log-level=silent && node scripts/docs/validateHeroTimeline.cjs"
+		"docs:validate-hero": "rolldown scripts/docs/validateHeroTimeline.ts --platform=node --file=scripts/docs/validateHeroTimeline.cjs --format=cjs --log-level=silent && node scripts/docs/validateHeroTimeline.cjs",
+		"docs:validate-standby": "rolldown scripts/docs/validateStandbyTimeline.ts --platform=node --file=scripts/docs/validateStandbyTimeline.cjs --format=cjs --log-level=silent && node scripts/docs/validateStandbyTimeline.cjs"
 	},
 	"devDependencies": {
 		"@latticeandcompany/lattice": "2.0.0",

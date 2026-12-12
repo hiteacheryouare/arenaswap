@@ -200,11 +200,43 @@
 		},
 		"standby": {
 			"title": "볼 만한 경기가 없나요? 저희가 챙길게요.",
-			"copy": "모든 경기가 설정한 PowerScore 아래로 떨어지면 ArenaSwap이 경기 전 방송이나 하이라이트 피드 같은 지정한 탭으로 전환해요.",
-			"threshold": "{score} 미만이면 Standby",
-			"onStandby": "대기 탭 보는 중",
-			"backToGame": "경기로 돌아가기",
-			"label": "경기 세 개가 Standby Stream 기준선 아래로 떨어져요. ArenaSwap이 대기 탭으로 이동했다가, 기준선을 넘어서는 경기로 다시 돌아가요."
+			"copy": "Standby Stream을 하이라이트 방송이나 경기 전 방송, 경기를 돌아가며 보여 주는 채널로 지정해 두면, 광고 시간과 하프타임, 일방적인 경기에서는 ArenaSwap이 그 탭으로 이동했다가 경기가 달아오르면 다시 돌려놔요.",
+			"browserLabel": "경기 세 개와 하이라이트 방송이 열려 있고 ArenaSwap이 실행 중인 브라우저",
+			"tabTitle": "하이라이트",
+			"captionWatching": "{game} 경기를 보고 있어요.",
+			"captionCommercial": "모든 경기가 광고 중이에요. ArenaSwap이 {game}에서 {tab} 쪽으로 옮겼어요.",
+			"captionHalftime": "모든 경기가 하프타임이에요. ArenaSwap이 {game}에서 {tab} 쪽으로 옮겼어요.",
+			"captionBlowout": "모든 경기가 일방적이에요. ArenaSwap이 {game}에서 {tab} 쪽으로 옮겼어요.",
+			"captionBack": "{game} 경기가 달아오르고 있어요. ArenaSwap이 {tab}에서 {game} 쪽으로 돌아왔어요.",
+			"ads": {
+				"betting": {
+					"label": "요란하고 과장된 베팅 사이트의 가짜 광고예요.",
+					"card1": "지금 가입하세요!!!",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "무료* 보너스* 전부*",
+					"fine": "*약관이 산더미"
+				},
+				"tickets": {
+					"label": "경기장 앞에서 파는 직전 티켓의 가짜 광고예요.",
+					"card1": "티켓. 직전 판매.",
+					"card2": "DEAL GUY TICKETS",
+					"card3": "아저씨 한 명. 물 있음.",
+					"fine": "현금만. 묻지 마세요."
+				},
+				"fluid": {
+					"label": "대형 픽업트럭용 깜빡이액의 가짜 광고예요.",
+					"card1": "깜빡이가 느려요?",
+					"card2": "TORQUE-ALL HD",
+					"card3": "감정만큼 큰 트럭용 깜빡이액.",
+					"fine": "중장비급. 아주 무거움."
+				},
+				"arenaswap": {
+					"label": "경기가 광고 중일 때 나오는 ArenaSwap 광고예요.",
+					"card1": "이 광고 지겹죠?",
+					"card2": "ArenaSwap",
+					"card3": "잠시 후 돌아와요."
+				}
+			}
 		},
 		"free": {
 			"title": "무료. 비공개. 오픈소스.",

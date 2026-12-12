@@ -200,11 +200,43 @@
 		},
 		"standby": {
 			"title": "没有精彩比赛？有我们在。",
-			"copy": "当所有比赛都低于您设定的 PowerScore 时，ArenaSwap 会切换到您指定的标签页，比如赛前节目或集锦直播。",
-			"threshold": "低于 {score} 时进入 Standby",
-			"onStandby": "正在您的 Standby 标签页",
-			"backToGame": "回到比赛",
-			"label": "三场比赛跌破 Standby Stream 的分数线。ArenaSwap 切到您的 Standby 标签页，随后回到升过分数线的那场比赛。"
+			"copy": "把 Standby Stream 指向集锦节目、赛前节目或轮播多场比赛的频道，遇到广告、中场休息和一边倒的比赛时，ArenaSwap 会带您过去，等有比赛打得火热再带您回来。",
+			"browserLabel": "打开了三场比赛和一档集锦节目、并运行着 ArenaSwap 的浏览器",
+			"tabTitle": "集锦",
+			"captionWatching": "您正在观看 {game}。",
+			"captionCommercial": "所有比赛都在播广告。ArenaSwap 已将您从 {game} 切换到 {tab}。",
+			"captionHalftime": "所有比赛都在中场休息。ArenaSwap 已将您从 {game} 切换到 {tab}。",
+			"captionBlowout": "所有比赛都是一边倒。ArenaSwap 已将您从 {game} 切换到 {tab}。",
+			"captionBack": "{game} 打得火热了。ArenaSwap 已将您从 {tab} 切回 {game}。",
+			"ads": {
+				"betting": {
+					"label": "一则吵闹夸张的博彩网站假广告。",
+					"card1": "立即注册！！！",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "免费* 奖金* 全都有*",
+					"fine": "*条款堆成山"
+				},
+				"tickets": {
+					"label": "一则在体育场外售卖临时门票的假广告。",
+					"card1": "门票。临场现买。",
+					"card2": "DEAL GUY TICKETS",
+					"card3": "一个人。有水。",
+					"fine": "只收现金。别问。"
+				},
+				"fluid": {
+					"label": "一则重型皮卡转向灯液的假广告。",
+					"card1": "转向灯太慢？",
+					"card2": "TORQUE-ALL HD",
+					"card3": "给大得像心事的皮卡用的转向灯液。",
+					"fine": "重型。非常重。"
+				},
+				"arenaswap": {
+					"label": "一则 ArenaSwap 的广告，在比赛播广告时显示。",
+					"card1": "看腻这条广告了？",
+					"card2": "ArenaSwap",
+					"card3": "马上回来。"
+				}
+			}
 		},
 		"free": {
 			"title": "免费。私密。开源。",

@@ -200,11 +200,43 @@
 		},
 		"standby": {
 			"title": "Niente di emozionante? Ci pensiamo noi.",
-			"copy": "Quando ogni partita scende sotto il PowerScore che hai impostato, ArenaSwap passa a una scheda a tua scelta, come un pre-partita o un feed di highlight.",
-			"threshold": "Standby sotto {score}",
-			"onStandby": "Sulla tua scheda di standby",
-			"backToGame": "Torna alla partita",
-			"label": "Tre partite scendono sotto la linea di Standby Stream. ArenaSwap passa alla tua scheda di standby, poi torna alla partita che la supera."
+			"copy": "Punta il tuo Standby Stream su un programma di highlight, un pre-partita o un canale che salta da una partita all'altra, e ArenaSwap ti porta lì durante la pubblicità, l'intervallo e le partite a senso unico, poi ti riporta indietro quando una partita si scalda.",
+			"browserLabel": "Un browser con tre partite e un programma di highlight aperti, con ArenaSwap in funzione",
+			"tabTitle": "Highlight",
+			"captionWatching": "Stai guardando {game}.",
+			"captionCommercial": "Tutte le partite sono in pubblicità. ArenaSwap ti ha fatto passare da {game} a {tab}.",
+			"captionHalftime": "Tutte le partite sono all'intervallo. ArenaSwap ti ha fatto passare da {game} a {tab}.",
+			"captionBlowout": "Tutte le partite sono a senso unico. ArenaSwap ti ha fatto passare da {game} a {tab}.",
+			"captionBack": "{game} si sta scaldando. ArenaSwap ti ha fatto tornare da {tab} a {game}.",
+			"ads": {
+				"betting": {
+					"label": "Una finta pubblicità di un sito di scommesse rumoroso ed esagerato.",
+					"card1": "ISCRIVITI ORA!!!",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "BONUS* GRATIS* TUTTO*",
+					"fine": "*i termini sono una montagna"
+				},
+				"tickets": {
+					"label": "Una finta pubblicità di biglietti dell'ultimo minuto venduti fuori da uno stadio.",
+					"card1": "Biglietti. All'ultimo.",
+					"card2": "DEAL GUY TICKETS",
+					"card3": "Un tizio. Ha l'acqua.",
+					"fine": "Contanti. Non chiedere."
+				},
+				"fluid": {
+					"label": "Una finta pubblicità di liquido per le frecce per pick-up da lavoro pesante.",
+					"card1": "Frecce lente?",
+					"card2": "TORQUE-ALL HD",
+					"card3": "Liquido per le frecce, per pick-up grandi come sentimenti.",
+					"fine": "Servizio pesante. Molto pesante."
+				},
+				"arenaswap": {
+					"label": "Una pubblicità di ArenaSwap, mostrata durante la pubblicità di una partita.",
+					"card1": "Questa pubblicità ti ha stufato?",
+					"card2": "ArenaSwap",
+					"card3": "Torniamo subito."
+				}
+			}
 		},
 		"free": {
 			"title": "Gratis. Privato. Aperto.",

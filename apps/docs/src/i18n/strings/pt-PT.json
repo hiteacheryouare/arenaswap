@@ -200,11 +200,43 @@
 		},
 		"standby": {
 			"title": "Nada de emocionante? Nós tratamos disso.",
-			"copy": "Quando todos os jogos ficam abaixo do PowerScore que definiste, o ArenaSwap muda para um separador à tua escolha, como um pré-jogo ou um canal de resumos.",
-			"threshold": "Standby abaixo de {score}",
-			"onStandby": "No teu separador de standby",
-			"backToGame": "De volta ao jogo",
-			"label": "Três jogos descem abaixo da linha do Standby Stream. O ArenaSwap passa para o teu separador de standby e depois volta ao jogo que a ultrapassa."
+			"copy": "Aponta o teu Standby Stream a um programa de resumos, um pré-jogo ou um canal que salta de jogo em jogo, e o ArenaSwap leva-te até lá nos anúncios, ao intervalo e nas goleadas, e traz-te de volta quando um jogo aquece.",
+			"browserLabel": "Um navegador com três jogos e um programa de resumos abertos, com o ArenaSwap em execução",
+			"tabTitle": "Resumos",
+			"captionWatching": "Estás a ver {game}.",
+			"captionCommercial": "Todos os jogos estão em publicidade. O ArenaSwap levou-te de {game} para {tab}.",
+			"captionHalftime": "Todos os jogos estão no intervalo. O ArenaSwap levou-te de {game} para {tab}.",
+			"captionBlowout": "Todos os jogos estão decididos. O ArenaSwap levou-te de {game} para {tab}.",
+			"captionBack": "{game} está a aquecer. O ArenaSwap trouxe-te de {tab} de volta para {game}.",
+			"ads": {
+				"betting": {
+					"label": "Um anúncio falso de um site de apostas barulhento e exagerado.",
+					"card1": "REGISTA-TE JÁ!!!",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "GRÁTIS* BÓNUS* TUDO*",
+					"fine": "*os termos são uma montanha"
+				},
+				"tickets": {
+					"label": "Um anúncio falso de bilhetes de última hora vendidos à porta de um estádio.",
+					"card1": "Bilhetes. À última hora.",
+					"card2": "DEAL GUY TICKETS",
+					"card3": "Um tipo. Tem água.",
+					"fine": "Dinheiro. Não perguntes."
+				},
+				"fluid": {
+					"label": "Um anúncio falso de líquido dos piscas para pick-ups de trabalho pesado.",
+					"card1": "Pisca lento?",
+					"card2": "TORQUE-ALL HD",
+					"card3": "Líquido dos piscas para carrinhas do tamanho de sentimentos.",
+					"fine": "Trabalho pesado. Muito pesado."
+				},
+				"arenaswap": {
+					"label": "Um anúncio do ArenaSwap, mostrado enquanto um jogo está em publicidade.",
+					"card1": "Já chega deste anúncio?",
+					"card2": "ArenaSwap",
+					"card3": "Já voltamos."
+				}
+			}
 		},
 		"free": {
 			"title": "Grátis. Privado. Aberto.",
