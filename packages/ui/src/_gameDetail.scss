@@ -78,6 +78,21 @@
 		box-shadow: none;
 	}
 
+	.gd-hero-title {
+		display: block;
+		font-size: 0.66rem;
+		font-weight: 600;
+		letter-spacing: 0.02em;
+		text-align: center;
+		text-wrap: balance;
+		color: var(--matchup-ink-center, #ffffff);
+		text-shadow: var(--matchup-shadow-center, none);
+		opacity: 0.85;
+		margin-top: 0.35rem;
+	}
+
+	.gd-hero-live > .gd-hero-title { margin: -0.1rem 0 0.35rem; }
+
 	.gd-poster {
 		.series-dots-wrap { margin-top: 0.5rem; }
 		.series-dots-summary { color: rgba(255, 255, 255, 0.75); box-shadow: none; }

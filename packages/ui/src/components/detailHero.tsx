@@ -8,6 +8,7 @@ import BsoIndicator from './bsoIndicator';
 import DetailTeamPill from './detailTeamPill';
 import FlipScore from './flipScore';
 import FootballFieldStrip from './footballFieldStrip';
+import { SeasonLabel } from './gameCardShared';
 import GameMorph from './gameMorph';
 import { bonusKind, type GameStatus } from './gameSituation';
 import GameStatusText from './gameStatusText';
@@ -81,6 +82,7 @@ const detailHero = ({ game, seriesInfo, records = emptyTeamRecords, monoLogos, i
 	return (
 		<GameMorph gameId={morphGameId} part='surface'>
 			<div className={`gd-poster game-detail-matchup gd-hero gd-hero-live${isDelayed ? ' is-delayed' : ''}`} style={heroStyle}>
+				<SeasonLabel game={game} className='gd-hero-title' />
 				<div className='game-detail-teams-row'>
 					{homeFirst ? homePill : awayPill}
 					<div className='game-detail-center'>

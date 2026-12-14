@@ -1,6 +1,7 @@
 import { i18n } from '#i18n';
 import { createFavoriteTeamKey, isHomeFirst } from '@arenaswap/core/constants';
 import type { Game, LeagueId, Team } from '@arenaswap/core/types';
+import { SeasonLabel } from '@arenaswap/ui/src/components/gameCardShared';
 import GameMorph from '@arenaswap/ui/src/components/gameMorph';
 import OnColorCrest from '@arenaswap/ui/src/components/onColorCrest';
 import SeriesDots from '@arenaswap/ui/src/components/seriesDots';
@@ -85,6 +86,8 @@ const detailPosterHero = ({ game, seriesInfo, records, statusText, heroStyle, aw
 				{statusText && <div className='gd-poster-status'>{statusText}</div>}
 
 				{!statusText && <StartCountdownDisplay startTime={game.startTime} sportType={game.sportType} />}
+
+				<SeasonLabel game={game} className='gd-hero-title' />
 
 				{seriesInfo && <SeriesDots info={seriesInfo} game={game} />}
 			</div>

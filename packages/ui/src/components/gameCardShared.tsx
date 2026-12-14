@@ -209,9 +209,9 @@ export const seasonLabelText = (game: Game, t: Translator, locale?: string): str
 	?? (isResumedGame(game) ? t('gameCard.resumedFrom', { date: formatStartDay(game.startTime!, locale) }) : undefined)
 	?? doubleheaderLabel(game, t);
 
-export const SeasonLabel = ({ game }: { game: Game }) => {
+export const SeasonLabel = ({ game, className = 'game-postseason-label' }: { game: Game; className?: string }) => {
 	const label = seasonLabelText(game, useT(), useDisplayLocale());
-	return label ? <span className='game-postseason-label'>{label}</span> : null;
+	return label ? <span className={className}>{label}</span> : null;
 };
 
 export const ConferenceMark = ({ game }: { game: Game }) => {

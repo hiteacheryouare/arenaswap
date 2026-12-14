@@ -157,6 +157,18 @@ it('drops the PowerScore breakdown before the start and keeps it once live, on t
 		cy.get('.gd-poster-status').should('not.exist');
 	});
 
+	it('names a postseason game under the countdown, and a regular-season game not at all', () => {
+		mountPre(preGame);
+		cy.get('.gd-hero-title').should('not.exist');
+
+		mountPre({ ...preGame, isPostseason: true, postseasonLabel: 'AFC Championship' });
+		cy.get('.gd-hero-title').should('have.text', 'AFC Championship').then($title => {
+			cy.get('.gd-countdown').then($countdown => {
+				expect($title[0]!.getBoundingClientRect().top).to.be.at.least($countdown[0]!.getBoundingClientRect().bottom - 1);
+			});
+		});
+	});
+
 	describe('probable starters and team leaders', () => {
 		const pitchers: Game = {
 			...preGame,

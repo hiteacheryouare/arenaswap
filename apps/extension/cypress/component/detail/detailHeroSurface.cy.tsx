@@ -139,6 +139,29 @@ describe('the detail hero surface', () => {
 		});
 	});
 
+	it('titles a postseason game above the matchup, wrapping a sponsor-length name inside the hero', () => {
+		mountLive(liveGame);
+		cy.get('.gd-hero-title').should('not.exist');
+
+		mountLive({ ...liveGame, isPostseason: true, postseasonLabel: 'Rose Bowl Game' });
+		cy.get('.gd-hero-live').children().first().should('have.class', 'gd-hero-title').and('have.text', 'Rose Bowl Game');
+		cy.get('.gd-hero-title').then($title => {
+			expect(contrastOnHero(getComputedStyle($title[0]!).color)).to.be.greaterThan(4.5);
+		});
+
+		const longest = 'CFP Semifinal at the Capital One Orange Bowl Presented by Sponsor';
+		mountLive({ ...liveGame, isPostseason: true, postseasonLabel: longest });
+		loadFaceOf('.gd-hero-title');
+		cy.get('.gd-hero-title').should(([title]: JQuery<HTMLElement>) => {
+			const hero = title.closest('.gd-hero-live')!.getBoundingClientRect();
+			const box = title.getBoundingClientRect();
+			expect(title.innerText).to.equal(longest);
+			expect(box.left).to.be.at.least(hero.left);
+			expect(box.right).to.be.at.most(hero.right);
+			expect(title.scrollWidth).to.be.at.most(title.clientWidth);
+		});
+	});
+
 	it('wraps a long single-word club name inside its crest column', () => {
 		mountLive({ ...liveGame, homeTeam: { ...liveGame.homeTeam, name: 'Mönchengladbach' } });
 		loadFaceOf('.game-detail-team-name');

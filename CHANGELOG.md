@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The detail screen names bowls and playoff rounds — 2026-12-13
+
+The card's title line ("Rose Bowl Game", "AFC Championship") now shows on the detail screen too: across the top of the hero once a game is live or final, and under the countdown before it starts. Both use the card's `SeasonLabel` with a `className`, so preseason, resumed and doubleheader games are named there as well.
+
 ## The detail screen's score matches the card's — 2026-12-13
 
 The game score in the detail hero and the sticky bar is DM Sans now, the same face the card has used since 12-10, so opening a game no longer swaps the digits for Geist's wider ones. Our DM Sans has no tabular figures (`tabular-nums` does nothing on it), so the hero's score row is now a shrink-wrapped grid whose two score columns always match the wider score, which keeps the divider centered even for 7–114. The rest of the detail screen's figures (box score columns, odds, PowerScore breakdown) keep Geist because they are read down a column.
