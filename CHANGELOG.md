@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The detail screen's score matches the card's — 2026-12-13
+
+The game score in the detail hero and the sticky bar is DM Sans now, the same face the card has used since 12-10, so opening a game no longer swaps the digits for Geist's wider ones. Our DM Sans has no tabular figures (`tabular-nums` does nothing on it), so the hero's score row is now a shrink-wrapped grid whose two score columns always match the wider score, which keeps the divider centered even for 7–114. The rest of the detail screen's figures (box score columns, odds, PowerScore breakdown) keep Geist because they are read down a column.
+
 ## Multiview opens one tab when two leagues poll at once — 2026-12-12
 
 Every league's poll timer calls `createMultiview`'s `update`, so two overlapping passes could each open a Multiview tab and orphan the first, and a tab closed while it was still opening left the session pointing at it; the session's methods now run one at a time. The same model-testing pass found two smaller slips: Blowouts' `pileOn` paid the home side for any run in a tied game (it now takes the leader from the live score and skips ties), and a mangled profile id in the backup tab's address threw before the page loaded.

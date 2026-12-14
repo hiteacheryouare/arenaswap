@@ -1,5 +1,4 @@
 @use 'bootstrap' as bs;
-@use 'gameCard' as gc;
 
 @layer custom {
 
@@ -218,18 +217,15 @@
 		min-width: 0;
 	}
 
-	// Each score takes an equal half of the row and hugs the divider, the way the list card's do. A
-	// score centred in its own box left "7 | 14" with a wider gap on the 7's side. A three-digit score
-	// is wider than half the row at this size, so it keeps its width rather than clipping, and only a
-	// lopsided "7 | 114" moves the divider off the axis.
+	// DM Sans digits vary in width, so "112 | 108" would push the divider off the axis. A shrink-wrapped
+	// grid sizes every `1fr` column to the widest one, which keeps both scores the same width.
 	.game-detail-score-row {
-		gap: 0.4rem;
-		justify-content: center;
-		width: 100%;
+		display: inline-grid;
+		grid-template-columns: 1fr auto 1fr;
+		align-items: center;
+		column-gap: 0.4rem;
 
-		> .game-detail-score-value {
-			flex: 1 1 0;
-			min-width: max-content;
+		&:has(> :nth-child(5)) { grid-template-columns: 1fr auto auto auto 1fr; }
 
 			&:first-child {
 				justify-content: flex-end;
@@ -244,8 +240,10 @@
 	}
 
 	.game-detail-score-value {
-		@include gc.scoreboard-figures;
+		font-family: 'DM Sans', system-ui, sans-serif;
+		font-variant-numeric: tabular-nums;
 		font-size: 1.68rem;
+		> .game-detail-score-value {
 		color: #111827;
 		letter-spacing: -0.02em;
 		display: inline-flex;

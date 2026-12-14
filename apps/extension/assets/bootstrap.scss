@@ -2369,7 +2369,8 @@
 	}
 
 	.gd-bar-score {
-		@include gc.scoreboard-figures;
+		font-family: 'DM Sans', system-ui, sans-serif;
+		font-variant-numeric: tabular-nums;
 		font-size: 0.95rem;
 		font-weight: 600;
 		line-height: 1;

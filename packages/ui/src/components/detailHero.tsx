@@ -84,7 +84,7 @@ const detailHero = ({ game, seriesInfo, records = emptyTeamRecords, monoLogos, i
 				<div className='game-detail-teams-row'>
 					{homeFirst ? homePill : awayPill}
 					<div className='game-detail-center'>
-						<div className='d-flex align-items-center game-detail-score-row'>
+						<div className='game-detail-score-row'>
 							{homeFirst ? homeScore : awayScore}
 							{homeFirst ? homeArrow : awayArrow}
 							{isInningSport && game.baseRunners

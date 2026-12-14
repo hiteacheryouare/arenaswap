@@ -337,9 +337,7 @@ describe('gameDetailView hero', () => {
 				const divider = row.querySelector('.game-score-sep')!.getBoundingClientRect();
 				const hero = row.closest('.gd-hero')!.getBoundingClientRect();
 				expect(divider.left - awayDigit!.right, `${away}-${home}: gaps match`).to.be.closeTo(homeDigit!.left - divider.right, 0.5);
-				if (String(away).length === String(home).length) {
-					expect(divider.left + divider.width / 2, `${away}-${home}: divider on the axis`).to.be.closeTo(hero.left + hero.width / 2, 0.5);
-				}
+				expect(divider.left + divider.width / 2, `${away}-${home}: divider on the axis`).to.be.closeTo(hero.left + hero.width / 2, 0.5);
 				for (const value of values) {
 					expect(value.scrollWidth, `${away}-${home}: no digit clipped`).to.be.at.most(value.clientWidth);
 				}
@@ -478,6 +476,7 @@ describe('gameDetailView hero', () => {
 	it('keeps only a running clock in Lekton', () => {
 		mountDetail(makeLiveGame(), { excitementResult: excitement });
 		cy.get('.game-detail-period').should($el => expect(face($el), 'the period').to.equal('DM Sans'));
+		cy.get('.game-detail-score-value').should($el => expect(face($el), 'the score').to.equal('DM Sans'));
 		cy.get('.game-detail-period .game-status-clock').should($el => expect(face($el), 'a running clock').to.equal('Lekton'));
 
 		mountDetail(makeInningGame(), { excitementResult: excitement });
@@ -539,6 +538,7 @@ describe('gameDetailView sticky bar', () => {
 		mountDetail(makeLiveGame({ startTime: new Date(now.getTime() - hourMs).toISOString() }), { excitementResult: excitement, powerScoreHistory });
 		cy.get('.popup-container').scrollTo('bottom');
 		cy.get('.gd-bar-score').should('have.length', 2);
+		cy.get('.gd-bar-score').should($el => expect(face($el), 'the bar score').to.equal('DM Sans'));
 		cy.get('.gd-bar-status').should('have.text', 'Q3 \u2022 6:42');
 	});
 
