@@ -588,6 +588,16 @@
 		}
 	}
 
+	.holiday-stockings.is-poster {
+		grid-template-columns: 1fr auto 1fr;
+		column-gap: 0.3rem;
+		padding: 0 0.75rem;
+	}
+
+	.holiday-stockings-spacer {
+		visibility: hidden;
+	}
+
 	.holiday-stocking {
 		position: relative;
 		width: 34px;

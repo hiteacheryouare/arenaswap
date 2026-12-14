@@ -400,7 +400,7 @@ const gameDetailView = ({
 				)}
 				{decorations.fireworks && <HolidayFireworks volley={fireworkVolley} />}
 			</div>
-			{decorations.christmas && <HolidayStockings game={game} awayColor={awayAccent} homeColor={homeAccent} />}
+			{decorations.christmas && <HolidayStockings game={game} awayColor={awayAccent} homeColor={homeAccent} posterDivider={showsPoster ? i18n.t('gameCard.vs') : undefined} />}
 			{decorations.bunting && <HolidayBunting />}
 
 			{tabbed && <DetailTabs tabs={tabs} tabId={tabId} paneId={paneId} />}

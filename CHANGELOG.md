@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Christmas games are decorated before and after they're played — 2026-12-13
+
+A Christmas game (and the Fourth of July fireworks) now goes by the game's own start date whatever its status, so the garland and stockings hang on a Christmas Day game previewed on the 13th and on its final looked back on afterwards; before, only a game in progress checked its date and everything else waited for the calendar day itself. On the pregame poster the stockings take the poster's `1fr auto 1fr` grid, held open by a hidden copy of the translated "vs", so they hang under its crests rather than the live hero's.
+
 ## The detail screen names bowls and playoff rounds — 2026-12-13
 
 The card's title line ("Rose Bowl Game", "AFC Championship") now shows on the detail screen too: across the top of the hero once a game is live or final, and under the countdown before it starts. Both use the card's `SeasonLabel` with a `className`, so preseason, resumed and doubleheader games are named there as well.

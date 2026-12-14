@@ -60,7 +60,7 @@ const isCalendarDay = (date: Date, month: number, day: number): boolean => date.
 
 export const isGameOnDay = (game: Game, now: Date, month: number, day: number): boolean => {
 	if (isCalendarDay(now, month, day)) return true;
-	if (game.status !== 'in' || !game.startTime) return false;
+	if (!game.startTime) return false;
 	const start = new Date(game.startTime);
 	return !Number.isNaN(start.getTime()) && isCalendarDay(start, month, day);
 };

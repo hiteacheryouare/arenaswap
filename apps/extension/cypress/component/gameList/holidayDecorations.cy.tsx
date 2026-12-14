@@ -343,6 +343,39 @@ describe('Christmas on the detail screen', () => {
 		cy.get('.holiday-stocking').last().find('.holiday-coal').should('not.exist');
 	});
 
+	it('decorates a Christmas game previewed a week early, with a stocking under each poster crest', () => {
+		const christmasNight = new Date(2026, 11, 25, 20).toISOString();
+		mountDetail(withScores(game({ status: 'pre', period: 0, clockSeconds: 0, startTime: christmasNight }), 0, 0), new Date(2026, 11, 18, 12));
+		cy.get('.holiday-stocking').should('have.length', 2);
+		cy.get('.holiday-coal').should('not.exist');
+		cy.get('.gd-poster').then(([hero]) => {
+			const edge = hero!.getBoundingClientRect().bottom;
+			cy.get('.holiday-garland').should(([garland]: JQuery<HTMLElement>) => {
+				const rect = garland.getBoundingClientRect();
+				expect(rect.top + rect.height / 2, 'garland spine on the hero edge').to.be.closeTo(edge, 0.5);
+			});
+		});
+		cy.get('.gd-poster-crest').should('have.length', 2).then(crests => {
+			const crestCentres = [...crests].map(crest => {
+				const rect = crest.getBoundingClientRect();
+				return rect.left + rect.width / 2;
+			});
+			cy.get('.holiday-stocking').should(stockings => {
+				[...stockings].forEach((stocking, index) => {
+					const rect = stocking.getBoundingClientRect();
+					expect(rect.left + rect.width / 2, 'stocking under its crest').to.be.closeTo(crestCentres[index]!, 1);
+				});
+			});
+		});
+	});
+
+	it('keeps the stockings up on a Christmas final looked back on after the holiday', () => {
+		const christmasNight = new Date(2026, 11, 25, 20).toISOString();
+		mountDetail(withScores(game({ status: 'post', startTime: christmasNight }), 24, 12), new Date(2026, 11, 29, 12));
+		cy.get('.holiday-stocking').first().find('.holiday-coal').should('exist');
+		cy.get('.holiday-stocking').last().find('.holiday-coal').should('not.exist');
+	});
+
 });
 
 describe('bunting on the detail screen', () => {

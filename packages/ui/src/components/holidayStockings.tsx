@@ -8,6 +8,7 @@ interface holidayStockingsProps {
 	game: Game;
 	awayColor: string;
 	homeColor: string;
+	posterDivider?: string;
 }
 
 interface stockingProps {
@@ -62,7 +63,7 @@ const Stocking = ({ team, color, fill, mirrored }: stockingProps) => (
 	</div>
 );
 
-const holidayStockings = ({ game, awayColor, homeColor }: holidayStockingsProps) => {
+const holidayStockings = ({ game, awayColor, homeColor, posterDivider }: holidayStockingsProps) => {
 	const fills = stockingFills(game);
 	const away = { team: game.awayTeam, color: awayColor, fill: fills.away };
 	const home = { team: game.homeTeam, color: homeColor, fill: fills.home };
@@ -71,8 +72,9 @@ const holidayStockings = ({ game, awayColor, homeColor }: holidayStockingsProps)
 	return (
 		<div className='holiday-mantel' aria-hidden='true'>
 			<HolidayGarland leftColor={left.color} rightColor={right.color} />
-			<div className='holiday-stockings'>
+			<div className={`holiday-stockings${posterDivider ? ' is-poster' : ''}`}>
 				<Stocking {...left} mirrored={false} />
+				{posterDivider && <span className='gd-poster-vs holiday-stockings-spacer'>{posterDivider}</span>}
 				<Stocking {...right} mirrored />
 			</div>
 		</div>

@@ -312,11 +312,16 @@ describe('Christmas', () => {
 		expect(isChristmasGame(soccer, christmas)).toBe(false);
 	});
 
-	test('keeps a late tip-off decorated after midnight', () => {
+	test('follows the game\'s own date before tip-off, during it and after the final', () => {
+		const christmasNight = basketball({ startTime: new Date(2026, 11, 25, 22, 30).toISOString() });
+		const weekBefore = new Date(2026, 11, 18, 12);
 		const afterMidnight = new Date(2026, 11, 26, 0, 40);
-		const lateGame = basketball({ startTime: new Date(2026, 11, 25, 22, 30).toISOString() });
-		expect(isChristmasGame(lateGame, afterMidnight)).toBe(true);
-		expect(isChristmasGame({ ...lateGame, status: 'post' }, afterMidnight)).toBe(false);
+		const weekAfter = new Date(2027, 0, 1, 12);
+		expect(isChristmasGame({ ...christmasNight, status: 'pre' }, weekBefore)).toBe(true);
+		expect(isChristmasGame(christmasNight, afterMidnight)).toBe(true);
+		expect(isChristmasGame({ ...christmasNight, status: 'post' }, weekAfter)).toBe(true);
+		const dayAfter = basketball({ status: 'pre', startTime: new Date(2026, 11, 26, 19).toISOString() });
+		expect(isChristmasGame(dayAfter, weekBefore)).toBe(false);
 	});
 
 	test('has its own switch, apart from the December lights', () => {
