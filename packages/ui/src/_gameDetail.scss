@@ -227,6 +227,7 @@
 
 		&:has(> :nth-child(5)) { grid-template-columns: 1fr auto auto auto 1fr; }
 
+		> .game-detail-score-value {
 			&:first-child {
 				justify-content: flex-end;
 				text-align: right;
@@ -243,7 +244,6 @@
 		font-family: 'DM Sans', system-ui, sans-serif;
 		font-variant-numeric: tabular-nums;
 		font-size: 1.68rem;
-		> .game-detail-score-value {
 		color: #111827;
 		letter-spacing: -0.02em;
 		display: inline-flex;
