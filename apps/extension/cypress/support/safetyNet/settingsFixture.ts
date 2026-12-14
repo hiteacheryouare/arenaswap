@@ -105,6 +105,14 @@ export const settingsProps = {
 	profiles: { profiles: [{ id: 'main', name: worstUserText.profileName }], activeId: 'main' },
 	profilesBusy: false,
 	profileActions: { onSwitch: noop, onCreate: noop, onRename: noop, onDelete: noop },
+	onLeaveReview: noop,
+};
+
+export const withAboutBrowser = (uiLanguage = 'en-US', version = '4.0.0') => {
+	(window as unknown as Record<string, unknown>).browser = {
+		runtime: { getManifest: () => ({ version }) },
+		i18n: { getUILanguage: () => uiLanguage },
+	};
 };
 
 // Quirk: headless Chrome paints overlay bars that take no room.

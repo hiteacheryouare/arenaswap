@@ -420,6 +420,8 @@
 		"groupMultiviewDesc": "Hatiin ang screen kapag higit sa isang laro ang exciting.",
 		"groupBackup": "Mga Profile at Backup",
 		"groupBackupDesc": "Magpalit ng setup, o dalhin ang isa sa ibang browser.",
+		"groupAbout": "About",
+		"groupAboutDesc": "Aling bersyon ang gamit mo, plus ang privacy, mga lisensya at credits.",
 		"bonusesSection": "Mga Boost",
 		"whenToSwitchSection": "Kailan Lilipat",
 		"tabsSection": "Mga Tab",
@@ -1517,6 +1519,17 @@
 		"builtWith": "Ginawa nang may",
 		"credit": "sa Philadelphia at Boston ni Ryan Mullin",
 		"toggleDebug": "I-toggle ang Debug Info"
+	},
+	"about": {
+		"version": "Bersyon $1",
+		"website": "Website",
+		"releaseNotes": "Mga Release Note",
+		"rate": "I-rate ang ArenaSwap",
+		"privacy": "Privacy",
+		"licenses": "Mga Lisensya",
+		"credits": "Credits",
+		"disclaimer": "Hindi affiliated sa o sinusuportahan ng NFL, NBA, NHL, MLB, MLS, o anumang iba pang liga na tine-track ng extension na ito.",
+		"confetti": "Magpaulan ng confetti"
 	},
 	"ludicrousSpeed": {
 		"skip": "i-click para i-skip",

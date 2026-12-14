@@ -420,6 +420,8 @@
 		"groupMultiviewDesc": "Écran partagé pour quand plus d'un match est palpitant.",
 		"groupBackup": "Profils et sauvegarde",
 		"groupBackupDesc": "Change de config, ou emmène-en une dans un autre navigateur.",
+		"groupAbout": "À propos",
+		"groupAboutDesc": "Quelle version tu utilises, plus la confidentialité, les licences et les crédits.",
 		"bonusesSection": "Bonus",
 		"whenToSwitchSection": "Quand changer",
 		"tabsSection": "Onglets",
@@ -1517,6 +1519,17 @@
 		"builtWith": "Fait avec",
 		"credit": "à Philadelphie et Boston par Ryan Mullin",
 		"toggleDebug": "Afficher les infos de débogage"
+	},
+	"about": {
+		"version": "Version $1",
+		"website": "Site web",
+		"releaseNotes": "Notes de version",
+		"rate": "Noter ArenaSwap",
+		"privacy": "Confidentialité",
+		"licenses": "Licences",
+		"credits": "Crédits",
+		"disclaimer": "Non affilié à la NFL, la NBA, la NHL, la MLB, la MLS ni à aucune autre ligue suivie par cette extension, et non soutenu par elles.",
+		"confetti": "Lancer des confettis"
 	},
 	"ludicrousSpeed": {
 		"skip": "clique pour passer",

@@ -17,6 +17,7 @@ import SettingsDisplayPage from './settings/settingsDisplayPage';
 import SettingsStandbyPage from './settings/settingsStandbyPage';
 import SettingsMultiviewPage from './settings/settingsMultiviewPage';
 import SettingsLeaguesPage from './settings/settingsLeaguesPage';
+import SettingsAboutPage from './settings/settingsAboutPage';
 import { searchSettings, settingsGroups, translate, type settingsGroupId } from './settingsCatalog';
 import type { demoSeason } from '../../../utils/holidayDecorations';
 import type { profileList } from '../../../utils/profiles';
@@ -103,6 +104,7 @@ export interface setupViewProps {
 	profiles: profileList;
 	profilesBusy: boolean;
 	profileActions: profileActionHandlers;
+	onLeaveReview: () => void;
 }
 
 const firstFantasySport = (leagues: readonly LeagueId[]): FantasySport => {
@@ -134,7 +136,7 @@ const setupView = ({
 	onToggleHolidayDecorations, onToggleHolidaySnow, onToggleHolidayLights, onToggleHolidayLeaves,
 	onToggleHolidayChristmas, onToggleHolidayBunting, onToggleHolidayFireworks,
 	onToggleSignal, onToggleModeSignal, onScoringModeChange, onLeagueModeChange, onFantasyBlendChange, onFantasyRuleChange,
-	onFantasyRulesReset, fantasyRoster, onFantasyRosterChange, profiles, profilesBusy, profileActions,
+	onFantasyRulesReset, fantasyRoster, onFantasyRosterChange, profiles, profilesBusy, profileActions, onLeaveReview,
 }: setupViewProps) => {
 	const [page, setPage] = useState<settingsGroupId | null>(null);
 	const [collegeLeague, setCollegeLeague] = useState<CollegeLeagueId | null>(null);
@@ -366,6 +368,7 @@ const setupView = ({
 		backup: () => (
 			<BackupSyncPage prefs={prefs} fantasyRoster={fantasyRoster} profiles={profiles} profilesBusy={profilesBusy} profileActions={profileActions} />
 		),
+		about: () => <SettingsAboutPage onLeaveReview={onLeaveReview} />,
 	};
 
 	if (page === 'scoring' && scoringPage) {

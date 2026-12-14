@@ -242,6 +242,7 @@ const setupProps = {
 	profiles: { profiles: [{ id: 'main', name: 'main' }], activeId: 'main' },
 	profilesBusy: false,
 	profileActions: { onSwitch: () => {}, onCreate: () => {}, onRename: () => {}, onDelete: () => {} },
+	onLeaveReview: () => {},
 };
 
 const christmasDay = new Date('2026-12-25T20:00:00.000Z');

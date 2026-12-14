@@ -420,6 +420,8 @@
 		"groupMultiviewDesc": "盛り上がっている試合が2つ以上のときの画面分割。",
 		"groupBackup": "プロフィールとバックアップ",
 		"groupBackupDesc": "設定を切り替えたり、ほかのブラウザに持ち運んだりできます。",
+		"groupAbout": "バージョン情報",
+		"groupAboutDesc": "現在のバージョンと、プライバシー、ライセンス、クレジット。",
 		"bonusesSection": "ブースト",
 		"whenToSwitchSection": "切り替えのタイミング",
 		"tabsSection": "タブ",
@@ -1517,6 +1519,17 @@
 		"builtWith": "制作：",
 		"credit": "Ryan Mullinがフィラデルフィアとボストンで作りました",
 		"toggleDebug": "デバッグ情報を切り替え"
+	},
+	"about": {
+		"version": "バージョン$1",
+		"website": "ウェブサイト",
+		"releaseNotes": "リリースノート",
+		"rate": "ArenaSwapを評価",
+		"privacy": "プライバシー",
+		"licenses": "ライセンス",
+		"credits": "クレジット",
+		"disclaimer": "NFL、NBA、NHL、MLB、MLS、その他この拡張機能が追跡するいかなるリーグとも提携・承認関係にありません。",
+		"confetti": "紙吹雪を飛ばす"
 	},
 	"ludicrousSpeed": {
 		"skip": "クリックでスキップ",

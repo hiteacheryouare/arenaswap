@@ -3,6 +3,7 @@ import pkg from './package.json';
 import bootstrapTokenPrefix from '@arenaswap/ui/src/bootstrapTokenPrefix';
 import { bossCommandName, bossSuggestedKey } from './utils/bossMode';
 import createBuildStamp from './utils/buildStamp';
+import { copyrightLine } from '../../packages/core/src/copyright';
 
 // Quirk: Multiview strips the headers that stop a site being framed, inside its own tab. AMO's policy
 // forbids relaxing them at all, so the Firefox build has no Multiview.
@@ -11,9 +12,8 @@ const multiviewPermissions = (browser: string): string[] => (
 );
 
 const buildStamp = createBuildStamp();
-const year = new Date(buildStamp.builtAt).getFullYear();
 const version = pkg.version;
-const banner = `/*! ArenaSwap v${version} Copyright (c) ${year} Ryan Mullin, Lattice & Company, and Contributors. All rights reserved. */`;
+const banner = `/*! ArenaSwap v${version} ${copyrightLine} */`;
 
 const istanbulPlugins = async () => {
 	if (process.env.ARENASWAP_COVERAGE_TARGET !== 'e2e') return [];

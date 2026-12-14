@@ -2,7 +2,7 @@ import { i18n, type GeneratedI18nStructure } from '#i18n';
 import type { ScoringModeChoice } from '@arenaswap/core/types';
 import { foldForSearch } from '../../../utils/searchText';
 
-export type settingsGroupId = 'switching' | 'scoring' | 'favorites' | 'leagues' | 'display' | 'standby' | 'multiview' | 'backup';
+export type settingsGroupId = 'switching' | 'scoring' | 'favorites' | 'leagues' | 'display' | 'standby' | 'multiview' | 'backup' | 'about';
 
 // Quirk: i18n.t is overloaded, so Parameters<> on it collapses to never. Narrowing the generated
 // structure gives the catalog a real key type. Named substitutions are reported alongside
@@ -37,6 +37,7 @@ export const settingsGroups: readonly settingsGroup[] = [
 	{ id: 'standby', icon: 'broadcast', labelKey: 'setup.groupStandby', descriptionKey: 'setup.groupStandbyDesc' },
 	{ id: 'multiview', icon: 'grid-1x2', labelKey: 'setup.groupMultiview', descriptionKey: 'setup.groupMultiviewDesc' },
 	{ id: 'backup', icon: 'people', labelKey: 'setup.groupBackup', descriptionKey: 'setup.groupBackupDesc' },
+	{ id: 'about', icon: 'info-circle', labelKey: 'setup.groupAbout', descriptionKey: 'setup.groupAboutDesc' },
 ] as const;
 
 export const settingsEntries: readonly settingsEntry[] = [

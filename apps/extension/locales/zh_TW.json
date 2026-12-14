@@ -420,6 +420,8 @@
 		"groupMultiviewDesc": "不只一場比賽精彩時，分割畫面一起看。",
 		"groupBackup": "個人資料與備份",
 		"groupBackupDesc": "切換設定，或把設定帶到另一個瀏覽器。",
+		"groupAbout": "關於",
+		"groupAboutDesc": "你目前使用的版本，以及隱私、授權和致謝。",
 		"bonusesSection": "加成",
 		"whenToSwitchSection": "切換時機",
 		"tabsSection": "分頁",
@@ -1517,6 +1519,17 @@
 		"builtWith": "用心打造於",
 		"credit": "費城與波士頓，由 Ryan Mullin 製作",
 		"toggleDebug": "切換除錯資訊"
+	},
+	"about": {
+		"version": "版本 $1",
+		"website": "網站",
+		"releaseNotes": "更新紀錄",
+		"rate": "為 ArenaSwap 評分",
+		"privacy": "隱私權",
+		"licenses": "授權",
+		"credits": "致謝",
+		"disclaimer": "與 NFL、NBA、NHL、MLB、MLS，以及這個擴充功能所追蹤的任何其他聯盟都沒有隸屬或認可關係。",
+		"confetti": "撒彩紙"
 	},
 	"ludicrousSpeed": {
 		"skip": "點擊跳過",

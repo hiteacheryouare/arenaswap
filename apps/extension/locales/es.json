@@ -420,6 +420,8 @@
 		"groupMultiviewDesc": "Pantalla dividida para cuando hay más de un partido emocionante.",
 		"groupBackup": "Perfiles y copia",
 		"groupBackupDesc": "Cambia entre configuraciones o llévate una a otro navegador.",
+		"groupAbout": "Acerca de",
+		"groupAboutDesc": "Qué versión tienes, además de privacidad, licencias y créditos.",
 		"bonusesSection": "Impulsos",
 		"whenToSwitchSection": "Cuándo cambiar",
 		"tabsSection": "Pestañas",
@@ -1517,6 +1519,17 @@
 		"builtWith": "Hecho con",
 		"credit": "en Filadelfia y Boston por Ryan Mullin",
 		"toggleDebug": "Mostrar u ocultar información de depuración"
+	},
+	"about": {
+		"version": "Versión $1",
+		"website": "Sitio web",
+		"releaseNotes": "Notas de versión",
+		"rate": "Calificar ArenaSwap",
+		"privacy": "Privacidad",
+		"licenses": "Licencias",
+		"credits": "Créditos",
+		"disclaimer": "No afiliado ni respaldado por la NFL, la NBA, la NHL, la MLB, la MLS ni ninguna otra liga que rastree esta extensión.",
+		"confetti": "Lanzar confeti"
 	},
 	"ludicrousSpeed": {
 		"skip": "haz clic para omitir",

@@ -137,6 +137,7 @@ const defaultProps = {
 	profiles: { profiles: [{ id: 'main', name: 'main' }], activeId: 'main' },
 	profilesBusy: false,
 	profileActions: { onSwitch: () => {}, onCreate: () => {}, onRename: () => {}, onDelete: () => {} },
+	onLeaveReview: () => {},
 };
 
 const openGroup = (id: string) => cy.get(`#settingsGroup-${id}`).click();

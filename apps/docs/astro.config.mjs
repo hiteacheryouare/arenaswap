@@ -8,6 +8,7 @@ import istanbul from 'vite-plugin-istanbul';
 import pkg from '../../package.json';
 import { localeCodes } from './src/i18n/locales.ts';
 import bootstrapTokenPrefix from '@arenaswap/ui/src/bootstrapTokenPrefix.ts';
+import { copyrightLine } from '../../packages/core/src/copyright.ts';
 import relativeDocLinks from './src/lib/relativeDocLinks.ts';
 import scrollableTables from './src/lib/scrollableTables.ts';
 import translatedHeadingIds from './src/lib/translatedHeadingIds.ts';
@@ -25,7 +26,6 @@ const isUntranslatedLocalePage = page => {
 	return path !== undefined && !translatedPages.has(path);
 };
 
-const year = new Date().getFullYear();
 const version = pkg.version;
 
 const coverage = process.env.ARENASWAP_SITE_COVERAGE === '1';
@@ -77,7 +77,7 @@ export default defineConfig({
 					// comments unless they are kept on purpose. Without this the banner is emitted
 					// and then deleted.
 					comments: { legal: true },
-					banner: `/*! ArenaSwap v${version} Copyright (c) ${year} Ryan Mullin, Lattice & Company, and Contributors. All rights reserved. */`,
+					banner: `/*! ArenaSwap v${version} ${copyrightLine} */`,
 				},
 			},
 		},

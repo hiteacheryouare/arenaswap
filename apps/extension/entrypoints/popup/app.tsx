@@ -633,6 +633,7 @@ export default () => {
 							profiles={profiles}
 							profilesBusy={profilesBusy}
 							profileActions={profileActions}
+							onLeaveReview={leaveReview}
 						/>
 					)}
 					{view === 'main' && (

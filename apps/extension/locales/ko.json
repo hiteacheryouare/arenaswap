@@ -420,6 +420,8 @@
 		"groupMultiviewDesc": "흥미진진한 경기가 둘 이상일 때 화면을 나눠 줘요.",
 		"groupBackup": "프로필 및 백업",
 		"groupBackupDesc": "설정을 전환하거나 다른 브라우저로 가져가요.",
+		"groupAbout": "정보",
+		"groupAboutDesc": "사용 중인 버전과 개인정보 처리방침, 라이선스, 크레딧이에요.",
 		"bonusesSection": "부스트",
 		"whenToSwitchSection": "전환 시점",
 		"tabsSection": "탭",
@@ -1517,6 +1519,17 @@
 		"builtWith": "제작:",
 		"credit": "Ryan Mullin이 필라델피아와 보스턴에서 만들었어요",
 		"toggleDebug": "디버그 정보 전환"
+	},
+	"about": {
+		"version": "버전 $1",
+		"website": "웹사이트",
+		"releaseNotes": "릴리스 노트",
+		"rate": "ArenaSwap 평가하기",
+		"privacy": "개인정보 처리방침",
+		"licenses": "라이선스",
+		"credits": "크레딧",
+		"disclaimer": "NFL, NBA, NHL, MLB, MLS, 그리고 이 확장 프로그램이 추적하는 그 어떤 리그와도 제휴하거나 그들의 지지를 받지 않아요.",
+		"confetti": "색종이 뿌리기"
 	},
 	"ludicrousSpeed": {
 		"skip": "클릭해서 건너뛰기",

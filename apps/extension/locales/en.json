@@ -420,6 +420,8 @@
 		"groupMultiviewDesc": "Split screen for when more than one game is exciting.",
 		"groupBackup": "Profiles & Backup",
 		"groupBackupDesc": "Switch setups, or take one to another browser.",
+		"groupAbout": "About",
+		"groupAboutDesc": "Which version you're on, plus privacy, licenses and credits.",
 		"bonusesSection": "Boosts",
 		"whenToSwitchSection": "When to Switch",
 		"tabsSection": "Tabs",
@@ -1517,6 +1519,17 @@
 		"builtWith": "Built with",
 		"credit": "in Philadelphia & Boston by Ryan Mullin",
 		"toggleDebug": "Toggle debug info"
+	},
+	"about": {
+		"version": "Version $1",
+		"website": "Website",
+		"releaseNotes": "Release Notes",
+		"rate": "Rate ArenaSwap",
+		"privacy": "Privacy",
+		"licenses": "Licenses",
+		"credits": "Credits",
+		"disclaimer": "Not affiliated with or endorsed by the NFL, NBA, NHL, MLB, MLS, or any other league tracked by this extension.",
+		"confetti": "Throw confetti"
 	},
 	"ludicrousSpeed": {
 		"skip": "click to skip",

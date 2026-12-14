@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Settings has an About page — 2026-12-13
+
+The last settings row opens the logo, the version, links to the site (in the language the popup is showing), GitHub and the store listing, and the fine print, and its ❤️ rains sports balls down the popup. Rate ArenaSwap goes through the review banner's own handler, so the banner stands down afterwards. The copyright line now lives once, in `packages/core/src/copyright.ts`: both build banners, the site's licenses page and the About page read it, and `npm run lint` fails until `npm run license:sync` copies a change into both LICENSE files.
+
 ## Christmas games are decorated before and after they're played — 2026-12-13
 
 A Christmas game (and the Fourth of July fireworks) now goes by the game's own start date whatever its status, so the garland and stockings hang on a Christmas Day game previewed on the 13th and on its final looked back on afterwards; before, only a game in progress checked its date and everything else waited for the calendar day itself. On the pregame poster the stockings take the poster's `1fr auto 1fr` grid, held open by a hidden copy of the translated "vs", so they hang under its crests rather than the live hero's.

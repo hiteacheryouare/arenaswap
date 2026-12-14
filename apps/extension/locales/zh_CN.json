@@ -420,6 +420,8 @@
 		"groupMultiviewDesc": "不止一场比赛精彩时，分屏观看。",
 		"groupBackup": "个人资料与备份",
 		"groupBackupDesc": "切换设置，或把设置带到另一个浏览器。",
+		"groupAbout": "关于",
+		"groupAboutDesc": "您当前使用的版本，以及隐私、许可和鸣谢。",
 		"bonusesSection": "加成",
 		"whenToSwitchSection": "切换时机",
 		"tabsSection": "标签页",
@@ -1517,6 +1519,17 @@
 		"builtWith": "用心构建于",
 		"credit": "费城与波士顿，由 Ryan Mullin 打造",
 		"toggleDebug": "切换调试信息"
+	},
+	"about": {
+		"version": "版本 $1",
+		"website": "网站",
+		"releaseNotes": "更新日志",
+		"rate": "为 ArenaSwap 评分",
+		"privacy": "隐私",
+		"licenses": "许可",
+		"credits": "鸣谢",
+		"disclaimer": "本扩展程序与 NFL、NBA、NHL、MLB、MLS 及其追踪的任何其他联赛均无隶属或认可关系。",
+		"confetti": "撒彩纸"
 	},
 	"ludicrousSpeed": {
 		"skip": "点击跳过",

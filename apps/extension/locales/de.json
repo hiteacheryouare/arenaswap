@@ -420,6 +420,8 @@
 		"groupMultiviewDesc": "Splitscreen, wenn mehr als ein Spiel spannend ist.",
 		"groupBackup": "Profile & Backup",
 		"groupBackupDesc": "Wechsle zwischen Setups oder nimm eins in einen anderen Browser mit.",
+		"groupAbout": "Info",
+		"groupAboutDesc": "Welche Version du nutzt, dazu Datenschutz, Lizenzen und Credits.",
 		"bonusesSection": "Boosts",
 		"whenToSwitchSection": "Wann wechseln",
 		"tabsSection": "Tabs",
@@ -1517,6 +1519,17 @@
 		"builtWith": "Gebaut mit",
 		"credit": "in Philadelphia & Boston von Ryan Mullin",
 		"toggleDebug": "Debug-Infos umschalten"
+	},
+	"about": {
+		"version": "Version $1",
+		"website": "Website",
+		"releaseNotes": "Versionshinweise",
+		"rate": "ArenaSwap bewerten",
+		"privacy": "Datenschutz",
+		"licenses": "Lizenzen",
+		"credits": "Credits",
+		"disclaimer": "Nicht verbunden mit oder unterstützt von der NFL, NBA, NHL, MLB, MLS oder einer anderen von dieser Erweiterung erfassten Liga.",
+		"confetti": "Konfetti werfen"
 	},
 	"ludicrousSpeed": {
 		"skip": "klicken zum Überspringen",

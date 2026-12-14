@@ -420,6 +420,8 @@
 		"groupMultiviewDesc": "Schermo diviso per quando più di una partita è emozionante.",
 		"groupBackup": "Profili e backup",
 		"groupBackupDesc": "Passa da una configurazione all'altra, oppure portane una su un altro browser.",
+		"groupAbout": "Info",
+		"groupAboutDesc": "Quale versione stai usando, più privacy, licenze e crediti.",
 		"bonusesSection": "Boost",
 		"whenToSwitchSection": "Quando cambiare",
 		"tabsSection": "Schede",
@@ -1517,6 +1519,17 @@
 		"builtWith": "Creato con",
 		"credit": "a Philadelphia & Boston di Ryan Mullin",
 		"toggleDebug": "Mostra/nascondi info di debug"
+	},
+	"about": {
+		"version": "Versione $1",
+		"website": "Sito web",
+		"releaseNotes": "Note di rilascio",
+		"rate": "Valuta ArenaSwap",
+		"privacy": "Privacy",
+		"licenses": "Licenze",
+		"credits": "Crediti",
+		"disclaimer": "Non affiliato con e non sostenuto da NFL, NBA, NHL, MLB, MLS o qualsiasi altro campionato monitorato da questa estensione.",
+		"confetti": "Lancia i coriandoli"
 	},
 	"ludicrousSpeed": {
 		"skip": "clicca per saltare",

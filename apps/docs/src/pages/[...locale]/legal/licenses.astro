@@ -5,6 +5,7 @@ import LegalTranslationNotice from '../../../components/legalTranslationNotice.a
 import { directDependencies } from '../../../lib/dependencyLicences';
 import { localeRoutes } from '../../../i18n/locales';
 import { useTranslations } from '../../../i18n/ui';
+import { copyrightLine } from '@arenaswap/core/constants';
 
 export const getStaticPaths = localeRoutes;
 
@@ -41,7 +42,7 @@ const fonts = [
 					<p>{t('legal.licenses.arenaswap1')}</p>
 					<pre><code>{`ISC License
 
-Copyright (c) 2026 Ryan Mullin, Lattice & Company, and contributors
+${copyrightLine}
 
 Permission to use, copy, modify, and/or distribute this software for any
 purpose with or without fee is hereby granted, provided that the above

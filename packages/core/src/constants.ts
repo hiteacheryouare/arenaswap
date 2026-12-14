@@ -1,4 +1,5 @@
 export * from './college';
+export * from './copyright';
 import {
 	allLeagueIds,
 	scoreMaxCloseness,
