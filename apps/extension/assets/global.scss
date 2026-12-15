@@ -406,7 +406,7 @@ $reveal-stage-bleed: 1px;
 		display: block;
 		width: calc(100% + var(--gd-inset) * 2);
 		height: 22px;
-		margin: 0 calc(var(--gd-inset) * -1) -22px;
+		margin: -0.5rem calc(var(--gd-inset) * -1) 0.25rem;
 		pointer-events: none;
 	}
 
@@ -419,6 +419,7 @@ $reveal-stage-bleed: 1px;
 	.holiday-bulb {
 		fill: currentcolor;
 		animation: holidayBulbTwinkle m.$motion-ambient m.$motion-ease-in-out infinite;
+		animation-delay: var(--bulb-twinkle-delay);
 	}
 
 	.holiday-bulb-cap {
@@ -434,7 +435,7 @@ $reveal-stage-bleed: 1px;
 		50%      { opacity: 0.48; }
 	}
 
-	.is-celebrating {
+	.holiday-lights-layer.is-celebrating {
 		.holiday-bulb {
 			animation:
 				holidayBulbCelebrate m.$motion-urgent m.$motion-ease-in-out infinite,
@@ -456,7 +457,7 @@ $reveal-stage-bleed: 1px;
 		25%           { color: var(--bulb-alternate); }
 	}
 
-	.is-finishing .holiday-bulb {
+	.holiday-lights-layer.is-finishing .holiday-bulb {
 		animation:
 			holidayBulbWipe m.$motion-instant m.$motion-ease both,
 			holidayBulbSettle m.$motion-deliberate m.$motion-ease-in-out both;
@@ -473,6 +474,92 @@ $reveal-stage-bleed: 1px;
 	@keyframes holidayBulbSettle {
 		from { color: var(--bulb-finale); }
 		to   { color: var(--bulb-color); }
+	}
+
+	.holiday-lights-layer.is-scoring .holiday-bulb {
+		animation: holidayBulbWave m.$motion-pulse m.$motion-ease-in-out infinite;
+		animation-delay: calc((var(--bulb-from-scorer) - var(--bulb-count) + 1) * #{m.$motion-pulse} / var(--bulb-count));
+	}
+
+	.holiday-lights-layer.is-crunch .holiday-bulb {
+		animation-duration: m.$motion-epic;
+
+		.holiday-bulb-glass { filter: drop-shadow(0 0 7px currentcolor); }
+	}
+
+	.holiday-lights-layer.is-tied .holiday-bulb {
+		animation: holidayBulbTied m.$motion-pulse step-end infinite;
+
+		&:nth-of-type(even) { animation-delay: m.$motion-pulse * -0.5; }
+	}
+
+	@keyframes holidayBulbTied {
+		0%  { color: var(--bulb-left); }
+		50% { color: var(--bulb-right); }
+	}
+
+	.holiday-lights-layer.is-break .holiday-bulb {
+		animation: holidayBulbWave m.$motion-ambient m.$motion-ease-in-out infinite;
+		animation-delay: calc((var(--bulb-index) - var(--bulb-count) + 1) * #{m.$motion-ambient} / var(--bulb-count));
+	}
+
+	@keyframes holidayBulbWave {
+		0%, 100% { opacity: 1; }
+		50%      { opacity: 0.2; }
+	}
+
+	.holiday-lights-layer.is-overtime .holiday-bulb {
+		animation: holidayBulbWave m.$motion-pulse m.$motion-ease-in-out infinite;
+		animation-delay: calc(var(--bulb-to-middle) * -1 * #{m.$motion-pulse} / var(--bulb-half));
+
+		&.is-middle {
+			animation:
+				holidayBulbWave m.$motion-pulse m.$motion-ease-in-out infinite,
+				holidayBulbTied m.$motion-pulse step-end infinite;
+		}
+	}
+
+	.holiday-lights-layer.is-entering {
+		animation: holidayLightsEnter m.$motion-deliberate m.$motion-ease-in-out both;
+	}
+
+	.holiday-lights-layer.is-leaving {
+		animation: holidayLightsLeave m.$motion-deliberate m.$motion-ease-in-out both;
+	}
+
+	@keyframes holidayLightsEnter {
+		from { opacity: 0; }
+	}
+
+	@keyframes holidayLightsLeave {
+		to { opacity: 0; }
+	}
+
+	.holiday-lights-layer.is-final .holiday-bulb {
+		animation:
+			holidayBulbFill m.$motion-ambient m.$motion-ease-in-out both,
+			holidayBulbTwinkle m.$motion-ambient m.$motion-ease-in-out infinite;
+		animation-delay:
+			calc(var(--bulb-index) * #{m.$motion-snap}),
+			calc(#{m.$motion-ambient} + var(--bulb-count) * #{m.$motion-snap});
+	}
+
+	@keyframes holidayBulbFill {
+		0%   { opacity: 0.15; color: var(--bulb-color); }
+		18%  { opacity: 1; }
+		55%  { opacity: 1; color: var(--bulb-color); }
+		70%  { opacity: 0.15; }
+		100% { opacity: 1; }
+	}
+
+	.holiday-lights-layer.is-delayed .holiday-bulb {
+		animation: holidayBulbDelayWipe m.$motion-instant m.$motion-ease both;
+		animation-delay: calc(var(--bulb-index) * #{m.$motion-instant});
+	}
+
+	@keyframes holidayBulbDelayWipe {
+		from { opacity: 0.1; color: var(--bulb-color); }
+		to   { opacity: 1; }
 	}
 
 	.holiday-fall {
@@ -540,8 +627,15 @@ $reveal-stage-bleed: 1px;
 
 	@include m.reduced-motion {
 		.holiday-bulb,
-		.is-celebrating .holiday-bulb,
-		.is-finishing .holiday-bulb { animation: none; }
+		.holiday-lights-layer.is-scoring .holiday-bulb,
+		.holiday-lights-layer.is-tied .holiday-bulb,
+		.holiday-lights-layer.is-break .holiday-bulb,
+		.holiday-lights-layer.is-overtime .holiday-bulb,
+		.holiday-lights-layer.is-overtime .holiday-bulb.is-middle,
+		.holiday-lights-layer.is-final .holiday-bulb,
+		.holiday-lights-layer.is-delayed .holiday-bulb,
+		.holiday-lights-layer.is-celebrating .holiday-bulb,
+		.holiday-lights-layer.is-finishing .holiday-bulb { animation: none; }
 	}
 
 	.game-card-reveal {

@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The Christmas lights follow the game — 2026-12-15
+
+The string now hangs flush from the back bar on its own strip, a little clear of the matchup card. A score rolls one string-long wave out from the scorer's end in their colour, and a lead change holds that colour for six seconds; ties trade the two teams' colours, close-and-late quickens the twinkle, overtime splits the string by team with a wave running in from each end to meet at the middle bulb, a stopped clock (halftime, period ends, commercial breaks) waves in the breakdown's commercial-break pink, a final fills and drains into the winner's colour, and a delay wipes to the delay yellow on every open. Every change of state crossfades: the old look keeps moving on its own layer while it fades out over the new one. A favourite's flash still beats all of it. The mood lives in `utils/holidayLightsMood.ts`; close-and-late is PowerScore's late-game signal above 22, the most a fringe margin can reach, so that number has to follow `lateGame.fringeCeiling` if it is ever retuned.
+
 ## The CAA stops wearing its football logo outside football — 2026-12-14
 
 CAA Football is its own conference with its own mark (id 48), but the crest table also sent basketball's `coastal` slug, baseball's `CAA` and every scoreboard `CAA` there, so the basketball conference filter showed "CAA FOOTBALL". Only football now resolves `CAA` to `caa`; every other sport gets `coastal.png`, which has no dark-ground art and so goes through the usual contrast check. The other slugs football and basketball share (the Valley, NEC, Patriot, SWAC) were checked by eye and their id art is the same mark.

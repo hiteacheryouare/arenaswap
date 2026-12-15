@@ -20,7 +20,8 @@ import HolidayBunting from './holiday/holidayBunting';
 import HolidayDrift from './holiday/holidayDrift';
 import HolidayFall from './holiday/holidayFall';
 import HolidayFireworks, { type fireworkVolley } from './holiday/holidayFireworks';
-import HolidayLights from './holiday/holidayLights';
+import HolidayLights, { type lightsScoreCue } from './holiday/holidayLights';
+import { lightsScoreEvent, resolveLightsMood, winnerOf } from '../../../utils/holidayLightsMood';
 import HolidayStockings from '@arenaswap/ui/src/components/holidayStockings';
 import LastUpdatedNote from './lastUpdatedNote';
 import LatestPlayPanel from './latestPlayPanel';
@@ -154,6 +155,8 @@ const gameDetailView = ({
 	const previousScoreline = useRef<gameScoreline | null>(null);
 	const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	const fireworksArmed = decorations.fireworks;
+	const lightsArmed = decorations.lights;
+	const [lightsScore, setLightsScore] = useState<lightsScoreCue | null>(null);
 	const heroClassName = [
 		decorations.fireworks && 'holiday-fireworks-stage',
 		(decorations.christmas || decorations.bunting) && 'holiday-hang-from',
@@ -162,13 +165,17 @@ const gameDetailView = ({
 	useEffect(() => {
 		const colors = favoriteScoreFlashColors(previousScoreline.current, game, favoriteTeamIds);
 		const bursts = fireworksArmed ? scoringBursts(previousScoreline.current, game) : [];
+		const scored = lightsScoreEvent(previousScoreline.current, game);
 		previousScoreline.current = scorelineOf(game);
 		if (bursts.length > 0) setFireworkVolley(volley => ({ id: (volley?.id ?? 0) + 1, bursts }));
-		if (!colors) return;
+		if (!colors) {
+			if (lightsArmed && scored) setLightsScore(cue => ({ id: (cue?.id ?? 0) + 1, ...scored }));
+			return;
+		}
 		setScoreFlash(colors);
 		clearTimeout(flashTimer.current);
 		flashTimer.current = setTimeout(() => setScoreFlash(null), favoriteFlashMs);
-	}, [game, favoriteTeamIds, fireworksArmed]);
+	}, [game, favoriteTeamIds, fireworksArmed, lightsArmed]);
 
 	useEffect(() => () => clearTimeout(flashTimer.current), []);
 	const currentBoost = gameBoosts[game.id] ?? 0;
@@ -363,7 +370,17 @@ const gameDetailView = ({
 		<div className='popup-container game-detail-shell' ref={shellRef}>
 			{decorations.falling && <HolidayFall kind={decorations.falling} theme={theme} />}
 			<DetailStickyBar game={game} status={status} compact={heroScrolledAway} monoLogos={monoLogos} dismiss={dismiss} onBack={onBack} theme={theme} morphGameId={barMorphId} />
-			{decorations.lights && <HolidayLights flashColors={scoreFlash} />}
+			{decorations.lights && (
+				<HolidayLights
+					flashColors={scoreFlash}
+					mood={resolveLightsMood(game, lateGame, breakPenalty)}
+					score={lightsScore}
+					awayColor={awayAccent}
+					homeColor={homeAccent}
+					homeFirst={isHomeFirst(game)}
+					winner={winnerOf(game)}
+				/>
+			)}
 
 			<div ref={heroRef} className={heroClassName}>
 				{showsPoster ? (
