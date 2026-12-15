@@ -211,12 +211,23 @@ describe('conference crests', () => {
 	});
 
 	test('a scoreboard conference name finds its crest file', () => {
-		expect(conferenceSlugFromName('Big 12')).toBe('big_12');
-		expect(conferenceSlugFromName('Pac-12')).toBe('pac_12');
-		expect(conferenceSlugFromName('Big Ten')).toBe('big_ten');
-		expect(conferenceSlugFromName('CUSA')).toBe('conference_usa');
-		expect(conferenceSlugFromName('MVFC')).toBe('missouri_valley');
-		expect(conferenceSlugFromName('  ')).toBeUndefined();
+		expect(conferenceSlugFromName('ncaab', 'Big 12')).toBe('big_12');
+		expect(conferenceSlugFromName('ncaab', 'Pac-12')).toBe('pac_12');
+		expect(conferenceSlugFromName('ncaab', 'Big Ten')).toBe('big_ten');
+		expect(conferenceSlugFromName('ncaab', 'CUSA')).toBe('conference_usa');
+		expect(conferenceSlugFromName('ncaaf', 'MVFC')).toBe('missouri_valley');
+		expect(conferenceSlugFromName('ncaab', '  ')).toBeUndefined();
+	});
+
+	test('the CAA wears the football mark only in football', () => {
+		expect(conferenceSlugFromName('ncaaf', 'CAA')).toBe('caa');
+		expect(conferenceSlugFromName('ncaab', 'CAA')).toBe('coastal');
+		expect(conferenceCrestSlug('cbase', 'CAA')).toBe('coastal');
+		expect(resolveConferenceCrest('coastal', 'dark')).toEqual({
+			src: 'https://a.espncdn.com/i/teamlogos/ncaa_conf/500/coastal.png',
+			drawnForDark: false,
+		});
+		expect(resolveConferenceCrest('caa', 'dark').src).toBe('https://a.espncdn.com/i/teamlogos/ncaa_conf/500-dark/48.png');
 	});
 });
 

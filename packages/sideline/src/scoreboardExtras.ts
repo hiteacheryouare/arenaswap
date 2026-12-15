@@ -50,6 +50,6 @@ export const parseConference = (comp: EspnCompetition, league: LeagueId): GameCo
 	const id = comp.groups?.id;
 	const shortName = comp.groups?.shortName?.trim();
 	if (!id || !shortName) return undefined;
-	const crestSlug = conferenceSlugFromName(shortName);
+	const crestSlug = conferenceSlugFromName(league, shortName);
 	return { id, shortName, ...(crestSlug ? { crestSlug } : {}) };
 };

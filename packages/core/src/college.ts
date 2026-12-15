@@ -207,7 +207,6 @@ const conferenceCrestIds: Record<string, { id: string; dark?: boolean }> = {
 	sun_belt: { id: '37' },
 	big_sky: { id: '20' },
 	caa: { id: '48', dark: true },
-	coastal: { id: '48', dark: true },
 	fcs_independents: { id: '32' },
 	ivy: { id: '22' },
 	meac: { id: '24' },
@@ -227,7 +226,7 @@ const conferenceCrestAliases: Partial<Record<CollegeLeagueId, Record<string, str
 	ncaamh: { 'Big Ten': 'big_ten', ECAC: 'ecac_hockey', MAAC: 'maac' },
 	cbase: {
 		American: 'american', ACC: 'acc', 'Atlantic Sun': 'atlantic_sun', 'Big 10': 'big_ten', 'Big 12': 'big_12',
-		'Big East': 'big_east', 'Big West': 'big_west', CAA: 'caa', 'C-USA': 'conference_usa', Metro: 'maac',
+		'Big East': 'big_east', 'Big West': 'big_west', CAA: 'coastal', 'C-USA': 'conference_usa', Metro: 'maac',
 		NEC: 'northeast', SEC: 'sec', Southland: 'southland', 'Sun Belt': 'sun_belt', WCC: 'west_coast',
 	},
 	csoft: {
@@ -242,8 +241,10 @@ export const conferenceCrestSlug = (leagueId: CollegeLeagueId, shortName: string
 };
 
 // Quirk: The scoreboard names a game's conference but links no crest. Its short name slugs straight to a
-// crest file for most of them; these few are filed under a longer name.
+// crest file for most of them; these few are filed under a longer name. `caa` is CAA Football, a
+// separate conference from the CAA every other sport plays in, which is filed as `coastal`.
 const scoreboardConferenceSlugs: Record<string, string> = {
+	CAA: 'coastal',
 	CUSA: 'conference_usa',
 	'C-USA': 'conference_usa',
 	MAC: 'mid_american',
@@ -252,8 +253,11 @@ const scoreboardConferenceSlugs: Record<string, string> = {
 	Patriot: 'patriot_league',
 };
 
-export const conferenceSlugFromName = (shortName: string): string | undefined => {
-	const slug = scoreboardConferenceSlugs[shortName]
+const footballConferenceSlugs: Record<string, string> = { CAA: 'caa' };
+
+export const conferenceSlugFromName = (leagueId: CollegeLeagueId, shortName: string): string | undefined => {
+	const slug = (leagueId === 'ncaaf' ? footballConferenceSlugs[shortName] : undefined)
+		?? scoreboardConferenceSlugs[shortName]
 		?? shortName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 	return slug || undefined;
 };

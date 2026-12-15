@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The CAA stops wearing its football logo outside football — 2026-12-14
+
+CAA Football is its own conference with its own mark (id 48), but the crest table also sent basketball's `coastal` slug, baseball's `CAA` and every scoreboard `CAA` there, so the basketball conference filter showed "CAA FOOTBALL". Only football now resolves `CAA` to `caa`; every other sport gets `coastal.png`, which has no dark-ground art and so goes through the usual contrast check. The other slugs football and basketball share (the Valley, NEC, Patriot, SWAC) were checked by eye and their id art is the same mark.
+
 ## Settings has an About page — 2026-12-13
 
 The last settings row opens the logo, the version, links to the site (in the language the popup is showing), GitHub and the store listing, and the fine print, and its ❤️ rains sports balls down the popup. Rate ArenaSwap goes through the review banner's own handler, so the banner stands down afterwards. The copyright line now lives once, in `packages/core/src/copyright.ts`: both build banners, the site's licenses page and the About page read it, and `npm run lint` fails until `npm run license:sync` copies a change into both LICENSE files.
