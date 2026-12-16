@@ -158,6 +158,7 @@ describe('the theme setting', () => {
 		cy.openPopup({ ...onboarded, state: liveState() });
 		pickTheme('system');
 		html().should('have.attr', 'data-bs-theme', 'dark');
+		cy.wrap(lightScheme.listeners).its('size').should('equal', 1);
 
 		cy.then(() => flipScheme(true));
 		html().should('have.attr', 'data-bs-theme', 'light');
@@ -166,6 +167,7 @@ describe('the theme setting', () => {
 		html().should('have.attr', 'data-bs-theme', 'dark');
 
 		chooseTheme('dark');
+		cy.wrap(lightScheme.listeners).its('size').should('equal', 0);
 		cy.then(() => flipScheme(true));
 		html().should('have.attr', 'data-bs-theme', 'dark');
 	});
