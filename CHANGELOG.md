@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Even Multiview boxes stay put when the leader changes — 2026-12-15
+
+When every box is the same size (two games side by side), a new most exciting game no longer slides over to the top-left cell. Only the sound and the orange outline move to it. `placeBoxes` keeps arrival order whenever the grid's featured span is 1, and layouts with a big box still move the leader into it.
+
 ## The Christmas lights follow the game — 2026-12-15
 
 The string now hangs flush from the back bar on its own strip, a little clear of the matchup card. A score rolls one string-long wave out from the scorer's end in their colour, and a lead change holds that colour for six seconds; ties trade the two teams' colours, close-and-late quickens the twinkle, overtime splits the string by team with a wave running in from each end to meet at the middle bulb, a stopped clock (halftime, period ends, commercial breaks) waves in the breakdown's commercial-break pink, a final fills and drains into the winner's colour, and a delay wipes to the delay yellow on every open. Every change of state crossfades: the old look keeps moving on its own layer while it fades out over the new one. A favourite's flash still beats all of it. The mood lives in `utils/holidayLightsMood.ts`; close-and-late is PowerScore's late-game signal above 22, the most a fringe margin can reach, so that number has to follow `lateGame.fringeCeiling` if it is ever retuned.

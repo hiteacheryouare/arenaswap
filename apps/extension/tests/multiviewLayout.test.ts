@@ -40,11 +40,10 @@ describe('multiview layout', () => {
 		expect(placeBoxes(['a', 'b', 'c'], 'missing').get('a')).toEqual({ column: '1 / span 2', row: '1 / span 2' });
 	});
 
-	test('puts two games side by side at the same size', () => {
-		expect([...placeBoxes(['a', 'b'], 'a').values()]).toEqual([
-			{ column: '1 / span 1', row: '1 / span 1' },
-			{ column: '2', row: '1' },
-		]);
+	test('puts two games side by side at the same size, and keeps them put when the featured game changes', () => {
+		const sideBySide = new Map([['a', { column: '1', row: '1' }], ['b', { column: '2', row: '1' }]]);
+		expect(placeBoxes(['a', 'b'], 'a')).toEqual(sideBySide);
+		expect(placeBoxes(['a', 'b'], 'b')).toEqual(sideBySide);
 	});
 
 	test('stacks three beside the big box when there are four games', () => {

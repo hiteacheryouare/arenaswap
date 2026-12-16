@@ -384,6 +384,22 @@ describe('Multiview page', () => {
 		});
 	});
 
+	it('moves only the sound and outline to a new leader when two boxes share the grid evenly', () => {
+		mountMultiview(lineupOf(2));
+		['g1', 'g2'].forEach((gameId, index) => play(gameId, 11 + index));
+		heard('g1');
+
+		const rects = () => ['g1', 'g2'].map(gameId => document.querySelector(`[data-game-id="${gameId}"]`)!.getBoundingClientRect().toJSON() as DOMRect);
+		cy.then(rects).then(before => {
+			cy.get<multiviewHandle>('@multiview').then(handle => handle.update(lineupOf(2, 'g2')));
+			heard('g2');
+			for (const gameId of ['g1', 'g2']) {
+				cy.get(`[data-game-id="${gameId}"]`).should($box => expect(getComputedStyle($box[0]).transform).to.equal('none'));
+			}
+			cy.then(rects).should('deep.equal', before);
+		});
+	});
+
 	it('shows the big box alone across the grid, with the others see-through behind it and still loaded', () => {
 		mountMultiview(lineupOf(3));
 		['g1', 'g2', 'g3'].forEach((gameId, index) => play(gameId, 11 + index));

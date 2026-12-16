@@ -32,8 +32,14 @@ const railCells = ({ columns, rows, span }: multiviewGrid): gridPlacement[] => {
 	return cells;
 };
 
+const evenCell = ({ columns }: multiviewGrid, index: number): gridPlacement => ({
+	column: String(index % columns + 1),
+	row: String(Math.floor(index / columns) + 1),
+});
+
 export const placeBoxes = (shownIds: readonly string[], featuredId: string | null): Map<string, gridPlacement> => {
 	const grid = multiviewGridFor(shownIds.length);
+	if (grid.span === 1) return new Map(shownIds.map((id, index) => [id, evenCell(grid, index)]));
 	const featured = featuredId !== null && shownIds.includes(featuredId) ? featuredId : shownIds[0];
 	const rail = railCells(grid);
 	const placements = new Map<string, gridPlacement>();
