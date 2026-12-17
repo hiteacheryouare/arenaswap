@@ -67,7 +67,7 @@ const teamPickerList = ({
 					</div>
 				)}
 
-				{!isLoading && !hasError && (
+				{!isLoading && (!hasError || teams.length > 0) && (
 					<>
 						{pinned}
 						{groups.map(({ leagueId, teams: leagueTeams }) => (

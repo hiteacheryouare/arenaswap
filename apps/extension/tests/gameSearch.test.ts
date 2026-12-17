@@ -61,6 +61,16 @@ describe('matchesGameQuery', () => {
 		expect(matchesGameQuery(onTnt, 'boston tnt')).toBe(true);
 		expect(matchesGameQuery(onTnt, 'boston peacock')).toBe(false);
 	});
+	test.each([
+		['st johns', "St. John's Red Storm"],
+		['saint marys', "Saint Mary's Gaels"],
+		['st marys', "Saint Mary's Gaels"],
+		['saint johns', "St. John's Red Storm"],
+		['hawaii', "Hawai'i Rainbow Warriors"],
+		['hawaii', 'Hawai\u02BBi Rainbow Warriors'],
+	])('finds "%s" in %s however the apostrophes, periods and abbreviation are written', (query, school) => {
+		expect(matchesGameQuery(game({ homeTeam: team(school, 'HOM') }), query)).toBe(true);
+	});
 	describe('with the corner labels', () => {
 		const labels: GameSearchLabels = { seasonLabel: g => g.postseasonLabel ?? (g.isPreseason ? 'Spring Training' : undefined), postseasonTerms: 'playoffs postseason' };
 

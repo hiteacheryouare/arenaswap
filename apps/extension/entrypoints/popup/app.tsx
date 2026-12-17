@@ -29,6 +29,7 @@ import SuggestView from './components/suggestView';
 import {
 	applyTabSuggestions,
 	dismissSuggestions,
+	isSuggestableUrl,
 	normalizeDismissedSuggestions,
 	suggestTabAssignments,
 	tabSuggestionDismissalsKey,
@@ -54,6 +55,7 @@ import {
 import { toggleModeSignal, withFantasyRule, withLeagueMode, withoutFantasySport } from '../../utils/scoringPrefs';
 import { nextTemperatureUnit } from '../../utils/temperatureUnitCycle';
 import { useTheme } from '../../utils/theme';
+import { uiLanguage } from '../../utils/uiLanguage';
 import { isDemoSeason, resolveDecorationDate, type demoSeason } from '../../utils/holidayDecorations';
 import type { ReviewPromptState } from '../../utils/reviewPrompt';
 import {
@@ -210,7 +212,7 @@ export default () => {
 		});
 
 		void browser.tabs.query({ currentWindow: true }).then(tabs => {
-			setOpenTabs(tabs.filter(tab => tab.url && !tab.url.startsWith('chrome://') && !tab.url.startsWith('about:')));
+			setOpenTabs(tabs.filter(tab => tab.url && isSuggestableUrl(tab.url)));
 		});
 
 		const lookupStandbyElsewhere = async () => {
@@ -288,9 +290,13 @@ export default () => {
 			.finally(() => window.close());
 	};
 
-	const onOnboardingComplete = (leagues: LeagueId[], favorites: string[]) => {
+	const onOnboardingSave = (leagues: LeagueId[], favorites: string[]) => {
 		persistPrefs(currentPrefs => ({ ...currentPrefs, enabledLeagues: leagues, favoriteTeamIds: favorites }));
 		void browser.storage.local.set({ onboardingCompleted: true });
+	};
+
+	const onOnboardingComplete = (leagues: LeagueId[], favorites: string[]) => {
+		onOnboardingSave(leagues, favorites);
 		showToast(i18n.t('app.welcomeToast'), 'success');
 		settledRef.current = false;
 		setSettled(false);
@@ -330,7 +336,7 @@ export default () => {
 		},
 		onCreate: (name: string, fresh: boolean) => {
 			const previousId = profiles.activeId;
-			const blank = fresh ? { prefs: { ...createDefaultUserPreferences(), theme: prefsRef.current.theme }, fantasyRoster: [] } : undefined;
+			const blank = fresh ? { prefs: { ...createDefaultUserPreferences(uiLanguage()), theme: prefsRef.current.theme }, fantasyRoster: [] } : undefined;
 			void runProfileChange(() => createProfile(name, blank), fresh ? undefined : list => i18n.t('profiles.switchedToast', { name: activeProfileName(list) }))
 				.then(() => {
 					if (!fresh) return;
@@ -455,8 +461,16 @@ export default () => {
 
 	const settingsSnapshot = () => JSON.stringify([prefsRef.current, demoMode, demoSeason, standbyStreamTabId, fantasyRosterRef.current]);
 	const settingsOnOpenRef = useRef('');
+	const returnFocusToRef = useRef<string | null>(null);
+
+	useEffect(() => {
+		if (view !== 'main' || !returnFocusToRef.current) return;
+		document.querySelector<HTMLElement>(returnFocusToRef.current)?.focus({ preventScroll: true });
+		returnFocusToRef.current = null;
+	}, [view]);
 
 	const openSetup = () => {
+		returnFocusToRef.current = '[data-settings-button]';
 		settingsOnOpenRef.current = settingsSnapshot();
 		setView('setup');
 	};
@@ -472,6 +486,7 @@ export default () => {
 	};
 
 	const openGameDetail = (gameId: string) => {
+		returnFocusToRef.current = `.game-card-details-button[data-game-id="${CSS.escape(gameId)}"]`;
 		startTransition(() => {
 			setSelectedGameId(gameId);
 			setView('detail');
@@ -511,6 +526,7 @@ export default () => {
 				<OnboardingView
 					leagueLogos={leagueLogos}
 					onComplete={onOnboardingComplete}
+					onSave={onOnboardingSave}
 					onStartWalkthrough={(leagues, favorites) => {
 						onOnboardingComplete(leagues, favorites);
 						setWalkthroughActive(true);

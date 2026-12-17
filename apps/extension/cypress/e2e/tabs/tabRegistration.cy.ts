@@ -102,3 +102,24 @@ describe('the report on tabs handed back', () => {
 		cy.get('.toast').should('not.exist');
 	});
 });
+
+describe('the Assign a tab list only offers tabs that could hold a game', () => {
+	it('leaves out the browser own pages and ArenaSwap own pages', () => {
+		cy.openPopup({
+			...onboarded,
+			state: liveState(),
+			tabs: [
+				{ id: 1, title: 'New tab', url: 'edge://newtab/' },
+				{ id: 2, title: 'ArenaSwap Settings', url: 'chrome-extension://arenaswap-e2e/settingsBackup.html' },
+				{ id: 3, title: 'Extensions', url: 'brave://extensions/' },
+				{ id: 4, title: 'Sixers vs Thunder - Stream', url: 'https://example.test/sixers' },
+			],
+		});
+		skipOpeningReveal();
+		tabPicker(sixersThunder.homeTeam.abbreviation).click();
+		cy.get('.menu.show .menu-item').then($items => {
+			const labels = [...$items].map(el => el.textContent?.trim());
+			expect(labels).to.deep.equal([en.tabAssign.placeholder, 'Sixers vs Thunder - Stream']);
+		});
+	});
+});

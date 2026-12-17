@@ -28,6 +28,23 @@ describe('matchesTeamQuery', () => {
 		expect(matchesTeamQuery(celtics, 'lakers')).toBe(false);
 	});
 
+	test('needs every word but not in the order they were typed', () => {
+		const flyers = team('nhl', '4', 'Philadelphia Flyers', 'PHI');
+		expect(matchesTeamQuery(flyers, 'phi flyers')).toBe(true);
+		expect(matchesTeamQuery(flyers, 'flyers philadelphia')).toBe(true);
+		expect(matchesTeamQuery(flyers, 'flyers bruins')).toBe(false);
+	});
+
+	test.each([
+		['st johns', "St. John's Red Storm"],
+		['saint marys', "Saint Mary's Gaels"],
+		['st marys', "Saint Mary's Gaels"],
+		['hawaii', "Hawai'i Rainbow Warriors"],
+		['hawaii', 'Hawai\u02BBi Rainbow Warriors'],
+	])('finds "%s" in %s without the apostrophes and periods', (query, name) => {
+		expect(matchesTeamQuery(team('ncaab', '1', name), query)).toBe(true);
+	});
+
 	test('ignores accents on either side, as the settings search does', () => {
 		expect(matchesTeamQuery(team('laliga', '1068', 'Atlético Madrid', 'ATM'), 'atletico')).toBe(true);
 		expect(matchesTeamQuery(team('mls', '9720', 'CF Montreal', 'MTL'), 'montréal')).toBe(true);

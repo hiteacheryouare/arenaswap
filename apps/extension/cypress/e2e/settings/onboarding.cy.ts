@@ -1,4 +1,5 @@
 import { liveState, sixersThunder } from '../../support/fixtures';
+import en from '../../../locales/en.json';
 
 const teamsLoaded = 15_000;
 
@@ -36,6 +37,50 @@ describe('onboarding', () => {
 			expect(background.prefs?.favoriteTeamIds).to.deep.equal(['nba:20']);
 			expect(background.storage.local.get('onboardingCompleted')).to.equal(true);
 		});
+	});
+
+	it('saves the picks and completes setup once the all set screen is up, so closing there skips only the tour', () => {
+		cy.contains('button', 'Got it').click();
+		cy.get('#onb-league-nfl').uncheck({ force: true });
+		cy.get('#onb-league-nhl').uncheck({ force: true });
+		cy.get('#onb-league-mlb').uncheck({ force: true });
+		cy.contains('button', 'Next').click();
+		cy.wait('@espnTeams');
+		cy.get('[aria-label="Add Philadelphia 76ers to favorites"]', { timeout: teamsLoaded }).click();
+		cy.contains('button', 'Done').click();
+		cy.contains(/You.re all set!/).should('be.visible');
+
+		cy.background().should(background => {
+			expect(background.prefs?.enabledLeagues).to.deep.equal(['nba']);
+			expect(background.prefs?.favoriteTeamIds).to.deep.equal(['nba:20']);
+			expect(background.storage.local.get('onboardingCompleted')).to.equal(true);
+		});
+	});
+
+	it('keeps the teams that loaded and offers Retry when one league fails', () => {
+		cy.intercept({ hostname: 'site.api.espn.com', pathname: /\/football\/nfl\/teams$/ }, { statusCode: 503, body: {} }).as('nflDown');
+		cy.contains('button', 'Got it').click();
+		cy.get('#onb-league-nhl').uncheck({ force: true });
+		cy.get('#onb-league-mlb').uncheck({ force: true });
+		cy.contains('button', 'Next').click();
+		cy.wait('@nflDown');
+		cy.contains('Chicago Bulls', { timeout: teamsLoaded }).should('be.visible');
+		cy.contains('Philadelphia Eagles').should('not.exist');
+		cy.contains(en.teamPicker.loadError).should('be.visible');
+		cy.contains('button', en.teamPicker.retry).should('be.visible');
+	});
+
+	it('searches teams by every word typed, in any order', () => {
+		cy.contains('button', 'Got it').click();
+		cy.get('#onb-league-nfl').uncheck({ force: true });
+		cy.get('#onb-league-mlb').uncheck({ force: true });
+		cy.contains('button', 'Next').click();
+		cy.wait('@espnTeams');
+		cy.contains('Philadelphia Flyers', { timeout: teamsLoaded }).should('be.visible');
+		cy.get('input[type=search]').type('phi flyers');
+		cy.contains('Philadelphia Flyers').should('be.visible');
+		cy.get('input[type=search]').clear().type('flyers philadelphia');
+		cy.contains('Philadelphia Flyers').should('be.visible');
 	});
 
 	it('blocks the league step until at least one league is picked', () => {

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { i18n } from '#i18n';
-import { fetchTeamsForLeagues } from '@arenaswap/sideline';
+import { fetchTeamsWithFailures } from '@arenaswap/sideline';
 import type { EspnTeamEntry } from '@arenaswap/sideline';
 import { parseFavoriteTeamKey } from '@arenaswap/core/constants';
 import type { LeagueId, LeagueLogoMap, SportType } from '@arenaswap/core/types';
@@ -15,6 +15,7 @@ import focusStepTitle from '../stepTitleFocus';
 interface onboardingViewProps {
 	leagueLogos: LeagueLogoMap;
 	onComplete: (leagues: LeagueId[], favorites: string[]) => void;
+	onSave?: (leagues: LeagueId[], favorites: string[]) => void;
 	onStartWalkthrough?: (leagues: LeagueId[], favorites: string[]) => void;
 	startStep?: 1 | 2;
 	onLeave?: () => void;
@@ -22,7 +23,7 @@ interface onboardingViewProps {
 
 const defaultLeagues: LeagueId[] = ['nba', 'nfl', 'nhl', 'mlb'];
 
-const onboardingView = ({ leagueLogos, onComplete, onStartWalkthrough, startStep = 1, onLeave }: onboardingViewProps) => {
+const onboardingView = ({ leagueLogos, onComplete, onSave, onStartWalkthrough, startStep = 1, onLeave }: onboardingViewProps) => {
 	const [step, setStep] = useState<1 | 2 | 3 | 4>(startStep);
 	const theme = useDocumentTheme();
 	const [selectedLeagues, setSelectedLeagues] = useState<Set<LeagueId>>(() => new Set(defaultLeagues));
@@ -62,8 +63,11 @@ const onboardingView = ({ leagueLogos, onComplete, onStartWalkthrough, startStep
 		setTeamsLoading(true);
 		setTeamsError(false);
 		try {
-			const fetched = await fetchTeamsForLeagues([...selectedLeagues]);
-			if (request === rosterRequestRef.current) setTeams(fetched);
+			const fetched = await fetchTeamsWithFailures([...selectedLeagues]);
+			if (request === rosterRequestRef.current) {
+				setTeams(fetched.teams);
+				setTeamsError(fetched.failedLeagues.length > 0);
+			}
 		} catch {
 			if (request === rosterRequestRef.current) setTeamsError(true);
 		} finally {
@@ -92,6 +96,7 @@ const onboardingView = ({ leagueLogos, onComplete, onStartWalkthrough, startStep
 			onComplete(leagues, favorites);
 			return;
 		}
+		onSave?.(leagues, favorites);
 		setPendingLeagues(leagues);
 		setPendingFavorites(favorites);
 		setStep(4);

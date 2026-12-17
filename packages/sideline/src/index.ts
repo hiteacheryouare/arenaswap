@@ -1,7 +1,8 @@
 export { fetchCompetitionSituation, fetchGameDurationMins, fetchGames, fetchGamesWithLeagueLogos, fetchLeagueLogos, fetchLeagueStandings, fetchLiveGames, fetchNextScheduledStart,
 	fetchWinProbability, parseGameDurationMins, scoreboardRefreshMs } from './apiClient';
 export { parseScoreboardEvents } from './scoreboardEvent';
-export { fetchTeamMonoLogos, fetchTeamsForLeagues, monoMarksFromLogos } from './teamLogos';
+export { fetchTeamMonoLogos, fetchTeamsForLeagues, fetchTeamsWithFailures, monoMarksFromLogos } from './teamLogos';
+export type { TeamsFetchResult } from './teamLogos';
 export type { EspnTeamEntry } from './teamLogos';
 export { resetRequestSlots } from './requestPool';
 export { parseClockTenths, parseClockToSeconds, parseStoppageMinutes } from './gameClock';
