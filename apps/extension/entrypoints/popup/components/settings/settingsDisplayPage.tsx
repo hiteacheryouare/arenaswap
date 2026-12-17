@@ -1,4 +1,5 @@
 import { i18n } from '#i18n';
+import { upcomingGamesDaysMax, upcomingGamesDaysMin } from '@arenaswap/core/constants';
 import type { ThemePreference } from '@arenaswap/core/types';
 import ToggleSwitch from '@arenaswap/ui/src/components/toggleSwitch';
 import FormRange from '../formRange';
@@ -34,16 +35,16 @@ const settingsDisplayPage = ({
 				</div>
 				<FormRange
 					id='upcomingDaysSlider'
-					min={1}
-					max={14}
+					min={upcomingGamesDaysMin}
+					max={upcomingGamesDaysMax}
 					step={1}
 					value={prefs.upcomingGamesDays}
 					onChange={e => onUpcomingGamesDaysChange(Number(e.target.value))}
 					disabled={!prefsLoaded}
 				/>
 				<div className='d-flex justify-content-between'>
-					<span className='setting-explainer'>{i18n.t('setup.upcomingDaysValue', 1)}</span>
-					<span className='setting-explainer'>{i18n.t('setup.upcomingDaysValue', 14)}</span>
+					<span className='setting-explainer'>{i18n.t('setup.upcomingDaysValue', upcomingGamesDaysMin)}</span>
+					<span className='setting-explainer'>{i18n.t('setup.upcomingDaysValue', upcomingGamesDaysMax)}</span>
 				</div>
 			</div>
 		)}

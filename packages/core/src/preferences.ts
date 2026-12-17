@@ -8,10 +8,12 @@ export const defaultSensitivity = 4 as const;
 export const defaultCooldownSecs = 45;
 export const defaultSwitchDelaySecs = 0;
 export const defaultMultiviewThreshold = 55;
+export const defaultStandbyStreamThreshold = 15;
+export const scoreThresholdStep = 5;
 export const multiviewMaxBoxesMin = 2;
 export const multiviewMaxBoxesMax = 8;
 export const defaultMultiviewMaxBoxes = 4;
-export const defaultFavoriteTeamBonusPoints = 10;
+export const defaultFavoriteTeamBonusPoints = 12;
 export const defaultPostseasonBoostPoints = 8;
 export const defaultFantasyBlend = 60;
 export const defaultUpcomingGamesDays = 7;
@@ -47,6 +49,12 @@ const snapToSliderStep = (value: number): number => (
 const normalizeSecondsPreference = (value: unknown, fallback: number): number => (
 	typeof value === 'number' && Number.isFinite(value)
 		? snapToSliderStep(value)
+		: fallback
+);
+
+const normalizeScoreThreshold = (value: unknown, fallback: number): number => (
+	typeof value === 'number' && Number.isFinite(value)
+		? Math.max(0, Math.min(scoreMaxTotal, Math.round(value / scoreThresholdStep) * scoreThresholdStep))
 		: fallback
 );
 
@@ -98,7 +106,7 @@ export const createDefaultUserPreferences = (): UserPreferences => ({
 	notificationsEnabled: true,
 	bossDecoyUrl: '',
 	standbyStreamEnabled: false,
-	standbyStreamThreshold: 20,
+	standbyStreamThreshold: defaultStandbyStreamThreshold,
 	multiviewEnabled: false,
 	multiviewThreshold: defaultMultiviewThreshold,
 	multiviewGames: 'hot' as const,
@@ -130,18 +138,18 @@ const normalizeTemperatureUnit = (value: unknown): UserPreferences['temperatureU
 	value === 'C' || value === 'Ro' ? value : 'F'
 );
 
-const normalizeFinishedTabAction = (value: unknown): FinishedTabAction => (
-	value === 'free' || value === 'close' ? value : 'keep'
+const normalizeFinishedTabAction = (value: unknown, fallback: FinishedTabAction): FinishedTabAction => (
+	value === 'keep' || value === 'free' || value === 'close' ? value : fallback
 );
 
-const normalizeTheme = (value: unknown): ThemePreference => (
-	value === 'light' || value === 'system' ? value : 'dark'
+const normalizeTheme = (value: unknown, fallback: ThemePreference): ThemePreference => (
+	value === 'dark' || value === 'light' || value === 'system' ? value : fallback
 );
 
 const builtInModeIds: readonly BuiltInModeId[] = ['classic', 'blowouts', 'fantasy'];
 const isBuiltInModeId = (value: unknown): value is BuiltInModeId => builtInModeIds.includes(value as BuiltInModeId);
 
-const normalizeScoringMode = (value: unknown): ScoringModeChoice => (isBuiltInModeId(value) || value === 'custom' ? value : 'classic');
+const normalizeScoringMode = (value: unknown, fallback: ScoringModeChoice): ScoringModeChoice => (isBuiltInModeId(value) || value === 'custom' ? value : fallback);
 
 const normalizeLeagueModes = (value: unknown): UserPreferences['leagueModes'] => {
 	if (!value || typeof value !== 'object') return {};
@@ -202,19 +210,15 @@ export const normalizeUserPreferences = (storedPrefs: unknown): UserPreferences 
 		showUpcomingGames: typeof candidate.showUpcomingGames === 'boolean' ? candidate.showUpcomingGames : defaults.showUpcomingGames,
 		groupByLeague: typeof candidate.groupByLeague === 'boolean' ? candidate.groupByLeague : true,
 		keepFinalGames: typeof candidate.keepFinalGames === 'boolean' ? candidate.keepFinalGames : defaults.keepFinalGames,
-		finishedTabAction: normalizeFinishedTabAction(candidate.finishedTabAction),
+		finishedTabAction: normalizeFinishedTabAction(candidate.finishedTabAction, defaults.finishedTabAction),
 		proTipsEnabled: typeof candidate.proTipsEnabled === 'boolean' ? candidate.proTipsEnabled : defaults.proTipsEnabled,
 		notificationsEnabled: typeof candidate.notificationsEnabled === 'boolean' ? candidate.notificationsEnabled : defaults.notificationsEnabled,
 		bossDecoyUrl: typeof candidate.bossDecoyUrl === 'string' ? candidate.bossDecoyUrl.trim().slice(0, 2048) : defaults.bossDecoyUrl,
 		standbyStreamEnabled: typeof candidate.standbyStreamEnabled === 'boolean' ? candidate.standbyStreamEnabled : defaults.standbyStreamEnabled,
-		standbyStreamThreshold: typeof candidate.standbyStreamThreshold === 'number' && isFinite(candidate.standbyStreamThreshold)
-			? Math.max(0, Math.min(100, Math.round(candidate.standbyStreamThreshold)))
-			: defaults.standbyStreamThreshold,
+		standbyStreamThreshold: normalizeScoreThreshold(candidate.standbyStreamThreshold, defaults.standbyStreamThreshold),
 		multiviewEnabled: typeof candidate.multiviewEnabled === 'boolean' ? candidate.multiviewEnabled : defaults.multiviewEnabled,
-		multiviewThreshold: typeof candidate.multiviewThreshold === 'number' && Number.isFinite(candidate.multiviewThreshold)
-			? Math.max(0, Math.min(100, Math.round(candidate.multiviewThreshold)))
-			: defaults.multiviewThreshold,
-		multiviewGames: candidate.multiviewGames === 'all' ? 'all' : 'hot',
+		multiviewThreshold: normalizeScoreThreshold(candidate.multiviewThreshold, defaults.multiviewThreshold),
+		multiviewGames: candidate.multiviewGames === 'all' || candidate.multiviewGames === 'hot' ? candidate.multiviewGames : defaults.multiviewGames,
 		multiviewMaxBoxes: typeof candidate.multiviewMaxBoxes === 'number' && Number.isFinite(candidate.multiviewMaxBoxes)
 			? Math.max(multiviewMaxBoxesMin, Math.min(multiviewMaxBoxesMax, Math.round(candidate.multiviewMaxBoxes)))
 			: defaults.multiviewMaxBoxes,
@@ -222,7 +226,7 @@ export const normalizeUserPreferences = (storedPrefs: unknown): UserPreferences 
 		temperatureUnit: normalizeTemperatureUnit(candidate.temperatureUnit),
 		romerUnlocked: candidate.romerUnlocked === true || candidate.temperatureUnit === 'Ro',
 		openRevealEnabled: typeof candidate.openRevealEnabled === 'boolean' ? candidate.openRevealEnabled : defaults.openRevealEnabled,
-		theme: normalizeTheme(candidate.theme),
+		theme: normalizeTheme(candidate.theme, defaults.theme),
 		holidayDecorationsEnabled: typeof candidate.holidayDecorationsEnabled === 'boolean' ? candidate.holidayDecorationsEnabled : defaults.holidayDecorationsEnabled,
 		holidaySnowEnabled: typeof candidate.holidaySnowEnabled === 'boolean' ? candidate.holidaySnowEnabled : defaults.holidaySnowEnabled,
 		holidayLightsEnabled: typeof candidate.holidayLightsEnabled === 'boolean' ? candidate.holidayLightsEnabled : defaults.holidayLightsEnabled,
@@ -235,7 +239,7 @@ export const normalizeUserPreferences = (storedPrefs: unknown): UserPreferences 
 			? Math.max(upcomingGamesDaysMin, Math.min(upcomingGamesDaysMax, Math.round(candidate.upcomingGamesDays)))
 			: defaults.upcomingGamesDays,
 		disabledSignals: parsedDisabledSignals.length < allSignalNames.length ? parsedDisabledSignals : defaults.disabledSignals,
-		scoringMode: normalizeScoringMode(candidate.scoringMode),
+		scoringMode: normalizeScoringMode(candidate.scoringMode, defaults.scoringMode),
 		leagueModes: normalizeLeagueModes(candidate.leagueModes),
 		modeDisabledSignals: normalizeModeDisabledSignals(candidate.modeDisabledSignals),
 		fantasyBlend: typeof candidate.fantasyBlend === 'number' && Number.isFinite(candidate.fantasyBlend)

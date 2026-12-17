@@ -1,4 +1,5 @@
 import { i18n } from '#i18n';
+import { scoreThresholdStep } from '@arenaswap/core/constants';
 import ToggleSwitch from '@arenaswap/ui/src/components/toggleSwitch';
 import TabFavicon from '@arenaswap/ui/src/components/tabFavicon';
 import FormRange from '../formRange';
@@ -32,7 +33,7 @@ const settingsStandbyPage = ({
 						id='standbyThresholdSlider'
 						min={0}
 						max={100}
-						step={5}
+						step={scoreThresholdStep}
 						value={prefs.standbyStreamThreshold}
 						onChange={e => onStandbyThresholdChange(Number(e.target.value))}
 						disabled={!prefsLoaded}

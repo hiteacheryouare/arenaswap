@@ -1,4 +1,5 @@
 import { i18n } from '#i18n';
+import { defaultSwitchDelaySecs } from '@arenaswap/core';
 import { formatSecondsLabel, secondsSliderSteps } from '../../../utils/secondsLabel';
 import FormRange from './formRange';
 import SettingTooltipIcon from './settingTooltipIcon';
@@ -16,7 +17,7 @@ const formatSeconds = (secs: number): string => (
 
 const switchDelaySlider = ({ value, onChange }: switchDelaySliderProps) => {
 	const idx = steps.indexOf(value);
-	const currentIdx = idx >= 0 ? idx : 0;
+	const currentIdx = idx >= 0 ? idx : steps.indexOf(defaultSwitchDelaySecs);
 
 	return (
 		<div>

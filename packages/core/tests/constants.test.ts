@@ -8,6 +8,13 @@ import {
 	createDefaultUserPreferences,
 	normalizeUserPreferences,
 	resolveLeagueLogoUrl,
+	scoreThresholdStep,
+	secondsSliderSteps,
+	sensitivityThresholds,
+	upcomingGamesDaysMax,
+	upcomingGamesDaysMin,
+	multiviewMaxBoxesMax,
+	multiviewMaxBoxesMin,
 	teamLogoOnColor,
 } from '../src/constants';
 
@@ -37,7 +44,7 @@ describe('constants', () => {
 			enabled: true,
 			enabledLeagues: [],
 			favoriteTeamIds: [],
-			favoriteTeamBonusPoints: 10,
+			favoriteTeamBonusPoints: 12,
 			rivalTeamIds: [],
 			showUpcomingGames: true,
 			groupByLeague: false,
@@ -47,7 +54,7 @@ describe('constants', () => {
 			notificationsEnabled: true,
 			bossDecoyUrl: '',
 			standbyStreamEnabled: false,
-			standbyStreamThreshold: 20,
+			standbyStreamThreshold: 15,
 			multiviewEnabled: false,
 			multiviewThreshold: 55,
 			multiviewGames: 'hot',
@@ -74,6 +81,19 @@ describe('constants', () => {
 			fantasyScoring: {},
 			collegeFilters: {},
 		});
+	});
+
+	test('every default can be picked again on its own slider', () => {
+		const defaults = createDefaultUserPreferences();
+		expect(sensitivityThresholds[defaults.sensitivity]).toBeDefined();
+		expect(secondsSliderSteps).toContain(defaults.cooldownSeconds);
+		expect(secondsSliderSteps).toContain(defaults.switchDelaySeconds);
+		expect(defaults.standbyStreamThreshold % scoreThresholdStep).toBe(0);
+		expect(defaults.multiviewThreshold % scoreThresholdStep).toBe(0);
+		expect(defaults.upcomingGamesDays).toBeGreaterThanOrEqual(upcomingGamesDaysMin);
+		expect(defaults.upcomingGamesDays).toBeLessThanOrEqual(upcomingGamesDaysMax);
+		expect(defaults.multiviewMaxBoxes).toBeGreaterThanOrEqual(multiviewMaxBoxesMin);
+		expect(defaults.multiviewMaxBoxes).toBeLessThanOrEqual(multiviewMaxBoxesMax);
 	});
 
 	test('enumerated settings keep a stored valid choice and fall back otherwise', () => {
@@ -104,6 +124,11 @@ describe('constants', () => {
 		expect(normalizeUserPreferences({ multiviewThreshold: -5, multiviewMaxBoxes: 1, multiviewGames: 'some' }))
 			.toMatchObject({ multiviewThreshold: 0, multiviewMaxBoxes: 2, multiviewGames: 'hot' });
 		expect(normalizeUserPreferences({ multiviewEnabled: 'yes' }).multiviewEnabled).toBe(false);
+	});
+
+	test('a backup with an off-step threshold lands on a value its slider can show', () => {
+		expect(normalizeUserPreferences({ standbyStreamThreshold: 17, multiviewThreshold: 53 })).toMatchObject({ standbyStreamThreshold: 15, multiviewThreshold: 55 });
+		expect(normalizeUserPreferences({ standbyStreamThreshold: 98.6, multiviewThreshold: 2 })).toMatchObject({ standbyStreamThreshold: 100, multiviewThreshold: 0 });
 	});
 
 	test('starts a fresh install on the mixed list and keeps league sections for anyone upgrading', () => {
@@ -170,7 +195,7 @@ describe('constants', () => {
 			notificationsEnabled: true,
 			bossDecoyUrl: '',
 			standbyStreamEnabled: false,
-			standbyStreamThreshold: 20,
+			standbyStreamThreshold: 15,
 			multiviewEnabled: false,
 			multiviewThreshold: 55,
 			multiviewGames: 'hot',
@@ -225,7 +250,7 @@ describe('constants', () => {
 		expect(normalized.enabledLeagues).toEqual(allLeagueIds);
 		expect(normalized.enabled).toBe(false);
 		expect(normalized.favoriteTeamIds).toEqual([]);
-		expect(normalized.favoriteTeamBonusPoints).toBe(10);
+		expect(normalized.favoriteTeamBonusPoints).toBe(12);
 		const custom = ['nhl', 'mlb', 'nba'];
 		expect(normalizeUserPreferences({ enabledLeagues: custom }).enabledLeagues).toEqual(custom);
 		expect(normalizeUserPreferences({ enabledLeagues: ['nhl', 'nba', 'nhl', 'mlb', 'nba'] }).enabledLeagues).toEqual(['nhl', 'nba', 'mlb']);
