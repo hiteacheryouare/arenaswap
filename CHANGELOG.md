@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Each default is written down once — 2026-12-17
+
+`standbyStreamThreshold` gets a named default and `scoreThresholdStep` ties both threshold sliders to the step the defaults have to sit on, which a new test checks. The finished-tab, theme, Multiview games and scoring-mode normalizers now fall back to the default instead of repeating it, and the Days ahead and Switch delay sliders read core's bounds and default.
+
 ## Even Multiview boxes stay put when the leader changes — 2026-12-15
 
 When every box is the same size (two games side by side), a new most exciting game no longer slides over to the top-left cell. Only the sound and the orange outline move to it. `placeBoxes` keeps arrival order whenever the grid's featured span is 1, and layouts with a big box still move the leader into it.

@@ -8,6 +8,13 @@ import {
 	createDefaultUserPreferences,
 	normalizeUserPreferences,
 	resolveLeagueLogoUrl,
+	scoreThresholdStep,
+	secondsSliderSteps,
+	sensitivityThresholds,
+	upcomingGamesDaysMax,
+	upcomingGamesDaysMin,
+	multiviewMaxBoxesMax,
+	multiviewMaxBoxesMin,
 	teamLogoOnColor,
 } from '../src/constants';
 
@@ -74,6 +81,19 @@ describe('constants', () => {
 			fantasyScoring: {},
 			collegeFilters: {},
 		});
+	});
+
+	test('every default can be picked again on its own slider', () => {
+		const defaults = createDefaultUserPreferences();
+		expect(sensitivityThresholds[defaults.sensitivity]).toBeDefined();
+		expect(secondsSliderSteps).toContain(defaults.cooldownSeconds);
+		expect(secondsSliderSteps).toContain(defaults.switchDelaySeconds);
+		expect(defaults.standbyStreamThreshold % scoreThresholdStep).toBe(0);
+		expect(defaults.multiviewThreshold % scoreThresholdStep).toBe(0);
+		expect(defaults.upcomingGamesDays).toBeGreaterThanOrEqual(upcomingGamesDaysMin);
+		expect(defaults.upcomingGamesDays).toBeLessThanOrEqual(upcomingGamesDaysMax);
+		expect(defaults.multiviewMaxBoxes).toBeGreaterThanOrEqual(multiviewMaxBoxesMin);
+		expect(defaults.multiviewMaxBoxes).toBeLessThanOrEqual(multiviewMaxBoxesMax);
 	});
 
 	test('enumerated settings keep a stored valid choice and fall back otherwise', () => {
