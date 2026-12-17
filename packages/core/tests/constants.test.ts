@@ -126,6 +126,11 @@ describe('constants', () => {
 		expect(normalizeUserPreferences({ multiviewEnabled: 'yes' }).multiviewEnabled).toBe(false);
 	});
 
+	test('a backup with an off-step threshold lands on a value its slider can show', () => {
+		expect(normalizeUserPreferences({ standbyStreamThreshold: 17, multiviewThreshold: 53 })).toMatchObject({ standbyStreamThreshold: 15, multiviewThreshold: 55 });
+		expect(normalizeUserPreferences({ standbyStreamThreshold: 98.6, multiviewThreshold: 2 })).toMatchObject({ standbyStreamThreshold: 100, multiviewThreshold: 0 });
+	});
+
 	test('starts a fresh install on the mixed list and keeps league sections for anyone upgrading', () => {
 		expect(normalizeUserPreferences(undefined).groupByLeague).toBe(false);
 		expect(normalizeUserPreferences({ enabledLeagues: ['nba'] }).groupByLeague).toBe(true);

@@ -141,6 +141,15 @@ export const scoreLiveGame = (input: LiveScoringInput, prefs: ScoringPrefs, game
 	scoreGame(toScoringGame(input.game), scoringContextFor(input), scoreOptionsFor(input.game, prefs, gameBoost, favoriteTeamIds))
 );
 
+export const liveScoreFor = (input: LiveScoringInput, prefs: ScoringPrefs, gameBoost: number, favoriteTeamIds?: Set<string>): LiveScore => {
+	const game = toScoringGame(input.game);
+	const context = scoringContextFor(input);
+	const options = scoreOptionsFor(input.game, prefs, gameBoost, favoriteTeamIds);
+	const score = scoreGame(game, context, options);
+	if (boostPoints(score, 'favoriteBoost') === 0) return toLiveScore(score);
+	return { ...toLiveScore(score), totalWithoutFavorite: scoreGame(game, context, { ...options, favoriteTeamCount: 0 }).total };
+};
+
 export const toLiveScore = (score: PowerScore): LiveScore => ({
 	...toLegacyPowerScoreResult(score),
 	breakdown: {

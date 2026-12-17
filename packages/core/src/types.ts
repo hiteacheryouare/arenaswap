@@ -379,6 +379,7 @@ export interface ScoreBreakdown {
 
 export interface LiveScore extends PowerScoreResult {
 	breakdown?: ScoreBreakdown;
+	totalWithoutFavorite?: number;
 }
 
 export type PowerScoreHistoryMap = Record<string, PowerScoreSnapshot[]>;

@@ -52,6 +52,12 @@ const normalizeSecondsPreference = (value: unknown, fallback: number): number =>
 		: fallback
 );
 
+const normalizeScoreThreshold = (value: unknown, fallback: number): number => (
+	typeof value === 'number' && Number.isFinite(value)
+		? Math.max(0, Math.min(scoreMaxTotal, Math.round(value / scoreThresholdStep) * scoreThresholdStep))
+		: fallback
+);
+
 export const boostPointsMax = scoreMaxTotal;
 
 export const clampBoostPoints = (value: number): number => (
@@ -209,13 +215,9 @@ export const normalizeUserPreferences = (storedPrefs: unknown): UserPreferences 
 		notificationsEnabled: typeof candidate.notificationsEnabled === 'boolean' ? candidate.notificationsEnabled : defaults.notificationsEnabled,
 		bossDecoyUrl: typeof candidate.bossDecoyUrl === 'string' ? candidate.bossDecoyUrl.trim().slice(0, 2048) : defaults.bossDecoyUrl,
 		standbyStreamEnabled: typeof candidate.standbyStreamEnabled === 'boolean' ? candidate.standbyStreamEnabled : defaults.standbyStreamEnabled,
-		standbyStreamThreshold: typeof candidate.standbyStreamThreshold === 'number' && isFinite(candidate.standbyStreamThreshold)
-			? Math.max(0, Math.min(100, Math.round(candidate.standbyStreamThreshold)))
-			: defaults.standbyStreamThreshold,
+		standbyStreamThreshold: normalizeScoreThreshold(candidate.standbyStreamThreshold, defaults.standbyStreamThreshold),
 		multiviewEnabled: typeof candidate.multiviewEnabled === 'boolean' ? candidate.multiviewEnabled : defaults.multiviewEnabled,
-		multiviewThreshold: typeof candidate.multiviewThreshold === 'number' && Number.isFinite(candidate.multiviewThreshold)
-			? Math.max(0, Math.min(100, Math.round(candidate.multiviewThreshold)))
-			: defaults.multiviewThreshold,
+		multiviewThreshold: normalizeScoreThreshold(candidate.multiviewThreshold, defaults.multiviewThreshold),
 		multiviewGames: candidate.multiviewGames === 'all' || candidate.multiviewGames === 'hot' ? candidate.multiviewGames : defaults.multiviewGames,
 		multiviewMaxBoxes: typeof candidate.multiviewMaxBoxes === 'number' && Number.isFinite(candidate.multiviewMaxBoxes)
 			? Math.max(multiviewMaxBoxesMin, Math.min(multiviewMaxBoxesMax, Math.round(candidate.multiviewMaxBoxes)))

@@ -6,11 +6,15 @@ export type StandbyStreamDecision =
 
 interface StandbyScore {
 	total: number;
-	favoriteBonus?: number;
+	totalWithoutFavorite?: number;
 }
 
+export const clearsStandby = (score: StandbyScore, threshold: number): boolean => (
+	(score.totalWithoutFavorite ?? score.total) >= threshold
+);
+
 export const everyGameBelowStandby = (scores: readonly StandbyScore[], threshold: number): boolean => (
-	scores.every(score => score.total - (score.favoriteBonus ?? 0) < threshold)
+	!scores.some(score => clearsStandby(score, threshold))
 );
 
 interface StandbyStreamDecisionParams {

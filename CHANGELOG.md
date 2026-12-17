@@ -7,9 +7,9 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
-## The settings e2e test counts the About row — 2026-12-17
+## Leaving Standby skips a favorite that is still losing big — 2026-12-17
 
-The settings index e2e test now expects eight rows. The About page added a ninth group, and with Multiview hidden outside its build that leaves eight on screen.
+Standby now reads `totalWithoutFavorite`, a second score that `liveScoreFor` takes without the favorite boost, instead of subtracting the boost from the total. Blowouts mode rescales scores after the boost goes in, so the subtraction came out a couple of points low whenever rivals were saved. Leaving Standby now only picks among games that cleared the line, and saved thresholds snap to the slider's step of 5.
 
 ## A blown-out favorite no longer blocks Standby — 2026-12-17
 

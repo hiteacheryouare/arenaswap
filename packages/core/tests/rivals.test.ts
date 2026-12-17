@@ -1,4 +1,4 @@
-import { scoreLiveGame, scoreOptionsFor, toLiveScore } from '../src/scoring';
+import { liveScoreFor, scoreLiveGame, scoreOptionsFor, toLiveScore } from '../src/scoring';
 import { chooseSwitchTarget } from '../src/switchPolicy';
 import { normalizeUserPreferences } from '../src/constants';
 import type { ScoringPrefs } from '../src/scoring';
@@ -80,5 +80,16 @@ describe('switching to a rival getting beaten', () => {
 		expect(beatdown.total - rout.total).toBeLessThan(37);
 		expect(decide(1)).toBeNull();
 		expect(decide(7)).toMatchObject({ tabId: 2, gameId: 'phi-dal' });
+	});
+});
+
+describe('the Standby line with rivals saved', () => {
+	test('measures a favorite\'s game as if it were not a favorite, even after Blowouts scales it', () => {
+		const favoriteCeltics = { ...blowoutsWithCowboys, favoriteTeamIds: ['nba:2'], favoriteTeamBonusPoints: 12 };
+		const game = { ...celticsHeat(88, 70), period: 4 };
+		const asFavorite = liveScoreFor({ game, history: [], onBreak: false, winProbability: [], now }, favoriteCeltics, 0);
+		const asStranger = live(game, blowoutsWithCowboys);
+		expect(asFavorite.totalWithoutFavorite).toBe(asStranger.total);
+		expect(asFavorite.total - favoriteCeltics.favoriteTeamBonusPoints).toBeLessThan(asStranger.total);
 	});
 });

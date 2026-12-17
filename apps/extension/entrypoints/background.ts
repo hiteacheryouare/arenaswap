@@ -1,6 +1,6 @@
 import { i18n } from '#i18n';
 import { randomInRange } from '@porkyproductions/hat';
-import { createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, scoreLiveGame, toLiveScore, toScoreSnapshot, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId } from '@arenaswap/core';
+import { createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, liveScoreFor, toScoreSnapshot, clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId } from '@arenaswap/core';
 import { fetchGamesWithLeagueLogos, fetchGameDurationMins, fetchTeamMonoLogos, fetchWinProbability, fetchNextScheduledStart, scoreboardRefreshMs, createLiveExtras, fetchCompetitionSituation, fetchLeagueStandings, fetchesLeagueStandings } from '@arenaswap/sideline';
 import type { CommercialBreakEntry, HeldSwitch, PlayBreakSport, WinProbabilityReading } from '@arenaswap/core';
 import { describeDelayLeft, findDelayedGameLeft } from '../utils/delayNotice';
@@ -772,15 +772,19 @@ export default defineBackground(() => {
 		return outcome;
 	};
 
-	const resolveSwitchTarget = (openTabIds: Set<number>, activeTabId: number) => chooseSwitchTarget({
-		registry: tabRegistry.filter(reg => openTabIds.has(reg.tabId)),
-		scores: switchableScores(currentScores),
-		activeTabId,
-		sensitivity: prefs.sensitivity,
-		cooldownSeconds: prefs.cooldownSeconds,
-		lastSwitchTime,
-		now: Date.now(),
-	});
+	const resolveSwitchTarget = (openTabIds: Set<number>, activeTabId: number) => {
+		const leavingStandby = prefs.standbyStreamEnabled && activeTabId === usableStandbyTabId(standbyStreamTabId, openTabIds, tabRegistry);
+		const scores = switchableScores(currentScores);
+		return chooseSwitchTarget({
+			registry: tabRegistry.filter(reg => openTabIds.has(reg.tabId)),
+			scores: leavingStandby ? scores.filter(score => clearsStandby(score, prefs.standbyStreamThreshold)) : scores,
+			activeTabId,
+			sensitivity: prefs.sensitivity,
+			cooldownSeconds: prefs.cooldownSeconds,
+			lastSwitchTime,
+			now: Date.now(),
+		});
+	};
 
 	const runPendingSwitch = async () => {
 		const queuedSwitch = pendingSwitch;
@@ -1043,7 +1047,7 @@ export default defineBackground(() => {
 
 		liveExtras.setFantasyScoring(prefs.fantasyScoring);
 		winProbTracker.record(freshGames);
-		const scores = liveGames.map(g => toLiveScore(scoreLiveGame(
+		const scores = liveGames.map(g => liveScoreFor(
 			{
 				game: g,
 				history: history.get(g.id) ?? [],
@@ -1055,7 +1059,7 @@ export default defineBackground(() => {
 			prefs,
 			gameBoosts[g.id] ?? 0,
 			favoriteTeamIds,
-		)));
+		));
 		currentScores = scores;
 		gameProgress = trackProgress(gameProgress, liveGames, now);
 		stuckSince = stuckSinceOf(liveGames, gameProgress, now);
