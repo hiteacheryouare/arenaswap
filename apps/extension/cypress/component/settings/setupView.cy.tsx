@@ -293,6 +293,20 @@ describe('setupView search', () => {
 		cy.get('.settings-search-empty').should('exist');
 	});
 
+	it('hides sub-settings from search until the feature they belong to is on', () => {
+		const rows = [['days ahead', 'Days ahead'], ['standby below', 'Standby below'], ['exciting at', 'Exciting at']];
+		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, showUpcomingGames: false, standbyStreamEnabled: false }} />);
+		rows.forEach(([query, label]) => {
+			cy.get('#settingsSearch').clear().type(query);
+			cy.contains('.settings-index-row', label).should('not.exist');
+		});
+		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, showUpcomingGames: true, standbyStreamEnabled: true }} multiviewOn />);
+		rows.forEach(([query, label]) => {
+			cy.get('#settingsSearch').clear().type(query);
+			cy.contains('.settings-index-row', label).should('exist');
+		});
+	});
+
 	it('finds the college divisions under march madness and lands on the first college league', () => {
 		cy.mount(<SetupView {...defaultProps} />);
 		cy.get('#settingsSearch').type('march madness');

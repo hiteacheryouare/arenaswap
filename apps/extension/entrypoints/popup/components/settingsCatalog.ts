@@ -13,6 +13,8 @@ export type plainMessageKey = {
 		: never;
 }[keyof GeneratedI18nStructure];
 
+export type settingsFeature = 'upcoming' | 'standby' | 'multiview';
+
 export interface settingsGroup {
 	id: settingsGroupId;
 	icon: string;
@@ -26,6 +28,7 @@ export interface settingsEntry {
 	keywordsKey: plainMessageKey;
 	controlId?: string;
 	requires?: ScoringModeChoice;
+	needs?: settingsFeature;
 }
 
 export const settingsGroups: readonly settingsGroup[] = [
@@ -73,7 +76,7 @@ export const settingsEntries: readonly settingsEntry[] = [
 	{ group: 'leagues', labelKey: 'setup.groupLeagues', keywordsKey: 'setup.keywordsLeagues' },
 	{ group: 'leagues', labelKey: 'collegeFilter.searchLabel', keywordsKey: 'collegeFilter.keywords', controlId: 'college-league-ncaab' },
 	{ group: 'display', labelKey: 'setup.showUpcoming', keywordsKey: 'setup.keywordsUpcoming', controlId: 'upcomingToggle' },
-	{ group: 'display', labelKey: 'setup.upcomingDaysLabel', keywordsKey: 'setup.keywordsUpcomingDays', controlId: 'upcomingDaysSlider' },
+	{ group: 'display', labelKey: 'setup.upcomingDaysLabel', keywordsKey: 'setup.keywordsUpcomingDays', controlId: 'upcomingDaysSlider', needs: 'upcoming' },
 	{ group: 'display', labelKey: 'setup.keepFinalGames', keywordsKey: 'setup.keywordsKeepFinal', controlId: 'keepFinalToggle' },
 	{ group: 'display', labelKey: 'setup.showBetting', keywordsKey: 'setup.keywordsBetting', controlId: 'bettingToggle' },
 	{ group: 'display', labelKey: 'setup.proTips', keywordsKey: 'setup.keywordsProTips', controlId: 'proTipsToggle' },
@@ -84,12 +87,12 @@ export const settingsEntries: readonly settingsEntry[] = [
 	{ group: 'display', labelKey: 'setup.openReveal', keywordsKey: 'setup.keywordsOpenReveal', controlId: 'openRevealToggle' },
 	{ group: 'display', labelKey: 'setup.holidayDecorations', keywordsKey: 'setup.keywordsHoliday', controlId: 'holidayDecorationsToggle' },
 	{ group: 'standby', labelKey: 'setup.enableStandby', keywordsKey: 'setup.keywordsStandby', controlId: 'standbyStreamToggle' },
-	{ group: 'standby', labelKey: 'setup.standbyBelow', keywordsKey: 'setup.keywordsStandbyThreshold', controlId: 'standbyThresholdSlider' },
-	{ group: 'standby', labelKey: 'setup.standbyTab', keywordsKey: 'setup.keywordsStandbyTab', controlId: 'standbyTabSelect' },
+	{ group: 'standby', labelKey: 'setup.standbyBelow', keywordsKey: 'setup.keywordsStandbyThreshold', controlId: 'standbyThresholdSlider', needs: 'standby' },
+	{ group: 'standby', labelKey: 'setup.standbyTab', keywordsKey: 'setup.keywordsStandbyTab', controlId: 'standbyTabSelect', needs: 'standby' },
 	{ group: 'multiview', labelKey: 'setup.enableMultiview', keywordsKey: 'setup.keywordsMultiview', controlId: 'multiviewToggle' },
-	{ group: 'multiview', labelKey: 'setup.multiviewHotAt', keywordsKey: 'setup.keywordsMultiviewThreshold', controlId: 'multiviewThresholdSlider' },
-	{ group: 'multiview', labelKey: 'setup.multiviewGames', keywordsKey: 'setup.keywordsMultiviewGames', controlId: 'multiviewGamesSelect' },
-	{ group: 'multiview', labelKey: 'setup.multiviewMaxBoxes', keywordsKey: 'setup.keywordsMultiviewMaxBoxes', controlId: 'multiviewMaxBoxesSlider' },
+	{ group: 'multiview', labelKey: 'setup.multiviewHotAt', keywordsKey: 'setup.keywordsMultiviewThreshold', controlId: 'multiviewThresholdSlider', needs: 'multiview' },
+	{ group: 'multiview', labelKey: 'setup.multiviewGames', keywordsKey: 'setup.keywordsMultiviewGames', controlId: 'multiviewGamesSelect', needs: 'multiview' },
+	{ group: 'multiview', labelKey: 'setup.multiviewMaxBoxes', keywordsKey: 'setup.keywordsMultiviewMaxBoxes', controlId: 'multiviewMaxBoxesSlider', needs: 'multiview' },
 	{ group: 'backup', labelKey: 'profiles.new', keywordsKey: 'setup.keywordsBackup', controlId: 'profileNew' },
 	{ group: 'backup', labelKey: 'backup.open', keywordsKey: 'setup.keywordsBackup', controlId: 'backupOpen' },
 ] as const;
@@ -108,7 +111,7 @@ export interface settingsSearchResult {
 // the assignment once here and calling through it is instant.
 export const translate: (key: plainMessageKey) => string = i18n.t;
 
-export const searchSettings = (query: string, available?: ReadonlySet<ScoringModeChoice>, hidden?: ReadonlySet<settingsGroupId>): settingsSearchResult[] => {
+export const searchSettings = (query: string, available?: ReadonlySet<ScoringModeChoice>, hidden?: ReadonlySet<settingsGroupId>, featuresOn?: ReadonlySet<settingsFeature>): settingsSearchResult[] => {
 	const needle = normalize(query);
 	if (!needle) return [];
 
@@ -122,6 +125,7 @@ export const searchSettings = (query: string, available?: ReadonlySet<ScoringMod
 	const entryHits = settingsEntries.flatMap(entry => {
 		const group = groupById.get(entry.group);
 		if (!group || (entry.requires && available && !available.has(entry.requires))) return [];
+		if (entry.needs && featuresOn && !featuresOn.has(entry.needs)) return [];
 
 		const label = translate(entry.labelKey);
 		if (!normalize(`${label} ${translate(entry.keywordsKey)}`).includes(needle)) return [];

@@ -6,6 +6,7 @@ import { writeOpenRevealEnabled } from './openReveal';
 import { fantasyRosterUpdatedAtKey, loadFantasyRoster, rosterPayload } from './fantasyRosterStorage';
 import { loadStoredUserPreferences, normalizeTimestamp, prefsPayload, prefsStorageUpdatedAtKey } from './prefsStorage';
 import { themeStorageKey } from './theme';
+import { uiLanguage } from './uiLanguage';
 
 export const defaultProfileId = 'main';
 export const defaultProfileName = 'main';
@@ -63,7 +64,7 @@ const normalizeEntries = (value: unknown): profileEntry[] => {
 
 const normalizeSetup = (value: unknown): profileSetup => {
 	const setup = isPlainRecord(value) ? value : {};
-	return { prefs: normalizeUserPreferences(setup.prefs), fantasyRoster: normalizeFantasyRoster(setup.fantasyRoster) };
+	return { prefs: normalizeUserPreferences(setup.prefs, uiLanguage()), fantasyRoster: normalizeFantasyRoster(setup.fantasyRoster) };
 };
 
 const sameName = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase();

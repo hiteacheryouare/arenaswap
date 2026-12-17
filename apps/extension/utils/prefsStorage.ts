@@ -1,6 +1,7 @@
 import { normalizeUserPreferences } from '@arenaswap/core/constants';
 import { logWarn } from '@arenaswap/core';
 import type { ExtensionMessage, UserPreferences } from '@arenaswap/core/types';
+import { uiLanguage } from './uiLanguage';
 
 export const prefsStorageUpdatedAtKey = 'prefsUpdatedAt';
 
@@ -47,7 +48,7 @@ export const loadStoredUserPreferencesWithPresence = async (): Promise<storedUse
 			syncResult[prefsStorageUpdatedAtKey],
 			localResult.prefs,
 			localResult[prefsStorageUpdatedAtKey],
-		)),
+		), uiLanguage()),
 		hasStored: syncResult.prefs !== null || localResult.prefs !== null,
 	};
 };

@@ -18,7 +18,7 @@ import SettingsStandbyPage from './settings/settingsStandbyPage';
 import SettingsMultiviewPage from './settings/settingsMultiviewPage';
 import SettingsLeaguesPage from './settings/settingsLeaguesPage';
 import SettingsAboutPage from './settings/settingsAboutPage';
-import { searchSettings, settingsGroups, translate, type settingsGroupId } from './settingsCatalog';
+import { searchSettings, settingsGroups, translate, type settingsFeature, type settingsGroupId } from './settingsCatalog';
 import type { demoSeason } from '../../../utils/holidayDecorations';
 import type { profileList } from '../../../utils/profiles';
 import useSlideDirection, { slideClassName } from '../useSlideDirection';
@@ -153,9 +153,16 @@ const setupView = ({
 	const fantasyInUse = modes.includes('fantasy');
 	const availableModesKey = [...modes, prefs.scoringMode].join(',');
 	const hiddenGroups = useMemo(() => new Set<settingsGroupId>(multiviewAvailable ? [] : ['multiview']), [multiviewAvailable]);
+	const { showUpcomingGames, standbyStreamEnabled } = prefs;
 	const results = useMemo(
-		() => searchSettings(query, new Set(availableModesKey.split(',') as ScoringModeChoice[]), hiddenGroups),
-		[query, availableModesKey, hiddenGroups]
+		() => {
+			const featuresOn = new Set<settingsFeature>();
+			if (showUpcomingGames) featuresOn.add('upcoming');
+			if (standbyStreamEnabled) featuresOn.add('standby');
+			if (multiviewOn) featuresOn.add('multiview');
+			return searchSettings(query, new Set(availableModesKey.split(',') as ScoringModeChoice[]), hiddenGroups, featuresOn);
+		},
+		[query, availableModesKey, hiddenGroups, showUpcomingGames, standbyStreamEnabled, multiviewOn]
 	);
 	const noLeaguesSelected = prefsLoaded && prefs.enabledLeagues.length === 0;
 
@@ -181,6 +188,7 @@ const setupView = ({
 			return;
 		}
 		if (lastGroupRef.current) document.getElementById(`settingsGroup-${lastGroupRef.current}`)?.focus({ preventScroll: true });
+		else document.querySelector<HTMLElement>('.setup-header')?.focus({ preventScroll: true });
 	}, [page]);
 
 	const openCollegeLeague = (leagueId: CollegeLeagueId) => {
