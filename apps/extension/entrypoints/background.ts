@@ -40,6 +40,7 @@ import {
 	guideMinUpcomingDays,
 	isCollegeLeagueId,
 	isFavoriteTeamGame,
+	isHomeFirst,
 	needsConferenceDirectory,
 	normalizeUserPreferences,
 	parseFavoriteTeamKey,
@@ -103,6 +104,8 @@ const jitteredBeatMs = (beatMs: number, feedCacheMs: number) => {
 	const jitterMs = Math.round((beatMs / pollMaxEagerMs) * pollJitterAtSlowestBeatMs);
 	return Math.max(feedCacheMs, beatMs + randomInRange(-jitterMs, jitterMs));
 };
+
+const teamsInOrder = (game: Game) => isHomeFirst(game) ? [game.homeTeam, game.awayTeam] as const : [game.awayTeam, game.homeTeam] as const;
 
 const routMargin = (sportType: SportType) => sportTypeConfigMap[sportType]?.closenessMargins[2];
 
@@ -315,11 +318,14 @@ export default defineBackground(() => {
 	let standbyStreamTabId: number | null = null;
 	let onStandbyStream = false;
 	const mutedTabIds = new Set<number>();
-	const historyStorageDefaults = { scoreHistory: {}, powerScoreHistory: {}, gameBoosts: {}, mutedTabIds: [], scoreboardWinProbHistory: {} };
+	const appliedMute = new Map<number, boolean>();
+	let muteSyncQueue: Promise<void> = Promise.resolve();
+	let muteSyncsPending = 0;
+	const historyStorageDefaults = { scoreHistory: {}, powerScoreHistory: {}, gameBoosts: {}, mutedTabIds: [], appliedMute: {}, scoreboardWinProbHistory: {} };
 
 	const persistMutedTabIds = async () => {
 		try {
-			await browser.storage.session.set({ mutedTabIds: [...mutedTabIds] });
+			await browser.storage.session.set({ mutedTabIds: [...mutedTabIds], appliedMute: Object.fromEntries(appliedMute) });
 		} catch (err) {
 			logWarn('Failed to persist muted tab ids.', err);
 		}
@@ -445,7 +451,9 @@ export default defineBackground(() => {
 
 	const getGameLabel = (gameId: string): string => {
 		const game = games.find(g => g.id === gameId);
-		return game ? `${game.awayTeam.abbreviation} ${i18n.t('gameCard.vs')} ${game.homeTeam.abbreviation}` : i18n.t('notification.unknownGame');
+		if (!game) return i18n.t('notification.unknownGame');
+		const [first, second] = teamsInOrder(game);
+		return `${first.abbreviation} ${i18n.t('gameCard.vs')} ${second.abbreviation}`;
 	};
 
 	const getManagedTabIds = (): number[] => {
@@ -469,24 +477,22 @@ export default defineBackground(() => {
 			const stored = await loadStoredUserPreferences().catch(() => prefs);
 			await persistStoredUserPreferences({ ...stored, enabled: false });
 		},
-		muteManagedTabs: () => syncManagedTabMuteState(prefs.enabled),
+		muteManagedTabs: () => syncManagedTabMuteState(prefs.enabled, undefined, true),
 		saveHushed: hushed => browser.storage.session.set({ [bossHushedKey]: hushed }),
 	});
 
-	const syncManagedTabMuteState = async (enabled: boolean, tabs?: tabSnapshot) => {
+	const settleMuteState = async (enabled: boolean, tabs: tabSnapshot | undefined, force: boolean) => {
 		if (enabled) await bossMode.release();
 		const managedTabIds = getManagedTabIds();
-		if (managedTabIds.length === 0 && mutedTabIds.size === 0) return;
+		if (managedTabIds.length === 0 && appliedMute.size === 0) return;
 
 		const allTabs = tabs?.allTabs ?? await browser.tabs.query({});
 		const openTabIds = new Set(allTabs.flatMap(tab => tab.id === undefined ? [] : [tab.id]));
 		const mutedNow = new Map(allTabs.flatMap(tab => tab.id === undefined ? [] : [[tab.id, tab.mutedInfo?.muted] as const]));
 
 		const managedOpenTabIds = managedTabIds.filter(tabId => openTabIds.has(tabId));
-
-		const releasedTabIds = [...mutedTabIds].filter(
-			tabId => openTabIds.has(tabId) && !managedOpenTabIds.includes(tabId)
-		);
+		const ourMutedTabIds = [...appliedMute].flatMap(([tabId, muted]) => muted && openTabIds.has(tabId) ? [tabId] : []);
+		const releasedTabIds = ourMutedTabIds.filter(tabId => !managedOpenTabIds.includes(tabId));
 
 		let watchedTabId: number | undefined;
 		if (enabled && managedOpenTabIds.length > 0) {
@@ -496,10 +502,16 @@ export default defineBackground(() => {
 			}
 		}
 
+		const handChanged = (tabId: number) => (
+			!force && appliedMute.has(tabId) && Boolean(mutedNow.get(tabId)) !== appliedMute.get(tabId)
+		);
 		const nextMuteStates = new Map<number, boolean>();
-		for (const tabId of releasedTabIds) nextMuteStates.set(tabId, false);
+		for (const tabId of releasedTabIds) if (!handChanged(tabId)) nextMuteStates.set(tabId, false);
 		for (const tabId of managedOpenTabIds) {
-			nextMuteStates.set(tabId, enabled ? tabId !== watchedTabId : bossMode.isHushed());
+			if (handChanged(tabId)) continue;
+			if (enabled) nextMuteStates.set(tabId, tabId !== watchedTabId);
+			else if (bossMode.isHushed()) nextMuteStates.set(tabId, true);
+			else if (ourMutedTabIds.includes(tabId)) nextMuteStates.set(tabId, false);
 		}
 
 		const failedTabIds = new Set<number>();
@@ -514,11 +526,27 @@ export default defineBackground(() => {
 			})
 		);
 
-		mutedTabIds.clear();
+		for (const tabId of appliedMute.keys()) {
+			if (!openTabIds.has(tabId) || !managedOpenTabIds.includes(tabId)) appliedMute.delete(tabId);
+		}
 		for (const [tabId, muted] of nextMuteStates) {
-			if (muted && !failedTabIds.has(tabId)) mutedTabIds.add(tabId);
+			if (failedTabIds.has(tabId) || !managedOpenTabIds.includes(tabId)) continue;
+			appliedMute.set(tabId, muted);
+		}
+
+		mutedTabIds.clear();
+		for (const [tabId, muted] of appliedMute) {
+			if (muted) mutedTabIds.add(tabId);
 		}
 		await persistMutedTabIds();
+	};
+
+	const syncManagedTabMuteState = (enabled: boolean, tabs?: tabSnapshot, force = false): Promise<void> => {
+		const snapshot = muteSyncsPending === 0 ? tabs : undefined;
+		muteSyncsPending += 1;
+		const run = muteSyncQueue.then(() => settleMuteState(enabled, snapshot, force));
+		muteSyncQueue = run.catch(() => {}).then(() => { muteSyncsPending -= 1; });
+		return run;
 	};
 
 	const clearHeldSwitch = () => {
@@ -553,6 +581,7 @@ export default defineBackground(() => {
 		const hadRegistration = tabRegistry.some(reg => reg.tabId === tabId);
 		const wasStandby = standbyStreamTabId === tabId;
 		const wasMuted = mutedTabIds.delete(tabId);
+		appliedMute.delete(tabId);
 		if (!hadRegistration && !wasStandby && !wasMuted) return;
 
 		if (hadRegistration) tabRegistry = tabRegistry.filter(reg => reg.tabId !== tabId);
@@ -563,7 +592,7 @@ export default defineBackground(() => {
 		if (pendingSwitch?.tabId === tabId || heldSwitch?.tabId === tabId) clearPendingSwitch();
 
 		try {
-			await browser.storage.session.set({ tabRegistry, standbyStreamTabId, mutedTabIds: [...mutedTabIds] });
+			await browser.storage.session.set({ tabRegistry, standbyStreamTabId, mutedTabIds: [...mutedTabIds], appliedMute: Object.fromEntries(appliedMute) });
 		} catch (err) {
 			logWarn('Failed to persist state after a tab closed.', err);
 		}
@@ -590,8 +619,9 @@ export default defineBackground(() => {
 
 	const describeSwitchTarget = (gameId: string, reason?: string) => {
 		const game = games.find(g => g.id === gameId);
-		const score = game
-			? `${game.awayTeam.abbreviation} ${game.awayTeam.score}–${game.homeTeam.score} ${game.homeTeam.abbreviation}`
+		const [first, second] = game ? teamsInOrder(game) : [];
+		const score = first && second
+			? `${first.abbreviation} ${first.score}–${second.score} ${second.abbreviation}`
 			: getGameLabel(gameId);
 		const locale = displayLocale();
 		const current = currentScores.find(live => live.gameId === gameId && live.reason === reason);
@@ -642,7 +672,7 @@ export default defineBackground(() => {
 			: undefined;
 		if (!await landOnTab(tabId)) return false;
 		if (gameId) setLastSwitchTime(Date.now());
-		await syncManagedTabMuteState(prefs.enabled);
+		await syncManagedTabMuteState(prefs.enabled, undefined, true);
 		if (gameId) await recordSuccessfulSwitchForReviewPrompt(lastSwitchTime);
 
 		if (prefs.notificationsEnabled) {
@@ -723,7 +753,7 @@ export default defineBackground(() => {
 		reveal: async (tabId, lineup) => {
 			if (!await landOnTab(tabId)) return false;
 			setLastSwitchTime(Date.now());
-			await syncManagedTabMuteState(prefs.enabled);
+			await syncManagedTabMuteState(prefs.enabled, undefined, true);
 			if (prefs.notificationsEnabled) {
 				holdAnnounced = false;
 				await browser.notifications.create(switchNotificationId, {
@@ -1447,8 +1477,17 @@ export default defineBackground(() => {
 		gameBoosts = normalizeGameBoosts(sessionResult.gameBoosts);
 		if (Array.isArray(sessionResult.mutedTabIds)) {
 			for (const tabId of sessionResult.mutedTabIds) {
-				if (typeof tabId === 'number' && Number.isFinite(tabId)) mutedTabIds.add(tabId);
+				if (typeof tabId === 'number' && Number.isFinite(tabId)) appliedMute.set(tabId, true);
 			}
+		}
+		if (isObjectRecord(sessionResult.appliedMute)) {
+			for (const [key, muted] of Object.entries(sessionResult.appliedMute)) {
+				const tabId = Number(key);
+				if (Number.isFinite(tabId) && typeof muted === 'boolean') appliedMute.set(tabId, muted);
+			}
+		}
+		for (const [tabId, muted] of appliedMute) {
+			if (muted) mutedTabIds.add(tabId);
 		}
 		hydrateHistoryMaps(sessionResult.scoreHistory, sessionResult.powerScoreHistory);
 		winProbTracker.hydrate(sessionResult.scoreboardWinProbHistory);
@@ -1492,6 +1531,7 @@ export default defineBackground(() => {
 		const previous = prefs;
 		const previousCollegeKey = collegeFetchKey();
 		prefs = next;
+		if (!prefs.standbyStreamEnabled) onStandbyStream = false;
 		if (previous.enabled && !prefs.enabled) setLastSwitchTime(0);
 		const previousLeagues = new Set(previous.enabledLeagues);
 		const newLeagues = new Set(prefs.enabledLeagues);

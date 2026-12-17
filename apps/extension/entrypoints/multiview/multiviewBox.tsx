@@ -103,7 +103,7 @@ const MultiviewBox = ({ box, game, placement, hidden, onAir, played, audible, st
 					src={box.url}
 					allow={frameAllow}
 					allowFullScreen
-					title={game ? `${game.awayTeam.name} – ${game.homeTeam.name}` : box.url}
+					title={game ? teamsInOrder(game).map(team => team.name).join(' – ') : box.url}
 				/>}
 				<OffAirCard game={game} onAir={showPicture} />
 			</div>

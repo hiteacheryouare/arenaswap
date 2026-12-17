@@ -45,10 +45,12 @@ let notificationsCreate: jest.Mock;
 let onMessageHandler!: (msg: unknown) => unknown;
 let onActivatedHandler: ((info: { tabId: number }) => unknown) | undefined;
 
+const mutedByTab = new Map<number, boolean>();
+
 const mockTabs = (openTabIds: number[], activeTabId: number) => {
 	tabsQuery.mockImplementation((query: unknown) => {
 		if ((query as { active?: boolean }).active) return Promise.resolve([{ id: activeTabId }]);
-		return Promise.resolve(openTabIds.map(id => ({ id, windowId: 1 })));
+		return Promise.resolve(openTabIds.map(id => ({ id, windowId: 1, mutedInfo: { muted: mutedByTab.get(id) ?? false } })));
 	});
 };
 
@@ -71,7 +73,10 @@ const startWorker = async ({ games, openTabIds, activeTabId, atMs }: StartOption
 	jest.setSystemTime(atMs);
 
 	tabsQuery = jest.fn();
-	tabsUpdate = jest.fn().mockResolvedValue(undefined);
+	tabsUpdate = jest.fn().mockImplementation((tabId: number, change: { muted?: boolean }) => {
+		if (change.muted !== undefined) mutedByTab.set(tabId, change.muted);
+		return Promise.resolve(undefined);
+	});
 	notificationsCreate = jest.fn().mockResolvedValue(undefined);
 	onActivatedHandler = undefined;
 	mockTabs(openTabIds, activeTabId);
@@ -167,6 +172,7 @@ const seedStorage = (prefs: Partial<UserPreferences>, session: Record<string, un
 };
 
 afterEach(() => {
+	mutedByTab.clear();
 	jest.useRealTimers();
 });
 
@@ -183,10 +189,9 @@ describe('an evening parked on the standby stream', () => {
 		for (let i = 0; i < 4; i++) await poll();
 
 		expect(activations()).toEqual([]);
-		const lastMute = (tabId: number) => tabsUpdate.mock.calls.filter(([id, patch]) => id === tabId && 'muted' in (patch as object)).at(-1)?.[1];
-		expect(lastMute(standbyTabId)).toEqual({ muted: false });
-		expect(lastMute(2)).toEqual({ muted: true });
-		expect(lastMute(3)).toEqual({ muted: true });
+		expect(mutedByTab.get(standbyTabId)).toBe(false);
+		expect(mutedByTab.get(2)).toBe(true);
+		expect(mutedByTab.get(3)).toBe(true);
 	});
 
 	test('tells the user it parked them, under the one notification id every switch shares', async () => {
@@ -200,6 +205,34 @@ describe('an evening parked on the standby stream', () => {
 			title: 'Switched → Standby Stream',
 			message: 'Nothing\'s exciting right now.',
 		}));
+	});
+
+	test('stops reporting standby once the user turns Standby Stream off while parked', async () => {
+		seedStorage(standbyPrefs);
+		await startWorker({ games: [runaway('g1'), runaway('g2')], openTabIds: allTabs, activeTabId: 1, atMs: 1_000_000 });
+		await poll();
+		mockTabs(allTabs, standbyTabId);
+		expect(((await sendMessage({ type: 'GET_STATE' })) as { onStandbyStream: boolean }).onStandbyStream).toBe(true);
+
+		await sendMessage({
+			type: 'UPDATE_PREFS',
+			prefs: normalizeUserPreferences({ ...createDefaultUserPreferences(), ...standbyPrefs, standbyStreamEnabled: false }),
+		});
+		await poll();
+
+		expect(((await sendMessage({ type: 'GET_STATE' })) as { onStandbyStream: boolean }).onStandbyStream).toBe(false);
+	});
+
+	test('names a soccer game home side first in the switch notification, the way the card does', async () => {
+		seedStorage({ ...standbyPrefs, standbyStreamEnabled: false, notificationsEnabled: true, enabledLeagues: ['epl' as LeagueId], cooldownSeconds: 0 });
+		const soccer = { ...thriller('g1'), league: 'epl' as LeagueId, sportType: 'soccer' as const, period: 2, clockSeconds: 4_800 };
+		soccer.homeTeam = { ...soccer.homeTeam, score: 2 };
+		soccer.awayTeam = { ...soccer.awayTeam, score: 1 };
+		await startWorker({ games: [soccer], openTabIds: allTabs, activeTabId: 1, atMs: 1_000_000 });
+
+		await poll();
+
+		expect(notificationsCreate).toHaveBeenCalledWith('arenaswap-switch', expect.objectContaining({ title: 'Switched → HOM 2–1 AWY' }));
 	});
 
 	test('lets a game that wakes up pull the user off standby without waiting out a cooldown', async () => {

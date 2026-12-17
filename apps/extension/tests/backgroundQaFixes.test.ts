@@ -66,7 +66,11 @@ const startWorker = async (atMs: number) => {
 	jest.resetModules();
 	jest.useFakeTimers({ doNotFake: ['setImmediate'] });
 	jest.setSystemTime(atMs);
-	tabsUpdate = jest.fn().mockResolvedValue(undefined);
+	tabsUpdate = jest.fn().mockImplementation((tabId: number, change: { muted?: boolean }) => {
+		const tab = openTabs.find(open => open.id === tabId);
+		if (tab && change.muted !== undefined) tab.mutedInfo = { muted: change.muted };
+		return Promise.resolve(undefined);
+	});
 	(globalThis as { defineBackground?: unknown }).defineBackground = (fn: () => void) => fn();
 	(globalThis as { browser?: unknown }).browser = {
 		storage: { onChanged: { addListener: () => {} }, sync: { ...storeApi(() => syncStore), onChanged: { addListener: () => {} } }, session: storeApi(() => sessionStore), local: storeApi(() => localStore) },
@@ -301,7 +305,7 @@ describe('mute sync', () => {
 		expect(sessionStore.mutedTabIds).toEqual([2]);
 	});
 
-	test('still mutes a tab the user unmuted by hand', async () => {
+	test('leaves a tab alone that the user unmuted by hand', async () => {
 		const registry: TabRegistration[] = [
 			{ tabId: 1, gameId: 'g1' } as TabRegistration,
 			{ tabId: 2, gameId: 'g2' } as TabRegistration,
@@ -310,12 +314,47 @@ describe('mute sync', () => {
 		openTabs = [{ id: 1, windowId: 1, mutedInfo: { muted: false } }, { id: 2, windowId: 1, mutedInfo: { muted: false } }];
 		currentGames = [mkGame('g1', 'nba', 'basketball', 'in', 0), mkGame('g2', 'nba', 'basketball', 'in', 0)];
 		await startWorker(1_000_000);
+		expect(openTabs[1].mutedInfo?.muted).toBe(true);
+		openTabs[1].mutedInfo = { muted: false };
 		tabsUpdate.mockClear();
 
 		await poll();
 
-		expect(tabsUpdate).toHaveBeenCalledWith(2, { muted: true });
-		expect(tabsUpdate).not.toHaveBeenCalledWith(1, expect.objectContaining({ muted: expect.anything() }));
+		expect(tabsUpdate.mock.calls.filter(call => 'muted' in (call[1] as object))).toEqual([]);
+		expect(openTabs[1].mutedInfo?.muted).toBe(false);
+	});
+
+	test('leaves the watched tab muted when the user muted it by hand', async () => {
+		const registry: TabRegistration[] = [
+			{ tabId: 1, gameId: 'g1' } as TabRegistration,
+			{ tabId: 2, gameId: 'g2' } as TabRegistration,
+		];
+		seed({ enabledLeagues: ['nba'], enabled: true }, { tabRegistry: registry });
+		openTabs = [{ id: 1, windowId: 1 }, { id: 2, windowId: 1 }];
+		activeTabId = 1;
+		currentGames = [mkGame('g1', 'nba', 'basketball', 'in', 0), mkGame('g2', 'nba', 'basketball', 'in', 0)];
+		await startWorker(1_000_000);
+		expect(openTabs[0].mutedInfo?.muted).toBe(false);
+		openTabs[0].mutedInfo = { muted: true };
+		tabsUpdate.mockClear();
+
+		await poll();
+
+		expect(tabsUpdate.mock.calls.filter(call => 'muted' in (call[1] as object))).toEqual([]);
+	});
+
+	test('does not touch sound while switched off', async () => {
+		const registry: TabRegistration[] = [{ tabId: 1, gameId: 'g1' } as TabRegistration];
+		seed({ enabledLeagues: ['nba'], enabled: false }, { tabRegistry: registry });
+		openTabs = [{ id: 1, windowId: 1, mutedInfo: { muted: true } }];
+		activeTabId = 1;
+		currentGames = [mkGame('g1', 'nba', 'basketball', 'in', 0)];
+		await startWorker(1_000_000);
+		tabsUpdate.mockClear();
+
+		await poll();
+
+		expect(tabsUpdate.mock.calls.filter(call => 'muted' in (call[1] as object))).toEqual([]);
 	});
 });
 
