@@ -14,9 +14,7 @@ export default (enabled: boolean, setEnabled: (enabled: boolean) => void) => {
 
 	const toggle = () => {
 		if (on) {
-			setGranted(false);
 			setEnabled(false);
-			void browser.permissions.remove(multiviewPermissions).catch(() => false);
 			return;
 		}
 		// Quirk: Asked inside the click, before anything is awaited, or the browser refuses to show the prompt.

@@ -6,6 +6,7 @@ import LeagueMark from '@arenaswap/ui/src/components/leagueMark';
 import TabFavicon from '@arenaswap/ui/src/components/tabFavicon';
 import FlowStepper from '../flowStepper';
 import SelectDropdown from '../selectDropdown';
+import { matchupLabel } from '../tabAssignSelect';
 import focusStepTitle from '../stepTitleFocus';
 import { demoTabs, mainGameState, tabAssignFrame } from './walkthroughDemoState';
 
@@ -47,7 +48,7 @@ const walkthroughStepTabAssign = ({ onNext, onBack }: walkthroughStepTabAssignPr
 						<SelectDropdown
 							value={tab}
 							onChange={setTab}
-							ariaLabel={i18n.t('tabAssign.placeholder')}
+							ariaLabel={matchupLabel(game)}
 							options={[
 								{ value: unassigned, label: i18n.t('tabAssign.placeholder') },
 								...demoTabs.map(demo => ({ value: demo.value, label: demo.title, image: <TabFavicon /> })),

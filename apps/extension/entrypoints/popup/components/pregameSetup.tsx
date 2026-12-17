@@ -2,7 +2,7 @@ import { i18n } from '#i18n';
 import type { Browser } from 'wxt/browser';
 import type { Game, TabRegistration } from '@arenaswap/core/types';
 import GameBoostInput from './gameBoostInput';
-import TabAssignSelect from './tabAssignSelect';
+import TabAssignSelect, { matchupLabel } from './tabAssignSelect';
 import { startPhraseKey } from './gameStartPhrase';
 
 interface pregameSetupProps {
@@ -36,6 +36,7 @@ const pregameSetup = ({
 				<span className='gd-setup-explainer'>{i18n.t('detail.pregameTabExplainer')}</span>
 				<TabAssignSelect
 					gameId={game.id}
+					matchup={matchupLabel(game)}
 					openTabs={openTabs}
 					registry={registry}
 					onChange={onRegistryChange}

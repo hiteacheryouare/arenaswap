@@ -1196,7 +1196,7 @@
 		"feature1Title": "Automatischer Tab-Wechsel",
 		"feature1Body": "Öffne mehrere Spiele in verschiedenen Tabs. Wird eines spannend, wechselt ArenaSwap für dich zu diesem Tab.",
 		"feature2Title": "Du wählst die Tabs",
-		"feature2Body": "Öffne den Stream jedes Spiels in einem eigenen Tab und verknüpfe ihn in ArenaSwap mit dem Spiel.",
+		"feature2Body": "Öffne den Stream jedes Spiels in einem eigenen Tab und weise ihn in ArenaSwap dem Spiel zu.",
 		"feature3Title": "Du behältst die Kontrolle",
 		"feature3Body": "Schalte das Wechseln jederzeit aus. In den Einstellungen bestimmst du, wie oft ArenaSwap wechselt und wie lange es dazwischen wartet.",
 		"gotIt": "Verstanden",
@@ -1213,7 +1213,7 @@
 		"subtitle": "Probier den Schalter ruhig aus, denn nichts, was du in dieser Tour machst, wird gespeichert.",
 		"statusActive": "ArenaSwap ist an und wechselt deine Tabs für dich.",
 		"statusPaused": "ArenaSwap ist aus, deine Tabs bleiben also, wo sie sind.",
-		"body": "Solange der Schalter an ist, bringt ArenaSwap dich zum spannendsten Spiel, mit dem du einen Tab verknüpft hast, und du kannst ihn jederzeit ausschalten.",
+		"body": "Solange der Schalter an ist, bringt ArenaSwap dich zum spannendsten Spiel, dem du einen Tab zugewiesen hast, und du kannst ihn jederzeit ausschalten.",
 		"next": "Weiter"
 	},
 	"stepPowerScore": {
@@ -1249,8 +1249,8 @@
 		"next": "Weiter"
 	},
 	"stepTabAssign": {
-		"title": "Tabs mit Spielen verknüpfen",
-		"subtitle": "ArenaSwap kann nur zu Tabs wechseln, die du mit einem Spiel verknüpft hast.",
+		"title": "Tabs Spielen zuweisen",
+		"subtitle": "ArenaSwap kann nur zu Tabs wechseln, die du einem Spiel zugewiesen hast.",
 		"body": "Öffne den Stream jedes Spiels in einem eigenen Browser-Tab und wähle diesen Tab dann im Menü auf der Spielkarte aus, damit ArenaSwap weiß, welcher Tab zu welchem Spiel gehört.",
 		"back": "Zurück",
 		"next": "Weiter"

@@ -254,6 +254,15 @@ describe('the guide grid', () => {
 		});
 	});
 
+	it('draws the keyboard focus ring on the text of a bar that is cut down to text', () => {
+		mountGrid([bar('early', 'nfl', '2026-09-13T17:00:00Z'), bar('late', 'nfl', '2026-09-14T02:00:00Z')], true, 600);
+		cy.get('.guide-scroller').scrollTo('right');
+		cy.get("[data-game-id='early']").should('have.attr', 'data-cut');
+		cy.get("[data-game-id='early']").focus();
+		cy.get("[data-game-id='early']").should($element => expect($element[0]!.matches(':focus-visible')).to.equal(true));
+		cy.get("[data-game-id='early'] .guide-bar-content").should('have.css', 'outline-style', 'solid').and('have.css', 'outline-width', '2px');
+	});
+
 	it('shows no hour label that is only partly on screen and draws the now line under the league column', () => {
 		mountGrid(nflSunday(), true, 700);
 		cy.get('.guide-scroller').scrollTo(190, 0);

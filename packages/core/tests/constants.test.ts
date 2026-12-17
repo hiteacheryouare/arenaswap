@@ -7,6 +7,7 @@ import {
 	leagueShortLabels,
 	createDefaultUserPreferences,
 	normalizeUserPreferences,
+	temperatureUnitForLocale,
 	resolveLeagueLogoUrl,
 	scoreThresholdStep,
 	secondsSliderSteps,
@@ -230,9 +231,19 @@ describe('constants', () => {
 		expect(normalizeUserPreferences({ bossDecoyUrl: `https://example.com/${'a'.repeat(5000)}` }).bossDecoyUrl).toHaveLength(2048);
 	});
 
+	test('the temperature default follows the region of the browser language', () => {
+		['en-US', 'en', 'es-US', 'en_PR', 'en-LR', undefined, '', 'not a locale'].forEach(locale => expect(temperatureUnitForLocale(locale)).toBe('F'));
+		['en-GB', 'de', 'ja', 'pt-BR', 'fr-CA', 'en-AU', 'es-MX', 'fil'].forEach(locale => expect(temperatureUnitForLocale(locale)).toBe('C'));
+		expect(createDefaultUserPreferences('de-DE').temperatureUnit).toBe('C');
+		expect(createDefaultUserPreferences().temperatureUnit).toBe('F');
+	});
+
 	test('a stored Rømer unit is kept and counts as the unlock', () => {
 		expect(normalizeUserPreferences({ temperatureUnit: 'Ro', romerUnlocked: true }).temperatureUnit).toBe('Ro');
 		expect(normalizeUserPreferences({ temperatureUnit: 'C' }).temperatureUnit).toBe('C');
+		expect(normalizeUserPreferences({ temperatureUnit: 'F' }, 'de').temperatureUnit).toBe('F');
+		expect(normalizeUserPreferences({ temperatureUnit: 'C' }, 'en-US').temperatureUnit).toBe('C');
+		expect(normalizeUserPreferences({}, 'en-GB').temperatureUnit).toBe('C');
 		expect(normalizeUserPreferences({ temperatureUnit: 'Ro' }).romerUnlocked).toBe(true);
 		expect(normalizeUserPreferences({ temperatureUnit: 'F' }).romerUnlocked).toBe(false);
 	});

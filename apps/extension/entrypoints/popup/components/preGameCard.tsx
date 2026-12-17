@@ -2,7 +2,7 @@ import type { Browser } from 'wxt/browser';
 import type { TabRegistration } from '@arenaswap/core/types';
 import type { GameCardDisplayProps } from '@arenaswap/ui/src/components/gameCardTypes';
 import PreGameCard from '@arenaswap/ui/src/components/preGameCard';
-import TabAssignSelect from './tabAssignSelect';
+import TabAssignSelect, { matchupLabel } from './tabAssignSelect';
 
 interface ExtPreGameCardProps extends GameCardDisplayProps {
 	openTabs: Browser.tabs.Tab[];
@@ -20,6 +20,7 @@ const preGameCard = ({ openTabs, registry, onRegistryChange, formatTabLabel, sta
 		tabSlot={
 			<TabAssignSelect
 				gameId={game?.id ?? ''}
+				matchup={game ? matchupLabel(game) : undefined}
 				openTabs={openTabs}
 				registry={registry}
 				onChange={onRegistryChange}

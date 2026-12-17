@@ -55,6 +55,7 @@ const sensitivitySlider = ({ value, onChange }: sensitivitySliderProps) => {
 			max={7}
 			step={1}
 			value={value}
+			aria-valuetext={i18n.t('sensitivity.valueLabel', { label: labels[value]!, gap: sensitivityThresholds[value]! })}
 			list='sensitivity-ticks'
 			onChange={e => {
 				const next = Number(e.target.value);

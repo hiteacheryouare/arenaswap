@@ -286,6 +286,23 @@ describe('apiClient', () => {
 		]);
 	});
 
+	test('names the leagues that failed when others still loaded', async () => {
+		const fetchMock = jest.fn().mockImplementation(async (url: string) => {
+			if (url.includes('/basketball/nba/teams')) {
+				return createResponse({ sports: [{ leagues: [{ teams: [{ team: { id: '13', displayName: 'Los Angeles Lakers', abbreviation: 'LAL' } }] }] }] });
+			}
+			return createResponse({ message: 'temporary outage' }, { ok: false, status: 503 });
+		});
+
+		(globalThis as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
+		loadApiClient();
+		const { fetchTeamsWithFailures } = loadTeamLogos();
+
+		const result = await fetchTeamsWithFailures(['nba', 'nfl']);
+		expect(result.teams.map(team => team.name)).toEqual(['Los Angeles Lakers']);
+		expect(result.failedLeagues).toEqual(['nfl']);
+	});
+
 	test('throws when every team request fails', async () => {
 		const fetchMock = jest.fn().mockResolvedValue(emptyDay())
 			.mockResolvedValueOnce(createResponse({ message: 'temporary outage' }, { ok: false, status: 503 }))

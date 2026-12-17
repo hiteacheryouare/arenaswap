@@ -182,4 +182,31 @@ describe('moving a setup with a backup file', () => {
 		cy.contains('.toast', 'Switched to main.').should('be.visible');
 		workerFollows(['nfl']);
 	});
+
+	it('keeps Multiview on in another profile after it is turned off in this one', () => {
+		startExtension({
+			tabs,
+			local: {
+				onboardingCompleted: true,
+				multiviewOnboardingDone: true,
+				profiles: [{ id: 'main', name: 'main' }, { id: 'w1', name: 'Weekend' }],
+				activeProfileId: 'main',
+				profileSetups: { w1: { prefs: storedPrefs({ enabledLeagues: ['wnba'], multiviewEnabled: true }).prefs, fantasyRoster: [] } },
+			},
+			sync: storedPrefs({ enabledLeagues: mainLeagues as never, multiviewEnabled: true }),
+			permissionsGranted: true,
+			events: slate({ wnba: {}, nhl: {} }),
+		});
+		openPopup();
+		openSettings();
+		openGroup('multiview');
+		cy.get('#multiviewToggle').should('be.checked').uncheck({ force: true });
+		cy.get('button.setup-header').click();
+		openGroup('backup');
+		cy.get('#profileSwitch-w1').click();
+		cy.contains('.toast', 'Switched to Weekend.').should('be.visible');
+		cy.get('button.setup-header').click();
+		openGroup('multiview');
+		cy.get('#multiviewToggle').should('be.checked');
+	});
 });

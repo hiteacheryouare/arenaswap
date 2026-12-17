@@ -431,7 +431,8 @@
 		box-shadow: 0 0 0 1px $guide-accent;
 	}
 
-	.guide-bar:focus-visible .guide-bar-shape {
+	.guide-bar:focus-visible .guide-bar-shape,
+	.guide-bar[data-cut]:focus-visible .guide-bar-content {
 		outline: 2px solid $guide-accent;
 		outline-offset: 2px;
 	}

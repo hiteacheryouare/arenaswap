@@ -73,11 +73,16 @@ export const fetchTeamMonoLogos = async (leagueIds: LeagueId[], size = 120): Pro
 	}, {});
 };
 
-export const fetchTeamsForLeagues = async (leagueIds: LeagueId[]): Promise<EspnTeamEntry[]> => {
-	if (leagueIds.length === 0) return [];
+export interface TeamsFetchResult {
+	teams: EspnTeamEntry[];
+	failedLeagues: LeagueId[];
+}
+
+export const fetchTeamsWithFailures = async (leagueIds: LeagueId[]): Promise<TeamsFetchResult> => {
+	if (leagueIds.length === 0) return { teams: [], failedLeagues: [] };
 
 	const leagueConfigs = getEnabledLeagueConfigs(leagueIds);
-	if (leagueConfigs.length === 0) return [];
+	if (leagueConfigs.length === 0) return { teams: [], failedLeagues: [] };
 
 	const results = await settledInPool(leagueConfigs, async (config): Promise<EspnTeamEntry[]> => {
 		// Quirk: College football alone has 762 teams, and `/teams` ignores `groups`.
@@ -105,10 +110,16 @@ export const fetchTeamsForLeagues = async (leagueIds: LeagueId[]): Promise<EspnT
 	const fulfilled = results
 		.filter((result): result is PromiseFulfilledResult<EspnTeamEntry[]> => result.status === 'fulfilled')
 		.flatMap(result => result.value);
-	if (fulfilled.length > 0) return fulfilled;
+	const failedLeagues = leagueConfigs
+		.filter((_, index) => results[index]?.status === 'rejected')
+		.map(config => config.id);
+	if (fulfilled.length > 0) return { teams: fulfilled, failedLeagues };
 
 	const firstError = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
 	throw (firstError?.reason instanceof Error
 		? firstError.reason
 		: new Error('Failed to fetch teams for selected leagues'));
 };
+
+export const fetchTeamsForLeagues = async (leagueIds: LeagueId[]): Promise<EspnTeamEntry[]> =>
+	(await fetchTeamsWithFailures(leagueIds)).teams;

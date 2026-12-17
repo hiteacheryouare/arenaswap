@@ -77,7 +77,7 @@ export const PopupHeader = ({
 	return (
 		<div ref={headerRef} className='popup-header d-flex justify-content-between align-items-center'>
 			<Wordmark ref={wordmarkRef} className='arenaswap-logo' />
-			<div className='d-flex align-items-center gap-3' aria-hidden={interactive || switchInteractive ? undefined : true}>
+			<div className='d-flex align-items-center popup-header-controls' aria-hidden={interactive || switchInteractive ? undefined : true}>
 				{onBossButton && (
 					<button className='btn btn-sm p-0 popup-settings-button' onClick={onBossButton} title={bossShortcut ? t('main.bossButtonShortcut', { shortcut: bossShortcut }) : t('main.bossButton')} aria-label={t('main.bossButton')} disabled={!interactive} tabIndex={interactive ? undefined : -1}>
 						<i className='bi bi-incognito popup-settings-icon' />

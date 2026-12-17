@@ -88,7 +88,19 @@ const normalizeFavoriteTeamIds = (value: unknown): string[] => {
 	return deduped;
 };
 
-export const createDefaultUserPreferences = (): UserPreferences => ({
+const fahrenheitRegions: ReadonlySet<string> = new Set(['US', 'PR', 'GU', 'VI', 'AS', 'MP', 'UM', 'LR', 'BS', 'BZ', 'KY', 'PW', 'FM', 'MH']);
+
+export const temperatureUnitForLocale = (locale?: string): 'F' | 'C' => {
+	if (!locale) return 'F';
+	try {
+		const { region } = new Intl.Locale(locale.replace(/_/g, '-')).maximize();
+		return region && !fahrenheitRegions.has(region) ? 'C' : 'F';
+	} catch {
+		return 'F';
+	}
+};
+
+export const createDefaultUserPreferences = (locale?: string): UserPreferences => ({
 	sensitivity: defaultSensitivity,
 	cooldownSeconds: defaultCooldownSecs,
 	switchDelaySeconds: defaultSwitchDelaySecs,
@@ -112,7 +124,7 @@ export const createDefaultUserPreferences = (): UserPreferences => ({
 	multiviewGames: 'hot' as const,
 	multiviewMaxBoxes: defaultMultiviewMaxBoxes,
 	bettingEnabled: false,
-	temperatureUnit: 'F' as const,
+	temperatureUnit: temperatureUnitForLocale(locale),
 	romerUnlocked: false,
 	openRevealEnabled: true,
 	theme: 'dark' as const,
@@ -134,8 +146,8 @@ export const createDefaultUserPreferences = (): UserPreferences => ({
 	collegeFilters: {},
 });
 
-const normalizeTemperatureUnit = (value: unknown): UserPreferences['temperatureUnit'] => (
-	value === 'C' || value === 'Ro' ? value : 'F'
+const normalizeTemperatureUnit = (value: unknown, fallback: UserPreferences['temperatureUnit']): UserPreferences['temperatureUnit'] => (
+	value === 'C' || value === 'Ro' || value === 'F' ? value : fallback
 );
 
 const normalizeFinishedTabAction = (value: unknown, fallback: FinishedTabAction): FinishedTabAction => (
@@ -183,8 +195,8 @@ const normalizeFantasyScoring = (value: unknown): UserPreferences['fantasyScorin
 	return result;
 };
 
-export const normalizeUserPreferences = (storedPrefs: unknown): UserPreferences => {
-	const defaults = createDefaultUserPreferences();
+export const normalizeUserPreferences = (storedPrefs: unknown, locale?: string): UserPreferences => {
+	const defaults = createDefaultUserPreferences(locale);
 	if (!storedPrefs || typeof storedPrefs !== 'object') return defaults;
 
 	const candidate = storedPrefs as Partial<UserPreferences> & { enabledLeagues?: unknown; favoriteTeamIds?: unknown };
@@ -223,7 +235,7 @@ export const normalizeUserPreferences = (storedPrefs: unknown): UserPreferences 
 			? Math.max(multiviewMaxBoxesMin, Math.min(multiviewMaxBoxesMax, Math.round(candidate.multiviewMaxBoxes)))
 			: defaults.multiviewMaxBoxes,
 		bettingEnabled: typeof candidate.bettingEnabled === 'boolean' ? candidate.bettingEnabled : defaults.bettingEnabled,
-		temperatureUnit: normalizeTemperatureUnit(candidate.temperatureUnit),
+		temperatureUnit: normalizeTemperatureUnit(candidate.temperatureUnit, defaults.temperatureUnit),
 		romerUnlocked: candidate.romerUnlocked === true || candidate.temperatureUnit === 'Ro',
 		openRevealEnabled: typeof candidate.openRevealEnabled === 'boolean' ? candidate.openRevealEnabled : defaults.openRevealEnabled,
 		theme: normalizeTheme(candidate.theme, defaults.theme),

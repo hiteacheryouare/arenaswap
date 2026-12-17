@@ -77,6 +77,23 @@ describe('onboardingView', () => {
 		cy.contains('Philadelphia Phillies').should('not.exist');
 	});
 
+	it('shows no teams from an earlier pick when the rosters fail to load', () => {
+		cy.mount(<OnboardingView {...defaultProps} />);
+
+		goToLeaguePicker();
+		goToTeamPicker();
+		cy.contains('Philadelphia 76ers').should('exist');
+		cy.contains('button', 'Back').click();
+
+		cy.get('@teamsFetch').then(fetchStub => {
+			(fetchStub as unknown as sinon.SinonStub).callsFake(() => Promise.reject(new Error('offline')));
+		});
+		cy.contains('button', 'Next').click();
+
+		cy.contains('Our scouts couldn\'t get the rosters.').should('exist');
+		cy.contains('Philadelphia 76ers').should('not.exist');
+	});
+
 	it('opens the team picker on its spinner while the rosters load', () => {
 		cy.mount(<OnboardingView {...defaultProps} />);
 		goToLeaguePicker();

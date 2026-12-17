@@ -71,11 +71,15 @@ let onActivatedHandler: ((info: { tabId: number }) => unknown) | undefined;
 let onRemovedHandler: ((tabId: number) => unknown) | undefined;
 let onSyncChangedHandlers: ((changes: Record<string, unknown>) => unknown)[] = [];
 
+const mutedByTab = new Map<number, boolean>();
+
+const tabWithSound = (tab: { id: number; windowId?: number }) => ({ ...tab, mutedInfo: { muted: mutedByTab.get(tab.id) ?? false } });
+
 const mockOpenTabIds = (openTabIds: number[], activeTabId: number, windowIds?: Record<number, number>) => {
 	tabsQuery.mockImplementation((q: unknown) => {
 		if ((q as { active?: boolean }).active) return Promise.resolve([{ id: activeTabId }]);
 		return Promise.resolve(openTabIds.map(id => (
-			windowIds?.[id] === undefined ? { id } : { id, windowId: windowIds[id] }
+			tabWithSound(windowIds?.[id] === undefined ? { id } : { id, windowId: windowIds[id] })
 		)));
 	});
 };
@@ -132,7 +136,11 @@ const loadBackground = async (options: LoadOptions = {}) => {
 	storageLocalGet = jest.fn().mockResolvedValue({ demoMode: false, reviewPromptState: null, ...options.storedLocal });
 	storageLocalSet = jest.fn().mockResolvedValue(undefined);
 	tabsQuery = jest.fn().mockResolvedValue([]);
-	tabsUpdate = jest.fn().mockResolvedValue(undefined);
+	mutedByTab.clear();
+	tabsUpdate = jest.fn().mockImplementation((tabId: number, change: { muted?: boolean }) => {
+		if (change.muted !== undefined) mutedByTab.set(tabId, change.muted);
+		return Promise.resolve(undefined);
+	});
 	windowsUpdate = jest.fn().mockResolvedValue(undefined);
 	windowsGet = jest.fn().mockResolvedValue({ id: 1, state: 'normal' });
 	windowsGetLastFocused = jest.fn().mockResolvedValue({ id: 1, state: 'normal' });
@@ -904,7 +912,7 @@ describe('standby stream tab mute state', () => {
 	const mockOpenTabs = (activeTabId: number) => {
 		tabsQuery.mockImplementation((q: unknown) => {
 			if ((q as { active?: boolean }).active) return Promise.resolve([{ id: activeTabId }]);
-			return Promise.resolve([{ id: 1 }, { id: 2 }, { id: 3 }, { id: standbyTabId }]);
+			return Promise.resolve([1, 2, 3, standbyTabId].map(id => tabWithSound({ id })));
 		});
 	};
 
@@ -920,9 +928,7 @@ describe('standby stream tab mute state', () => {
 
 		await triggerSync();
 
-		expect(tabsUpdate).toHaveBeenCalledWith(2, { muted: false });
-		expect(tabsUpdate).toHaveBeenCalledWith(3, { muted: true });
-		expect(tabsUpdate).toHaveBeenCalledWith(standbyTabId, { muted: true });
+		expect([2, 3, standbyTabId].map(id => mutedByTab.get(id) ?? false)).toEqual([false, true, true]);
 		expect(tabsUpdate).not.toHaveBeenCalledWith(1, expect.anything());
 	});
 
@@ -936,9 +942,7 @@ describe('standby stream tab mute state', () => {
 
 		await triggerSync();
 
-		expect(tabsUpdate).toHaveBeenCalledWith(standbyTabId, { muted: false });
-		expect(tabsUpdate).toHaveBeenCalledWith(2, { muted: true });
-		expect(tabsUpdate).toHaveBeenCalledWith(3, { muted: true });
+		expect([standbyTabId, 2, 3].map(id => mutedByTab.get(id) ?? false)).toEqual([false, true, true]);
 	});
 
 	test('leaves the standby tab alone when Standby Stream is switched off', async () => {
@@ -1008,9 +1012,7 @@ describe('standby stream tab mute state', () => {
 			}),
 		});
 
-		expect(tabsUpdate).toHaveBeenCalledWith(standbyTabId, { muted: false });
-		expect(tabsUpdate).toHaveBeenCalledWith(2, { muted: false });
-		expect(tabsUpdate).toHaveBeenCalledWith(3, { muted: false });
+		expect([standbyTabId, 2, 3].map(id => mutedByTab.get(id) ?? false)).toEqual([false, false, false]);
 	});
 });
 
@@ -1471,20 +1473,41 @@ describe('mute sync resilience', () => {
 			tabRegistry: [{ gameId: 'thriller', tabId: 2 }, { gameId: 'close', tabId: 3 }],
 			fetchReturnValue: { games: [thriller, closeGame], leagueLogos: {}, shedLeagues: [] },
 			openTabIds: [1, 2, 3],
-			activeTabId: 1,
+			activeTabId: 3,
 			initialSystemTime: 1_000_000,
 		});
+		mockOpenTabIds([1, 2, 3], 1);
 
-		tabsUpdate.mockImplementation((tabId: number, props: Record<string, unknown>) => (
-			tabId === 3 && 'muted' in props
-				? Promise.reject(new Error('No tab with id: 3.'))
-				: Promise.resolve(undefined)
-		));
+		tabsUpdate.mockImplementation((tabId: number, props: { muted?: boolean }) => {
+			if (tabId === 3 && props.muted !== undefined) return Promise.reject(new Error('No tab with id: 3.'));
+			if (props.muted !== undefined) mutedByTab.set(tabId, props.muted);
+			return Promise.resolve(undefined);
+		});
 
 		await runFirstPoll();
 
+		expect(tabsUpdate).toHaveBeenCalledWith(3, { muted: true });
 		expect(tabsUpdate).toHaveBeenCalledWith(2, { active: true });
-		expect(storageSessionSet).toHaveBeenCalledWith({ mutedTabIds: [2] });
+		const ledgers = storageSessionSet.mock.calls.flatMap(([value]) => ('mutedTabIds' in value ? [value.mutedTabIds] : []));
+		expect(ledgers.length).toBeGreaterThan(0);
+		for (const ledger of ledgers) expect(ledger).not.toContain(3);
+		expect(ledgers).toContainEqual([2]);
+	});
+
+	test('tries again to unmute a released tab whose first unmute failed', async () => {
+		const gameTabs: TabRegistration[] = [{ gameId: 'g1', tabId: 2 }, { gameId: 'g2', tabId: 3 }];
+		await loadBackground({ prefs: { enabled: true, enabledLeagues: ['nba' as LeagueId], notificationsEnabled: false }, tabRegistry: gameTabs });
+		mockOpenTabIds([1, 2, 3], 2);
+
+		await sendMessage({ type: 'UPDATE_REGISTRY', tabRegistry: gameTabs });
+		expect(mutedByTab.get(3)).toBe(true);
+
+		tabsUpdate.mockImplementationOnce(() => Promise.reject(new Error('Tab 3 is navigating.')));
+		await sendMessage({ type: 'UPDATE_REGISTRY', tabRegistry: [gameTabs[0]] });
+		expect(mutedByTab.get(3)).toBe(true);
+
+		await sendMessage({ type: 'UPDATE_REGISTRY', tabRegistry: [gameTabs[0]] });
+		expect(mutedByTab.get(3)).toBe(false);
 	});
 });
 
