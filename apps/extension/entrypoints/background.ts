@@ -527,7 +527,8 @@ export default defineBackground(() => {
 		);
 
 		for (const tabId of appliedMute.keys()) {
-			if (!openTabIds.has(tabId) || !managedOpenTabIds.includes(tabId)) appliedMute.delete(tabId);
+			if (!openTabIds.has(tabId)) appliedMute.delete(tabId);
+			else if (!managedOpenTabIds.includes(tabId) && !failedTabIds.has(tabId)) appliedMute.delete(tabId);
 		}
 		for (const [tabId, muted] of nextMuteStates) {
 			if (failedTabIds.has(tabId) || !managedOpenTabIds.includes(tabId)) continue;

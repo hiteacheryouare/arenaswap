@@ -77,8 +77,9 @@ describe('oddsSummary', () => {
 		expect(withOdds({ overUnder: 44.5 })).toBe('O/U 44.5');
 	});
 
-	test('writes the total with the display language\'s decimal separator', () => {
-		expect(withOdds({ details: 'PHI -3.5', overUnder: 224.5 }, 'de')).toBe('PHI -3.5 • O/U 224,5');
+	test('writes the spread and the total with the display language\'s decimal separator', () => {
+		expect(withOdds({ details: 'PHI -3.5', overUnder: 224.5 }, 'de')).toBe('PHI -3,5 • O/U 224,5');
+		expect(withOdds({ details: 'PHI -150', overUnder: 224.5 }, 'fr')).toBe('PHI -150 • O/U 224,5');
 		expect(withOdds({ overUnder: 224.5 }, 'pt-BR')).toBe('O/U 224,5');
 		expect(withOdds({ overUnder: 224.5 }, 'en')).toBe('O/U 224.5');
 		expect(withOdds({ overUnder: 224 }, 'de')).toBe('O/U 224');

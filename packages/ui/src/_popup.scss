@@ -195,7 +195,7 @@ $glow-height: 240px;
 	}
 
 	.popup-header-controls {
-		gap: min(0.5rem, 28px - 1rem);
+		gap: max(4px, min(0.5rem, 28px - 1rem));
 	}
 
 	.popup-container {

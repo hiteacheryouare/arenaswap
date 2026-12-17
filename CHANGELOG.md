@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Review fixes for the user QA sweep — 2026-12-17
+
+Setup clears the team list before every roster fetch, so a failed load no longer shows teams from leagues the user just unticked. A released tab whose unmute fails keeps its `appliedMute` entry so the next sync tries again, the header and card gaps bottom out at 4px instead of 0 at very large text, and the spread on the odds line takes the display language's decimal mark like the over/under does.
+
 ## Soccer notifications put the home side first — 2026-12-16
 
 Switch and held notifications, the Multiview notification and frame title, and the names a screen reader gives the card, its details button and its tab picker now follow the card's order, so an Arsenal home game reads "ARS 2–1 LEE" everywhere. They all go through `isHomeFirst`, which also covers Olympic hoops and hockey.

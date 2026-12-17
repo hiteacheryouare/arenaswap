@@ -1491,6 +1491,23 @@ describe('mute sync resilience', () => {
 		const ledgers = storageSessionSet.mock.calls.flatMap(([value]) => ('mutedTabIds' in value ? [value.mutedTabIds] : []));
 		expect(ledgers.length).toBeGreaterThan(0);
 		for (const ledger of ledgers) expect(ledger).not.toContain(3);
+		expect(ledgers).toContainEqual([2]);
+	});
+
+	test('tries again to unmute a released tab whose first unmute failed', async () => {
+		const gameTabs: TabRegistration[] = [{ gameId: 'g1', tabId: 2 }, { gameId: 'g2', tabId: 3 }];
+		await loadBackground({ prefs: { enabled: true, enabledLeagues: ['nba' as LeagueId], notificationsEnabled: false }, tabRegistry: gameTabs });
+		mockOpenTabIds([1, 2, 3], 2);
+
+		await sendMessage({ type: 'UPDATE_REGISTRY', tabRegistry: gameTabs });
+		expect(mutedByTab.get(3)).toBe(true);
+
+		tabsUpdate.mockImplementationOnce(() => Promise.reject(new Error('Tab 3 is navigating.')));
+		await sendMessage({ type: 'UPDATE_REGISTRY', tabRegistry: [gameTabs[0]] });
+		expect(mutedByTab.get(3)).toBe(true);
+
+		await sendMessage({ type: 'UPDATE_REGISTRY', tabRegistry: [gameTabs[0]] });
+		expect(mutedByTab.get(3)).toBe(false);
 	});
 });
 

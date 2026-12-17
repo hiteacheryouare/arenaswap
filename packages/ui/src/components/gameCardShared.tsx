@@ -56,9 +56,14 @@ const formatOverUnder = (overUnder: number, locale?: string): string => (
 	overUnder.toLocaleString(locale, Number.isInteger(overUnder) ? { useGrouping: false } : { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false })
 );
 
+const localizeDecimals = (text: string, locale?: string): string => {
+	const separator = new Intl.NumberFormat(locale).formatToParts(1.5).find(part => part.type === 'decimal')?.value ?? '.';
+	return separator === '.' ? text : text.replace(/(\d)\.(\d)/g, `$1${separator}$2`);
+};
+
 export const oddsSummary = (game: Game, locale?: string): string | null => {
 	const parts: string[] = [];
-	if (game.odds?.details) parts.push(game.odds.details);
+	if (game.odds?.details) parts.push(localizeDecimals(game.odds.details, locale));
 	if (game.odds?.overUnder !== undefined) parts.push(`O/U ${formatOverUnder(game.odds.overUnder, locale)}`);
 	if (parts.length === 0) return null;
 	return parts.join(' • ');

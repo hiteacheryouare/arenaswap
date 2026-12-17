@@ -60,6 +60,7 @@ const onboardingView = ({ leagueLogos, onComplete, onSave, onStartWalkthrough, s
 	const onNext = async () => {
 		const request = ++rosterRequestRef.current;
 		setStep(3);
+		setTeams([]);
 		setTeamsLoading(true);
 		setTeamsError(false);
 		try {

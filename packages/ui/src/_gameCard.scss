@@ -217,7 +217,7 @@ $crest-plate-share: 75%;
 	}
 
 	.game-card-matchup {
-		gap: min(0.75rem, 24px - 0.75rem);
+		gap: max(4px, min(0.75rem, 24px - 0.75rem));
 	}
 
 	.game-card-center {
@@ -249,7 +249,7 @@ $crest-plate-share: 75%;
 	.game-score-row {
 		display: grid;
 		grid-template-columns: 1fr auto 1fr;
-		gap: min(0.5rem, 16px - 0.5rem);
+		gap: max(4px, min(0.5rem, 16px - 0.5rem));
 		align-items: center;
 	}
 
