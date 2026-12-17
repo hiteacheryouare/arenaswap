@@ -1,12 +1,15 @@
 import { i18n } from '#i18n';
+import { useEffect, useRef } from 'react';
 import type { Browser } from 'wxt/browser';
-import type { TabRegistration } from '@arenaswap/core/types';
+import type { Game, TabRegistration } from '@arenaswap/core/types';
 import { assignTabToGame } from '../../../utils/tabSuggestions';
 import SelectDropdown from './selectDropdown';
 import TabFavicon from '@arenaswap/ui/src/components/tabFavicon';
+import { teamsInOrder } from '@arenaswap/ui/src/components/gameCardShared';
 
 interface tabAssignSelectProps {
 	gameId: string;
+	matchup?: string;
 	openTabs: Browser.tabs.Tab[];
 	registry: TabRegistration[];
 	onChange: (updated: TabRegistration[]) => void;
@@ -16,10 +19,27 @@ interface tabAssignSelectProps {
 
 const unassignedValue = '';
 
-const tabAssignSelect = ({ gameId, openTabs, registry, onChange, formatTabLabel, standbyStreamTabId = null }: tabAssignSelectProps) => {
+let refocusGameId: string | null = null;
+
+export const matchupLabel = (game: Game) => {
+	const [first, second] = teamsInOrder(game);
+	return `${first.abbreviation} ${i18n.t('gameCard.vs')} ${second.abbreviation}`;
+};
+
+const tabAssignSelect = ({ gameId, matchup, openTabs, registry, onChange, formatTabLabel, standbyStreamTabId = null }: tabAssignSelectProps) => {
 	const currentTabId = registry.find(r => r.gameId === gameId)?.tabId;
+	const wrapperRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		if (refocusGameId !== gameId) return;
+		refocusGameId = null;
+		wrapperRef.current?.querySelector<HTMLElement>('.form-control-caret')?.focus({ preventScroll: true });
+	}, [gameId]);
 
 	const onSelect = (tabIdStr: string) => {
+		// Quirk: assigning a tab moves the game to another list section, which remounts this picker and drops focus.
+		refocusGameId = gameId;
+		setTimeout(() => { if (refocusGameId === gameId) refocusGameId = null; }, 500);
 		onChange(tabIdStr === unassignedValue
 			? registry.filter(r => r.gameId !== gameId)
 			: assignTabToGame(registry, Number(tabIdStr), gameId));
@@ -30,11 +50,11 @@ const tabAssignSelect = ({ gameId, openTabs, registry, onChange, formatTabLabel,
 	);
 
 	return (
-		<div className='game-card-tab-assign' data-card-control='true'>
+		<div ref={wrapperRef} className='game-card-tab-assign' data-card-control='true'>
 			<SelectDropdown
 				value={currentTabId === undefined ? unassignedValue : String(currentTabId)}
 				onChange={onSelect}
-				ariaLabel={i18n.t('tabAssign.placeholder')}
+				ariaLabel={matchup ?? i18n.t('tabAssign.placeholder')}
 				options={[
 					{ value: unassignedValue, label: i18n.t('tabAssign.placeholder') },
 					...openTabs.filter(tab => tab.id !== undefined).map(tab => {

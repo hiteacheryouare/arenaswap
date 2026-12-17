@@ -1,3 +1,5 @@
+@use '@arenaswap/ui/src/theme';
+
 @mixin film-button($bg, $ink) {
 	@each $state in '', 'hover-', 'active-' {
 		--as-btn-#{$state}bg:           #{$bg};
@@ -122,5 +124,8 @@
 
 	.popup-view-shell:has(.walkthrough-film) .walkthrough-skip {
 		color-scheme: dark;
+		color:        theme.tone(dark, secondary-color);
+
+		&:hover { color: theme.tone(dark, body-color); }
 	}
 }
