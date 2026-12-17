@@ -194,6 +194,10 @@ $glow-height: 240px;
 		@include glow-layers(var(--lifted, 0));
 	}
 
+	.popup-header-controls {
+		gap: min(0.5rem, 20px - 0.75rem);
+	}
+
 	.popup-container {
 		position: relative;
 		z-index: 1;

@@ -1,4 +1,4 @@
-import { buildGameCardSurface, formatClock, formatGameClock, oddsSummary, powerScoreColor } from '../src/components/gameCardShared';
+import { buildCardShellProps, buildGameCardSurface, formatClock, formatGameClock, oddsSummary, powerScoreColor } from '../src/components/gameCardShared';
 import { scoreMaxTotal } from '@arenaswap/core/constants';
 import type { Game, LeagueId } from '@arenaswap/core/types';
 
@@ -67,7 +67,7 @@ describe('powerScoreColor', () => {
 });
 
 describe('oddsSummary', () => {
-	const withOdds = (odds: Game['odds']) => oddsSummary(makeGame('nfl', { sportType: 'football', odds }));
+	const withOdds = (odds: Game['odds'], locale?: string) => oddsSummary(makeGame('nfl', { sportType: 'football', odds }), locale);
 
 	test('prints the spread and the total, whichever half was sent, a whole total without a decimal', () => {
 		expect(withOdds({ details: 'PHI -3.5', overUnder: 47.5 })).toBe('PHI -3.5 • O/U 47.5');
@@ -75,6 +75,13 @@ describe('oddsSummary', () => {
 		expect(withOdds({ overUnder: 47.5 })).toBe('O/U 47.5');
 		expect(withOdds({ overUnder: 44 })).toBe('O/U 44');
 		expect(withOdds({ overUnder: 44.5 })).toBe('O/U 44.5');
+	});
+
+	test('writes the total with the display language\'s decimal separator', () => {
+		expect(withOdds({ details: 'PHI -3.5', overUnder: 224.5 }, 'de')).toBe('PHI -3.5 • O/U 224,5');
+		expect(withOdds({ overUnder: 224.5 }, 'pt-BR')).toBe('O/U 224,5');
+		expect(withOdds({ overUnder: 224.5 }, 'en')).toBe('O/U 224.5');
+		expect(withOdds({ overUnder: 224 }, 'de')).toBe('O/U 224');
 	});
 
 	// Quirk: A pick'em really does arrive as zero.
@@ -129,6 +136,14 @@ describe('buildGameCardSurface', () => {
 		expect([hockey.leftColor, hockey.rightColor]).toEqual(['#FF0000', '#00FF00']);
 		const olympic = buildGameCardSurface(makeGame('olymih', { sportType: 'hockey', ...teams }));
 		expect(olympic.leftColor).toBe('#00FF00');
+	});
+
+	test('names the card in the order its sides are drawn, so a screen reader hears soccer home first', () => {
+		const t = (key: string) => (key === 'gameCard.vs' ? 'vs' : key);
+		const label = (game: Game) => buildCardShellProps(game, t, () => {}, true)['aria-label'];
+		expect(label(makeGame('epl', { sportType: 'soccer' }))).toBe('HOM vs AWY');
+		expect(label(makeGame('olymih', { sportType: 'hockey' }))).toBe('HOM vs AWY');
+		expect(label(makeGame('nba'))).toBe('AWY vs HOM');
 	});
 
 	test('hands a delay through to the card surface', () => {

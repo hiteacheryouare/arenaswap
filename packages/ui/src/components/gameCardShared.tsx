@@ -52,14 +52,14 @@ export const isInteractiveCardTarget = (target: EventTarget | null): boolean => 
 	return Boolean(target.closest('button, select, option, input, textarea, label, a, [data-card-control="true"]'));
 };
 
-const formatOverUnder = (overUnder: number): string => (
-	Number.isInteger(overUnder) ? String(overUnder) : overUnder.toFixed(1)
+const formatOverUnder = (overUnder: number, locale?: string): string => (
+	overUnder.toLocaleString(locale, Number.isInteger(overUnder) ? { useGrouping: false } : { minimumFractionDigits: 1, maximumFractionDigits: 1, useGrouping: false })
 );
 
-export const oddsSummary = (game: Game): string | null => {
+export const oddsSummary = (game: Game, locale?: string): string | null => {
 	const parts: string[] = [];
 	if (game.odds?.details) parts.push(game.odds.details);
-	if (game.odds?.overUnder !== undefined) parts.push(`O/U ${formatOverUnder(game.odds.overUnder)}`);
+	if (game.odds?.overUnder !== undefined) parts.push(`O/U ${formatOverUnder(game.odds.overUnder, locale)}`);
 	if (parts.length === 0) return null;
 	return parts.join(' • ');
 };
@@ -99,23 +99,27 @@ export const buildGameCardSurface = (game: Game, delayed = false): gameCardSurfa
 	return { style: matchupSurfaceStyle(leftColor, rightColor, delayed), awayColor, homeColor, leftColor, rightColor };
 };
 
-export const buildCardShellProps = (game: Game, t: Translator, onOpenGameDetail: (gameId: string) => void, interactive: boolean) => ({
-	role: 'group' as const,
-	'aria-label': `${game.awayTeam.abbreviation} ${t('gameCard.vs')} ${game.homeTeam.abbreviation}`,
-	onClick: interactive
-		? (event: MouseEvent<HTMLDivElement>) => {
-			if (isInteractiveCardTarget(event.target)) return;
-			onOpenGameDetail(game.id);
-		}
-		: undefined,
-});
+export const buildCardShellProps = (game: Game, t: Translator, onOpenGameDetail: (gameId: string) => void, interactive: boolean) => {
+	const [left, right] = teamsInOrder(game);
+	return {
+		role: 'group' as const,
+		'aria-label': `${left.abbreviation} ${t('gameCard.vs')} ${right.abbreviation}`,
+		onClick: interactive
+			? (event: MouseEvent<HTMLDivElement>) => {
+				if (isInteractiveCardTarget(event.target)) return;
+				onOpenGameDetail(game.id);
+			}
+			: undefined,
+	};
+};
 
 export const CardDetailsButton = ({ game, onOpenGameDetail }: { game: Game; onOpenGameDetail: (gameId: string) => void }) => {
 	const t = useT();
+	const [left, right] = teamsInOrder(game);
 	return (
-		<button type='button' className='game-card-details-button' onClick={() => onOpenGameDetail(game.id)}>
+		<button type='button' className='game-card-details-button' data-game-id={game.id} onClick={() => onOpenGameDetail(game.id)}>
 			<span className='visually-hidden'>
-				{t('gameCard.openDetails', { away: game.awayTeam.abbreviation, home: game.homeTeam.abbreviation })}
+				{t('gameCard.openDetails', { away: left.abbreviation, home: right.abbreviation })}
 			</span>
 		</button>
 	);
@@ -257,11 +261,12 @@ export const GameMeta = ({
 	interactive?: boolean;
 }) => {
 	const t = useT();
+	const locale = useDisplayLocale();
 	const networks = hideBroadcasts ? undefined : game.broadcasts?.length;
 	const venueName = hideVenue ? undefined : game.venueName;
 	const venueCity = venueName && game.neutralSite ? game.venueLocation : undefined;
 	const bettingOn = bettingPrefs?.bettingEnabled ?? false;
-	const odds = bettingOn ? oddsSummary(game) : null;
+	const odds = bettingOn ? oddsSummary(game, locale) : null;
 	const hasOddsProvider = bettingOn && Boolean(game.odds?.provider?.name);
 	const hasMeta = Boolean(venueName || networks || odds || hasOddsProvider);
 	if (!hasMeta) return null;

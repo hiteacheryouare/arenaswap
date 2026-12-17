@@ -146,7 +146,7 @@
 	// wraps to two lines grows its own row without knocking the logos out of level.
 	.game-detail-teams-row {
 		display: grid;
-		grid-template-columns: 80px minmax(0, 1fr) 80px;
+		grid-template-columns: max(80px, 4.2rem) minmax(0, 1fr) max(80px, 4.2rem);
 		grid-template-areas:
 			"leftCrest  score  rightCrest"
 			"leftLabel  status rightLabel"
@@ -578,7 +578,7 @@
 
 	.holiday-stockings {
 		display: grid;
-		grid-template-columns: 80px minmax(0, 1fr) 80px;
+		grid-template-columns: max(80px, 4.2rem) minmax(0, 1fr) max(80px, 4.2rem);
 		justify-items: center;
 		margin-top: -2px;
 		padding: 0 0.4rem;
