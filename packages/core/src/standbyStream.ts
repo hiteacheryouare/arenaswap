@@ -4,11 +4,20 @@ export type StandbyStreamDecision =
 	| 'resume'
 	| 'none';
 
+interface StandbyScore {
+	total: number;
+	favoriteBonus?: number;
+}
+
+export const everyGameBelowStandby = (scores: readonly StandbyScore[], threshold: number): boolean => (
+	scores.every(score => score.total - (score.favoriteBonus ?? 0) < threshold)
+);
+
 interface StandbyStreamDecisionParams {
 	standbyStreamEnabled: boolean;
 	standbyStreamTabId: number | null;
 	standbyStreamThreshold: number;
-	registeredScores: { total: number }[];
+	registeredScores: StandbyScore[];
 	onStandbyStream: boolean;
 	activeTabIsStandby: boolean;
 }
@@ -39,7 +48,7 @@ export const computeStandbyStreamDecision = ({
 
 	if (onStandbyStream && !activeTabIsStandby) return 'resume';
 
-	const allBelowThreshold = registeredScores.every(s => s.total < standbyStreamThreshold);
+	const allBelowThreshold = everyGameBelowStandby(registeredScores, standbyStreamThreshold);
 
 	if (allBelowThreshold && !onStandbyStream) return 'switchToStandby';
 	if (allBelowThreshold && onStandbyStream) return 'stayOnStandby';

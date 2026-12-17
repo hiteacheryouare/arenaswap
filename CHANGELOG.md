@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## A blown-out favorite no longer blocks Standby — 2026-12-17
+
+Standby now measures each game without the favorite team boost, through `everyGameBelowStandby`, so your team losing big no longer keeps you off the backup stream while everything else is dead. At the new defaults that had been happening in about two-thirds of those moments. A favorite in a genuinely good game still keeps you there.
+
 ## Favorites pull a little harder and Standby waits for a real lull — 2026-12-17
 
 New profiles start with a favorite team boost of 12 instead of 10, and Standby Stream kicks in below 15 instead of 20. On 270 replayed evenings 12 is the smallest boost that lets your team win a tie with an equally good game, and at 20 Standby was handing close early games to the highlight show for about 6% of the night. Saved settings keep their values, because every save writes the whole prefs object.

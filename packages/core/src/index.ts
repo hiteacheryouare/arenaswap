@@ -9,7 +9,7 @@ export { getFavoriteTeamCount, rivalSidesOf, nextClockStall, scoreLiveGame, scor
 export type { BasketballSituation, BasketballTeamSituation } from './basketballSituation';
 export { getHistoryWindowMsForGame, maxSnapshotsPerGame, recentSnapshots, retainSnapshots, toScoreSnapshot } from './snapshotHistory';
 export { chooseSwitchTarget } from './switchPolicy';
-export { computeStandbyStreamDecision, usableStandbyTabId } from './standbyStream';
+export { computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId } from './standbyStream';
 export type { StandbyStreamDecision } from './standbyStream';
 export { hasCommercialBreaks, nextCommercialBreak } from './commercialBreaks';
 export { isStuckLive, stuckQuietMs, stuckSinceOf, trackProgress } from './stuckGames';
