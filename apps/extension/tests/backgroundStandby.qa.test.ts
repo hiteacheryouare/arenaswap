@@ -1,4 +1,4 @@
-import { createDefaultUserPreferences, normalizeUserPreferences, pollIntervalMs } from '@arenaswap/core/constants';
+import { createDefaultUserPreferences, createFavoriteTeamKey, normalizeUserPreferences, pollIntervalMs } from '@arenaswap/core/constants';
 import type { Game, LeagueId, TabRegistration, UserPreferences } from '@arenaswap/core/types';
 
 jest.mock('@porkyproductions/hat', () => ({
@@ -243,6 +243,20 @@ describe('an evening parked on the standby stream', () => {
 
 		mockTabs(allTabs, standbyTabId);
 		setGames([runaway('g1'), thriller('g2')]);
+		tabsUpdate.mockClear();
+		for (let i = 0; i < 2; i++) await poll();
+
+		expect(activations()).toEqual([3]);
+	});
+
+	test('leaves standby for the game that woke up, not a favorite still losing big', async () => {
+		seedStorage({ ...standbyPrefs, favoriteTeamIds: [createFavoriteTeamKey('nba' as LeagueId, 'g1-h')], favoriteTeamBonusPoints: 30 });
+		await startWorker({ games: [runaway('g1'), runaway('g2')], openTabIds: allTabs, activeTabId: 1, atMs: 1_000_000 });
+		await poll();
+		expect(activations()).toEqual([standbyTabId]);
+
+		mockTabs(allTabs, standbyTabId);
+		setGames([runaway('g1'), mkGame('g2', 50, 47, 2, 300)]);
 		tabsUpdate.mockClear();
 		for (let i = 0; i < 2; i++) await poll();
 

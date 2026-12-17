@@ -1,1 +1,2 @@
 - [Update-time traps](update_time_traps.md) — update wipes storage.session (stranded mutes, empty registry); 3.0 perms warn-free; matchOriginAsFallback Chrome 119
+- [Defaults propagation](defaults_propagation.md) — defaults freeze at first save; hard-coded normalizer fallbacks; 'free' unmutes the tab

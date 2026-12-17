@@ -12,7 +12,7 @@ const tabs = [
 	{ id: channelTab, url: 'https://channel.test/live', title: 'Sports Channel' },
 ];
 
-const blowouts = { wnba: { home: 99, away: 60 }, nhl: { home: 6, away: 1 } };
+const blowouts = { wnba: { home: 99, away: 60, clockSeconds: 600 }, nhl: { home: 6, away: 1 } };
 
 const watching = (tabId: number) => world().should(live => expect(live.activeTabId(), 'tab in front').to.equal(tabId));
 const standbyBanner = () => cy.get('[data-testid="standby-banner"]');

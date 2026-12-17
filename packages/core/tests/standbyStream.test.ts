@@ -23,6 +23,14 @@ describe('computeStandbyStreamDecision', () => {
 		expect(computeStandbyStreamDecision({ ...base, registeredScores: makeScores(1) })).toBe('switchToStandby');
 	});
 
+	test('a favorite team losing big does not keep its fans off standby, but a favorite in a good game does', () => {
+		const blownOutFavorite = { total: 4 + 12, totalWithoutFavorite: 4 };
+		const goodFavoriteGame = { total: 25 + 12, totalWithoutFavorite: 25 };
+		expect(computeStandbyStreamDecision({ ...base, registeredScores: [blownOutFavorite, { total: 5 }] })).toBe('switchToStandby');
+		expect(computeStandbyStreamDecision({ ...base, registeredScores: [goodFavoriteGame, { total: 5 }] })).toBe('none');
+		expect(computeStandbyStreamDecision({ ...base, onStandbyStream: true, activeTabIsStandby: true, registeredScores: [blownOutFavorite] })).toBe('stayOnStandby');
+	});
+
 	test('returns stayOnStandby when all games are below threshold and already on standby tab', () => {
 		expect(computeStandbyStreamDecision({
 			...base,
