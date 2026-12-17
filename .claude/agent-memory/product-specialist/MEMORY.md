@@ -1,0 +1,1 @@
+- [Settled default rulings](project_settled_default_rulings.md) — content-aware off, theme dark, flat list, keepFinal opt-in; Standby/Multiview can't default on
