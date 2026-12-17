@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Four loading lines that didn't make sense are gone — 2026-12-17
+
+The mascot's eyes, both goals at once, the remote in timeout and the couch's tactical advice are out of every locale, so the list is 148 lines. Lines are picked by number, so the later keys moved down and `LOADING_MESSAGE_COUNT` has to match the last one.
+
 ## Even Multiview boxes stay put when the leader changes — 2026-12-15
 
 When every box is the same size (two games side by side), a new most exciting game no longer slides over to the top-left cell. Only the sound and the orange outline move to it. `placeBoxes` keeps arrival order whenever the grid's featured span is 1, and layouts with a big box still move the leader into it.
