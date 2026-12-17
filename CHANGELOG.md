@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Favorites pull a little harder and Standby waits for a real lull — 2026-12-17
+
+New profiles start with a favorite team boost of 12 instead of 10, and Standby Stream kicks in below 15 instead of 20. On 270 replayed evenings 12 is the smallest boost that lets your team win a tie with an equally good game, and at 20 Standby was handing close early games to the highlight show for about 6% of the night. Saved settings keep their values, because every save writes the whole prefs object.
+
 ## Each default is written down once — 2026-12-17
 
 `standbyStreamThreshold` gets a named default and `scoreThresholdStep` ties both threshold sliders to the step the defaults have to sit on, which a new test checks. The finished-tab, theme, Multiview games and scoring-mode normalizers now fall back to the default instead of repeating it, and the Days ahead and Switch delay sliders read core's bounds and default.

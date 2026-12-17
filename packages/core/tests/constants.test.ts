@@ -44,7 +44,7 @@ describe('constants', () => {
 			enabled: true,
 			enabledLeagues: [],
 			favoriteTeamIds: [],
-			favoriteTeamBonusPoints: 10,
+			favoriteTeamBonusPoints: 12,
 			rivalTeamIds: [],
 			showUpcomingGames: true,
 			groupByLeague: false,
@@ -54,7 +54,7 @@ describe('constants', () => {
 			notificationsEnabled: true,
 			bossDecoyUrl: '',
 			standbyStreamEnabled: false,
-			standbyStreamThreshold: 20,
+			standbyStreamThreshold: 15,
 			multiviewEnabled: false,
 			multiviewThreshold: 55,
 			multiviewGames: 'hot',
@@ -190,7 +190,7 @@ describe('constants', () => {
 			notificationsEnabled: true,
 			bossDecoyUrl: '',
 			standbyStreamEnabled: false,
-			standbyStreamThreshold: 20,
+			standbyStreamThreshold: 15,
 			multiviewEnabled: false,
 			multiviewThreshold: 55,
 			multiviewGames: 'hot',
@@ -245,7 +245,7 @@ describe('constants', () => {
 		expect(normalized.enabledLeagues).toEqual(allLeagueIds);
 		expect(normalized.enabled).toBe(false);
 		expect(normalized.favoriteTeamIds).toEqual([]);
-		expect(normalized.favoriteTeamBonusPoints).toBe(10);
+		expect(normalized.favoriteTeamBonusPoints).toBe(12);
 		const custom = ['nhl', 'mlb', 'nba'];
 		expect(normalizeUserPreferences({ enabledLeagues: custom }).enabledLeagues).toEqual(custom);
 		expect(normalizeUserPreferences({ enabledLeagues: ['nhl', 'nba', 'nhl', 'mlb', 'nba'] }).enabledLeagues).toEqual(['nhl', 'nba', 'mlb']);
