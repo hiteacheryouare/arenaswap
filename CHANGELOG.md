@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The settings e2e test counts the About row — 2026-12-17
+
+The settings index e2e test now expects eight rows. The About page added a ninth group, and with Multiview hidden outside its build that leaves eight on screen.
+
 ## A blown-out favorite no longer blocks Standby — 2026-12-17
 
 Standby now measures each game without the favorite team boost, through `everyGameBelowStandby`, so your team losing big no longer keeps you off the backup stream while everything else is dead. At the new defaults that had been happening in about two-thirds of those moments. A favorite in a genuinely good game still keeps you there.

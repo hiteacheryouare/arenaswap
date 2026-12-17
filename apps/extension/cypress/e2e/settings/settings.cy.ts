@@ -9,13 +9,13 @@ describe('settings round-trip', () => {
 
 	it('navigates the settings index and its groups, and back', () => {
 		openSettings();
-		cy.get('.settings-index-row').should('have.length', 7);
+		cy.get('.settings-index-row').should('have.length', 8);
 
 		openGroup('switching');
 		cy.get('#sensitivity-range').should('exist');
 
 		cy.get('button.setup-header').click();
-		cy.get('.settings-index-row').should('have.length', 7);
+		cy.get('.settings-index-row').should('have.length', 8);
 
 		cy.get('button.setup-header').click();
 		cy.contains('.popup-section-title', 'Live Games').should('be.visible');
