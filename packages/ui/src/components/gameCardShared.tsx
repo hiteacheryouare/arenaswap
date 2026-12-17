@@ -117,7 +117,7 @@ export const CardDetailsButton = ({ game, onOpenGameDetail }: { game: Game; onOp
 	const t = useT();
 	const [left, right] = teamsInOrder(game);
 	return (
-		<button type='button' className='game-card-details-button' data-game-id={game.id} onClick={() => onOpenGameDetail(game.id)}>
+		<button type='button' className='game-card-details-button' onClick={() => onOpenGameDetail(game.id)}>
 			<span className='visually-hidden'>
 				{t('gameCard.openDetails', { away: left.abbreviation, home: right.abbreviation })}
 			</span>

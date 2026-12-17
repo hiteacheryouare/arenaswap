@@ -1,5 +1,4 @@
 import { i18n } from '#i18n';
-import { useEffect, useRef } from 'react';
 import type { Browser } from 'wxt/browser';
 import type { Game, TabRegistration } from '@arenaswap/core/types';
 import { assignTabToGame } from '../../../utils/tabSuggestions';
@@ -19,8 +18,6 @@ interface tabAssignSelectProps {
 
 const unassignedValue = '';
 
-let refocusGameId: string | null = null;
-
 export const matchupLabel = (game: Game) => {
 	const [first, second] = teamsInOrder(game);
 	return `${first.abbreviation} ${i18n.t('gameCard.vs')} ${second.abbreviation}`;
@@ -28,18 +25,8 @@ export const matchupLabel = (game: Game) => {
 
 const tabAssignSelect = ({ gameId, matchup, openTabs, registry, onChange, formatTabLabel, standbyStreamTabId = null }: tabAssignSelectProps) => {
 	const currentTabId = registry.find(r => r.gameId === gameId)?.tabId;
-	const wrapperRef = useRef<HTMLDivElement>(null);
-
-	useEffect(() => {
-		if (refocusGameId !== gameId) return;
-		refocusGameId = null;
-		wrapperRef.current?.querySelector<HTMLElement>('.form-control-caret')?.focus({ preventScroll: true });
-	}, [gameId]);
 
 	const onSelect = (tabIdStr: string) => {
-		// Quirk: assigning a tab moves the game to another list section, which remounts this picker and drops focus.
-		refocusGameId = gameId;
-		setTimeout(() => { if (refocusGameId === gameId) refocusGameId = null; }, 500);
 		onChange(tabIdStr === unassignedValue
 			? registry.filter(r => r.gameId !== gameId)
 			: assignTabToGame(registry, Number(tabIdStr), gameId));
@@ -50,7 +37,7 @@ const tabAssignSelect = ({ gameId, matchup, openTabs, registry, onChange, format
 	);
 
 	return (
-		<div ref={wrapperRef} className='game-card-tab-assign' data-card-control='true'>
+		<div className='game-card-tab-assign' data-card-control='true'>
 			<SelectDropdown
 				value={currentTabId === undefined ? unassignedValue : String(currentTabId)}
 				onChange={onSelect}

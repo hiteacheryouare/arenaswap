@@ -55,9 +55,9 @@ Game and team search ignore apostrophes, periods and the ʻokina, and treat "st"
 
 The welcome screen and the tour told people to "link" a tab, but the control on every card says "Assign a tab". Four strings changed in every locale to the verb each one already uses on the card; French and Portuguese (Portugal) already matched.
 
-## The popup works from the keyboard and with a screen reader — 2026-12-16
+## Screen readers name every picker, and every control shows focus — 2026-12-16
 
-Opening Settings or a game moves focus to its back control, and closing either returns focus to the button that opened it; choosing a tab from a card's picker keeps focus on that picker even though the card moves sections. Each picker is named after its game, the sensitivity slider speaks its label, the settings back header and the ❤️ get the orange focus ring, Skip tour is readable over the dark PowerScore film in light theme, and cut-off Guide bars show focus on their text.
+Each picker is named after its game, the sensitivity slider speaks its label, the settings back header and the ❤️ get the orange focus ring, Skip tour is readable over the dark PowerScore film in light theme, and cut-off Guide bars show focus on their text. Focus stays where the browser leaves it when views change: moving it onto the card after Back left an orange ring around that card for mouse users.
 
 ## The popup holds together at very large browser text — 2026-12-16
 

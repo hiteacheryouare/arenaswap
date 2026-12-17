@@ -237,10 +237,6 @@ const gameDetailView = ({
 
 	const shellRef = useRef<HTMLDivElement>(null);
 	const heroRef = useRef<HTMLDivElement>(null);
-	useEffect(() => {
-		shellRef.current?.querySelector<HTMLElement>('.game-detail-back-button')?.focus({ preventScroll: true });
-	}, []);
-
 	const [heroScrolledAway, setHeroScrolledAway] = useState(false);
 	const [heroMorphId, barMorphId] = heroScrolledAway ? [undefined, game.id] : [game.id, undefined];
 

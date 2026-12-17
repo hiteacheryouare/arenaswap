@@ -188,7 +188,6 @@ const setupView = ({
 			return;
 		}
 		if (lastGroupRef.current) document.getElementById(`settingsGroup-${lastGroupRef.current}`)?.focus({ preventScroll: true });
-		else document.querySelector<HTMLElement>('.setup-header')?.focus({ preventScroll: true });
 	}, [page]);
 
 	const openCollegeLeague = (leagueId: CollegeLeagueId) => {

@@ -71,7 +71,7 @@ const selectDropdown = <T extends string>({ value, options, onChange, id, disabl
 						aria-disabled={option.disabled ? 'true' : undefined}
 						disabled={option.disabled}
 						title={option.label}
-						onClick={() => { onChange(option.value); toggleRef.current?.focus(); }}
+						onClick={() => onChange(option.value)}
 					>
 						{option.image}
 						{option.icon && <i className={`bi ${option.icon}`} aria-hidden='true' />}

@@ -461,16 +461,8 @@ export default () => {
 
 	const settingsSnapshot = () => JSON.stringify([prefsRef.current, demoMode, demoSeason, standbyStreamTabId, fantasyRosterRef.current]);
 	const settingsOnOpenRef = useRef('');
-	const returnFocusToRef = useRef<string | null>(null);
-
-	useEffect(() => {
-		if (view !== 'main' || !returnFocusToRef.current) return;
-		document.querySelector<HTMLElement>(returnFocusToRef.current)?.focus({ preventScroll: true });
-		returnFocusToRef.current = null;
-	}, [view]);
 
 	const openSetup = () => {
-		returnFocusToRef.current = '[data-settings-button]';
 		settingsOnOpenRef.current = settingsSnapshot();
 		setView('setup');
 	};
@@ -486,7 +478,6 @@ export default () => {
 	};
 
 	const openGameDetail = (gameId: string) => {
-		returnFocusToRef.current = `.game-card-details-button[data-game-id="${CSS.escape(gameId)}"]`;
 		startTransition(() => {
 			setSelectedGameId(gameId);
 			setView('detail');

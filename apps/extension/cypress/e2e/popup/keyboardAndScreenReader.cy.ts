@@ -1,7 +1,7 @@
 import { contrastRatio } from '../../support/contrast';
 import { liveState, onboardedPrefs, openTabs } from '../../support/fixtures';
 
-const keyCodes = { Enter: 13, ArrowDown: 40 } as const;
+const keyCodes = { Enter: 13 } as const;
 const press = (key: keyof typeof keyCodes) => {
 	const base = { key, code: key, windowsVirtualKeyCode: keyCodes[key], nativeVirtualKeyCode: keyCodes[key] };
 	const text = key === 'Enter' ? { text: '\r' } : {};
@@ -11,49 +11,16 @@ const press = (key: keyof typeof keyCodes) => {
 const onboarded = (theme: 'system' | 'light' = 'system') => ({ state: liveState(), tabs: openTabs, local: { onboardingCompleted: true }, sync: { prefs: onboardedPrefs({ theme }) } });
 const focusedElement = () => cy.focused().should('exist');
 
-describe('keyboard focus follows the popup views', () => {
+describe('themed focus rings', () => {
 	beforeEach(() => {
 		cy.openPopup(onboarded());
 		cy.get('.game-card').should('exist');
 	});
 
-	it('moves focus into Settings and back onto the Settings button', () => {
-		cy.get('button.popup-settings-button[aria-label="Settings"]').focus();
-		press('Enter');
-		cy.get('.settings-index-row').should('exist');
-		focusedElement().should('have.class', 'setup-header');
-
-		press('Enter');
-		cy.get('.game-card').should('exist');
-		focusedElement().should('have.attr', 'aria-label', 'Settings');
-	});
-
-	it('moves focus into a game detail and back onto that game card', () => {
-		cy.get('.game-card-details-button').eq(1).then($button => {
-			const gameId = $button.attr('data-game-id')!;
-			cy.wrap($button).focus();
-			press('Enter');
-			cy.get('.game-detail-shell').should('exist');
-			focusedElement().should('have.class', 'game-detail-back-button');
-			press('Enter');
-			cy.get('.game-detail-shell').should('not.exist');
-			focusedElement().should('have.attr', 'data-game-id', gameId);
-		});
-	});
-
-	it('keeps focus on a card picker after a tab is chosen for the game', () => {
-		cy.get('.game-card-tab-assign .form-control-caret').first().focus();
-		press('Enter');
-		cy.get('.menu.show').should('exist');
-		press('ArrowDown');
-		press('ArrowDown');
-		press('Enter');
-		focusedElement().should('have.class', 'form-control-caret');
-	});
-
 	it('draws the themed focus ring on the settings back header and the signature heart', () => {
 		cy.get('button.popup-settings-button[aria-label="Settings"]').focus();
 		press('Enter');
+		cy.get('.setup-header').focus();
 		focusedElement().should('have.class', 'setup-header').and('have.css', 'outline-style', 'solid').and('have.css', 'outline-width', '2px');
 		press('Enter');
 		cy.get('.popup-signature-heart').focus().should('have.css', 'outline-style', 'solid');
