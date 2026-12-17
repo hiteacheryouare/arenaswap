@@ -1196,7 +1196,7 @@
 		"feature1Title": "自動切換分頁",
 		"feature1Body": "在不同分頁開啟幾場比賽。其中一場變得精彩時，ArenaSwap 會幫你切到那個分頁。",
 		"feature2Title": "分頁由你來選",
-		"feature2Body": "把每場比賽的直播開在各自的分頁，再到 ArenaSwap 把那個分頁連結到對應的比賽。",
+		"feature2Body": "把每場比賽的直播開在各自的分頁，再到 ArenaSwap 把那個分頁指派給對應的比賽。",
 		"feature3Title": "掌控權始終在你手上",
 		"feature3Body": "隨時都能關閉切換。在設定中，你可以選擇 ArenaSwap 切換的頻率，以及兩次切換之間要等多久。",
 		"gotIt": "了解",
@@ -1213,7 +1213,7 @@
 		"subtitle": "放心撥動開關吧，你在這段導覽裡的任何操作都不會被儲存。",
 		"statusActive": "ArenaSwap 已開啟，正在幫你切換分頁。",
 		"statusPaused": "ArenaSwap 已關閉，你的分頁會維持原樣。",
-		"body": "開關開啟期間，ArenaSwap 會帶你切換到你連結了分頁的比賽中最精彩的一場，你也可以隨時關閉它。",
+		"body": "開關開啟期間，ArenaSwap 會帶你切換到你指派了分頁的比賽中最精彩的一場，你也可以隨時關閉它。",
 		"next": "下一步"
 	},
 	"stepPowerScore": {
@@ -1249,8 +1249,8 @@
 		"next": "下一步"
 	},
 	"stepTabAssign": {
-		"title": "把分頁連結到比賽",
-		"subtitle": "ArenaSwap 只能切換到你已連結到比賽的分頁。",
+		"title": "把分頁指派給比賽",
+		"subtitle": "ArenaSwap 只能切換到你已指派給比賽的分頁。",
 		"body": "把每場比賽的直播開在各自的瀏覽器分頁裡，再在比賽卡片的選單中選擇那個分頁，ArenaSwap 就知道哪個分頁對應哪場比賽了。",
 		"back": "返回",
 		"next": "下一步"

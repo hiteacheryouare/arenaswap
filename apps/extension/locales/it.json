@@ -1196,7 +1196,7 @@
 		"feature1Title": "Cambio automatico delle schede",
 		"feature1Body": "Apri alcune partite in schede diverse. Quando una diventa emozionante, ArenaSwap passa a quella scheda per te.",
 		"feature2Title": "Scegli tu le schede",
-		"feature2Body": "Apri la diretta di ogni partita nella sua scheda, poi collega quella scheda alla partita in ArenaSwap.",
+		"feature2Body": "Apri la diretta di ogni partita nella sua scheda, poi assegna quella scheda alla partita in ArenaSwap.",
 		"feature3Title": "Il controllo resta tuo",
 		"feature3Body": "Disattiva il cambio quando vuoi. Nelle Impostazioni scegli ogni quanto ArenaSwap cambia e quanto aspetta tra un cambio e l'altro.",
 		"gotIt": "Capito",
@@ -1213,7 +1213,7 @@
 		"subtitle": "Prova pure l'interruttore, perché nulla di ciò che fai in questo tour viene salvato.",
 		"statusActive": "ArenaSwap è attivo e cambia le tue schede per te.",
 		"statusPaused": "ArenaSwap è spento, quindi le tue schede restano dove sono.",
-		"body": "Finché l'interruttore è acceso, ArenaSwap ti porta alla partita più emozionante a cui hai collegato una scheda, e puoi spegnerlo quando vuoi.",
+		"body": "Finché l'interruttore è acceso, ArenaSwap ti porta alla partita più emozionante a cui hai assegnato una scheda, e puoi spegnerlo quando vuoi.",
 		"next": "Avanti"
 	},
 	"stepPowerScore": {
@@ -1249,8 +1249,8 @@
 		"next": "Avanti"
 	},
 	"stepTabAssign": {
-		"title": "Collega le schede alle partite",
-		"subtitle": "ArenaSwap può passare solo alle schede che hai collegato a una partita.",
+		"title": "Assegna le schede alle partite",
+		"subtitle": "ArenaSwap può passare solo alle schede che hai assegnato a una partita.",
 		"body": "Apri la diretta di ogni partita in una scheda a parte, poi scegli quella scheda dal menu sul riquadro della partita, così ArenaSwap sa quale scheda va con quale partita.",
 		"back": "Indietro",
 		"next": "Avanti"

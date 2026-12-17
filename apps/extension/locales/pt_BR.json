@@ -1196,7 +1196,7 @@
 		"feature1Title": "Troca automática de abas",
 		"feature1Body": "Abra alguns jogos em abas diferentes. Quando um fica emocionante, o ArenaSwap troca pra essa aba por você.",
 		"feature2Title": "Você escolhe as abas",
-		"feature2Body": "Abra o stream de cada jogo numa aba própria e vincule essa aba ao jogo no ArenaSwap.",
+		"feature2Body": "Abra o stream de cada jogo numa aba própria e atribua essa aba ao jogo no ArenaSwap.",
 		"feature3Title": "Você fica no controle",
 		"feature3Body": "Desligue as trocas quando quiser. Nas Configurações, você escolhe a frequência das trocas e o tempo de espera entre elas.",
 		"gotIt": "Entendido",
@@ -1213,7 +1213,7 @@
 		"subtitle": "Pode mexer no interruptor à vontade, porque nada do que você fizer neste tour é salvo.",
 		"statusActive": "O ArenaSwap está ligado e trocando suas abas por você.",
 		"statusPaused": "O ArenaSwap está desligado, então suas abas ficam onde estão.",
-		"body": "Enquanto o interruptor estiver ligado, o ArenaSwap leva você ao jogo mais emocionante que tem uma aba vinculada, e você pode desligar quando quiser.",
+		"body": "Enquanto o interruptor estiver ligado, o ArenaSwap leva você ao jogo mais emocionante que tem uma aba atribuída, e você pode desligar quando quiser.",
 		"next": "Próximo"
 	},
 	"stepPowerScore": {
@@ -1249,8 +1249,8 @@
 		"next": "Próximo"
 	},
 	"stepTabAssign": {
-		"title": "Vincule abas aos jogos",
-		"subtitle": "O ArenaSwap só consegue trocar para abas que você vinculou a um jogo.",
+		"title": "Atribua abas aos jogos",
+		"subtitle": "O ArenaSwap só consegue trocar para abas que você atribuiu a um jogo.",
 		"body": "Abra o stream de cada jogo numa aba própria do navegador e escolha essa aba no menu do card do jogo, para o ArenaSwap saber qual aba é de qual jogo.",
 		"back": "Voltar",
 		"next": "Próximo"

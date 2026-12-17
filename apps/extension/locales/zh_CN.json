@@ -1196,7 +1196,7 @@
 		"feature1Title": "自动切换标签页",
 		"feature1Body": "在不同标签页中打开几场比赛。当其中一场变得精彩时，ArenaSwap 会替您切换到那个标签页。",
 		"feature2Title": "标签页由您来选",
-		"feature2Body": "把每场比赛的直播流开在各自的标签页，再在 ArenaSwap 中把该标签页绑定到对应比赛。",
+		"feature2Body": "把每场比赛的直播流开在各自的标签页，再在 ArenaSwap 中把该标签页分配给对应比赛。",
 		"feature3Title": "您始终掌握控制权",
 		"feature3Body": "随时可以关闭切换。在设置中，您可以选择 ArenaSwap 切换的频繁程度，以及两次切换之间等待多久。",
 		"gotIt": "明白了",
@@ -1213,7 +1213,7 @@
 		"subtitle": "放心拨动开关吧，您在这段引导里的任何操作都不会被保存。",
 		"statusActive": "ArenaSwap 已开启，正在为您切换标签页。",
 		"statusPaused": "ArenaSwap 已关闭，您的标签页会保持原样。",
-		"body": "开关打开期间，ArenaSwap 会带您切换到您绑定了标签页的比赛中最精彩的一场，您也可以随时关闭它。",
+		"body": "开关打开期间，ArenaSwap 会带您切换到您分配了标签页的比赛中最精彩的一场，您也可以随时关闭它。",
 		"next": "下一步"
 	},
 	"stepPowerScore": {
@@ -1249,8 +1249,8 @@
 		"next": "下一步"
 	},
 	"stepTabAssign": {
-		"title": "将标签页绑定到比赛",
-		"subtitle": "ArenaSwap 只能切换到您已绑定到比赛的标签页。",
+		"title": "将标签页分配给比赛",
+		"subtitle": "ArenaSwap 只能切换到您已分配给比赛的标签页。",
 		"body": "把每场比赛的直播流开在各自的浏览器标签页里，再在比赛卡片的菜单里选择那个标签页，ArenaSwap 就知道哪个标签页对应哪场比赛了。",
 		"back": "返回",
 		"next": "下一步"
