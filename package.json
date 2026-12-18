@@ -39,12 +39,12 @@
 	},
 	"devDependencies": {
 		"@latticeandcompany/lattice": "2.0.0",
-		"@swc/core": "^1.16.22",
+		"@swc/core": "^1.16.30",
 		"@swc/jest": "^0.2.39",
-		"oxlint": "^1.96.0",
-		"rolldown": "^1.4.0",
-		"skills": "^1.10.0",
-		"turbo": "^2.11.13",
+		"oxlint": "^1.97.0",
+		"rolldown": "^1.5.0",
+		"skills": "^1.10.1",
+		"turbo": "^2.11.14",
 		"typescript": "^7.0.2",
 		"yaml": "^2.9.1"
 	},
