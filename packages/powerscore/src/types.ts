@@ -8,29 +8,59 @@ export type LeagueId = 'nba' | 'wnba' | 'nhl' | 'ncaamh' | 'mlb' | 'nfl' | 'ncaa
 /** @deprecated Use LeagueId */
 export type SportId = LeagueId;
 
-export interface Game {
+export type Side = 'home' | 'away';
+
+export interface TeamState {
+	score: number;
+	abbreviation?: string;
+	nickname?: string;
+	rank?: number;
+	seed?: number;
+	hits?: number;
+	errors?: number;
+	timeouts?: number;
+	shootoutScore?: number;
+}
+
+export interface SeriesState {
+	homeWins: number;
+	awayWins: number;
+	bestOf: number;
+}
+
+export interface RedCard {
+	side: Side;
+	minute: number;
+}
+
+export interface Game<League extends string = LeagueId> {
 	id: string;
-	league: LeagueId;
+	league: League;
 	sportType: SportType;
-	homeTeam: { score: number; abbreviation?: string };
-	awayTeam: { score: number; abbreviation?: string };
+	homeTeam: TeamState;
+	awayTeam: TeamState;
 	period?: number;
-	// Absent means unknown, not 0:00: the late-game ramp holds at the period start rather than
-	// paying out the buzzer ceiling.
 	clockSeconds?: number;
 	intermission?: boolean;
-	// Scores 0, like an intermission.
 	delayed?: boolean;
 	status?: 'pre' | 'in' | 'post';
-	// Baseball and softball. Top of the inning = true, bottom = false, absent = unknown.
 	topOfInning?: boolean;
 	baseRunners?: { first: boolean; second: boolean; third: boolean };
-	// Football only. `down` scales the red-zone boost: a 4th-down snap decides something.
+	outs?: number;
 	isRedZone?: boolean;
 	down?: number;
 	distance?: number;
 	isGoalToGo?: boolean;
+	possession?: Side;
+	yardsToEndZone?: number;
+	postseasonRound?: PostseasonRound;
+	series?: SeriesState;
+	redCards?: RedCard[];
+	seasonType?: 'regular' | 'postseason';
+	neutralSite?: boolean;
 }
+
+export type PostseasonRound = 0 | 1 | 2 | 3;
 
 export interface ScoreSnapshot {
 	gameId: string;
@@ -47,13 +77,10 @@ export interface PowerScoreResult {
 	momentum: number;
 	leadChanges: number;
 	comeback: number;
-	// −5 to +5. Absent when no win-probability history was supplied.
 	winProbabilityVariance?: number;
 	reason: string;
-	stalled?: boolean;
-	// Points removed, always ≥ 0.
-	stallPenalty?: number;
-	// The pre-stall signals subtotal, so a breakdown can show what the penalty removed.
+	onBreak?: boolean;
+	breakPenalty?: number;
 	signalsSubtotal?: number;
 	favoriteBonus?: number;
 	favoriteTeamCount?: number;
@@ -62,7 +89,6 @@ export interface PowerScoreResult {
 	postseasonBoost?: number;
 }
 
-// Clock sports derive their ramp from period + clock, so they need no curve config.
 export interface BaseballLateGameCurveConfig {
 	model: 'baseball';
 	regulationInnings: number;
@@ -83,13 +109,11 @@ export interface ScorerTunables {
 		};
 		lateGame: {
 			overtime: number;
-			// Final-period ramp ceilings, keyed off the closeness tier: margin ≤ t2, ≤ t3, above t3.
 			closeCeiling: number;
 			fringeCeiling: number;
 			blowoutCeiling: number;
 			finalPeriodStart: number;
 			previousPeriodTouch: number;
-			// Extra points (closeCeiling → overtime) a tied game earns through the pre-boost window.
 			otPreBoostMax: number;
 			none: number;
 		};
@@ -106,74 +130,52 @@ export interface ScorerTunables {
 		comeback: {
 			big: number;
 			moderate: number;
-			// Always paid for any active tier, before progress scaling and decay.
 			flatFloor: number;
 			none: number;
 		};
-		// Always paid for any active tier, before progress scaling.
 		closenessFlatFloor: number;
 		winProbabilityVariance: {
-			// Average |p − 0.5| that saturates the −max penalty; above this it clamps.
-			maxAvgDist: number;
-			minDataPoints: number;
+			halfLife: number;
+			swingWeight: number;
+			coinFlipZeroDistance: number;
+			openLead: number;
+			decidedLead: number;
+			penaltyFromProgress: number;
+			scales: WinProbabilityScales;
 		};
 	};
 	reasons: {
-		tied: string;
-		closenessUnitBySportType: Partial<Record<SportType, string>>;
-		defaultClosenessUnit: string;
-		closenessGameSuffix: string;
-		overtime: string;
-		// Soccer's extra time and shootout, which are not overtime.
-		extraTime: string;
-		shootout: string;
-		extraInnings: string;
-		inningSuffix: string;
-		clockLeftSuffix: string;
-		underPrefix: string;
-		minutesLeftSuffix: string;
-		minutesElapsedSuffix: string;
-		overtimeAnticipation: string;
-		drawAnticipation: string;
-		momentumOutscoring: string;
-		momentumRolling: string;
-		leadChangeMultiple: string;
-		leadChangeSingle: string;
 		fallback: string;
 	};
+}
+
+export interface WinProbabilityScales {
+	movementFullScale: number;
+	swingFullScale: number;
+	neutralBlend: number;
 }
 
 export interface SportTypeConfig {
 	id: SportType;
 	clockBased: boolean;
-	// [tier1, tier2, tier3] score-margin thresholds.
 	closenessMargins: [number, number, number];
-	// Baseball only; clock sports derive their ramp from period + clock.
 	lateGameCurve?: LateGameCurveConfig;
-	// Score-differential swings that trigger the max and half momentum scores.
 	momentumBigRun: number;
 	momentumSmallRun: number;
 	clockCountsUp: boolean;
-	// Soccer only: ESPN's displayClock runs 0'→90'+ continuously, so completed periods have to be
-	// stripped before computing secsRemaining.
 	clockIsFullGameElapsed?: boolean;
 	zeroZeroAsFullTie: boolean;
-	// Regulation periods where 0-0 uses reduced tie credit.
 	zeroZeroPenaltyPeriods?: number[];
-	// Score-margin shrinkage within the history window.
 	comebackThresholdBig: number;
 	comebackThresholdSmall: number;
-	// Longer for low-scoring sports so a single scoring event keeps the graph alive between scores.
 	decayHalfLifeMs: {
 		momentum: number;
 		leadChange: number;
 		comeback: number;
 	};
-	// Window in the final regulation period where a tied game earns the ramping OT pre-boost.
-	// 0 disables it, as for clockless baseball.
 	otPreBoostWindowSecs: number;
-	// Must be at least 4× the longest decayHalfLifeMs so signals fully fade before falling out of
-	// the window, and the same regardless of poll frequency.
+	overtimeDurationSecs?: number;
+	winProbabilityScales?: WinProbabilityScales;
 	historyWindowMs: number;
 }
 
@@ -181,29 +183,200 @@ export interface LeagueConfig {
 	id: LeagueId;
 	label: string;
 	sportType: SportType;
-	// e.g. 'basketball/nba'
 	espnPath: string;
 	regularPeriods: number;
-	// 0 for sports without a game clock.
 	periodDurationSecs: number;
 	periodFormat: 'quarters' | 'halves' | 'periods' | 'innings';
-	// How long a broadcast of this league actually occupies a viewer, in minutes: first pitch or
-	// kickoff through the final whistle, including halftime, intermissions, reviews and commercial
-	// breaks. Deliberately NOT sportWrapAllowanceMs, which is six per-sport values tuned generously
-	// for a 24-hour retention window — at that granularity the NBA and FIBA basketball draw the same
-	// bar despite a real 32-minute gap, and generous lengths overstate concurrency.
 	runMinutes: LeagueRunMinutes;
-	// Only the competitions where a single match reaches extra time often enough to move p75. A
-	// two-legged tie halves that rate by construction, which is why the UEFA competitions are absent.
 	knockoutRunMinutes?: LeagueRunMinutes;
+	untimedOvertime?: boolean;
 }
 
 export interface LeagueRunMinutes {
-	// ~p75, and the length that gets drawn. The failure modes are asymmetric: a bar that ends while
-	// the game is still on is the one thing a TV guide must never do, and a slightly long bar only
-	// overstates concurrency a little.
 	bar: number;
-	// Bounds on the occupancy taper — the probability the game is still running at a given moment.
 	p25: number;
 	p99: number;
+}
+
+export interface TeamStakes {
+	canClinch?: boolean;
+	canBeEliminated?: boolean;
+	inRace?: boolean;
+	nearLine?: 'title' | 'relegation' | 'topQualification' | 'other';
+}
+
+export interface PregameLine {
+	favorite: Side;
+	spread?: number;
+	favoriteMoneyline?: number;
+	underdogMoneyline?: number;
+	drawMoneyline?: number;
+}
+
+export interface TeamStanding {
+	wins: number;
+	played: number;
+	place?: number;
+	table?: string;
+	record?: string;
+	conference?: boolean;
+}
+
+export type FantasyPosition = 'QB' | 'RB' | 'WR' | 'TE' | 'K' | 'DST' | 'P' | 'H' | 'player';
+
+export interface FantasyPlayerState {
+	id: string;
+	name?: string;
+	side: Side;
+	position: FantasyPosition;
+	active?: boolean;
+	role?: 'atBat' | 'onDeck' | 'inHole' | 'pitching';
+	pointEvents?: { at: number; points: number }[];
+}
+
+export type GameClockState = Pick<Game<string>, 'period' | 'clockSeconds' | 'topOfInning'>;
+
+export interface WinProbabilityReading {
+	homeWinProbability: number;
+	progress: number;
+}
+
+export interface ScoringContext {
+	history?: ScoreSnapshot[];
+	onBreak?: boolean;
+	winProbability?: readonly WinProbabilityReading[] | readonly number[];
+	pregameLine?: PregameLine;
+	stakes?: Partial<Record<Side, TeamStakes>>;
+	standings?: Partial<Record<Side, TeamStanding>>;
+	powerPlay?: Side | boolean;
+	emptyNet?: Side | boolean;
+	recentLeadChanges?: { count: number; lastAt?: number };
+	fantasy?: FantasyPlayerState[];
+}
+
+export interface ReasonFragment {
+	key: string;
+	params?: Record<string, string | number>;
+}
+
+export interface SignalInput {
+	game: Game<string>;
+	context: ScoringContext;
+	sport: SportTypeConfig;
+	league: LeagueConfig;
+	progress: number;
+	now: number;
+	margin: number;
+}
+
+export interface SignalOutput {
+	points: number;
+	reason?: ReasonFragment;
+}
+
+export interface SignalDefinition {
+	id: string;
+	ceiling: number;
+	compute: (input: SignalInput) => SignalOutput;
+}
+
+export interface BoostOutput extends SignalOutput {
+	meta?: Record<string, number>;
+	details?: ReasonFragment[];
+}
+
+export interface BoostDefinition {
+	id: string;
+	bucket?: string;
+	compute: (input: SignalInput) => BoostOutput;
+}
+
+export type ClassicBlend =
+	| { kind: 'floor'; factor: number }
+	| { kind: 'mix'; weight: number }
+	| { kind: 'boost'; weight: number };
+
+export interface BlendResult {
+	kind: ClassicBlend['kind'];
+	weight: number;
+	ownTotal: number;
+	classicTotal: number;
+	floorApplied?: boolean;
+}
+
+export interface RivalryResult {
+	kind: 'beatdown' | 'winning' | 'ordinary';
+	side?: Side;
+	blownLead?: boolean;
+	before: number;
+	after: number;
+}
+
+export interface PowerScoreMode {
+	id: string;
+	signals: readonly SignalDefinition[];
+	boosts: readonly BoostDefinition[];
+	bucketCaps?: Readonly<Record<string, number>>;
+	reasonPriority: readonly string[];
+	usesBreakPenalty: boolean;
+	usesWinProbability: boolean;
+	classicBlend?: ClassicBlend;
+	paysPostseason?: boolean;
+	appliesTo?: (game: Game<string>, context: ScoringContext) => boolean;
+	rivals?: RivalBand;
+}
+
+export interface RivalBand {
+	ordinaryCeiling: number;
+}
+
+export type BuiltInModeId = 'classic' | 'blowouts' | 'fantasy';
+
+export interface ScoreOptions {
+	mode?: BuiltInModeId | PowerScoreMode;
+	disabledSignals?: readonly string[];
+	classicDisabledSignals?: readonly string[];
+	classicBlend?: ClassicBlend;
+	favoriteTeamCount?: number;
+	favoriteBoostPoints?: number;
+	postseasonBoostPoints?: number;
+	gameBoost?: number;
+	rivalSides?: readonly Side[];
+	sport?: Partial<SportTypeConfig>;
+	league?: Partial<LeagueConfig>;
+}
+
+export interface ScoredSignal {
+	id: string;
+	points: number;
+	ceiling: number;
+	disabled: boolean;
+}
+
+export interface ScoredBoost {
+	id: string;
+	points: number;
+	meta?: Record<string, number>;
+	details?: ReasonFragment[];
+}
+
+export interface PowerScore {
+	gameId: string;
+	modeId: string;
+	total: number;
+	signals: ScoredSignal[];
+	signalsSubtotal: number;
+	scaledSubtotal: number;
+	signalCeiling: number;
+	frozen: boolean;
+	onBreak: boolean;
+	breakPenalty: number;
+	winProbabilityVariance?: number;
+	baseTotal: number;
+	classicTotal?: number;
+	blend?: BlendResult;
+	rivalry?: RivalryResult;
+	boosts: ScoredBoost[];
+	reasons: ReasonFragment[];
+	reason: string;
 }

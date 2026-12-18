@@ -1,0 +1,47 @@
+---
+sourceHash: '363ebea8c3e4'
+title: Come configurare Standby Stream
+description: Scegli uno stream di riserva, come un programma di highlight o un pre-partita, e ArenaSwap ci passa quando nessuna delle tue partite è emozionante, poi ti riporta indietro quando una lo diventa.
+section: extension
+order: 5
+navLabel: Standby Stream
+faq:
+  - q: Cos'è Standby Stream in ArenaSwap?
+    a: Uno stream di riserva che scegli in anticipo, come un programma di highlight, un pre-partita o un canale che salta da una partita all'altra. Quando nessuna delle partite a cui hai assegnato una scheda è emozionante, ArenaSwap passa lì. Quando una torna a esserlo, ArenaSwap ti riporta indietro.
+  - q: Perché Standby Stream non fa niente anche se è attivo?
+    a: Controlla di aver scelto una Scheda standby nelle Impostazioni, di aver assegnato una scheda ad almeno una partita in diretta e di aver attivato Attiva il cambio automatico. Se Multiview è in primo piano, ha la precedenza.
+---
+
+import Demo from '../../../../components/docs/demo.astro';
+
+Certe sere nessuna delle tue partite merita di essere guardata: senso unico, un'interruzione per pioggia, l'intervallo. Standby Stream è uno stream di riserva per quei momenti, come un programma di highlight, un pre-partita o un canale che salta da una partita all'altra.
+
+## Configuralo
+
+1. Apri il tuo stream di riserva in una scheda e lascialo aperto.
+2. Nelle Impostazioni apri **Standby Stream** e attiva **Attiva Standby Stream**.
+3. Scegli la tua scheda dal menu **Scheda standby**.
+
+Se il menu dice ancora **Seleziona una scheda**, non succede niente quando nessuna delle tue partite è emozionante.
+
+La prima volta che lo attivi, una breve guida in due passaggi mostra gli stessi passi. Tocca **Capito** nella seconda schermata quando hai finito.
+
+<Demo name='standby' />
+
+## Scegli quando parte lo standby
+
+**Standby sotto** è un cursore da 0 a 100, impostato a 15 di default. Spostalo verso l'alto e ArenaSwap passa in standby prima, quando le partite sono ancora appena interessanti. Spostalo verso il basso e ArenaSwap tiene le tue partite sullo schermo più a lungo prima di arrendersi.
+
+## Cosa aspettarti
+
+Quando tutte le partite a cui hai assegnato una scheda scendono sotto quella soglia, ArenaSwap passa alla tua scheda standby. Quando una qualsiasi ci torna sopra, ti riporta indietro. I boost squadra preferita non contano per la soglia, quindi una favorita che sta prendendo una imbarcata non ti tiene fuori dallo standby.
+
+Se clicchi su un'altra scheda, ArenaSwap ti sposta sulla tua partita migliore. Se alla fine del tempo di attesa non si è riscaldato niente, ti riporta alla scheda standby. Per navigare senza essere spostato mai, disattiva **Attiva il cambio automatico**.
+
+Standby Stream guarda solo le partite a cui hai assegnato una scheda. Senza schede assegnate, non ha niente da cui ripiegare.
+
+## Argomenti correlati
+
+- [Come guardare più partite insieme](/arenaswap/docs/extension/watching-multiple-games/) spiega come assegnare le schede alle partite.
+- [Guida alle impostazioni di ArenaSwap](/arenaswap/docs/extension/settings/) elenca il valore predefinito di ogni impostazione di Standby Stream.
+- [Come usare Multiview](/arenaswap/docs/extension/multiview/) divide lo schermo quando più di una partita è emozionante.

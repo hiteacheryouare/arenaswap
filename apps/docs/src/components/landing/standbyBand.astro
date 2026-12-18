@@ -1,0 +1,40 @@
+---
+import StandbyDemo from '../standby/standbyDemo';
+import { standbyAdKinds } from '../standby/standbyAd';
+import { currentLocale, useTranslations, uiStrings } from '../../i18n/ui';
+
+const locale = currentLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+
+const ads = Object.fromEntries(standbyAdKinds.map(kind => [kind, {
+	label: t(`home.standby.ads.${kind}.label`),
+	card1: t(`home.standby.ads.${kind}.card1`),
+	card2: t(`home.standby.ads.${kind}.card2`),
+	card3: t(`home.standby.ads.${kind}.card3`),
+	fine: t(`home.standby.ads.${kind}.fine`),
+}]));
+---
+<section class='band band-centred' id='standby'>
+	<div class='container'>
+		<div class='band-head'>
+			<h2 class='display-md'>{t('home.standby.title')}</h2>
+			<p class='band-copy'>{t('home.standby.copy')}</p>
+		</div>
+		<StandbyDemo
+			client:visible
+			strings={uiStrings(locale)}
+			copy={{
+				browserLabel: t('home.standby.browserLabel'),
+				tabTitle: t('home.standby.tabTitle'),
+				tabLabel: t('home.hero.tabLabel'),
+				replay: t('home.hero.replay'),
+				captionWatching: t('home.standby.captionWatching'),
+				captionCommercial: t('home.standby.captionCommercial'),
+				captionHalftime: t('home.standby.captionHalftime'),
+				captionBlowout: t('home.standby.captionBlowout'),
+				captionBack: t('home.standby.captionBack'),
+				ads,
+			}}
+		/>
+	</div>
+</section>

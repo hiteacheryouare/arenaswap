@@ -4,17 +4,17 @@ import { useLudicrousCanvas } from './ludicrousCanvasLoop';
 import { makeStars } from './ludicrousPainters';
 import { isTunnelPhase, paintSpace, type World } from './ludicrousSpace';
 import { cockpitWindowRect, paintCockpitConsole, paintCockpitMullions, traceCockpitWindow } from './ludicrousCockpit';
-import { paintStern } from './ludicrousRear';
+import { paintStern, sternRecede } from './ludicrousRear';
 import type { Phase, View } from './ludicrousScript';
 
 const numStars = 210;
 
-// How many frames the plaid takes to resolve out of the starfield, set just under the entry beat's
-// length so the weave completes before the PLAID sign lands.
-const entryFrames = 106;
+const entryMs = 1750;
+
+const prewarmFrames = 10;
 
 interface StageProps {
-	view: View;
+	viewRef: MutableRefObject<View>;
 	phaseRef: MutableRefObject<Phase>;
 	speedRef: MutableRefObject<number>;
 	logosRef: MutableRefObject<boolean>;
@@ -25,7 +25,7 @@ interface StageProps {
 }
 
 const ludicrousStage = ({
-	view,
+	viewRef,
 	phaseRef,
 	speedRef,
 	logosRef,
@@ -43,23 +43,27 @@ const ludicrousStage = ({
 	});
 
 	const lastViewRef = useRef<View | null>(null);
+	const lastPhaseRef = useRef<Phase | null>(null);
+	const phaseStartRef = useRef(0);
+	const phaseStartMsRef = useRef(0);
+	const sternRecedeRef = useRef(0);
 
 	const canvasRef = useLudicrousCanvas((ctx, { w, h, speed, phase, frame }) => {
 		const world = worldRef.current;
+		const view = viewRef.current;
+		const now = performance.now();
 
-		/* A cut is a cut. Only the cockpit fills the whole frame each pass — the other two lay a
-		   translucent veil down for star trails — so without an explicit clear the console ghosts
-		   through the next shot for a second. The previous frame's projected positions have to go
-		   with it, or the first frame after the cut draws every star and every logo as a streak
-		   running from where it was in the old framing to where it is in the new one. */
-		if (lastViewRef.current !== view) {
+		if (lastPhaseRef.current !== phase) {
+			lastPhaseRef.current = phase;
+			phaseStartRef.current = frame;
+			phaseStartMsRef.current = now;
+		}
+
+		const cut = lastViewRef.current !== view;
+		if (cut) {
 			lastViewRef.current = view;
 			ctx.fillStyle = '#000';
 			ctx.fillRect(0, 0, w, h);
-			for (const star of world.stars) {
-				star.px = null;
-				star.py = null;
-			}
 			for (const logo of world.logos) {
 				logo.sx = null;
 				logo.sy = null;
@@ -67,16 +71,12 @@ const ludicrousStage = ({
 		}
 
 		if (phase === 'plaidentry') {
-			world.entry = Math.min(1, world.entry + 1 / entryFrames);
+			world.entry = Math.min(1, (now - phaseStartMsRef.current) / entryMs);
 		} else if (phase === 'plaid' || phase === 'panic') {
 			world.entry = 1;
 		} else {
 			world.entry = 0;
 		}
-		/* Trumbull's Star Gate element was shot with "a little accelerator motor to make the effect
-		   keep going faster and faster" as its density built (Cinefex #85, p.112), and Spaceballs used
-		   the same technique. So the corridor speeds up as the weave resolves and holds the higher
-		   rate afterwards rather than snapping back to the one it entered on. */
 		if (isTunnelPhase(phase)) world.travel += speed * 0.0075 * (1 + world.entry * 1.6);
 
 		const spaceFrame = { speed, phase, frame, logosOn: logosRef.current, logoImages };
@@ -97,18 +97,27 @@ const ludicrousStage = ({
 			ctx.restore();
 
 			paintCockpitMullions(ctx, win);
-			paintCockpitConsole(ctx, w, h, phase, frame, brakeArmed, brakePulled);
+			paintCockpitConsole(ctx, w, h, phase, frame - phaseStartRef.current, brakeArmed, brakePulled);
 			return;
 		}
 
 		const full = { x: 0, y: 0, w, h };
-		if (view === 'rear') {
-			paintSpace(ctx, full, world, spaceFrame, { spread: 1.1 });
-			paintStern(ctx, w, h, speed, frame);
-			return;
+		const options = view === 'rear' ? { spread: 1.1 } : {};
+		const streaking = speed > 1 && phase !== 'plaid' && phase !== 'panic';
+		if (cut && streaking) {
+			const rewind = speed * 0.007 * prewarmFrames;
+			for (const star of world.stars) star.z += rewind;
+			for (let i = 0; i < prewarmFrames; i += 1) {
+				paintSpace(ctx, full, world, { ...spaceFrame, logosOn: false }, options);
+			}
 		}
+		paintSpace(ctx, full, world, spaceFrame, options);
 
-		paintSpace(ctx, full, world, spaceFrame);
+		if (view === 'rear') {
+			sternRecedeRef.current = Math.max(sternRecedeRef.current, sternRecede(speed));
+			const braking = phase === 'stopping' ? frame - phaseStartRef.current : null;
+			paintStern(ctx, w, h, { recede: sternRecedeRef.current, speed, braking });
+		}
 	}, { phaseRef, speedRef });
 
 	useEffect(() => {

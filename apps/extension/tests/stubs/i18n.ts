@@ -1,5 +1,3 @@
-// Stands in for the `#i18n` virtual module, which resolves through the browser i18n runtime and
-// so is unavailable under Jest.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -27,7 +25,7 @@ const t = (key: string, subsOrCount?: unknown, subs?: unknown): string => {
 		const forms = entry as Record<string, string>;
 		const count = subsOrCount;
 		const form = forms[String(count)] ?? forms.n ?? forms['1'] ?? '';
-		return applySubstitutions(form, subs ?? [count]);
+		return applySubstitutions(applySubstitutions(form, [count]), subs);
 	}
 	return key;
 };

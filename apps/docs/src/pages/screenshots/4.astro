@@ -4,7 +4,7 @@ import './_screenshot.scss';
 import iconImg from '../../assets/128.png';
 ---
 <!doctype html>
-<html lang='en'>
+<html lang='en' data-bs-theme='dark'>
 <head>
 	<meta charset='UTF-8' />
 	<meta name='robots' content='noindex' />
@@ -31,12 +31,12 @@ import iconImg from '../../assets/128.png';
 						</div>
 						<div class='bg-tabs'>
 							<div class='bg-tab'>
-								<div class='favicon-mini' style='background:#CC0000;'>E</div>
-								<span>ESPN+</span>
+								<div class='favicon-mini' style='background:#00A8E1;'>P</div>
+								<span>Prime Video</span>
 							</div>
 							<div class='bg-tab active switching'>
-								<div class='favicon-mini' style='background:#1D428A;'>N</div>
-								<span>NBA League Pass</span>
+								<div class='favicon-mini' style='background:#5822B4;'>H</div>
+								<span>HBO Max</span>
 							</div>
 							<div class='bg-tab'>
 								<div class='favicon-mini' style='background:#041E42;'>M</div>
@@ -53,19 +53,18 @@ import iconImg from '../../assets/128.png';
 						<div class='bg-stream-court'></div>
 						<div class='live-pill-stream'>
 							<span class='live-dot-stream'></span>
-							LIVE · Q3
+							LIVE · 2H
 						</div>
 						<div class='bg-score-bug'>
-							<span class='sb-team'>CHI</span>
-							<span class='sb-score'>65</span>
+							<span class='sb-team'>CONN</span>
+							<span class='sb-score'>63</span>
 							<span class='sb-dash'>—</span>
-							<span class='sb-score'>68</span>
-							<span class='sb-team'>PHI</span>
+							<span class='sb-score'>67</span>
+							<span class='sb-team'>MICH</span>
 						</div>
 					</div>
 				</div>
 
-				<!-- Real-OS-style notification (matches macOS Big Sur+) -->
 				<div class='notif-wrap'>
 					<div class='notif'>
 						<div class='notif-icon'>
@@ -76,24 +75,11 @@ import iconImg from '../../assets/128.png';
 								<span class='notif-app'>ArenaSwap</span>
 								<span class='notif-time'>now</span>
 							</div>
-							<div class='notif-title'>ArenaSwap → CHI vs PHI</div>
-							<div class='notif-text'>Close late game, momentum shift. Taking you to Xfinity Mobile Arena now!</div>
+							<div class='notif-title'>Switched → CONN 63–67 MICH</div>
+							<div class='notif-text'>Huskies cut the deficit from 7 to 4. Wolverines up 4 with 0:37 left. Off to Lucas Oil Stadium!</div>
 						</div>
 						<div class='notif-options'>
 							<i class='bi bi-three-dots'></i>
-						</div>
-					</div>
-
-					<div class='notif notif-back'>
-						<div class='notif-icon'>
-							<Image src={iconImg} alt='ArenaSwap' />
-						</div>
-						<div class='notif-body'>
-							<div class='notif-row'>
-								<span class='notif-app'>ArenaSwap</span>
-								<span class='notif-time'>2m ago</span>
-							</div>
-							<div class='notif-title'>ArenaSwap → BOS vs NYY</div>
 						</div>
 					</div>
 				</div>
@@ -103,7 +89,6 @@ import iconImg from '../../assets/128.png';
 	</div>
 
 	<script>
-		// Fires a real OS notification in the extension's exact format.
 		const fireRealNotification = async () => {
 			if (!('Notification' in window)) return;
 			let permission = Notification.permission;
@@ -112,8 +97,8 @@ import iconImg from '../../assets/128.png';
 			}
 			if (permission !== 'granted') return;
 
-			new Notification('ArenaSwap → CHI vs PHI', {
-				body: 'Close late game, momentum shift. Taking you to Xfinity Mobile Arena now!',
+			new Notification('Switched → CONN 63–67 MICH', {
+				body: 'Huskies cut the deficit from 7 to 4. Wolverines up 4 with 0:37 left. Off to Lucas Oil Stadium!',
 				icon: '/arenaswap/images/128.png',
 				badge: '/arenaswap/images/128.png',
 				tag: 'arenaswap-screenshot',
@@ -257,7 +242,6 @@ import iconImg from '../../assets/128.png';
 			height: 6px;
 			border-radius: 50%;
 			background: #fff;
-			animation: popup-live-pulse 1.5s ease-in-out infinite;
 		}
 
 		.bg-score-bug {
@@ -291,7 +275,6 @@ import iconImg from '../../assets/128.png';
 			align-items: flex-end;
 		}
 
-		/* macOS Big Sur+ banner notification — matches what users actually see */
 		.notif {
 			width: 374px;
 			background: rgba(58, 58, 64, 0.78);
@@ -310,14 +293,6 @@ import iconImg from '../../assets/128.png';
 				0 1px 2px rgba(0,0,0,0.25),
 				inset 0 0.5px 0 rgba(255,255,255,0.08);
 			font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'DM Sans', system-ui, sans-serif;
-		}
-
-		.notif-back {
-			width: 350px;
-			margin-right: 12px;
-			opacity: 0.6;
-			transform: translateY(-8px) scale(0.96);
-			grid-template-columns: 38px 1fr;
 		}
 
 		.notif-icon {

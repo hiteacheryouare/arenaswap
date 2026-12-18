@@ -1,38 +1,79 @@
 {
 	"meta": {
-		"homeTitle": "ArenaSwap — Nunca te pierdas el momento.",
+		"homeTitle": "ArenaSwap: cambia automáticamente al partido en vivo más emocionante",
 		"homeDescription": "ArenaSwap vigila cada partido en vivo de {leagues} ligas y cambia tu pestaña del navegador al más emocionante. Gratis, sin cuenta, sin rastreo.",
-		"faqTitle": "Preguntas frecuentes — ArenaSwap",
+		"faqTitle": "Preguntas frecuentes | ArenaSwap",
 		"faqDescription": "Cómo cambia ArenaSwap de pestaña, con qué ligas y servicios de streaming funciona, qué mide PowerScore y qué hace con tus datos.",
-		"powerscoreTitle": "Paquete PowerScore — ArenaSwap",
+		"aboutTitle": "Acerca de | ArenaSwap",
+		"aboutDescription": "Por qué creamos ArenaSwap, en qué creemos y hacia dónde vamos. Gratis, sin cuenta y sin anuncios, hecho por fans que lo usan en cada partido.",
+		"powerscoreTitle": "Paquete PowerScore | ArenaSwap",
 		"powerscoreDescription": "PowerScore convierte cualquier partido en vivo en una puntuación de emoción de 0 a 100. Instálalo desde npm, descubre cómo funcionan las cinco señales y míralo puntuar los partidos de esta noche en vivo.",
-		"legalTitle": "Avisos legales — ArenaSwap",
+		"legalTitle": "Avisos legales | ArenaSwap",
 		"legalDescription": "El aviso de privacidad de ArenaSwap, las licencias, los créditos del material audiovisual y los descargos de responsabilidad.",
-		"privacyTitle": "Privacidad — ArenaSwap",
+		"privacyTitle": "Privacidad | ArenaSwap",
 		"privacyDescription": "El aviso de privacidad de ArenaSwap: las preferencias que conserva la extensión, la información que transmite, los permisos del navegador que solicita y el tratamiento de este sitio web.",
-		"termsTitle": "Descargos de responsabilidad — ArenaSwap",
+		"termsTitle": "Descargos de responsabilidad | ArenaSwap",
 		"termsDescription": "ArenaSwap no está afiliado con ESPN ni con ninguna de las ligas mencionadas, ofrece su software sin garantía y depende de datos que no controla.",
-		"creditsTitle": "Créditos — ArenaSwap",
+		"creditsTitle": "Créditos | ArenaSwap",
 		"creditsDescription": "Créditos del material de partidos que aparece en la página principal de ArenaSwap, junto con la titularidad de los marcadores, marcas de ligas y escudos de equipos que se muestran.",
-		"licensesTitle": "Licencias — ArenaSwap",
+		"licensesTitle": "Licencias | ArenaSwap",
 		"licensesDescription": "ArenaSwap se distribuye bajo la Licencia ISC. El software de código abierto y las tipografías de los que depende aparecen aquí junto con la licencia de cada uno.",
-		"notFoundTitle": "404 — ArenaSwap",
+		"notFoundTitle": "404 | ArenaSwap",
 		"notFoundDescription": "Esa página no está en el calendario. Vuelve a ArenaSwap.",
-		"releaseFeedTitle": "Notas de versión de ArenaSwap"
+		"releaseFeedTitle": "Notas de versión de ArenaSwap",
+		"compareTitle": "Compara ArenaSwap con Multiview y RedZone | ArenaSwap",
+		"compareDescription": "ArenaSwap frente a YouTube TV Multiview, NFL RedZone, el multiview de Apple TV y DirecTV, y cambiar de pestaña a mano: qué hace cada uno y en qué es mejor."
 	},
 	"nav": {
 		"home": "Inicio",
+		"about": "Nosotros",
 		"powerscore": "PowerScore",
 		"docs": "Docs",
 		"releases": "Versiones",
 		"faq": "FAQ",
 		"legal": "Legal",
 		"openMenu": "Abrir menú",
+		"menu": "Menú",
+		"skipToContent": "Saltar al contenido",
 		"language": "Idioma",
 		"chooseLanguage": "Elige un idioma",
+		"themeLabel": "Tema: {mode}",
 		"englishOnly": "Esta página solo está disponible en inglés.",
 		"untranslatedHeading": "Esta página aún no se ha traducido.",
 		"untranslatedBody": "La documentación y las notas de versión están escritas en inglés. Todo lo demás en este sitio está disponible en tu idioma."
+	},
+	"reading": {
+		"docsHeading": "Documentación.",
+		"docsMetaTitle": "Documentación de ArenaSwap",
+		"docsMetaDescription": "Guías para ver varios partidos a la vez con ArenaSwap y la referencia para desarrolladores del paquete PowerScore, el que decide qué partido gana.",
+		"docsSectionMetaTitle": "{heading} | Documentación de ArenaSwap",
+		"docsSectionHeading": "{heading}.",
+		"docsNavLabel": "Documentación",
+		"docsBeingWritten": "En preparación.",
+		"commonQuestions": "Preguntas frecuentes",
+		"nearbyArticles": "Artículos relacionados",
+		"releasesHeading": "Notas de versión.",
+		"releasesMetaTitle": "Notas de versión | ArenaSwap",
+		"releasesMetaDescription": "Qué trae cada versión de ArenaSwap y qué significa si lo estás usando.",
+		"releasesRss": "Suscríbete por RSS",
+		"releasesEmpty": "Todavía no hay nada publicado.",
+		"releaseVersion": "Versión {version}",
+		"backToReleases": "Volver a las notas de versión",
+		"inThisRelease": "En esta versión",
+		"onThisPage": "En esta página",
+		"otherReleases": "Otras versiones",
+		"sections": {
+			"extension": {
+				"title": "La extensión",
+				"heading": "Cómo usar ArenaSwap",
+				"description": "Instalar ArenaSwap, asignar pestañas a partidos, ajustar cuándo cambia y Transmisión en espera."
+			},
+			"powerscore": {
+				"title": "PowerScore",
+				"heading": "El paquete PowerScore",
+				"description": "Cómo se califica un partido. Las cinco señales, los boosts, las penalizaciones y los tipos."
+			}
+		}
 	},
 	"install": {
 		"addTo": "Añadir a {browser}",
@@ -41,6 +82,7 @@
 	"footer": {
 		"tagline": "Hecho por fans del deporte, para fans del deporte.",
 		"product": "Producto",
+		"compare": "Comparación",
 		"documentation": "Documentación",
 		"powerscorePackage": "Paquete PowerScore",
 		"releaseNotes": "Notas de versión",
@@ -54,7 +96,7 @@
 		"firefoxAddons": "Firefox Add-ons",
 		"edgeAddons": "Edge Add-ons",
 		"iscLicense": "ISC License",
-		"disclaimer": "No afiliado ni respaldado por ESPN, la NFL, la NBA, la NHL, la MLB, la MLS ni ninguna otra liga que rastree esta extensión.",
+		"disclaimer": "No afiliado ni respaldado por la NFL, la NBA, la NHL, la MLB, la MLS ni ninguna otra liga que rastree esta extensión.",
 		"legalNotices": "Avisos legales",
 		"madeWith": "Hecho con ❤️ en Philadelphia y Boston por {name}"
 	},
@@ -70,40 +112,47 @@
 		"hero": {
 			"titleLine1": "Nunca te pierdas",
 			"titleLine2": "el momento.",
-			"lede": "ArenaSwap vigila cada partido en vivo de {leagues} ligas y cambia automáticamente tu pestaña del navegador al más emocionante, hasta cada 6 segundos.",
+			"lede": "ArenaSwap vigila cada partido en vivo de {leagues} ligas y cambia la pestaña de tu navegador al más emocionante, tan seguido como cada 12 segundos.",
 			"teamStrip": "Funciona con todos los equipos de {leagues} ligas. El tuyo incluido.",
 			"captionSwitched": "ArenaSwap te cambió de {from} a {to}.",
 			"captionWatching": "Estás viendo {game}, el mejor partido del momento.",
 			"replay": "Reproducir la demo",
-			"tabLabel": "Pestaña {number}: {host}"
+			"tabLabel": "Pestaña {number}: {host}",
+			"browserLabel": "Un navegador con tres partidos en vivo abiertos y ArenaSwap en marcha"
 		},
 		"tabs": {
 			"titleLine1": "Configúralo una vez.",
 			"titleLine2": "Míralo todo.",
-			"copy": "Abre tus transmisiones, asígnalas a partidos y despreocúpate. A partir de ahí, ArenaSwap se encarga de cada cambio.",
 			"steps": [
 				{
 					"title": "Abre tus transmisiones.",
-					"copy": "Abre tus partidos en pestañas separadas del navegador. Cualquier servicio de streaming que funcione en un navegador es compatible con ArenaSwap."
+					"copy": "Abre tus partidos en pestañas separadas del navegador. Sirve cualquier transmisión que se reproduzca en un navegador."
 				},
 				{
 					"title": "Asigna cada pestaña.",
-					"copy": "Abre la extensión, busca cada partido en la lista y vincúlalo a la pestaña correcta con un solo menú desplegable."
+					"copy": "Elige cada partido de la lista y vincúlalo con su pestaña con un solo menú desplegable."
 				},
 				{
 					"title": "El mejor partido te encuentra.",
-					"copy": "ArenaSwap puntúa cada partido en vivo y cambia automáticamente al más emocionante. Tú solo miras."
+					"copy": "Aléjate. ArenaSwap te lleva al partido más emocionante y silencia el resto."
 				}
 			]
 		},
 		"charts": {
 			"title": "Mira por qué. Cada vez.",
-			"copy": "Cinco señales suman cada puntuación. Abre cualquier partido y ahí está el desglose, junto con la tendencia de PowerScore, el historial de marcador y el gráfico de diferencia."
+			"copy": "Cinco señales suman cada PowerScore. Abre cualquier partido para ver el desglose completo, la tendencia y el gráfico de diferencia."
+		},
+		"multiview": {
+			"title": "¿No puedes elegir? Míralos todos.",
+			"copy": "Cuando dos o más de tus partidos se ponen emocionantes a la vez, Multiview divide la pantalla entre ellos.",
+			"browsers": "En Chrome y Edge.",
+			"label": "Multiview con cuatro partidos emocionantes en una sola pantalla y el sonido en el más grande.",
+			"soundOn": "Sonido activado"
 		},
 		"leagues": {
 			"titleLine1": "Si está en vivo,",
 			"titleLine2": "está cubierto.",
-			"copy": "{sports} deportes. Todos los niveles de juego. ArenaSwap los vigila todos a la vez. Desactiva los que no ves y deja de seguirlos.",
+			"copy": "{sports} deportes y todos los niveles de juego, desde la NBA hasta la Premier League y los Juegos Olímpicos. Desactiva los que no sigues.",
 			"numerals": [
 				"Cero",
 				"Un",
@@ -116,38 +165,97 @@
 				"Ocho",
 				"Nueve",
 				"Diez"
-			]
+			],
+			"seeAll": "Ver las {count} ligas",
+			"listTitle": "Las {count} ligas",
+			"close": "Cerrar"
 		},
 		"settings": {
 			"title": "Sintonizado contigo.",
-			"copy": "¿Sensibilidad muy alta? Bájala. ¿Amas a tu equipo pero quieres ver el mejor partido? Añade una bonificación. ¿Vas a buscar cerveza? Standby Stream mantiene algo en pantalla. ArenaSwap funciona como tú lo necesites.",
+			"copy": "Decide qué tan exigente es ArenaSwap y deja que él haga los cambios.",
 			"items": [
 				{
 					"name": "Sensibilidad (1–{levels})",
-					"copy": "Cuánta diferencia de puntuación hace falta antes de que ArenaSwap cambie."
+					"copy": "Qué tan grande debe ser la diferencia de puntaje para que ArenaSwap cambie."
 				},
 				{
 					"name": "Tiempo de espera entre cambios",
-					"copy": "Tiempo mínimo entre cambios. Evita saltos rápidos entre pestañas."
+					"copy": "El tiempo mínimo entre cambios, para que nunca te cambie a media jugada."
 				},
 				{
 					"name": "Retardo de cambio",
-					"copy": "Espera antes de cambiar, para cuando tu transmisión va por detrás de los datos."
+					"copy": "Espera antes de cambiar cuando tu transmisión va atrasada respecto al marcador en vivo."
 				},
 				{
-					"name": "Bonificación de equipo favorito",
-					"copy": "Puntos extra para cualquier partido en el que jueguen tus equipos."
-				},
-				{
-					"name": "Standby Stream",
-					"copy": "Cuando todos los partidos en vivo se apagan, ArenaSwap te deja en una pestaña de respaldo que elijas."
+					"name": "Impulso de equipo favorito",
+					"copy": "Puntos extra para cualquier partido en el que juegan tus equipos."
 				},
 				{
 					"name": "Impulso del partido",
-					"copy": "Sube a mano el PowerScore de cualquier partido para mantenerlo en pantalla más tiempo."
+					"copy": "Sube a mano el PowerScore de cualquier partido para mantenerlo en pantalla."
+				},
+				{
+					"name": "Notificaciones de cambio",
+					"copy": "Una notificación del navegador cada vez que ArenaSwap te cambia."
 				}
 			],
 			"levelOf": "Nivel {level} de {levels}"
+		},
+		"standby": {
+			"title": "¿Nada emocionante? Aquí estamos.",
+			"copy": "Apunta tu Standby Stream a un programa de resúmenes, un programa previo al partido o un canal que salta de partido en partido, y ArenaSwap te lleva ahí en los comerciales, el medio tiempo y las palizas, y te regresa cuando un partido se pone bueno.",
+			"browserLabel": "Un navegador con tres partidos y un programa de resúmenes abiertos, con ArenaSwap funcionando",
+			"tabTitle": "Resúmenes",
+			"captionWatching": "Estás viendo {game}.",
+			"captionCommercial": "Todos los partidos están en comerciales. ArenaSwap te pasó de {game} a {tab}.",
+			"captionHalftime": "Todos los partidos están en el medio tiempo. ArenaSwap te pasó de {game} a {tab}.",
+			"captionBlowout": "Todos los partidos son una paliza. ArenaSwap te pasó de {game} a {tab}.",
+			"captionBack": "{game} se está poniendo emocionante. ArenaSwap te regresó de {tab} a {game}.",
+			"ads": {
+				"betting": {
+					"label": "Un anuncio falso de un sitio de apuestas escandaloso y exagerado.",
+					"card1": "¡¡¡REGÍSTRATE YA!!!",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "GRATIS* BONO* TODO*",
+					"fine": "*Gratis significa cobro mensual. Bono significa una calcomanía. Todo excluye todo. Nulo donde aplique la gravedad. Los momios son una corazonada. Tu primera apuesta es nuestra segunda apuesta. Al leer esto nos debes una cabra. Términos sujetos a los términos de estos términos."
+				},
+				"tickets": {
+					"label": "Un anuncio falso de un revendedor que sostiene letreros de cartón escritos a mano afuera de un estadio, minutos antes de que empiece el partido.",
+					"card1": "¿Boletos?",
+					"card2": "De los buenos. Creo.",
+					"card3": "Arranca en 5. Sube el precio.",
+					"fine": "Solo efectivo. Sin nombres."
+				},
+				"fluid": {
+					"label": "Un anuncio falso de líquido de direccionales para camionetas de uso rudo.",
+					"card1": "¿Direccionales lentas?",
+					"card2": "TORQUE-ALL HD",
+					"card3": "Líquido de direccionales para camionetas del tamaño de los sentimientos.",
+					"fine": "Uso rudo. Muy rudo."
+				}
+			}
+		},
+		"free": {
+			"title": "Gratis. Privado. Abierto.",
+			"items": [
+				{
+					"title": "Nada que registrar.",
+					"copy": "Sin cuenta, sin inicio de sesión, sin anuncios."
+				},
+				{
+					"title": "Tus ajustes siguen siendo tuyos.",
+					"copy": "Sin rastreo. Lo que miras nunca sale de tu navegador."
+				},
+				{
+					"title": "No tenemos nada que ocultar.",
+					"copy": "ArenaSwap es gratis y de código abierto. Lee cada línea {link}."
+				}
+			],
+			"githubLink": "en GitHub"
+		},
+		"closing": {
+			"title": "El mejor partido de esta noche te espera.",
+			"copy": "Agrega ArenaSwap, abre tus transmisiones y deja que el mejor partido te encuentre."
 		}
 	},
 	"faq": {
@@ -155,6 +263,10 @@
 		"lede": "Si algo no está aquí, {link}",
 		"ledeLink": "abre un issue",
 		"items": [
+			{
+				"q": "Un momento, ¿qué me están vendiendo?",
+				"a": "Nada. ArenaSwap es gratis, no muestra anuncios y no recopila datos, así que no hay nada que vender. Lo hicimos porque somos fanáticos del deporte que vemos demasiados partidos a la vez, y queríamos que existiera. Ese es todo el plan de negocio."
+			},
 			{
 				"q": "¿Qué ligas admite ArenaSwap?",
 				"a": "{leagues} ligas de seis deportes. Baloncesto: NBA, WNBA, NCAA Basketball, NCAA Women's Basketball y ambos torneos olímpicos. Fútbol americano: NFL, NCAA Football y la UFL. Hockey: NHL, NCAA Men's Hockey y ambos torneos olímpicos. Béisbol y softbol: MLB, NCAA Baseball, NCAA Softball, el World Baseball Classic y el béisbol olímpico. Fútbol: la Premier League, La Liga, la Bundesliga, la Serie A, la Liga MX, la MLS, la NWSL, la Champions League, la Europa League, ambos Mundiales de la FIFA y ambos torneos olímpicos."
@@ -165,11 +277,11 @@
 			},
 			{
 				"q": "¿Necesito una cuenta o una suscripción?",
-				"a": "No. ArenaSwap es gratis, no tiene cuenta y no recopila nada. Funciona por completo en tu navegador y lee marcadores públicos de ESPN. Nada de lo que ves se envía a ningún lado."
+				"a": "No. ArenaSwap es gratis, no tiene cuenta y no recopila nada. Lee marcadores públicos y funciona por completo en tu navegador. Nada de lo que ves se envía a ningún lado."
 			},
 			{
 				"q": "¿Funcionará con mi servicio de streaming?",
-				"a": "Cualquier transmisión que se reproduzca en una pestaña del navegador funciona, porque ArenaSwap cambia y silencia pestañas en lugar de integrarse con un servicio. Eso cubre ESPN+, Peacock, Paramount+, YouTube TV, Hulu Live, Fubo y las transmisiones gratuitas de las ligas. No puede ayudar con una app nativa ni con un decodificador."
+				"a": "Cualquier transmisión que se reproduzca en una pestaña del navegador funciona, porque ArenaSwap cambia y silencia pestañas en lugar de integrarse con un servicio. Eso cubre Peacock, Paramount+, Prime Video, YouTube TV, Hulu Live, Fubo y las transmisiones gratuitas de las ligas. No puede ayudar con una app nativa ni con un decodificador."
 			},
 			{
 				"q": "¿Cómo funciona PowerScore?",
@@ -181,13 +293,122 @@
 			},
 			{
 				"q": "¿Qué pasa cuando todos los partidos son aburridos?",
-				"a": "Activa Standby Stream y elige una pestaña. Cuando nada de lo que sigues supera el umbral, ArenaSwap te deja ahí en lugar de dejarte en el partido menos malo."
+				"a": "Activa Standby Stream y elige una pestaña. Cuando nada de lo que sigues supera el umbral, ArenaSwap cambia a ella en lugar de dejarte en el partido menos malo."
 			},
 			{
 				"q": "¿Está disponible el código fuente?",
 				"a": "Sí, en GitHub, incluido el algoritmo de PowerScore, que se publica en npm por separado para que puedas puntuar partidos sin la extensión."
 			}
 		]
+	},
+	"compare": {
+		"title": "Cómo se compara ArenaSwap.",
+		"lede": "Hay varias formas de seguir más de un partido a la vez: las funciones de multiview de YouTube TV, Apple TV y DirecTV, NFL RedZone, o ir cambiando de transmisión tú mismo. Aquí va lo que hace bien cada una, incluso dónde ArenaSwap no es la respuesta.",
+		"tableLabel": "ArenaSwap comparado con otras formas de ver varios partidos",
+		"yes": "Sí",
+		"no": "No",
+		"products": {
+			"arenaswap": "ArenaSwap",
+			"youtubeTv": "YouTube TV Multiview",
+			"redZone": "NFL RedZone",
+			"appleTv": "Apple TV multiview",
+			"directv": "DirecTV Multiview",
+			"diy": "Hacerlo tú mismo"
+		},
+		"groups": {
+			"watching": {
+				"title": "Qué partido ves en pantalla.",
+				"note": "ArenaSwap elige el partido por ti en {leagues} ligas, cualquier día que haya uno. RedZone hace lo mismo con un productor y un conductor, algo que no podemos igualar, pero solo para la NFL los domingos por la tarde."
+			},
+			"subscriptions": {
+				"title": "Lo que ya pagas.",
+				"note": "La mayoría se queda dentro de un solo servicio o paquete. ArenaSwap salta entre las transmisiones que ya tienes, así que no hay nada nuevo que contratar."
+			},
+			"preferences": {
+				"title": "Los equipos que te importan.",
+				"note": "Tú le dices a ArenaSwap a quién seguir: tus equipos, tus rivales, qué tan rápido cambia y qué divisiones y conferencias universitarias cuentan."
+			},
+			"where": {
+				"title": "Costo y dónde funciona.",
+				"note": "ArenaSwap es gratis y de código abierto, y funciona en Chrome, Firefox y Edge en una computadora. Si ves en la tele, las demás son las pensadas para el sillón."
+			}
+		},
+		"rows": {
+			"autoSwitch": "Cambia solo al partido más emocionante",
+			"rates": "Califica qué tan emocionante es cada partido",
+			"sports": "Cubre más de un deporte",
+			"whenever": "Funciona cualquier día con partidos",
+			"splitScreen": "Varios partidos en una pantalla",
+			"backup": "Transmisión de respaldo cuando nada emociona",
+			"host": "Un conductor en vivo te va guiando",
+			"existing": "Usa los servicios que ya pagas",
+			"mixServices": "Combina partidos de distintos servicios",
+			"noNewSubscription": "Sin suscripción nueva",
+			"favorites": "Favorece a tus equipos",
+			"rivals": "Te deja elegir rivales a los que quieres ver perder",
+			"tuning": "Tú decides cada cuánto cambia",
+			"collegeDivisions": "Eliges divisiones y conferencias universitarias",
+			"free": "Gratis",
+			"openSource": "Código abierto",
+			"browser": "Funciona en el navegador de tu computadora",
+			"tv": "Funciona en tu tele"
+		},
+		"notes": {
+			"producerPicks": "Lo elige un productor",
+			"leagueCount": "{leagues} ligas",
+			"nflOnly": "Solo NFL",
+			"oneSportPerScreen": "Un deporte por cuadrícula",
+			"nflSundays": "NFL, domingos por la tarde",
+			"upToEight": "Hasta 8",
+			"upToFour": "Hasta 4",
+			"studioShow": "Big Inning, opcional",
+			"ownChannels": "Canales propios",
+			"ownGames": "Solo partidos de Apple",
+			"suggestions": "Sugerencias",
+			"notAnApp": "No es una app",
+			"appleTvOnly": "Apple TV 4K",
+			"plugIn": "Conecta tu computadora"
+		}
+	},
+	"about": {
+		"hero": {
+			"title": "El mejor partido te encuentra.",
+			"lede": "ArenaSwap vigila cada partido en vivo de tus ligas y te pone enfrente el mejor."
+		},
+		"problem": {
+			"title": "Ver más de un partido no debería ser un trabajo.",
+			"copy1": "Durante demasiado tiempo, una noche grande de deporte en línea significaba hacer los cambios tú mismo. Cuatro pestañas abiertas, una sin silenciar, la mano en el mouse y siempre un clic atrás de la chicharra. Algunos fans fueron más lejos y armaron configuraciones de varias pantallas que parecen un centro de control de seguridad.",
+			"copy2": "Los domingos de fútbol americano tienen un canal para esto desde hace años. La web nunca tuvo uno para cada deporte, cada noche.",
+			"demoLabel": "Un navegador con cuatro partidos abiertos en cuatro pestañas. El sonido salta de pestaña en pestaña, y el cursor siempre llega un momento tarde.",
+			"kicker": "Así que hicimos uno."
+		},
+		"values": {
+			"title": "En qué creemos.",
+			"smallStuffTitle": "Nos fijamos en los detalles.",
+			"smallStuffCopy": "ArenaSwap lo hacen fans del deporte obsesionados con esas pequeñeces que hacen divertido un partido. ¿Anota tu equipo? Sube confeti con sus colores. ¿Hay partido en Navidad? Trajimos la decoración. ¿Nieva en el estadio? También nieva en ArenaSwap. Y en algún rincón de Ajustes hay una escala de temperatura más vieja que Fahrenheit, nomás por diversión.",
+			"smallStuffDemo": "La pantalla de un partido de Navidad ya terminado, {away} {awayScore}, {home} {homeScore}, con un calcetín colgado para cada equipo bajo una guirnalda. El del ganador está lleno de dulces. El del perdedor trae carbón.",
+			"funTitle": "El deporte es para divertirse.",
+			"funCopy": "No estamos salvando vidas. Te buscamos un mejor partido, así que nos divertimos haciéndolo.",
+			"funAnother": "Mostrar otra frase de carga",
+			"watchTitle": "Nosotros también lo usamos.",
+			"watchCopy": "Usamos ArenaSwap cada vez que vemos deporte. Si algo no es lo bastante bueno en nuestro sillón, tampoco lo es para el tuyo.",
+			"freeTitle": "Gratis y sin nada que esconder.",
+			"freeCopy": "La tele de paga y el streaming ya salen bastante caros. Lo último que necesitas es una suscripción más para cambiar entre tus suscripciones. ArenaSwap es gratis, sin cuenta y sin anuncios. Y la neta, no queremos saber qué partidos ves. Ni siquiera el próximo Juego de Campeonato de la NFC de los Cowboys, cuando por fin se aparezca. Tus ajustes se quedan en tu navegador y todo el código es público {link}.",
+			"githubLink": "en GitHub"
+		},
+		"goals": {
+			"title": "Hacia dónde vamos.",
+			"bestTitle": "La mejor forma de ver deporte en la web.",
+			"bestCopy": "Multiview, Standby Stream y la Guía son un comienzo. Queremos que ArenaSwap sea lo único que necesites abierto en la noche de partido.",
+			"bestDemo": "Multiview le da el recuadro grande y el sonido al mejor partido, y toda la pantalla cuando es el único que vale la pena ver.",
+			"sportsTitle": "Todos los deportes, todas las noches.",
+			"sportsCopy": "Hoy son {leagues} ligas. Seguiremos sumando hasta que siempre haya algo que valga la pena ver, sin importar qué hora sea donde vives.",
+			"everyoneTitle": "Para todos.",
+			"everyoneCopy": "ArenaSwap está traducido a {languages} idiomas hoy y seguiremos sumando más para fans del deporte de todo el mundo. Porque el deporte es de todos.",
+			"stakesTitle": "Saber qué está en juego.",
+			"stakesCopy": "PowerScore ya distingue un Juego 7 de un Juego 2, y sabe que un no-hitter en la octava entrada vale más que la mayoría de los empates. Queremos que entienda cada razón por la que un partido importa."
+		},
+		"closingTitle": "Porque el deporte vale la pena verlo."
 	},
 	"notFound": {
 		"title": "Esta página no está en el calendario.",
@@ -217,24 +438,31 @@
 		"privacy": {
 			"title": "Privacidad.",
 			"updated": "Última actualización: {date}",
-			"updatedDate": "19 de agosto de 2026",
+			"updatedDate": "12 de diciembre de 2026",
 			"retainsHeading": "Información que conserva la extensión",
-			"retains1": "La extensión conserva las preferencias que estableces. Estas incluyen las ligas que sigues, los equipos que has marcado como favoritos, tus ajustes de sensibilidad, tiempo de espera y retardo de cambio, tu umbral de Standby Stream, y la forma en que se compone la puntuación. Tu navegador guarda estas preferencias igual que guarda tus marcadores, por lo que puede ponerlas a tu disposición en cualquier otro equipo en el que hayas iniciado sesión con el mismo perfil de navegador.",
-			"retains2": "Toda la demás información pertenece a la sesión de navegación en la que surge y se descarta cuando esa sesión termina. Esto incluye las pestañas que has asignado a partidos concretos, la pestaña que has designado como tu Standby Stream, cualquier ajuste manual que hayas aplicado a un partido y el historial reciente de puntuaciones del que se dibujan los gráficos.",
+			"retains1": "La extensión conserva las preferencias que estableces. Estas incluyen las ligas que sigues, los equipos que has marcado como favoritos o como rivales, los jugadores de tu plantilla de Fantasy, la dirección de la página de tapadera que has elegido, el nombre del perfil en uso y el resto de tus ajustes, desde la sensibilidad y el tiempo de espera hasta tus preferencias de Standby Stream, Multiview y pantalla. Tu navegador guarda estas preferencias igual que guarda tus marcadores, por lo que puede ponerlas a tu disposición en cualquier otro equipo en el que hayas iniciado sesión con el mismo perfil de navegador.",
+			"retainsLocal": "Cierta información se guarda únicamente en este equipo y nunca se sincroniza: los perfiles distintos del que estás usando, tu progreso en las introducciones y avisos de la extensión, si el modo demostración está activado, las copias de escudos de equipos, logotipos de ligas, calendarios de ligas, colores de equipos y listas de conferencias universitarias, y las horas a las que terminaron los partidos recientes. Esta información permanece hasta que quites la extensión.",
+			"retains2": "Todo lo demás pertenece a la sesión de navegación en la que surge y se descarta cuando esa sesión termina. Esto incluye las pestañas que has asignado a partidos concretos, la pestaña que has designado como tu Standby Stream, la pestaña de Multiview y los partidos que muestra, las pestañas que la extensión ha silenciado, las sugerencias de pestañas que has descartado, cualquier ajuste manual que hayas aplicado a un partido y el historial reciente de puntuaciones del que se dibujan los gráficos.",
+			"retainsExport": "Cuando exportas tus ajustes, la extensión los escribe en un archivo que tu navegador guarda como cualquier otra descarga, y no los envía a ningún otro lugar. Cuando después importas ese archivo, su contenido se lee únicamente en este equipo.",
 			"retains3": "La extensión no conserva tu nombre, tu dirección, una cuenta, un dato de contacto ni ningún otro dato por el que puedas ser identificado. En ningún momento se te pide un dato así.",
 			"transmitsHeading": "Información que transmite la extensión",
-			"transmits1": "La extensión se comunica con dos hosts, ambos operados por ESPN, y no puede llegar a ningún otro:",
-			"transmitsHost1": "para marcadores, calendarios, relojes de partido, cuotas y probabilidades de victoria.",
+			"transmits1": "La extensión se comunica con tres hosts, todos operados por ESPN, y no solicita información a ningún otro:",
+			"transmitsHost1": "para marcadores, calendarios, relojes de juego, cuotas, probabilidades de victoria, clasificaciones, estadísticas de partido, listas de equipos y la búsqueda de jugadores para tu plantilla de Fantasy.",
 			"transmitsHost2": "para escudos de equipos y marcas de ligas.",
+			"transmitsHost3": "para la situación de un partido en curso, los datos de los jugadores de tu plantilla de Fantasy y las listas de conferencias universitarias.",
 			"transmits2": "Estas son solicitudes ordinarias de información que ESPN publica abiertamente. Por lo tanto, ESPN recibe tu dirección de red y un registro de los marcadores de liga solicitados, exactamente como ocurriría si visitaras su sitio web tú mismo. La extensión no adjunta a esas solicitudes ningún identificador, cuenta ni información personal. Si desactivas una liga en Ajustes, la extensión deja de solicitar esa liga por completo.",
 			"permissionsHeading": "Permisos del navegador",
-			"permissions1": "La extensión solicita tres permisos a tu navegador, y cada uno se usa solo para el fin indicado:",
+			"permissions1": "La extensión solicita cuatro permisos a tu navegador, y cada uno se usa solo para el fin indicado. En Chrome y Edge también tiene los permisos que necesita Multiview, que se describen más abajo:",
 			"permissionTabsName": "Pestañas.",
-			"permissionTabs": "Para mostrar las pestañas que tienes abiertas, de modo que puedas asignarles partidos, y para cambiar, silenciar y reactivar el sonido de esas pestañas. Este permiso transmite la lista de pestañas y nada más. Ninguna parte de la extensión se ejecuta dentro de las páginas que visitas.",
+			"permissionTabs": "Para mostrar las pestañas que tienes abiertas, de modo que puedas asignarles partidos; para cambiar, silenciar y reactivar el sonido de esas pestañas; para abrir y cerrar las pestañas que la propia extensión gestiona, como Multiview y tu página de tapadera; y, si lo has pedido, para cerrar la pestaña de un partido que ha terminado. Este permiso transmite la lista de pestañas y nada más. Fuera de Multiview, ninguna parte de la extensión se ejecuta dentro de las páginas que visitas.",
 			"permissionStorageName": "Almacenamiento.",
 			"permissionStorage": "Para conservar las preferencias descritas arriba.",
 			"permissionNotificationsName": "Notificaciones.",
 			"permissionNotifications": "Para avisarte de que ocurrió un cambio. Tu navegador redacta y muestra cada notificación, y nada sale de tu ordenador en el proceso.",
+			"permissionAlarmsName": "Alarmas.",
+			"permissionAlarms": "Para despertar la extensión a la hora de su próxima comprobación programada mientras ningún partido está a punto de empezar.",
+			"multiviewHeading": "Multiview",
+			"multiview1": "Multiview solo está disponible en Chrome y Edge, y permanece desactivado hasta que lo actives. Para él, la extensión tiene desde la instalación dos permisos más, Scripting y Declarative Net Request, que no ejerce hasta que Multiview está activado. Al activarlo, tu navegador te pide que concedas a la extensión acceso a todos los sitios web, junto con el permiso Web Navigation. La extensión ejerce ese acceso solo dentro de su propia pestaña de Multiview: allí abre, lado a lado, las páginas que has asignado a partidos, elimina, solo para los marcos de esa pestaña, las instrucciones que impedirían mostrar esas páginas en marcos, y ejecuta dentro de cada marco un pequeño script que observa si su video se está reproduciendo, para poder silenciarlo y reactivarlo. No lee nada más de esas páginas, y nada sale de tu equipo. Si lo rechazas, Multiview sigue desactivado.",
 			"websiteHeading": "Este sitio web",
 			"website1": "Este sitio web no coloca cookies, no usa analítica y no incluye ningún tipo de rastreo, y no te pide consentimiento porque no hay nada que consentir. Está alojado en GitHub Pages, y GitHub registra las solicitudes hechas a sus servidores como parte habitual de ese alojamiento. Las tipografías se sirven desde este sitio web y no desde terceros.",
 			"website2": "Dos funciones de este sitio web sí se comunican con ESPN desde tu navegador. Las pantallas de demostración solicitan escudos de equipos a {host}, y la {link} puntúa partidos en curso y por eso solicita marcadores en vivo mientras la dejes abierta.",
@@ -297,14 +525,21 @@
 		"heroTaglineSuffix": ".",
 		"heroRestingToken": "del partido",
 		"heroRestingSuffix": ".",
-		"heroSub": "PowerScore convierte cualquier partido en vivo en una puntuación de emoción de 0 a 100, que se actualiza según avanza el partido. Es el mismo motor que usa ArenaSwap para elegir qué ves después, y se instala por sí solo.",
+		"heroSub": "PowerScore califica cualquier partido en vivo de 0 a 100 según qué tan emocionante es, y sigue el ritmo a medida que avanza. Instálalo desde npm y puntúa partidos en tu propio proyecto.",
 		"viewOnNpm": "Ver en npm",
 		"sourceOnGithub": "Código fuente en GitHub",
-		"installHeading": "Instálalo con un solo comando",
-		"copy": "Copiar",
-		"copied": "Copiado",
-		"signalsHeading": "Qué compone el número",
-		"signalsSub": "Cinco señales se combinan en una puntuación de 0 a {max}. Sus techos suman intencionalmente más de {max}, y el total tiene un límite, así que un partido reñido sube mucho y una goleada se queda baja. Una puntuación más alta significa más drama en este momento.",
+		"whatHeading": "Qué hace PowerScore.",
+		"whatCopy": "Lee un partido en vivo y te dice qué tanto vale la pena verlo ahora mismo, y por qué.",
+		"whatReads": "Lee",
+		"whatScore": "El marcador",
+		"whatScoreValue": "{away} {awayScore}, {home} {homeScore}",
+		"whatClock": "El reloj",
+		"whatClockValue": "4.º cuarto, faltan {clock}",
+		"whatTrail": "Cómo se llegó ahí",
+		"whatGivesBack": "Devuelve",
+		"whatClose": "ArenaSwap puntúa así cada partido en vivo de tus ligas, hasta cada {seconds} segundos, y pone tu pestaña en el que más puntúa.",
+		"signalsHeading": "Qué compone el número.",
+		"signalsSub": "Cinco señales se suman hasta una puntuación de 0 a {max}. Un partido cerrado sube, una paliza se queda baja.",
 		"signalMax": "{max} máx.",
 		"signals": [
 			{
@@ -328,38 +563,200 @@
 				"copy": "Un equipo que va abajo y se recupera eleva la puntuación."
 			}
 		],
-		"liveHeading": "PowerScores en vivo",
+		"modesHeading": "Tú decides qué es emocionante.",
+		"modesCopy": "Cambia de modo en los ajustes.",
+		"modesMatchup": "{away} en {home}",
+		"modesFantasyNote": "Con {player} en tu equipo.",
+		"boostsHeading": "Los momentos grandes dan puntos extra.",
+		"boostGroups": [
+			{
+				"sport": "Fútbol americano",
+				"boosts": [
+					{
+						"name": "Ofensiva de dos minutos",
+						"copy": "Empate o abajo por una anotación, avanzando al final de la mitad."
+					},
+					{
+						"name": "Zona roja",
+						"copy": "Un avance dentro de las 20 yardas en un partido cerrado. El cuarto down es el que más vale."
+					}
+				]
+			},
+			{
+				"sport": "Béisbol y sóftbol",
+				"boosts": [
+					{
+						"name": "No-hitter",
+						"copy": "Un equipo sin hits a partir de la 6.ª entrada (la 4.ª en sóftbol)."
+					},
+					{
+						"name": "Carrera de ventaja en base",
+						"copy": "El corredor de la ventaja o del empate está en base. Vale más en las últimas entradas."
+					},
+					{
+						"name": "Corredores en base",
+						"copy": "Cada corredor suma puntos, y las bases llenas suman más."
+					}
+				]
+			},
+			{
+				"sport": "Hockey",
+				"boosts": [
+					{
+						"name": "Power play o portero retirado",
+						"copy": "En un partido a dos goles o menos de diferencia, o con la portería vacía en los últimos 4 minutos."
+					}
+				]
+			},
+			{
+				"sport": "Fútbol",
+				"boosts": [
+					{
+						"name": "Tarjeta roja",
+						"copy": "En un partido empatado o a un gol de diferencia, durante los siguientes diez minutos."
+					}
+				]
+			},
+			{
+				"sport": "Todos los deportes",
+				"boosts": [
+					{
+						"name": "Alerta de sorpresa",
+						"copy": "El no favorito va ganando, está empatado o pierde por una anotación pasada la mitad."
+					},
+					{
+						"name": "En juego",
+						"copy": "Una serie al borde, dos equipos del ranking o una carrera de fin de temporada."
+					}
+				]
+			}
+		],
+		"deductionsHeading": "Puntos de descuento",
+		"deductions": [
+			{
+				"name": "Corte comercial",
+				"copy": "Hasta {max} menos mientras el partido está en un corte comercial."
+			},
+			{
+				"name": "Probabilidad de victoria",
+				"copy": "Hasta {max} más cuando las probabilidades se han mantenido cerca de 50/50 o han oscilado últimamente, hasta {max} menos cuando el partido se ha calmado y un equipo ya la tiene asegurada."
+			}
+		],
+		"liveHeading": "PowerScores en vivo.",
 		"liveLoading": "Cargando PowerScores en vivo",
 		"liveError": "No se pueden cargar los datos de partidos en vivo en este momento.",
 		"liveNow": "En vivo",
-		"machineHeading": "Míralo funcionar.",
-		"machineSub": "ArenaSwap puntúa cada partido en vivo a medida que ocurre, y luego pone tu pestaña en el mejor. Así es como se ve.",
-		"machineWatch": "Observar",
-		"machineWatchCopy": "Cada partido en vivo de cada liga que sigues, a la vez.",
-		"machineScore": "Puntuar",
-		"machineScoreCopy": "PowerScore califica en vivo qué tan emocionante es cada partido.",
-		"machineSwitch": "Cambiar",
-		"machineSwitchCopy": "Tu pestaña salta automáticamente al mejor partido.",
-		"liveLoadingCopy": "Buscando partidos en vivo y calculando el PowerScore ahora mismo.",
-		"liveEmptyTitle": "No hay partidos en vivo ahora mismo",
-		"liveEmptyCopy": "Cuando los partidos se pongan en vivo, esta sección se actualizará sola y mostrará PowerScores en tiempo real de todas las ligas admitidas.",
-		"liveScoreBadge": "PowerScore {score} / 100",
-		"machineAlt": "ArenaSwap observando y puntuando cada partido en vivo",
-		"machineNowWatching": "Viendo ahora",
-		"machineNowOn": "en {service}",
-		"machineCaptions": [
-			"Observa cada partido en vivo de tus ligas",
-			"Y puntúa en vivo qué tan emocionante es cada uno",
-			"Abre un partido para ver exactamente por qué",
-			"Luego tu pestaña aterriza en el mejor"
+		"liveEmptyTitle": "No hay partidos en vivo ahora mismo.",
+		"devHeading": "Úsalo en tu propio proyecto.",
+		"devCopy": "PowerScore es gratis en npm. Dale el marcador, el reloj y lo demás que sepa tu feed, y te devuelve un número de 0 a 100 con sus razones.",
+		"installTitle": "Instálalo.",
+		"packageManager": "Gestor de paquetes",
+		"copy": "Copiar",
+		"copied": "Copiado",
+		"quickTitle": "Puntúa un partido.",
+		"feedTitle": "Empieza con un marcador y un reloj.",
+		"feedCopy": "Con eso basta para Cercanía y Final del partido. Cada campo de abajo activa más, y puedes omitir los que no tengas.",
+		"feedGive": "Le das",
+		"feedOn": "Y esto se activa",
+		"feedRows": [
+			{
+				"give": "El marcador, el reloj y el periodo",
+				"on": "Cercanía y Final del partido"
+			},
+			{
+				"give": "Algunas capturas del marcador, de la más antigua a la más reciente",
+				"on": "Momentum, Cambios de líder y Remontada"
+			},
+			{
+				"give": "La probabilidad de victoria en cada consulta",
+				"on": "El vaivén de ±5 por probabilidad de victoria"
+			},
+			{
+				"give": "Down, distancia, posición en el campo y posesión",
+				"on": "Ofensiva de dos minutos y zona roja"
+			},
+			{
+				"give": "Corredores, outs y hits",
+				"on": "Corredores en base, carrera de ventaja y no-hitter"
+			},
+			{
+				"give": "Power plays y porterías vacías",
+				"on": "Las oportunidades de gol del hockey"
+			},
+			{
+				"give": "Tarjetas rojas",
+				"on": "El bono de tarjeta roja"
+			},
+			{
+				"give": "La línea previa al partido",
+				"on": "Alerta de sorpresa"
+			},
+			{
+				"give": "Tu plantilla de fantasy",
+				"on": "Modo Fantasy"
+			}
 		],
-		"machineSignals": [
-			"Cercanía",
-			"Presión de cierre",
-			"Momentum",
-			"Cambios de líder",
-			"Remontada"
+		"ownFeedTitle": "Trae tu propio feed.",
+		"ownFeedCopy": "Una liga que no conoce recibe los valores por defecto de su deporte. Si los periodos de tu liga funcionan distinto, pásalos en la llamada.",
+		"docsLinks": [
+			{
+				"title": "Puntúa tu primer partido",
+				"copy": "Instala y puntúa un partido en unas pocas líneas."
+			},
+			{
+				"title": "Puntúa un partido con datos en vivo",
+				"copy": "Asigna tu feed a un partido y conserva el historial entre consultas."
+			},
+			{
+				"title": "Referencia de la API",
+				"copy": "Cada función y constante que exporta el paquete."
+			}
 		]
+	},
+	"docDemos": {
+		"popup": "La ventana emergente de ArenaSwap con tres partidos en vivo ordenados por PowerScore: Boston vs. New York, empatados 100–100 con 2:10 por jugar (85), Philadelphia vs. Pittsburgh, empatados 2–2 en el tercer periodo (76), y Chelsea ganando 2–1 a Arsenal en el minuto 78 (63).",
+		"popupTabs": "La ventana emergente de ArenaSwap con tres partidos en vivo ordenados por PowerScore, cada uno con la pestaña en la que se juega: Boston vs. New York, empatados 100–100 con 2:10 por jugar (85), Philadelphia vs. Pittsburgh, empatados 2–2 en el tercer periodo (76), y Chelsea ganando 2–1 a Arsenal en el minuto 78 (63).",
+		"liveCard": "Una tarjeta de partido en vivo: Boston Celtics vs. New York Knicks, empatados 100–100 con 2:10 por jugar en el cuarto periodo, PowerScore 85 de 100.",
+		"liveCardFavorite": "Una tarjeta de partido en vivo: Boston Celtics vs. New York Knicks, empatados 100–100 con 2:10 por jugar en el cuarto periodo, PowerScore 85 de 100, con los Celtics marcados con una estrella como favorito.",
+		"liveCardTab": "Una tarjeta de partido en vivo: Boston Celtics vs. New York Knicks, empatados 100–100 con 2:10 por jugar en el cuarto periodo, PowerScore 85 de 100, asignada a la pestaña Boston vs. New York.",
+		"liveCardFavoriteTab": "Una tarjeta de partido en vivo: Boston Celtics vs. New York Knicks, empatados 100–100 con 2:10 por jugar en el cuarto periodo, PowerScore 85 de 100, con los Celtics marcados con una estrella como favorito, asignada a la pestaña Boston vs. New York.",
+		"upcomingCard": "Una tarjeta de partido por venir: Kansas City Chiefs vs. Buffalo Bills, el domingo a las 4:25 PM en Highmark Stadium.",
+		"finalCard": "Una tarjeta de partido finalizado: Ohio State 27, Michigan 24, en Ohio Stadium.",
+		"charts": "Cuatro gráficas de los detalles de un partido: el PowerScore a lo largo del tiempo, el marcador a lo largo del tiempo, la probabilidad de victoria y la parte que aporta cada señal al PowerScore.",
+		"breakdown": "Un {heading}: {closeness} 38 de 42, {lateGame} 31 de 38, {momentum} 8 de 38, {leadChanges} 5 de 18 y {comeback} 3 de 20 suman un total de señales de 85. Un {gameBoost} de 5 puntos lleva el {final} a 90 de 100. {reason}.",
+		"gameBoost": "El campo {heading} en los detalles de un partido, definido en {points} puntos.",
+		"suggestBanner": "El banner {title} en la parte de arriba de la ventana emergente, con un botón {action} y un botón para cerrar.",
+		"guide": "La Guía a las 9:40 PM: una línea de tiempo de las 7 PM a la medianoche con partidos de la NBA, la NHL y el basquetbol de la NCAA como barras, una línea en la hora actual y el mejor momento para ver sombreado de las 9:15 a las 10:15.",
+		"browserTabs": "Un navegador con tres pestañas de partidos abiertas. Boston vs. New York es la pestaña activa y tiene el sonido; las otras dos están silenciadas.",
+		"notification": "Una notificación que dice: {title}. {message}",
+		"sliderSensitivity": "El control deslizante {label} en su valor predeterminado, {value}.",
+		"sliderCooldown": "El control deslizante {label} en su valor predeterminado, 45 segundos.",
+		"sliderDelay": "El control deslizante {label} en su valor predeterminado, {value}.",
+		"toggleOn": "El interruptor {label} en Ajustes, activado.",
+		"toggleOff": "El interruptor {label} en Ajustes, desactivado.",
+		"modes": "El selector {section} abierto en {classic}, con {classic}, {blowouts}, {fantasy} y {custom}.",
+		"multiview": "Una pestaña de Multiview con cuatro partidos en una cuadrícula de 2×2. Boston vs. New York, arriba a la izquierda, tiene el contorno resaltado y el sonido.",
+		"standby": "Un navegador con una pestaña de Standby Stream llamada {tab}, con dos pestañas de partidos silenciadas al lado, y la línea de la ventana emergente: {line}",
+		"profiles": "La lista {section} en Ajustes con dos perfiles, {current} en uso y su menú abierto en {rename} y {export}, arriba de los botones {new} y {backup}.",
+		"backup": "La pestaña de copia de seguridad con un archivo cargado: {addAsNew} o {replace}, y lo que cambiaría el archivo. Una liga más, los mismos equipos favoritos y el modo de puntuación pasando de {from} a {to}.",
+		"bossButton": "El atajo del botón del jefe, Alt + Shift + X, y la pestaña señuelo de hoja de cálculo que abre, con las pestañas de partidos silenciadas.",
+		"notificationNow": "ahora",
+		"profileWeeknights": "Entre semana",
+		"profileFantasySunday": "Domingo de Fantasy",
+		"standbyTab": "Resúmenes",
+		"decoyTab": "Pronóstico T3",
+		"decoyRegion": "Región",
+		"decoyQuarter": "T{quarter}",
+		"decoyRegions": [
+			"Noreste",
+			"Medio Oeste",
+			"Sur",
+			"Oeste"
+		]
+	},
+	"docPhotos": {
+		"multiviewFour": "Una pestaña de Multiview con cuatro partidos de baloncesto universitario. Ole Miss vs. Virginia Tech tiene la caja grande a la izquierda y el sonido. Duke vs. Florida, Syracuse vs. Oklahoma y Texas vs. Louisville están apilados a la derecha.",
+		"multiviewFive": "Una pestaña de Multiview con cinco partidos de baloncesto universitario. Wake Forest vs. LSU tiene la caja grande, arriba a la izquierda, y el sonido. Ole Miss vs. Virginia Tech y Duke vs. Florida están apilados a la derecha, y Syracuse vs. Oklahoma y Texas vs. Louisville van abajo."
 	},
 	"ui": {
 		"gameCard": {
@@ -372,12 +769,23 @@
 			"addToFavorites": "Añadir {team} a favoritos",
 			"removeFromFavorites": "Quitar {team} de favoritos",
 			"openDetails": "Abrir detalles de {away} vs {home}",
-			"delay": "SUSPENDIDO",
-			"delayFallback": "Suspendido",
+			"delay": "RETRASO",
+			"delayFallback": "Retraso",
 			"vs": "vs",
 			"topOfInning": "Parte alta de la entrada",
 			"bottomOfInning": "Parte baja de la entrada",
 			"shootout": "PEN {away}–{home}",
+			"periodQuarter": "C{count}",
+			"periodFirstHalf": "1T",
+			"periodSecondHalf": "2T",
+			"period": "P{count}",
+			"periodInning": "Ent. {count}",
+			"periodOvertime": "OT",
+			"periodOvertimeNumbered": "{count}OT",
+			"periodExtraTimeFirst": "TE1",
+			"periodExtraTimeSecond": "TE2",
+			"periodShootout": "PEN",
+			"periodHockeyShootout": "SO",
 			"downDistanceAt": "{downDistance} en {fieldPosition}"
 		},
 		"field": {
@@ -391,10 +799,10 @@
 			"sectionOtherLiveGames": "Partidos en vivo",
 			"sectionUpNext": "A continuación",
 			"enableToggleLabel": "Activar cambio automático",
-			"onStandbyStream": "En Standby Stream — esperando acción"
+			"onStandbyStream": "En Standby Stream hasta que algo se ponga bueno"
 		},
 		"tabAssign": {
-			"placeholder": "— Asigna una pestaña —"
+			"placeholder": "Asigna una pestaña"
 		},
 		"detail": {
 			"chartPowerScoreTitle": "PowerScore a lo largo del tiempo",
@@ -404,18 +812,16 @@
 		},
 		"setup": {
 			"groupSwitching": "Cambios",
-			"groupSwitchingDesc": "Con cuántas ganas ArenaSwap te lleva a un partido mejor.",
 			"groupScoring": "Puntuación",
-			"groupScoringDesc": "Qué señales alimentan el PowerScore y qué suma puntos extra.",
 			"groupLeagues": "Ligas",
-			"groupLeaguesDesc": "Qué ligas se siguen y en qué orden aparecen.",
 			"groupDisplay": "Visualización",
-			"groupDisplayDesc": "Lo que aparece en la pantalla principal.",
 			"groupStandby": "Standby Stream",
-			"groupStandbyDesc": "Dónde dejarte cuando todos los partidos se apagan.",
 			"groupDemo": "Modo demostración",
-			"groupDemoDesc": "Partidos inventados, para ver un cambio cuando quieras.",
-			"switchNotifications": "Notificaciones de cambio"
+			"switchNotifications": "Notificaciones de cambio",
+			"theme": "Tema",
+			"themeLight": "Claro",
+			"themeDark": "Oscuro",
+			"themeSystem": "Predeterminado del sistema"
 		},
 		"sensitivity": {
 			"label": "Sensibilidad de cambio"
@@ -428,7 +834,7 @@
 			"off": "Desactivado"
 		},
 		"favoriteTeamBonus": {
-			"label": "Bonificación de equipo favorito"
+			"label": "Impulso de equipo favorito"
 		},
 		"postseasonBoost": {
 			"label": "Impulso de postemporada"
@@ -436,7 +842,21 @@
 		"bso": {
 			"balls": "B",
 			"strikes": "S",
-			"outs": "O"
+			"outs": "O",
+			"ballsSpoken": "1 bola | $1 bolas",
+			"strikesSpoken": "1 strike | $1 strikes",
+			"outsSpoken": "1 out | $1 outs",
+			"countSpoken": "{balls}, {strikes}, {outs}"
+		},
+		"bases": {
+			"empty": "Bases vacías",
+			"first": "Corredor en primera",
+			"second": "Corredor en segunda",
+			"third": "Corredor en tercera",
+			"firstSecond": "Corredores en primera y segunda",
+			"firstThird": "Corredores en primera y tercera",
+			"secondThird": "Corredores en segunda y tercera",
+			"loaded": "Bases llenas"
 		}
 	}
 }

@@ -1,0 +1,50 @@
+import LiveGameCard from '@arenaswap/ui/src/components/liveGameCard';
+import type { Game } from '@arenaswap/core/types';
+import { makeGame, makeScore } from '../../support/fixtures';
+
+const popupWidth = 320;
+
+const svgLogo = (fill: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80"><rect width="300" height="80" fill="${fill}"/></svg>`)}`;
+const brokenLogo = 'data:image/png;base64,AAAA';
+
+const game: Game = makeGame('net', {
+	league: 'ncaab',
+	broadcasts: ['ACC Network', 'ESPNU', 'Local TV'],
+	broadcastLogos: {
+		'ACC Network': { logo: svgLogo('#013ca6'), darkLogo: svgLogo('#ffffff') },
+		ESPNU: { logo: svgLogo('#d00000') },
+	},
+});
+
+const mountCard = (subject: Game) => {
+	cy.viewport(popupWidth, 600);
+	cy.mount(
+		<div style={{ width: `${popupWidth}px` }}>
+			<LiveGameCard
+				game={subject}
+				excitementResult={makeScore(subject.id, 60)}
+				favoriteTeamIds={new Set()}
+				onToggleFavoriteTeam={() => {}}
+				onOpenGameDetail={() => {}}
+				bettingPrefs={{ bettingEnabled: false }}
+			/>
+		</div>,
+	);
+};
+
+describe('network logos on a live card', () => {
+	it('shows a network\'s white artwork at the height of its line, writes the rest out, and falls back to the name when a logo will not load', () => {
+		mountCard(game);
+		cy.get('.game-meta-networks img.network-logo').should('have.length', 1)
+			.and('have.attr', 'alt', 'ACC Network')
+			.and('have.attr', 'src', svgLogo('#ffffff'));
+		cy.get('.game-meta-networks').should('contain.text', 'ESPNU').and('contain.text', 'Local TV');
+		cy.get('.game-meta-networks img.network-logo').should($logo => {
+			expect($logo[0].getBoundingClientRect().height, 'logo height').to.be.within(10, 13);
+		});
+
+		mountCard({ ...game, broadcastLogos: { 'ACC Network': { darkLogo: brokenLogo } } });
+		cy.get('.game-meta-networks img').should('not.exist');
+		cy.get('.game-meta-networks').should('contain.text', 'ACC Network');
+	});
+});

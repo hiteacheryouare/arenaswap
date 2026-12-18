@@ -1,0 +1,14 @@
+<script>
+	document.querySelectorAll<HTMLElement>('.crest[data-crest-state="pending"]').forEach(crest => {
+		const image = crest.querySelector('img');
+		if (!image) return;
+
+		const settle = (state: 'loaded' | 'failed') => { crest.dataset.crestState = state; };
+		if (image.complete) {
+			settle(image.naturalWidth > 0 ? 'loaded' : 'failed');
+			return;
+		}
+		image.addEventListener('load', () => settle('loaded'), { once: true });
+		image.addEventListener('error', () => settle('failed'), { once: true });
+	});
+</script>

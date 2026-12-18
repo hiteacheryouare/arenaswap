@@ -13,9 +13,6 @@ export const cockpitWindowRect = (w: number, h: number): Rect => ({
 
 const consoleTop = (h: number): number => Math.round(h * 0.4) + 20;
 
-/* The bridge window is a faceted panorama in a shallow arc, not one flat sheet: five trapezoidal
-   panes divided by heavy pale mullions. The arc is carried by the top and bottom edges bowing away
-   from the middle, which is cheaper than five clipped quads and reads the same. */
 const bowAt = (x: number, r: Rect, depth: number): number => (
 	depth * Math.pow(Math.abs(x - (r.x + r.w / 2)) / (r.w / 2), 2)
 );
@@ -59,6 +56,7 @@ export const paintCockpitMullions = (ctx: CanvasRenderingContext2D, r: Rect): vo
 
 const phaseRank: Record<Phase, number> = {
 	prelaunch: 0,
+	windup: 0,
 	cruising: 1,
 	lightspeed: 1,
 	ridiculous: 2,
@@ -69,9 +67,6 @@ const phaseRank: Record<Phase, number> = {
 	stopping: 0,
 };
 
-/* Field and lettering colours are medians measured off the film's own backlit panels. An unlit panel
-   goes flat pale grey-green carrying a ghost of its own lettering rather than dark, which is what
-   makes the three of them lighting in turn read as a sequence. */
 const panelFields = ['#37c182', '#c2741c', '#b8281a'];
 const panelH = 26;
 const panelGap = 5;
@@ -110,13 +105,10 @@ const paintSpeedPanels = (ctx: CanvasRenderingContext2D, w: number, top: number,
 	});
 };
 
-/* The screen-used console panels are sheet metal with black tape linework, black rub-down decals and
-   off-the-shelf white square pushbuttons carrying two-character legends. That is the grammar here,
-   labels included. */
 const buttonLegends = ['AB', 'CD', 'EF', 'GH', 'JK', '01', '02', '03', '04', '05'];
 const tapeLabels = ['FAULT WARNING', 'FIRE QUADRANT'];
 
-const paintButtonBlock = (ctx: CanvasRenderingContext2D, x: number, y: number, frame: number): void => {
+const paintButtonBlock = (ctx: CanvasRenderingContext2D, x: number, y: number): void => {
 	const bw = 17;
 	const bh = 13;
 	const gap = 4;
@@ -131,10 +123,10 @@ const paintButtonBlock = (ctx: CanvasRenderingContext2D, x: number, y: number, f
 
 		for (let c = 0; c < 5; c += 1) {
 			const bx = x + c * (bw + gap);
-			ctx.fillStyle = (frame + r * 17 + c * 31) % 240 < 26 ? '#fff8e6' : '#e6e6e0';
+			ctx.fillStyle = '#e6e6e0';
 			ctx.fillRect(bx, rowY, bw, bh);
 			ctx.fillStyle = 'rgba(0,0,0,0.55)';
-			ctx.font = "600 7px 'Lekton', monospace";
+			ctx.font = "600 7px 'DM Sans', sans-serif";
 			ctx.textAlign = 'center';
 			ctx.textBaseline = 'middle';
 			ctx.fillText(buttonLegends[r * 5 + c]!, bx + bw / 2, rowY + bh / 2 + 0.5);
@@ -143,16 +135,21 @@ const paintButtonBlock = (ctx: CanvasRenderingContext2D, x: number, y: number, f
 		ctx.fillStyle = '#16120b';
 		ctx.fillRect(x + 5 * (bw + gap) + 2, rowY + 1, 56, bh - 2);
 		ctx.fillStyle = 'rgba(222,224,217,0.75)';
-		ctx.font = "700 6px 'Lekton', monospace";
+		ctx.font = "700 6px 'DM Sans', sans-serif";
 		ctx.textAlign = 'left';
 		ctx.fillText(tapeLabels[r]!, x + 5 * (bw + gap) + 5, rowY + bh / 2 + 0.5);
 	}
 };
 
-const paintPilotLamps = (ctx: CanvasRenderingContext2D, x: number, y: number, count: number, rank: number, frame: number): void => {
-	const litCount = Math.round((count * rank) / 3);
+const windupFramesPerLamp = 5;
+
+const paintPilotLamps = (ctx: CanvasRenderingContext2D, x: number, y: number, count: number, phase: Phase, phaseFrame: number): void => {
+	const windingUp = phase === 'windup';
+	const litCount = windingUp
+		? Math.min(count, Math.floor(phaseFrame / windupFramesPerLamp) + 1)
+		: Math.round((count * phaseRank[phase]) / 3);
 	for (let i = 0; i < count; i += 1) {
-		const on = i < litCount && (frame + i * 9) % 90 > 12;
+		const on = i < litCount;
 		ctx.beginPath();
 		ctx.arc(x + i * 13, y, 3.6, 0, Math.PI * 2);
 		ctx.fillStyle = on ? '#ffa519' : '#3a3730';
@@ -163,16 +160,12 @@ const paintPilotLamps = (ctx: CanvasRenderingContext2D, x: number, y: number, co
 	}
 };
 
-// The brake placard and its lever share a pedestal at the foot of the console. The DOM button is
-// positioned onto this exact rect, so the control the user clicks is the one that is drawn.
 export const cockpitBrakeRect = (w: number, h: number): Rect => {
 	const top = consoleTop(h);
 	const y = top + 24 + 3 * (panelH + panelGap) + 6 + 72 + 12 + 30 + 12;
 	return { x: 12, y, w: w - 62, h: 36 };
 };
 
-// The lever on this bridge is the emergency brake, not a throttle: a black rod with a ball handle on
-// a riveted pedestal, and a dome lamp that lights red when it is pulled.
 const paintBrakeLever = (ctx: CanvasRenderingContext2D, x: number, y: number, pulled: boolean): void => {
 	ctx.fillStyle = '#6d716c';
 	ctx.fillRect(x - 14, y + 18, 28, 18);
@@ -203,14 +196,13 @@ export const paintCockpitConsole = (
 	w: number,
 	h: number,
 	phase: Phase,
-	frame: number,
+	phaseFrame: number,
 	brakeArmed: boolean,
 	brakePulled: boolean,
 ): void => {
 	const top = consoleTop(h);
 	const rank = phaseRank[phase];
 
-	// Pale cool grey at the window end, warmer olive-grey aft.
 	const face = ctx.createLinearGradient(0, top, 0, h);
 	face.addColorStop(0, '#8e9491');
 	face.addColorStop(0.1, '#5d615b');
@@ -221,10 +213,9 @@ export const paintCockpitConsole = (
 	ctx.fillStyle = 'rgba(255,255,255,0.16)';
 	ctx.fillRect(0, top, w, 1.5);
 
-	paintPilotLamps(ctx, 16, top + 12, 12, rank, frame);
-	paintSpeedPanels(ctx, w, top + 24, rank);
+	paintPilotLamps(ctx, 16, top + 12, 12, phase, phaseFrame);
+	paintSpeedPanels(ctx, w, top + 24, phase === 'cruising' ? 0 : rank);
 
-	// Recessed well. The dialogue is DOM and lands inside this box.
 	const wellTop = top + 24 + 3 * (panelH + panelGap) + 6;
 	ctx.fillStyle = 'rgba(0,0,0,0.55)';
 	ctx.fillRect(10, wellTop, w - 20, 72);
@@ -232,7 +223,7 @@ export const paintCockpitConsole = (
 	ctx.lineWidth = 1;
 	ctx.strokeRect(10.5, wellTop + 0.5, w - 21, 71);
 
-	paintButtonBlock(ctx, 14, wellTop + 84, frame);
+	paintButtonBlock(ctx, 14, wellTop + 84);
 
 	const brake = cockpitBrakeRect(w, h);
 	ctx.fillStyle = '#0d0f0d';

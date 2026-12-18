@@ -1,5 +1,6 @@
 import { createFavoriteTeamKey, leagueConfigMap } from '@arenaswap/core/constants';
-import type { Game, LeagueId } from '@arenaswap/core/types';
+import type { Game, LeagueId, Team } from '@arenaswap/core/types';
+import { hexLuminance, rgbToHex } from '@arenaswap/chromatic';
 
 interface liveGameSnapshot {
 	league: LeagueId;
@@ -8,18 +9,18 @@ interface liveGameSnapshot {
 	awayTeamId: string;
 	homeScore: number;
 	awayScore: number;
-	homeColor?: string;
-	awayColor?: string;
+	homeColors: string[];
+	awayColors: string[];
 }
 
+export type teamSide = 'home' | 'away';
+
 export interface confettiBurstSpec {
+	gameId: string;
+	side: teamSide;
 	particleCount: number;
 	spread: number;
 	colors: string[];
-	origin: {
-		x: number;
-		y: number;
-	};
 }
 
 const defaultTeamColor = '#DEE2E6';
@@ -38,18 +39,11 @@ const normalizeHexColor = (value: string | undefined): string | null => {
 	return `#${trimmed[1]}${trimmed[1]}${trimmed[2]}${trimmed[2]}${trimmed[3]}${trimmed[3]}`.toUpperCase();
 };
 
-const clampColorChannel = (value: number): number => (
-	Math.max(0, Math.min(255, Math.round(value)))
-);
-
-const toHexChannel = (value: number): string => (
-	clampColorChannel(value).toString(16).padStart(2, '0').toUpperCase()
-);
-
 const adjustHexShade = (hexColor: string, shadeOffset: number): string => {
-	const red = parseInt(hexColor.slice(1, 3), 16);
-	const green = parseInt(hexColor.slice(3, 5), 16);
-	const blue = parseInt(hexColor.slice(5, 7), 16);
+	const packed = parseInt(hexColor.slice(1), 16);
+	const red = packed >> 16;
+	const green = (packed >> 8) & 255;
+	const blue = packed & 255;
 	const target = shadeOffset >= 0 ? 255 : 0;
 	const amount = Math.abs(shadeOffset);
 
@@ -57,13 +51,27 @@ const adjustHexShade = (hexColor: string, shadeOffset: number): string => {
 	const shadedGreen = green + (target - green) * amount;
 	const shadedBlue = blue + (target - blue) * amount;
 
-	return `#${toHexChannel(shadedRed)}${toHexChannel(shadedGreen)}${toHexChannel(shadedBlue)}`;
+	return rgbToHex(shadedRed, shadedGreen, shadedBlue).toUpperCase();
 };
 
 export const createTeamColorShadePalette = (teamColor: string | undefined): string[] => {
 	const normalized = normalizeHexColor(teamColor) ?? defaultTeamColor;
 	const shades = shadeOffsets.map(offset => adjustHexShade(normalized, offset));
 	return [...new Set(shades)];
+};
+
+export const createTeamConfettiPalette = (teamColors: string[]): string[] => (
+	teamColors.length === 0
+		? createTeamColorShadePalette(undefined)
+		: [...new Set(teamColors.flatMap(createTeamColorShadePalette))]
+);
+
+const nearBlackLuminance = 0.04;
+
+const confettiColors = (team: Team): string[] => {
+	const colors = [...new Set([team.color, team.alternateColor].map(normalizeHexColor).filter(color => color !== null))];
+	const visible = colors.filter(color => hexLuminance(color) >= nearBlackLuminance);
+	return visible.length > 0 ? visible : colors;
 };
 
 export const buildLiveGameSnapshots = (games: Game[]): Map<string, liveGameSnapshot> => {
@@ -77,8 +85,8 @@ export const buildLiveGameSnapshots = (games: Game[]): Map<string, liveGameSnaps
 			awayTeamId: game.awayTeam.id,
 			homeScore: game.homeTeam.score,
 			awayScore: game.awayTeam.score,
-			homeColor: game.homeTeam.color,
-			awayColor: game.awayTeam.color,
+			homeColors: confettiColors(game.homeTeam),
+			awayColors: confettiColors(game.awayTeam),
 		});
 	}
 	return snapshots;
@@ -103,10 +111,11 @@ export const findFavoriteTeamScoreConfettiBursts = (
 			const didOvertake = previous.homeScore < previous.awayScore && next.homeScore > next.awayScore;
 			const baseParticleCount = didOvertake ? overtakeParticleCount : normalParticleCount;
 			bursts.push({
+				gameId,
+				side: 'home',
 				particleCount: isOvertime ? baseParticleCount * overtimeParticleMultiplier : baseParticleCount,
 				spread: didOvertake ? overtakeSpread : normalSpread,
-				colors: createTeamColorShadePalette(next.homeColor),
-				origin: { x: 0.75, y: 0.34 },
+				colors: createTeamConfettiPalette(next.homeColors),
 			});
 		}
 
@@ -115,10 +124,11 @@ export const findFavoriteTeamScoreConfettiBursts = (
 			const didOvertake = previous.awayScore < previous.homeScore && next.awayScore > next.homeScore;
 			const baseParticleCount = didOvertake ? overtakeParticleCount : normalParticleCount;
 			bursts.push({
+				gameId,
+				side: 'away',
 				particleCount: isOvertime ? baseParticleCount * overtimeParticleMultiplier : baseParticleCount,
 				spread: didOvertake ? overtakeSpread : normalSpread,
-				colors: createTeamColorShadePalette(next.awayColor),
-				origin: { x: 0.25, y: 0.34 },
+				colors: createTeamConfettiPalette(next.awayColors),
 			});
 		}
 	}

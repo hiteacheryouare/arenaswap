@@ -1,19 +1,33 @@
 {
 	"$schema": "./node_modules/turbo/schema.json",
-	"globalDependencies": ["tsconfig.base.json", ".oxlintrc.json"],
+	"globalDependencies": ["tsconfig.base.json", ".oxlintrc.json", "scripts/oxlint/arenaswap.mjs"],
+	// Each Cypress group holds a Cypress app, a Vite server and a Chrome, about 2 GB together. Ten at
+	// once (the default) pushed an 18 GB Mac into swap and timed tests out.
+	"concurrency": "5",
 	"tasks": {
+		// Builds never read tests or package READMEs, so editing one reruns only the tests, not every
+		// build and every dependent package's tests behind it. Test fixtures stay in: other packages'
+		// tests read them through this hash.
 		"build": {
 			"dependsOn": ["^build"],
+			"inputs": ["$TURBO_DEFAULT$", "!tests/**/*.test.ts", "!tests/**/*.spec.ts", "!cypress/**", "!cypress.config.ts", "!jest.config.cjs", "!jestSetup.ts", "!*.md"],
 			"outputs": ["dist/**"]
 		},
 		"build:firefox": {
-			"dependsOn": ["^build"]
+			"dependsOn": ["^build"],
+			"inputs": ["$TURBO_DEFAULT$", "!tests/**/*.test.ts", "!tests/**/*.spec.ts", "!cypress/**", "!cypress.config.ts", "!jest.config.cjs", "!jestSetup.ts", "!*.md"]
 		},
 		"build:edge": {
-			"dependsOn": ["^build"]
+			"dependsOn": ["^build"],
+			"inputs": ["$TURBO_DEFAULT$", "!tests/**/*.test.ts", "!tests/**/*.spec.ts", "!cypress/**", "!cypress.config.ts", "!jest.config.cjs", "!jestSetup.ts", "!*.md"]
 		},
 		"build:e2e": {
-			"dependsOn": ["^build"]
+			"dependsOn": ["^build"],
+			"inputs": ["$TURBO_DEFAULT$", "!tests/**/*.test.ts", "!tests/**/*.spec.ts", "!cypress/**", "!cypress.config.ts", "!jest.config.cjs", "!jestSetup.ts", "!*.md"]
+		},
+		"build:film": {
+			"dependsOn": ["^build"],
+			"inputs": ["$TURBO_DEFAULT$", "!tests/**/*.test.ts", "!tests/**/*.spec.ts", "!cypress/**", "!cypress.config.ts", "!jest.config.cjs", "!jestSetup.ts", "!*.md"]
 		},
 		"zip": {
 			"dependsOn": ["^build", "build"],
@@ -32,11 +46,23 @@
 			"cache": false,
 			"dependsOn": ["^build"]
 		},
+		// `test`, `test:component` and the extension's `test:e2e` have no scripts: they only gather the
+		// suites below, so each suite keeps its own cache entry. `test:e2e` stays out of `test`.
 		"test": {
+			"dependsOn": ["test:unit", "test:component", "//#test:oxlint"]
+		},
+		"//#test:oxlint": {
+			"inputs": ["scripts/oxlint/**", ".oxlintrc.json", "**/*.scss", "**/*.astro"]
+		},
+		"test:unit": {
+			"dependsOn": ["^build"],
+			"inputs": ["$TURBO_DEFAULT$", "!cypress/**", "!cypress.config.ts", "!*.md"]
+		},
+		"test:component": {
 			"dependsOn": ["^build"]
 		},
-		// packages/core answers this with an offline Jest project; apps/extension answers it with
-		// Cypress against a real build, and overrides the dependency in its own config to say so.
+		// packages/sideline answers this with an offline Jest project, apps/docs with Cypress against
+		// its built site, and apps/extension with Cypress groups against its e2e build.
 		"test:e2e": {
 			"dependsOn": ["^build"]
 		},

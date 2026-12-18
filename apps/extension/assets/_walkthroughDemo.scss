@@ -1,0 +1,60 @@
+@use '@arenaswap/ui/src/motion' as m;
+
+@layer custom {
+	.walkthrough-header-frame .popup-header {
+		position:       static;
+		margin:         0;
+		padding-inline: 0;
+		padding-top:    0;
+	}
+
+	.walkthrough-header-spotlight {
+		.popup-settings-button {
+			opacity: 0.35;
+		}
+
+		.popup-settings-button:has(.bi-question-circle) {
+			opacity: 1;
+			color:   var(--as-primary-fg);
+		}
+	}
+
+	.walkthrough-window {
+		position:      relative;
+		aspect-ratio:  16 / 9;
+		overflow:      hidden;
+		border:        1px solid var(--as-border-color);
+		border-radius: 0.5rem;
+		background:    #000;
+		box-shadow:    0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+	}
+
+	.walkthrough-window-feed {
+		position:        absolute;
+		inset:           0;
+		display:         flex;
+		align-items:     center;
+		justify-content: center;
+		gap:             1rem;
+		color:           #fff;
+		opacity:         0;
+		background:      linear-gradient(115deg, var(--away-tint), #05070a 50%, var(--home-tint));
+		transition:      opacity m.$motion-slow m.$motion-ease;
+
+		&.is-active {
+			opacity: 1;
+		}
+	}
+
+	.walkthrough-window-team {
+		display:        flex;
+		flex-direction: column;
+		align-items:    center;
+		gap:            0.25rem;
+	}
+
+	.walkthrough-window-score {
+		font-family: 'Geist', 'DM Sans', system-ui, sans-serif;
+		font-size:   1.75rem;
+	}
+}

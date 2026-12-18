@@ -19,4 +19,7 @@ export interface GameCardDisplayProps {
 	bettingPrefs: BettingDisplayPrefs;
 	weatherPrefs?: WeatherDisplayPrefs;
 	tabSlot?: ReactNode;
+	leagueSlot?: ReactNode;
+	dayNamedAbove?: boolean;
+	interactive?: boolean;
 }

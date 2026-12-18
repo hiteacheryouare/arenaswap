@@ -1,0 +1,3 @@
+- [WP cross-sport tilt](project_wp_cross_sport_tilt.md) — 2026-12-07: NBA +4.2 avg in close-late from WP term, NHL/soccer 0; recordings folder empty
+- [One-poll lag + garbage time](project_one_poll_lag_and_garbage_time.md) — 2026-12-07: scoring before updateHistory costs up to 27 pts; 13-pt Q4 run scores 80
+- [Switch defaults sweep](project_switch_defaults_20261217.md) — 2026-12-17: sens 4 knee, cooldown inert, fav pick 12, Standby 15 (round 2); rebuild evenings via releasePrep

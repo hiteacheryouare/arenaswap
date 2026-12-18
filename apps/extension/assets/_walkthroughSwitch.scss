@@ -1,0 +1,104 @@
+@use '@arenaswap/ui/src/motion' as m;
+
+$stage-card-zoom: 0.8;
+
+@layer custom {
+	.walkthrough-switch-cards {
+		position:       relative;
+		display:        flex;
+		flex-direction: column;
+		gap:            0.5rem;
+	}
+
+	.walkthrough-switch-watch {
+		position:       absolute;
+		top:            0;
+		right:          -3px;
+		left:           -3px;
+		z-index:        0;
+		border:         2px solid var(--as-primary-bg);
+		border-radius:  calc(0.5rem + 3px);
+		pointer-events: none;
+		transition:     transform m.$motion-deliberate m.$motion-ease, height m.$motion-deliberate m.$motion-ease;
+	}
+
+	.walkthrough-captions {
+		display:    grid;
+		margin-top: 0.5rem;
+
+		> * {
+			grid-area: 1 / 1;
+		}
+	}
+
+	.walkthrough-caption {
+		text-align:  center;
+		text-wrap:   pretty;
+		opacity:     0;
+		transition:  opacity m.$motion-quick m.$motion-ease-in;
+
+		&.is-shown {
+			opacity:    1;
+			transition: opacity m.$motion-base m.$motion-ease m.$motion-instant;
+
+			@starting-style {
+				opacity: 0;
+			}
+		}
+	}
+
+	.walkthrough-boost-cards {
+		display:        flex;
+		flex-direction: column;
+		gap:            0.5rem;
+	}
+
+	:is(.walkthrough-switch-cards, .walkthrough-boost-cards) {
+		.game-card {
+			zoom:          $stage-card-zoom;
+			margin-bottom: 0;
+		}
+
+		.game-card-lift:hover {
+			transform:  none;
+			box-shadow: none;
+		}
+	}
+
+	.walkthrough-boost-name {
+		color: var(--factor-tone);
+	}
+
+	.walkthrough-boost-delta {
+		font-variant-numeric: tabular-nums;
+		opacity:              0;
+		transition:           opacity m.$motion-base m.$motion-ease m.$motion-slow;
+
+		&.is-shown {
+			opacity: 1;
+		}
+	}
+
+	.walkthrough-boost-summary {
+		display:        flex;
+		flex-direction: column;
+		gap:            0.75rem;
+		padding:        0 0.5rem;
+
+		.bi {
+			flex-shrink: 0;
+			width:       1rem;
+			margin-top:  0.0625rem;
+			color:       var(--factor-tone);
+			text-align:  center;
+		}
+	}
+
+	@include m.reduced-motion {
+		.walkthrough-switch-watch,
+		.walkthrough-caption,
+		.walkthrough-boost-delta {
+			@include m.motion-still;
+		}
+	}
+}

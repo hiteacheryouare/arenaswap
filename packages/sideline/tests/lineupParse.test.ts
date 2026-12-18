@@ -1,0 +1,57 @@
+import { emptyLineups, hasLineups, parseLineups } from '../src/lineupParse';
+import rosters from './fixtures/lineups/rosters.json';
+
+type RosterKey = keyof typeof rosters;
+
+const lineupOf = (key: RosterKey) => {
+	const team = rosters[key];
+	return parseLineups({ rosters: [team] }, { home: team.team.id, away: 'nobody' }).home!;
+};
+
+const positions = (key: RosterKey) => lineupOf(key).rows.map(row => row.map(player => player.position));
+
+describe('parseLineups', () => {
+	it('lays every recorded formation out from the keeper forward', () => {
+		expect(positions('EVE')).toEqual([
+			['G'],
+			['LB', 'CD-L', 'CD-R', 'RB'],
+			['LM', 'RM'],
+			['AM-L', 'AM', 'AM-R'],
+			['F'],
+		]);
+		expect(positions('HSV')).toEqual([
+			['G'],
+			['CD-L', 'CD', 'CD-R'],
+			['LM', 'CM-L', 'CM-R', 'RM'],
+			['CF-L', 'CF-R'],
+			['F'],
+		]);
+		expect(positions('PAR')).toEqual([
+			['G'],
+			['CD-L', 'CD', 'CD-R'],
+			['LM', 'CM-L', 'AM', 'CM-R', 'RM'],
+			['CF-L', 'CF-R'],
+		]);
+		expect(positions('SEV')).toEqual([['G'], ['LB', 'CD-L', 'CD-R', 'RB'], ['LM', 'CM-L', 'CM-R', 'RM'], ['CF-L', 'CF-R']]);
+		expect(positions('SAS')).toEqual([['G'], ['LB', 'CD-L', 'CD-R', 'RB'], ['LM', 'CM', 'RM'], ['LF', 'F', 'RF']]);
+	});
+
+	it('names players by surname and keeps the kit they wore', () => {
+		const everton = lineupOf('EVE');
+		expect(everton.formation).toBe('4-2-3-1');
+		expect(everton.rows[0]).toEqual([{ id: expect.any(String), name: 'Pickford', jersey: '1', position: 'G' }]);
+		expect(everton.shirtColor).toMatch(/^#[0-9A-F]{6}$/);
+	});
+
+	it('falls back to grouping by position when the formation does not add up', () => {
+		const team = { ...rosters.EVE, formation: '4-4-2-9' };
+		const lineup = parseLineups({ rosters: [team] }, { home: team.team.id, away: 'nobody' }).home!;
+		expect(lineup.rows.map(row => row.length)).toEqual([1, 4, 2, 3, 1]);
+	});
+
+	it('has nothing to show before the teams name their XIs', () => {
+		const benchOnly = { ...rosters.EVE, roster: rosters.EVE.roster.map(entry => ({ ...entry, starter: false })) };
+		expect(parseLineups({ rosters: [benchOnly] }, { home: benchOnly.team.id, away: 'nobody' })).toEqual(emptyLineups);
+		expect(hasLineups(parseLineups({}, { home: '1', away: '2' }))).toBe(false);
+	});
+});

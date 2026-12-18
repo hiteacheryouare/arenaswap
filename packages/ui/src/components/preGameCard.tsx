@@ -1,55 +1,75 @@
-import { createFavoriteTeamKey } from '@arenaswap/core/constants';
+import { createFavoriteTeamKey, isHomeFirst } from '@arenaswap/core/constants';
 import type { GameCardDisplayProps } from './gameCardTypes';
-import { CardStatusRow, GameMeta, PostseasonLabel, TeamColumn, buildCardHandlers, buildGameCardStyle, formatStartDateTime } from './gameCardShared';
+import GameMorph from './gameMorph';
+import { CardStatusRow, ConferenceMark, GameMeta, SeasonLabel, TeamColumn, CardDetailsButton, buildCardShellProps, buildGameCardSurface, formatStartDateTime, formatStartTime } from './gameCardShared';
 import { conditionIcon, formatTemperature } from './weatherUtils';
-import { useT } from './i18nContext';
+import { useDisplayLocale, useT } from './i18nContext';
+import useSwitchCrest from './useSwitchCrest';
 
-const preGameCard = ({ game, favoriteTeamIds, onToggleFavoriteTeam, onOpenGameDetail, bettingPrefs, weatherPrefs, tabSlot }: GameCardDisplayProps) => {
+const preGameCard = ({ game, favoriteTeamIds, onToggleFavoriteTeam, onOpenGameDetail, bettingPrefs, weatherPrefs, tabSlot, leagueSlot, dayNamedAbove = false, interactive = true }: GameCardDisplayProps) => {
 	const t = useT();
+	const locale = useDisplayLocale();
+	useSwitchCrest(game?.awayTeam ?? {}, game?.homeTeam ?? {});
 	if (!game) return null;
 
 	const awayFavoriteTeamKey = createFavoriteTeamKey(game.league, game.awayTeam.id);
 	const homeFavoriteTeamKey = createFavoriteTeamKey(game.league, game.homeTeam.id);
 	const awayFavorited = favoriteTeamIds.has(awayFavoriteTeamKey);
 	const homeFavorited = favoriteTeamIds.has(homeFavoriteTeamKey);
-	const { onClick: onCardClick, onKeyDown: onCardKeyDown } = buildCardHandlers(onOpenGameDetail, game.id);
+	const isDelayed = game.delayed === true;
+	const shellProps = buildCardShellProps(game, t, onOpenGameDetail, interactive);
+	const surface = buildGameCardSurface(game, isDelayed);
+	const homeFirst = isHomeFirst(game);
+	const morphGameId = interactive ? game.id : undefined;
+
+	const awayColumn = <TeamColumn leagueId={game.league} seeded={game.collegeSeeded} team={game.awayTeam} isFavorited={awayFavorited} onToggleFavoriteTeam={onToggleFavoriteTeam} side='away' surface={surface.awayColor} interactive={interactive} morphGameId={morphGameId} />;
+	const homeColumn = <TeamColumn leagueId={game.league} seeded={game.collegeSeeded} team={game.homeTeam} isFavorited={homeFavorited} onToggleFavoriteTeam={onToggleFavoriteTeam} side='home' surface={surface.homeColor} interactive={interactive} morphGameId={morphGameId} />;
 
 	return (
-		<div
-			className='game-card game-card-clickable'
-			style={buildGameCardStyle(game)}
-			role='button'
-			tabIndex={0}
-			onClick={onCardClick}
-			onKeyDown={onCardKeyDown}
-			aria-label={t('gameCard.openDetails', { away: game.awayTeam.abbreviation, home: game.homeTeam.abbreviation })}
-		>
-			{/* A scheduled card has no status row of its own, so the label brings one. Rendered only
-			    when there is a round to name, which keeps every non-postseason card the height it
-			    has always been. */}
-			{game.postseasonLabel && <CardStatusRow><PostseasonLabel game={game} /></CardStatusRow>}
+		<GameMorph gameId={morphGameId} part='surface'>
+			<div
+				className={`game-card${interactive ? ' game-card-clickable' : ' game-card-lift'} is-team-colored${isDelayed ? ' is-delayed' : ''}`}
+				style={surface.style}
+				{...shellProps}
+			>
+				{interactive && <CardDetailsButton game={game} onOpenGameDetail={onOpenGameDetail} />}
+				{(leagueSlot || game.postseasonLabel || game.isPreseason || game.conference || isDelayed) && (
+					<CardStatusRow
+						league={leagueSlot}
+						conference={<ConferenceMark game={game} />}
+						status={isDelayed ? (
+							<span className='d-flex align-items-center gap-1 fw-bold text-uppercase delay-status-label'>
+								<i className='bi bi-pause-fill' />
+								{game.delayDescription ?? t('gameCard.delay')}
+							</span>
+						) : undefined}
+					>
+						<SeasonLabel game={game} />
+					</CardStatusRow>
+				)}
 
-			<div className='d-flex align-items-center justify-content-center game-card-matchup'>
-				<TeamColumn leagueId={game.league} team={game.awayTeam} isFavorited={awayFavorited} onToggleFavoriteTeam={onToggleFavoriteTeam} />
-				<div className='d-flex flex-column align-items-center game-card-center'>
-					<span className='pre-game-vs'>{t('gameCard.vs')}</span>
-					{game.startTime && (
-						<span className='font-lekton text-center text-nowrap pre-game-start-time'>
-							{formatStartDateTime(game.startTime)}
-						</span>
-					)}
-					{game.weather && weatherPrefs && (
-						<div className='pre-game-weather' aria-hidden='true'>
-							<i className={`bi ${conditionIcon(game.weather.conditionLabel)}`} />
-							<span>{formatTemperature(game.weather.temperatureF, weatherPrefs.temperatureUnit)}</span>
-						</div>
-					)}
+				<div className='d-flex align-items-center justify-content-center game-card-matchup'>
+					{homeFirst ? homeColumn : awayColumn}
+					<div className='d-flex flex-column align-items-center game-card-center'>
+						<span className='pre-game-vs'>{t('gameCard.vs')}</span>
+						{game.startTime && (
+							<span className='text-center text-nowrap pre-game-start-time'>
+								{dayNamedAbove ? formatStartTime(game.startTime, locale) : formatStartDateTime(game.startTime, locale)}
+							</span>
+						)}
+						{game.weather && weatherPrefs && (
+							<div className='pre-game-weather' aria-hidden='true'>
+								<i className={`bi ${conditionIcon(game.weather.conditionLabel, game.weather.conditionCode)}`} />
+								<span>{formatTemperature(game.weather.temperatureF, weatherPrefs.temperatureUnit)}</span>
+							</div>
+						)}
+					</div>
+					{homeFirst ? awayColumn : homeColumn}
 				</div>
-				<TeamColumn leagueId={game.league} team={game.homeTeam} isFavorited={homeFavorited} onToggleFavoriteTeam={onToggleFavoriteTeam} />
+				<GameMeta game={game} bettingPrefs={bettingPrefs} hideBroadcasts dark interactive={interactive} />
+				<div className='game-card-footer'>{tabSlot}</div>
 			</div>
-			<GameMeta game={game} bettingPrefs={bettingPrefs} hideBroadcasts />
-			{tabSlot}
-		</div>
+		</GameMorph>
 	);
 };
 

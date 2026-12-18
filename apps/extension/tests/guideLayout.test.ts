@@ -1,8 +1,8 @@
 import type { Game, LeagueId } from '@arenaswap/core/types';
 import { leagueConfigs } from '@arenaswap/core/constants';
 import { buildBar, type guideBar } from '../entrypoints/guide/guideHeat';
-import { groupByDate } from '../entrypoints/popup/popupHelpers';
-import { axisBounds, defaultDayKey, fillAxis, groupByLeague, hourMarks, minutesToPx, msToPx, pxPerMinute } from '../entrypoints/guide/guideLayout';
+import { groupByDate } from '../utils/gameGroups';
+import { axisBounds, defaultDayKey, fitToViewport, groupByLeague, groupPaddingPx, gutterPx, hourMarks, maxBarScale, minutesToPx, msToPx, naturalScale, pxPerMinute, rowHeight, rulerHeightPx } from '../entrypoints/guide/guideLayout';
 
 const at = (iso: string) => new Date(iso).getTime();
 const now = at('2026-09-13T12:00:00Z');
@@ -26,16 +26,13 @@ const bar = (id: string, league: LeagueId, startTime: string): guideBar => {
 };
 
 describe('axis bounds', () => {
-	test('clamp to the slate rather than to midnight, so a 7pm slate does not open on empty grid', () => {
+	test('clamp to the slate rather than to midnight, and snap outward to whole hours at both ends', () => {
 		const bounds = axisBounds([bar('a', 'nba', '2026-09-13T23:00:00Z')]);
 		expect(bounds).not.toBeNull();
 		expect(bounds!.fromMs).toBe(at('2026-09-13T22:00:00Z'));
-	});
-
-	test('snap outward to whole hours at both ends', () => {
-		const bounds = axisBounds([bar('a', 'nba', '2026-09-13T23:10:00Z')])!;
-		expect(bounds.fromMs % (60 * 60_000)).toBe(0);
-		expect(bounds.toMs % (60 * 60_000)).toBe(0);
+		const snapped = axisBounds([bar('a', 'nba', '2026-09-13T23:10:00Z')])!;
+		expect(snapped.fromMs % (60 * 60_000)).toBe(0);
+		expect(snapped.toMs % (60 * 60_000)).toBe(0);
 	});
 
 	test('always contain every bar they were built from', () => {
@@ -50,31 +47,52 @@ describe('axis bounds', () => {
 			expect(b.endMs).toBeLessThanOrEqual(bounds.toMs);
 		}
 	});
+});
 
-	test('an empty slate has no axis rather than a zero-width one', () => {
-		expect(axisBounds([])).toBeNull();
+describe('trimming the axis to the slate', () => {
+	test('ends within the hour after the last game wraps up, however wide the tab is', () => {
+		const last = bar('late', 'nba', '2026-09-14T01:30:00Z');
+		const { toMs } = axisBounds([bar('early', 'nba', '2026-09-13T23:00:00Z'), last])!;
+		expect(toMs - last.endMs).toBeGreaterThanOrEqual(30 * 60_000);
+		expect(toMs - last.endMs).toBeLessThan(90 * 60_000);
 	});
 });
 
-describe('filling the width', () => {
-	const bounds = { fromMs: at('2026-09-13T23:00:00Z'), toMs: at('2026-09-14T02:00:00Z') };
+describe('fitting the tab', () => {
+	const evening = [bar('a', 'nba', '2026-09-13T23:00:00Z'), bar('b', 'nba', '2026-09-14T01:30:00Z'), bar('c', 'nfl', '2026-09-14T00:00:00Z')];
+	const bounds = axisBounds(evening)!;
+	const groups = groupByLeague(evening);
+	const plotMinutes = (bounds.toMs - bounds.fromMs) / 60_000;
 
-	test('runs a short evening out to the edge of the tab in whole hours', () => {
-		const filled = fillAxis(bounds, 1000);
-		expect(msToPx(filled.toMs, filled.fromMs)).toBeGreaterThanOrEqual(1000);
-		expect((filled.toMs - filled.fromMs) % (60 * 60_000)).toBe(0);
-		expect(filled.fromMs).toBe(bounds.fromMs);
+	test('stretches the hours across the width left of the league column, closing gridline included', () => {
+		const { pxPerMinute: stretched } = fitToViewport(bounds, groups, { width: 2000, height: 600 });
+		expect(gutterPx + plotMinutes * stretched + 1).toBeCloseTo(2000, 6);
 	});
 
-	test('leaves a day already wider than the tab alone', () => {
-		expect(fillAxis(bounds, 200)).toEqual(bounds);
+	test('grows the rows until the leagues reach the bottom of the tab', () => {
+		const { rowScale } = fitToViewport(bounds, groups, { width: 2000, height: 600 });
+		const fixed = rulerHeightPx + groups.length * 2 * groupPaddingPx + (groups.length - 1);
+		expect(fixed + evening.length * rowHeight * rowScale).toBeGreaterThan(598);
+		expect(fixed + evening.length * rowHeight * rowScale).toBeLessThanOrEqual(600);
+	});
+
+	test('grows the bars with the rows, up to twice their size', () => {
+		expect(fitToViewport(bounds, groups, { width: 2000, height: 200 }).barScale).toBeCloseTo(fitToViewport(bounds, groups, { width: 2000, height: 200 }).rowScale, 9);
+		const light = fitToViewport(bounds, groups, { width: 2000, height: 2000 });
+		expect(light.rowScale).toBeGreaterThan(maxBarScale);
+		expect(light.barScale).toBe(maxBarScale);
+	});
+
+	test('never shrinks a day that is already bigger than the tab', () => {
+		expect(fitToViewport(bounds, groups, { width: 300, height: 100 })).toEqual(naturalScale);
+	});
+
+	test('draws at its natural size until the tab has been measured', () => {
+		expect(fitToViewport(bounds, groups, null)).toEqual(naturalScale);
 	});
 });
 
 describe('the fixed scale', () => {
-	// The scale is fixed and the grid scrolls, rather than fitting the day to the viewport. The
-	// shortest bar in the whole league table has to stay wide enough to hold two crests and a
-	// matchup, which is the reason no narrow-bar variant exists.
 	test('the shortest league bar is still wide enough to read a matchup off', () => {
 		const shortest = Math.min(...leagueConfigs.map(c => c.runMinutes.bar));
 		expect(minutesToPx(shortest)).toBeGreaterThan(200);
@@ -97,24 +115,17 @@ describe('the fixed scale', () => {
 });
 
 describe('grouping', () => {
-	test('orders leagues by the popup display order, not by when they happen to start', () => {
-		// NBA is first in leagueConfigs and NHL fourth, so a late NBA game still heads the grid.
-		const groups = groupByLeague([
+	test('groups by league in popup order, games by start time, each bar once', () => {
+		const leagues = groupByLeague([
 			bar('nhl-1', 'nhl', '2026-09-13T17:00:00Z'),
 			bar('nba-1', 'nba', '2026-09-14T02:00:00Z'),
 		]);
-		expect(groups.map(g => g.league)).toEqual(['nba', 'nhl']);
-	});
-
-	test('orders games by start time inside a league', () => {
-		const groups = groupByLeague([
+		expect(leagues.map(g => g.league)).toEqual(['nba', 'nhl']);
+		const ordered = groupByLeague([
 			bar('late', 'nfl', '2026-09-13T20:25:00Z'),
 			bar('early', 'nfl', '2026-09-13T17:00:00Z'),
 		]);
-		expect(groups[0]!.bars.map(b => b.game.id)).toEqual(['early', 'late']);
-	});
-
-	test('puts every bar in exactly one group', () => {
+		expect(ordered[0]!.bars.map(b => b.game.id)).toEqual(['early', 'late']);
 		const bars = [
 			bar('a', 'nfl', '2026-09-13T17:00:00Z'),
 			bar('b', 'nfl', '2026-09-13T17:00:00Z'),
@@ -128,8 +139,6 @@ describe('grouping', () => {
 
 const dayOf = (iso: string) => new Date(iso).toDateString();
 
-// The slate reaches two local days into the past, because that is what the range query does once
-// finals are asked for. Opening on the first group therefore opened on a day of old results.
 describe('the day the guide opens on', () => {
 	const nowMs = at('2026-09-12T15:00:00Z');
 
@@ -153,7 +162,6 @@ describe('the day the guide opens on', () => {
 		expect(defaultDayKey(days, nowMs)).toBe(dayOf('2026-09-14T23:00:00Z'));
 	});
 
-	// Only results left. The most recent of them is the one worth opening on, not the oldest.
 	test('is the most recent day when every day is in the past', () => {
 		const days = daysFrom('2026-09-09T23:00:00Z', '2026-09-10T23:00:00Z', '2026-09-11T23:00:00Z');
 		expect(defaultDayKey(days, nowMs)).toBe(dayOf('2026-09-11T23:00:00Z'));

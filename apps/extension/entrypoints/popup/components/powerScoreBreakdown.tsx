@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import {
 	scoreMaxCloseness,
 	scoreMaxComeback,
@@ -6,9 +7,26 @@ import {
 	scoreMaxMomentum,
 	scoreMaxTotal,
 } from '@arenaswap/core/constants';
-import type { SignalName } from '@arenaswap/core/types';
+import type { ReasonFragment, ScoreBreakdown, SignalName, SportType } from '@arenaswap/core/types';
 import { i18n } from '#i18n';
+import {
+	boostPresentation,
+	boostSports,
+	isBoostId,
+	isBuiltInModeId,
+	isModeSignalId,
+	modePresentation,
+	modeSignalIds,
+	penaltyPresentation,
+	signalPresentation,
+	unknownFactorColor,
+} from '@arenaswap/ui/src/components/scoringModeMeta';
 import SettingTooltipIcon from './settingTooltipIcon';
+import { boostLabel, signalLabel } from './factorLabels';
+import BreakdownSection from './breakdownSection';
+import { boostReason } from '../../../utils/boostReason';
+import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
+import { sportTypeLabels } from '../popupHelpers';
 
 interface powerScoreBreakdownProps {
 	closeness: number;
@@ -16,50 +34,57 @@ interface powerScoreBreakdownProps {
 	momentum: number;
 	leadChanges: number;
 	comeback: number;
-	// Already folded into the total by the background scorer; absent when ESPN gave no line.
 	winProbabilityVariance?: number;
 	signalsSubtotal: number;
-	stallPenalty: number;
-	// Baseball/softball never accumulate a stall count, so the row is hidden rather than pinned at 0.
-	clockBased: boolean;
+	breakPenalty: number;
+	hasBreaks: boolean;
 	favoriteBonus: number;
-	favoriteTeamCount: number;
+	favoriteTeams?: readonly string[];
 	currentBoost: number;
 	scoringOpportunityBoost: number;
 	postseasonBoost: number;
-	// ESPN's own round name, so the number has something accounting for it. Untranslated, like
-	// every other string this project passes through from ESPN.
 	postseasonLabel?: string;
 	totalLabel: string;
 	reason?: string;
 	disabledSignals?: readonly SignalName[];
+	breakdown?: ScoreBreakdown;
+	sportType?: SportType;
 }
 
-// This palette is the signal palette. The component chart further down the detail screen shows
-// the same five signals and reads these colours off this card, so momentum's #2274a5 is a data
-// colour and not $secondary — changing one without the other splits a signal into two blues.
-const signalMeta = [
-	{ name: 'closeness' as SignalName, labelKey: 'powerScore.signalCloseness', tooltipKey: 'powerScore.tooltipCloseness', max: scoreMaxCloseness, color: '#22c55e' },
-	{ name: 'lateGame' as SignalName, labelKey: 'powerScore.signalLateGame', tooltipKey: 'powerScore.tooltipLateGame', max: scoreMaxLateGame, color: '#f75c03' },
-	{ name: 'momentum' as SignalName, labelKey: 'powerScore.signalMomentum', tooltipKey: 'powerScore.tooltipMomentum', max: scoreMaxMomentum, color: '#2274a5' },
-	{ name: 'leadChanges' as SignalName, labelKey: 'powerScore.signalLeadChanges', tooltipKey: 'powerScore.tooltipLeadChanges', max: scoreMaxLeadChanges, color: '#f1c40f' },
-	{ name: 'comeback' as SignalName, labelKey: 'powerScore.signalComeback', tooltipKey: 'powerScore.tooltipComeback', max: scoreMaxComeback, color: '#d90368' },
-] as const;
+interface signalRow {
+	id: string;
+	points: number;
+	max: number;
+	disabled: boolean;
+}
 
-// Per-factor colors and icons mirror the walkthrough's boost/penalty legend (walkthroughStepPowerScore.tsx).
-const boostPenaltyMeta = {
-	clockStall: { color: '#ef4444', icon: 'hourglass-split' },
-	volatility: { color: '#a855f7', icon: 'activity' },
-	favorite: { color: '#f1c40f', icon: 'star-fill' },
-	gameBoost: { color: '#22c55e', icon: 'lightning-fill' },
-	scoringOpp: { color: '#f75c03', icon: 'bullseye' },
-	postseason: { color: '#2274a5', icon: 'trophy-fill' },
-} as const;
+interface boostRow {
+	id: string;
+	points: number;
+	details?: readonly ReasonFragment[];
+}
 
-const FactorIcon = ({ factor }: { factor: keyof typeof boostPenaltyMeta }) => (
+const classicMax: Record<SignalName, number> = {
+	closeness: scoreMaxCloseness,
+	lateGame: scoreMaxLateGame,
+	momentum: scoreMaxMomentum,
+	leadChanges: scoreMaxLeadChanges,
+	comeback: scoreMaxComeback,
+};
+
+const minus = '−';
+
+const signed = (points: number): string => (points > 0 ? `+${points}` : points < 0 ? `${minus}${Math.abs(points)}` : '0');
+const sumOf = (rows: readonly boostRow[]): number => rows.reduce((total, row) => total + row.points, 0);
+const isActive = (boost: boostRow): boolean => boost.points > 0;
+const isSportBoost = (id: string): boolean => isBoostId(id) && boostSports[id] !== undefined;
+const paysInSport = (id: string, sportType: SportType): boolean => isBoostId(id) && (boostSports[id]?.includes(sportType) ?? false);
+
+
+const FactorIcon = ({ icon, color }: { icon: string; color: string }) => (
 	<i
-		className={`bi bi-${boostPenaltyMeta[factor].icon} powerscore-factor-icon`}
-		style={{ color: boostPenaltyMeta[factor].color }}
+		className={`bi bi-${icon} powerscore-factor-icon`}
+		style={{ color }}
 		aria-hidden='true'
 	/>
 );
@@ -72,10 +97,10 @@ const PowerScoreBreakdown = ({
 	comeback,
 	winProbabilityVariance,
 	signalsSubtotal,
-	stallPenalty,
-	clockBased,
+	breakPenalty,
+	hasBreaks,
 	favoriteBonus,
-	favoriteTeamCount,
+	favoriteTeams = [],
 	currentBoost,
 	scoringOpportunityBoost,
 	postseasonBoost,
@@ -83,131 +108,226 @@ const PowerScoreBreakdown = ({
 	totalLabel,
 	reason,
 	disabledSignals = [],
+	breakdown,
+	sportType,
 }: powerScoreBreakdownProps) => {
-	const disabledSet = new Set<SignalName>(disabledSignals);
-	const signalValues = [closeness, lateGame, momentum, leadChanges, comeback];
-	const rawSignalsSum = closeness + lateGame + momentum + leadChanges + comeback;
-	const hasWinProbVariance = winProbabilityVariance !== undefined;
+	const locale = useDisplayLocale() ?? 'en';
+	const disabledSet = new Set<string>(disabledSignals);
+	const flatValues: Record<SignalName, number> = { closeness, lateGame, momentum, leadChanges, comeback };
+	const signalRows: signalRow[] = breakdown
+		? breakdown.signals.map(signal => ({ id: signal.id, points: signal.disabled ? 0 : signal.points, max: signal.ceiling, disabled: signal.disabled }))
+		: modeSignalIds.classic.map(id => ({ id, points: disabledSet.has(id) ? 0 : flatValues[id], max: classicMax[id], disabled: disabledSet.has(id) }));
+	const boostRows: boostRow[] = breakdown
+		? breakdown.boosts
+		: [
+			{ id: 'favoriteBoost', points: favoriteBonus },
+			{ id: 'gameBoost', points: currentBoost },
+			{ id: 'scoringOpportunity', points: scoringOpportunityBoost },
+			{ id: 'postseasonBoost', points: postseasonBoost },
+		];
+	const modeId = breakdown?.modeId;
+	const mode = isBuiltInModeId(modeId) ? modePresentation[modeId] : undefined;
+	const showsBreak = hasBreaks && (mode?.usesBreakPenalty ?? true) && breakPenalty > 0;
+	const blendTooltipKey = mode && 'blendTooltipKey' in mode ? mode.blendTooltipKey : undefined;
+	const classicTotal = breakdown?.classicTotal;
+	const blend = breakdown?.blend;
+	const blendPercent = blend ? Math.round(blend.weight * 100) : 0;
+	const showsClassicRow = classicTotal !== undefined && blendTooltipKey !== undefined && (blend?.kind !== 'floor' || blend.floorApplied === true);
+	const classicRowValue = blend?.kind === 'floor'
+		? `${blend.classicTotal} × ${blendPercent}% = ${Math.round(blend.classicTotal * blend.weight)}`
+		: blend?.kind === 'mix' ? `${blend.classicTotal} × ${100 - blendPercent}%` : `${classicTotal}`;
+
+	const rawSignalsSum = signalRows.reduce((total, row) => total + row.points, 0);
+	const scaledSubtotal = breakdown?.scaledSubtotal ?? signalsSubtotal;
 	const variance = winProbabilityVariance ?? 0;
-	// applyDisabledSignals scales the survivors up into the full signals-subtotal space, so
-	// signalsSubtotal is the scaled result while rawSignalsSum stays raw. Both are pre-cap; the 100
-	// cap lands on `total`.
-	const isSignalNormalized = disabledSet.size > 0 && signalsSubtotal !== rawSignalsSum;
+	const activeBoosts = boostRows.filter(isActive);
+	const generalBoosts = activeBoosts.filter(boost => !isSportBoost(boost.id));
+	const sportBoosts = sportType ? activeBoosts.filter(boost => paysInSport(boost.id, sportType)) : [];
+	const showsGeneral = showsBreak || variance !== 0 || generalBoosts.length > 0;
+	const generalTotal = sumOf(generalBoosts) + variance - (showsBreak ? breakPenalty : 0);
+	const sportLabel = sportType ? sportTypeLabels[sportType] : '';
+	const isSignalNormalized = signalRows.some(row => row.disabled) && scaledSubtotal !== rawSignalsSum;
+	const renderBoost = (boost: boostRow) => {
+		const meta = isBoostId(boost.id) ? boostPresentation[boost.id] : undefined;
+		const label = boostLabel(boost.id);
+		const tooltip = meta ? i18n.t(meta.tooltipKey) : undefined;
+		const why = boostReason({ ...boost, favoriteTeams, locale }, i18n.t);
+		return (
+			<Fragment key={boost.id}>
+				<div className='powerscore-breakdown-row'>
+					<span className='d-flex align-items-center gap-1'>
+						<FactorIcon icon={meta?.icon ?? 'plus-circle'} color={meta?.color ?? unknownFactorColor} />
+						{label}
+						{boost.id === 'postseasonBoost' && postseasonLabel && <span className='powerscore-breakdown-qualifier'>· {postseasonLabel}</span>}
+						{tooltip && <SettingTooltipIcon text={tooltip} label={label} />}
+					</span>
+					<span className='powerscore-breakdown-value' style={{ color: meta?.ink }}>{signed(boost.points)}</span>
+				</div>
+				{why && <div className='powerscore-breakdown-note'>{why}</div>}
+			</Fragment>
+		);
+	};
+	const rivalry = breakdown?.rivalry;
+	const rivalryLabel = rivalry && {
+		beatdown: i18n.t('powerScore.rivalBeatdown'),
+		winning: i18n.t('powerScore.rivalWinning'),
+		ordinary: i18n.t('powerScore.rivalOrdinary'),
+	}[rivalry.kind];
+	const heading = mode && modeId !== 'classic'
+		? i18n.t('powerScore.headingMode', { mode: i18n.t(mode.nameKey) })
+		: i18n.t('powerScore.heading');
 
 	return (
 		<section className='powerscore-breakdown game-detail-formula-card'>
-			<div className='powerscore-breakdown-heading'>{i18n.t('powerScore.heading')}</div>
-			{signalMeta.map((sig, i) => {
-				const isDisabled = disabledSet.has(sig.name);
-				const val = isDisabled ? 0 : (signalValues[i] ?? 0);
-				const pct = !isDisabled && sig.max > 0 ? Math.min((val / sig.max) * 100, 100) : 0;
-				return (
-					<div key={sig.labelKey} className={`powerscore-signal-row${isDisabled ? ' opacity-50' : ''}`}>
-						<span className='powerscore-signal-dot' style={{ backgroundColor: isDisabled ? '#6c757d' : sig.color }} />
-						<span className='powerscore-signal-name'>{i18n.t(sig.labelKey)}</span>
-						{isDisabled
-							? <span className='powerscore-signal-off-badge'>{i18n.t('powerScore.signalOff')}</span>
-							: <SettingTooltipIcon text={i18n.t(sig.tooltipKey)} />
-						}
-						<div className='progress powerscore-signal-progress flex-grow-1'>
-							<div
-								className='progress-bar'
-								role='progressbar'
-								style={{ width: `${pct}%`, backgroundColor: sig.color }}
-								aria-valuenow={val}
-								aria-valuemin={0}
-								aria-valuemax={sig.max}
-							/>
+			<div className='powerscore-breakdown-heading'>{heading}</div>
+			<BreakdownSection
+				id='signals'
+				heading={i18n.t('powerScore.signalsHeading')}
+				total={(
+					<>
+						<div className='powerscore-breakdown-row powerscore-breakdown-row-subtotal'>
+							<span className='d-flex align-items-center gap-1'>
+								{i18n.t('powerScore.signalsTotal')}
+							</span>
+							{isSignalNormalized ? (
+								<span className='d-flex align-items-center gap-1'>
+									<span className='powerscore-subtotal-raw'>{rawSignalsSum}</span>
+									<span>→</span>
+									<span>{scaledSubtotal}{scaledSubtotal > scoreMaxTotal ? ` ${i18n.t('powerScore.cappedAt', { max: scoreMaxTotal })}` : ''}</span>
+								</span>
+							) : (
+								<span>{rawSignalsSum}{rawSignalsSum > scoreMaxTotal ? ` ${i18n.t('powerScore.cappedAt', { max: scoreMaxTotal })}` : ''}</span>
+							)}
 						</div>
-						{isDisabled
-							? <span className='powerscore-signal-value text-muted'>—</span>
-							: <span className='powerscore-signal-value'>{val}<span className='powerscore-signal-max'>/{sig.max}</span></span>
-						}
-					</div>
-				);
-			})}
-			<div className='powerscore-breakdown-row powerscore-breakdown-row-subtotal'>
-				<span className='d-flex align-items-center gap-1'>
-					{i18n.t('powerScore.signalsTotal')}
-					{isSignalNormalized && <SettingTooltipIcon text={i18n.t('powerScore.tooltipSignalsNormalized')} />}
-				</span>
-				{isSignalNormalized ? (
-					<span className='d-flex align-items-center gap-1'>
-						<span className='powerscore-subtotal-raw'>{rawSignalsSum}</span>
-						<span>→</span>
-						<span>{signalsSubtotal}{(signalsSubtotal ?? 0) > scoreMaxTotal ? ` ${i18n.t('powerScore.cappedAt', { max: scoreMaxTotal })}` : ''}</span>
-					</span>
-				) : (
-					<span>{rawSignalsSum}{rawSignalsSum > scoreMaxTotal ? ` ${i18n.t('powerScore.cappedAt', { max: scoreMaxTotal })}` : ''}</span>
+						{isSignalNormalized && (
+							<div className='powerscore-breakdown-note'>
+								{i18n.t('powerScore.signalsNormalizedNote')}
+							</div>
+						)}
+					</>
 				)}
-			</div>
-			{isSignalNormalized && (
-				<div className='powerscore-breakdown-note'>
-					{i18n.t('powerScore.signalsNormalizedNote')}
+			>
+				<div className='powerscore-signal-list'>
+					{signalRows.map(row => {
+						const color = isModeSignalId(row.id) ? signalPresentation[row.id].color : unknownFactorColor;
+						const pct = !row.disabled && row.max > 0 ? Math.min((row.points / row.max) * 100, 100) : 0;
+						const label = signalLabel(row.id);
+						return (
+							<div key={row.id} className={`powerscore-signal-row${row.disabled ? ' opacity-50' : ''}`}>
+								<span className='powerscore-signal-dot' style={{ backgroundColor: row.disabled ? '#6c757d' : color }} />
+								<span className='powerscore-signal-name'>{label}</span>
+								{row.disabled
+									? <span className='powerscore-signal-off-badge'>{i18n.t('powerScore.signalOff')}</span>
+									: isModeSignalId(row.id)
+										? <SettingTooltipIcon text={i18n.t(signalPresentation[row.id].tooltipKey)} label={label} />
+										: <span />
+								}
+								<div className='progress powerscore-signal-progress'>
+									<div
+										className='progress-bar'
+										role='progressbar'
+										aria-label={label}
+										style={{ width: `${pct}%`, backgroundColor: color }}
+										aria-valuenow={row.points}
+										aria-valuemin={0}
+										aria-valuemax={row.max}
+									/>
+								</div>
+								{row.disabled
+									? <span className='powerscore-signal-value fg-secondary'>—</span>
+									: <span className='powerscore-signal-value'>{row.points}<span className='powerscore-signal-max'>/{row.max}</span></span>
+								}
+							</div>
+						);
+					})}
 				</div>
+			</BreakdownSection>
+			{showsGeneral && (
+				<BreakdownSection
+					id='general'
+					heading={i18n.t('powerScore.generalHeading')}
+					total={(
+						<div className='powerscore-breakdown-row powerscore-breakdown-row-subtotal'>
+							<span>{i18n.t('powerScore.generalTotal')}</span>
+							<span>{signed(generalTotal)}</span>
+						</div>
+					)}
+				>
+					{showsBreak && (
+						<div className='powerscore-breakdown-row powerscore-breakdown-row-penalty'>
+							<span className='d-flex align-items-center gap-1'>
+								<FactorIcon icon={penaltyPresentation.commercialBreak.icon} color={penaltyPresentation.commercialBreak.color} />
+								{i18n.t('powerScore.breakPenalty')}
+								<SettingTooltipIcon text={i18n.t('powerScore.tooltipBreakPenalty')} label={i18n.t('powerScore.breakPenalty')} />
+							</span>
+							<span className='powerscore-breakdown-value' style={{ color: penaltyPresentation.commercialBreak.ink }}>
+								{signed(-breakPenalty)}
+							</span>
+						</div>
+					)}
+					{variance !== 0 && (
+						<div className='powerscore-breakdown-row'>
+							<span className='d-flex align-items-center gap-1'>
+								<FactorIcon icon={penaltyPresentation.volatility.icon} color={penaltyPresentation.volatility.color} />
+								{variance > 0 ? i18n.t('powerScore.volatilityBoost') : i18n.t('powerScore.volatilityPenalty')}
+								<SettingTooltipIcon text={i18n.t('powerScore.tooltipVolatility')} label={i18n.t('powerScore.volatility')} />
+							</span>
+							<span className='powerscore-breakdown-value' style={{ color: penaltyPresentation.volatility.ink }}>
+								{signed(variance)}
+							</span>
+						</div>
+					)}
+					{generalBoosts.map(renderBoost)}
+				</BreakdownSection>
 			)}
-			{clockBased && (
-				<div className='powerscore-breakdown-row powerscore-breakdown-row-penalty'>
-					<span className='d-flex align-items-center gap-1'>
-						<FactorIcon factor='clockStall' />
-						{i18n.t('powerScore.clockStallPenalty')}
-						<SettingTooltipIcon text={i18n.t('powerScore.tooltipClockStallPenalty')} />
-					</span>
-					<span style={{ color: stallPenalty > 0 ? boostPenaltyMeta.clockStall.color : undefined }}>
-						{stallPenalty > 0 ? `-${stallPenalty}` : '0'}
-					</span>
-				</div>
+			{sportBoosts.length > 0 && (
+				<BreakdownSection
+					id='sport'
+					heading={i18n.t('powerScore.sportHeading', { sport: sportLabel })}
+					total={(
+						<div className='powerscore-breakdown-row powerscore-breakdown-row-subtotal'>
+							<span>{i18n.t('powerScore.sportTotal', { sport: sportLabel })}</span>
+							<span>{signed(sumOf(sportBoosts))}</span>
+						</div>
+					)}
+				>
+					{sportBoosts.map(renderBoost)}
+				</BreakdownSection>
 			)}
-			{hasWinProbVariance && (
+			{showsClassicRow && (
 				<div className='powerscore-breakdown-row'>
 					<span className='d-flex align-items-center gap-1'>
-						<FactorIcon factor='volatility' />
-						{variance > 0
-							? i18n.t('powerScore.volatilityBoost')
-							: variance < 0
-								? i18n.t('powerScore.volatilityPenalty')
-								: i18n.t('powerScore.volatility')}
-						<SettingTooltipIcon text={i18n.t('powerScore.tooltipVolatility')} />
+						<FactorIcon icon='layers-half' color={unknownFactorColor} />
+						{i18n.t('powerScore.blendClassic')}
+						<SettingTooltipIcon text={i18n.t(blendTooltipKey)} label={i18n.t('powerScore.blendClassic')} />
 					</span>
-					<span style={{ color: variance > 0 ? boostPenaltyMeta.volatility.color : variance < 0 ? boostPenaltyMeta.clockStall.color : undefined }}>
-						{variance > 0 ? `+${variance}` : variance < 0 ? `${variance}` : '0'}
+					<span className='powerscore-breakdown-value'>{classicRowValue}</span>
+				</div>
+			)}
+			{blend && blend.kind !== 'floor' && mode && (
+				<div className='powerscore-breakdown-row'>
+					<span className='d-flex align-items-center gap-1'>
+						<FactorIcon icon='layers-half' color={unknownFactorColor} />
+						{`${i18n.t(mode.nameKey)} × ${blendPercent}%`}
+					</span>
+					<span className='powerscore-breakdown-value'>
+						{blend.kind === 'boost' ? `+${Math.round(blend.ownTotal * blend.weight)}` : `${blend.ownTotal} × ${blendPercent}%`}
 					</span>
 				</div>
 			)}
-			<div className='powerscore-breakdown-row'>
-				<span className='d-flex align-items-center gap-1'>
-					<FactorIcon factor='favorite' />
-					{i18n.t('powerScore.favoriteBoost')}
-					<SettingTooltipIcon text={i18n.t('powerScore.tooltipFavoriteBoost')} />
-				</span>
-				<span style={{ color: favoriteBonus > 0 ? boostPenaltyMeta.favorite.color : undefined }}>{favoriteBonus > 0 ? `+${favoriteBonus}` : '0'}</span>
-			</div>
-			{favoriteBonus > 0 && <div className='powerscore-breakdown-note'>{i18n.t('powerScore.favoriteTeamsInMatchup', favoriteTeamCount)}</div>}
-			<div className='powerscore-breakdown-row'>
-				<span className='d-flex align-items-center gap-1'>
-					<FactorIcon factor='gameBoost' />
-					{i18n.t('powerScore.gameBoost')}
-					<SettingTooltipIcon text={i18n.t('powerScore.tooltipGameBoost')} />
-				</span>
-				<span style={{ color: currentBoost > 0 ? boostPenaltyMeta.gameBoost.color : undefined }}>{currentBoost > 0 ? `+${currentBoost}` : '0'}</span>
-			</div>
-			<div className='powerscore-breakdown-row'>
-				<span className='d-flex align-items-center gap-1'>
-					<FactorIcon factor='scoringOpp' />
-					{i18n.t('powerScore.scoringOpportunity')}
-					<SettingTooltipIcon text={i18n.t('powerScore.tooltipScoringOpportunity')} />
-				</span>
-				<span style={{ color: scoringOpportunityBoost > 0 ? boostPenaltyMeta.scoringOpp.color : undefined }}>{scoringOpportunityBoost > 0 ? `+${scoringOpportunityBoost}` : '0'}</span>
-			</div>
-			<div className='powerscore-breakdown-row'>
-				<span className='d-flex align-items-center gap-1'>
-					<FactorIcon factor='postseason' />
-					{i18n.t('powerScore.postseasonBoost')}
-					{postseasonLabel && <span className='powerscore-breakdown-qualifier'>· {postseasonLabel}</span>}
-					<SettingTooltipIcon text={i18n.t('powerScore.tooltipPostseasonBoost')} />
-				</span>
-				<span style={{ color: postseasonBoost > 0 ? boostPenaltyMeta.postseason.color : undefined }}>{postseasonBoost > 0 ? `+${postseasonBoost}` : '0'}</span>
-			</div>
+			{rivalry && rivalryLabel && (
+				<>
+					<div className='powerscore-breakdown-row'>
+						<span className='d-flex align-items-center gap-1'>
+							<FactorIcon icon={penaltyPresentation.rivals.icon} color={penaltyPresentation.rivals.color} />
+							{rivalryLabel}
+							<SettingTooltipIcon text={i18n.t('powerScore.tooltipRivals')} label={rivalryLabel} />
+						</span>
+						<span className='powerscore-breakdown-value'>{`${rivalry.before} → ${rivalry.after}`}</span>
+					</div>
+					{rivalry.blownLead && <div className='powerscore-breakdown-note'>{i18n.t('powerScore.rivalBlownLead')}</div>}
+				</>
+			)}
 			<div className='powerscore-breakdown-row powerscore-breakdown-row-total'><span>{i18n.t('powerScore.finalPowerScore')}</span><span>{totalLabel}</span></div>
 			{reason && <div className='powerscore-breakdown-reason'>{reason}</div>}
 		</section>

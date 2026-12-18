@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import './_screenshot.scss';
+import guideShot from '../../../../extension/marketing/img/demo-guide.png';
+---
+<!doctype html>
+<html lang='en' data-bs-theme='dark'>
+<head>
+	<meta charset='UTF-8' />
+	<meta name='robots' content='noindex' />
+	<title>Screenshot 11 — Know When to Tune In.</title>
+</head>
+<body>
+	<div class='canvas'>
+		<h1 class='headline guide-headline'>Know When to Tune In<span class='dot'>.</span></h1>
+
+		<div class='stage' style='bottom:36px;'>
+			<Image
+				class='guide-frame'
+				src={guideShot}
+				alt='The Guide on rivalry Saturday, with the noon college football games live and the best time to watch marked'
+				widths={[920, 1840]}
+				sizes='920px'
+				loading='eager'
+			/>
+		</div>
+	</div>
+
+	<style>
+		.guide-headline {
+			font-size: 76px;
+		}
+
+		.guide-frame {
+			display: block;
+			width: 920px;
+			height: auto;
+			border-radius: 14px;
+			box-shadow:
+				0 0 0 1px rgba(255,255,255,0.1),
+				0 24px 80px rgba(0,0,0,0.7);
+		}
+	</style>
+</body>
+</html>

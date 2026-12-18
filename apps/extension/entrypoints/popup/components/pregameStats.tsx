@@ -1,9 +1,9 @@
 import { i18n } from '#i18n';
 import { Fragment } from 'react';
 import type { Game, ProbableStarter, Team, TeamLeader } from '@arenaswap/core/types';
-import Crest from '@arenaswap/ui/src/components/crest';
-import { readableInkOn, readableTeamInkOnCard, resolveTeamColorPair, teamRowWash } from '@arenaswap/ui/src/components/colorUtils';
-import { leaderLabelKey, playerInitials, starterHeadingKey } from './pregameLabels';
+import { readableTeamInkOnCard, resolveTeamColorPair, teamRowWash } from '@arenaswap/chromatic';
+import PlayerShot from './playerShot';
+import { leaderLabelKey, starterHeadingKey } from './pregameLabels';
 
 interface pregameStatsProps {
 	game: Game;
@@ -14,40 +14,10 @@ const starterStatusKeys = {
 	expected: 'detail.starterExpected',
 } as const;
 
-const isHex = (color: string): boolean => /^#[\da-fA-F]{6}$/.test(color);
-
-// The team colour lives on the disc, not on the placeholder. ESPN headshots are cut-outs with
-// transparent backgrounds, so the disc is what the player is standing on — and it has to survive
-// the placeholder being hidden the moment the image lands.
-//
-// Soccer sends a headshot for barely one leader in ten, so the initials are the common case there
-// rather than a rare failure. Crest already does the URL-keyed retry and the text fallback.
-const PlayerShot = ({ url, name, color, className }: {
-	url?: string;
-	name: string;
-	color: string;
-	className: string;
-}) => (
-	<span className={`gd-pregame-disc ${className}`} style={isHex(color) ? { background: color } : undefined}>
-		<Crest
-			logo={url}
-			abbreviation={playerInitials(name)}
-			className='gd-pregame-disc-crest'
-			// Transparent so the disc shows through, and the initials take whichever ink stays
-			// readable on it.
-			fallbackStyle={{ background: 'transparent', color: readableInkOn(color) }}
-			loading='lazy'
-		/>
-	</span>
-);
-
 const hasLabelledStats = (starter: ProbableStarter): boolean => (
 	starter.winLoss !== undefined || starter.era !== undefined
 );
 
-// "(3-1, 4.23)" says nothing about what either number is. The label goes under the value rather
-// than beside it: a box score puts the heading above its column, and two labelled pairs still fit
-// the half-card a starter gets.
 const StatPair = ({ value, label }: { value: string; label: string }) => (
 	<div className='gd-pregame-stat'>
 		<span className='gd-pregame-stat-value'>{value}</span>
@@ -55,9 +25,6 @@ const StatPair = ({ value, label }: { value: string; label: string }) => (
 	</div>
 );
 
-// Away left, home right, under the crests they belong to. A missing starter leaves its half empty
-// rather than re-centring the one we have: 14 of 98 upcoming games named only one side, and a lone
-// centred name reads as belonging to neither team.
 const StarterColumn = ({ starter, color }: { starter?: ProbableStarter; color: string }) => (
 	<div className='gd-pregame-starter'>
 		{starter && (
@@ -80,22 +47,15 @@ const StarterColumn = ({ starter, color }: { starter?: ProbableStarter; color: s
 	</div>
 );
 
-// Full width, one player per row. Football values run to 21 characters — "14/23, 141 YDS, 1 INT" —
-// against four for every other sport, and there is no half-width column that fits both. The name
-// takes the slack and the value keeps its own width, so a long name truncates before a stat does.
 const LeaderRow = ({ leader, team, color }: { leader?: TeamLeader; team: Team; color: string }) => {
 	if (!leader) return null;
 	return (
 		<div className='gd-pregame-leader-row' style={{ backgroundImage: teamRowWash(color) }}>
 			<PlayerShot url={leader.headshot} name={leader.player} color={color} className='gd-pregame-leader-shot' />
-			{/* Clamped for contrast: the raw colour is fine on the wash behind it and unreadable as
-			    9px text — a gold reaches 1.7:1 on this card. */}
 			<span className='gd-pregame-leader-team' style={{ color: readableTeamInkOnCard(color) }}>
 				{team.abbreviation}
 			</span>
-			<span className='gd-pregame-leader-player'>{leader.player}</span>
-			{/* Verbatim from ESPN. The football values carry their own English units and there is no
-			    version of "12 CAR, 68 YDS, 1 TD" we could assemble ourselves. */}
+			<span className='gd-pregame-leader-player' title={leader.player}>{leader.player}</span>
 			<span className='gd-pregame-leader-value'>{leader.value}</span>
 		</div>
 	);
@@ -106,7 +66,6 @@ const pregameStats = ({ game }: pregameStatsProps) => {
 	const homeStarter = game.homeTeam.probableStarter;
 	const hasStarter = awayStarter !== undefined || homeStarter !== undefined;
 
-	// One row per category either side has a leader in, in the order the away team's arrived.
 	const awayLeaders = game.awayTeam.leaders ?? [];
 	const homeLeaders = game.homeTeam.leaders ?? [];
 	const categories = [...new Set([...awayLeaders, ...homeLeaders].map(l => l.category))];

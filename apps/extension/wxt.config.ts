@@ -1,15 +1,20 @@
 import { defineConfig } from 'wxt';
-import pkg from '../../package.json';
-import sassOptions from '@arenaswap/ui/src/sassOptions';
+import pkg from './package.json';
+import bootstrapTokenPrefix from '@arenaswap/ui/src/bootstrapTokenPrefix';
+import { bossCommandName, bossSuggestedKey } from './utils/bossMode';
+import createBuildStamp from './utils/buildStamp';
+import { copyrightLine } from '../../packages/core/src/copyright';
 
-const year = new Date().getFullYear();
+// Quirk: Multiview strips the headers that stop a site being framed, inside its own tab. AMO's policy
+// forbids relaxing them at all, so the Firefox build has no Multiview.
+const multiviewPermissions = (browser: string): string[] => (
+	browser === 'firefox' ? [] : ['declarativeNetRequestWithHostAccess', 'scripting']
+);
+
+const buildStamp = createBuildStamp();
 const version = pkg.version;
-const banner = `/*! ArenaSwap v${version} Copyright (c) ${year} Ryan Mullin, Lattice & Company, and Contributors. All rights reserved. */`;
+const banner = `/*! ArenaSwap v${version} ${copyrightLine} */`;
 
-// Coverage instrumentation for the e2e build only. `build:e2e` writes to .output/e2e, which is
-// gitignored and never zipped, and the environment variable is set by the coverage script
-// alone — so `wxt build`, `build:firefox` and `build:edge` produce the same bytes they always
-// have. vite-plugin-istanbul ships ESM only and this config is loaded as CommonJS.
 const istanbulPlugins = async () => {
 	if (process.env.ARENASWAP_COVERAGE_TARGET !== 'e2e') return [];
 	const { default: istanbul } = await import('vite-plugin-istanbul');
@@ -18,19 +23,36 @@ const istanbulPlugins = async () => {
 
 export default defineConfig({
 	modules: ['@wxt-dev/module-react', '@wxt-dev/i18n/module'],
-	// Cypress serves a build directory over HTTP for the whole length of an e2e run, and `wxt zip`
-	// wipes and rewrites `.output/chrome-mv3` as part of its own build. Turbo schedules those two
-	// tasks in parallel, so they raced and left the served directory half-written. The e2e build
-	// takes this override to claim a directory nothing else writes.
 	outDir: process.env.WXT_OUT_DIR ?? '.output',
-	// dist/ is gitignored build output from the retired zip-builds scripts, so a stale copy on one
-	// machine would otherwise be swept into the sources archive an AMO reviewer downloads. marketing/
-	// is store screenshots and promo tiles — ~7MB of the archive, and nothing to do with building.
-	// coverage/ and cypress/screenshots/ are gitignored test output, ~10MB between them.
 	zip: {
-		excludeSources: ['dist/**', 'marketing/**', 'coverage/**', 'cypress/screenshots/**'],
+		sourcesRoot: '../..',
+		includeSources: [
+			'package.json',
+			'package-lock.json',
+			'turbo.json',
+			'tsconfig.base.json',
+			'apps/extension/**',
+			'packages/core/**',
+			'packages/sideline/**',
+			'packages/ui/**',
+			'packages/chromatic/**',
+			'packages/powerscore/**',
+			'apps/docs/package.json',
+			'apps/film/package.json',
+			'packages/powerscore-tools/package.json',
+		],
+		excludeSources: [
+			'apps/extension/.output/**',
+			'**/dist/**',
+			'**/coverage/**',
+			'apps/extension/marketing/**',
+			'**/cypress/screenshots/**',
+		],
 	},
 	vite: async () => ({
+		define: {
+			__ARENASWAP_BUILD__: JSON.stringify(buildStamp),
+		},
 		plugins: [
 			...(await istanbulPlugins()),
 			{
@@ -47,14 +69,12 @@ export default defineConfig({
 		build: {
 			target: 'es2023',
 		},
-		// Silences Bootstrap 5.3's Sass deprecation warnings, and only for as long as Bootstrap
-		// is the one emitting them. See packages/ui/src/sassOptions.ts.
 		css: {
-			preprocessorOptions: {
-				scss: sassOptions,
+			postcss: {
+				plugins: [bootstrapTokenPrefix],
 			},
 		},
-		// Firefox MV3 dev server: serve responses uncompressed. Compressed responses trip
+		// Quirk: Firefox MV3 dev server: serve responses uncompressed. Compressed responses trip
 		// NS_ERROR_CORRUPTED_CONTENT when loaded from an extension page.
 		server: {
 			headers: {
@@ -62,11 +82,12 @@ export default defineConfig({
 			},
 		},
 	}),
-	// Array.prototype.toSorted is Chrome/Edge 110+ and Firefox 115+, and browser.storage.session is
+	// Quirk: Array.prototype.toSorted is Chrome/Edge 110+ and Firefox 115+, and browser.storage.session is
 	// Firefox 115+ as well. Neither is polyfilled — build.target down-levels syntax, not built-ins —
-	// so these floors have to exclude the browsers the popup would crash on open.
+	// so these floors have to exclude the browsers the popup would crash on open. Firefox's is 121, the first
+	// to count an extension API call as activity, which the background's keepalive relies on (utils/keepAwake.ts).
 	manifest: ({ browser }) => ({
-		// The two strings a browser shows in its own extension list, and the two the stores put at
+		// Quirk: The two strings a browser shows in its own extension list, and the two the stores put at
 		// the top of a listing, so they are the ones worth having in the reader's language. Both
 		// resolve out of locales/<lang>.json — @wxt-dev/i18n flattens that file into the _locales
 		// each browser expects, and a top-level key comes through under its own name. Anything
@@ -77,19 +98,30 @@ export default defineConfig({
 		name: '__MSG_extName__',
 		default_locale: 'en',
 		description: '__MSG_extDescription__',
-		// Chrome-only key: AMO's linter flags it as an unknown property, and Firefox's floor is
+		// Quirk: Chrome-only key: AMO's linter flags it as an unknown property, and Firefox's floor is
 		// carried by strict_min_version below.
 		...(browser === 'firefox' ? {} : { minimum_chrome_version: '110' }),
 		browser_specific_settings: {
 			gecko: {
 				id: 'arenaswap@hiteacheryouare.github.io',
-				strict_min_version: '115.0',
+				strict_min_version: '121.0',
 				data_collection_permissions: {
 					required: ['none'],
 				},
 			},
 		},
-		permissions: ['tabs', 'storage', 'notifications'],
+		permissions: ['tabs', 'storage', 'notifications', 'alarms', ...multiviewPermissions(browser)],
+		...(browser === 'firefox' ? {} : {
+			optional_host_permissions: ['<all_urls>'],
+			optional_permissions: ['webNavigation'],
+		}),
+		// Quirk: `commands` needs no entry in `permissions`.
+		commands: {
+			[bossCommandName]: {
+				suggested_key: { default: bossSuggestedKey },
+				description: '__MSG_bossCommandDescription__',
+			},
+		},
 		host_permissions: [
 			'https://site.api.espn.com/*',
 			'https://a.espncdn.com/*',
@@ -102,7 +134,7 @@ export default defineConfig({
 			128: 'icon/128.png',
 		},
 		content_security_policy: {
-			extension_pages: "script-src 'self'; object-src 'self'; img-src 'self' https://a.espncdn.com data:;",
+			extension_pages: "script-src 'self'; object-src 'self'; img-src 'self' https: data:;",
 		},
 	}),
 });

@@ -1,0 +1,75 @@
+---
+import { findLocale, locales, localePath, stripLocale } from '../i18n/locales';
+import { currentLocale, useTranslations } from '../i18n/ui';
+
+interface Props {
+	variant?: 'dropdown' | 'list';
+	hasLocalizedUrls?: boolean;
+}
+
+const { variant = 'dropdown', hasLocalizedUrls = true } = Astro.props;
+
+const locale = currentLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const path = hasLocalizedUrls ? stripLocale(Astro.url.pathname) : '';
+const current = findLocale(locale);
+
+const entries = locales.map(entry => ({
+	code: entry.code,
+	label: entry.label,
+	flag: entry.flag,
+	href: localePath(entry.code, path),
+	isCurrent: entry.code === locale,
+}));
+---
+{variant === 'dropdown' ? (
+	<div class='lang-switch'>
+		<button
+			class='lang-switch-trigger'
+			type='button'
+			data-bs-toggle='menu'
+			data-bs-display='static'
+			data-bs-placement='bottom-end'
+			aria-expanded='false'
+			aria-label={t('nav.chooseLanguage')}
+		>
+			<span class='lang-switch-flag' aria-hidden='true'>{current.flag}</span>
+			<span class='lang-switch-current'>{current.shortLabel}</span>
+			<i class='bi bi-chevron-down lang-switch-caret' aria-hidden='true'></i>
+		</button>
+		<div class='menu lang-switch-menu'>
+			{!hasLocalizedUrls && (
+				<>
+					<p class='lang-switch-note'>{t('nav.englishOnly')}</p>
+					<hr class='menu-divider' />
+				</>
+			)}
+			{entries.map(entry => (
+				<a
+					class:list={['menu-item', entry.isCurrent && 'active']}
+					href={entry.href}
+					hreflang={entry.code}
+					lang={entry.code}
+					aria-current={entry.isCurrent ? 'true' : undefined}
+				><span class='lang-switch-flag' aria-hidden='true'>{entry.flag}</span>{entry.label}</a>
+			))}
+		</div>
+	</div>
+) : (
+	<div class='lang-switch-list'>
+		<p class='lang-switch-heading'>{t('nav.language')}</p>
+		<ul>
+			{entries.map(entry => (
+				<li>
+					<a
+						href={entry.href}
+						hreflang={entry.code}
+						lang={entry.code}
+						aria-current={entry.isCurrent ? 'true' : undefined}
+					><span class='lang-switch-flag' aria-hidden='true'>{entry.flag}</span>{entry.label}</a>
+				</li>
+			))}
+		</ul>
+		{!hasLocalizedUrls && <p class='lang-switch-note'>{t('nav.englishOnly')}</p>}
+	</div>
+)}

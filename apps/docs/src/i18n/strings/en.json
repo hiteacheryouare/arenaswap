@@ -1,38 +1,79 @@
 {
 	"meta": {
-		"homeTitle": "ArenaSwap — Never miss the moment.",
+		"homeTitle": "ArenaSwap: Auto-Switch to the Most Exciting Live Game",
 		"homeDescription": "ArenaSwap watches every live game across {leagues} leagues and switches your browser tab to the most exciting one. Free, no account, no tracking.",
-		"faqTitle": "FAQ — ArenaSwap",
+		"faqTitle": "FAQ | ArenaSwap",
 		"faqDescription": "How ArenaSwap switches tabs, which leagues and streaming services it works with, what PowerScore measures, and what it does with your data.",
-		"powerscoreTitle": "PowerScore package — ArenaSwap",
+		"aboutTitle": "About | ArenaSwap",
+		"aboutDescription": "Why we built ArenaSwap, what we believe and where we're taking it. Free, with no account and no ads, from fans who watch with it every game.",
+		"powerscoreTitle": "PowerScore package | ArenaSwap",
 		"powerscoreDescription": "PowerScore turns any live game into a 0 to 100 excitement score. Install it from npm, read how the five signals work, and watch it score tonight's games live.",
-		"legalTitle": "Legal notices — ArenaSwap",
+		"legalTitle": "Legal notices | ArenaSwap",
 		"legalDescription": "The ArenaSwap privacy notice, license disclosures, footage attribution and disclaimers.",
-		"privacyTitle": "Privacy — ArenaSwap",
+		"privacyTitle": "Privacy | ArenaSwap",
 		"privacyDescription": "The ArenaSwap privacy notice: the preferences the extension retains, the information it transmits, the browser permissions it requests, and the treatment of this website.",
-		"termsTitle": "Disclaimers — ArenaSwap",
+		"termsTitle": "Disclaimers | ArenaSwap",
 		"termsDescription": "ArenaSwap disclaims affiliation with ESPN and with every league named, provides its software without warranty, and relies upon data it does not control.",
-		"creditsTitle": "Credits — ArenaSwap",
+		"creditsTitle": "Credits | ArenaSwap",
 		"creditsDescription": "Attribution for the game footage appearing on the ArenaSwap homepage, together with the ownership of the scores, league marks and team crests displayed.",
-		"licensesTitle": "Licenses — ArenaSwap",
+		"licensesTitle": "Licenses | ArenaSwap",
 		"licensesDescription": "ArenaSwap is distributed under the ISC License. The open-source software and typefaces upon which it depends are listed here with the license each carries.",
-		"notFoundTitle": "404 — ArenaSwap",
+		"notFoundTitle": "404 | ArenaSwap",
 		"notFoundDescription": "That page isn't on the schedule. Head back to ArenaSwap.",
-		"releaseFeedTitle": "ArenaSwap release notes"
+		"releaseFeedTitle": "ArenaSwap release notes",
+		"compareTitle": "Compare ArenaSwap to Multiview and RedZone | ArenaSwap",
+		"compareDescription": "ArenaSwap next to YouTube TV Multiview, NFL RedZone, Apple TV and DirecTV multiview, and flipping tabs by hand: what each does and where each one wins."
 	},
 	"nav": {
 		"home": "Home",
+		"about": "About",
 		"powerscore": "PowerScore",
 		"docs": "Docs",
 		"releases": "Releases",
 		"faq": "FAQ",
 		"legal": "Legal notices",
 		"openMenu": "Open menu",
+		"menu": "Menu",
+		"skipToContent": "Skip to content",
 		"language": "Language",
 		"chooseLanguage": "Choose a language",
+		"themeLabel": "Theme: {mode}",
 		"englishOnly": "This page is only available in English.",
 		"untranslatedHeading": "This page has not been translated yet.",
 		"untranslatedBody": "The documentation and release notes are written in English. Everything else on the site is available in your language."
+	},
+	"reading": {
+		"docsHeading": "Documentation.",
+		"docsMetaTitle": "ArenaSwap documentation",
+		"docsMetaDescription": "Guides for watching several games at once with ArenaSwap, and the developer reference for the PowerScore package that decides which game wins.",
+		"docsSectionMetaTitle": "{heading} | ArenaSwap documentation",
+		"docsSectionHeading": "{heading}.",
+		"docsNavLabel": "Documentation",
+		"docsBeingWritten": "Being written.",
+		"commonQuestions": "Common questions",
+		"nearbyArticles": "Nearby articles",
+		"releasesHeading": "Release Notes.",
+		"releasesMetaTitle": "Release notes | ArenaSwap",
+		"releasesMetaDescription": "What shipped in each version of ArenaSwap, and what it means if you're using it.",
+		"releasesRss": "Subscribe by RSS",
+		"releasesEmpty": "Nothing published yet.",
+		"releaseVersion": "Version {version}",
+		"backToReleases": "Back to release notes",
+		"inThisRelease": "In this release",
+		"onThisPage": "On this page",
+		"otherReleases": "Other releases",
+		"sections": {
+			"extension": {
+				"title": "The extension",
+				"heading": "Using ArenaSwap",
+				"description": "Installing ArenaSwap, assigning tabs to games, tuning when it switches, and Standby Stream."
+			},
+			"powerscore": {
+				"title": "PowerScore",
+				"heading": "The PowerScore package",
+				"description": "How a game gets scored. The five signals, the boosts, the penalties and the types."
+			}
+		}
 	},
 	"install": {
 		"addTo": "Add to {browser}",
@@ -41,6 +82,7 @@
 	"footer": {
 		"tagline": "Built by sports fans, for sports fans.",
 		"product": "Product",
+		"compare": "Compare",
 		"documentation": "Documentation",
 		"powerscorePackage": "PowerScore package",
 		"releaseNotes": "Release notes",
@@ -54,7 +96,7 @@
 		"firefoxAddons": "Firefox Add-ons",
 		"edgeAddons": "Edge Add-ons",
 		"iscLicense": "ISC License",
-		"disclaimer": "Not affiliated with or endorsed by ESPN, the NFL, NBA, NHL, MLB, MLS, or any other league tracked by this extension.",
+		"disclaimer": "Not affiliated with or endorsed by the NFL, NBA, NHL, MLB, MLS, or any other league tracked by this extension.",
 		"legalNotices": "Legal notices",
 		"madeWith": "Made with ❤️ in Philadelphia & Boston by {name}"
 	},
@@ -68,42 +110,49 @@
 	},
 	"home": {
 		"hero": {
-			"titleLine1": "Never miss",
-			"titleLine2": "the moment.",
-			"lede": "ArenaSwap watches every live game across {leagues} leagues and automatically switches your browser tab to the most exciting one, as fast as every 6 seconds.",
+			"titleLine1": "Never Miss",
+			"titleLine2": "the Moment.",
+			"lede": "ArenaSwap watches every live game across {leagues} leagues and switches your browser tab to the most exciting one, as often as every 12 seconds.",
 			"teamStrip": "Works with every team in {leagues} leagues. Yours included.",
 			"captionSwitched": "ArenaSwap moved you off {from} and onto {to}.",
 			"captionWatching": "You are watching {game}, the best game on the board.",
 			"replay": "Play the demo",
-			"tabLabel": "Tab {number}: {host}"
+			"tabLabel": "Tab {number}: {host}",
+			"browserLabel": "A browser with three live games open and ArenaSwap running"
 		},
 		"tabs": {
-			"titleLine1": "Set it once.",
-			"titleLine2": "Watch everything.",
-			"copy": "Open your streams, assign them to games, walk away. ArenaSwap handles every switch from that point on.",
+			"titleLine1": "Set It Once.",
+			"titleLine2": "Watch Everything.",
 			"steps": [
 				{
 					"title": "Open your streams.",
-					"copy": "Pull up your games in separate browser tabs. Any streaming service that runs in a browser works with ArenaSwap."
+					"copy": "Pull up your games in separate browser tabs. Any stream that plays in a browser works."
 				},
 				{
 					"title": "Assign each tab.",
-					"copy": "Open the extension, find each game in the list, and link it to the right tab with a single dropdown."
+					"copy": "Pick each game from the list and link it to its tab with one dropdown."
 				},
 				{
 					"title": "The best game finds you.",
-					"copy": "ArenaSwap scores every live game and switches to the most exciting one automatically. You just watch."
+					"copy": "Walk away. ArenaSwap moves you to the most exciting game and mutes the rest."
 				}
 			]
 		},
 		"charts": {
-			"title": "See why. Every time.",
-			"copy": "Five signals add up to every score. Open any game and the breakdown is there, along with the PowerScore trend, the score history and the margin chart."
+			"title": "See Why. Every Time.",
+			"copy": "Five signals add up to every PowerScore. Open any game for the full breakdown, the trend and the margin chart."
+		},
+		"multiview": {
+			"title": "Can't Pick? Watch Them All.",
+			"copy": "When two or more of your games get exciting at once, Multiview splits the screen between them.",
+			"browsers": "On Chrome and Edge.",
+			"label": "Multiview with four exciting games on one screen, and the sound on the biggest one.",
+			"soundOn": "Sound on"
 		},
 		"leagues": {
-			"titleLine1": "If it's live,",
-			"titleLine2": "it's covered.",
-			"copy": "{sports} sports. Every level of play. ArenaSwap monitors them all at once. Turn off the ones you do not watch and it stops tracking them.",
+			"titleLine1": "If It's Live,",
+			"titleLine2": "It's Covered.",
+			"copy": "{sports} sports and every level of play, from the NBA to the Premier League to the Olympics. Turn off the ones you skip.",
 			"numerals": [
 				"No",
 				"One",
@@ -116,38 +165,97 @@
 				"Eight",
 				"Nine",
 				"Ten"
-			]
+			],
+			"seeAll": "See all {count} leagues",
+			"listTitle": "All {count} Leagues",
+			"close": "Close"
 		},
 		"settings": {
-			"title": "Tuned in to you.",
-			"copy": "Sensitivity too high? Slow it down. Love your team but want the best game? Add a bonus. Going on a beer run? Standby Stream keeps something on screen. ArenaSwap works however you need it to.",
+			"title": "Tuned In to You.",
+			"copy": "Decide how picky ArenaSwap is, then let it do the flipping.",
 			"items": [
 				{
 					"name": "Sensitivity (1–{levels})",
-					"copy": "How large a score gap needs to be before ArenaSwap switches."
+					"copy": "How big a score gap has to be before ArenaSwap switches."
 				},
 				{
 					"name": "Switch cooldown",
-					"copy": "Minimum time between switches. Stops rapid tab-flipping."
+					"copy": "The least time between switches, so you never get flipped mid-possession."
 				},
 				{
 					"name": "Switch delay",
-					"copy": "Waits before switching, for when your stream runs behind the data."
+					"copy": "Waits before switching when your stream runs behind the live score."
 				},
 				{
-					"name": "Favorite team bonus",
+					"name": "Favorite team boost",
 					"copy": "Extra points for any game your teams are playing in."
 				},
 				{
-					"name": "Standby Stream",
-					"copy": "When every live game goes quiet, ArenaSwap parks you on a fallback tab you pick."
+					"name": "Game boost",
+					"copy": "Raise any game's PowerScore by hand to keep it on screen."
 				},
 				{
-					"name": "Game boost",
-					"copy": "Raise any game's PowerScore by hand to keep it on screen longer."
+					"name": "Switch notifications",
+					"copy": "A browser notification each time ArenaSwap moves you."
 				}
 			],
 			"levelOf": "Level {level} of {levels}"
+		},
+		"standby": {
+			"title": "Nothing Exciting? We've Got You Covered.",
+			"copy": "Point your Standby Stream at a highlight show, a pregame show or a whip-around channel, and ArenaSwap takes you there for commercials, halftime and blowouts, then back when a game heats up.",
+			"browserLabel": "A browser with three games and a highlight show open, and ArenaSwap running",
+			"tabTitle": "Highlights",
+			"captionWatching": "You are watching {game}.",
+			"captionCommercial": "Every game is on commercial. ArenaSwap moved you from {game} to {tab}.",
+			"captionHalftime": "Every game is at halftime. ArenaSwap moved you from {game} to {tab}.",
+			"captionBlowout": "Every game is a blowout. ArenaSwap moved you from {game} to {tab}.",
+			"captionBack": "{game} is heating up. ArenaSwap moved you from {tab} back to {game}.",
+			"ads": {
+				"betting": {
+					"label": "A fake ad for a loud, over-the-top betting website.",
+					"card1": "SIGN UP NOW!!!",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "FREE* BONUS* EVERYTHING*",
+					"fine": "*Free means billed monthly. Bonus means a sticker. Everything excludes everything. Void where gravity applies. Odds are a feeling. Your first bet is our second bet. By reading this you owe us a goat. Terms subject to the terms of these terms."
+				},
+				"tickets": {
+					"label": "A fake ad for a scalper holding up hand-lettered cardboard signs outside a stadium minutes before the game starts.",
+					"card1": "Need tix?",
+					"card2": "Real ones. Probably.",
+					"card3": "Game starts in 5. Price going up.",
+					"fine": "Cash only. No names."
+				},
+				"fluid": {
+					"label": "A fake ad for blinker fluid for heavy-duty pickup trucks.",
+					"card1": "Slow blinker?",
+					"card2": "TORQUE-ALL HD",
+					"card3": "Blinker fluid for trucks the size of feelings.",
+					"fine": "Heavy duty. Very heavy."
+				}
+			}
+		},
+		"free": {
+			"title": "Free. Private. Open.",
+			"items": [
+				{
+					"title": "Nothing to sign up for.",
+					"copy": "No account, no login, no ads."
+				},
+				{
+					"title": "Your settings stay yours.",
+					"copy": "No tracking. What you watch never leaves your browser."
+				},
+				{
+					"title": "We have nothing to hide.",
+					"copy": "ArenaSwap is free and open source. Read every line {link}."
+				}
+			],
+			"githubLink": "on GitHub"
+		},
+		"closing": {
+			"title": "Tonight's Best Game Is Waiting.",
+			"copy": "Add ArenaSwap, open your streams, and let the best game find you."
 		}
 	},
 	"faq": {
@@ -155,6 +263,10 @@
 		"lede": "If something is not here, {link}",
 		"ledeLink": "open an issue",
 		"items": [
+			{
+				"q": "Wait, what are you selling me?",
+				"a": "Nothing. ArenaSwap is free, shows no ads and collects no data, so there's nothing to sell. We built it because we're sports fans who watch too many games at once, and we wanted it to exist. That's the whole business plan."
+			},
 			{
 				"q": "What leagues does ArenaSwap support?",
 				"a": "{leagues} leagues across six sports. Basketball: NBA, WNBA, NCAA Basketball, NCAA Women's Basketball and both Olympic tournaments. Football: NFL, NCAA Football and the UFL. Hockey: NHL, NCAA Men's Hockey and both Olympic tournaments. Baseball and softball: MLB, NCAA Baseball, NCAA Softball, the World Baseball Classic and Olympic Baseball. Soccer: the Premier League, La Liga, Bundesliga, Serie A, Liga MX, MLS, NWSL, the Champions League, the Europa League, both FIFA World Cups and both Olympic tournaments."
@@ -165,11 +277,11 @@
 			},
 			{
 				"q": "Do I need an account or a subscription?",
-				"a": "No. ArenaSwap is free, has no account, and collects nothing. It runs entirely in your browser and reads public scores from ESPN. Nothing about what you watch is sent anywhere."
+				"a": "No. ArenaSwap is free, has no account, and collects nothing. It reads public scores and runs entirely in your browser. Nothing about what you watch is sent anywhere."
 			},
 			{
 				"q": "Will it work with my streaming service?",
-				"a": "Any stream that plays in a browser tab works, because ArenaSwap switches and mutes tabs rather than integrating with a service. That covers ESPN+, Peacock, Paramount+, YouTube TV, Hulu Live, Fubo and the free league streams. It cannot help with a native app or a set-top box."
+				"a": "Any stream that plays in a browser tab works, because ArenaSwap switches and mutes tabs rather than integrating with a service. That covers Peacock, Paramount+, Prime Video, YouTube TV, Hulu Live, Fubo and the free league streams. It cannot help with a native app or a set-top box."
 			},
 			{
 				"q": "How does PowerScore work?",
@@ -181,7 +293,7 @@
 			},
 			{
 				"q": "What happens when every game is boring?",
-				"a": "Turn on Standby Stream and pick a tab. When nothing you are tracking clears the threshold, ArenaSwap parks you there instead of leaving you on whichever game is least bad."
+				"a": "Turn on Standby Stream and pick a tab. When nothing you are tracking clears the threshold, ArenaSwap switches to it instead of leaving you on whichever game is least bad."
 			},
 			{
 				"q": "Is the source available?",
@@ -189,9 +301,118 @@
 			}
 		]
 	},
+	"compare": {
+		"title": "How ArenaSwap Compares.",
+		"lede": "There are a few ways to follow more than one game at a time: the multiview features on YouTube TV, Apple TV and DirecTV, NFL RedZone, or flipping between streams yourself. Here's what each one does well, including where ArenaSwap isn't the answer.",
+		"tableLabel": "ArenaSwap compared with other ways to watch several games",
+		"yes": "Yes",
+		"no": "No",
+		"products": {
+			"arenaswap": "ArenaSwap",
+			"youtubeTv": "YouTube TV Multiview",
+			"redZone": "NFL RedZone",
+			"appleTv": "Apple TV multiview",
+			"directv": "DirecTV Multiview",
+			"diy": "Doing it yourself"
+		},
+		"groups": {
+			"watching": {
+				"title": "Which Game Is on Your Screen.",
+				"note": "ArenaSwap picks the game for you in {leagues} leagues, any day there's one on. RedZone does the same job with a producer and a host, which we can't match, but only for the NFL on Sunday afternoons."
+			},
+			"subscriptions": {
+				"title": "What You Already Pay For.",
+				"note": "Most of the others stay inside one service or package. ArenaSwap moves between the streams you already have, so there's nothing new to subscribe to."
+			},
+			"preferences": {
+				"title": "The Teams You Care About.",
+				"note": "You tell ArenaSwap who to look out for: your teams, your rivals, how eager it is to switch and which college divisions and conferences count."
+			},
+			"where": {
+				"title": "Cost and Where It Works.",
+				"note": "ArenaSwap is free and open source, and it runs in Chrome, Firefox and Edge on a computer. If you watch on a TV, the others are the ones built for the couch."
+			}
+		},
+		"rows": {
+			"autoSwitch": "Switches to the most exciting game on its own",
+			"rates": "Rates how exciting each game is",
+			"sports": "Covers more than one sport",
+			"whenever": "Works any day games are on",
+			"splitScreen": "Several games on one screen",
+			"backup": "Backup stream when nothing is exciting",
+			"host": "A live host talks you through it",
+			"existing": "Uses the services you already pay for",
+			"mixServices": "Mixes games from different services",
+			"noNewSubscription": "No new subscription",
+			"favorites": "Favors your teams",
+			"rivals": "Lets you pick rivals to root against",
+			"tuning": "You set how often it switches",
+			"collegeDivisions": "You pick college divisions and conferences",
+			"free": "Free",
+			"openSource": "Open source",
+			"browser": "Works in your computer's browser",
+			"tv": "Works on your TV"
+		},
+		"notes": {
+			"producerPicks": "A producer picks",
+			"leagueCount": "{leagues} leagues",
+			"nflOnly": "NFL only",
+			"oneSportPerScreen": "One sport per grid",
+			"nflSundays": "NFL Sunday afternoons",
+			"upToEight": "Up to 8",
+			"upToFour": "Up to 4",
+			"studioShow": "Big Inning, optional",
+			"ownChannels": "Its own channels",
+			"ownGames": "Apple's games only",
+			"suggestions": "Suggested picks",
+			"notAnApp": "Not an app",
+			"appleTvOnly": "Apple TV 4K",
+			"plugIn": "Plug in your computer"
+		}
+	},
+	"about": {
+		"hero": {
+			"title": "The Best Game Should Find You.",
+			"lede": "ArenaSwap watches every live game in your leagues and puts the best one in front of you."
+		},
+		"problem": {
+			"title": "Watching More Than One Game Shouldn't Be a Job.",
+			"copy1": "For too long, a big night of sports online meant doing the switching yourself. Four tabs open, one unmuted, your hand on the mouse, always a click behind the buzzer. Some fans went further and built multi-screen setups that look like a security command center.",
+			"copy2": "Football Sundays have had a channel for this for years. The web never got one for every sport, every night.",
+			"demoLabel": "A browser with four games open in four tabs. The sound jumps from tab to tab, and the cursor always gets there a moment too late.",
+			"kicker": "So we built one."
+		},
+		"values": {
+			"title": "What We Believe.",
+			"smallStuffTitle": "We sweat the small stuff.",
+			"smallStuffCopy": "ArenaSwap is built by sports fans who obsess over the little things that make a game fun. Your team scores? Confetti goes up in its colors. Playing on Christmas Day? We brought the decorations. Snowing at the stadium? It's snowing in ArenaSwap too. And somewhere in Settings there's a temperature scale older than Fahrenheit, just for fun.",
+			"smallStuffDemo": "The game screen for a Christmas Day final, {away} {awayScore}, {home} {homeScore}, with a stocking hung for each team under a garland. The winner's stocking is full of treats. The loser's has coal.",
+			"funTitle": "Sports are supposed to be fun.",
+			"funCopy": "We aren't saving lives here. We're finding you a better game, so we have fun doing it.",
+			"funAnother": "Show another loading line",
+			"watchTitle": "We use it too.",
+			"watchCopy": "We use ArenaSwap every time we watch sports. If something isn't good enough on our couch, it isn't good enough for yours.",
+			"freeTitle": "Free, with nothing to hide.",
+			"freeCopy": "Cable and streaming are expensive enough. The last thing you need is a subscription for switching between your subscriptions. ArenaSwap is free, with no account and no ads. And frankly, we don't want to know which games you watch. Not even the Cowboys' next NFC Championship Game, whenever that turns up. Your settings stay in your browser, and every line of code is public {link}.",
+			"githubLink": "on GitHub"
+		},
+		"goals": {
+			"title": "Where We're Headed.",
+			"bestTitle": "The best way to watch sports on the web.",
+			"bestCopy": "Multiview, Standby Stream and the Guide are a start. We want ArenaSwap to be the only thing you need open on game night.",
+			"bestDemo": "Multiview gives the big box and the sound to the best game, and the whole screen when it's the only one worth watching.",
+			"sportsTitle": "Every sport, every night.",
+			"sportsCopy": "{leagues} leagues today. We'll keep adding them until there's always something worth watching, whatever time it is where you live.",
+			"everyoneTitle": "For everyone.",
+			"everyoneCopy": "ArenaSwap is translated into {languages} languages today, and we'll keep adding more for sports fans around the world. Because sports are for everyone.",
+			"stakesTitle": "Knowing what's at stake.",
+			"stakesCopy": "PowerScore already knows a Game 7 from a Game 2, and that a no-hitter in the eighth beats most tied games. We want it to understand every reason a game matters."
+		},
+		"closingTitle": "Because Sports Are Worth Watching."
+	},
 	"notFound": {
-		"title": "This one isn't on the schedule.",
-		"sub": "The page you're after was traded, retired, or never suited up in the first place.",
+		"title": "This One Isn't on the Schedule.",
+		"sub": "The page you're after was traded, retired, or never suited up.",
 		"requested": "Requested",
 		"backHome": "Back home",
 		"readReleases": "Read the release notes"
@@ -217,24 +438,31 @@
 		"privacy": {
 			"title": "Privacy.",
 			"updated": "Last updated {date}",
-			"updatedDate": "August 19, 2026",
+			"updatedDate": "December 12, 2026",
 			"retainsHeading": "Information the extension retains",
-			"retains1": "The extension retains the preferences you set. These comprise the leagues you follow, the teams you have marked as favorites, your sensitivity, cooldown and switch delay settings, your Standby Stream threshold, and the manner in which the score is composed. Your browser holds these preferences as it holds your bookmarks, and may accordingly make them available to you on any other computer at which you are signed in to the same browser profile.",
-			"retains2": "All other information belongs to the browsing session in which it arises and is discarded when that session ends. This comprises the tabs you have assigned to particular games, the tab you have designated as your Standby Stream, any manual adjustment you have applied to a game, and the recent scoring history from which the charts are drawn.",
+			"retains1": "The extension retains the preferences you set. These comprise the leagues you follow, the teams you have marked as favorites or as rivals, the players on your Fantasy roster, the address of the decoy page you have chosen, the name of the profile in use, and the remainder of your settings, from your sensitivity and cooldown to your Standby Stream, Multiview and display preferences. Your browser holds these preferences as it holds your bookmarks, and may accordingly make them available to you on any other computer at which you are signed in to the same browser profile.",
+			"retainsLocal": "Some information is kept on this computer alone and is never synchronized: any profiles other than the one in use, your progress through the extension's introductions and prompts, whether demonstration mode is on, copies of team crests, league marks, league schedules, team colors and college conference lists, and the times at which recent games ended. This information remains until you remove the extension.",
+			"retains2": "Everything else belongs to the browsing session in which it arises and is discarded when that session ends. This comprises the tabs you have assigned to particular games, the tab you have designated as your Standby Stream, the Multiview tab and the games shown in it, the tabs the extension has muted, the tab suggestions you have dismissed, any manual adjustment you have applied to a game, and the recent scoring history from which the charts are drawn.",
+			"retainsExport": "Where you export your settings, the extension writes them to a file that your browser saves as it saves any other download, and sends them nowhere else. Where you later import that file, its contents are read on this computer alone.",
 			"retains3": "The extension does not retain your name, your address, an account, a contact detail or any other particular by which you may be identified. No such particular is requested of you at any point.",
 			"transmitsHeading": "Information the extension transmits",
-			"transmits1": "The extension communicates with two hosts, both of them operated by ESPN, and it is capable of reaching no others:",
-			"transmitsHost1": "for scores, schedules, game clocks, odds and win probabilities.",
+			"transmits1": "The extension communicates with three hosts, all of them operated by ESPN, and requests information from no others:",
+			"transmitsHost1": "for scores, schedules, game clocks, odds, win probabilities, standings, box scores, team lists and the player search on your Fantasy roster.",
 			"transmitsHost2": "for team crests and league marks.",
+			"transmitsHost3": "for the situation of a game in progress, details of the players on your Fantasy roster, and the lists of college conferences.",
 			"transmits2": "These are ordinary requests for information that ESPN publishes openly. ESPN therefore receives your network address and a record of the league scoreboards requested, precisely as it would were you to visit its website yourself. The extension attaches to those requests no identifier, no account and no personal information whatever. Where you disable a league in Settings, the extension ceases to request that league at all.",
 			"permissionsHeading": "Browser permissions",
-			"permissions1": "The extension requests three permissions of your browser, and each is exercised only for the purpose stated:",
+			"permissions1": "The extension requests four permissions of your browser, and each is exercised only for the purpose stated. In Chrome and Edge it also holds the permissions Multiview requires, which are described below:",
 			"permissionTabsName": "Tabs.",
-			"permissionTabs": "To present the tabs you have open, so that you may assign games to them, and to switch, mute and unmute those tabs. This permission conveys the list of tabs and nothing further. No part of the extension runs within the pages you visit.",
+			"permissionTabs": "To present the tabs you have open, so that you may assign games to them; to switch, mute and unmute those tabs; to open and close the tabs the extension itself manages, such as Multiview and your decoy page; and, where you have asked it to, to close the tab of a game that has finished. This permission conveys the list of tabs and nothing further. Outside Multiview, no part of the extension runs within the pages you visit.",
 			"permissionStorageName": "Storage.",
 			"permissionStorage": "To retain the preferences described above.",
 			"permissionNotificationsName": "Notifications.",
 			"permissionNotifications": "To inform you that a switch has occurred. Your browser composes and displays each notification, and nothing leaves your computer in the process.",
+			"permissionAlarmsName": "Alarms.",
+			"permissionAlarms": "To wake the extension at the time of its next scheduled check while no game is about to begin.",
+			"multiviewHeading": "Multiview",
+			"multiview1": "Multiview is available in Chrome and Edge only, and is off until you turn it on. For it, the extension holds two further permissions from installation, Scripting and Declarative Net Request, which it does not exercise until Multiview is on. When you turn Multiview on, your browser asks you to grant the extension access to every website, together with the Web Navigation permission. The extension exercises that access only within its own Multiview tab: it opens there, side by side, the pages you have assigned to games, removes for the frames in that tab alone the instructions that would prevent those pages being shown in frames, and runs within each frame a small script that observes whether its video is playing, so that it may mute and unmute it. It reads nothing else from those pages, and nothing leaves your computer. Where you decline, Multiview remains off.",
 			"websiteHeading": "This website",
 			"website1": "This website sets no cookies, employs no analytics and carries no tracking of any description, and requests your consent to nothing because there is nothing to consent to. It is hosted by GitHub Pages, and GitHub records requests made to its servers in the ordinary course of providing that hosting. The typefaces are served from this website rather than from any third party.",
 			"website2": "Two features of this website do communicate with ESPN from your browser. The demonstration screens request team crests from {host}, and the {link} scores games in progress and therefore requests live scoreboards for so long as you leave it open.",
@@ -293,18 +521,25 @@
 	},
 	"powerscore": {
 		"heroName": "PowerScore.",
-		"heroTaglinePrefix": "The score behind every ",
-		"heroTaglineSuffix": " score.",
-		"heroRestingToken": "score",
+		"heroTaglinePrefix": "The Score Behind Every ",
+		"heroTaglineSuffix": " Score.",
+		"heroRestingToken": "Score",
 		"heroRestingSuffix": ".",
-		"heroSub": "PowerScore turns any live game into an excitement score from 0 to 100, updated as the game moves. It is the same engine ArenaSwap uses to pick what you watch next, and it installs on its own.",
+		"heroSub": "PowerScore rates any live game from 0 to 100 for how exciting it is, and keeps up as the game moves. Install it from npm and score games in your own project.",
 		"viewOnNpm": "View on npm",
 		"sourceOnGithub": "Source on GitHub",
-		"installHeading": "Install in one command",
-		"copy": "Copy",
-		"copied": "Copied",
-		"signalsHeading": "What goes into the number",
-		"signalsSub": "Five signals stack into a score from 0 to {max}. Their ceilings add up to more than {max} on purpose and the total is capped, so a close game climbs high and a blowout stays low. A higher score means more drama right now.",
+		"whatHeading": "What PowerScore Does.",
+		"whatCopy": "It reads a live game and tells you how worth watching it is right now, and why.",
+		"whatReads": "It reads",
+		"whatScore": "The score",
+		"whatScoreValue": "{away} {awayScore}, {home} {homeScore}",
+		"whatClock": "The clock",
+		"whatClockValue": "4th quarter, {clock} left",
+		"whatTrail": "How it got there",
+		"whatGivesBack": "It gives back",
+		"whatClose": "ArenaSwap scores every live game in your leagues this way, as often as every {seconds} seconds, and puts your tab on the highest one.",
+		"signalsHeading": "What Goes Into the Number.",
+		"signalsSub": "Five signals stack into a score from 0 to {max}. A close game climbs, a blowout stays low.",
 		"signalMax": "{max} max",
 		"signals": [
 			{
@@ -328,38 +563,200 @@
 				"copy": "A trailing team clawing back raises the score."
 			}
 		],
-		"liveHeading": "Live PowerScores",
+		"modesHeading": "Pick What Exciting Means.",
+		"modesCopy": "Switch modes in Settings.",
+		"modesMatchup": "{away} at {home}",
+		"modesFantasyNote": "With {player} on your roster.",
+		"boostsHeading": "Big Moments Get Extra Points.",
+		"boostGroups": [
+			{
+				"sport": "Football",
+				"boosts": [
+					{
+						"name": "Two-minute drill",
+						"copy": "Tied or down one score, driving late in the half."
+					},
+					{
+						"name": "Red zone",
+						"copy": "A drive inside the 20 in a close game. Fourth down counts the most."
+					}
+				]
+			},
+			{
+				"sport": "Baseball and softball",
+				"boosts": [
+					{
+						"name": "No-hitter",
+						"copy": "A team without a hit from the 6th inning on (the 4th in softball)."
+					},
+					{
+						"name": "Go-ahead run on base",
+						"copy": "The go-ahead or tying run is on base. It counts for more in the late innings."
+					},
+					{
+						"name": "Runners on base",
+						"copy": "Every runner adds points, and the bases loaded adds the most."
+					}
+				]
+			},
+			{
+				"sport": "Hockey",
+				"boosts": [
+					{
+						"name": "Power play or pulled goalie",
+						"copy": "In a game within two goals, or an empty net in the last 4 minutes."
+					}
+				]
+			},
+			{
+				"sport": "Soccer",
+				"boosts": [
+					{
+						"name": "Red card",
+						"copy": "In a tied or one-goal game, for the next ten minutes."
+					}
+				]
+			},
+			{
+				"sport": "Every sport",
+				"boosts": [
+					{
+						"name": "Upset watch",
+						"copy": "The underdog ahead, tied or within one score past halfway."
+					},
+					{
+						"name": "Stakes",
+						"copy": "A series on the brink, two ranked teams, or a late-season race."
+					}
+				]
+			}
+		],
+		"deductionsHeading": "Points off",
+		"deductions": [
+			{
+				"name": "Commercial break",
+				"copy": "Up to {max} off while the game is in a commercial break."
+			},
+			{
+				"name": "Win probability",
+				"copy": "Up to {max} on when the odds have stayed near 50/50 or swung lately, up to {max} off when the game has gone quiet and one team is a lock."
+			}
+		],
+		"liveHeading": "Live PowerScores.",
 		"liveLoading": "Loading live PowerScores",
 		"liveError": "Unable to load live game data right now.",
 		"liveNow": "Live",
-		"machineHeading": "Watch it work.",
-		"machineSub": "ArenaSwap scores every live game as it happens — then puts your tab on the best one. Here's what that looks like.",
-		"machineWatch": "Watch",
-		"machineWatchCopy": "Every live game in every league you follow, at once.",
-		"machineScore": "Score",
-		"machineScoreCopy": "PowerScore rates how exciting each game is, live.",
-		"machineSwitch": "Switch",
-		"machineSwitchCopy": "Your tab jumps to the best game automatically.",
-		"liveLoadingCopy": "Pulling live games and computing PowerScore now.",
-		"liveEmptyTitle": "No live games right now",
-		"liveEmptyCopy": "When games go live, this section will auto-refresh and show real-time PowerScores across all supported leagues.",
-		"liveScoreBadge": "PowerScore {score} / 100",
-		"machineAlt": "ArenaSwap watching and scoring every live game",
-		"machineNowWatching": "Now watching",
-		"machineNowOn": "on {service}",
-		"machineCaptions": [
-			"It watches every live game across your leagues",
-			"And scores each one on how exciting it is, live",
-			"Open a game to see exactly why",
-			"Then your tab lands on the best one"
+		"liveEmptyTitle": "No Live Games Right Now.",
+		"devHeading": "Use It in Your Own Project.",
+		"devCopy": "PowerScore is free on npm. Give it the score, the clock and whatever else your feed knows, and it gives back a number from 0 to 100 with the reasons for it.",
+		"installTitle": "Install It.",
+		"packageManager": "Package manager",
+		"copy": "Copy",
+		"copied": "Copied",
+		"quickTitle": "Score a Game.",
+		"feedTitle": "Start With a Score and a Clock.",
+		"feedCopy": "That's enough for Closeness and Late-game. Each field below switches on more, and you can leave out any you don't have.",
+		"feedGive": "Give it",
+		"feedOn": "And this switches on",
+		"feedRows": [
+			{
+				"give": "The score, the clock and the period",
+				"on": "Closeness and Late-game"
+			},
+			{
+				"give": "A few score snapshots, oldest first",
+				"on": "Momentum, Lead changes and Comeback"
+			},
+			{
+				"give": "Win probability on each poll",
+				"on": "The ±5 win probability swing"
+			},
+			{
+				"give": "Down, distance, field position and possession",
+				"on": "Two-minute drill and red zone"
+			},
+			{
+				"give": "Runners, outs and hits",
+				"on": "Runners on base, go-ahead run and the no-hitter"
+			},
+			{
+				"give": "Power plays and empty nets",
+				"on": "Hockey's scoring chances"
+			},
+			{
+				"give": "Red cards",
+				"on": "The red card boost"
+			},
+			{
+				"give": "The pregame line",
+				"on": "Upset watch"
+			},
+			{
+				"give": "Your fantasy roster",
+				"on": "Fantasy mode"
+			}
 		],
-		"machineSignals": [
-			"Closeness",
-			"Late-game pressure",
-			"Momentum",
-			"Lead changes",
-			"Comeback"
+		"ownFeedTitle": "Bring Your Own Feed.",
+		"ownFeedCopy": "A league it's never heard of gets its sport's defaults. If your league's periods run differently, pass them in with the call.",
+		"docsLinks": [
+			{
+				"title": "Score your first game",
+				"copy": "Install and score one game in a few lines."
+			},
+			{
+				"title": "Score a game from live data",
+				"copy": "Map your feed onto a game and keep history across polls."
+			},
+			{
+				"title": "API reference",
+				"copy": "Every function and constant the package exports."
+			}
 		]
+	},
+	"docDemos": {
+		"popup": "The ArenaSwap popup listing three live games by PowerScore: Boston at New York, tied 100–100 with 2:10 left (85), Philadelphia at Pittsburgh, tied 2–2 in the third period (76), and Chelsea leading Arsenal 2–1 in the 78th minute (63).",
+		"popupTabs": "The ArenaSwap popup listing three live games by PowerScore, each with the tab it plays in: Boston at New York, tied 100–100 with 2:10 left (85), Philadelphia at Pittsburgh, tied 2–2 in the third period (76), and Chelsea leading Arsenal 2–1 in the 78th minute (63).",
+		"liveCard": "A live game card: Boston Celtics at New York Knicks, tied 100–100 with 2:10 left in the fourth quarter, PowerScore 85 of 100.",
+		"liveCardFavorite": "A live game card: Boston Celtics at New York Knicks, tied 100–100 with 2:10 left in the fourth quarter, PowerScore 85 of 100, with the Celtics starred as a favorite.",
+		"liveCardTab": "A live game card: Boston Celtics at New York Knicks, tied 100–100 with 2:10 left in the fourth quarter, PowerScore 85 of 100, assigned to the tab Boston at New York.",
+		"liveCardFavoriteTab": "A live game card: Boston Celtics at New York Knicks, tied 100–100 with 2:10 left in the fourth quarter, PowerScore 85 of 100, with the Celtics starred as a favorite, assigned to the tab Boston at New York.",
+		"upcomingCard": "An upcoming game card: Kansas City Chiefs at Buffalo Bills, Sunday at 4:25 PM at Highmark Stadium.",
+		"finalCard": "A final game card: Ohio State 27, Michigan 24, at Ohio Stadium.",
+		"charts": "Four charts from a game's details: PowerScore over time, the score over time, win probability, and each signal's share of the PowerScore.",
+		"breakdown": "A {heading}: {closeness} 38 of 42, {lateGame} 31 of 38, {momentum} 8 of 38, {leadChanges} 5 of 18 and {comeback} 3 of 20 make a signals total of 85. A 5-point {gameBoost} brings the {final} to 90 of 100. {reason}.",
+		"gameBoost": "The {heading} field on a game's details, set to {points} points.",
+		"suggestBanner": "The {title} banner at the top of the popup, with a {action} button and a close button.",
+		"guide": "The Guide at 9:40 PM: a timeline from 7 PM to midnight with NBA, NHL and NCAA Basketball games as bars, a line at the current time, and the best time to watch shaded from 9:15 to 10:15.",
+		"browserTabs": "A browser with three game tabs open. Boston at New York is the active tab and playing sound; the other two are muted.",
+		"notification": "A notification reading: {title}. {message}",
+		"sliderSensitivity": "The {label} slider at its default, {value}.",
+		"sliderCooldown": "The {label} slider at its default, 45 seconds.",
+		"sliderDelay": "The {label} slider at its default, {value}.",
+		"toggleOn": "The {label} switch in Settings, turned on.",
+		"toggleOff": "The {label} switch in Settings, turned off.",
+		"modes": "The {section} picker open on {classic}, listing {classic}, {blowouts}, {fantasy} and {custom}.",
+		"multiview": "A Multiview tab with four games in a 2×2 grid. Boston at New York, top left, is outlined and has the sound.",
+		"standby": "A browser on a Standby Stream tab called {tab}, with two muted game tabs beside it, and the popup line: {line}",
+		"profiles": "The {section} list in Settings with two profiles, {current} in use and its menu open on {rename} and {export}, above the {new} and {backup} buttons.",
+		"backup": "The backup tab with a file loaded: {addAsNew} or {replace}, and what the file would change. One more league, the same favorite teams, and the scoring mode going from {from} to {to}.",
+		"bossButton": "The boss button shortcut, Alt + Shift + X, and the decoy spreadsheet tab it opens, with the game tabs muted.",
+		"notificationNow": "now",
+		"profileWeeknights": "Weeknights",
+		"profileFantasySunday": "Fantasy Sunday",
+		"standbyTab": "Highlights",
+		"decoyTab": "Q3 forecast",
+		"decoyRegion": "Region",
+		"decoyQuarter": "Q{quarter}",
+		"decoyRegions": [
+			"Northeast",
+			"Midwest",
+			"South",
+			"West"
+		]
+	},
+	"docPhotos": {
+		"multiviewFour": "A Multiview tab with four college basketball games. Ole Miss at Virginia Tech has the big box on the left and the sound. Duke at Florida, Syracuse at Oklahoma and Texas at Louisville are stacked on the right.",
+		"multiviewFive": "A Multiview tab with five college basketball games. Wake Forest at LSU has the big box, top left, and the sound. Ole Miss at Virginia Tech and Duke at Florida are stacked on the right, and Syracuse at Oklahoma and Texas at Louisville sit along the bottom."
 	},
 	"ui": {
 		"gameCard": {
@@ -378,6 +775,17 @@
 			"topOfInning": "Top of inning",
 			"bottomOfInning": "Bottom of inning",
 			"shootout": "PENS {away}–{home}",
+			"periodQuarter": "Q{count}",
+			"periodFirstHalf": "1H",
+			"periodSecondHalf": "2H",
+			"period": "P{count}",
+			"periodInning": "Inn {count}",
+			"periodOvertime": "OT",
+			"periodOvertimeNumbered": "{count}OT",
+			"periodExtraTimeFirst": "ET1",
+			"periodExtraTimeSecond": "ET2",
+			"periodShootout": "PENS",
+			"periodHockeyShootout": "SO",
 			"downDistanceAt": "{downDistance} at {fieldPosition}"
 		},
 		"field": {
@@ -391,31 +799,29 @@
 			"sectionOtherLiveGames": "Live Games",
 			"sectionUpNext": "Up Next",
 			"enableToggleLabel": "Enable auto-switching",
-			"onStandbyStream": "On standby stream, waiting for action"
+			"onStandbyStream": "On Standby Stream until something heats up"
 		},
 		"tabAssign": {
-			"placeholder": "— Assign a tab —"
+			"placeholder": "Assign a tab"
 		},
 		"detail": {
-			"chartPowerScoreTitle": "PowerScore over time",
-			"chartScoreTitle": "Game score over time",
-			"chartWinProbTitle": "Win probability",
-			"chartComponentsTitle": "PowerScore components over time"
+			"chartPowerScoreTitle": "PowerScore Over Time",
+			"chartScoreTitle": "Game Score Over Time",
+			"chartWinProbTitle": "Win Probability",
+			"chartComponentsTitle": "PowerScore Components Over Time"
 		},
 		"setup": {
 			"groupSwitching": "Switching",
-			"groupSwitchingDesc": "How eager ArenaSwap is to move you to a better game.",
 			"groupScoring": "Scoring",
-			"groupScoringDesc": "Which signals feed a PowerScore, and what earns bonus points.",
 			"groupLeagues": "Leagues",
-			"groupLeaguesDesc": "Which leagues get tracked, and the order they appear in.",
 			"groupDisplay": "Display",
-			"groupDisplayDesc": "What shows up on the main screen.",
 			"groupStandby": "Standby Stream",
-			"groupStandbyDesc": "Where to park you when every game goes quiet.",
-			"groupDemo": "Demo mode",
-			"groupDemoDesc": "Scripted games, so you can watch a switch happen on demand.",
-			"switchNotifications": "Switch notifications"
+			"groupDemo": "Demo Mode",
+			"switchNotifications": "Switch notifications",
+			"theme": "Theme",
+			"themeLight": "Light",
+			"themeDark": "Dark",
+			"themeSystem": "Match my system"
 		},
 		"sensitivity": {
 			"label": "Switch sensitivity"
@@ -428,7 +834,7 @@
 			"off": "Off"
 		},
 		"favoriteTeamBonus": {
-			"label": "Favorite team bonus"
+			"label": "Favorite team boost"
 		},
 		"postseasonBoost": {
 			"label": "Postseason boost"
@@ -436,7 +842,21 @@
 		"bso": {
 			"balls": "B",
 			"strikes": "S",
-			"outs": "O"
+			"outs": "O",
+			"ballsSpoken": "1 ball | $1 balls",
+			"strikesSpoken": "1 strike | $1 strikes",
+			"outsSpoken": "1 out | $1 outs",
+			"countSpoken": "{balls}, {strikes}, {outs}"
+		},
+		"bases": {
+			"empty": "Bases empty",
+			"first": "Runner on first",
+			"second": "Runner on second",
+			"third": "Runner on third",
+			"firstSecond": "Runners on first and second",
+			"firstThird": "Runners on first and third",
+			"secondThird": "Runners on second and third",
+			"loaded": "Bases loaded"
 		}
 	}
 }

@@ -1,17 +1,18 @@
 ---
 import { leagueConfigs } from '@arenaswap/core/constants';
-import Shell from '../../layouts/Shell.astro';
-import HeroBand from '../../components/landing/HeroBand.astro';
-import TabsBand from '../../components/landing/TabsBand.astro';
-
-import ChartsBand from '../../components/landing/ChartsBand.astro';
-import LeaguesBand from '../../components/landing/LeaguesBand.astro';
-import SettingsBand from '../../components/landing/SettingsBand.astro';
+import Shell from '../../layouts/shell.astro';
+import HeroBand from '../../components/landing/heroBand.astro';
+import TabsBand from '../../components/landing/tabsBand.astro';
+import ChartsBand from '../../components/landing/chartsBand.astro';
+import MultiviewBand from '../../components/landing/multiviewBand.astro';
+import LeaguesBand from '../../components/landing/leaguesBand.astro';
+import SettingsBand from '../../components/landing/settingsBand.astro';
+import StandbyBand from '../../components/landing/standbyBand.astro';
+import FreeBand from '../../components/landing/freeBand.astro';
+import ClosingBand from '../../components/landing/closingBand.astro';
 import { localeRoutes } from '../../i18n/locales';
 import { useTranslations } from '../../i18n/ui';
 
-// One file, twelve pages. The rest parameter is empty for English, which keeps `/arenaswap/` on the
-// URL it has always had, and is the locale code for the other eleven.
 export const getStaticPaths = localeRoutes;
 
 const { locale } = Astro.props;
@@ -25,6 +26,10 @@ const t = useTranslations(locale);
 	<HeroBand />
 	<TabsBand />
 	<ChartsBand />
+	<MultiviewBand />
 	<LeaguesBand />
 	<SettingsBand />
+	<StandbyBand />
+	<FreeBand />
+	<ClosingBand />
 </Shell>

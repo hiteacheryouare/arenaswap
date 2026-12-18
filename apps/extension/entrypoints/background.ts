@@ -1,50 +1,77 @@
 import { i18n } from '#i18n';
 import { randomInRange } from '@porkyproductions/hat';
-import { fetchGamesWithLeagueLogos, fetchGameDurationMins, fetchTeamMonoLogos, fetchWinProbability, computePowerScore, hasMissedItsWindow, isWithinFinalRetention, computeScoringOpportunityBoost, isPlayFrozen, normalizePowerScoreResult, scoreMaxTotal, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, fetchNextScheduledStart, scoreboardRefreshMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, postseasonBoostShare } from '@arenaswap/core';
-import { computeStandbyStreamDecision } from '../utils/standbyStreamLogic';
+import { createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, liveScoreFor, toScoreSnapshot, clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId } from '@arenaswap/core';
+import { fetchGamesWithLeagueLogos, fetchGameDurationMins, fetchTeamMonoLogos, fetchWinProbability, fetchNextScheduledStart, scoreboardRefreshMs, createLiveExtras, fetchCompetitionSituation, fetchLeagueStandings, fetchesLeagueStandings } from '@arenaswap/sideline';
+import type { CommercialBreakEntry, HeldSwitch, PlayBreakSport, WinProbabilityReading } from '@arenaswap/core';
+import { describeDelayLeft, findDelayedGameLeft } from '../utils/delayNotice';
+import kickoffDelayMs from '../utils/kickoffPoll';
+import createKeepAwake from '../utils/keepAwake';
 import { gameEndRetentionMs, gameEndTimes, gameEndTimesKey, gamesNeedingDuration, pruneGameEndRecords, readGameEndRecords, recordGameEnds } from '../utils/gameEndTimes';
 import type { gameEndRecords } from '../utils/gameEndTimes';
-import { isMonoLogoCacheFresh, missingMonoLogoLeagues, monoLogoCacheKey } from '../utils/monoLogoCache';
+import { isMonoLogoCacheFresh, missingMonoLogoLeagues, monoLogoCacheKey, monoLogoCacheVersion, paintOnColorLogos } from '../utils/monoLogoCache';
+import { createCrestColors, crestColorCacheKey } from '../utils/crestColors';
 import {
 	finishedTabNoticeKey,
 	mergeFinishedTabNotice,
 	normalizeFinishedTabNotice,
 	resolveFinishedTabs,
 } from '../utils/finishedTabs';
-import { loadStoredUserPreferences } from '../utils/prefsStorage';
+import { loadConferenceDirectory } from '../utils/collegeConferences';
+import { bossCommandName, bossHushedKey, createBossMode } from '../utils/bossMode';
+import { createMultiview, isMultiviewBuild, leftMultiviewPage, multiviewFrameScriptId, multiviewFrameScriptPath, multiviewPagePath, multiviewPermissions, multiviewStateKey } from '../utils/multiview';
+import type { multiviewOutcome } from '../utils/multiview';
+import { loadStoredUserPreferences, persistStoredUserPreferences } from '../utils/prefsStorage';
+import { loadFantasyRoster } from '../utils/fantasyRosterStorage';
+import { activeProfileSyncKey, followSyncedProfile } from '../utils/profiles';
+import { capitalizeReason, speakReason } from '../utils/powerScoreReason';
+import { displayLocale } from '../utils/displayLocale';
+import type { guideSlateOutcome } from '../utils/slateMerge';
+import { guideSlateTtlMs, keepRefusedLeagues, resolveGuideSlate, resolveGuideSlateFailure, slateRefreshMs } from '../utils/slateMerge';
 import {
 	normalizeReviewPromptState,
 	recordSuccessfulReviewPromptSwitch,
 	reviewPromptStorageKey,
 } from '../utils/reviewPrompt';
 import {
-	applyDisabledSignals,
+	clampBoostPoints,
+	collegeFetchGroups,
 	createDefaultUserPreferences,
-	createFavoriteTeamKey,
+	filterCollegeGames,
 	guideMinUpcomingDays,
+	isCollegeLeagueId,
+	isFavoriteTeamGame,
+	isHomeFirst,
+	needsConferenceDirectory,
 	normalizeUserPreferences,
+	parseFavoriteTeamKey,
+	resolveCollegeFilter,
 	pollIntervalMs,
 	pollDormantMinMs,
 	pollDormantMaxMs,
+	pollHebetudinousHorizonMs,
 	pollMaxEagerMs,
-	historyWindowMs,
 	resolveLeagueLogoUrl,
-	sensitivityThresholds,
 	sportTypeConfigMap,
+	leagueConfigMap,
 } from '@arenaswap/core/constants';
+import type { GameProgressMap } from '@arenaswap/core';
 import type {
+	CollegeLeagueId,
+	ConferenceDirectory,
 	DebugState,
 	ExtensionMessage,
 	Game,
 	GuideSlate,
 	LeagueId,
-	PowerScoreResult,
+	LeagueLastGoodAt,
+	LiveScore,
 	PowerScoreSnapshot,
 	LeagueLogoMap,
 	TeamMonoLogoMap,
 	PowerScoreHistoryMap,
 	ScoreSnapshot,
 	ScoreHistoryMap,
+	SportType,
 	TabRegistration,
 	UserPreferences,
 } from '@arenaswap/core/types';
@@ -61,96 +88,26 @@ const recordSuccessfulSwitchForReviewPrompt = async (switchedAt: number) => {
 	}
 };
 
-// A stored switch time in the future reads as a cooldown that never elapses, which stops
-// switching altogether with nothing on screen to explain it. An NTP correction or a manual clock
-// change is enough to write one, and session storage carries it across every restart, so it is
-// sanitised on the way back in rather than trusted.
 const readStoredSwitchTime = (value: unknown, now: number): number => (
 	typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= now ? value : 0
 );
 
-const getFavoriteTeamCount = (game: Game, favoriteTeamIds: Set<string>): number => {
-	let count = 0;
-	const homeFavoriteTeamKey = createFavoriteTeamKey(game.league, game.homeTeam.id);
-	const awayFavoriteTeamKey = createFavoriteTeamKey(game.league, game.awayTeam.id);
-	if (favoriteTeamIds.has(homeFavoriteTeamKey)) count++;
-	if (favoriteTeamIds.has(awayFavoriteTeamKey)) count++;
-	return count;
-};
-
-const getHistoryWindowMsForGame = (game: Game): number => {
-	const sportConfig = sportTypeConfigMap[game.sportType] ?? sportTypeConfigMap.basketball;
-	return sportConfig.historyWindowMs ?? historyWindowMs;
-};
-
-// Backstop only — the thinning below is the real policy. Stops the arrays growing without bound if
-// polling ever runs faster than expected. A thinned football game is about 100 coarse samples plus
-// soccer's worst-case 200 inside its window, so this leaves headroom without letting a runaway loop
-// fill session storage.
-const maxSnapshotsPerGame = 400;
-
-// Snapshots older than the scorer's window are only ever drawn as a chart line, and a wrap screen
-// draws the whole game rather than the last few minutes of it — so the tail is thinned to this
-// spacing instead of being discarded. Two minutes puts about 100 samples across a football game's
-// first three hours, which is more than 300px of chart can resolve anyway.
-const coarseSampleIntervalMs = 120_000;
-
-// How long the guide will draw the slate the last wide fetch produced. Generous because the live
-// polls merge their answers into it, so what ages here is only the roster of games — a kickoff
-// being added to the day — rather than any score or clock on screen.
-const guideSlateTtlMs = 10 * 60 * 1000;
 const switchNotificationId = 'arenaswap-switch';
+const multiviewLeftNotificationId = 'arenaswap-multiview-left';
+const standingsRefreshMs = 30 * 60 * 1000;
+const blowoutSummaryIntervalMs = 180_000;
+const situationWaitMs = 2_000;
+const pollJitterAtSlowestBeatMs = 2_000;
+const retryJitterMs = 2_000;
 
-// Dropping the oldest snapshots would take the start of the game with them, and the start is the
-// end the chart gate measures from. So the cap is met by thinning the already-coarse tail further,
-// which costs resolution rather than span.
-const thinToCap = <T extends { timestamp: number }>(coarse: T[], recent: T[]): T[] => {
-	let kept = coarse;
-	while (kept.length + recent.length > maxSnapshotsPerGame && kept.length > 2) {
-		kept = kept.filter((_, index) => index % 2 === 0 || index === kept.length - 1);
-	}
-	return [...kept, ...recent].slice(-maxSnapshotsPerGame);
+const jitteredBeatMs = (beatMs: number, feedCacheMs: number) => {
+	const jitterMs = Math.round((beatMs / pollMaxEagerMs) * pollJitterAtSlowestBeatMs);
+	return Math.max(feedCacheMs, beatMs + randomInRange(-jitterMs, jitterMs));
 };
 
-// What the scorer sees, which is byte-identical to what the old single-window trim left behind.
-const recentSnapshots = <T extends { timestamp: number }>(snapshots: readonly T[], cutoff: number): T[] => {
-	const recent = snapshots.filter(snapshot => snapshot.timestamp >= cutoff);
-	return recent.length > 0 ? recent : snapshots.slice(-1);
-};
+const teamsInOrder = (game: Game) => isHomeFirst(game) ? [game.homeTeam, game.awayTeam] as const : [game.awayTeam, game.homeTeam] as const;
 
-// Everything inside the scorer's window is kept exactly as it arrived, because that is the slice
-// computePowerScore reads. Everything before it is thinned rather than dropped — but only when the
-// wrap screen it exists for is reachable at all. A finished game leaves the list entirely unless
-// Keep finished games is on, so with the setting off there is nothing to draw the tail on and this
-// is the plain window it has always been, at the storage cost it has always had. That matters
-// because both maps are written to session storage on every poll, and a busy Saturday is thirty
-// live games at once.
-const retainSnapshots = <T extends { timestamp: number }>(
-	snapshots: T[],
-	cutoff: number,
-	keepWholeGame: boolean,
-): T[] => {
-	if (!keepWholeGame) return recentSnapshots(snapshots, cutoff);
-	const coarse: T[] = [];
-	const recent: T[] = [];
-	for (const snapshot of snapshots) {
-		if (snapshot.timestamp >= cutoff) {
-			recent.push(snapshot);
-			continue;
-		}
-		const previous = coarse[coarse.length - 1];
-		if (!previous || snapshot.timestamp - previous.timestamp >= coarseSampleIntervalMs) coarse.push(snapshot);
-	}
-	// A game whose entire history predates the window still has to report a current value, and the
-	// thinning may not have kept its newest snapshot.
-	if (recent.length === 0) {
-		const newest = snapshots[snapshots.length - 1];
-		if (newest && coarse[coarse.length - 1] !== newest) coarse.push(newest);
-	}
-	return thinToCap(coarse, recent);
-};
-
-const capitalizeFirst = (s: string) => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const routMargin = (sportType: SportType) => sportTypeConfigMap[sportType]?.closenessMargins[2];
 
 const getOpenTabIds = async (): Promise<Set<number>> => {
 	const allTabs = await browser.tabs.query({});
@@ -161,9 +118,31 @@ const getOpenTabIds = async (): Promise<Set<number>> => {
 	);
 };
 
-// Activating a tab in a window behind this one changes nothing anyone can see. And a player in full
-// screen drops out of it once its tab stops being the active one; only a click can put the new
-// tab's player back, but the window needs none, so it goes back and the game still fills the screen.
+const getActiveTabId = async (): Promise<number | undefined> => {
+	const [activeTab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
+	return activeTab?.id;
+};
+
+interface tabSnapshot {
+	allTabs: Browser.tabs.Tab[];
+	activeTabId: number | undefined;
+}
+
+const readTabs = async (): Promise<tabSnapshot> => {
+	const [allTabs, activeTabId] = await Promise.all([browser.tabs.query({}), getActiveTabId()]);
+	return { allTabs, activeTabId };
+};
+
+const activeTabIdsOf = ({ allTabs, activeTabId }: tabSnapshot): Set<number> => new Set([
+	...allTabs.flatMap(tab => tab.active && tab.id !== undefined ? [tab.id] : []),
+	...(activeTabId === undefined ? [] : [activeTabId]),
+]);
+
+const tabIdsOf = (tabs: tabSnapshot): Set<number> => new Set(tabs.allTabs.flatMap(tab => tab.id === undefined ? [] : [tab.id]));
+
+// Quirk: A player in full screen drops out of it once its tab stops being the active one; only a
+// click can put the new tab's player back, but the window needs none, so it goes back and the game
+// still fills the screen.
 const bringWindowForward = async (windowId: number, watchedWindow: { id?: number; state?: string }) => {
 	if (windowId !== watchedWindow.id) await browser.windows.update(windowId, { focused: true });
 	if (watchedWindow.state !== 'fullscreen') return;
@@ -171,8 +150,6 @@ const bringWindowForward = async (windowId: number, watchedWindow: { id?: number
 	if (state !== 'fullscreen') await browser.windows.update(windowId, { state: 'fullscreen' });
 };
 
-// What the popup reads on its next open to say how many tabs were handed back while it was shut.
-// Accumulated rather than replaced, so a second wave of finals cannot erase the first.
 const recordFinishedTabNotice = async (freed: number, closed: number) => {
 	try {
 		const stored = await browser.storage.session.get({ [finishedTabNoticeKey]: null });
@@ -183,8 +160,6 @@ const recordFinishedTabNotice = async (freed: number, closed: number) => {
 	}
 };
 
-// The two lookups resolveFinishedTabs needs to tell a tab it can close from a tab whose window
-// would go with it.
 const describeOpenWindows = (allTabs: { id?: number; windowId?: number }[]) => {
 	const windowIdByTabId = new Map<number, number>();
 	const tabCountByWindowId = new Map<number, number>();
@@ -196,55 +171,52 @@ const describeOpenWindows = (allTabs: { id?: number; windowId?: number }[]) => {
 	return { windowIdByTabId, tabCountByWindowId };
 };
 
+const slateBeside = (onScreen: Game[], slate: Game[]): Game[] => {
+	const shownIds = new Set(onScreen.map(g => g.id));
+	return slate.filter(g => !shownIds.has(g.id) && !hasMissedItsWindow(g));
+};
+
 export default defineBackground(() => {
+	const workerStartedAt = Date.now();
 	let games: Game[] = [];
 	let upcomingGames: Game[] = [];
-	// Both lists exist for the same reason: the per-league polls below use the dateless scoreboard
-	// and replace a league's games wholesale, so anything the range fetch found that the dateless
-	// call cannot see has to be carried across each tick by hand.
 	let retainedFinalGames: Game[] = [];
-	/* The guide's own wider slate, from its own fetch — `refreshSlate` deliberately does not produce
-	   it, because reaching back far enough to cover the guide truncated the popup's future days
-	   against ESPN's server-side event cap. Held between opens rather than re-fetched on each one,
-	   and kept current by the per-league polls below, so the TTL only has to cover the set of games
-	   changing — a kickoff being added — and not the scores inside them.
-
-	   Separate from `games` rather than widening it: `afterFetch` scores off
-	   `games.filter(status === 'in')` and both the switch target and the poll cadence read that same
-	   array, so an extra entry there would change which game the extension switches to. */
+	let slateFetchedAt = 0;
 	let guideSlate: Game[] = [];
 	let guideSlateAt = 0;
+	let guideSlateHoldMs = guideSlateTtlMs;
+	let guideSlateRefused = false;
+	let guideRetryAfter = 0;
+	let guideSlateRequest: Promise<GuideSlate> | null = null;
 	let slateShedLeagues: LeagueId[] = [];
-	// When each finished game actually ended, so the guide can stop drawing it at its estimate.
+	const leagueLastGoodAt: LeagueLastGoodAt = {};
+	let gameProgress: GameProgressMap = {};
+	let stuckSince: Record<string, number> = {};
+	const switchableScores = (list: LiveScore[]): LiveScore[] => list.filter(score => stuckSince[score.gameId] === undefined);
 	let endRecords: gameEndRecords = {};
-	// Per worker rather than persisted: a final whose summary has no duration would otherwise cost a
-	// request on every guide open, and a new worker trying once more is cheap.
 	const durationRequested = new Set<string>();
-	let currentScores: PowerScoreResult[] = [];
+	let currentScores: LiveScore[] = [];
 	let leagueLogos: LeagueLogoMap = {};
-	// ESPN's white team marks, which only `/teams` carries — the scoreboard has a single logo per
-	// competitor and no variants. Held for the guide, which is the one surface that draws a crest per
-	// game on a dark bar. Backed by `storage.local` rather than by this worker's memory, which MV3
-	// discards about thirty seconds after the last event — see `monoLogoCache`.
 	let monoLogos: TeamMonoLogoMap = {};
 	let monoLogosLoaded = false;
-	// The in-flight fetch, held alongside its result. The guard on the result alone only closes
-	// after the await, so two guide tabs opened together both missed it and both ran the fetch —
-	// which is one `/teams?limit=1000` request per enabled league, so 62 requests where 31 would do.
 	let monoLogoRequest: { key: string; pending: Promise<TeamMonoLogoMap> } | null = null;
+	const monoLogoAsked = new Set<LeagueId>();
+
+	const loadStoredMonoLogos = async () => {
+		if (monoLogosLoaded) return;
+		try {
+			const stored = (await browser.storage.local.get(monoLogoCacheKey))[monoLogoCacheKey];
+			if (isMonoLogoCacheFresh(stored, Date.now())) monoLogos = { ...stored.logos, ...monoLogos };
+		} catch (err) {
+			logWarn('Failed to read the stored team mono logos.', err);
+		}
+		monoLogosLoaded = true;
+	};
 
 	const ensureMonoLogos = async (leagueIds: LeagueId[]): Promise<TeamMonoLogoMap> => {
-		if (!monoLogosLoaded) {
-			try {
-				const stored = (await browser.storage.local.get(monoLogoCacheKey))[monoLogoCacheKey];
-				if (isMonoLogoCacheFresh(stored, Date.now())) monoLogos = { ...stored.logos, ...monoLogos };
-			} catch (err) {
-				logWarn('Failed to read the stored team mono logos.', err);
-			}
-			monoLogosLoaded = true;
-		}
+		await loadStoredMonoLogos();
 
-		const missing = missingMonoLogoLeagues(monoLogos, leagueIds);
+		const missing = missingMonoLogoLeagues(monoLogos, leagueIds).filter(leagueId => !monoLogoAsked.has(leagueId));
 		if (missing.length === 0) return monoLogos;
 
 		const key = missing.toSorted().join(',');
@@ -252,18 +224,21 @@ export default defineBackground(() => {
 			monoLogoRequest = { key, pending: fetchTeamMonoLogos(missing) };
 		}
 		try {
-			monoLogos = { ...monoLogos, ...await monoLogoRequest.pending };
-			// Re-stamped on every write, so a league added months later does not inherit an expiry from
-			// the fetch that filled the other thirty.
-			await browser.storage.local.set({ [monoLogoCacheKey]: { fetchedAt: Date.now(), logos: monoLogos } });
+			const fetched = await monoLogoRequest.pending;
+			for (const leagueId of missing) monoLogoAsked.add(leagueId);
+			if (Object.keys(fetched).length === 0) return monoLogos;
+			monoLogos = { ...monoLogos, ...fetched };
+			await browser.storage.local.set({ [monoLogoCacheKey]: { version: monoLogoCacheVersion, fetchedAt: Date.now(), logos: monoLogos } });
 		} catch (err) {
-			// A miss costs the guide nothing but the tinted disc it drew before. Cleared rather than
-			// kept, so the next open retries instead of awaiting a promise that already rejected.
 			logWarn('Failed to fetch team mono logos.', err);
 			if (monoLogoRequest?.key === key) monoLogoRequest = null;
 		}
 		return monoLogos;
 	};
+	const crestColors = createCrestColors({
+		load: async () => (await browser.storage.local.get(crestColorCacheKey))[crestColorCacheKey],
+		save: stored => browser.storage.local.set({ [crestColorCacheKey]: stored }),
+	});
 	const storeEndRecords = (next: gameEndRecords) => {
 		endRecords = pruneGameEndRecords(next, Date.now());
 		void browser.storage.local.set({ [gameEndTimesKey]: endRecords }).catch(err => {
@@ -277,9 +252,6 @@ export default defineBackground(() => {
 		if (next) storeEndRecords(next);
 	};
 
-	// Baseball's summary says how long a game took, which covers the finals nobody saw end. Run after
-	// the slate has gone back rather than in front of it: a cold day of MLB finals is a dozen summary
-	// requests, and the guide can draw estimates while they land.
 	const fillMissingDurations = async (slateGames: Game[]) => {
 		const pending = gamesNeedingDuration(slateGames, endRecords).filter(game => !durationRequested.has(game.id));
 		if (pending.length === 0) return;
@@ -302,21 +274,18 @@ export default defineBackground(() => {
 		const next = { ...endRecords };
 		for (const { id, endedAt } of ended) next[id] = { ...next[id], endedAt };
 		storeEndRecords(next);
-		browser.runtime.sendMessage({ type: 'GUIDE_SLATE_UPDATED' }).catch(() => {});
+		browser.runtime.sendMessage({ type: 'GUIDE_SLATE_UPDATED' } satisfies ExtensionMessage).catch(() => {});
 	};
 
 	const history = new Map<string, ScoreSnapshot[]>();
 	const powerScoreHistory = new Map<string, PowerScoreSnapshot[]>();
-	const clockStallMap = new Map<string, { lastClock: number; stallCount: number }>();
+	const commercialBreaks = new Map<string, CommercialBreakEntry>();
 	let tabRegistry: TabRegistration[] = [];
 	let gameBoosts: Record<string, number> = {};
 	let demoMode = false;
 	let simulator: MockGameSimulator | null = null;
 	let prefs: UserPreferences = createDefaultUserPreferences();
 	let lastSwitchTime = 0;
-	// Session-backed like the rest of the switching state: MV3 tears the worker down whenever it
-	// idles, and a cooldown held only in this closure restarts at 0 on the next wake, handing back
-	// the free switch the user set the dial to prevent.
 	const setLastSwitchTime = (at: number): void => {
 		lastSwitchTime = at;
 		void browser.storage.session.set({ lastSwitchTime: at }).catch(err => {
@@ -324,35 +293,43 @@ export default defineBackground(() => {
 		});
 	};
 	const leagueTimers = new Map<string, ReturnType<typeof setTimeout>>();
+	const leagueWakeAt = new Map<LeagueId, number>();
+	const keepAwake = createKeepAwake({ beat: () => browser.runtime.getPlatformInfo(), alarms: browser.alarms });
+	const refreshKeepAwake = () => keepAwake(leagueWakeAt.size > 0 ? Math.min(...leagueWakeAt.values()) : null, demoMode);
+	const leagueFailureCounts = new Map<LeagueId, number>();
+	const leagueHealthyIntervalMs = new Map<LeagueId, number>();
 	const leagueNextIntervalMs = new Map<string, number>();
-	// Lives on the summary endpoint (one request per game) rather than the scoreboard, so it
-	// refreshes on its own slow cadence. Every PowerScore reader pulls from here, so the card,
-	// the detail screen and the switcher all agree on the same number.
-	const winProbHistory = new Map<string, number[]>();
+	const winProbHistory = new Map<string, WinProbabilityReading[]>();
+	const winProbTracker = createWinProbabilityTracker();
+	const liveExtras = createLiveExtras();
+	const summaryFetchedAt = new Map<string, number>();
+	const situationPlayIds = new Map<string, string>();
+	const summaryPlayIds = new Map<string, string>();
+	const standingsFetchedAt = new Map<LeagueId, number>();
 	let winProbTimer: ReturnType<typeof setTimeout> | null = null;
-	// Bumped on every stop so a sweep that is already in flight cannot reschedule itself.
 	let winProbGeneration = 0;
 	const pollModeTracker = createPollModeTracker();
 	let demoTimer: ReturnType<typeof setInterval> | null = null;
 	let inFlightRefresh: Promise<void> | null = null;
 	let pendingSwitchTimer: ReturnType<typeof setTimeout> | null = null;
-	let pendingSwitch: { gameId: string; tabId: number; reason?: string } | null = null;
+	let pendingSwitch: { gameId: string; tabId: number; reason?: string; waitedFor?: PlayBreakSport } | null = null;
+	let heldSwitch: HeldSwitch | null = null;
+	let heldSwitchTimer: ReturnType<typeof setTimeout> | null = null;
 	let standbyStreamTabId: number | null = null;
 	let onStandbyStream = false;
-	// Mirrored into session storage because MV3 tears the service worker down whenever it goes
-	// idle — an in-memory set would come back empty and strand every muted tab silent with no
-	// record that we were the cause.
 	const mutedTabIds = new Set<number>();
-	const historyStorageDefaults = { scoreHistory: {}, powerScoreHistory: {}, gameBoosts: {}, mutedTabIds: [] };
+	const appliedMute = new Map<number, boolean>();
+	let muteSyncQueue: Promise<void> = Promise.resolve();
+	let muteSyncsPending = 0;
+	const historyStorageDefaults = { scoreHistory: {}, powerScoreHistory: {}, gameBoosts: {}, mutedTabIds: [], appliedMute: {}, scoreboardWinProbHistory: {} };
 
 	const persistMutedTabIds = async () => {
 		try {
-			await browser.storage.session.set({ mutedTabIds: [...mutedTabIds] });
+			await browser.storage.session.set({ mutedTabIds: [...mutedTabIds], appliedMute: Object.fromEntries(appliedMute) });
 		} catch (err) {
 			logWarn('Failed to persist muted tab ids.', err);
 		}
 	};
-
 
 	const hydrateHistoryMaps = (storedScoreHistory: unknown, storedPowerScoreHistory: unknown) => {
 		history.clear();
@@ -363,10 +340,6 @@ export default defineBackground(() => {
 				if (!Array.isArray(snapshots)) return;
 				const valid = snapshots.filter(isScoreSnapshotLike);
 				if (valid.length === 0) return;
-				// Taken as persisted. What was written out was already thinned by retainSnapshots, and
-				// re-applying a window here would throw away the coarse tail of the game on every
-				// worker wake — which MV3 does constantly, so the wrap screen would never see a full
-				// game. The cap is kept as the same backstop it is everywhere else.
 				history.set(gameId, valid.slice(-maxSnapshotsPerGame));
 			});
 		}
@@ -379,24 +352,31 @@ export default defineBackground(() => {
 				powerScoreHistory.set(gameId, valid.slice(-maxSnapshotsPerGame));
 			});
 		}
+		pruneStaleHistory(Date.now());
 	};
 
+	const pruneStaleHistory = (now: number): boolean => {
+		let pruned = false;
+		for (const map of [history, powerScoreHistory] as Map<string, { timestamp: number }[]>[]) {
+			for (const [gameId, snapshots] of map) {
+				if (now - (snapshots.at(-1)?.timestamp ?? 0) <= gameEndRetentionMs) continue;
+				map.delete(gameId);
+				pruned = true;
+			}
+		}
+		return pruned;
+	};
 
 	const updateHistory = (currentGames: Game[]) => {
 		const now = Date.now();
 		currentGames.forEach(game => {
 			const snapshots = history.get(game.id) ?? [];
-			snapshots.push({
-				gameId: game.id,
-				timestamp: now,
-				homeScore: game.homeTeam.score,
-				awayScore: game.awayTeam.score,
-			});
+			snapshots.push(toScoreSnapshot(game, now));
 			history.set(game.id, retainSnapshots(snapshots, now - getHistoryWindowMsForGame(game), prefs.keepFinalGames));
 		});
 	};
 
-	const updatePowerScoreHistory = (liveGames: Game[], scores: PowerScoreResult[], changedLeagueId: LeagueId | null) => {
+	const updatePowerScoreHistory = (liveGames: Game[], scores: LiveScore[], changedLeagueId: LeagueId | null) => {
 		const now = Date.now();
 		const liveGameById = new Map(liveGames.map(game => [game.id, game]));
 		scores.forEach(score => {
@@ -421,46 +401,37 @@ export default defineBackground(() => {
 				gameBoost: score.gameBoost ?? 0,
 				scoringOpportunityBoost: score.scoringOpportunityBoost ?? 0,
 				postseasonBoost: score.postseasonBoost ?? 0,
-				stalled: score.stalled ?? false,
+				onBreak: score.onBreak ?? false,
 				reason: score.reason,
+				...(score.breakdown ? {
+					modeId: score.breakdown.modeId,
+					...(score.breakdown.modeId === 'classic' ? {} : { signals: Object.fromEntries(score.breakdown.signals.map(signal => [signal.id, signal.points])) }),
+					boosts: Object.fromEntries(score.breakdown.boosts.filter(boost => boost.points > 0).map(boost => [boost.id, boost.points])),
+					reasons: score.breakdown.reasons,
+				} : {}),
 			});
+			const previous = snapshots[snapshots.length - 2];
+			if (previous?.reasons) delete previous.reasons;
 			powerScoreHistory.set(score.gameId, retainSnapshots(snapshots, now - getHistoryWindowMsForGame(game), prefs.keepFinalGames));
 		});
 	};
 
-	// By age rather than by membership in `games`: the Guide draws a final's wrap from this long after
-	// the popup has dropped the game, for as far back as its slate reaches.
-	const pruneStaleHistory = (now: number) => {
-		for (const map of [history, powerScoreHistory] as Map<string, { timestamp: number }[]>[]) {
-			for (const [gameId, snapshots] of map) {
-				if (now - (snapshots.at(-1)?.timestamp ?? 0) > gameEndRetentionMs) map.delete(gameId);
-			}
-		}
-	};
+	const serializeScoreHistory = (): ScoreHistoryMap => Object.fromEntries(history);
 
-	const serializeScoreHistory = (): ScoreHistoryMap => (
-		Object.fromEntries(
-			[...history.entries()].map(([gameId, snapshots]) => [gameId, snapshots.map(snapshot => ({ ...snapshot }))]),
-		)
-	);
-
-	const serializePowerScoreHistory = (): PowerScoreHistoryMap => (
-		Object.fromEntries(
-			[...powerScoreHistory.entries()].map(([gameId, snapshots]) => [gameId, snapshots.map(snapshot => ({ ...snapshot }))]),
-		)
-	);
+	const serializePowerScoreHistory = (): PowerScoreHistoryMap => Object.fromEntries(powerScoreHistory);
 
 	const persistHistoryToSession = () => {
 		void browser.storage.session.set({
 			scoreHistory: serializeScoreHistory(),
 			powerScoreHistory: serializePowerScoreHistory(),
+			scoreboardWinProbHistory: winProbTracker.serialize(),
 		}).catch(err => {
 			logWarn('Failed to persist score history to session storage.', err);
 		});
 	};
 
 	const buildBackgroundState = () => ({
-		games,
+		games: games.map(liveExtras.withTimeouts),
 		scores: currentScores,
 		leagueLogos,
 		scoreHistory: serializeScoreHistory(),
@@ -469,66 +440,84 @@ export default defineBackground(() => {
 		onStandbyStream,
 		standbyStreamTabId,
 		slateShedLeagues,
+		leagueLastGoodAt,
+		stuckSince,
+		heldSwitch: heldSwitch && { gameId: heldSwitch.gameId, sport: heldSwitch.sport },
 	});
 
 	const broadcastScoresUpdated = () => {
-		browser.runtime.sendMessage({ type: 'SCORES_UPDATED', ...buildBackgroundState() }).catch(() => {});
+		browser.runtime.sendMessage({ type: 'SCORES_UPDATED', ...buildBackgroundState() } satisfies ExtensionMessage).catch(() => {});
 	};
-
 
 	const getGameLabel = (gameId: string): string => {
 		const game = games.find(g => g.id === gameId);
-		return game ? `${game.awayTeam.abbreviation} vs ${game.homeTeam.abbreviation}` : 'Unknown Game';
+		if (!game) return i18n.t('notification.unknownGame');
+		const [first, second] = teamsInOrder(game);
+		return `${first.abbreviation} ${i18n.t('gameCard.vs')} ${second.abbreviation}`;
 	};
 
-	const getVenueName = (gameId: string): string => {
-		const game = games.find(g => g.id === gameId);
-		return game?.venueName ?? 'the arena';
-	};
-
-	// The standby tab lives outside the game registry but is still ours to mute — otherwise it
-	// keeps playing over whichever game the user is actually watching.
 	const getManagedTabIds = (): number[] => {
 		const managedTabIds = tabRegistry.map(reg => reg.tabId);
 		if (prefs.standbyStreamEnabled && standbyStreamTabId !== null) {
 			managedTabIds.push(standbyStreamTabId);
 		}
+		const multiviewTabId = multiview.tabId();
+		if (multiviewTabId !== null) managedTabIds.push(multiviewTabId);
 		return [...new Set(managedTabIds)];
 	};
 
-	const syncManagedTabMuteState = async (enabled: boolean) => {
-		const managedTabIds = getManagedTabIds();
-		if (managedTabIds.length === 0 && mutedTabIds.size === 0) return;
+	const bossMode = createBossMode({
+		tabs: browser.tabs,
+		windows: browser.windows,
+		getDecoyUrl: () => prefs.bossDecoyUrl,
+		pause: async () => {
+			prefs = { ...prefs, enabled: false };
+			setLastSwitchTime(0);
+			clearPendingSwitch();
+			const stored = await loadStoredUserPreferences().catch(() => prefs);
+			await persistStoredUserPreferences({ ...stored, enabled: false });
+		},
+		muteManagedTabs: () => syncManagedTabMuteState(prefs.enabled, undefined, true),
+		saveHushed: hushed => browser.storage.session.set({ [bossHushedKey]: hushed }),
+	});
 
-		const openTabIds = await getOpenTabIds();
+	const settleMuteState = async (enabled: boolean, tabs: tabSnapshot | undefined, force: boolean) => {
+		if (enabled) await bossMode.release();
+		const managedTabIds = getManagedTabIds();
+		if (managedTabIds.length === 0 && appliedMute.size === 0) return;
+
+		const allTabs = tabs?.allTabs ?? await browser.tabs.query({});
+		const openTabIds = new Set(allTabs.flatMap(tab => tab.id === undefined ? [] : [tab.id]));
+		const mutedNow = new Map(allTabs.flatMap(tab => tab.id === undefined ? [] : [[tab.id, tab.mutedInfo?.muted] as const]));
 
 		const managedOpenTabIds = managedTabIds.filter(tabId => openTabIds.has(tabId));
-
-		// Tabs we muted earlier that are no longer ours must be handed back to the user unmuted.
-		const releasedTabIds = [...mutedTabIds].filter(
-			tabId => openTabIds.has(tabId) && !managedOpenTabIds.includes(tabId)
-		);
+		const ourMutedTabIds = [...appliedMute].flatMap(([tabId, muted]) => muted && openTabIds.has(tabId) ? [tabId] : []);
+		const releasedTabIds = ourMutedTabIds.filter(tabId => !managedOpenTabIds.includes(tabId));
 
 		let watchedTabId: number | undefined;
 		if (enabled && managedOpenTabIds.length > 0) {
-			const [activeTab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
-			if (activeTab?.id !== undefined && managedOpenTabIds.includes(activeTab.id)) {
-				watchedTabId = activeTab.id;
+			const activeTabId = tabs ? tabs.activeTabId : await getActiveTabId();
+			if (activeTabId !== undefined && managedOpenTabIds.includes(activeTabId)) {
+				watchedTabId = activeTabId;
 			}
 		}
 
+		const handChanged = (tabId: number) => (
+			!force && appliedMute.has(tabId) && Boolean(mutedNow.get(tabId)) !== appliedMute.get(tabId)
+		);
 		const nextMuteStates = new Map<number, boolean>();
-		for (const tabId of releasedTabIds) nextMuteStates.set(tabId, false);
+		for (const tabId of releasedTabIds) if (!handChanged(tabId)) nextMuteStates.set(tabId, false);
 		for (const tabId of managedOpenTabIds) {
-			nextMuteStates.set(tabId, enabled ? tabId !== watchedTabId : false);
+			if (handChanged(tabId)) continue;
+			if (enabled) nextMuteStates.set(tabId, tabId !== watchedTabId);
+			else if (bossMode.isHushed()) nextMuteStates.set(tabId, true);
+			else if (ourMutedTabIds.includes(tabId)) nextMuteStates.set(tabId, false);
 		}
 
-		// A tab can close between the query above and the update below. Failing the whole batch
-		// would abort the caller mid-poll, including the switch evaluation in afterFetch, so each
-		// tab is settled on its own and the muted record is written from what actually landed.
 		const failedTabIds = new Set<number>();
 		await Promise.all(
 			[...nextMuteStates].map(async ([tabId, muted]) => {
+				if (mutedNow.get(tabId) === muted) return;
 				try {
 					await browser.tabs.update(tabId, { muted });
 				} catch {
@@ -537,14 +526,50 @@ export default defineBackground(() => {
 			})
 		);
 
-		mutedTabIds.clear();
+		for (const tabId of appliedMute.keys()) {
+			if (!openTabIds.has(tabId)) appliedMute.delete(tabId);
+			else if (!managedOpenTabIds.includes(tabId) && !failedTabIds.has(tabId)) appliedMute.delete(tabId);
+		}
 		for (const [tabId, muted] of nextMuteStates) {
-			if (muted && !failedTabIds.has(tabId)) mutedTabIds.add(tabId);
+			if (failedTabIds.has(tabId) || !managedOpenTabIds.includes(tabId)) continue;
+			appliedMute.set(tabId, muted);
+		}
+
+		mutedTabIds.clear();
+		for (const [tabId, muted] of appliedMute) {
+			if (muted) mutedTabIds.add(tabId);
 		}
 		await persistMutedTabIds();
 	};
 
+	const syncManagedTabMuteState = (enabled: boolean, tabs?: tabSnapshot, force = false): Promise<void> => {
+		const snapshot = muteSyncsPending === 0 ? tabs : undefined;
+		muteSyncsPending += 1;
+		const run = muteSyncQueue.then(() => settleMuteState(enabled, snapshot, force));
+		muteSyncQueue = run.catch(() => {}).then(() => { muteSyncsPending -= 1; });
+		return run;
+	};
+
+	const clearHeldSwitch = () => {
+		if (heldSwitchTimer) {
+			clearTimeout(heldSwitchTimer);
+			heldSwitchTimer = null;
+		}
+		if (!heldSwitch) return;
+		heldSwitch = null;
+		broadcastScoresUpdated();
+	};
+
+	let holdAnnounced = false;
+	const withdrawHoldNotice = () => {
+		if (!holdAnnounced) return;
+		holdAnnounced = false;
+		void browser.notifications.clear(switchNotificationId).catch(() => {});
+	};
+
 	const clearPendingSwitch = () => {
+		withdrawHoldNotice();
+		clearHeldSwitch();
 		if (pendingSwitchTimer) {
 			clearTimeout(pendingSwitchTimer);
 			pendingSwitchTimer = null;
@@ -552,13 +577,12 @@ export default defineBackground(() => {
 		pendingSwitch = null;
 	};
 
-	// Leaving a closed tab's registration in place poisons switching: it still wins the reduce in
-	// resolveSwitchTarget whenever its game holds the top PowerScore, and every switch attempt
-	// then no-ops. Same for the standby tab, which otherwise answers `switchToStandby` forever.
 	const forgetClosedTab = async (tabId: number) => {
+		if (await multiview.forget(tabId, Date.now())) await syncManagedTabMuteState(prefs.enabled);
 		const hadRegistration = tabRegistry.some(reg => reg.tabId === tabId);
 		const wasStandby = standbyStreamTabId === tabId;
 		const wasMuted = mutedTabIds.delete(tabId);
+		appliedMute.delete(tabId);
 		if (!hadRegistration && !wasStandby && !wasMuted) return;
 
 		if (hadRegistration) tabRegistry = tabRegistry.filter(reg => reg.tabId !== tabId);
@@ -566,52 +590,72 @@ export default defineBackground(() => {
 			standbyStreamTabId = null;
 			onStandbyStream = false;
 		}
-		if (pendingSwitch?.tabId === tabId) clearPendingSwitch();
+		if (pendingSwitch?.tabId === tabId || heldSwitch?.tabId === tabId) clearPendingSwitch();
 
 		try {
-			await browser.storage.session.set({ tabRegistry, standbyStreamTabId, mutedTabIds: [...mutedTabIds] });
+			await browser.storage.session.set({ tabRegistry, standbyStreamTabId, mutedTabIds: [...mutedTabIds], appliedMute: Object.fromEntries(appliedMute) });
 		} catch (err) {
 			logWarn('Failed to persist state after a tab closed.', err);
 		}
 		if (hadRegistration || wasStandby) broadcastScoresUpdated();
 	};
 
-	// MV3 tears the service worker down whenever it goes idle, so tabs close with no onRemoved
+	// Quirk: MV3 tears the service worker down whenever it goes idle, so tabs close with no onRemoved
 	// listener alive to hear it and the registry comes back from session storage still pointing
-	// at them. Runs on every worker start, before the first switch evaluation.
+	// at them.
 	const reconcileClosedTabs = async () => {
 		const openTabIds = await getOpenTabIds();
-		// Nothing legitimately reports zero tabs while the worker is running, so an empty result
-		// means we cannot see the tab strip. Treat that as unknown rather than as proof that every
-		// tracked tab closed, which would wipe a perfectly good registry.
 		if (openTabIds.size === 0) return;
 
 		const trackedTabIds = new Set([
 			...tabRegistry.map(reg => reg.tabId),
 			...mutedTabIds,
 			...(standbyStreamTabId !== null ? [standbyStreamTabId] : []),
+			...(multiview.tabId() !== null ? [multiview.tabId()!] : []),
 		]);
 		for (const tabId of trackedTabIds) {
 			if (!openTabIds.has(tabId)) await forgetClosedTab(tabId);
 		}
 	};
 
-	const executeSwitch = async (tabId: number, gameId?: string, reason?: string) => {
-		const [activeTab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
-		if (activeTab?.id === tabId) return;
+	const describeSwitchTarget = (gameId: string, reason?: string) => {
+		const game = games.find(g => g.id === gameId);
+		const [first, second] = game ? teamsInOrder(game) : [];
+		const score = first && second
+			? `${first.abbreviation} ${first.score}–${second.score} ${second.abbreviation}`
+			: getGameLabel(gameId);
+		const locale = displayLocale();
+		const current = currentScores.find(live => live.gameId === gameId && live.reason === reason);
+		const spoken = reason ? speakReason({ reason, breakdown: current?.breakdown }, i18n.t, locale) : undefined;
+		return { score, venue: game?.venueName, said: spoken ? capitalizeReason(spoken, locale) : undefined };
+	};
+
+	const announceHold = async ({ gameId, reason, sport }: HeldSwitch) => {
+		if (!prefs.notificationsEnabled) return;
+		const { score, said } = describeSwitchTarget(gameId, reason);
+		const waiting = i18n.t(`notification.heldFor.${sport}`);
+		holdAnnounced = true;
+		await browser.notifications.create(switchNotificationId, {
+			type: 'basic',
+			iconUrl: 'icon/128.png',
+			title: i18n.t('notification.heldTitle', { score }),
+			message: said ? i18n.t('notification.heldWithReason', { reason: said, held: waiting }) : waiting,
+		});
+	};
+
+	const landOnTab = async (tabId: number): Promise<boolean> => {
+		if (await getActiveTabId() === tabId) return false;
 
 		const [allTabs, watchedWindow] = await Promise.all([browser.tabs.query({}), browser.windows.getLastFocused()]);
 		const targetTab = allTabs.find(tab => tab.id === tabId);
-		if (!targetTab) return;
+		if (!targetTab || !prefs.enabled) return false;
 
 		try {
 			await browser.tabs.update(tabId, { active: true });
 		} catch (err) {
-			// The tab closed between the query above and the update.
 			logWarn(`Failed to switch to tab ${tabId}.`, err);
-			return;
+			return false;
 		}
-		// Before the mute sync, which follows whichever window was focused last.
 		if (targetTab.windowId !== undefined) {
 			try {
 				await bringWindowForward(targetTab.windowId, watchedWindow);
@@ -619,15 +663,21 @@ export default defineBackground(() => {
 				logWarn(`Failed to bring the window for tab ${tabId} forward.`, err);
 			}
 		}
-		// Parking on standby is not a switch the cooldown should count: it would hold the user there
-		// while a game that just woke up plays out.
+		return true;
+	};
+
+	const executeSwitch = async (tabId: number, gameId?: string, reason?: string, waitedFor?: PlayBreakSport): Promise<boolean> => {
+		const leavingTabId = gameId && prefs.notificationsEnabled ? await getActiveTabId() : undefined;
+		const delayedLeft = gameId && leavingTabId !== undefined
+			? findDelayedGameLeft(games, tabRegistry.find(reg => reg.tabId === leavingTabId)?.gameId, gameId)
+			: undefined;
+		if (!await landOnTab(tabId)) return false;
 		if (gameId) setLastSwitchTime(Date.now());
-		await syncManagedTabMuteState(true);
+		await syncManagedTabMuteState(prefs.enabled, undefined, true);
 		if (gameId) await recordSuccessfulSwitchForReviewPrompt(lastSwitchTime);
 
 		if (prefs.notificationsEnabled) {
-			// One id for every switch, so each notification replaces the last instead of a long game
-			// leaving dozens of them stacked in the notification centre.
+			holdAnnounced = false;
 			if (!gameId) {
 				await browser.notifications.create(switchNotificationId, {
 					type: 'basic',
@@ -636,16 +686,14 @@ export default defineBackground(() => {
 					message: i18n.t('notification.standbyMessage'),
 				});
 			} else {
-				const game = games.find(g => g.id === gameId);
-				const scoreTitle = game
-					? `${game.awayTeam.abbreviation} ${game.awayTeam.score}-${game.homeTeam.score} ${game.homeTeam.abbreviation}`
-					: getGameLabel(gameId);
-				const venue = getVenueName(gameId);
-				// `reason` is generated English text from the powerscore engine, so it stays English
-				// in every locale — the same way it already reads on the game detail screen.
-				const message = reason
-					? i18n.t('notification.switchedMessageWithReason', { reason: capitalizeFirst(reason), venue })
-					: i18n.t('notification.switchedMessage', { venue });
+				const { score: scoreTitle, venue, said } = describeSwitchTarget(gameId, reason);
+				const switched = venue
+					? (said ? i18n.t('notification.switchedMessageWithReason', { reason: said, venue }) : i18n.t('notification.switchedMessage', { venue }))
+					: (said ? i18n.t('notification.switchedMessageWithReasonNoVenue', { reason: said }) : i18n.t('notification.switchedMessageNoVenue'));
+				const lead = delayedLeft
+					? describeDelayLeft(delayedLeft, i18n.t)
+					: waitedFor ? i18n.t(`notification.waitedFor.${waitedFor}`) : undefined;
+				const message = lead ? i18n.t('notification.afterBreak', { waited: lead, message: switched }) : switched;
 
 				await browser.notifications.create(switchNotificationId, {
 					type: 'basic',
@@ -655,108 +703,247 @@ export default defineBackground(() => {
 				});
 			}
 		}
+		return true;
 	};
 
-	// Reads `currentScores` so a switch that waited out `switchDelaySeconds` re-targets against
-	// what the games are doing when it fires, not the decision made a minute ago.
-	const resolveSwitchTarget = (
-		openTabIds: Set<number>,
-		activeTabId: number,
-	): { tabId: number; gameId: string; reason?: string } | null => {
-		const liveRegistry = tabRegistry.filter(reg => openTabIds.has(reg.tabId));
-		const activeReg = liveRegistry.find(reg => reg.tabId === activeTabId);
-		const activeScore = currentScores.find(s => s.gameId === activeReg?.gameId)?.total ?? 0;
+	const multiview = createMultiview({
+		createTab: async ({ url, windowId, index }) => (
+			await browser.tabs.create({ url: browser.runtime.getURL(url as '/multiview.html'), active: false, windowId, index })
+		).id,
+		moveTab: async (tabId, { windowId, index }) => {
+			await browser.tabs.move(tabId, { windowId, index: index ?? -1 });
+		},
+		removeTab: tabId => browser.tabs.remove(tabId),
+		allowFrames: async tabId => {
+			await browser.declarativeNetRequest.updateSessionRules({
+				removeRuleIds: [tabId],
+				addRules: [{
+					id: tabId,
+					priority: 1,
+					action: {
+						type: 'modifyHeaders' as Browser.declarativeNetRequest.RuleActionType,
+						responseHeaders: [
+							{ header: 'x-frame-options', operation: 'remove' as Browser.declarativeNetRequest.HeaderOperation },
+							{ header: 'content-security-policy', operation: 'remove' as Browser.declarativeNetRequest.HeaderOperation },
+						],
+					},
+					condition: { tabIds: [tabId], resourceTypes: ['sub_frame' as Browser.declarativeNetRequest.ResourceType] },
+				}],
+			});
+			const registered = await browser.scripting.getRegisteredContentScripts({ ids: [multiviewFrameScriptId] });
+			if (registered.length > 0) return;
+			const frameScript = {
+				id: multiviewFrameScriptId,
+				js: [multiviewFrameScriptPath.slice(1)],
+				matches: ['<all_urls>'],
+				allFrames: true,
+				runAt: 'document_start',
+				persistAcrossSessions: false,
+			} satisfies Browser.scripting.RegisteredContentScript;
+			// Quirk: Chrome before 119 throws on matchOriginAsFallback as an unknown property, so those
+			// builds register without it and miss only the players that load into about:blank frames.
+			await browser.scripting.registerContentScripts([{ ...frameScript, matchOriginAsFallback: true }])
+				.catch(() => browser.scripting.registerContentScripts([frameScript]));
+		},
+		forbidFrames: async tabId => {
+			await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [tabId] });
+			await browser.scripting.unregisterContentScripts({ ids: [multiviewFrameScriptId] }).catch(() => {});
+		},
+		broadcast: lineup => {
+			const tabId = multiview.tabId();
+			if (tabId === null) return;
+			browser.runtime.sendMessage({ type: 'MULTIVIEW_UPDATED', tabId, ...lineup } satisfies ExtensionMessage).catch(() => {});
+		},
+		reveal: async (tabId, lineup) => {
+			if (!await landOnTab(tabId)) return false;
+			setLastSwitchTime(Date.now());
+			await syncManagedTabMuteState(prefs.enabled, undefined, true);
+			if (prefs.notificationsEnabled) {
+				holdAnnounced = false;
+				await browser.notifications.create(switchNotificationId, {
+					type: 'basic',
+					iconUrl: 'icon/128.png',
+					title: i18n.t('notification.multiviewTitle'),
+					message: lineup.boxes.map(box => getGameLabel(box.gameId)).join(' · '),
+				});
+			}
+			return true;
+		},
+		leaveTo: (tabId, gameId) => executeSwitch(tabId, gameId, currentScores.find(score => score.gameId === gameId)?.reason),
+		save: stored => browser.storage.session.set({ [multiviewStateKey]: stored }),
+	});
 
-		const registeredGameIds = new Set(liveRegistry.map(reg => reg.gameId));
-		const candidates = currentScores.filter(s => registeredGameIds.has(s.gameId));
-		if (candidates.length === 0) return null;
-
-		const best = candidates.reduce((a, b) => a.total > b.total ? a : b);
-		// With several tabs on the same game, picking any but the focused one would switch the
-		// user between two tabs of the game they are already watching.
-		const bestReg = activeReg?.gameId === best.gameId
-			? activeReg
-			: liveRegistry.find(reg => reg.gameId === best.gameId)!;
-		if (bestReg.tabId === activeTabId) return null;
-
-		const threshold = sensitivityThresholds[prefs.sensitivity] ?? 0;
-		// With no game tab in focus the threshold has nothing to measure against, so the best game
-		// wins by default. Every frozen game scores 0, so without the `> 0` guard a league sitting
-		// at halftime would pull the user off whatever they were actually doing.
-		const notWatchingAGame = !activeReg && best.total > 0;
-		if (!notWatchingAGame && best.total < activeScore + threshold) return null;
-		if (prefs.cooldownSeconds > 0 && Date.now() - lastSwitchTime <= prefs.cooldownSeconds * 1000) return null;
-
-		return { tabId: bestReg.tabId, gameId: best.gameId, reason: best.reason };
+	const multiviewReady = async (): Promise<boolean> => {
+		if (!prefs.multiviewEnabled || !prefs.enabled) return false;
+		if (!isMultiviewBuild(browser.runtime.getManifest())) return false;
+		return browser.permissions.contains(multiviewPermissions).catch(() => false);
 	};
 
-	const executePendingSwitch = async () => {
+	const runMultiview = async (pass: switchPass, activeTabId: number, openTabIds: Set<number>): Promise<multiviewOutcome> => {
+		if (!await multiviewReady()) {
+			if (multiview.tabId() !== null) await multiview.stop();
+			return { active: false, settled: false };
+		}
+		const tabsById = new Map((pass.tabs?.allTabs ?? []).flatMap(tab => tab.id === undefined ? [] : [[tab.id, tab] as const]));
+		const watched = tabsById.get(activeTabId);
+		const outcome = await multiview.update({
+			candidates: tabRegistry
+				.filter(reg => openTabIds.has(reg.tabId))
+				.map(reg => ({ ...reg, url: tabsById.get(reg.tabId)?.url })),
+			scores: pass.scores,
+			games: pass.liveGames,
+			prefs,
+			activeTabId,
+			besideTab: watched && watched.id !== multiview.tabId() ? { windowId: watched.windowId, index: watched.index } : undefined,
+			lastSwitchTime,
+			now: pass.now,
+		});
+		const openedTabId = multiview.tabId();
+		if (!outcome.settled && openedTabId !== null && !tabsById.has(openedTabId)) {
+			await syncManagedTabMuteState(prefs.enabled);
+			return { ...outcome, settled: outcome.active };
+		}
+		return outcome;
+	};
+
+	const resolveSwitchTarget = (openTabIds: Set<number>, activeTabId: number) => {
+		const leavingStandby = prefs.standbyStreamEnabled && activeTabId === usableStandbyTabId(standbyStreamTabId, openTabIds, tabRegistry);
+		const scores = switchableScores(currentScores);
+		return chooseSwitchTarget({
+			registry: tabRegistry.filter(reg => openTabIds.has(reg.tabId)),
+			scores: leavingStandby ? scores.filter(score => clearsStandby(score, prefs.standbyStreamThreshold)) : scores,
+			activeTabId,
+			sensitivity: prefs.sensitivity,
+			cooldownSeconds: prefs.cooldownSeconds,
+			lastSwitchTime,
+			now: Date.now(),
+		});
+	};
+
+	const runPendingSwitch = async () => {
 		const queuedSwitch = pendingSwitch;
 		pendingSwitchTimer = null;
 		pendingSwitch = null;
 		if (!queuedSwitch || !prefs.enabled) return;
 
-		const [activeTab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
-		if (activeTab?.id === undefined) return;
+		const activeTabId = await getActiveTabId();
+		if (activeTabId === undefined) return;
 
 		const openTabIds = await getOpenTabIds();
 
-		// Everything went quiet during the delay: park on the standby stream on the next poll
-		// instead of dropping the user into the least-boring game.
-		if (prefs.standbyStreamEnabled && standbyStreamTabId !== null) {
+		if (prefs.standbyStreamEnabled && usableStandbyTabId(standbyStreamTabId, openTabIds, tabRegistry) !== null) {
 			const registeredGameIds = new Set(
 				tabRegistry.filter(reg => openTabIds.has(reg.tabId)).map(reg => reg.gameId)
 			);
-			const registeredScores = currentScores.filter(s => registeredGameIds.has(s.gameId));
-			if (registeredScores.length > 0 && registeredScores.every(s => s.total < prefs.standbyStreamThreshold)) return;
+			const registeredScores = switchableScores(currentScores).filter(s => registeredGameIds.has(s.gameId));
+			if (registeredScores.length > 0 && everyGameBelowStandby(registeredScores, prefs.standbyStreamThreshold)) return;
 		}
 
-		const target = resolveSwitchTarget(openTabIds, activeTab.id);
+		const target = resolveSwitchTarget(openTabIds, activeTabId);
 		if (!target) return;
 
-		await executeSwitch(target.tabId, target.gameId, target.reason);
+		await executeSwitch(target.tabId, target.gameId, target.reason, queuedSwitch.waitedFor);
 	};
 
-	const queuePendingSwitch = (gameId: string, tabId: number, reason?: string) => {
+	const executePendingSwitch = async () => {
+		try {
+			await runPendingSwitch();
+		} finally {
+			withdrawHoldNotice();
+		}
+	};
+
+	const queuePendingSwitch = (gameId: string, tabId: number, reason?: string, waitedFor?: PlayBreakSport) => {
 		if (pendingSwitchTimer || pendingSwitch) return;
 
-		pendingSwitch = { gameId, tabId, reason };
+		pendingSwitch = { gameId, tabId, reason, waitedFor };
 		pendingSwitchTimer = setTimeout(() => {
-			void executePendingSwitch();
+			executePendingSwitch().catch(err => logWarn('The queued switch hit a snag.', err));
 		}, prefs.switchDelaySeconds * 1000);
 	};
 
-	/* Asks for exactly what the display preferences want and no more. Widening this to cover the guide
-	   as well looked free — `includeUpcoming` already makes it two requests per league, so a wider
-	   `dates` range changes the payload and not the request count — and it cost the future. ESPN caps
-	   a scoreboard response server-side, near 80 events on a dated college football query, and the
-	   truncation takes the tail, which is the days furthest ahead. Reaching two days back to pick up
-	   finals for the guide spent that whole budget on a college football weekend's *past* games and
-	   left one day of future showing. The guide asks for its own superset again. */
+	const releaseHeldSwitch = (waitedFor?: PlayBreakSport) => {
+		const held = heldSwitch;
+		clearHeldSwitch();
+		if (held) queuePendingSwitch(held.gameId, held.tabId, held.reason, waitedFor);
+	};
+
+	const collegeDirectories: Partial<Record<CollegeLeagueId, ConferenceDirectory>> = {};
+
+	const favoriteTeamIdsIn = (leagueId: LeagueId): string[] => prefs.favoriteTeamIds
+		.map(parseFavoriteTeamKey)
+		.filter((key): key is NonNullable<typeof key> => key?.leagueId === leagueId)
+		.map(key => key.teamId);
+
+	const collegeFetchKey = (): string => JSON.stringify([
+		prefs.collegeFilters,
+		prefs.favoriteTeamIds.filter(key => isCollegeLeagueId(parseFavoriteTeamKey(key)?.leagueId)),
+	]);
+
+	const warmCollegeDirectories = async (): Promise<void> => {
+		const needed = prefs.enabledLeagues.filter(isCollegeLeagueId).filter(leagueId => needsConferenceDirectory(
+			leagueId,
+			resolveCollegeFilter(prefs.collegeFilters, leagueId),
+			favoriteTeamIdsIn(leagueId).length > 0,
+		));
+		await Promise.all(needed.map(async leagueId => {
+			try {
+				collegeDirectories[leagueId] = await loadConferenceDirectory(leagueId);
+			} catch (err) {
+				logWarn(`Could not load the ${leagueId} conference list.`, err);
+			}
+		}));
+	};
+
+	const fetchScopeKey = (): string => JSON.stringify([prefs.enabledLeagues.toSorted(), collegeFetchKey()]);
+
+	const keepCollegeGames = (list: Game[]): Game[] => {
+		const favoriteTeamIds = new Set(prefs.favoriteTeamIds);
+		return filterCollegeGames(list, prefs.collegeFilters, collegeDirectories, game => isFavoriteTeamGame(game, favoriteTeamIds));
+	};
+
+	const keepInScope = (list: Game[]): Game[] => {
+		const enabledLeagues = new Set(prefs.enabledLeagues);
+		return keepCollegeGames(list.filter(game => enabledLeagues.has(game.league)));
+	};
+
+	const collegeGroupsFor = (leagueId: LeagueId): string[] => (
+		isCollegeLeagueId(leagueId)
+			? collegeFetchGroups(leagueId, resolveCollegeFilter(prefs.collegeFilters, leagueId), collegeDirectories[leagueId], favoriteTeamIdsIn(leagueId))
+			: []
+	);
+
+	const fetchFilteredGames = async (leagues: LeagueId[], options: Parameters<typeof fetchGamesWithLeagueLogos>[1]) => {
+		const groupsByLeague = Object.fromEntries(leagues.filter(isCollegeLeagueId).map(leagueId => [leagueId, collegeGroupsFor(leagueId)]));
+		const result = await fetchGamesWithLeagueLogos(leagues, { ...options, groupsByLeague });
+		const painted = await crestColors.paint(keepCollegeGames(result.games));
+		const leaguesOnSlate = [...new Set(painted.map(game => game.league))];
+		if (leaguesOnSlate.length === 0) return { ...result, games: painted };
+		await loadStoredMonoLogos();
+		void ensureMonoLogos(leaguesOnSlate);
+		return { ...result, games: paintOnColorLogos(painted, monoLogos) };
+	};
+
 	const refreshSlate = async () => {
+		slateFetchedAt = Date.now();
 		if (!prefs.showUpcomingGames && !prefs.keepFinalGames) {
 			upcomingGames = [];
 			retainedFinalGames = [];
 			return;
 		}
 		try {
-			const result = await fetchGamesWithLeagueLogos(prefs.enabledLeagues, {
+			const askedFor = fetchScopeKey();
+			const result = await fetchFilteredGames(prefs.enabledLeagues, {
 				includeUpcoming: true,
 				upcomingDays: prefs.upcomingGamesDays,
 				includeFinal: prefs.keepFinalGames,
 			});
-			if (result.shedLeagues.length === prefs.enabledLeagues.length) {
+			if (fetchScopeKey() !== askedFor) return;
+			if (prefs.enabledLeagues.length > 0 && result.shedLeagues.length === prefs.enabledLeagues.length) {
 				logWarn(`ESPN shed the whole slate (${result.shedLeagues.length} leagues); keeping what we have.`);
 				return;
 			}
-			/* Only the leagues that answered may have their entries replaced. Rebuilding both lists from
-			   `result.games` wholesale threw away every final and every kickoff belonging to a league
-			   that failed this fetch — and a league whose dated range is refused fails *only* this leg,
-			   so its live games kept arriving from the undated board while its finals silently went.
-			   That is the same "a shed league contributes nothing and says nothing" trap as everywhere
-			   else here, one layer up. */
-			const answered = new Set(prefs.enabledLeagues.filter(id => !result.shedLeagues.includes(id)));
-			const heldFor = (list: Game[]): Game[] => list.filter(g => !answered.has(g.league));
+			const heldFor = (list: Game[]): Game[] => keepRefusedLeagues(list, result.shedLeagues);
 
 			upcomingGames = prefs.showUpcomingGames
 				? [...heldFor(upcomingGames).filter(g => !hasMissedItsWindow(g)), ...result.games.filter(g => g.status === 'pre')]
@@ -772,55 +959,88 @@ export default defineBackground(() => {
 		}
 	};
 
-	// Any game a poll just reported replaces the copy the slate holds; everything else is kept, which
-	// is what carries the days the dateless poll cannot see. Skipped until a wide fetch has actually
-	// run, so a poll cannot seed a slate that would then look like a whole day to the guide.
+	const refreshStaleSlate = async () => {
+		if (Date.now() - slateFetchedAt < slateRefreshMs) return;
+		await refreshSlate();
+		const live = games.filter(g => g.status === 'in');
+		games = [...live, ...slateBeside(live, [...upcomingGames, ...liveRetainedFinals()])];
+	};
+
+	const holdGuideSlate = (outcome: guideSlateOutcome) => {
+		guideSlateRefused = outcome.refused;
+		if (!outcome.write) {
+			guideRetryAfter = Date.now() + outcome.holdMs;
+			return;
+		}
+		guideSlate = outcome.games;
+		guideSlateAt = Date.now();
+		guideSlateHoldMs = outcome.holdMs;
+		guideRetryAfter = 0;
+	};
+
+	const fetchGuideSlate = async (): Promise<GuideSlate> => {
+		try {
+			const askedFor = fetchScopeKey();
+			const result = await fetchFilteredGames(prefs.enabledLeagues, {
+				includeUpcoming: true,
+				upcomingDays: Math.max(prefs.upcomingGamesDays, guideMinUpcomingDays),
+				includeFinal: true,
+			});
+			if (fetchScopeKey() !== askedFor) return await fetchGuideSlate();
+			const outcome = resolveGuideSlate(guideSlate, result.games, prefs.enabledLeagues, result.shedLeagues);
+			holdGuideSlate(outcome);
+			noteGameEnds(result.games);
+			void fillMissingDurations(result.games);
+			return {
+				games: outcome.games,
+				refused: outcome.refused,
+				leagueLogos: result.leagueLogos,
+				monoLogos: await ensureMonoLogos(prefs.enabledLeagues),
+				gameBoosts,
+				endTimes: gameEndTimes(endRecords),
+			};
+		} catch (err) {
+			logWarn('Failed to fetch the guide slate.', err);
+			const outcome = resolveGuideSlateFailure(guideSlate);
+			holdGuideSlate(outcome);
+			return { games: outcome.games, refused: outcome.refused, leagueLogos, monoLogos, gameBoosts, endTimes: gameEndTimes(endRecords) };
+		}
+	};
+
 	const mergeGuideSlate = (fresh: Game[]) => {
 		if (guideSlateAt === 0) return;
 		const freshIds = new Set(fresh.map(g => g.id));
 		guideSlate = [...guideSlate.filter(g => !freshIds.has(g.id) && !hasMissedItsWindow(g)), ...fresh];
 	};
 
-	// Re-checked on every merge rather than only on refetch, so a game ages out of the list on its
-	// own schedule instead of waiting for the next slate fetch to notice.
 	const liveRetainedFinals = (): Game[] => (
 		prefs.keepFinalGames ? retainedFinalGames.filter(g => isWithinFinalRetention(g)) : []
 	);
 
-	// Two reasons to ask the poll for finished games, and only one of them puts them on screen.
-	// Handing a tab back needs to *see* ESPN call the game final: absence from a payload cannot
-	// stand in for it, because a payload legitimately drops games it is still serving elsewhere —
-	// college football's dateless board did exactly that. So the fetch keeps them and the merge
-	// below drops them again when the display preference says they are not wanted.
-	const wantsFinalGames = (): boolean => prefs.keepFinalGames || prefs.finishedTabAction !== 'keep';
+	const pollFetchOptions = { includeUpcoming: false, includeFinal: true } as const;
 
 	const displayableGames = (fetched: Game[]): Game[] => (
 		prefs.keepFinalGames ? fetched : fetched.filter(game => game.status !== 'post')
 	);
 
-	// Runs on every poll, ahead of the mute sync so a freed tab is unmuted in the same pass that
-	// released it. Demo mode is excluded outright: its games reach 'post' on a script while the
-	// tabs registered to them are real, and mock-20 ships already final — so the first poll after
-	// turning the demo on would close a real tab for a game that was never played.
-	const settleFinishedTabs = async (finishedGames: Game[]) => {
+	const settleFinishedTabs = async (finishedGames: Game[], tabs: tabSnapshot) => {
 		if (prefs.finishedTabAction === 'keep' || demoMode) return;
-		if (finishedGames.length === 0 || tabRegistry.length === 0) return;
+		const finishedGameIds = new Set(finishedGames.map(game => game.id));
+		if (!tabRegistry.some(reg => finishedGameIds.has(reg.gameId))) return;
 
-		const allTabs = await browser.tabs.query({});
-		const [activeTab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
 		const resolutions = resolveFinishedTabs({
 			registry: tabRegistry,
 			action: prefs.finishedTabAction,
-			finishedGameIds: new Set(finishedGames.map(game => game.id)),
-			openTabIds: new Set(allTabs.flatMap(tab => tab.id === undefined ? [] : [tab.id])),
-			activeTabId: activeTab?.id ?? null,
-			...describeOpenWindows(allTabs),
+			finishedGameIds,
+			openTabIds: tabIdsOf(tabs),
+			activeTabIds: activeTabIdsOf(tabs),
+			...describeOpenWindows(tabs.allTabs),
 		});
 		if (resolutions.length === 0) return;
 
 		const releasedTabIds = new Set(resolutions.map(resolution => resolution.tabId));
 		tabRegistry = tabRegistry.filter(reg => !releasedTabIds.has(reg.tabId));
-		if (pendingSwitch && releasedTabIds.has(pendingSwitch.tabId)) clearPendingSwitch();
+		if ((pendingSwitch && releasedTabIds.has(pendingSwitch.tabId)) || (heldSwitch && releasedTabIds.has(heldSwitch.tabId))) clearPendingSwitch();
 
 		let closed = 0;
 		for (const resolution of resolutions.filter(entry => entry.close)) {
@@ -828,8 +1048,6 @@ export default defineBackground(() => {
 				await browser.tabs.remove(resolution.tabId);
 				closed++;
 			} catch (err) {
-				// The registration is gone either way, so a tab that refuses to close is still
-				// handed back rather than left half-managed.
 				logWarn(`Failed to close tab ${resolution.tabId} after its game finished.`, err);
 			}
 		}
@@ -842,11 +1060,6 @@ export default defineBackground(() => {
 		await recordFinishedTabNotice(resolutions.length - closed, closed);
 	};
 
-	// refreshSlate only runs at worker startup and when preferences change, so a game that goes
-	// final while the worker is already up never passes through it. Recorded here instead, on every
-	// poll: otherwise the game survives only as long as the dateless scoreboard keeps returning it,
-	// and the Eastern-day rollover drops it a couple of hours old against a promised 24. The fresh
-	// copy replaces any retained one, so a score corrected after the whistle is the one that sticks.
 	const absorbFinalGames = (fresh: Game[]) => {
 		if (!prefs.keepFinalGames) return;
 		const byId = new Map(retainedFinalGames.map(game => [game.id, game]));
@@ -854,154 +1067,141 @@ export default defineBackground(() => {
 		retainedFinalGames = [...byId.values()].filter(game => isWithinFinalRetention(game));
 	};
 
-	// A changedLeagueId scopes stall tracking and history to just that league; null processes
-	// every live game. `finishedGames` is what the fetch saw go final on this pass, which is not
-	// the same as what is in `games` — with Keep finished games off they are dropped on the way in.
-	// `observed` is false for a re-score of games already in hand, which must not read as another
-	// poll: a clock that has not moved since the last real one would count as stalled.
 	const afterFetch = async (changedLeagueId: LeagueId | null, allowTabSwitch: boolean, finishedGames: Game[] = [], observed = true) => {
 		const liveGames = games.filter(g => g.status === 'in');
 		const freshGames = !observed ? [] : changedLeagueId ? liveGames.filter(g => g.league === changedLeagueId) : liveGames;
 
-		for (const game of freshGames) {
-			const config = sportTypeConfigMap[game.sportType];
-			if (!config?.clockBased) continue;
-
-			const entry = clockStallMap.get(game.id);
-			if (!entry) {
-				clockStallMap.set(game.id, { lastClock: game.clockSeconds, stallCount: 0 });
-			} else if (game.clockSeconds === entry.lastClock) {
-				entry.stallCount++;
-			} else {
-				entry.lastClock = game.clockSeconds;
-				entry.stallCount = 0;
-			}
-		}
-
 		const favoriteTeamIds = new Set(prefs.favoriteTeamIds);
-		const favoriteBonusPoints = prefs.favoriteTeamBonusPoints;
-		const postseasonBoostPoints = prefs.postseasonBoostPoints;
-		const scores = liveGames.map(g => {
-			const stallCount = clockStallMap.get(g.id)?.stallCount ?? 0;
-			// The window, not the whole retained series: the thinned tail below it exists for the wrap
-			// screen's charts, and feeding three hours of a game to a scorer tuned to the last few
-			// minutes would change every signal it computes.
-			const scored = recentSnapshots(history.get(g.id) ?? [], Date.now() - getHistoryWindowMsForGame(g));
-			const baseScore = applyDisabledSignals(
-				normalizePowerScoreResult(
-					computePowerScore(g, scored, stallCount, winProbHistory.get(g.id) ?? []),
-				),
-				prefs.disabledSignals,
-			);
-			const favoriteTeamCount = getFavoriteTeamCount(g, favoriteTeamIds);
-			// computePowerScore already zeroes a frozen game's signals, and the boosts have to follow
-			// it down: otherwise a game sitting at halftime with a favorite in it still out-scores the
-			// games actually being played.
-			const frozen = isPlayFrozen(g);
-			const favoriteBonus = frozen ? 0 : favoriteTeamCount * favoriteBonusPoints;
-			const gameBoost = frozen ? 0 : (gameBoosts[g.id] ?? 0);
-			const scoringOpportunityBoost = computeScoringOpportunityBoost(g);
-			// Scaled by how close the game is to deciding a trophy rather than paid flat, so a Wild
-			// Card game stops being worth the same as a Super Bowl. A postseason game we could not
-			// grade, or one that deliberately scores nothing like a non-playoff bowl, pays a share
-			// of 0.25 and 0 respectively — see gradePostseason.
-			const postseasonBoost = frozen
-				? 0
-				: Math.round(postseasonBoostPoints * postseasonBoostShare(g.postseasonRound));
-			// Automatic scoring saturates at 100; only a manual game boost may push the headline
-			// total past the ceiling.
-			const automaticTotal = Math.min(
-				scoreMaxTotal,
-				baseScore.total + favoriteBonus + scoringOpportunityBoost + postseasonBoost,
-			);
-			const reasonParts = [
-				baseScore.reason,
-				favoriteBonus > 0 && `favorite bonus (+${favoriteBonus})`,
-				gameBoost > 0 && `game boost (+${gameBoost})`,
-				scoringOpportunityBoost > 0 && `scoring opportunity (+${scoringOpportunityBoost})`,
-				postseasonBoost > 0 && `postseason (+${postseasonBoost})`,
-			].filter(Boolean);
+		const now = Date.now();
+		for (const game of freshGames) {
+			commercialBreaks.set(game.id, nextCommercialBreak(game, commercialBreaks.get(game.id), { now, powerPlay: liveExtras.contextFor(game, now).powerPlay }));
+		}
+		const liveIds = new Set(liveGames.map(g => g.id));
+		for (const gameId of commercialBreaks.keys()) if (!liveIds.has(gameId)) commercialBreaks.delete(gameId);
 
-			return normalizePowerScoreResult(
-				{
-					...baseScore,
-					signalsSubtotal: baseScore.signalsSubtotal ?? baseScore.total,
-					favoriteBonus,
-					favoriteTeamCount,
-					gameBoost,
-					scoringOpportunityBoost,
-					postseasonBoost,
-					total: automaticTotal + gameBoost,
-					reason: reasonParts.join(', '),
-				},
-				{ allowTotalOverflow: true },
-			);
-		});
+		liveExtras.setFantasyScoring(prefs.fantasyScoring);
+		winProbTracker.record(freshGames);
+		const scores = liveGames.map(g => liveScoreFor(
+			{
+				game: g,
+				history: history.get(g.id) ?? [],
+				onBreak: commercialBreaks.get(g.id)?.kind !== undefined,
+				winProbability: winProbTracker.historyOf(g.id) ?? winProbHistory.get(g.id) ?? [],
+				now,
+				extras: liveExtras.contextFor(g, now),
+			},
+			prefs,
+			gameBoosts[g.id] ?? 0,
+			favoriteTeamIds,
+		));
 		currentScores = scores;
+		gameProgress = trackProgress(gameProgress, liveGames, now);
+		stuckSince = stuckSinceOf(liveGames, gameProgress, now);
 		updateHistory(freshGames);
 		updatePowerScoreHistory(liveGames, scores, changedLeagueId);
-		pruneStaleHistory(Date.now());
-		persistHistoryToSession();
+		const pruned = pruneStaleHistory(now);
 
-		await settleFinishedTabs(finishedGames);
+		const tabs = getManagedTabIds().length > 0 || mutedTabIds.size > 0 ? await readTabs() : undefined;
+		if (tabs) await settleFinishedTabs(finishedGames, tabs);
+		const switched = await evaluateSwitch({ liveGames, scores: switchableScores(scores), freshGames, now, allowTabSwitch, tabs });
 
+		if (changedLeagueId === null || freshGames.length > 0 || pruned) persistHistoryToSession();
 		broadcastScoresUpdated();
+		if (!switched) await syncManagedTabMuteState(prefs.enabled, tabs);
+	};
 
-		await syncManagedTabMuteState(prefs.enabled);
+	interface switchPass {
+		liveGames: Game[];
+		scores: LiveScore[];
+		freshGames: Game[];
+		now: number;
+		allowTabSwitch: boolean;
+		tabs: tabSnapshot | undefined;
+	}
 
+	const evaluateSwitch = async (pass: switchPass): Promise<boolean> => {
+		const { liveGames, scores, freshGames, now, allowTabSwitch, tabs } = pass;
 		if (!allowTabSwitch || !prefs.enabled || liveGames.length === 0) {
 			if (!prefs.enabled || liveGames.length === 0) {
 				clearPendingSwitch();
+				if (multiview.tabId() !== null) await multiview.stop();
 			}
-			return;
+			return false;
 		}
 
-		const [activeTab] = await browser.tabs.query({ active: true, lastFocusedWindow: true });
-		if (activeTab?.id === undefined) return;
+		if (!tabs || tabs.activeTabId === undefined) return false;
+		const activeTabId = tabs.activeTabId;
 
-		const openTabIds = await getOpenTabIds();
+		const openTabIds = tabIdsOf(tabs);
 		const liveRegistry = tabRegistry.filter(reg => openTabIds.has(reg.tabId));
 		const registeredGameIds = new Set(liveRegistry.map(reg => reg.gameId));
 		const registeredScores = scores.filter(s => registeredGameIds.has(s.gameId));
-		if (registeredScores.length === 0) return;
+		if (registeredScores.length === 0) {
+			if (multiview.tabId() !== null) await multiview.stop();
+			return false;
+		}
 
+		const multiviewResult = await runMultiview(pass, activeTabId, openTabIds);
+		if (multiviewResult.active || multiviewResult.settled) {
+			clearPendingSwitch();
+			return multiviewResult.settled;
+		}
+
+		const usableStandbyId = usableStandbyTabId(standbyStreamTabId, openTabIds, tabRegistry);
+		if (usableStandbyId === null) onStandbyStream = false;
 		const standbyDecision = computeStandbyStreamDecision({
 			standbyStreamEnabled: prefs.standbyStreamEnabled,
-			standbyStreamTabId: standbyStreamTabId !== null && openTabIds.has(standbyStreamTabId) ? standbyStreamTabId : null,
+			standbyStreamTabId: usableStandbyId,
 			standbyStreamThreshold: prefs.standbyStreamThreshold,
 			registeredScores,
 			onStandbyStream,
-			activeTabIsStandby: activeTab.id === standbyStreamTabId,
+			activeTabIsStandby: usableStandbyId !== null && activeTabId === usableStandbyId,
 		});
 
-		// Evaluated ahead of the pending-switch guard so a queued switch cannot freeze the standby
-		// state machine. When standby takes over, the queued game is below the threshold anyway.
 		if (standbyDecision === 'switchToStandby') {
 			clearPendingSwitch();
-			// The same rule chooseSwitchTarget applies: a game picked by hand holds for the cooldown,
-			// quiet or not.
 			const inCooldown = prefs.cooldownSeconds > 0 && Date.now() - lastSwitchTime <= prefs.cooldownSeconds * 1000;
-			if (inCooldown) return;
+			if (inCooldown) return false;
 			onStandbyStream = true;
-			await executeSwitch(standbyStreamTabId!);
-			return;
+			return executeSwitch(usableStandbyId!);
 		}
 		if (standbyDecision === 'stayOnStandby') {
 			clearPendingSwitch();
-			return;
+			return false;
 		}
 		if (standbyDecision === 'resume') onStandbyStream = false;
 
-		if (pendingSwitch) return;
+		const watchedGameId = liveRegistry.find(reg => reg.tabId === activeTabId)?.gameId;
+		if (heldSwitch) {
+			const verdict = checkHeldSwitch(heldSwitch, liveGames.find(g => g.id === heldSwitch!.leavingGameId), commercialBreaks.get(heldSwitch.leavingGameId), {
+				now,
+				observed: freshGames.some(g => g.id === heldSwitch!.leavingGameId),
+				watching: watchedGameId === heldSwitch.leavingGameId,
+				arriving: liveGames.find(g => g.id === heldSwitch!.gameId),
+			});
+			if (verdict.release) releaseHeldSwitch(verdict.waitedFor);
+			else heldSwitch = verdict.held;
+			return false;
+		}
+		if (pendingSwitch) return false;
 
-		const target = resolveSwitchTarget(openTabIds, activeTab.id);
-		if (!target) return;
+		const target = resolveSwitchTarget(openTabIds, activeTabId);
+		if (!target) return false;
+
+		const leaving = prefs.contentAwareSwitching && !demoMode ? liveGames.find(g => g.id === watchedGameId) : undefined;
+		const held = leaving ? holdSwitch(target, leaving, commercialBreaks.get(leaving.id), now, liveGames.find(g => g.id === target.gameId)) : null;
+		if (held) {
+			heldSwitch = held;
+			heldSwitchTimer = setTimeout(() => releaseHeldSwitch(), held.holdUntil - now);
+			await announceHold(held);
+			return false;
+		}
 
 		if (prefs.switchDelaySeconds > 0) {
 			queuePendingSwitch(target.gameId, target.tabId, target.reason);
-		} else {
-			await executeSwitch(target.tabId, target.gameId, target.reason);
+			return false;
 		}
+		return executeSwitch(target.tabId, target.gameId, target.reason);
 	};
 
 	const tick = async (allowTabSwitch = true) => {
@@ -1009,27 +1209,25 @@ export default defineBackground(() => {
 		let finishedGames: Game[] = [];
 		if (demoMode && simulator) {
 			games = simulator.tick();
-			// Reported the same way a real poll reports them, so the demo exclusion lives in one
-			// place — settleFinishedTabs — rather than being an accident of what this branch omits.
 			finishedGames = games.filter(g => g.status === 'post');
 			const demoLeagues = [...new Set(games.map(game => game.league))];
+			for (const id of demoLeagues) leagueLastGoodAt[id] = Date.now();
 			leagueLogos = demoLeagues.reduce<LeagueLogoMap>((acc, leagueId) => {
-				// No ESPN response behind a demo game, so this resolves to the override or fallback.
 				acc[leagueId] = resolveLeagueLogoUrl(leagueId);
 				return acc;
 			}, {});
 		} else {
+			await refreshStaleSlate();
 			let fetched: Game[];
 			try {
-				const fetchResult = await fetchGamesWithLeagueLogos(enabledLeagues, { includeUpcoming: false, includeFinal: wantsFinalGames() });
-				// Every league refused is not an empty slate, it is no answer at all. Replacing `games`
-				// from it would clear a live list and report a quiet night to the popup.
-				if (fetchResult.shedLeagues.length === enabledLeagues.length) {
+				const fetchResult = await fetchFilteredGames(enabledLeagues, pollFetchOptions);
+				if (enabledLeagues.length > 0 && fetchResult.shedLeagues.length === enabledLeagues.length) {
 					logError(`ESPN shed all ${enabledLeagues.length} leagues; keeping the previous games.`);
 					slateShedLeagues = fetchResult.shedLeagues;
 					return;
 				}
 				slateShedLeagues = fetchResult.shedLeagues;
+				for (const id of enabledLeagues) if (!slateShedLeagues.includes(id)) leagueLastGoodAt[id] = Date.now();
 				fetched = fetchResult.games;
 				leagueLogos = fetchResult.leagueLogos;
 			} catch (err) {
@@ -1040,11 +1238,9 @@ export default defineBackground(() => {
 			noteGameEnds(fetched);
 			mergeGuideSlate(fetched);
 			finishedGames = fetched.filter(g => g.status === 'post');
+			const heldLive = games.filter(g => slateShedLeagues.includes(g.league) && g.status === 'in');
 			games = displayableGames(fetched);
-			const freshGameIds = new Set(fetched.map(g => g.id));
-			const stillUpcoming = upcomingGames.filter(g => !freshGameIds.has(g.id) && !hasMissedItsWindow(g));
-			const stillFinal = liveRetainedFinals().filter(g => !freshGameIds.has(g.id));
-			games = [...games, ...stillUpcoming, ...stillFinal];
+			games = [...games, ...heldLive, ...slateBeside([...fetched, ...heldLive], [...upcomingGames, ...liveRetainedFinals()])];
 		}
 
 		await afterFetch(null, allowTabSwitch, finishedGames);
@@ -1053,13 +1249,9 @@ export default defineBackground(() => {
 	const tickLeague = async (leagueId: LeagueId, allowTabSwitch: boolean) => {
 		let fetchSucceeded = false;
 		let finishedGames: Game[] = [];
+		await refreshStaleSlate();
 		try {
-			const fetchResult = await fetchGamesWithLeagueLogos([leagueId], { includeUpcoming: false, includeFinal: wantsFinalGames() });
-			// Thrown rather than merged: a shed league comes back with no games, and the tail of this
-			// function would read that as a successful tick with nothing live, hand it to
-			// `recordPollResult`, and walk a league down into dormant while its games are being played.
-			// Failure keeps the mode it already had, which is the faster of the two.
-			// Switched off while this was in flight: its games must not come back.
+			const fetchResult = await fetchFilteredGames([leagueId], pollFetchOptions);
 			if (!prefs.enabledLeagues.includes(leagueId)) return;
 			if (fetchResult.shedLeagues.length > 0) throw new Error(`ESPN shed the ${leagueId} scoreboard.`);
 			absorbFinalGames(fetchResult.games);
@@ -1067,21 +1259,15 @@ export default defineBackground(() => {
 			mergeGuideSlate(fetchResult.games);
 			finishedGames = fetchResult.games.filter(g => g.status === 'post');
 			const freshGameIds = new Set(fetchResult.games.map(g => g.id));
-			// Every league's finals are rebuilt from the retained list rather than carried through
-			// with the other leagues' games, so one league's poll re-checks the whole set's
-			// retention instead of each league only ageing out when its own turn comes round.
 			const otherGames = games.filter(g => g.league !== leagueId && g.status !== 'post');
 			const leagueUpcoming = upcomingGames.filter(g => g.league === leagueId && !freshGameIds.has(g.id) && !hasMissedItsWindow(g));
 			const retainedFinals = liveRetainedFinals().filter(g => !freshGameIds.has(g.id));
 			games = [...otherGames, ...displayableGames(fetchResult.games), ...leagueUpcoming, ...retainedFinals];
 			leagueLogos = { ...leagueLogos, ...fetchResult.leagueLogos };
 			const hasLiveGames = fetchResult.games.some(g => g.status === 'in');
-			// Read off the merged list rather than the response: the dateless scoreboard carries
-			// today's scheduled games, and with Up Next on the slate contributes the rest of the week
-			// for free. Either way a kickoff found here is one the lookahead below does not have to
-			// spend a request on.
 			const nextStartMs = earliestUpcomingStartMs(games.filter(g => g.league === leagueId));
 			pollModeTracker.recordPollResult(leagueId, hasLiveGames, nextStartMs);
+			leagueLastGoodAt[leagueId] = Date.now();
 			fetchSucceeded = true;
 		} catch (err) {
 			logWarn(`Failed to fetch ${leagueId} games.`, err);
@@ -1089,22 +1275,14 @@ export default defineBackground(() => {
 
 		if (!prefs.enabledLeagues.includes(leagueId)) return;
 
-		// Tracked per league across the steady-state polls, not just across a fan-out: a refusal and a
-		// network failure both mean this league's games are unknown rather than absent.
 		slateShedLeagues = fetchSucceeded
 			? slateShedLeagues.filter(id => id !== leagueId)
 			: [...new Set([...slateShedLeagues, leagueId])];
 
-		// Reschedule before awaiting the scoring pass so the next tick is always queued, and skip
-		// leagues that were disabled while this fetch was in flight. The lookahead is the one thing
-		// allowed to hold it up, because its answer is what the interval below is chosen from.
 		if (!demoMode && prefs.enabledLeagues.includes(leagueId)) {
-			// Only ever on the way into a quiet state, and only when nothing already held answers it.
-			// One request buys the right to skip dozens, so it is cheaper than the dormant beat it
-			// replaces; a failure leaves the league dormant, which is the faster of the two.
 			if (fetchSucceeded && pollModeTracker.needsLookahead(leagueId)) {
 				try {
-					pollModeTracker.recordLookahead(leagueId, await fetchNextScheduledStart(leagueId));
+					pollModeTracker.recordLookahead(leagueId, await fetchNextScheduledStart(leagueId, { groups: collegeGroupsFor(leagueId) }));
 				} catch (err) {
 					logWarn(`Failed to look ahead for ${leagueId}.`, err);
 				}
@@ -1112,48 +1290,73 @@ export default defineBackground(() => {
 
 			const mode = pollModeTracker.getMode(leagueId);
 			let nextInterval: number;
-			if (fetchSucceeded && mode === 'hebetudinous') {
+			const liveLeagueGames = games.filter(g => g.league === leagueId && g.status === 'in');
+			const liveInHand = mode === 'eager' && liveLeagueGames.length > 0;
+			if (mode === 'hebetudinous') {
 				nextInterval = computeHebetudinousIntervalMs(pollModeTracker.getNextStartMs(leagueId) ?? null);
-			} else if (fetchSucceeded && mode === 'dormant') {
+			} else if (mode === 'dormant' || (!fetchSucceeded && !liveInHand)) {
 				nextInterval = pollDormantMinMs + randomInRange(0, pollDormantMaxMs - pollDormantMinMs);
-			} else if (fetchSucceeded) {
-				const liveLeagueGames = games.filter(g => g.league === leagueId && g.status === 'in');
+			} else {
 				const refreshMs = scoreboardRefreshMs(leagueId);
 				const base = computeLeagueIntervalMs(liveLeagueGames, currentScores, refreshMs);
-				// Proportional so fast polls stay dense and slow polls spread out.
-				const jitterMax = Math.round((base / pollMaxEagerMs) * 2_000);
-				// Floored, because the negative half of the jitter would otherwise land inside the window
-				// ESPN is still serving the previous answer for, which is the poll this floor exists to
-				// stop. De-syncing leagues stays the job of the positive half.
-				nextInterval = Math.max(refreshMs, base + randomInRange(-jitterMax, jitterMax));
+				nextInterval = jitteredBeatMs(base, refreshMs);
+			}
+			if (fetchSucceeded) {
+				leagueFailureCounts.delete(leagueId);
+				leagueHealthyIntervalMs.set(leagueId, nextInterval);
 			} else {
-				nextInterval = pollIntervalMs + randomInRange(-2_000, 2_000);
+				const failures = (leagueFailureCounts.get(leagueId) ?? 0) + 1;
+				leagueFailureCounts.set(leagueId, failures);
+				const retryCeilingMs = liveInHand ? nextInterval : Math.max(nextInterval, leagueHealthyIntervalMs.get(leagueId) ?? 0);
+				nextInterval = computeRetryDelayMs(failures, retryCeilingMs, randomInRange(-retryJitterMs, retryJitterMs));
+			}
+			if (fetchSucceeded && mode !== 'eager') {
+				const kickoff = kickoffDelayMs(games.filter(g => g.league === leagueId), Date.now());
+				if (kickoff !== null) nextInterval = Math.min(nextInterval, Math.max(kickoff, 1_000));
 			}
 			leagueNextIntervalMs.set(leagueId, nextInterval);
-			scheduleLeagueTick(leagueId, nextInterval);
+			const nextStartMs = pollModeTracker.getNextStartMs(leagueId);
+			const wakeAt = mode !== 'hebetudinous' ? Date.now() + nextInterval : typeof nextStartMs === 'number' ? nextStartMs - pollHebetudinousHorizonMs : null;
+			scheduleLeagueTick(leagueId, nextInterval, wakeAt);
 		}
 
+		await refreshSituations(games.filter(g => g.league === leagueId && g.status === 'in'));
 		await afterFetch(leagueId, allowTabSwitch, finishedGames);
 	};
 
-	const scheduleLeagueTick = (leagueId: LeagueId, delayMs: number) => {
+	const scheduleLeagueTick = (leagueId: LeagueId, delayMs: number, wakeAt: number | null = Date.now() + delayMs) => {
 		const existing = leagueTimers.get(leagueId);
 		if (existing !== undefined) clearTimeout(existing);
-		leagueTimers.set(leagueId, setTimeout(() => void tickLeague(leagueId, true), delayMs));
+		leagueTimers.set(leagueId, setTimeout(() => {
+			leagueWakeAt.delete(leagueId);
+			tickLeague(leagueId, true).catch(err => logWarn(`The ${leagueId} poll hit a snag.`, err));
+		}, delayMs));
+		if (wakeAt === null) leagueWakeAt.delete(leagueId);
+		else leagueWakeAt.set(leagueId, wakeAt);
+		refreshKeepAwake();
 	};
 
 	const stopLeaguePolling = () => {
 		for (const timer of leagueTimers.values()) clearTimeout(timer);
 		leagueTimers.clear();
+		leagueWakeAt.clear();
+		refreshKeepAwake();
 	};
 
-	// Spreads each league's first tick across pollIntervalMs so they never all fire at once.
 	const startLeaguePolling = () => {
 		stopLeaguePolling();
 		pollModeTracker.reset();
+		leagueFailureCounts.clear();
+		leagueHealthyIntervalMs.clear();
 		for (const leagueId of prefs.enabledLeagues) {
 			scheduleLeagueTick(leagueId, randomInRange(0, pollIntervalMs));
 		}
+	};
+
+	const pollEveryLeagueNow = async () => {
+		stopLeaguePolling();
+		await Promise.all(prefs.enabledLeagues.map(leagueId => tickLeague(leagueId, false)
+			.catch(err => logWarn(`The ${leagueId} poll hit a snag.`, err))));
 	};
 
 	const refreshScores = async (allowTabSwitch = true): Promise<void> => {
@@ -1164,8 +1367,44 @@ export default defineBackground(() => {
 		return inFlightRefresh;
 	};
 
-	// One request per game, so this deliberately runs far slower than the scoreboard poll — a
-	// win-probability line moves on the scale of possessions, not seconds.
+	const refreshSituations = async (leagueGames: Game[]): Promise<void> => {
+		if (demoMode) return;
+		const blowoutMargin = routMargin('hockey') ?? 3;
+		const wanted = leagueGames.filter(game => !isPlayFrozen(game) && (
+			(game.sportType === 'basketball' && (game.lastPlayId === undefined || situationPlayIds.get(game.id) !== game.lastPlayId))
+			|| (game.league === 'nhl' && Math.abs(game.homeTeam.score - game.awayTeam.score) <= blowoutMargin)));
+		if (wanted.length === 0) return;
+		const askedAt = Date.now();
+		const replies = Promise.all(wanted.map(game => fetchCompetitionSituation(game)
+			.then(situation => {
+				liveExtras.ingestSituation(game.id, situation, askedAt);
+				if (game.lastPlayId !== undefined) situationPlayIds.set(game.id, game.lastPlayId);
+			})
+			.catch((err: unknown) => logWarn(`Failed to fetch the situation for ${game.id}.`, err))));
+		let giveUp: ReturnType<typeof setTimeout> | undefined;
+		await Promise.race([replies, new Promise<void>(resolve => { giveUp = setTimeout(resolve, situationWaitMs); })]);
+		clearTimeout(giveUp);
+	};
+
+	const refreshStandings = (liveGames: Game[]) => {
+		const now = Date.now();
+		const leagues = new Set(liveGames.filter(game => !game.isPostseason).map(game => game.league).filter(fetchesLeagueStandings));
+		for (const league of leagues) {
+			if (now - (standingsFetchedAt.get(league) ?? 0) < standingsRefreshMs) continue;
+			standingsFetchedAt.set(league, now);
+			fetchLeagueStandings(league)
+				.then(standings => liveExtras.ingestStandings(league, leagueConfigMap[league].sportType, standings))
+				.catch((err: unknown) => logWarn(`Failed to fetch ${league} standings.`, err));
+		}
+	};
+
+	const summaryDue = (game: Game, now: number): boolean => {
+		const blowout = Math.abs(game.homeTeam.score - game.awayTeam.score) > (routMargin(game.sportType) ?? Infinity);
+		return !blowout || liveExtras.hasRosteredPlayer(game) || now - (summaryFetchedAt.get(game.id) ?? 0) >= blowoutSummaryIntervalMs;
+	};
+
+	const summaryMoved = (game: Game): boolean => game.lastPlayId === undefined || summaryPlayIds.get(game.id) !== game.lastPlayId;
+
 	const refreshWinProbabilities = async (): Promise<void> => {
 		const liveGames = games.filter(g => g.status === 'in');
 
@@ -1173,19 +1412,45 @@ export default defineBackground(() => {
 		for (const gameId of winProbHistory.keys()) {
 			if (!liveIds.has(gameId)) winProbHistory.delete(gameId);
 		}
+		for (const playIds of [situationPlayIds, summaryPlayIds]) {
+			for (const gameId of playIds.keys()) if (!liveIds.has(gameId)) playIds.delete(gameId);
+		}
+		if (games.length > 0) winProbTracker.retainOnly(liveIds);
+		for (const gameId of summaryFetchedAt.keys()) {
+			if (liveIds.has(gameId)) continue;
+			summaryFetchedAt.delete(gameId);
+			liveExtras.forget(gameId);
+		}
 
 		if (liveGames.length === 0) return;
+		refreshStandings(liveGames);
+		liveExtras.setRoster(await loadFantasyRoster().catch(() => []));
 
-		await Promise.all(liveGames.map(async game => {
+		const now = Date.now();
+		const summaryNeeded = (game: Game) => summaryStillNeeded(game, {
+			hasScoreboardReadings: winProbTracker.historyOf(game.id) !== undefined && game.homeWinProbability !== undefined,
+			hasSummaryLine: winProbHistory.has(game.id),
+			hasRosteredPlayer: liveExtras.hasRosteredPlayer(game),
+		});
+		await Promise.all(liveGames.filter(game => summaryNeeded(game) && summaryDue(game, now) && summaryMoved(game)).map(async game => {
+			summaryFetchedAt.set(game.id, now);
 			try {
-				const line = await fetchWinProbability(game);
-				// ESPN returns [] during delays and brief interruptions even when earlier play
-				// produced a line; keep the last good one rather than dropping the signal.
-				if (line.length > 0) winProbHistory.set(game.id, line);
+				const line = await fetchWinProbability(game, { onSummary: summary => liveExtras.ingestSummary(game, summary, Date.now()) });
+				if (line.length > 0) {
+					if (game.lastPlayId !== undefined) summaryPlayIds.set(game.id, game.lastPlayId);
+					winProbHistory.set(game.id, line);
+					winProbTracker.adopt(game.id, line);
+				}
 			} catch (err) {
 				logWarn(`Failed to fetch win probability for ${game.id}.`, err);
 			}
 		}));
+	};
+
+	let winProbSweep: Promise<void> | null = null;
+	const sweepWinProbabilities = (): Promise<void> => {
+		winProbSweep ??= refreshWinProbabilities().finally(() => { winProbSweep = null; });
+		return winProbSweep;
 	};
 
 	const stopWinProbabilityPolling = () => {
@@ -1198,32 +1463,43 @@ export default defineBackground(() => {
 		stopWinProbabilityPolling();
 		const generation = winProbGeneration;
 		const run = async () => {
-			await refreshWinProbabilities();
-			// The timer that started this sweep has already fired, so neither a stop nor a restart
-			// during the sweep could have cancelled it. Without this check a resolving run brings a
-			// stopped chain back to life, or adds a second live one that nothing holds a handle to.
+			await sweepWinProbabilities();
 			if (generation !== winProbGeneration) return;
 			winProbTimer = setTimeout(() => void run(), winProbPollIntervalMs);
 		};
 		winProbTimer = setTimeout(() => void run(), winProbPollIntervalMs);
 	};
 
-	const stateReady = Promise.all([
+	const stateReady = followSyncedProfile().catch(() => {}).then(() => Promise.all([
 		loadStoredUserPreferences(),
-		browser.storage.session.get({ tabRegistry: [], standbyStreamTabId: null, lastSwitchTime: 0, ...historyStorageDefaults }),
+		browser.storage.session.get({ tabRegistry: [], standbyStreamTabId: null, lastSwitchTime: 0, [bossHushedKey]: false, [multiviewStateKey]: null, ...historyStorageDefaults }),
 		browser.storage.local.get({ demoMode: false, [gameEndTimesKey]: {} }),
-	]).then(([storedPrefs, sessionResult, demoResult]) => {
+		loadFantasyRoster().catch(() => []),
+	])).then(([storedPrefs, sessionResult, demoResult, roster]) => {
 		prefs = storedPrefs;
+		liveExtras.setRoster(roster);
 		tabRegistry = sessionResult.tabRegistry as TabRegistration[];
 		standbyStreamTabId = (sessionResult.standbyStreamTabId as number | null) ?? null;
 		lastSwitchTime = readStoredSwitchTime(sessionResult.lastSwitchTime, Date.now());
+		bossMode.restore(sessionResult[bossHushedKey]);
+		multiview.restore(sessionResult[multiviewStateKey]);
 		gameBoosts = normalizeGameBoosts(sessionResult.gameBoosts);
 		if (Array.isArray(sessionResult.mutedTabIds)) {
 			for (const tabId of sessionResult.mutedTabIds) {
-				if (typeof tabId === 'number' && Number.isFinite(tabId)) mutedTabIds.add(tabId);
+				if (typeof tabId === 'number' && Number.isFinite(tabId)) appliedMute.set(tabId, true);
 			}
 		}
+		if (isObjectRecord(sessionResult.appliedMute)) {
+			for (const [key, muted] of Object.entries(sessionResult.appliedMute)) {
+				const tabId = Number(key);
+				if (Number.isFinite(tabId) && typeof muted === 'boolean') appliedMute.set(tabId, muted);
+			}
+		}
+		for (const [tabId, muted] of appliedMute) {
+			if (muted) mutedTabIds.add(tabId);
+		}
 		hydrateHistoryMaps(sessionResult.scoreHistory, sessionResult.powerScoreHistory);
+		winProbTracker.hydrate(sessionResult.scoreboardWinProbHistory);
 		demoMode = demoResult.demoMode as boolean;
 		endRecords = readGameEndRecords(demoResult[gameEndTimesKey]);
 		if (demoMode) simulator = new MockGameSimulator();
@@ -1235,6 +1511,7 @@ export default defineBackground(() => {
 		await reconcileClosedTabs().catch(err => {
 			logWarn('Failed to reconcile the tab registry against open tabs.', err);
 		});
+		await warmCollegeDirectories();
 		await refreshSlate().catch(() => {});
 		await refreshScores(false).catch(err => {
 			logError('Initial score refresh failed; starting polling anyway.', err);
@@ -1242,44 +1519,113 @@ export default defineBackground(() => {
 
 		if (demoMode) {
 			if (!demoTimer) {
-				// Routed through refreshScores so a slow tick cannot overlap the next one.
 				demoTimer = setInterval(() => void refreshScores(true), pollIntervalMs);
 			}
+			refreshKeepAwake();
 			return;
 		}
 
 		startLeaguePolling();
 		scheduleWinProbabilityPolling();
-		// Seed the lines now that the games are known, then re-score so the first thing the popup
-		// renders already carries volatility. afterFetch rather than refreshScores: the games are
-		// already in hand from the refresh above, and only the scores need recomputing against the
-		// new lines, so going through tick() would refetch every enabled league to no purpose.
-		await refreshWinProbabilities();
+		await sweepWinProbabilities();
 		await afterFetch(null, false, [], false);
 	});
 
-	browser.runtime.onMessage.addListener((msg: ExtensionMessage) => {
+	interface prefsChange {
+		slateChanged: boolean;
+		fetchScopeChanged: boolean;
+	}
+
+	const adoptPrefs = (next: UserPreferences): prefsChange => {
+		const previous = prefs;
+		const previousCollegeKey = collegeFetchKey();
+		prefs = next;
+		if (!prefs.standbyStreamEnabled) onStandbyStream = false;
+		if (previous.enabled && !prefs.enabled) setLastSwitchTime(0);
+		const previousLeagues = new Set(previous.enabledLeagues);
+		const newLeagues = new Set(prefs.enabledLeagues);
+		const leaguesChanged = previousLeagues.size !== newLeagues.size ||
+			[...previousLeagues].some(leagueId => !newLeagues.has(leagueId));
+		return {
+			slateChanged: prefs.showUpcomingGames !== previous.showUpcomingGames ||
+				prefs.keepFinalGames !== previous.keepFinalGames ||
+				(prefs.showUpcomingGames && prefs.upcomingGamesDays !== previous.upcomingGamesDays),
+			fetchScopeChanged: (leaguesChanged || collegeFetchKey() !== previousCollegeKey) && !demoMode,
+		};
+	};
+
+	const applyPrefsChange = async ({ slateChanged, fetchScopeChanged }: prefsChange) => {
+		if (!slateChanged && !fetchScopeChanged) return;
+		if (fetchScopeChanged) {
+			await warmCollegeDirectories();
+			guideSlate = keepInScope(guideSlate);
+			guideSlateAt = 0;
+			guideRetryAfter = 0;
+		}
+		await refreshSlate();
+		if (fetchScopeChanged) {
+			upcomingGames = keepInScope(upcomingGames);
+			retainedFinalGames = keepInScope(retainedFinalGames);
+		}
+		const enabledLeagues = new Set(prefs.enabledLeagues);
+		const live = fetchScopeChanged
+			? keepInScope(games.filter(g => g.status === 'in'))
+			: games.filter(g => g.status === 'in');
+		games = [...live, ...slateBeside(live, [...upcomingGames, ...liveRetainedFinals()])];
+		if (fetchScopeChanged) {
+			slateShedLeagues = slateShedLeagues.filter(leagueId => enabledLeagues.has(leagueId));
+			const keptIds = new Set(games.map(g => g.id));
+			currentScores = currentScores.filter(score => keptIds.has(score.gameId));
+		}
+		broadcastScoresUpdated();
+		if (fetchScopeChanged) {
+			startLeaguePolling();
+			void sweepWinProbabilities();
+		}
+	};
+
+	browser.storage.sync.onChanged.addListener(changes => {
+		if (!(activeProfileSyncKey in changes)) return;
+		void stateReady.then(async () => {
+			await followSyncedProfile();
+			const [stored, roster] = await Promise.all([loadStoredUserPreferences(), loadFantasyRoster().catch(() => [])]);
+			liveExtras.setRoster(roster);
+			const change = adoptPrefs(stored);
+			clearPendingSwitch();
+			await syncManagedTabMuteState(prefs.enabled);
+			await applyPrefsChange(change);
+		}).catch(err => logWarn('Could not follow the synced profile.', err));
+	});
+
+	browser.storage.sync.onChanged.addListener(changes => {
+		if (!('prefs' in changes) || activeProfileSyncKey in changes) return;
+		void stateReady.then(async () => {
+			const stored = await loadStoredUserPreferences();
+			if (JSON.stringify(stored) === JSON.stringify(prefs)) return;
+			const change = adoptPrefs(stored);
+			clearPendingSwitch();
+			await syncManagedTabMuteState(prefs.enabled);
+			await applyPrefsChange(change);
+		}).catch(err => logWarn('Could not apply the synced settings.', err));
+	});
+
+	browser.runtime.onMessage.addListener((msg: ExtensionMessage, sender: { tab?: { id?: number } }) => {
+		if (msg.type === 'MULTIVIEW_FRAME_STATUS') return;
+		if (msg.type === 'GET_MULTIVIEW') return stateReady.then(() => multiview.lineupFor(sender.tab?.id));
+		if (msg.type === 'MULTIVIEW_READY') {
+			const tabId = sender.tab?.id;
+			if (tabId === undefined) return;
+			return stateReady.then(() => multiview.markReady(tabId, msg.gameIds));
+		}
 		if (msg.type === 'GET_STATE') {
 			if (msg.forceRefresh === true || games.length === 0) {
 				return stateReady
 					.then(async () => {
-						// The popup may have written prefs then closed before its UPDATE_PREFS
-						// message was delivered, so this path has to re-arm what that handler would
-						// have: the league timers below still point at the old league set. Mute state
-						// needs no help — the refreshScores at the end lands in afterFetch, which
-						// syncs it against whatever prefs.enabled ends up as.
-						const previousLeagues = new Set(prefs.enabledLeagues);
+						let stored = prefs;
 						try {
-							prefs = await loadStoredUserPreferences();
-						} catch { /* keep current in-memory prefs */ }
-						const newLeagues = new Set(prefs.enabledLeagues);
-						const leaguesChanged = previousLeagues.size !== newLeagues.size ||
-							[...previousLeagues].some(leagueId => !newLeagues.has(leagueId));
-						if (leaguesChanged && !demoMode) {
-							startLeaguePolling();
-							// A league switched off keeps its cached lines until the next sweep otherwise.
-							void refreshWinProbabilities();
-						}
+							stored = await loadStoredUserPreferences();
+						} catch {}
+						await applyPrefsChange(adoptPrefs(stored));
 						await refreshScores(false);
 						return buildBackgroundState();
 					});
@@ -1288,47 +1634,15 @@ export default defineBackground(() => {
 		}
 		if (msg.type === 'UPDATE_PREFS') {
 			return stateReady.then(async () => {
-				const wasEnabled = prefs.enabled;
-				const prevShowUpcoming = prefs.showUpcomingGames;
-				const prevKeepFinalGames = prefs.keepFinalGames;
-				const prevUpcomingGamesDays = prefs.upcomingGamesDays;
-				const prevLeagues = new Set(prefs.enabledLeagues);
-				prefs = normalizeUserPreferences(msg.prefs);
-				if (wasEnabled && !prefs.enabled) setLastSwitchTime(0);
+				const change = adoptPrefs(normalizeUserPreferences(msg.prefs));
 				clearPendingSwitch();
-				// The popup persists before it sends, and the GET_STATE recovery path relies on that,
-				// so writing again here would only double the storage.sync traffic against Chrome's
-				// 120-writes-per-minute ceiling.
+				if (multiview.tabId() !== null && !await multiviewReady()) await multiview.stop();
 				await syncManagedTabMuteState(prefs.enabled);
-				const slateSettingChanged = prefs.showUpcomingGames !== prevShowUpcoming ||
-					prefs.keepFinalGames !== prevKeepFinalGames ||
-					(prefs.showUpcomingGames && prefs.upcomingGamesDays !== prevUpcomingGamesDays);
-				if (slateSettingChanged) {
-					await refreshSlate();
-					games = [...games.filter(g => g.status === 'in'), ...upcomingGames, ...liveRetainedFinals()];
-					broadcastScoresUpdated();
-				}
-				const newLeagues = new Set(prefs.enabledLeagues);
-				const leaguesChanged = prevLeagues.size !== newLeagues.size ||
-					[...prevLeagues].some(l => !newLeagues.has(l as LeagueId));
-				if (leaguesChanged && !demoMode) {
-					await refreshSlate();
-					// A league switched off answers no more polls, so its live games would otherwise stay
-					// on frozen, scored and switchable until the next full refresh.
-					games = [...games.filter(g => g.status === 'in' && newLeagues.has(g.league)), ...upcomingGames, ...liveRetainedFinals()];
-					slateShedLeagues = slateShedLeagues.filter(leagueId => newLeagues.has(leagueId));
-					const keptIds = new Set(games.map(g => g.id));
-					currentScores = currentScores.filter(score => keptIds.has(score.gameId));
-					broadcastScoresUpdated();
-					startLeaguePolling();
-					// A league switched off keeps its cached lines until the next sweep otherwise.
-					void refreshWinProbabilities();
-				}
+				await applyPrefsChange(change);
 			});
 		}
 		if (msg.type === 'UPDATE_REGISTRY') {
 			return stateReady.then(async () => {
-				// The popup read the registry once when it opened, so it can send back tabs the worker has since let go.
 				const openTabIds = await getOpenTabIds();
 				tabRegistry = msg.tabRegistry.filter(reg => openTabIds.has(reg.tabId));
 				clearPendingSwitch();
@@ -1336,9 +1650,10 @@ export default defineBackground(() => {
 				await syncManagedTabMuteState(prefs.enabled);
 			});
 		}
+		if (msg.type === 'BOSS_BUTTON') return stateReady.then(() => bossMode.press());
 		if (msg.type === 'SET_GAME_BOOST') {
 			return stateReady.then(async () => {
-				const boost = Math.max(0, Math.round(Number(msg.boost) || 0));
+				const boost = clampBoostPoints(Number(msg.boost));
 				if (boost === 0) {
 					delete gameBoosts[msg.gameId];
 				} else {
@@ -1355,11 +1670,12 @@ export default defineBackground(() => {
 				if (demoMode) {
 					simulator = new MockGameSimulator();
 					stopLeaguePolling();
-					// Demo games have no ESPN summary behind them; drop any real lines we cached.
 					stopWinProbabilityPolling();
 					winProbHistory.clear();
+					winProbTracker.clear();
+					summaryPlayIds.clear();
+					situationPlayIds.clear();
 					if (!demoTimer) {
-						// Routed through refreshScores so a slow tick cannot overlap the next one.
 						demoTimer = setInterval(() => void refreshScores(true), pollIntervalMs);
 					}
 				} else {
@@ -1374,6 +1690,7 @@ export default defineBackground(() => {
 		}
 		if (msg.type === 'SET_STANDBY_STREAM_TAB') {
 			return stateReady.then(async () => {
+				if (tabRegistry.some(reg => reg.tabId === msg.tabId)) return;
 				clearPendingSwitch();
 				standbyStreamTabId = msg.tabId;
 				onStandbyStream = false;
@@ -1395,76 +1712,80 @@ export default defineBackground(() => {
 					demoMode,
 					lastSwitchTime,
 					pendingSwitch,
+					heldSwitch: heldSwitch && { gameId: heldSwitch.gameId, tabId: heldSwitch.tabId, leavingGameId: heldSwitch.leavingGameId, holdUntil: heldSwitch.holdUntil },
 					liveGameCount: games.filter(g => g.status === 'in').length,
 					upcomingGameCount: games.filter(g => g.status === 'pre').length,
 					totalGameCount: games.length,
 					tabRegistry,
 					onStandbyStream,
 					standbyStreamTabId,
-					clockStalls: Object.fromEntries(clockStallMap.entries()),
+					commercialBreaks: Object.fromEntries(commercialBreaks.entries()),
 					scores: currentScores,
 					gameLabels,
 					enabledLeagues: prefs.enabledLeagues,
 					sensitivity: prefs.sensitivity,
 					cooldownSeconds: prefs.cooldownSeconds,
 					switchDelaySeconds: prefs.switchDelaySeconds,
+					contentAwareSwitching: prefs.contentAwareSwitching,
+					workerStartedAt,
+					leagueLastGoodAt,
+					leagueFailures: Object.fromEntries(leagueFailureCounts),
 				};
 			});
 		}
 
+		if (msg.type === 'REFRESH_SCOREBOARDS') {
+			return stateReady.then(() => (demoMode ? refreshScores(false) : pollEveryLeagueNow()));
+		}
+
 		if (msg.type === 'GET_GUIDE_SLATE') {
 			return stateReady.then(async (): Promise<GuideSlate> => {
-				// Demo mode has no network behind it, so the simulator's own slate is the answer.
 				if (demoMode && simulator) return { games, leagueLogos, monoLogos: {}, gameBoosts, endTimes: {} };
 
-				// The slate this built last time, which the live polls have kept current since. The
-				// first open of a session still pays for it; the repeat opens that a pager invites do
-				// not, where every open used to cost two requests per enabled league.
-				if (guideSlateAt !== 0 && Date.now() - guideSlateAt < guideSlateTtlMs) {
+				if (guideSlateRequest) return guideSlateRequest;
+
+				const slateHeld = guideSlateAt !== 0 && Date.now() - guideSlateAt < guideSlateHoldMs;
+				if (!msg.force && (slateHeld || Date.now() < guideRetryAfter)) {
 					void fillMissingDurations(guideSlate);
-					return { games: guideSlate, leagueLogos, monoLogos: await ensureMonoLogos(prefs.enabledLeagues), gameBoosts, endTimes: gameEndTimes(endRecords) };
+					return { games: guideSlate, refused: guideSlateRefused && guideSlate.length === 0, leagueLogos, monoLogos: await ensureMonoLogos(prefs.enabledLeagues), gameBoosts, endTimes: gameEndTimes(endRecords) };
 				}
 
-				// Deliberately bypasses both of refreshSlate's preference gates: the guide draws the
-				// whole day whatever the popup is configured to list. Equally deliberately it does not
-				// widen `games` — afterFetch scores off games.filter(status === 'in'), and the switch
-				// target and the poll cadence read that same array, so extra entries would change
-				// which game the extension switches to.
-				try {
-					const result = await fetchGamesWithLeagueLogos(prefs.enabledLeagues, {
-						includeUpcoming: true,
-						// Follows the Up Next setting so the two surfaces agree about how far ahead the
-						// product looks, floored so a guide that can only ever show today still has a
-						// future to page into.
-						upcomingDays: Math.max(prefs.upcomingGamesDays, guideMinUpcomingDays),
-						includeFinal: true,
-					});
-					guideSlate = result.games;
-					guideSlateAt = Date.now();
-					noteGameEnds(result.games);
-					void fillMissingDurations(result.games);
-					return {
-						games: result.games,
-						leagueLogos: result.leagueLogos,
-						monoLogos: await ensureMonoLogos(prefs.enabledLeagues),
-						gameBoosts,
-						endTimes: gameEndTimes(endRecords),
-					};
-				} catch (err) {
-					logWarn('Failed to fetch the guide slate.', err);
-					return { games: [], leagueLogos, monoLogos, gameBoosts, endTimes: {} };
-				}
+				guideSlateRequest ??= fetchGuideSlate().finally(() => { guideSlateRequest = null; });
+				return guideSlateRequest;
 			});
 		}
 	});
 
+	// Quirk: An alarm only fires on a worker that had stopped, and starting it again is the point.
+	browser.alarms.onAlarm.addListener(() => {});
+
+	browser.commands.onCommand.addListener(command => {
+		if (command !== bossCommandName) return;
+		void stateReady.then(() => bossMode.press()).catch(err => logWarn('The boss button hit a snag.', err));
+	});
+
 	browser.tabs.onActivated.addListener(({ tabId }) => {
 		void stateReady.then(() => {
-			// A manual switch starts the cooldown too, otherwise landing on a quieter game by hand
-			// gets overridden by the very next poll.
 			if (tabRegistry.some(reg => reg.tabId === tabId)) setLastSwitchTime(Date.now());
 			return syncManagedTabMuteState(prefs.enabled);
-		});
+		}).catch(err => logWarn('Failed to settle mute state after a tab switch.', err));
+	});
+
+	browser.tabs.onUpdated.addListener((tabId, changeInfo) => {
+		const { url } = changeInfo;
+		if (!url) return;
+		void stateReady.then(async () => {
+			if (multiview.tabId() !== tabId || !leftMultiviewPage(url, browser.runtime.getURL(multiviewPagePath))) return;
+			if (!await multiview.hijacked(tabId, Date.now())) return;
+			await syncManagedTabMuteState(prefs.enabled);
+			const host = (() => { try { return new URL(url).host; } catch { return ''; } })();
+			await browser.notifications.create(multiviewLeftNotificationId, {
+				type: 'basic',
+				iconUrl: 'icon/128.png',
+				title: i18n.t('notification.multiviewLeftTitle'),
+				message: host ? i18n.t('notification.multiviewLeftMessage', { host }) : i18n.t('notification.multiviewLeftMessageNoHost'),
+			});
+		}).catch(err => logWarn('Failed to handle the Multiview tab leaving its page.', err));
 	});
 
 	browser.tabs.onRemoved.addListener(tabId => {

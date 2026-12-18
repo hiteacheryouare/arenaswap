@@ -1,9 +1,8 @@
-import type { BackgroundState, GuideSlate, TabRegistration, UserPreferences } from '@arenaswap/core/types';
+import type { BackgroundState, ExtensionMessage, GuideSlate, TabRegistration, UserPreferences } from '@arenaswap/core/types';
 
 export interface fakeTab { id: number; title: string; url: string }
 
 export interface fakeBrowserOptions {
-	/** Flattened messages.json from the build, keyed the way `browser.i18n` keys it (dots → underscores). */
 	messages: Record<string, { message: string }>;
 	state?: Partial<BackgroundState>;
 	local?: Record<string, unknown>;
@@ -13,18 +12,16 @@ export interface fakeBrowserOptions {
 	guideSlate?: GuideSlate;
 }
 
-/** Everything a spec can reach into after the popup has booted. */
 export interface fakeBackground {
 	state: BackgroundState;
 	prefs: UserPreferences | null;
 	registry: TabRegistration[];
 	demoMode: boolean;
 	standbyStreamTabId: number | null;
-	sent: { type: string; [key: string]: unknown }[];
+	sent: ExtensionMessage[];
 	openedUrls: string[];
 	guideSlate: GuideSlate;
 	storage: { local: Map<string, unknown>; session: Map<string, unknown>; sync: Map<string, unknown> };
-	/** Fires SCORES_UPDATED at the popup the way the real background worker does. */
 	pushScores: (patch?: Partial<BackgroundState>) => void;
 }
 
@@ -38,10 +35,13 @@ const emptyState = (): BackgroundState => ({
 	onStandbyStream: false,
 	standbyStreamTabId: null,
 	slateShedLeagues: [],
+	leagueLastGoodAt: {},
+	stuckSince: {},
+	heldSwitch: null,
 });
 
-// browser.storage.*.get takes either null (everything) or a defaults object, and resolves the
-// defaults for keys that were never written. Both shapes are on the popup's hot path.
+// Quirk: browser.storage.*.get takes either null (everything) or a defaults object, and resolves the
+// defaults for keys that were never written.
 const readStorage = (store: Map<string, unknown>, query: unknown): Record<string, unknown> => {
 	if (query === null || query === undefined) return Object.fromEntries(store);
 	if (typeof query === 'string') return { [query]: store.get(query) };
@@ -52,7 +52,7 @@ const readStorage = (store: Map<string, unknown>, query: unknown): Record<string
 	);
 };
 
-// Chrome's i18n runtime substitutes positionally ($1, $2) and returns '' for a missing key, which
+// Quirk: Chrome's i18n runtime substitutes positionally ($1, $2) and returns '' for a missing key, which
 // is how a typo'd key shows up as a blank in the UI instead of throwing.
 const translate = (
 	messages: Record<string, { message: string }>,
@@ -84,52 +84,59 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 		},
 		pushScores: patch => {
 			background.state = { ...background.state, ...patch };
-			const message = { type: 'SCORES_UPDATED', ...background.state };
+			const message = { type: 'SCORES_UPDATED', ...background.state } satisfies ExtensionMessage;
 			for (const listener of listeners) listener(message);
 		},
 	};
 
-	// Stands in for the background service worker. The popup only ever reaches the outside world by
-	// radioing one of these seven message types, so this switchboard is the whole of its backend.
-	//
-	// It records rather than simulates: a message updates the matching `background` field and
-	// nothing else. Specs assert on those fields and drive visible change with cy.pushScores(),
-	// which keeps scoring logic in the real background where it belongs instead of drifting into a
-	// second copy here.
-	const handleMessage = (message: { type: string; [key: string]: unknown }): unknown => {
+	const handleMessage = (message: ExtensionMessage): unknown => {
 		switch (message.type) {
-			// Answering with anything else leaves the popup permanently empty: the reply goes through
-			// BackgroundStateSchema, which quietly falls back to an empty state.
 			case 'GET_STATE':
 				return background.state;
 
 			case 'UPDATE_PREFS':
-				background.prefs = message.prefs as UserPreferences;
+				background.prefs = message.prefs;
 				return undefined;
 
 			case 'UPDATE_REGISTRY':
-				background.registry = message.tabRegistry as TabRegistration[];
+				background.registry = message.tabRegistry;
 				return undefined;
 
 			case 'SET_GAME_BOOST':
-				background.state.gameBoosts[message.gameId as string] = message.boost as number;
+				background.state.gameBoosts[message.gameId] = message.boost;
 				return undefined;
 
 			case 'SET_DEMO_MODE':
-				background.demoMode = message.enabled as boolean;
+				background.demoMode = message.enabled;
 				return undefined;
 
 			case 'SET_STANDBY_STREAM_TAB':
-				background.standbyStreamTabId = message.tabId as number | null;
+				background.standbyStreamTabId = message.tabId;
 				return undefined;
 
-			// The guide fetches its own slate rather than reading GET_STATE, because it draws finals
-			// and scheduled games whatever the popup's display preferences say.
 			case 'GET_GUIDE_SLATE':
 				return background.guideSlate;
 
-			default:
+			case 'GET_DEBUG_STATE':
+				return null;
+
+			case 'GET_MULTIVIEW':
+				return null;
+
+			case 'BOSS_BUTTON':
+			case 'REFRESH_SCOREBOARDS':
+			case 'SCORES_UPDATED':
+			case 'GUIDE_SLATE_UPDATED':
+			case 'MULTIVIEW_UPDATED':
+			case 'MULTIVIEW_READY':
+			case 'MULTIVIEW_FRAME_STATUS':
+			case 'MULTIVIEW_MUTE':
 				return undefined;
+
+			default: {
+				const unhandled: never = message;
+				return unhandled;
+			}
 		}
 	};
 
@@ -141,14 +148,16 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 		},
 		remove: (key: string) => { store.delete(key); return Promise.resolve(); },
 		clear: () => { store.clear(); return Promise.resolve(); },
+		onChanged: { addListener: () => {}, removeListener: () => {} },
 	});
 
 	const fake = {
 		runtime: {
-			// WXT's shim picks globalThis.browser only when runtime.id is truthy, so this is load-bearing.
+			// Quirk: WXT's shim picks globalThis.browser only when runtime.id is truthy.
 			id: 'arenaswap-e2e',
 			getManifest: () => ({ version: '2.0.0', manifest_version: 3 }),
-			sendMessage: (message: { type: string; [key: string]: unknown }) => {
+			getURL: (path: string) => `chrome-extension://arenaswap-e2e${path}`,
+			sendMessage: (message: ExtensionMessage) => {
 				background.sent.push(message);
 				return Promise.resolve(handleMessage(message));
 			},
@@ -169,6 +178,7 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 				return Promise.resolve({ id: 9000 + background.openedUrls.length, url, title: url });
 			},
 		},
+		commands: { getAll: () => Promise.resolve([]) },
 		i18n: {
 			getUILanguage: () => 'en-US',
 			getMessage: (key: string, substitutions?: string | string[]) =>

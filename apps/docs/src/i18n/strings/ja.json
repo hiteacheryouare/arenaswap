@@ -1,38 +1,79 @@
 {
 	"meta": {
-		"homeTitle": "ArenaSwap — その瞬間を、もう見逃さない。",
+		"homeTitle": "ArenaSwap：最も盛り上がるライブ試合に自動切り替え",
 		"homeDescription": "ArenaSwapは{leagues}のリーグにわたるすべてのライブ試合を監視し、最も盛り上がっている試合にブラウザのタブを自動で切り替えます。無料、アカウント不要、トラッキングなし。",
-		"faqTitle": "よくある質問 — ArenaSwap",
+		"faqTitle": "よくある質問 | ArenaSwap",
 		"faqDescription": "ArenaSwapがどのようにタブを切り替えるか、対応するリーグやストリーミングサービス、PowerScoreが何を測定するか、そしてあなたのデータをどう扱うかについて。",
-		"powerscoreTitle": "PowerScoreパッケージ — ArenaSwap",
+		"aboutTitle": "概要 | ArenaSwap",
+		"aboutDescription": "ArenaSwapを作った理由、大切にしていること、これから目指す場所。無料で、アカウントも広告もなし。毎試合これで観戦しているファンが作っています。",
+		"powerscoreTitle": "PowerScoreパッケージ | ArenaSwap",
 		"powerscoreDescription": "PowerScoreは、あらゆるライブ試合を0から100の興奮度スコアに変換します。npmからインストールして、5つのシグナルの仕組みを読み、今夜の試合をライブで採点する様子を見てみましょう。",
-		"legalTitle": "法的通知 — ArenaSwap",
+		"legalTitle": "法的通知 | ArenaSwap",
 		"legalDescription": "ArenaSwapのプライバシー通知、ライセンス開示、映像のクレジット表記、免責事項。",
-		"privacyTitle": "プライバシー — ArenaSwap",
+		"privacyTitle": "プライバシー | ArenaSwap",
 		"privacyDescription": "ArenaSwapのプライバシー通知：拡張機能が保持する設定、送信する情報、要求するブラウザの権限、そしてこのウェブサイトの取り扱いについて。",
-		"termsTitle": "免責事項 — ArenaSwap",
+		"termsTitle": "免責事項 | ArenaSwap",
 		"termsDescription": "ArenaSwapはESPNおよび記載されたいかなるリーグとも提携しておらず、ソフトウェアを無保証で提供し、自ら制御できないデータに依存しています。",
-		"creditsTitle": "クレジット — ArenaSwap",
+		"creditsTitle": "クレジット | ArenaSwap",
 		"creditsDescription": "ArenaSwapのホームページに表示される試合映像のクレジット表記、および表示されるスコア、リーグのマーク、チームエンブレムの権利について。",
-		"licensesTitle": "ライセンス — ArenaSwap",
+		"licensesTitle": "ライセンス | ArenaSwap",
 		"licensesDescription": "ArenaSwapはISCライセンスのもとで配布されています。依存しているオープンソースソフトウェアと書体を、それぞれのライセンスとともにここに一覧しています。",
-		"notFoundTitle": "404 — ArenaSwap",
+		"notFoundTitle": "404 | ArenaSwap",
 		"notFoundDescription": "このページはスケジュールにありません。ArenaSwapに戻る。",
-		"releaseFeedTitle": "ArenaSwapのリリースノート"
+		"releaseFeedTitle": "ArenaSwapのリリースノート",
+		"compareTitle": "ArenaSwapとMultiview・RedZoneの比較 | ArenaSwap",
+		"compareDescription": "ArenaSwapを、YouTube TV Multiview、NFL RedZone、Apple TVとDirecTVのマルチビュー、手動のタブ切り替えと比較。それぞれの特徴と、どこが強いかをまとめました。"
 	},
 	"nav": {
 		"home": "ホーム",
+		"about": "概要",
 		"powerscore": "PowerScore",
 		"docs": "ドキュメント",
 		"releases": "リリース",
 		"faq": "よくある質問",
 		"legal": "法的通知",
 		"openMenu": "メニューを開く",
+		"menu": "メニュー",
+		"skipToContent": "本文へスキップ",
 		"language": "言語",
 		"chooseLanguage": "言語を選択",
+		"themeLabel": "テーマ：{mode}",
 		"englishOnly": "このページは英語版のみ利用可能です。",
 		"untranslatedHeading": "このページはまだ翻訳されていません。",
 		"untranslatedBody": "ドキュメントとリリースノートは英語で書かれています。このサイトの他の部分はすべて日本語でご利用いただけます。"
+	},
+	"reading": {
+		"docsHeading": "ドキュメント。",
+		"docsMetaTitle": "ArenaSwap ドキュメント",
+		"docsMetaDescription": "ArenaSwapで複数の試合を同時に観るためのガイドと、どの試合を映すかを決めるPowerScoreパッケージの開発者向けリファレンス。",
+		"docsSectionMetaTitle": "{heading} | ArenaSwap ドキュメント",
+		"docsSectionHeading": "{heading}。",
+		"docsNavLabel": "ドキュメント",
+		"docsBeingWritten": "執筆中です。",
+		"commonQuestions": "よくある質問",
+		"nearbyArticles": "関連記事",
+		"releasesHeading": "リリースノート。",
+		"releasesMetaTitle": "リリースノート | ArenaSwap",
+		"releasesMetaDescription": "ArenaSwapの各バージョンで何が変わったのか、使う側にとって何を意味するのか。",
+		"releasesRss": "RSSで購読",
+		"releasesEmpty": "まだ公開されたものはありません。",
+		"releaseVersion": "バージョン {version}",
+		"backToReleases": "リリースノートに戻る",
+		"inThisRelease": "このリリースの内容",
+		"onThisPage": "このページの内容",
+		"otherReleases": "ほかのリリース",
+		"sections": {
+			"extension": {
+				"title": "拡張機能",
+				"heading": "ArenaSwapの使い方",
+				"description": "ArenaSwapのインストール、タブと試合のひも付け、切り替えのタイミング調整、そしてStandby Stream。"
+			},
+			"powerscore": {
+				"title": "PowerScore",
+				"heading": "PowerScoreパッケージ",
+				"description": "試合のスコアの付け方。5つのシグナル、ブースト、ペナルティ、そして型。"
+			}
+		}
 	},
 	"install": {
 		"addTo": "{browser}に追加",
@@ -41,6 +82,7 @@
 	"footer": {
 		"tagline": "スポーツファンによる、スポーツファンのためのプロダクト。",
 		"product": "プロダクト",
+		"compare": "比較",
 		"documentation": "ドキュメント",
 		"powerscorePackage": "PowerScoreパッケージ",
 		"releaseNotes": "リリースノート",
@@ -54,7 +96,7 @@
 		"firefoxAddons": "Firefox Add-ons",
 		"edgeAddons": "Edge Add-ons",
 		"iscLicense": "ISC License",
-		"disclaimer": "ESPN、NFL、NBA、NHL、MLB、MLS、その他この拡張機能が追跡するいかなるリーグとも提携・承認関係にありません。",
+		"disclaimer": "NFL、NBA、NHL、MLB、MLS、その他この拡張機能が追跡するいかなるリーグとも提携・承認関係にありません。",
 		"legalNotices": "法的通知",
 		"madeWith": "{name}がPhiladelphia & Bostonで❤️を込めて制作"
 	},
@@ -70,40 +112,47 @@
 		"hero": {
 			"titleLine1": "その瞬間を、",
 			"titleLine2": "もう見逃さない。",
-			"lede": "ArenaSwapは{leagues}のリーグにわたるすべてのライブ試合を監視し、最短6秒ごとに最も盛り上がっている試合へブラウザのタブを自動で切り替えます。",
+			"lede": "ArenaSwapは{leagues}のリーグにわたるすべてのライブ試合を監視し、最短12秒ごとに最も盛り上がっている試合へブラウザのタブを切り替えます。",
 			"teamStrip": "{leagues}のリーグのすべてのチームに対応。あなたのチームも、もちろん。",
 			"captionSwitched": "ArenaSwapが{from}から{to}へ切り替えました。",
 			"captionWatching": "今、{game}を視聴中です。盤面で最も注目の試合です。",
 			"replay": "デモを再生",
-			"tabLabel": "タブ {number}：{host}"
+			"tabLabel": "タブ {number}：{host}",
+			"browserLabel": "3つのライブ試合を開き、ArenaSwapが動いているブラウザ"
 		},
 		"tabs": {
 			"titleLine1": "一度設定すれば。",
 			"titleLine2": "あとは全部お任せ。",
-			"copy": "ストリームを開いて試合に割り当てたら、あとは離れて大丈夫。それ以降のすべての切り替えはArenaSwapが処理します。",
 			"steps": [
 				{
 					"title": "ストリームを開く。",
-					"copy": "見たい試合を別々のブラウザタブで開きましょう。ブラウザ上で動くストリーミングサービスなら何でもArenaSwapで使えます。"
+					"copy": "試合を別々のブラウザタブで開きます。ブラウザで再生できるストリームならどれでも使えます。"
 				},
 				{
 					"title": "各タブを割り当てる。",
-					"copy": "拡張機能を開き、リストから各試合を見つけて、1つのドロップダウンで正しいタブに紐づけます。"
+					"copy": "リストから試合を選び、ドロップダウンひとつでタブに紐づけます。"
 				},
 				{
 					"title": "最高の試合があなたを見つける。",
-					"copy": "ArenaSwapがすべてのライブ試合を採点し、最も盛り上がっている試合へ自動で切り替えます。あなたはただ観るだけ。"
+					"copy": "あとは席を立つだけ。ArenaSwapが最も盛り上がっている試合へ移動し、ほかはミュートします。"
 				}
 			]
 		},
 		"charts": {
 			"title": "理由が、毎回わかる。",
-			"copy": "5つのシグナルが積み重なって、それぞれのスコアになります。どの試合を開いても内訳があり、PowerScoreの推移、スコア履歴、得点差チャートも確認できます。"
+			"copy": "5つのシグナルが、すべてのPowerScoreを作ります。試合を開けば、詳しい内訳、推移、点差チャートが見られます。"
+		},
+		"multiview": {
+			"title": "選べない？ 全部見よう。",
+			"copy": "気になる試合が2つ以上同時に盛り上がったら、Multiviewが画面を分割して並べます。",
+			"browsers": "ChromeとEdgeで。",
+			"label": "盛り上がっている4試合が1画面に並ぶMultiview。音声は一番大きい試合から出ています。",
+			"soundOn": "音声オン"
 		},
 		"leagues": {
 			"titleLine1": "ライブなら、",
 			"titleLine2": "すべて網羅。",
-			"copy": "{sports}種目のスポーツ。あらゆるレベルの試合。ArenaSwapはそのすべてを同時に監視します。見ないものはオフにすれば、追跡されなくなります。",
+			"copy": "{sports}種目のスポーツと、あらゆるレベルの試合。NBAからプレミアリーグ、オリンピックまで。見ないものはオフにできます。",
 			"numerals": [
 				"ゼロ",
 				"一",
@@ -116,38 +165,97 @@
 				"八",
 				"九",
 				"十"
-			]
+			],
+			"seeAll": "全{count}リーグを見る",
+			"listTitle": "全{count}リーグ",
+			"close": "閉じる"
 		},
 		"settings": {
 			"title": "あなたに合わせて調整。",
-			"copy": "感度が高すぎる？下げましょう。自分のチームは大好きだけど、一番盛り上がっている試合も見たい？ボーナスを追加。ちょっとビールを買いに行く？Standby Streamが画面に何かを映し続けます。ArenaSwapはあなたの必要に合わせて動きます。",
+			"copy": "ArenaSwapの切り替えの厳しさを決めたら、あとは任せるだけ。",
 			"items": [
 				{
 					"name": "感度（1〜{levels}）",
-					"copy": "ArenaSwapが切り替えるまでに必要なスコア差の大きさ。"
+					"copy": "ArenaSwapが切り替えるのに必要なスコア差の大きさ。"
 				},
 				{
 					"name": "切り替えクールダウン",
-					"copy": "切り替え間の最短時間。素早いタブの切り替えを防ぎます。"
+					"copy": "切り替えの最短間隔。攻防のど真ん中で切り替わることはありません。"
 				},
 				{
 					"name": "切り替え遅延",
-					"copy": "ストリームがデータより遅れている場合のため、切り替え前に待機します。"
+					"copy": "ストリームがライブスコアより遅れているとき、切り替えるまで待ちます。"
 				},
 				{
-					"name": "お気に入りチームボーナス",
-					"copy": "あなたのチームが出場する試合に加点します。"
-				},
-				{
-					"name": "Standby Stream",
-					"copy": "すべてのライブ試合が盛り上がらなくなったとき、選んだフォールバックタブに留めます。"
+					"name": "お気に入りチームブースト",
+					"copy": "お気に入りのチームが出場する試合にボーナスポイントを加算します。"
 				},
 				{
 					"name": "ゲームブースト",
-					"copy": "特定の試合のPowerScoreを手動で引き上げ、画面に長く表示させます。"
+					"copy": "試合のPowerScoreを手動で引き上げて、画面に残し続けます。"
+				},
+				{
+					"name": "切り替え通知",
+					"copy": "ArenaSwapが切り替えるたびにブラウザ通知を表示します。"
 				}
 			],
 			"levelOf": "レベル {level}／{levels}"
+		},
+		"standby": {
+			"title": "盛り上がる試合がない？ お任せを。",
+			"copy": "Standby Streamには、ハイライト番組や試合前番組、試合を次々に回るチャンネルを設定できます。CM中、ハーフタイム、大差の試合ではArenaSwapがそこへ切り替え、試合が盛り上がったら元に戻します。",
+			"browserLabel": "3試合とハイライト番組を開いたブラウザで、ArenaSwapが動作中",
+			"tabTitle": "ハイライト",
+			"captionWatching": "{game}を視聴中です。",
+			"captionCommercial": "全試合がCM中です。ArenaSwapが{game}から{tab}に切り替えました。",
+			"captionHalftime": "全試合がハーフタイムです。ArenaSwapが{game}から{tab}に切り替えました。",
+			"captionBlowout": "全試合が大差の展開です。ArenaSwapが{game}から{tab}に切り替えました。",
+			"captionBack": "{game}が盛り上がってきました。ArenaSwapが{tab}から{game}に戻しました。",
+			"ads": {
+				"betting": {
+					"label": "派手で大げさなベッティングサイトの偽広告。",
+					"card1": "今すぐ登録！！！",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "無料*ボーナス*なんでも*",
+					"fine": "*無料とは毎月請求のこと。ボーナスとはシールのこと。なんでもは、なんでも除く。重力のある場所では無効。オッズは気分。初回ベットは当社の2回目ベット。これを読んだ時点でヤギ1頭の借りです。規約は本規約の規約に従う。"
+				},
+				"tickets": {
+					"label": "スタジアムの外で、試合開始の数分前に手書きの段ボール看板を掲げるダフ屋の偽広告。",
+					"card1": "チケットあるよ",
+					"card2": "本物。たぶん。",
+					"card3": "あと5分で開始。値上がり中。",
+					"fine": "現金のみ。名前は聞くな。"
+				},
+				"fluid": {
+					"label": "大型ピックアップトラック向けウインカー液の偽広告。",
+					"card1": "ウインカーが遅い？",
+					"card2": "TORQUE-ALL HD",
+					"card3": "気持ちくらいデカいトラック用ウインカー液。",
+					"fine": "ヘビーデューティー。かなり重い。"
+				}
+			}
+		},
+		"free": {
+			"title": "無料。プライベート。オープン。",
+			"items": [
+				{
+					"title": "登録は不要。",
+					"copy": "アカウントもログインも広告もありません。"
+				},
+				{
+					"title": "設定はあなただけのもの。",
+					"copy": "トラッキングなし。何を見ているかがブラウザの外に出ることはありません。"
+				},
+				{
+					"title": "隠すものは何もない。",
+					"copy": "ArenaSwapは無料のオープンソースです。すべてのコードを{link}読めます。"
+				}
+			],
+			"githubLink": "GitHubで"
+		},
+		"closing": {
+			"title": "今夜の最高の試合が待っている。",
+			"copy": "ArenaSwapを追加して、ストリームを開けば、最高の試合があなたを見つけます。"
 		}
 	},
 	"faq": {
@@ -155,6 +263,10 @@
 		"lede": "ここに載っていないことがあれば、{link}",
 		"ledeLink": "Issueを開いてください",
 		"items": [
+			{
+				"q": "ちょっと待って、結局何を売りつけるつもり？",
+				"a": "何も売りません。ArenaSwapは無料で、広告もなく、データも収集しないので、売るものがありません。私たちは一度にたくさんの試合を観てしまうスポーツファンで、こういうものがあってほしかったから作りました。ビジネスプランはそれで全部です。"
+			},
 			{
 				"q": "ArenaSwapはどのリーグに対応していますか？",
 				"a": "{leagues}のリーグ、6つのスポーツにわたります。バスケットボール：NBA、WNBA、NCAA Basketball、NCAA Women's Basketball、両方のオリンピック大会。フットボール：NFL、NCAA Football、UFL。ホッケー：NHL、NCAA Men's Hockey、両方のオリンピック大会。野球とソフトボール：MLB、NCAA Baseball、NCAA Softball、ワールド・ベースボール・クラシック、オリンピック野球。サッカー：プレミアリーグ、ラ・リーガ、ブンデスリーガ、セリエA、リーガMX、MLS、NWSL、チャンピオンズリーグ、ヨーロッパリーグ、両方のFIFAワールドカップ、両方のオリンピック大会。"
@@ -165,15 +277,15 @@
 			},
 			{
 				"q": "アカウントやサブスクリプションは必要ですか？",
-				"a": "いいえ。ArenaSwapは無料で、アカウントは不要、何も収集しません。すべてブラウザ内で完結し、ESPNの公開スコアを読み取るだけです。あなたが見ているものは、どこにも送信されません。"
+				"a": "いいえ。ArenaSwapは無料で、アカウントは不要、何も収集しません。公開スコアを読み取るだけで、すべてブラウザ内で完結します。あなたが見ているものは、どこにも送信されません。"
 			},
 			{
 				"q": "自分のストリーミングサービスでも使えますか？",
-				"a": "ブラウザタブで再生されるストリームであれば何でも使えます。ArenaSwapはサービスと連携するのではなく、タブの切り替えとミュートを行うためです。ESPN+、Peacock、Paramount+、YouTube TV、Hulu Live、Fubo、各リーグの無料配信をカバーします。ネイティブアプリやセットトップボックスには対応できません。"
+				"a": "ブラウザタブで再生されるストリームであれば何でも使えます。ArenaSwapはサービスと連携するのではなく、タブの切り替えとミュートを行うためです。Peacock、Paramount+、Prime Video、YouTube TV、Hulu Live、Fubo、各リーグの無料配信をカバーします。ネイティブアプリやセットトップボックスには対応できません。"
 			},
 			{
 				"q": "PowerScoreはどのように機能しますか？",
-				"a": "PowerScoreは5つのシグナルから構成される0〜100の評価値です：試合の接戦度、終盤度、直近の得点によるモメンタム、リードの入れ替わり、そして進行中の逆転の大きさです。「接戦」の基準は各スポーツによって異なるため、1点差のホッケーの試合と1点差のバスケットボールの試合は同じように扱われます。あなたのチームやポストシーズンは加点され、盛り上がりを失った試合は減点され、中断やインターミッション中の試合はゼロになります。"
+				"a": "PowerScoreは5つのシグナルから構成される0〜100の評価値です：試合の接戦度、終盤度、直近の得点によるモメンタム、リードの入れ替わり、そして進行中の追い上げの大きさです。「接戦」の基準は各スポーツによって異なるため、1点差のホッケーの試合と1点差のバスケットボールの試合は同じように扱われます。あなたのチームやポストシーズンは加点され、盛り上がりを失った試合は減点され、中断やインターミッション中の試合はゼロになります。"
 			},
 			{
 				"q": "特定の試合から切り替わらないようにできますか？",
@@ -181,13 +293,122 @@
 			},
 			{
 				"q": "すべての試合がつまらないときはどうなりますか？",
-				"a": "Standby Streamをオンにしてタブを選んでください。追跡している試合がどれも閾値を超えないとき、一番マシな試合に留まる代わりに、そこに留めます。"
+				"a": "Standby Streamをオンにしてタブを選んでください。追跡している試合がどれも閾値を超えないとき、一番マシな試合に留まる代わりに、ArenaSwapがそのタブへ切り替えます。"
 			},
 			{
 				"q": "ソースコードは公開されていますか？",
 				"a": "はい、GitHubで公開しています。PowerScoreアルゴリズムも含まれており、それ単体でnpmに公開されているため、拡張機能なしで試合を採点することもできます。"
 			}
 		]
+	},
+	"compare": {
+		"title": "ArenaSwapを比べてみる。",
+		"lede": "複数の試合を同時に追う方法はいくつかあります。YouTube TV、Apple TV、DirecTVのマルチビュー機能、NFL RedZone、そして自分でストリームを切り替える方法です。それぞれの得意なところを、ArenaSwapが答えではない場面も含めて紹介します。",
+		"tableLabel": "ArenaSwapと、複数の試合を観る他の方法との比較",
+		"yes": "あり",
+		"no": "なし",
+		"products": {
+			"arenaswap": "ArenaSwap",
+			"youtubeTv": "YouTube TV Multiview",
+			"redZone": "NFL RedZone",
+			"appleTv": "Apple TVのマルチビュー",
+			"directv": "DirecTV Multiview",
+			"diy": "手動"
+		},
+		"groups": {
+			"watching": {
+				"title": "どの試合が画面に出るか。",
+				"note": "ArenaSwapは{leagues}リーグから、試合のある日ならいつでも試合を選びます。RedZoneはプロデューサーと司会者で同じ役目を果たし、これは私たちには真似できませんが、対象はNFLの日曜午後だけです。"
+			},
+			"subscriptions": {
+				"title": "すでに払っているもの。",
+				"note": "他の多くは1つのサービスやパッケージの中だけで完結します。ArenaSwapは、すでに契約しているストリーム間を移動するので、新しく契約するものはありません。"
+			},
+			"preferences": {
+				"title": "気になるチーム。",
+				"note": "ArenaSwapに見てほしいものを伝えられます。応援するチーム、ライバル、切り替えの積極さ、対象にする大学のディビジョンやカンファレンスです。"
+			},
+			"where": {
+				"title": "料金と使える場所。",
+				"note": "ArenaSwapは無料のオープンソースで、パソコンのChrome、Firefox、Edgeで動きます。テレビで観るなら、ソファ向けに作られた他のサービスが向いています。"
+			}
+		},
+		"rows": {
+			"autoSwitch": "一番盛り上がっている試合に自動で切り替える",
+			"rates": "各試合の盛り上がりを評価する",
+			"sports": "複数の競技に対応",
+			"whenever": "試合のある日はいつでも使える",
+			"splitScreen": "1画面で複数の試合",
+			"backup": "盛り上がる試合がないときの予備ストリーム",
+			"host": "生放送の司会者が案内してくれる",
+			"existing": "すでに契約しているサービスを使う",
+			"mixServices": "異なるサービスの試合を組み合わせる",
+			"noNewSubscription": "新しい契約が不要",
+			"favorites": "応援チームを優先する",
+			"rivals": "負けてほしいライバルを選べる",
+			"tuning": "切り替えの頻度を自分で決められる",
+			"collegeDivisions": "大学のディビジョンとカンファレンスを選べる",
+			"free": "無料",
+			"openSource": "オープンソース",
+			"browser": "パソコンのブラウザで動く",
+			"tv": "テレビで使える"
+		},
+		"notes": {
+			"producerPicks": "プロデューサーが選択",
+			"leagueCount": "{leagues}リーグ",
+			"nflOnly": "NFLのみ",
+			"oneSportPerScreen": "1グリッド1競技",
+			"nflSundays": "NFLの日曜午後",
+			"upToEight": "最大8",
+			"upToFour": "最大4",
+			"studioShow": "Big Inning（任意）",
+			"ownChannels": "専用チャンネル",
+			"ownGames": "Appleの試合のみ",
+			"suggestions": "おすすめ表示",
+			"notAnApp": "アプリではない",
+			"appleTvOnly": "Apple TV 4K",
+			"plugIn": "パソコンをつなごう"
+		}
+	},
+	"about": {
+		"hero": {
+			"title": "ベストゲームが、あなたを見つける。",
+			"lede": "ArenaSwapは、あなたのリーグで行われているライブ試合をすべて見張り、いちばんの試合をあなたの目の前に届けます。"
+		},
+		"problem": {
+			"title": "複数の試合を観るのは、雑用じゃない。",
+			"copy1": "これまで、ネットで迎えるスポーツの大一番といえば、切り替えは自分でやるものでした。タブを4つ開き、音を出すのは1つだけ。手はマウスの上で、ブザーにはいつも1クリック遅れ。さらに進んで、セキュリティの司令室みたいなマルチ画面環境を組んだファンもいます。",
+			"copy2": "アメリカンフットボール、NFLの日曜日には、そのための専用チャンネルが何年も前からあります。でもウェブには、あらゆるスポーツ、毎晩のための専用チャンネルがありませんでした。",
+			"demoLabel": "4つの試合が4つのタブで開いているブラウザ。音声はタブからタブへ飛び移り、カーソルはいつも少し遅れて着きます。",
+			"kicker": "だから、作りました。"
+		},
+		"values": {
+			"title": "私たちが信じていること。",
+			"smallStuffTitle": "細かいところまでこだわります。",
+			"smallStuffCopy": "ArenaSwapは、試合をもっと楽しくする細部にこだわるスポーツファンが作っています。贔屓のチームが得点すれば、チームカラーの紙吹雪が舞います。クリスマスの試合なら、飾りつけもお任せ。スタジアムに雪が降れば、ArenaSwapにも雪が降ります。それに設定のどこかには、ファーレンハイトより古い温度目盛りが、ただ遊び心のために入っています。",
+			"smallStuffDemo": "クリスマスの決勝のゲーム画面。{away} {awayScore}、{home} {homeScore}。ガーランドの下に両チームのストッキングが飾られ、勝ったチームのストッキングはお菓子でいっぱい、負けたチームのは石炭です。",
+			"funTitle": "スポーツは、楽しくなきゃ。",
+			"funCopy": "人の命を救っているわけじゃありません。あなたにいい試合を見つけるのが仕事だから、私たちも楽しくやっています。",
+			"funAnother": "別の読み込みメッセージを表示",
+			"watchTitle": "私たちも使っています。",
+			"watchCopy": "私たちはスポーツを観るたび、ArenaSwapを使っています。うちのソファで物足りないものは、あなたのソファでも物足りません。",
+			"freeTitle": "無料。隠し事もなし。",
+			"freeCopy": "ケーブルも配信も、もう十分高いですよね。サブスクを切り替えるためのサブスクなんて、いちばん要りません。ArenaSwapは無料で、アカウントも広告もありません。それに正直、どの試合を観ているかなんて知りたくもありません。たとえそれが、いつになるかわからないカウボーイズの次のNFCチャンピオンシップゲームでも、です。設定はブラウザの中だけに保存され、コードは1行残らず{link}公開されています。",
+			"githubLink": "GitHubで"
+		},
+		"goals": {
+			"title": "これから目指す場所。",
+			"bestTitle": "ウェブでスポーツを観る、いちばんの方法に。",
+			"bestCopy": "Multiview、Standby Stream、そして番組表は、その第一歩です。試合の夜に開いておくのはArenaSwapだけでいい。そんな存在を目指しています。",
+			"bestDemo": "Multiviewは、一番の試合に大きな枠と音声を割り当て、見る価値があるのがその試合だけなら画面いっぱいに表示します。",
+			"sportsTitle": "あらゆるスポーツを、毎晩。",
+			"sportsCopy": "今は{leagues}のリーグに対応しています。お住まいの地域が何時でも、いつも何か観る価値のある試合があるように、リーグを増やし続けます。",
+			"everyoneTitle": "みんなのために。",
+			"everyoneCopy": "ArenaSwapは今、{languages}の言語に対応していて、世界中のスポーツファンのために増やし続けます。スポーツは、みんなのものだから。",
+			"stakesTitle": "試合の重みがわかる存在に。",
+			"stakesCopy": "PowerScoreはすでに、プレーオフの第7戦と第2戦の違いを知っています。8回まで続くノーヒットノーランが、たいていの同点ゲームより上だということも。次は、試合に意味が生まれるあらゆる理由を理解させたいと考えています。"
+		},
+		"closingTitle": "スポーツは、観る価値があるから。"
 	},
 	"notFound": {
 		"title": "このページはスケジュールにありません。",
@@ -217,24 +438,31 @@
 		"privacy": {
 			"title": "プライバシー。",
 			"updated": "最終更新日：{date}",
-			"updatedDate": "2026年8月19日",
+			"updatedDate": "2026年12月12日",
 			"retainsHeading": "拡張機能が保持する情報",
-			"retains1": "拡張機能は、あなたが設定した内容を保持します。これには、フォローしているリーグ、お気に入りに登録したチーム、感度・クールダウン・切り替え遅延の設定、Standby Streamの閾値、そしてスコアの構成方法が含まれます。ブラウザはこれらの設定をブックマークと同じように保持するため、同じブラウザプロファイルでサインインしている他のコンピュータでも利用できる場合があります。",
-			"retains2": "それ以外の情報はすべて、それが発生したブラウジングセッションに属し、そのセッションが終了すると破棄されます。これには、特定の試合に割り当てたタブ、Standby Streamとして指定したタブ、試合に手動で加えた調整、そしてチャートの元となる直近のスコア履歴が含まれます。",
+			"retains1": "拡張機能は、あなたが設定した内容を保持します。これには、フォローしているリーグ、お気に入りまたはライバルに登録したチーム、Fantasyロスターの選手、選択したダミーページのアドレス、使用中のプロフィールの名前、そして感度やクールダウンからStandby Stream、Multiview、表示の設定まで、その他の設定すべてが含まれます。ブラウザはこれらの設定をブックマークと同じように保持するため、同じブラウザプロファイルでサインインしている他のコンピュータでも利用できる場合があります。",
+			"retainsLocal": "一部の情報はこのコンピュータ内にのみ保存され、同期されることはありません。使用中のもの以外のプロフィール、拡張機能の紹介やお知らせの進行状況、デモモードがオンかどうか、チームエンブレム・リーグのロゴ・リーグの日程・チームカラー・大学カンファレンス一覧のコピー、そして直近の試合が終了した時刻です。これらの情報は、拡張機能を削除するまで残ります。",
+			"retains2": "それ以外の情報はすべて、それが発生したブラウジングセッションに属し、そのセッションが終了すると破棄されます。これには、特定の試合に割り当てたタブ、Standby Streamとして指定したタブ、Multiviewのタブとそこに表示されている試合、拡張機能がミュートしたタブ、閉じたタブの提案、試合に手動で加えた調整、そしてチャートの元となる直近のスコア履歴が含まれます。",
+			"retainsExport": "設定をエクスポートすると、拡張機能は設定をファイルに書き出し、ブラウザがほかのダウンロードと同じようにそのファイルを保存します。設定がほかへ送信されることはありません。そのファイルを後でインポートする場合、内容はこのコンピュータ内でのみ読み込まれます。",
 			"retains3": "拡張機能は、あなたの氏名、住所、アカウント、連絡先、その他あなたを特定できるいかなる情報も保持しません。そのような情報が求められることは一切ありません。",
 			"transmitsHeading": "拡張機能が送信する情報",
-			"transmits1": "拡張機能は、いずれもESPNが運営する2つのホストとのみ通信でき、それ以外とは通信できません。",
-			"transmitsHost1": "スコア、スケジュール、試合時計、オッズ、勝率のため。",
+			"transmits1": "拡張機能は、いずれもESPNが運営する3つのホストとのみ通信し、それ以外には情報を要求しません。",
+			"transmitsHost1": "スコア、スケジュール、試合時計、オッズ、勝率、順位表、ボックススコア、チーム一覧、Fantasyロスターの選手検索のため。",
 			"transmitsHost2": "チームエンブレムとリーグマークのため。",
+			"transmitsHost3": "進行中の試合の状況、Fantasyロスターの選手の詳細、大学カンファレンス一覧のため。",
 			"transmits2": "これらはESPNが公開している情報への通常のリクエストです。そのため、ESPNはあなたのネットワークアドレスと、リクエストされたリーグのスコアボードの記録を受け取ります。これは、あなた自身がそのウェブサイトを訪問した場合とまったく同じです。拡張機能は、これらのリクエストに識別子、アカウント、個人情報を一切添付しません。設定でリーグを無効にすると、拡張機能はそのリーグへのリクエストを完全に停止します。",
 			"permissionsHeading": "ブラウザの権限",
-			"permissions1": "拡張機能はブラウザに3つの権限を要求し、それぞれ記載された目的のみに使用されます。",
+			"permissions1": "拡張機能はブラウザに4つの権限を要求し、それぞれ記載された目的のみに使用されます。ChromeとEdgeでは、Multiviewに必要な権限も保持しており、これについては後述します。",
 			"permissionTabsName": "タブ。",
-			"permissionTabs": "開いているタブを表示し、試合を割り当てられるようにするため、またそれらのタブを切り替え、ミュート・ミュート解除するためです。この権限が伝えるのはタブの一覧のみで、それ以上ではありません。拡張機能のいかなる部分も、あなたが訪問するページ内では実行されません。",
+			"permissionTabs": "開いているタブを表示し、試合を割り当てられるようにするため、それらのタブを切り替え、ミュート・ミュート解除するため、Multiviewやダミーページなど拡張機能自身が管理するタブを開閉するため、そしてあなたが設定した場合に、終了した試合のタブを閉じるためです。この権限が伝えるのはタブの一覧のみで、それ以上ではありません。Multiview以外では、拡張機能のいかなる部分も、あなたが訪問するページ内では実行されません。",
 			"permissionStorageName": "ストレージ。",
 			"permissionStorage": "上記の設定を保持するためです。",
 			"permissionNotificationsName": "通知。",
 			"permissionNotifications": "切り替えが発生したことを知らせるためです。通知はブラウザが作成・表示し、その過程であなたのコンピュータから何かが送信されることはありません。",
+			"permissionAlarmsName": "アラーム。",
+			"permissionAlarms": "まもなく始まる試合がないとき、次回の予定された確認の時刻に拡張機能を起動するためです。",
+			"multiviewHeading": "Multiview",
+			"multiview1": "MultiviewはChromeとEdgeでのみ利用でき、あなたがオンにするまでオフです。そのために、拡張機能はインストール時からScriptingとDeclarative Net Requestという2つの権限をさらに保持していますが、Multiviewがオンになるまで行使しません。Multiviewをオンにすると、ブラウザは拡張機能にすべてのウェブサイトへのアクセスを許可するよう求め、Web Navigation権限も併せて求めます。拡張機能はそのアクセスを、自身のMultiviewタブの中でのみ行使します。そこで、試合に割り当てたページを並べて開き、そのタブのフレームに限って、ページをフレーム内に表示することを妨げる指示を取り除き、各フレーム内で動画が再生中かどうかを観察する小さなスクリプトを実行して、ミュートとミュート解除ができるようにします。それ以外のページの内容は読み取らず、何もあなたのコンピュータの外には出ません。許可しない場合、Multiviewはオフのままです。",
 			"websiteHeading": "このウェブサイトについて",
 			"website1": "このウェブサイトはCookieを設定せず、解析ツールも使用せず、いかなる種類のトラッキングも行っておらず、同意すべきことが何もないため同意も求めません。GitHub Pagesでホストされており、GitHubは通常のホスティング業務の一環としてそのサーバーへのリクエストを記録します。書体は第三者からではなく、このウェブサイト自体から配信されています。",
 			"website2": "このウェブサイトの2つの機能は、あなたのブラウザからESPNと通信します。デモ画面はチームエンブレムを{host}にリクエストし、{link}は進行中の試合を採点するため、開いている間はライブスコアボードをリクエストし続けます。",
@@ -297,14 +525,21 @@
 		"heroTaglineSuffix": "スコアの裏にあるスコア。",
 		"heroRestingToken": "",
 		"heroRestingSuffix": "スコアの裏にあるスコア。",
-		"heroSub": "PowerScoreは、あらゆるライブ試合を0から100の興奮度スコアに変換し、試合が進むにつれて更新します。ArenaSwapが次に見る試合を選ぶために使うのと同じエンジンで、単体でもインストールできます。",
+		"heroSub": "PowerScoreは、あらゆるライブ試合の盛り上がりを0から100で評価し、試合の展開に合わせて更新し続けます。npmからインストールして、自分のプロジェクトで試合を採点できます。",
 		"viewOnNpm": "npmで見る",
 		"sourceOnGithub": "GitHubのソースコード",
-		"installHeading": "コマンド一つでインストール",
-		"copy": "コピー",
-		"copied": "コピーしました",
-		"signalsHeading": "数値を構成する要素",
-		"signalsSub": "5つのシグナルが積み重なって、0から{max}のスコアになります。それぞれの上限を合計すると意図的に{max}を超えますが、合計には上限が設定されているため、接戦の試合は高く、大差の試合は低く抑えられます。スコアが高いほど、今この瞬間のドラマが大きいということです。",
+		"whatHeading": "PowerScoreの役割。",
+		"whatCopy": "ライブ中の試合を読み取り、今どれだけ見る価値があるか、そしてその理由を教えてくれます。",
+		"whatReads": "読み取るもの",
+		"whatScore": "スコア",
+		"whatScoreValue": "{away} {awayScore}, {home} {homeScore}",
+		"whatClock": "時計",
+		"whatClockValue": "第4クォーター、残り{clock}",
+		"whatTrail": "そこに至る経緯",
+		"whatGivesBack": "返すもの",
+		"whatClose": "ArenaSwapは、リーグ内のすべてのライブ試合をこの方法で採点し、最短{seconds}秒ごとに更新して、いちばん高い試合にタブを切り替えます。",
+		"signalsHeading": "数値を構成する要素。",
+		"signalsSub": "5つのシグナルが積み重なり、0から{max}のスコアになります。接戦は上がり、大差の試合は低いままです。",
 		"signalMax": "最大{max}",
 		"signals": [
 			{
@@ -324,42 +559,204 @@
 				"copy": "リードが何度も入れ替わる試合は、一度も入れ替わらない試合に勝ります。"
 			},
 			{
-				"name": "逆転",
+				"name": "追い上げ",
 				"copy": "劣勢のチームが盛り返すとスコアが上がります。"
 			}
 		],
-		"liveHeading": "ライブPowerScore",
+		"modesHeading": "盛り上がりの基準は、あなたが決める。",
+		"modesCopy": "モードは設定で切り替えられます。",
+		"modesMatchup": "{away}対{home}",
+		"modesFantasyNote": "{player}があなたの選手に含まれている場合。",
+		"boostsHeading": "ビッグプレーにはボーナスポイント。",
+		"boostGroups": [
+			{
+				"sport": "アメリカンフットボール",
+				"boosts": [
+					{
+						"name": "2ミニッツ・ドリル",
+						"copy": "同点か1スコア差で追う側が、ハーフ終盤に攻め込んでいる。"
+					},
+					{
+						"name": "レッドゾーン",
+						"copy": "接戦の試合での、20ヤード以内への進攻。4thダウンが最も大きい。"
+					}
+				]
+			},
+			{
+				"sport": "野球とソフトボール",
+				"boosts": [
+					{
+						"name": "ノーヒッター",
+						"copy": "6回以降（ソフトボールは4回以降）にヒットが出ていないチーム。"
+					},
+					{
+						"name": "勝ち越し走者が出塁",
+						"copy": "勝ち越しまたは同点の走者が出塁している。終盤のイニングでは価値が上がる。"
+					},
+					{
+						"name": "走者が出塁",
+						"copy": "走者が1人増えるごとにポイントが加算され、満塁で最大になる。"
+					}
+				]
+			},
+			{
+				"sport": "アイスホッケー",
+				"boosts": [
+					{
+						"name": "パワープレー、またはゴーリーを下げる",
+						"copy": "2点差以内の試合、または残り4分を切ってゴールが空の状態。"
+					}
+				]
+			},
+			{
+				"sport": "サッカー",
+				"boosts": [
+					{
+						"name": "レッドカード",
+						"copy": "同点または1点差の試合で、その後10分間。"
+					}
+				]
+			},
+			{
+				"sport": "全競技",
+				"boosts": [
+					{
+						"name": "番狂わせの予感",
+						"copy": "劣勢とされたチームが後半にリード、同点、または1スコア差以内。"
+					},
+					{
+						"name": "重要度",
+						"copy": "崖っぷちのシリーズ、ランカー同士の対戦、シーズン終盤の争い。"
+					}
+				]
+			}
+		],
+		"deductionsHeading": "減点",
+		"deductions": [
+			{
+				"name": "コマーシャル中",
+				"copy": "試合がコマーシャル中のあいだ、最大{max}減点。"
+			},
+			{
+				"name": "勝率",
+				"copy": "勝率が最近五分五分のままか揺れ動いていれば最大{max}加点、試合が静まり返ってどちらかが勝利を確実にしていれば最大{max}減点。"
+			}
+		],
+		"liveHeading": "ライブPowerScore。",
 		"liveLoading": "ライブPowerScoreを読み込み中",
 		"liveError": "現在、ライブ試合のデータを読み込めません。",
 		"liveNow": "ライブ",
-		"machineHeading": "動いている様子を見る。",
-		"machineSub": "ArenaSwapはあらゆるライブ試合をリアルタイムで採点し、あなたのタブを最高の試合に切り替えます。その様子はこちら。",
-		"machineWatch": "監視",
-		"machineWatchCopy": "フォローしているすべてのリーグの、すべてのライブ試合を同時に。",
-		"machineScore": "採点",
-		"machineScoreCopy": "PowerScoreが各試合の盛り上がり度をライブで評価します。",
-		"machineSwitch": "切り替え",
-		"machineSwitchCopy": "タブが自動で最高の試合へ切り替わります。",
-		"liveLoadingCopy": "ライブ試合を取得し、PowerScoreを計算しています。",
-		"liveEmptyTitle": "現在ライブ試合はありません",
-		"liveEmptyCopy": "試合がライブになると、このセクションは自動的に更新され、対応するすべてのリーグのリアルタイムPowerScoreを表示します。",
-		"liveScoreBadge": "PowerScore {score} / 100",
-		"machineAlt": "あらゆるライブ試合を監視し採点するArenaSwap",
-		"machineNowWatching": "視聴中",
-		"machineNowOn": "{service}で",
-		"machineCaptions": [
-			"フォローしているリーグのすべてのライブ試合を監視します",
-			"そしてそれぞれの盛り上がり度をライブで採点します",
-			"試合を開けば、理由がそのままわかります",
-			"そしてタブが最高の試合に着地します"
+		"liveEmptyTitle": "現在ライブ試合はありません。",
+		"devHeading": "自分のプロジェクトで使おう。",
+		"devCopy": "PowerScoreはnpmで無料で使えます。スコア、時計、フィードが把握しているその他の情報を渡すと、0から100の数値とその理由が返ってきます。",
+		"installTitle": "インストール。",
+		"packageManager": "パッケージマネージャー",
+		"copy": "コピー",
+		"copied": "コピーしました",
+		"quickTitle": "試合を採点する。",
+		"feedTitle": "スコアと時計から始めよう。",
+		"feedCopy": "これだけで接戦度と終盤を採点できます。下の各フィールドでさらに要素が増え、手元にないものは省いて構いません。",
+		"feedGive": "渡すもの",
+		"feedOn": "有効になるもの",
+		"feedRows": [
+			{
+				"give": "スコア、時計、ピリオド",
+				"on": "接戦度と終盤"
+			},
+			{
+				"give": "スコアのスナップショットを古い順にいくつか",
+				"on": "モメンタム、リードの入れ替わり、追い上げ"
+			},
+			{
+				"give": "ポーリングごとの勝率",
+				"on": "勝率の±5の変動"
+			},
+			{
+				"give": "ダウン、距離、フィールドポジション、ボール保持",
+				"on": "2ミニッツ・ドリルとレッドゾーン"
+			},
+			{
+				"give": "走者、アウト、ヒット",
+				"on": "出塁中の走者、勝ち越し走者、ノーヒッター"
+			},
+			{
+				"give": "パワープレーと無人のゴール",
+				"on": "ホッケーの得点チャンス"
+			},
+			{
+				"give": "レッドカード",
+				"on": "レッドカードのボーナス"
+			},
+			{
+				"give": "試合前のライン",
+				"on": "番狂わせの予感"
+			},
+			{
+				"give": "あなたのファンタジーロースター",
+				"on": "ファンタジーモード"
+			}
 		],
-		"machineSignals": [
-			"接戦度",
-			"終盤のプレッシャー",
-			"モメンタム",
-			"リードの入れ替わり",
-			"逆転"
+		"ownFeedTitle": "自前のフィードも使えます。",
+		"ownFeedCopy": "知らないリーグには、その競技の既定値が使われます。リーグのピリオドの区切りが違う場合は、呼び出しに渡してください。",
+		"docsLinks": [
+			{
+				"title": "最初の試合を採点する",
+				"copy": "インストールして、数行で1試合を採点します。"
+			},
+			{
+				"title": "ライブデータから試合を採点する",
+				"copy": "フィードを試合に対応づけ、ポーリングをまたいで履歴を保持します。"
+			},
+			{
+				"title": "APIリファレンス",
+				"copy": "パッケージがエクスポートするすべての関数と定数。"
+			}
 		]
+	},
+	"docDemos": {
+		"popup": "ArenaSwap のポップアップに、PowerScore 順で3試合のライブゲームが並んでいます。ボストン対ニューヨークは残り2:10で100–100の同点（85）、フィラデルフィア対ピッツバーグは第3ピリオドで2–2の同点（76）、チェルシーがアーセナルに2–1でリードする78分（63）です。",
+		"popupTabs": "ArenaSwap のポップアップに、PowerScore 順で3試合のライブゲームが、それぞれ再生中のタブつきで並んでいます。ボストン対ニューヨークは残り2:10で100–100の同点（85）、フィラデルフィア対ピッツバーグは第3ピリオドで2–2の同点（76）、チェルシーがアーセナルに2–1でリードする78分（63）です。",
+		"liveCard": "ライブの試合カード。ボストン・セルティックス対ニューヨーク・ニックス、第4クォーター残り2:10で100–100の同点、PowerScore は100点中85です。",
+		"liveCardFavorite": "ライブの試合カード。ボストン・セルティックス対ニューヨーク・ニックス、第4クォーター残り2:10で100–100の同点、PowerScore は100点中85で、セルティックスがお気に入りとして星つきになっています。",
+		"liveCardTab": "ライブの試合カード。ボストン・セルティックス対ニューヨーク・ニックス、第4クォーター残り2:10で100–100の同点、PowerScore は100点中85で、「Boston at New York」タブに割り当てられています。",
+		"liveCardFavoriteTab": "ライブの試合カード。ボストン・セルティックス対ニューヨーク・ニックス、第4クォーター残り2:10で100–100の同点、PowerScore は100点中85で、セルティックスがお気に入りとして星つきになり、「Boston at New York」タブに割り当てられています。",
+		"upcomingCard": "これから始まる試合のカード。カンザスシティ・チーフス対バッファロー・ビルズ、日曜日の午後4:25、ハイマーク・スタジアムです。",
+		"finalCard": "終了した試合のカード。オハイオ州立大27、ミシガン大24、オハイオ・スタジアムです。",
+		"charts": "試合の詳細にある4つのグラフ。PowerScore の推移、スコアの推移、勝率、そして PowerScore に占める各シグナルの割合です。",
+		"breakdown": "{heading}：{closeness}は42点中38、{lateGame}は38点中31、{momentum}は38点中8、{leadChanges}は18点中5、{comeback}は20点中3で、シグナルの合計は85です。5ポイントの{gameBoost}が加わり、{final}は100点中90になります。{reason}。",
+		"gameBoost": "試合の詳細にある{heading}の欄で、{points}ポイントに設定されています。",
+		"suggestBanner": "ポップアップの上部にある「{title}」のバナー。{action}ボタンと閉じるボタンがあります。",
+		"guide": "午後9:40のガイド。午後7時から深夜0時までの時間軸に、NBA、NHL、NCAA バスケットボールの試合が棒で並び、現在時刻に線が引かれ、観るのにいちばんいい9:15から10:15までが色づけされています。",
+		"browserTabs": "試合のタブが3つ開いたブラウザ。ボストン対ニューヨークがアクティブなタブで音が出ていて、ほかの2つはミュートです。",
+		"notification": "通知：{title}。{message}",
+		"sliderSensitivity": "{label}のスライダーが初期値の{value}になっています。",
+		"sliderCooldown": "{label}のスライダーが初期値の45秒になっています。",
+		"sliderDelay": "{label}のスライダーが初期値の{value}になっています。",
+		"toggleOn": "設定の{label}スイッチがオンになっています。",
+		"toggleOff": "設定の{label}スイッチがオフになっています。",
+		"modes": "{section}のピッカーが{classic}で開き、{classic}、{blowouts}、{fantasy}、{custom}が並んでいます。",
+		"multiview": "4試合が2×2のグリッドに並んだ Multiview タブ。左上のボストン対ニューヨークに枠がつき、音が出ています。",
+		"standby": "{tab}という Standby Stream タブを開いているブラウザ。横に、ミュートされた試合タブが2つあります。ポップアップの表示：{line}",
+		"profiles": "設定の{section}リストに、プロフィールが2つあります。使用中の{current}はメニューが開いて{rename}と{export}が見え、その下に{new}と{backup}のボタンが並んでいます。",
+		"backup": "ファイルを読み込んだバックアップタブ。{addAsNew}か{replace}の選択と、ファイルで何が変わるかが表示されています。リーグが1つ増え、お気に入りチームは同じで、スコアリングモードが{from}から{to}に変わります。",
+		"bossButton": "上司が来たボタンのショートカット Alt + Shift + X と、それで開くダミーの表計算タブ。試合のタブはミュートされています。",
+		"notificationNow": "今",
+		"profileWeeknights": "平日の夜",
+		"profileFantasySunday": "ファンタジー・サンデー",
+		"standbyTab": "ハイライト",
+		"decoyTab": "第3四半期の見通し",
+		"decoyRegion": "地域",
+		"decoyQuarter": "第{quarter}四半期",
+		"decoyRegions": [
+			"北東部",
+			"中西部",
+			"南部",
+			"西部"
+		]
+	},
+	"docPhotos": {
+		"multiviewFour": "大学バスケットボール4試合が並んだ Multiview タブ。左の大きな枠はオレミス対バージニア工科大で、音が出ています。右にはデューク対フロリダ、シラキュース対オクラホマ、テキサス対ルイビルが縦に並んでいます。",
+		"multiviewFive": "大学バスケットボール5試合が並んだ Multiview タブ。左上の大きな枠はウェイクフォレスト対LSUで、音が出ています。右にはオレミス対バージニア工科大とデューク対フロリダ、下にはシラキュース対オクラホマとテキサス対ルイビルが並んでいます。"
 	},
 	"ui": {
 		"gameCard": {
@@ -378,6 +775,17 @@
 			"topOfInning": "イニングの表",
 			"bottomOfInning": "イニングの裏",
 			"shootout": "PK {away}–{home}",
+			"periodQuarter": "第{count}Q",
+			"periodFirstHalf": "前半",
+			"periodSecondHalf": "後半",
+			"period": "第{count}P",
+			"periodInning": "{count}回",
+			"periodOvertime": "OT",
+			"periodOvertimeNumbered": "{count}OT",
+			"periodExtraTimeFirst": "延前",
+			"periodExtraTimeSecond": "延後",
+			"periodShootout": "PK",
+			"periodHockeyShootout": "SO",
 			"downDistanceAt": "{fieldPosition}で{downDistance}"
 		},
 		"field": {
@@ -391,10 +799,10 @@
 			"sectionOtherLiveGames": "ライブ試合",
 			"sectionUpNext": "次の試合",
 			"enableToggleLabel": "自動切り替えを有効にする",
-			"onStandbyStream": "Standby Stream 中 — アクションを待っています"
+			"onStandbyStream": "何かが盛り上がるまでStandby Streamで待機中"
 		},
 		"tabAssign": {
-			"placeholder": "— タブを割り当て —"
+			"placeholder": "タブを割り当て"
 		},
 		"detail": {
 			"chartPowerScoreTitle": "PowerScoreの推移",
@@ -404,18 +812,16 @@
 		},
 		"setup": {
 			"groupSwitching": "切り替え",
-			"groupSwitchingDesc": "ArenaSwapがどれだけ積極的に良い試合へ移すか。",
 			"groupScoring": "スコアリング",
-			"groupScoringDesc": "PowerScoreを構成するシグナルと、ボーナス点の対象。",
 			"groupLeagues": "リーグ",
-			"groupLeaguesDesc": "追跡するリーグと、その表示順。",
 			"groupDisplay": "表示",
-			"groupDisplayDesc": "メイン画面に表示する内容。",
 			"groupStandby": "Standby Stream",
-			"groupStandbyDesc": "どの試合も盛り上がらないときの待機先。",
 			"groupDemo": "デモモード",
-			"groupDemoDesc": "架空の試合で、切り替えの動きをいつでも確認できます。",
-			"switchNotifications": "切り替え通知"
+			"switchNotifications": "切り替え通知",
+			"theme": "テーマ",
+			"themeLight": "ライト",
+			"themeDark": "ダーク",
+			"themeSystem": "システムに合わせる"
 		},
 		"sensitivity": {
 			"label": "切り替え感度"
@@ -428,7 +834,7 @@
 			"off": "オフ"
 		},
 		"favoriteTeamBonus": {
-			"label": "お気に入りチームボーナス"
+			"label": "お気に入りチームブースト"
 		},
 		"postseasonBoost": {
 			"label": "ポストシーズンブースト"
@@ -436,7 +842,21 @@
 		"bso": {
 			"balls": "B",
 			"strikes": "S",
-			"outs": "O"
+			"outs": "O",
+			"ballsSpoken": "1ボール | $1ボール",
+			"strikesSpoken": "1ストライク | $1ストライク",
+			"outsSpoken": "1アウト | $1アウト",
+			"countSpoken": "{balls}、{strikes}、{outs}"
+		},
+		"bases": {
+			"empty": "走者なし",
+			"first": "一塁に走者",
+			"second": "二塁に走者",
+			"third": "三塁に走者",
+			"firstSecond": "一・二塁に走者",
+			"firstThird": "一・三塁に走者",
+			"secondThird": "二・三塁に走者",
+			"loaded": "満塁"
 		}
 	}
 }

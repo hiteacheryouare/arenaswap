@@ -1,4 +1,5 @@
-import { emptyTeamRecords, parseTeamRecords } from '../entrypoints/popup/components/useSummaryData';
+import { emptyTeamRecords } from '@arenaswap/ui/src/components/detailSummary';
+import { parseTeamRecords } from '../entrypoints/popup/components/summaryParsers';
 
 interface CompetitorFixture {
 	homeAway: string;
@@ -10,7 +11,6 @@ const summary = (competitors: CompetitorFixture[]) => ({
 	header: { competitions: [{ competitors }] },
 });
 
-// Shapes taken from live site.api.espn.com summary responses.
 const mlbSummary = summary([
 	{
 		homeAway: 'home',
@@ -31,16 +31,9 @@ const mlbSummary = summary([
 ]);
 
 describe('parseTeamRecords', () => {
-	test('reads the overall record for each side', () => {
+	test('reads the overall record for each side, by team id or by homeAway', () => {
 		expect(parseTeamRecords(mlbSummary, '22', '20')).toEqual({ home: '59-53', away: '55-58' });
-	});
-
-	test('matches on team id rather than array position', () => {
 		expect(parseTeamRecords(mlbSummary, '20', '22')).toEqual({ home: '55-58', away: '59-53' });
-	});
-
-	test('falls back to homeAway when the team ids do not match', () => {
-		// College hockey ids are synthesized locally and never match ESPN's.
 		expect(parseTeamRecords(mlbSummary, 'ncaamh-57', 'ncaamh-58'))
 			.toEqual({ home: '59-53', away: '55-58' });
 	});
@@ -53,7 +46,6 @@ describe('parseTeamRecords', () => {
 		expect(parseTeamRecords(soccer, '9720', '189')).toEqual({ home: '4-4-10', away: '9-3-5' });
 	});
 
-	// ESPN appends standings points to `displayValue` in the NHL and nowhere else.
 	test('drops the standings points the NHL appends to displayValue', () => {
 		const nhl = summary([
 			{
@@ -73,49 +65,37 @@ describe('parseTeamRecords', () => {
 		expect(parseTeamRecords(nhl, '28', '19')).toEqual({ home: '28-28-10', away: '27-30-10' });
 	});
 
-	test('ignores splits when no overall record is present', () => {
+	test('returns no records for splits only, an empty record array, or a payload without a header', () => {
 		const splitsOnly = summary([
 			{ homeAway: 'home', team: { id: '1' }, record: [{ type: 'home', displayValue: '10-4' }] },
 			{ homeAway: 'away', team: { id: '2' }, record: [{ type: 'road', displayValue: '11-4' }] },
 		]);
 		expect(parseTeamRecords(splitsOnly, '1', '2')).toEqual(emptyTeamRecords);
-	});
-
-	test('treats an offseason empty record array as no record', () => {
 		const offseason = summary([
 			{ homeAway: 'home', team: { id: '21' }, record: [] },
 			{ homeAway: 'away', team: { id: '10' }, record: [] },
 		]);
 		expect(parseTeamRecords(offseason, '21', '10')).toEqual(emptyTeamRecords);
+		expect(parseTeamRecords({}, '1', '2')).toEqual(emptyTeamRecords);
+		expect(parseTeamRecords(null, '1', '2')).toEqual(emptyTeamRecords);
+		expect(parseTeamRecords({ header: { competitions: [] } }, '1', '2')).toEqual(emptyTeamRecords);
 	});
 
-	test('reads summary when displayValue is absent', () => {
+	test('reads summary, falls back to displayValue, and drops a blank record', () => {
 		const noDisplayValue = summary([
 			{ homeAway: 'home', team: { id: '1' }, record: [{ type: 'total', summary: '7-2' }] },
 			{ homeAway: 'away', team: { id: '2' }, record: [{ type: 'total', summary: '5-4' }] },
 		]);
 		expect(parseTeamRecords(noDisplayValue, '1', '2')).toEqual({ home: '7-2', away: '5-4' });
-	});
-
-	test('falls back to displayValue when summary is absent', () => {
 		const noSummary = summary([
 			{ homeAway: 'home', team: { id: '1' }, record: [{ type: 'total', displayValue: '7-2' }] },
 			{ homeAway: 'away', team: { id: '2' }, record: [{ type: 'total', displayValue: '5-4' }] },
 		]);
 		expect(parseTeamRecords(noSummary, '1', '2')).toEqual({ home: '7-2', away: '5-4' });
-	});
-
-	test('drops a blank record rather than rendering an empty line', () => {
 		const blank = summary([
 			{ homeAway: 'home', team: { id: '1' }, record: [{ type: 'total', displayValue: '   ' }] },
 			{ homeAway: 'away', team: { id: '2' }, record: [{ type: 'total', displayValue: '5-4' }] },
 		]);
 		expect(parseTeamRecords(blank, '1', '2')).toEqual({ home: null, away: '5-4' });
-	});
-
-	test('returns no records for payloads without a header', () => {
-		expect(parseTeamRecords({}, '1', '2')).toEqual(emptyTeamRecords);
-		expect(parseTeamRecords(null, '1', '2')).toEqual(emptyTeamRecords);
-		expect(parseTeamRecords({ header: { competitions: [] } }, '1', '2')).toEqual(emptyTeamRecords);
 	});
 });

@@ -1,0 +1,82 @@
+---
+import { leagueConfigs } from '@arenaswap/core/constants';
+import Shell from '../../layouts/shell.astro';
+import ClosingBand from '../../components/landing/closingBand.astro';
+import { comparison, products, type Cell } from '../../components/compare/comparison';
+import { localeRoutes } from '../../i18n/locales';
+import { useTranslations } from '../../i18n/ui';
+
+export const getStaticPaths = localeRoutes;
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+const leagues = leagueConfigs.length;
+const columnCount = products.length + 1;
+
+const cellLabel = (cell: Cell) => {
+	if (cell === 'yes') return t('compare.yes');
+	if (cell === 'no') return t('compare.no');
+	return t(`compare.notes.${cell.note}`, { leagues });
+};
+---
+<Shell
+	title={t('meta.compareTitle')}
+	description={t('meta.compareDescription', { leagues })}
+	path='compare/'
+>
+	<div class='container compare-page'>
+		<div class='page-head'>
+			<h1 class='page-title'>{t('compare.title')}</h1>
+			<p class='page-lede'>{t('compare.lede')}</p>
+		</div>
+
+		<div class='compare-scroll' tabindex='0' role='region' aria-label={t('compare.tableLabel')}>
+			<table class='compare-table'>
+				<caption class='visually-hidden'>{t('compare.tableLabel')}</caption>
+				<thead>
+					<tr>
+						<td></td>
+						{products.map(product => (
+							<th scope='col' class:list={{ 'is-arenaswap': product === 'arenaswap' }}>{t(`compare.products.${product}`)}</th>
+						))}
+					</tr>
+				</thead>
+				{comparison.map(group => (
+					<tbody>
+						<tr class='compare-group'>
+							<th scope='rowgroup' colspan={columnCount}>
+								<div class='compare-group-text'>
+									<h2>{t(`compare.groups.${group.key}.title`)}</h2>
+									<p>{t(`compare.groups.${group.key}.note`, { leagues })}</p>
+								</div>
+							</th>
+						</tr>
+						{group.rows.map(row => (
+							<tr>
+								<th scope='row'>{t(`compare.rows.${row.key}`)}</th>
+								{products.map(product => {
+									const cell = row.cells[product];
+									return (
+										<td class:list={{ 'is-arenaswap': product === 'arenaswap' }}>
+											{typeof cell === 'string' ? (
+												<>
+													<i class:list={['bi', cell === 'yes' ? 'bi-check2 compare-yes' : 'bi-dash compare-no']} aria-hidden='true'></i>
+													<span class='visually-hidden'>{cellLabel(cell)}</span>
+												</>
+											) : (
+												<span class='compare-note'>{cellLabel(cell)}</span>
+											)}
+										</td>
+									);
+								})}
+							</tr>
+						))}
+					</tbody>
+				))}
+			</table>
+		</div>
+	</div>
+
+	<ClosingBand />
+</Shell>

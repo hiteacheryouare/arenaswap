@@ -1,4 +1,7 @@
 import { i18n } from '#i18n';
+import { defaultSwitchDelaySecs } from '@arenaswap/core';
+import { formatSecondsLabel, secondsSliderSteps } from '../../../utils/secondsLabel';
+import FormRange from './formRange';
 import SettingTooltipIcon from './settingTooltipIcon';
 
 interface switchDelaySliderProps {
@@ -6,42 +9,37 @@ interface switchDelaySliderProps {
 	onChange: (val: number) => void;
 }
 
-const steps = [0, 15, 30, 45, 60, 90, 120, 180];
+const steps = secondsSliderSteps;
 
-const formatSeconds = (secs: number): string => {
-	if (secs === 0) return i18n.t('switchDelay.off');
-	if (secs < 60) return `${secs}s`;
-	const m = Math.floor(secs / 60);
-	const s = secs % 60;
-	return s > 0 ? `${m}m ${s}s` : `${m}m`;
-};
+const formatSeconds = (secs: number): string => (
+	secs === 0 ? i18n.t('switchDelay.off') : formatSecondsLabel(secs, i18n.t)
+);
 
 const switchDelaySlider = ({ value, onChange }: switchDelaySliderProps) => {
 	const idx = steps.indexOf(value);
-	const currentIdx = idx >= 0 ? idx : 0;
+	const currentIdx = idx >= 0 ? idx : steps.indexOf(defaultSwitchDelaySecs);
 
 	return (
 		<div>
-			<div className='d-flex justify-content-between align-items-center mb-1'>
-				<div className='d-flex align-items-center gap-1'>
-					<label htmlFor='switch-delay-range' className='text-body-secondary setting-toggle-label'><i className='bi bi-hourglass-split me-1 text-primary' />{i18n.t('switchDelay.label')}</label>
-					<SettingTooltipIcon text={i18n.t('switchDelay.explainer')} />
+			<div className='d-flex justify-content-between align-items-center gap-2 mb-1'>
+				<div className='d-flex align-items-center gap-1 min-w-0'>
+					<label htmlFor='switch-delay-range' className='fg-secondary setting-toggle-label'><i className='bi bi-hourglass-split me-1 fg-primary' />{i18n.t('switchDelay.label')}</label>
+					<SettingTooltipIcon text={i18n.t('switchDelay.explainer')} label={i18n.t('switchDelay.label')} />
 				</div>
-				<span className='fw-semibold setting-value-label'>{formatSeconds(steps[currentIdx]!)}</span>
+				<span className='fw-semibold setting-value-label text-end'>{formatSeconds(steps[currentIdx]!)}</span>
 			</div>
-			<input
+			<FormRange
 				id='switch-delay-range'
-				type='range'
 				min={0}
 				max={steps.length - 1}
 				step={1}
 				value={currentIdx}
+				aria-valuetext={formatSeconds(steps[currentIdx]!)}
 				onChange={e => onChange(steps[Number(e.target.value)]!)}
-				className='form-range w-100'
 			/>
 			<div className='d-flex justify-content-between'>
-				<span className='text-body-secondary setting-toggle-label'>{formatSeconds(steps[0]!)}</span>
-				<span className='text-body-secondary setting-toggle-label'>{formatSeconds(steps[steps.length - 1]!)}</span>
+				<span className='setting-explainer'>{formatSeconds(steps[0]!)}</span>
+				<span className='setting-explainer'>{formatSeconds(steps[steps.length - 1]!)}</span>
 			</div>
 		</div>
 	);

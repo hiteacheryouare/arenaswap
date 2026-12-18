@@ -1,11 +1,13 @@
-import { Tooltip } from 'bootstrap';
+import Tooltip from 'bootstrap/js/dist/tooltip.js';
 import { useEffect, useRef } from 'react';
+import { i18n } from '#i18n';
 
 interface settingTooltipIconProps {
 	text: string;
+	label?: string;
 }
 
-const SettingTooltipIcon = ({ text }: settingTooltipIconProps) => {
+const SettingTooltipIcon = ({ text, label }: settingTooltipIconProps) => {
 	const btnRef = useRef<HTMLButtonElement>(null);
 
 	useEffect(() => {
@@ -24,9 +26,9 @@ const SettingTooltipIcon = ({ text }: settingTooltipIconProps) => {
 			ref={btnRef}
 			type='button'
 			className='setting-tooltip-btn'
-			aria-label={text}
+			aria-label={label ? i18n.t('setup.aboutSetting', { setting: label }) : i18n.t('setup.moreInfo')}
 		>
-			<i className='bi bi-question-circle' />
+			<i className='bi bi-question-circle' aria-hidden='true' />
 		</button>
 	);
 };

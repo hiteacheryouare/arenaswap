@@ -1,0 +1,47 @@
+---
+sourceHash: '363ebea8c3e4'
+title: Como configurar o Standby Stream
+description: Escolhe uma transmissão de reserva, como um programa de resumos ou um pré-jogo, e o ArenaSwap muda para ela quando nenhum dos teus jogos está emocionante, e volta quando um estiver.
+section: extension
+order: 5
+navLabel: Standby Stream
+faq:
+  - q: O que é o Standby Stream no ArenaSwap?
+    a: Uma transmissão de reserva que escolhes com antecedência, como um programa de resumos, um pré-jogo ou um canal que salta de jogo em jogo. Quando nenhum dos jogos a que atribuíste um separador está emocionante, o ArenaSwap muda para ela. Quando um deles volta a ficar emocionante, o ArenaSwap traz-te de volta.
+  - q: Porque é que o Standby Stream não faz nada, mesmo estando ativo?
+    a: Verifica se escolheste um Separador de espera nas Definições, se associaste um separador a pelo menos um jogo em direto e se ativaste Ativar mudança automática. Se o Multiview estiver a mostrar jogos, ele tem prioridade.
+---
+
+import Demo from '../../../../components/docs/demo.astro';
+
+Há noites em que nenhum dos teus jogos vale a pena ao mesmo tempo: goleadas, uma paragem por chuva, o intervalo. O Standby Stream é uma transmissão de reserva para esses momentos, como um programa de resumos, um pré-jogo ou um canal que salta de jogo em jogo.
+
+## Configurar
+
+1. Abre a tua transmissão de reserva num separador e deixa-o aberto.
+2. Nas Definições, abre **Standby Stream** e ativa **Ativar Standby Stream**.
+3. Escolhe o teu separador no menu **Separador de espera**.
+
+Se o menu ainda disser **Seleciona um separador**, nada acontece quando nenhum dos teus jogos está emocionante.
+
+Na primeira vez que o ativas, um guia curto de dois passos mostra os mesmos passos. Toca em **Percebido** no segundo ecrã quando acabares.
+
+<Demo name='standby' />
+
+## Escolher quando o standby começa
+
+**Em espera abaixo de** é um controlo deslizante de 0 a 100, com 15 por predefinição. Sobe-o e o ArenaSwap muda para a espera mais cedo, enquanto os jogos ainda têm algum interesse. Desce-o e o ArenaSwap mantém os teus jogos no ecrã mais tempo antes de desistir deles.
+
+## O que esperar
+
+Quando todos os jogos a que atribuíste um separador ficam abaixo dessa linha, o ArenaSwap muda para o teu separador de espera. Quando qualquer um deles volta a passá-la, muda-te de volta. Os impulsos de equipa favorita não contam para a linha, por isso um favorito a levar uma goleada não te mantém fora do standby.
+
+Se clicares noutro separador, o ArenaSwap leva-te para o teu melhor jogo. Se nada tiver aquecido no fim do tempo de espera, traz-te de volta ao separador de espera. Para navegares sem seres movido de todo, desativa **Ativar mudança automática**.
+
+O Standby Stream só vigia jogos a que atribuíste um separador. Sem separadores de jogos atribuídos, não tem de onde recuar.
+
+## Relacionado
+
+- [Como ver vários jogos ao mesmo tempo](/arenaswap/docs/extension/watching-multiple-games/) explica como atribuir separadores a jogos.
+- [Referência das definições do ArenaSwap](/arenaswap/docs/extension/settings/) lista o valor predefinido de cada definição do Standby Stream.
+- [Como usar o Multiview](/arenaswap/docs/extension/multiview/) divide o ecrã quando mais do que um jogo está emocionante.

@@ -1,0 +1,43 @@
+---
+import { docPath, docsSectionCopy, docsSectionOrder, getSectionDocs } from '../lib/docs';
+import { localePath } from '../i18n/locales';
+import { currentLocale, useTranslations } from '../i18n/ui';
+
+interface Props {
+	current?: string;
+}
+
+const { current = '' } = Astro.props;
+const locale = currentLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+
+const trees = await Promise.all(docsSectionOrder.map(async section => ({
+	section,
+	label: docsSectionCopy(t, section).title,
+	index: `docs/${section}/`,
+	pages: await getSectionDocs(section, locale),
+})));
+---
+<nav class='reading-nav docs-nav' aria-label={t('reading.docsNavLabel')}>
+	{trees.map(tree => (
+		<Fragment>
+			<h2>
+				<a href={localePath(locale, tree.index)} aria-current={current === tree.index ? 'page' : undefined}>
+					{tree.label}
+				</a>
+			</h2>
+			<ul>
+				{tree.pages.map(({ entry: page, translated }) => (
+					<li lang={translated ? undefined : 'en'}>
+						<a
+							href={localePath(locale, docPath(page))}
+							aria-current={current === docPath(page) ? 'page' : undefined}
+						>
+							{page.data.navLabel ?? page.data.title}
+						</a>
+					</li>
+				))}
+			</ul>
+		</Fragment>
+	))}
+</nav>

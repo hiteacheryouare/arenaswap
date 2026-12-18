@@ -1,16 +1,11 @@
 ---
-import Shell from '../../../layouts/Shell.astro';
-import LegalNav from '../../../components/LegalNav.astro';
-import LegalTranslationNotice from '../../../components/LegalTranslationNotice.astro';
+import Shell from '../../../layouts/shell.astro';
+import LegalNav from '../../../components/legalNav.astro';
+import LegalTranslationNotice from '../../../components/legalTranslationNotice.astro';
 import { directDependencies } from '../../../lib/dependencyLicences';
 import { localeRoutes } from '../../../i18n/locales';
 import { useTranslations } from '../../../i18n/ui';
-
-// The dependency table is read from the manifests at build time, so it cannot drift from what is
-// actually installed. See src/lib/dependencyLicences.ts.
-//
-// The ISC text is reproduced verbatim in every language. A licence is only the licence in the words
-// it was granted in, and a translated one grants nothing.
+import { copyrightLine } from '@arenaswap/core/constants';
 
 export const getStaticPaths = localeRoutes;
 
@@ -47,7 +42,7 @@ const fonts = [
 					<p>{t('legal.licenses.arenaswap1')}</p>
 					<pre><code>{`ISC License
 
-Copyright (c) 2026 Ryan Mullin, Lattice & Company, and contributors
+${copyrightLine}
 
 Permission to use, copy, modify, and/or distribute this software for any
 purpose with or without fee is hereby granted, provided that the above
@@ -66,7 +61,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.`}</code></pre>
 				</div>
 
 				<div class='table-responsive'>
-					<table class='table table-dark table-sm align-middle'>
+					<table class='table table-sm align-middle'>
 						<thead>
 							<tr>
 								<th scope='col'>{t('legal.licenses.colPackage')}</th>
@@ -80,7 +75,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.`}</code></pre>
 									<th scope='row' class='fw-normal'>
 										<a
 											href={dependency.url}
-											class='link-light link-underline-opacity-0 link-underline-opacity-100-hover'
+											class='licence-link fg-body'
 										>{dependency.name}</a>
 									</th>
 									<td>{dependency.version}</td>
@@ -97,7 +92,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.`}</code></pre>
 				</div>
 
 				<div class='table-responsive'>
-					<table class='table table-dark table-sm align-middle'>
+					<table class='table table-sm align-middle'>
 						<thead>
 							<tr>
 								<th scope='col'>{t('legal.licenses.colFamily')}</th>

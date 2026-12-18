@@ -1,0 +1,186 @@
+@use '@arenaswap/ui/src/motion' as m;
+@use '@arenaswap/ui/src/popup';
+@layer custom {
+	.step-demo-frame {
+		order: -1;
+		width: 100%;
+		max-width: 26rem;
+		margin: 0 auto 1.75rem;
+	}
+
+	.step-demo {
+		--step-scale: 0.85;
+		position: relative;
+		width: 100%;
+	}
+
+	.step-demo-stage {
+		position: absolute;
+		top: 0;
+		left: 0;
+		transform: scale(var(--step-scale));
+		transform-origin: 0 0;
+		text-align: left;
+		transition: opacity m.$motion-slow m.$motion-ease;
+
+		.steps.is-fading & {
+			opacity: 0;
+		}
+	}
+
+	.step-demo {
+		.browser {
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			height: 100%;
+			box-shadow:
+				inset 0 1px 0 rgba(255, 255, 255, 0.07),
+				0 1px 2px rgba(0, 0, 0, 0.5),
+				0 16px 40px rgba(0, 0, 0, 0.5);
+		}
+
+		.browser-viewport {
+			flex-grow: 1;
+			min-height: 0;
+			aspect-ratio: auto;
+		}
+
+		.browser-titlebar {
+			padding-left: 1rem;
+		}
+
+		.browser-lights,
+		.browser-toolbar-end {
+			display: flex;
+		}
+
+		.browser-tabs {
+			overflow: visible;
+		}
+
+		.browser-tab {
+			flex: 0 1 9rem;
+			animation: step-demo-tab-open m.$motion-slow m.$motion-ease;
+		}
+
+		.browser-extension:not(.is-open) {
+			background: transparent;
+		}
+	}
+
+	@keyframes step-demo-tab-open {
+		from {
+			flex-basis: 0;
+			opacity: 0;
+		}
+	}
+
+	.step-demo-placeholder {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: linear-gradient(
+			135deg,
+			color-mix(in oklab, var(--away-tint) 38%, #060607),
+			color-mix(in oklab, var(--home-tint) 38%, #060607)
+		);
+		opacity: 0;
+		transition: opacity m.$motion-slow m.$motion-ease;
+
+		&.is-active {
+			opacity: 1;
+		}
+
+		.crest {
+			--as-avatar-bg: transparent;
+			width: 4.5rem;
+			height: 4.5rem;
+			opacity: 0.9;
+		}
+	}
+
+	.step-demo-throbber {
+		--as-spinner-width: 0.8rem;
+		--as-spinner-height: 0.8rem;
+		--as-spinner-border-width: 1.5px;
+		flex-shrink: 0;
+		margin: 0 0.1rem;
+		color: #8ab4f8;
+	}
+
+	.step-demo-sound {
+		flex-shrink: 0;
+		font-size: 0.75rem;
+		opacity: 0.75;
+
+		&.is-audible {
+			opacity: 1;
+		}
+	}
+
+	.step-demo-popup {
+		position: absolute;
+		top: 0.4rem;
+		right: 0.45rem;
+		border-radius: 0.75rem;
+		overflow: hidden;
+		box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45), 0 24px 60px rgba(0, 0, 0, 0.55);
+
+		.popup-container {
+			overflow: hidden;
+		}
+
+		:where(&) .menu {
+			@include popup.menu-skin;
+		}
+
+		.select-dropdown-menu {
+			top: auto;
+			bottom: calc(100% + 0.25rem);
+			left: 0;
+		}
+	}
+
+	.step-demo-cursor {
+		position: absolute;
+		top: 0;
+		left: 0;
+		z-index: 5;
+		opacity: 0;
+		pointer-events: none;
+		transition: transform m.$motion-deliberate m.$motion-ease-in-out, opacity m.$motion-base m.$motion-ease;
+
+		&.is-visible {
+			opacity: 1;
+		}
+
+		svg {
+			display: block;
+			transform-origin: 1px 1px;
+			transition: transform m.$motion-instant m.$motion-ease;
+			filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.5));
+		}
+
+		path {
+			fill: #000;
+			stroke: #fff;
+			stroke-width: 1.1;
+			stroke-linejoin: round;
+		}
+
+		&.is-pressed svg {
+			transform: scale(0.82);
+		}
+	}
+
+	@include m.reduced-motion {
+		.step-demo .browser-tab,
+		.step-demo-stage,
+		.step-demo-cursor {
+			@include m.motion-still;
+		}
+	}
+}

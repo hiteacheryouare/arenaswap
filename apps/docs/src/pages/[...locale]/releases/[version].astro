@@ -1,22 +1,22 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
-import Shell from '../../../layouts/Shell.astro';
-import UntranslatedNotice from '../../../components/UntranslatedNotice.astro';
-import { localePath, localeRoutesFor, type LocaleCode } from '../../../i18n/locales';
-
-// A release note reads like an announcement, so it is laid out like one: centred masthead, an
-// optional lead image, one column of prose, and the note's own section headings pinned beside it.
+import Shell from '../../../layouts/shell.astro';
+import PageToc from '../../../components/pageToc.astro';
+import UntranslatedNotice from '../../../components/untranslatedNotice.astro';
+import { defaultLocale, localePath, localeRoutesFor, type LocaleCode } from '../../../i18n/locales';
+import { useTranslations } from '../../../i18n/ui';
+import formatReleaseDate from '../../../lib/releaseDate';
+import { getOriginals, localizeEntry } from '../../../lib/localizedContent';
 
 export const getStaticPaths = async () => {
-	const releases = (await getCollection('releases', ({ data }) => !data.draft))
+	const releases = (await getOriginals('releases'))
 		.toSorted((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 	return localeRoutesFor(releases.map((release, index) => ({
 		params: { version: release.data.version },
 		props: {
-			release,
-			// Sorted newest first, so the next index is the older release.
+			original: release,
 			newer: releases[index - 1],
 			older: releases[index + 1],
 		},
@@ -24,28 +24,30 @@ export const getStaticPaths = async () => {
 };
 
 interface Props {
-	release: CollectionEntry<'releases'>;
+	original: CollectionEntry<'releases'>;
 	newer?: CollectionEntry<'releases'>;
 	older?: CollectionEntry<'releases'>;
 	locale: LocaleCode;
 }
 
-const { release, newer, older, locale } = Astro.props;
+const { original, newer, older, locale } = Astro.props;
+const { entry: release, translated } = await localizeEntry('releases', original, locale);
+const newerTitle = newer && (await localizeEntry('releases', newer, locale));
+const olderTitle = older && (await localizeEntry('releases', older, locale));
 const { Content, headings } = await render(release);
 
-// Only the note's own top-level sections. Deeper headings would turn the aside into an outline of
-// an outline.
 const sections = headings.filter(heading => heading.depth === 2);
 
-const formatted = release.data.date.toLocaleDateString('en-US', {
-	month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
-});
+const t = useTranslations(locale);
+const contentLang = translated ? undefined : 'en';
+const formatted = formatReleaseDate(release.data.date, locale);
+const titleWords = release.data.title.split(' ');
 ---
 <Shell
-	title={`${release.data.title} — ArenaSwap ${release.data.version}`}
+	title={`${release.data.title} | ArenaSwap ${release.data.version}`}
 	description={release.data.summary}
 	path={`releases/${release.data.version}/`}
-	translated={false}
+	translated={translated}
 	ogType='article'
 	image={release.data.image}
 	imageAlt={release.data.imageAlt}
@@ -53,90 +55,55 @@ const formatted = release.data.date.toLocaleDateString('en-US', {
 	<div class='release-page'>
 		<div class='container'>
 			<a class='release-back' href={localePath(locale, 'releases/')}>
-				<span aria-hidden='true'>←</span> Back to release notes
+				<span aria-hidden='true'>←</span> {t('reading.backToReleases')}
 			</a>
-			<UntranslatedNotice />
+			{!translated && <UntranslatedNotice />}
 		</div>
 
-		<header class='release-masthead'>
+		<header class='release-masthead' style={`--words:${titleWords.length}`}>
+			<div class='glow' aria-hidden='true'></div>
 			<div class='container'>
 				<p class='release-meta'>
 					<time datetime={release.data.date.toISOString()}>{formatted}</time>
 					<span aria-hidden='true'> · </span>
-					Version {release.data.version}
+					{t('reading.releaseVersion', { version: release.data.version })}
 				</p>
-				<h1 class='release-title'>{release.data.title}</h1>
-				<p class='release-summary'>{release.data.summary}</p>
-
-				{release.data.image && (
-					<figure class='release-figure'>
-						<img src={release.data.image} alt={release.data.imageAlt ?? ''} loading='eager' />
-					</figure>
-				)}
+				<h1 class='release-title' lang={contentLang}>
+					{titleWords.map((word, index) => (
+						<Fragment>
+							<span class='rise-word' style={`--i:${index}`}>{word}</span>{index < titleWords.length - 1 && ' '}
+						</Fragment>
+					))}
+				</h1>
+				<p class='release-summary rise-after' lang={contentLang}>{release.data.summary}</p>
 			</div>
 		</header>
 
 		<div class='container'>
 			<div class='release-body'>
-				<article class='prose' id='release-prose'>
+				<article class='prose' id='release-prose' lang={contentLang}>
 					<Content />
 				</article>
 
 				{sections.length > 1 && (
-					<aside class='release-toc' aria-label='In this release'>
-						<ul>
-							{sections.map(section => (
-								<li><a href={`#${section.slug}`} data-toc-link={section.slug}>{section.text}</a></li>
-							))}
-						</ul>
-					</aside>
+					<PageToc class='release-toc' sections={sections} label={t('reading.inThisRelease')} lang={contentLang} />
 				)}
 			</div>
 
-			{(newer || older) && (
-				<nav class='release-adjacent' aria-label='Other releases'>
-					{older && (
-						<a href={localePath(locale, `releases/${older.data.version}/`)}>
-							<span aria-hidden='true'>← </span>{older.data.version}<span aria-hidden='true'> · </span>{older.data.title}
+			{(newerTitle || olderTitle) && (
+				<nav class='release-adjacent' aria-label={t('reading.otherReleases')}>
+					{olderTitle && (
+						<a href={localePath(locale, `releases/${olderTitle.entry.data.version}/`)} lang={olderTitle.translated ? undefined : 'en'}>
+							<span aria-hidden='true'>← </span>{olderTitle.entry.data.version}<span aria-hidden='true'> · </span>{olderTitle.entry.data.title}
 						</a>
 					)}
-					{newer && (
-						<a href={localePath(locale, `releases/${newer.data.version}/`)} class='release-adjacent-next'>
-							{newer.data.version}<span aria-hidden='true'> · </span>{newer.data.title}<span aria-hidden='true'> →</span>
+					{newerTitle && (
+						<a href={localePath(locale, `releases/${newerTitle.entry.data.version}/`)} class='release-adjacent-next' lang={newerTitle.translated ? undefined : 'en'}>
+							{newerTitle.entry.data.version}<span aria-hidden='true'> · </span>{newerTitle.entry.data.title}<span aria-hidden='true'> →</span>
 						</a>
 					)}
 				</nav>
 			)}
 		</div>
 	</div>
-
-	<script>
-		// Marks the section you are reading in the aside. Progressive: without this the list is still
-		// a working set of anchors.
-		const links = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
-		const headings = [...links]
-			.map(link => document.getElementById(link.dataset.tocLink ?? ''))
-			.filter((heading): heading is HTMLElement => heading !== null);
-
-		if (headings.length > 0) {
-			const setCurrent = (slug: string) => {
-				links.forEach(link => link.classList.toggle('is-current', link.dataset.tocLink === slug));
-			};
-
-			const observer = new IntersectionObserver(
-				entries => {
-					// The topmost heading currently in the reading band wins, so scrolling up highlights
-					// the section you are moving into rather than the one you just left.
-					const visible = entries
-						.filter(entry => entry.isIntersecting)
-						.toSorted((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-
-					if (visible[0]) setCurrent(visible[0].target.id);
-				},
-				{ rootMargin: '-25% 0px -65% 0px' }
-			);
-
-			headings.forEach(heading => observer.observe(heading));
-		}
-	</script>
 </Shell>

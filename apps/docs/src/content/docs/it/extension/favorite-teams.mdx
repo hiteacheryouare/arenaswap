@@ -1,0 +1,52 @@
+---
+sourceHash: '4e37bdc9bf89'
+title: Come impostare le squadre preferite in ArenaSwap
+description: Metti la stella alle tue squadre e le loro partite ricevono una spinta verso il tuo schermo e un posto in cima alla lista. Tutte le altre restano dove sono.
+section: extension
+order: 4
+navLabel: Squadre preferite
+faq:
+  - q: Mettere la stella a una squadra nasconde le altre partite?
+    a: No. Ogni partita compare comunque. Le partite delle tue squadre stanno solo in cima alla lista e vincono più cambi.
+  - q: Cosa succede se entrambe le squadre di una partita sono tra le mie preferite?
+    a: La partita riceve il bonus due volte, una per squadra.
+  - q: Perché la partita della mia squadra non mi ha cambiato scheda?
+    a: Una partita in pausa, come l'intervallo, una pausa tra i tempi o un'interruzione, vale zero finché il gioco non riparte, quindi la stella non può farle vincere un cambio. Resta comunque in cima alla lista.
+  - q: I rivali fanno qualcosa fuori da Senso unico?
+    a: No. In Classica e Fantasy, le partite di un rivale vengono valutate come tutte le altre.
+---
+
+import Demo from '../../../../components/docs/demo.astro';
+
+Metti la stella a una squadra e ArenaSwap si schiera dalla parte delle sue partite. Le partite equilibrate battono comunque quelle a senso unico, ma quando due partite si equivalgono, decide la tua squadra.
+
+## Metti la stella a una squadra
+
+Puoi mettere le stelle durante la configurazione, in **Scegli le tue squadre**. Dopo, aggiungi o togli la stella da uno di questi punti:
+
+- La stella accanto al nome di una squadra nella scheda di una partita.
+- La stella accanto allo stemma di una squadra nella schermata di dettaglio di una partita in arrivo.
+- Le Impostazioni, sotto **Squadre preferite**, dove puoi cercare tra tutte le squadre delle tue leghe.
+
+<Demo name='live-card' favorite />
+
+## Cosa fa una stella
+
+Le partite delle tue squadre ricevono punti extra per essere quella su cui ArenaSwap cambia. Se entrambe le squadre di una partita hanno la stella, i punti extra arrivano due volte.
+
+Le partite delle tue squadre stanno anche in cima alla lista, sopra quelle più emozionanti ma di squadre che non segui. Con **Raggruppa le partite per lega** attivo, stanno invece in cima alla loro lega.
+
+Per cambiare l'entità della spinta, regola **Boost squadra preferita** sotto Punteggio nelle Impostazioni. Parte da 12 punti. Il boost non conta per la soglia dello standby, quindi la partita di una favorita deve essere emozionante di per sé per tenerti fuori dallo standby.
+
+## Scegli i tuoi rivali
+
+Ci sono squadre che guardi per vederle vincere. Altre, per vederle perdere. Nelle Impostazioni, sotto **Squadre preferite**, apri la scheda **Rivali** e tocca ogni squadra che non sopporti.
+
+I rivali contano nella [modalità di punteggio](/arenaswap/docs/extension/scoring-modes/) Senso unico. Lì, una partita in cui un rivale è sotto di più di due score passa davanti a tutte le altre. ArenaSwap ci passa come per qualsiasi partita, appena supera il tuo scarto di **Sensibilità di cambio**. Una partita che un rivale sta vincendo scende tanto più in basso quanto più è largo il suo vantaggio.
+
+Una squadra può essere preferita o rivale, non entrambe. Sceglierla nell'altra lista la sposta lì.
+
+## Argomenti correlati
+
+- [Come guardare più partite insieme](/arenaswap/docs/extension/watching-multiple-games/) spiega come è organizzata la lista delle partite.
+- [Guida alle impostazioni di ArenaSwap](/arenaswap/docs/extension/settings/) indica l'intervallo del boost per la squadra preferita.

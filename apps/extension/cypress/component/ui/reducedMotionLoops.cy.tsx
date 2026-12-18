@@ -1,0 +1,36 @@
+import { Fragment } from 'react';
+
+const emulateReducedMotion = (on: boolean) => Cypress.automation('remote:debugger:protocol', {
+	command: 'Emulation.setEmulatedMedia',
+	params: { features: on ? [{ name: 'prefers-reduced-motion', value: 'reduce' }] : [] },
+});
+
+const loops = [
+	['the burning Ludicrous Speed label', 'ludicrous-speed'],
+	['the Ludicrous Speed label landing', 'ludicrous-speed landing'],
+	['the Ludicrous Speed label burning after it lands', 'ludicrous-speed landed'],
+	['a Ludicrous Speed letter slamming down', 'ludicrous-speed-letter'],
+	['the Ludicrous Speed announcement rattling', 'ls-text shout announce'],
+	['GO slamming in', 'ls-text shout go'],
+] as const;
+
+describe('looping animations under reduced motion', () => {
+	afterEach(() => {
+		cy.wrap(emulateReducedMotion(false));
+	});
+
+	it('run when motion is welcome', () => {
+		cy.mount(<Fragment>{loops.map(([name, className]) => <span key={name} className={className} data-loop={name} />)}</Fragment>);
+		cy.get('[data-loop]').each(element => {
+			expect(getComputedStyle(element[0]!).animationName, element.attr('data-loop')).not.to.equal('none');
+		});
+	});
+
+	it('all hold still when reduced motion is asked for', () => {
+		cy.wrap(emulateReducedMotion(true));
+		cy.mount(<Fragment>{loops.map(([name, className]) => <span key={name} className={className} data-loop={name} />)}</Fragment>);
+		cy.get('[data-loop]').each(element => {
+			expect(getComputedStyle(element[0]!).animationName, element.attr('data-loop')).to.equal('none');
+		});
+	});
+});

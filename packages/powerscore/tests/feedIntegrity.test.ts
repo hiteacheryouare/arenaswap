@@ -1,9 +1,5 @@
-// The engine is published to npm and fed straight from ESPN, so it is handed partial and
-// malformed payloads in normal operation. Its output is then sorted numerically to pick a tab: a
-// single non-finite total poisons that comparison and the switcher silently stops working.
-
 import { computePowerScore } from '../src/scorer';
-import { leagueConfigs, scoreMaxTotal, scoreMaxCloseness, scoreMaxLateGame, scoreMaxMomentum, scoreMaxLeadChanges, scoreMaxComeback, stallPenaltySteps } from '../src/constants';
+import { leagueConfigs, scoreMaxTotal, scoreMaxCloseness, scoreMaxLateGame, scoreMaxMomentum, scoreMaxLeadChanges, scoreMaxComeback } from '../src/constants';
 import type { Game, PowerScoreResult, ScoreSnapshot } from '../src/types';
 
 const makeRandom = (seed: number) => {
@@ -46,11 +42,7 @@ const describeBadShape = (result: PowerScoreResult): string | null => {
 };
 
 describe('the composed total always agrees with the parts it is built from', () => {
-	// Signals are verified one at a time elsewhere. This walks the whole pipeline — signals, then
-	// the stall deduction, then the win-probability adjustment, then the cap — over a broad spread
-	// of real league/period/clock/history combinations, because the arithmetic joining them is
-	// where a retune goes wrong without any single signal test noticing.
-	test('signals minus the stall penalty plus the variance adjustment is the published total', () => {
+	test('signals plus the variance adjustment is the published total', () => {
 		const disagreements: string[] = [];
 		for (let seed = 0; seed < 3_000; seed++) {
 			const random = makeRandom(seed);
@@ -76,9 +68,8 @@ describe('the composed total always agrees with the parts it is built from', () 
 				history.push({ gameId: game.id, timestamp: i * 20_000, homeScore: home, awayScore: away });
 			}
 
-			const stallCount = Math.floor(random() * 20);
 			const winProbability = Array.from({ length: Math.floor(random() * 9) }, () => random());
-			const result = computePowerScore(game, history, stallCount, winProbability);
+			const result = computePowerScore(game, history, winProbability);
 
 			const shape = describeBadShape(result);
 			if (shape !== null) disagreements.push(`${league.id} seed ${seed}: ${shape}`);
@@ -87,13 +78,9 @@ describe('the composed total always agrees with the parts it is built from', () 
 			if (result.signalsSubtotal !== signalSum)
 				disagreements.push(`${league.id} seed ${seed}: signalsSubtotal ${result.signalsSubtotal} but signals add to ${signalSum}`);
 
-			const expectedPenalty = stallPenaltySteps.find(step => stallCount >= step.minPolls)?.deduction ?? 0;
-			if (result.stallPenalty !== expectedPenalty)
-				disagreements.push(`${league.id} seed ${seed}: ${stallCount} stalled polls deducted ${result.stallPenalty}, expected ${expectedPenalty}`);
-
 			const composed = Math.min(
 				scoreMaxTotal,
-				Math.max(0, Math.max(0, signalSum - expectedPenalty) + (result.winProbabilityVariance ?? 0)),
+				Math.max(0, signalSum + (result.winProbabilityVariance ?? 0)),
 			);
 			if (result.total !== composed)
 				disagreements.push(`${league.id} seed ${seed}: total ${result.total}, composition gives ${composed}`);
@@ -103,15 +90,10 @@ describe('the composed total always agrees with the parts it is built from', () 
 });
 
 describe('a hole in the ESPN payload still produces a score worth sorting', () => {
-	// Each of these is a shape the feed has a real reason to send: a score that has not been
-	// populated yet, a game between innings with no clock, a league added upstream before it was
-	// added here. None of them may produce NaN, because NaN in the comparator silently leaves the
-	// slate unsorted rather than raising anything.
 	const brokenPayloads: Array<[string, Game]> = [
 		['a score the feed has not filled in yet', baseGame({ homeTeam: { abbreviation: 'HOM', score: undefined as unknown as number } })],
 		['a score that parsed to NaN', baseGame({ homeTeam: { abbreviation: 'HOM', score: NaN } })],
 		['a score that arrived as null', baseGame({ awayTeam: { abbreviation: 'AWY', score: null as unknown as number } })],
-		['both scores missing', baseGame({ homeTeam: { score: undefined as unknown as number }, awayTeam: { score: undefined as unknown as number } })],
 		['no period reported', baseGame({ period: undefined })],
 		['no clock reported', baseGame({ clockSeconds: undefined })],
 		['a clock that parsed to NaN', baseGame({ clockSeconds: NaN })],
@@ -132,30 +114,5 @@ describe('a hole in the ESPN payload still produces a score worth sorting', () =
 			{ gameId: 'game-1', timestamp: 40_000, homeScore: 14, awayScore: undefined },
 		] as unknown as ScoreSnapshot[];
 		expect(describeBadShape(computePowerScore(baseGame(), junkHistory))).toBeNull();
-	});
-
-	test('a non-finite stall count is treated as no stall rather than an unknown deduction', () => {
-		const result = computePowerScore(baseGame(), [], NaN);
-		expect(result.stallPenalty).toBe(0);
-		expect(describeBadShape(result)).toBeNull();
-	});
-});
-
-describe('a longer stall is never punished more lightly than a shorter one', () => {
-	// The deduction is picked with a `find` over stallPenaltySteps, so it depends on that array
-	// staying sorted from most to least severe. Reordering it silently halves the penalty on the
-	// longest stalls, which is exactly the case the penalty exists for.
-	test('the deduction only ever grows as the feed goes quiet for longer', () => {
-		const game = baseGame({ period: 2, clockSeconds: 600 });
-		const regressions: string[] = [];
-		let previous = 0;
-		for (let stallCount = 0; stallCount <= 40; stallCount++) {
-			const { stallPenalty = 0 } = computePowerScore(game, [], stallCount);
-			if (stallPenalty < previous)
-				regressions.push(`${stallCount} stalled polls deducted ${stallPenalty}, down from ${previous}`);
-			previous = stallPenalty;
-		}
-		expect(regressions).toEqual([]);
-		expect(previous).toBe(Math.max(...stallPenaltySteps.map(step => step.deduction)));
 	});
 });

@@ -1,0 +1,468 @@
+{
+	"capturedAt": "2026-04-07T03:12:30.000Z",
+	"games": [
+		{
+			"game": {
+				"id": "401856600",
+				"league": "ncaab",
+				"sportType": "basketball",
+				"homeTeam": {
+					"id": "130",
+					"name": "Michigan Wolverines",
+					"nickname": "Wolverines",
+					"shortName": "Michigan",
+					"abbreviation": "MICH",
+					"score": 67,
+					"logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/130.png",
+					"color": "#00274C",
+					"alternateColor": "#FFCB05",
+					"record": "37-3",
+					"homeRecord": "14-1",
+					"conferenceRecord": "19-1",
+					"rank": 1,
+					"conferenceId": "7",
+					"onColorLogos": {
+						"primary": "https://a.espncdn.com/combiner/i?img=/guid/c00151c6-cdd4-5aab-0130-37416052eb2a/logos/primary_logo_on_primary_color.png&w=500&h=500",
+						"secondary": "https://a.espncdn.com/combiner/i?img=/guid/c00151c6-cdd4-5aab-0130-37416052eb2a/logos/primary_logo_on_secondary_color.png&w=500&h=500"
+					}
+				},
+				"awayTeam": {
+					"id": "41",
+					"name": "UConn Huskies",
+					"nickname": "Huskies",
+					"shortName": "UConn",
+					"abbreviation": "CONN",
+					"score": 63,
+					"logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/41.png",
+					"color": "#0C2340",
+					"alternateColor": "#A2AAAD",
+					"record": "34-6",
+					"homeRecord": "15-2",
+					"conferenceRecord": "17-3",
+					"rank": 2,
+					"conferenceId": "4",
+					"onColorLogos": {
+						"primary": "https://a.espncdn.com/combiner/i?img=/guid/c7561e25-c7f2-5ddd-4191-899a98236d54/logos/primary_logo_on_primary_color.png&w=500&h=500",
+						"secondary": "https://a.espncdn.com/combiner/i?img=/guid/c7561e25-c7f2-5ddd-4191-899a98236d54/logos/primary_logo_on_secondary_color.png&w=500&h=500"
+					}
+				},
+				"venueName": "Lucas Oil Stadium",
+				"venueLocation": "Indianapolis, IN",
+				"attendance": 70720,
+				"period": 2,
+				"clockSeconds": 37,
+				"status": "in",
+				"startTime": "2026-04-07T00:50Z",
+				"broadcasts": [
+					"TBS",
+					"truTV",
+					"HBO Max"
+				],
+				"intermission": false,
+				"possessionSide": "home",
+				"lastPlay": "Solo Ball makes 26-foot three pointer (Braylon Mullins assists)",
+				"lastPlayTeamId": "41",
+				"homeWinProbability": 0.896,
+				"lastPlayId": "401856600120417417",
+				"lastPlayType": "JumpShot",
+				"isPostseason": true,
+				"postseasonRound": 0,
+				"postseasonLabel": "National Championship",
+				"isPreseason": false,
+				"collegeTitleRound": true,
+				"collegeSeeded": true,
+				"neutralSite": true,
+				"collegeGroups": [
+					"50"
+				]
+			},
+			"excitementResult": {
+				"gameId": "401856600",
+				"total": 90,
+				"closeness": 34,
+				"lateGame": 35,
+				"momentum": 0,
+				"leadChanges": 0,
+				"comeback": 11,
+				"winProbabilityVariance": 0,
+				"reason": "Huskies cut the deficit from 7 to 4. Wolverines up 4 with 0:37 left",
+				"onBreak": false,
+				"breakPenalty": 0,
+				"signalsSubtotal": 80,
+				"favoriteBonus": 0,
+				"favoriteTeamCount": 0,
+				"gameBoost": 0,
+				"scoringOpportunityBoost": 0,
+				"postseasonBoost": 8,
+				"breakdown": {
+					"modeId": "classic",
+					"signals": [
+						{
+							"id": "closeness",
+							"points": 34,
+							"ceiling": 42,
+							"disabled": false
+						},
+						{
+							"id": "lateGame",
+							"points": 35,
+							"ceiling": 38,
+							"disabled": false
+						},
+						{
+							"id": "momentum",
+							"points": 0,
+							"ceiling": 38,
+							"disabled": false
+						},
+						{
+							"id": "leadChanges",
+							"points": 0,
+							"ceiling": 18,
+							"disabled": false
+						},
+						{
+							"id": "comeback",
+							"points": 11,
+							"ceiling": 20,
+							"disabled": false
+						}
+					],
+					"boosts": [
+						{
+							"id": "favoriteBoost",
+							"points": 0,
+							"meta": {
+								"teams": 0
+							}
+						},
+						{
+							"id": "gameBoost",
+							"points": 0
+						},
+						{
+							"id": "scoringOpportunity",
+							"points": 0,
+							"details": [
+								{
+									"key": "noScoringPosition"
+								}
+							]
+						},
+						{
+							"id": "goAheadRun",
+							"points": 0
+						},
+						{
+							"id": "twoMinuteDrill",
+							"points": 0
+						},
+						{
+							"id": "lastShot",
+							"points": 0
+						},
+						{
+							"id": "suddenDeath",
+							"points": 0
+						},
+						{
+							"id": "redCard",
+							"points": 0
+						},
+						{
+							"id": "noHitter",
+							"points": 0
+						},
+						{
+							"id": "upsetWatch",
+							"points": 2,
+							"details": [
+								{
+									"key": "underdogClose",
+									"params": {
+										"team": "CONN",
+										"chance": 29,
+										"margin": 4
+									}
+								}
+							]
+						},
+						{
+							"id": "stakes",
+							"points": 0
+						},
+						{
+							"id": "postseasonBoost",
+							"points": 8,
+							"details": [
+								{
+									"key": "postseasonRound",
+									"params": {
+										"round": 0
+									}
+								}
+							]
+						}
+					],
+					"reasons": [
+						{
+							"key": "cutDeficit",
+							"params": {
+								"team": "Huskies",
+								"from": 7,
+								"to": 4
+							}
+						},
+						{
+							"key": "state",
+							"params": {
+								"score": "lead",
+								"team": "Wolverines",
+								"margin": 4,
+								"unit": "point",
+								"when": "clock",
+								"clock": "0:37"
+							}
+						}
+					],
+					"frozen": false,
+					"scaledSubtotal": 80,
+					"signalCeiling": 156
+				}
+			}
+		},
+		{
+			"game": {
+				"id": "401814837",
+				"league": "mlb",
+				"sportType": "baseball",
+				"homeTeam": {
+					"id": "27",
+					"name": "Colorado Rockies",
+					"nickname": "Rockies",
+					"shortName": "Rockies",
+					"abbreviation": "COL",
+					"score": 9,
+					"logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/col.png",
+					"color": "#33006F",
+					"alternateColor": "#000000",
+					"record": "3-6",
+					"homeRecord": "1-2",
+					"hits": 12,
+					"errors": 0,
+					"onColorLogos": {
+						"primary": "https://a.espncdn.com/combiner/i?img=/guid/f3f1ba71-05f1-a49a-0363-3b1d8e0db4cf/logos/primary_logo_on_primary_color.png&w=500&h=500",
+						"secondary": "https://a.espncdn.com/combiner/i?img=/guid/f3f1ba71-05f1-a49a-0363-3b1d8e0db4cf/logos/primary_logo_on_secondary_color.png&w=500&h=500"
+					}
+				},
+				"awayTeam": {
+					"id": "18",
+					"name": "Houston Astros",
+					"nickname": "Astros",
+					"shortName": "Astros",
+					"abbreviation": "HOU",
+					"score": 7,
+					"logo": "https://a.espncdn.com/i/teamlogos/mlb/500/scoreboard/hou.png",
+					"color": "#002D62",
+					"alternateColor": "#EB6E1F",
+					"record": "6-4",
+					"homeRecord": "5-2",
+					"hits": 13,
+					"errors": 2,
+					"onColorLogos": {
+						"primary": "https://a.espncdn.com/combiner/i?img=/guid/00a3015f-09ec-1b03-52af-656f5e0a18d5/logos/primary_logo_on_primary_color.png&w=500&h=500",
+						"secondary": "https://a.espncdn.com/combiner/i?img=/guid/00a3015f-09ec-1b03-52af-656f5e0a18d5/logos/primary_logo_on_secondary_color.png&w=500&h=500"
+					}
+				},
+				"venueName": "Coors Field",
+				"venueLocation": "Denver, Colorado",
+				"attendance": 16301,
+				"period": 8,
+				"clockSeconds": 0,
+				"status": "in",
+				"startTime": "2026-04-07T00:40Z",
+				"broadcasts": [
+					"MLB.TV",
+					"Rockies.TV",
+					"Space City Home Network"
+				],
+				"intermission": false,
+				"topOfInning": false,
+				"inningBreak": false,
+				"baseRunners": {
+					"first": false,
+					"second": true,
+					"third": false
+				},
+				"bso": {
+					"balls": 0,
+					"strikes": 0,
+					"outs": 2
+				},
+				"atBat": {
+					"pitcher": {
+						"id": "35026",
+						"name": "Enyel De Los Santos",
+						"headshot": "https://a.espncdn.com/i/headshots/mlb/players/full/35026.png",
+						"position": "RP",
+						"summary": "0.2 IP, 0 ER, 1 H"
+					},
+					"batter": {
+						"id": "4416591",
+						"name": "Hunter Goodman",
+						"headshot": "https://a.espncdn.com/i/headshots/mlb/players/full/4416591.png",
+						"jersey": "15",
+						"position": "C",
+						"summary": "1-5"
+					}
+				},
+				"lastPlayTeamId": "27",
+				"lastPlayId": "4018148371503990099",
+				"lastPlayType": "End Batter/Pitcher",
+				"isPostseason": false,
+				"isPreseason": false,
+				"broadcastLogos": {
+					"MLB.TV": {
+						"logo": "https://a.espncdn.com/guid/0db644c3-9f87-37e7-9884-858c2ed45218/logos/default.png"
+					}
+				}
+			},
+			"excitementResult": {
+				"gameId": "401814837",
+				"total": 47,
+				"closeness": 19,
+				"lateGame": 25,
+				"momentum": 0,
+				"leadChanges": 0,
+				"comeback": 0,
+				"winProbabilityVariance": 0,
+				"reason": "Runner on second. Rockies up 2 in the bottom of the 8th",
+				"onBreak": false,
+				"breakPenalty": 0,
+				"signalsSubtotal": 44,
+				"favoriteBonus": 0,
+				"favoriteTeamCount": 0,
+				"gameBoost": 0,
+				"scoringOpportunityBoost": 3,
+				"postseasonBoost": 0,
+				"breakdown": {
+					"modeId": "classic",
+					"signals": [
+						{
+							"id": "closeness",
+							"points": 19,
+							"ceiling": 42,
+							"disabled": false
+						},
+						{
+							"id": "lateGame",
+							"points": 25,
+							"ceiling": 38,
+							"disabled": false
+						},
+						{
+							"id": "momentum",
+							"points": 0,
+							"ceiling": 38,
+							"disabled": false
+						},
+						{
+							"id": "leadChanges",
+							"points": 0,
+							"ceiling": 18,
+							"disabled": false
+						},
+						{
+							"id": "comeback",
+							"points": 0,
+							"ceiling": 20,
+							"disabled": false
+						}
+					],
+					"boosts": [
+						{
+							"id": "favoriteBoost",
+							"points": 0,
+							"meta": {
+								"teams": 0
+							}
+						},
+						{
+							"id": "gameBoost",
+							"points": 0
+						},
+						{
+							"id": "scoringOpportunity",
+							"points": 3,
+							"details": [
+								{
+									"key": "runnerSecond"
+								}
+							]
+						},
+						{
+							"id": "goAheadRun",
+							"points": 0
+						},
+						{
+							"id": "twoMinuteDrill",
+							"points": 0
+						},
+						{
+							"id": "lastShot",
+							"points": 0
+						},
+						{
+							"id": "suddenDeath",
+							"points": 0
+						},
+						{
+							"id": "redCard",
+							"points": 0
+						},
+						{
+							"id": "noHitter",
+							"points": 0
+						},
+						{
+							"id": "upsetWatch",
+							"points": 0
+						},
+						{
+							"id": "stakes",
+							"points": 0
+						},
+						{
+							"id": "postseasonBoost",
+							"points": 0,
+							"details": [
+								{
+									"key": "regularSeason"
+								}
+							]
+						}
+					],
+					"reasons": [
+						{
+							"key": "runnerSecond"
+						},
+						{
+							"key": "state",
+							"params": {
+								"score": "lead",
+								"team": "Rockies",
+								"margin": 2,
+								"unit": "run",
+								"when": "bottom",
+								"period": 8
+							}
+						}
+					],
+					"frozen": false,
+					"scaledSubtotal": 44,
+					"signalCeiling": 156
+				}
+			}
+		}
+	]
+}

@@ -4,6 +4,7 @@ import type { Browser } from 'wxt/browser';
 import type { Game, Team } from '@arenaswap/core/types';
 import CrestDisc from '@arenaswap/ui/src/components/crestDisc';
 import { suggestionPairKey, type TabSuggestion } from '../../../utils/tabSuggestions';
+import TabFavicon from '@arenaswap/ui/src/components/tabFavicon';
 
 interface suggestViewProps {
 	suggestions: TabSuggestion[];
@@ -22,14 +23,13 @@ const TeamMark = ({ team }: { team: Team }) => (
 			discClassName='suggest-crest-disc'
 			crestClassName='suggest-crest'
 			fallback='blank'
+			teamColor={team.color}
 		/>
 		<span className='fw-bold text-nowrap'>{team.abbreviation}</span>
 	</span>
 );
 
 const suggestView = ({ suggestions, games, openTabs, formatTabLabel, onApply, onBack }: suggestViewProps) => {
-	// Suggestions arrive best-first, so taking the first pre-checked row per game leaves the
-	// strongest candidate holding it when two tabs both matched the same game.
 	const [checked, setChecked] = useState<string[]>(() => {
 		const claimed = new Set<string>();
 		const initial: string[] = [];
@@ -41,9 +41,6 @@ const suggestView = ({ suggestions, games, openTabs, formatTabLabel, onApply, on
 		return initial;
 	});
 
-	// A game can only hold one tab, so checking a row has to release whichever row was holding that
-	// game. Resolving it here rather than at apply time means the list never shows a state it will
-	// not honour.
 	const toggle = (suggestion: TabSuggestion) => {
 		const key = suggestionPairKey(suggestion.tabId, suggestion.gameId);
 		const sameGame = new Set(suggestions
@@ -90,17 +87,20 @@ const suggestView = ({ suggestions, games, openTabs, formatTabLabel, onApply, on
 										<input
 											type='checkbox'
 											id={`suggest-${key}`}
-											className='form-check-input flex-shrink-0 mt-0'
+											className='check my-0'
 											checked={checked.includes(key)}
 											onChange={() => toggle(suggestion)}
 										/>
 										<span className='min-w-0'>
 											<span className='d-flex align-items-center gap-1 suggest-matchup'>
 												<TeamMark team={game.awayTeam} />
-												<span className='text-body-tertiary'>@</span>
+												<span className='fg-4'>{i18n.t('guide.at')}</span>
 												<TeamMark team={game.homeTeam} />
 											</span>
-											<span className='d-block text-truncate suggest-tab-label'>{formatTabLabel(tab)}</span>
+											<span className='d-flex align-items-center gap-1 suggest-tab-label'>
+												<TabFavicon url={tab.favIconUrl} />
+												<span className='text-truncate min-w-0' title={formatTabLabel(tab)}>{formatTabLabel(tab)}</span>
+											</span>
 										</span>
 									</label>
 								);
@@ -109,10 +109,10 @@ const suggestView = ({ suggestions, games, openTabs, formatTabLabel, onApply, on
 					</>
 				)}
 
-			<div className='mt-auto pt-3'>
+			<div className='mt-auto pt-5'>
 				<button
 					type='button'
-					className='btn btn-sm btn-primary w-100'
+					className='btn btn-sm btn-solid theme-primary w-100'
 					disabled={accepted.length === 0}
 					onClick={() => onApply(accepted)}
 				>

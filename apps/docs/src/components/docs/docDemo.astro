@@ -1,0 +1,17 @@
+---
+interface Props {
+	description: string;
+	closeup?: boolean;
+	scroll?: boolean;
+	live?: boolean;
+}
+
+const { description, closeup = false, scroll = false, live = false } = Astro.props;
+---
+<figure class='doc-demo' aria-label={description}>
+	<div class:list={['doc-demo-body', { 'is-scrolling': scroll }]} tabindex={scroll ? 0 : undefined}>
+		<div class:list={['doc-demo-stage', { 'is-closeup': closeup }]} inert={!live} aria-hidden='true' data-no-dots>
+			<slot />
+		</div>
+	</div>
+</figure>

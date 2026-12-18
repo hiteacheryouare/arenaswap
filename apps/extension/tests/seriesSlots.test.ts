@@ -1,0 +1,49 @@
+import { seriesSlots } from '@arenaswap/ui/src/components/seriesSlots';
+import type { SeriesEvent } from '@arenaswap/ui/src/components/detailSummary';
+
+const won = (teamId: string): SeriesEvent => ({
+	statusType: { completed: true },
+	competitors: [{ homeAway: 'home', winner: true, team: { id: teamId } }, { homeAway: 'away', winner: false, team: { id: 'other' } }],
+});
+const pending = (): SeriesEvent => ({ statusType: { completed: false } });
+
+const kinds = (...args: Parameters<typeof seriesSlots>) => seriesSlots(...args).map(slot => slot.kind);
+
+describe('seriesSlots', () => {
+	test('marks the games a sweep or a decided best-of-seven made unnecessary', () => {
+		expect(kinds({ type: 'playoff', totalCompetitions: 3, events: [won('19'), won('19')] }))
+			.toEqual(['won', 'won', 'notNeeded']);
+		expect(kinds({ type: 'playoff', totalCompetitions: 7, events: [won('23'), won('23'), won('10'), won('23'), won('23')] }))
+			.toEqual(['won', 'won', 'won', 'won', 'won', 'notNeeded', 'notNeeded']);
+	});
+
+	test('keeps the next game certain and waits on the rest when a side leads 3-1', () => {
+		expect(kinds({
+			type: 'playoff',
+			totalCompetitions: 7,
+			events: [pending(), pending(), pending(), won('9'), won('10'), won('9'), won('9')],
+		})).toEqual(['won', 'won', 'won', 'won', 'upcoming', 'ifNecessary', 'ifNecessary']);
+	});
+
+	test('treats the first four games of an unplayed best-of-seven as certain', () => {
+		expect(kinds({ type: 'playoff', totalCompetitions: 7, events: [] }))
+			.toEqual(['upcoming', 'upcoming', 'upcoming', 'upcoming', 'ifNecessary', 'ifNecessary', 'ifNecessary']);
+	});
+
+	test('leaves nothing waiting on a series that goes the distance', () => {
+		expect(kinds({ type: 'playoff', totalCompetitions: 7, events: [won('1'), won('3'), won('1'), won('1'), won('3'), won('3'), pending()] }))
+			.toEqual(['won', 'won', 'won', 'won', 'won', 'won', 'upcoming']);
+	});
+
+	test('plays out every game of a regular-season set, whoever has won it', () => {
+		expect(kinds({ type: 'current', totalCompetitions: 3, events: [won('19'), won('19'), pending()] }))
+			.toEqual(['won', 'won', 'upcoming']);
+	});
+
+	test('keeps the winner of each game in the order played, and a game without one', () => {
+		expect(seriesSlots({ type: 'playoff', totalCompetitions: 3, events: [pending(), won('5'), won('17')] }))
+			.toEqual([{ kind: 'won', teamId: '5' }, { kind: 'won', teamId: '17' }, { kind: 'upcoming' }]);
+		expect(seriesSlots({ type: 'playoff', totalCompetitions: 3, events: [won('19'), { statusType: { completed: true } }] }))
+			.toEqual([{ kind: 'won', teamId: '19' }, { kind: 'won', teamId: undefined }, { kind: 'upcoming' }]);
+	});
+});

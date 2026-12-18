@@ -1,0 +1,87 @@
+@use '@arenaswap/ui/src/motion' as m;
+@layer custom {
+	.college-league-open {
+		position:        relative;
+		display:         block;
+		width:           100%;
+		padding:         0;
+		border:          0;
+		background:      none;
+		color:           inherit;
+		text-align:      start;
+
+		&:hover .college-league-chevron { color: var(--as-fg-body); }
+	}
+
+	.college-league-summary {
+		padding-inline-end: 0.85rem;
+		word-break:         keep-all;
+	}
+
+	.college-league-chevron {
+		position:           absolute;
+		inset-inline-end:   0;
+		bottom:             0.1rem;
+		font-size:          0.65rem;
+		color:       var(--as-faint);
+		transition:  color m.$motion-instant m.$motion-ease;
+	}
+
+	.league-toggle-row.is-covered {
+		opacity:    0.5;
+		transition: opacity m.$motion-quick m.$motion-ease;
+
+		.switch { opacity: 1; }
+	}
+
+	.college-filter-icon {
+		display:         inline-flex;
+		align-items:     center;
+		justify-content: center;
+		flex-shrink:     0;
+		background:      var(--as-border-color);
+		color:           var(--as-fg-body);
+		font-size:       1.05rem;
+	}
+
+	.college-crest-disc {
+		display:         inline-flex;
+		align-items:     center;
+		justify-content: center;
+		flex-shrink:     0;
+		width:           36px;
+		height:          36px;
+		border-radius:   999px;
+		overflow:        hidden;
+
+		&.is-bare { border-radius: 0.3rem; }
+	}
+
+	.college-crest {
+		--as-avatar-size:          36px;
+		--as-avatar-border-radius: 0.3rem;
+		--as-avatar-bg:            var(--as-border-color);
+		--as-avatar-color:         var(--as-fg-body);
+	}
+
+	.college-crest-disc:not(.is-bare) .college-crest {
+		--as-avatar-size: 27px;
+	}
+
+	.college-filter-status {
+		margin-top:  0.6rem;
+		font-size:   0.68rem;
+		line-height: 1.4;
+	}
+
+	.college-filter-spinner {
+		width:        0.8rem;
+		height:       0.8rem;
+		border-width: 0.12em;
+		color:        var(--as-fg-3);
+	}
+
+	.college-filter-retry {
+		font-size: inherit;
+	}
+}

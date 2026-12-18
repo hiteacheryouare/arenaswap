@@ -1,0 +1,52 @@
+---
+sourceHash: '4e37bdc9bf89'
+title: Cómo elegir equipos favoritos en ArenaSwap
+description: Marca tus equipos y sus partidos reciben un impulso hacia tu pantalla y un lugar al principio de la lista. Los demás partidos se quedan donde estaban.
+section: extension
+order: 4
+navLabel: Equipos favoritos
+faq:
+  - q: ¿Marcar un equipo favorito oculta los demás partidos?
+    a: No. Todos los partidos siguen apareciendo. Los de tus equipos solo van al principio de la lista y ganan más cambios.
+  - q: ¿Qué pasa si los dos equipos de un partido son mis favoritos?
+    a: El partido recibe el bono dos veces, una por cada equipo.
+  - q: ¿Por qué el partido de mi equipo no cambió mi pestaña?
+    a: Un partido en pausa, como el medio tiempo, un intermedio o una demora, vale cero hasta que se reanude el juego, así que una estrella no le consigue un cambio. Eso sí, se queda al principio de la lista.
+  - q: ¿Los rivales hacen algo fuera de Palizas?
+    a: No. En Clásico y Fantasy, los partidos de un rival se puntúan como cualquier otro.
+---
+
+import Demo from '../../../../components/docs/demo.astro';
+
+Marca un equipo con una estrella y ArenaSwap se inclina por sus partidos. Los partidos cerrados le siguen ganando a las goleadas, pero cuando dos partidos están más o menos igual de buenos, el de tu equipo se lleva la decisión.
+
+## Marca un equipo
+
+Puedes marcar equipos durante la configuración, en **Elige tus equipos**. Después, marca o desmarca desde cualquiera de estos lugares:
+
+- La estrella junto al nombre de un equipo en la tarjeta de un partido.
+- La estrella junto al escudo de un equipo en la pantalla de detalles de un partido próximo.
+- Ajustes, en **Equipos favoritos**, donde puedes buscar entre todos los equipos de tus ligas.
+
+<Demo name='live-card' favorite />
+
+## Qué hace una estrella
+
+Los partidos de tus equipos reciben puntos extra para ser el que ArenaSwap elija. Si los dos equipos de un partido tienen estrella, recibe los puntos extra dos veces.
+
+Los partidos de tus equipos también van al principio de la lista, por encima de partidos más emocionantes que son de equipos que no sigues. Con **Agrupar partidos por liga** activado, van al principio de su liga.
+
+Para cambiar qué tan grande es el empujón, ajusta **Impulso de equipo favorito** en Puntuación, dentro de Ajustes. Empieza en 12 puntos. El impulso no cuenta para el límite de la espera, así que el partido de un favorito tiene que ser emocionante por sí solo para mantenerte fuera de la espera.
+
+## Elige tus rivales
+
+Hay equipos que ves para que ganen. Otros, para que pierdan. En Ajustes, en **Equipos favoritos**, abre la pestaña **Rivales** y toca cualquier equipo que no soportes.
+
+Los rivales cuentan en el [modo de puntuación](/arenaswap/docs/extension/scoring-modes/) Palizas. Ahí, un partido en el que un rival pierde por más de dos anotaciones pasa por encima de todos los demás. ArenaSwap cambia a él como a cualquier otro partido, en cuanto supera tu margen de **Sensibilidad de cambio**. Un partido que un rival va ganando baja más cuanto mayor sea su ventaja.
+
+Un equipo puede ser favorito o rival, no ambos. Si lo eliges en la otra lista, se pasa a esa.
+
+## Relacionado
+
+- [Cómo ver varios partidos a la vez](/arenaswap/docs/extension/watching-multiple-games/) explica cómo se acomoda la lista de partidos.
+- [Referencia de ajustes de ArenaSwap](/arenaswap/docs/extension/settings/) indica el rango del impulso de equipo favorito.

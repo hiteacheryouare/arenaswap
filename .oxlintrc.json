@@ -1,6 +1,7 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"plugins": ["react", "typescript", "jsx-a11y", "unicorn"],
+	"jsPlugins": ["./scripts/oxlint/arenaswap.mjs"],
 	"categories": {
 		"correctness": "error",
 		"suspicious": "error"
@@ -15,8 +16,33 @@
 		"react/display-name": "off",
 		"react/react-in-jsx-scope": "off",
 		"jsx-a11y/prefer-tag-over-role": "off",
-		"no-new": "off"
+		"no-new": "off",
+		"func-style": ["error", "expression"],
+		"prefer-arrow-callback": "error",
+		"unicorn/filename-case": ["error", { "case": "camelCase" }],
+		"arenaswap/no-comments": "error",
+		"arenaswap/no-function-keyword": "error",
+		"arenaswap/quotes": "error",
+		"arenaswap/semi": "error"
 	},
+	"overrides": [
+		{
+			"files": ["apps/film/**", "packages/powerscore-tools/**"],
+			"rules": { "no-console": "off" }
+		},
+		{
+			"files": ["apps/docs/src/pages/screenshots/promo-*.astro"],
+			"rules": { "unicorn/filename-case": "off" }
+		},
+		{
+			"files": ["**/tests/**", "**/cypress/**", "**/*.test.ts", "**/*.cy.tsx"],
+			"rules": { "unicorn/consistent-function-scoping": "off" }
+		},
+		{
+			"files": ["packages/powerscore/src/**", "packages/core/src/**"],
+			"rules": { "arenaswap/no-comments": ["error", { "allowJsDoc": true }] }
+		}
+	],
 	"ignorePatterns": [
 		"node_modules",
 		"dist",

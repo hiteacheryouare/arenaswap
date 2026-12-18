@@ -1,15 +1,8 @@
 ---
 import { leagueConfigs } from '@arenaswap/core/constants';
-import Shell from '../../layouts/Shell.astro';
+import Shell from '../../layouts/shell.astro';
 import { localeRoutes } from '../../i18n/locales';
 import { tokenize, useTranslations } from '../../i18n/ui';
-
-// Off the homepage and onto its own page. The eight questions are worth keeping for search — they
-// are what people actually type — but they were the fourth thing competing for attention at the
-// bottom of the landing page.
-//
-// Native <details> rather than the React accordion this used to be: no JavaScript, open by
-// default when JS never arrives, and Cmd-F finds an answer that is collapsed.
 
 export const getStaticPaths = localeRoutes;
 
@@ -23,8 +16,6 @@ interface Item {
 	a: string;
 }
 
-// Only the first answer names the count, and substituting into every one of them costs nothing and
-// means no locale has to remember which one it was.
 const items = t.list<Item>('faq.items').map(item => ({
 	q: item.q,
 	a: item.a.split('{leagues}').join(String(leagueCount)),
@@ -48,25 +39,27 @@ const structuredData = {
 	path='faq/'
 >
 	<div class='container'>
-		<div class='page-head'>
-			<h1 class='page-title'>{t('faq.title')}</h1>
-			<p class='page-lede'>
-				{lede.map(part => (
-					typeof part === 'string' ? part
-					: <a href='https://github.com/hiteacheryouare/arenaswap/issues'>{t('faq.ledeLink')}</a>
-				))}
-			</p>
-		</div>
+		<div class='faq-layout'>
+			<div class='page-head faq-head'>
+				<h1 class='page-title'>{t('faq.title')}</h1>
+				<p class='page-lede'>
+					{lede.map(part => (
+						typeof part === 'string' ? part
+						: <a href='https://github.com/hiteacheryouare/arenaswap/issues'>{t('faq.ledeLink')}</a>
+					))}
+				</p>
+			</div>
 
-		<div class='reading-shell reading-shell-plain'>
-			<div class='faq-list'>
+			<div class='faq-list accordion'>
 				{items.map((item, index) => (
-					<details class='faq-item' open={index === 0}>
-						<summary>{item.q}</summary>
-						<p>{item.a}</p>
+					<details class='faq-item accordion-item' open={index === 0}>
+						<summary class='accordion-header'>
+							{item.q}
+							<svg class='accordion-icon' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='m2 5 6 6 6-6' /></svg>
+						</summary>
+						<p class='accordion-body'>{item.a}</p>
 					</details>
 				))}
-
 			</div>
 		</div>
 	</div>

@@ -5,9 +5,9 @@ ArenaSwap est une extension de navigateur gratuite et open source qui surveille 
 ━━━━━━━━━━━━━━━━━━━━━━
 COMMENT ÇA MARCHE
 ━━━━━━━━━━━━━━━━━━━━━━
-1. Ouvre tes flux. Lance tes matchs dans des onglets de navigateur séparés. ESPN+, Peacock, Paramount+, YouTube TV, Hulu ou tout autre flux basé sur navigateur fonctionne.
-2. Associe chaque onglet une fois. Ouvre le popup d'ArenaSwap, trouve chaque match en direct dans la liste et relie-le à son onglet avec un seul menu déroulant.
-3. Laisse faire. ArenaSwap évalue en continu chaque match en direct et te bascule vers le meilleur. Il vérifie jusqu'à toutes les 6 secondes quand ça chauffe, moins souvent dans les moments plus calmes. Le bon onglet est réactivé, les autres sont coupés, pour que tu entendes toujours la bonne diffusion.
+1. Ouvre tes flux. Lance tes matchs dans des onglets de navigateur séparés. Peacock, Paramount+, YouTube TV, Hulu ou tout autre flux basé sur navigateur fonctionne.
+2. Associe chaque onglet une fois. Ouvre le popup d'ArenaSwap, trouve chaque match en direct dans la liste et relie-le à son onglet avec un seul menu déroulant. Tes flux sont déjà ouverts ? ArenaSwap repère les onglets qui ressemblent à des matchs et te propose de les associer à ta place.
+3. Laisse faire. ArenaSwap évalue en continu chaque match en direct et te bascule vers le meilleur. Il vérifie jusqu'à toutes les 12 secondes quand ça chauffe, moins souvent dans les moments plus calmes. Le bon onglet est réactivé, les autres sont coupés, pour que tu entendes toujours la bonne diffusion.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
@@ -22,34 +22,43 @@ Chaque match en direct reçoit un PowerScore de 0 à 100 construit à partir de 
 - Changements de tête : le chaos des allers-retours au score
 - Remontée : les équipes qui se sortent d'un trou
 
-Les signaux s'additionnent et le score plafonne à 100, donc un match vraiment captivant grimpe dans les 80 et 90, tandis qu'un match à sens unique reste bas. Le score grandit avec le match plutôt que de stagner sur une base plate : un match précoce ou déséquilibré marque bas, et la tension monte vers la sirène finale. Les séries de points récentes font grimper les signaux en direct puis retombent, si bien que même les sports peu prolifiques gardent une courbe qui bouge plutôt qu'une ligne plate.
+Un match vraiment captivant grimpe dans les 80 et 90. Dans le mode Classique par défaut, un match à sens unique reste bas.
 
-Les matchs à l'horloge arrêtée (mi-temps, temps morts, interruptions) reçoivent une pénalité pour que tu ne sois jamais basculé en pleine pause pub.
+Les matchs qui passent à la pub (pauses entre manches, changements de lanceur, temps morts TV) reçoivent une pénalité, et les mi-temps ne rapportent rien, pour que tu ne sois jamais basculé en pleine pub.
 
-Chaque carte du popup affiche une barre de PowerScore avec un code couleur pour que tu voies le niveau d'intensité en un coup d'œil. Ouvre n'importe quel match pour voir le détail complet : valeurs des signaux en direct, PowerScore dans le temps, scores dans le temps, probabilité de victoire et graphiques de contribution de chaque composant.
+Chaque carte du popup affiche une barre de PowerScore avec un code couleur pour que tu voies le niveau d'intensité en un coup d'œil. Ouvre n'importe quel match pour voir le détail complet : valeurs des signaux en direct, PowerScore dans le temps, scores dans le temps, probabilité de victoire et graphiques de contribution de chaque composant, plus le boxscore et le classement.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 LIGUES PRISES EN CHARGE (31)
 ━━━━━━━━━━━━━━━━━━━━━━
 
-ArenaSwap surveille 31 ligues dans six sports, et tu peux activer ou désactiver chacune d'entre elles.
-
-La couverture s'étend sur le basketball, le football américain, le hockey, le baseball et le softball aux niveaux professionnel, universitaire et olympique. Cela comprend la NBA et la WNBA, la NFL, la NHL, la MLB, ainsi que leurs équivalents universitaires et internationaux. Le football y figure aussi, des clubs nord-américains aux plus grands championnats européens en passant par les grandes compétitions internationales.
+La couverture s'étend sur le basketball, le football américain, le hockey, le baseball et le softball aux niveaux professionnel, universitaire et olympique. Cela comprend la NBA et la WNBA, la NFL, la NHL, la MLB, ainsi que leurs équivalents universitaires et internationaux. Le football y figure aussi, des clubs nord-américains aux plus grands championnats européens en passant par les grandes compétitions internationales. Les ligues universitaires peuvent être filtrées par division, par conférence ou par Top 25.
 
 Ne suis que les sports qui t'intéressent, ou active-les tous et laisse ArenaSwap trouver le meilleur match au monde à tout moment.
+
+━━━━━━━━━━━━━━━━━━━━━━
+LE GUIDE ET À SUIVRE
+━━━━━━━━━━━━━━━━━━━━━━
+
+Le Guide étale tous les matchs sur une seule frise et colore le meilleur moment de la journée pour regarder, pour que tu puisses organiser ta journée autour des bons créneaux avant qu'ils arrivent. Ouvre un match depuis le Guide pour les détails, ou donne-lui un Coup de boost avant qu'il commence.
+
+À suivre liste les matchs jusqu'à 14 jours à l'avance, pour que tu associes tes onglets avant le coup d'envoi. Une seule recherche couvre En direct, À suivre et Terminés.
+
 
 ━━━━━━━━━━━━━━━━━━━━━━
 RÉGLÉ SUR TOI
 ━━━━━━━━━━━━━━━━━━━━━━
 
-- Sensibilité (1–7) : l'écart de score nécessaire avant qu'ArenaSwap ne bascule.
+- Sensibilité (1–7) : à quel point un autre match doit être plus captivant avant qu'ArenaSwap ne bascule. Plus c'est haut, plus il bascule.
 - Délai entre les changements : temps minimum entre deux changements, pour que tu ne sois jamais basculé en pleine possession.
 - Délai de changement : marge pour quand ton flux prend du retard sur les données en direct.
 - Bonus d'équipe favorite : un poids supplémentaire pour les matchs impliquant les équipes qui te tiennent à cœur. Un favori par ligue est pris en charge.
 - Coup de boost : augmente manuellement le PowerScore d'un match pour le garder à l'écran plus longtemps.
-- Filtres de ligues : ne suis que les sports que tu regardes vraiment.
 - Conseils : des astuces optionnelles dans l'appli pour tirer le meilleur de l'extension.
 - Notifications de changement : une notification du navigateur à chaque changement d'ArenaSwap.
+- Changement aux pauses : retient un changement jusqu'à ce que le match que tu quittes arrive à une pause. Désactivé par défaut.
+- Le chef arrive : un clic, ou Alt+Shift+X, coupe le son de tes matchs, met le changement automatique en pause et ouvre une page qui a l'air de travail.
+- Thème : sombre, clair ou comme ton système.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
@@ -60,12 +69,48 @@ Quand tous les matchs en direct passent sous un seuil de PowerScore (mi-temps pa
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
+MULTIVIEW
+━━━━━━━━━━━━━━━━━━━━━━
+
+Quand deux matchs ou plus sont palpitants en même temps, ArenaSwap peut les afficher ensemble dans un seul onglet. Le match le plus palpitant obtient la plus grande case et le seul son. Quand il n'en reste qu'un, tu retournes sur son onglet.
+
+- Palpitant dès : le PowerScore qu'un match doit atteindre pour obtenir une case (55 par défaut). Plus bas, Multiview s'ouvre plus souvent ; plus haut, il se réserve aux grands moments.
+- Afficher : les matchs palpitants, ou tous les matchs auxquels tu as associé un onglet.
+- Max de cases : combien de matchs se partagent l'écran, de 2 à 8 (4 par défaut).
+
+Multiview est désactivé tant que tu ne l'actives pas dans les réglages, et ton navigateur demande d'abord ton autorisation. Disponible sur Chrome et Edge.
+
+
+━━━━━━━━━━━━━━━━━━━━━━
+MODES DE SCORE
+━━━━━━━━━━━━━━━━━━━━━━
+
+Choisis ce que PowerScore recherche.
+
+- Classique : des matchs serrés, tardifs, pleins de rebondissements. C'est le mode par défaut.
+- Raclées : des matchs à sens unique, pour quand tu veux voir une équipe se faire balayer. Nomme tes rivaux et leurs raclées passent en premier.
+- Fantasy : les matchs où jouent les joueurs de ton Fantasy. Les effectifs couvrent la NFL, la NBA, la WNBA, la MLB et la NHL, jusqu'à 50 joueurs.
+- Personnalisé : un mode différent pour chaque ligue.
+
+
+━━━━━━━━━━━━━━━━━━━━━━
+PROFILS ET SAUVEGARDE
+━━━━━━━━━━━━━━━━━━━━━━
+
+Garde des configurations séparées et passe de l'une à l'autre : une pour les dimanches de football américain, une autre pour une semaine de playoffs de basket. Chaque profil a ses propres réglages et son propre effectif Fantasy.
+
+- Profils : crée-en un à partir d'une copie de ta configuration actuelle ou de zéro, puis renomme-le, exporte-le ou supprime-le.
+- Sauvegarde : télécharge un profil sous forme de fichier, puis importe-le comme nouveau profil ou à la place de celui que tu utilises. Pratique pour déménager ta configuration vers un autre navigateur.
+- Seul le profil en cours d'utilisation se synchronise avec ton navigateur.
+
+
+━━━━━━━━━━━━━━━━━━━━━━
 PRIVÉ PAR DÉFAUT
 ━━━━━━━━━━━━━━━━━━━━━━
 
 - Pas de compte. Pas de connexion. Pas d'abonnement.
 - Pas de pistage, pas d'analytique, pas de pub.
-- Les scores en direct viennent directement de l'API publique d'ESPN. Tout le reste tourne localement dans ton navigateur.
+- Tout se passe dans ton navigateur. Rien de ce que tu regardes n'est envoyé où que ce soit.
 - 100 % open source. Le code complet, y compris le package PowerScore, est sur GitHub.
 
 
