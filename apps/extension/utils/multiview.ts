@@ -306,7 +306,8 @@ export const createMultiview = (deps: multiviewDeps) => {
 		forget: inTurn(forget),
 		hijacked: inTurn(async (tabId: number, now: number) => {
 			if (session?.tabId !== tabId) return false;
-			hijackHolds = Object.fromEntries(session.boxes.map(box => [box.gameId, now]));
+			const stillHeld = Object.entries(hijackHolds).filter(([, heldAt]) => now - heldAt < multiviewRetryMs);
+			hijackHolds = Object.fromEntries([...stillHeld, ...session.boxes.map(box => [box.gameId, now] as const)]);
 			return forget(tabId, now);
 		}),
 		stop: inTurn(end),

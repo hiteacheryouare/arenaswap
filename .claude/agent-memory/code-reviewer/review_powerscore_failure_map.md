@@ -17,6 +17,8 @@ Rewritten 2026-12-06 (full detail: `.agents/agents/powerscore-scientist/referenc
 - Unknown league fallback (3.x): by sport (soccer → `mls`), else `nba`; v2 always used NBA.
 - "Soccer has no overtime" keeps regressing in reason strings: check soccer extra time/penalties and hockey's shootout.
 - README drift from `constants.ts`/API is the recurring documentation defect (the README is the migration surface for a published major).
+- Popup scores pass through `normalizeScores` → `normalizeBreakdown` (core `typeGuards.ts`) via `BackgroundStateSchema`, which WHITELISTS breakdown fields. A new `ScoreBreakdown`/`LiveScore` field is silently dropped unless added there; Cypress component specs mount `breakdown` directly and never see the drop. Found 2026-12-17: `rivalry` (and `totalWithoutFavorite`) stripped on 3.0.0.
+- Engine robustness (2026-12-17): a 200k-input random fuzz of `scoreGame` over all leagues/modes (NaN/Infinity clocks, missing fields, odd series/lines) produced no throw, NaN or total outside 0–100 without `gameBoost`. Hunt semantics, not range, next time. Production and the replay harness both append the current poll's snapshot AFTER scoring (history lags a poll), consistently.
 - Fixed and verified, don't re-flag: unknown clock is `null`; NaN win-prob samples are filtered; tests are typechecked (`tsc --noEmit -p tests`). Verified correct: totals stay in [0, 100] except via manual `gameBoost`; `historyWindowMs` ≥ 4x the longest half-life for all six sports; every league's `periodDurationSecs` matches its rules.
 
 See [[project-powerscore-reason-strings]], [[project-review-failure-map]], [[history-window-footgun]], [[review-powerscore-replay-harness]].

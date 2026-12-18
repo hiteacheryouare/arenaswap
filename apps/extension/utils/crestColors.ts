@@ -16,6 +16,7 @@ const cacheLimit = 4096;
 const fetchTimeoutMs = 4000;
 const fetchConcurrency = 8;
 const retryAfterMs = 5 * 60_000;
+const paintWaitMs = 1_500;
 
 export const readStoredCrestColors = (stored: unknown): crestColorMap => {
 	if (typeof stored !== 'object' || stored === null) return new Map();
@@ -78,9 +79,10 @@ interface crestColorDeps {
 	save: (stored: storedCrestColors) => Promise<void>;
 	sample?: (src: string) => Promise<string | null | undefined>;
 	now?: () => number;
+	waitMs?: number;
 }
 
-export const createCrestColors = ({ load, save, sample = sampleCrestColor, now = Date.now }: crestColorDeps) => {
+export const createCrestColors = ({ load, save, sample = sampleCrestColor, now = Date.now, waitMs = paintWaitMs }: crestColorDeps) => {
 	let colors: crestColorMap = new Map();
 	let loading: Promise<boolean> | null = null;
 	const reads = new Map<string, Promise<boolean>>();
@@ -138,10 +140,14 @@ export const createCrestColors = ({ load, save, sample = sampleCrestColor, now =
 
 		const missing = crestsToRead(games, colors);
 		if (missing.length > 0) {
-			const recorded = await Promise.all(missing.map(read));
-			if (loaded && recorded.some(Boolean)) {
-				await save(toStored(colors)).catch(err => logWarn('Failed to persist crest colours.', err));
-			}
+			const reading = Promise.all(missing.map(read)).then(async recorded => {
+				if (loaded && recorded.some(Boolean)) {
+					await save(toStored(colors)).catch(err => logWarn('Failed to persist crest colours.', err));
+				}
+			});
+			let giveUp: ReturnType<typeof setTimeout> | undefined;
+			await Promise.race([reading, new Promise<void>(resolve => { giveUp = setTimeout(resolve, waitMs); })]);
+			clearTimeout(giveUp);
 		}
 		return paintCrestColors(games, colors);
 	};

@@ -309,7 +309,7 @@ const recentLeadChanges = (game: Game, state: GameExtras, now: number): ScoringC
 
 export const createLiveExtras = () => {
 	const games = new Map<string, GameExtras>();
-	const forgotten = new Set<string>();
+	const forgottenAt = new Map<string, number>();
 	const stakesByLeague = new Map<LeagueId, Map<string, TeamStakes>>();
 	const standingsByLeague = new Map<LeagueId, Map<string, TeamStanding>>();
 	let roster: FantasyRosterEntry[] = [];
@@ -369,8 +369,12 @@ export const createLiveExtras = () => {
 		if (state.boxLeadChanges.length > 40) state.boxLeadChanges.shift();
 	};
 
-	const ingestSituation = (gameId: string, situation: unknown): boolean => {
-		if (forgotten.has(gameId)) return false;
+	const ingestSituation = (gameId: string, situation: unknown, askedAt = Number.NEGATIVE_INFINITY): boolean => {
+		const forgotAt = forgottenAt.get(gameId);
+		if (forgotAt !== undefined) {
+			if (askedAt <= forgotAt) return false;
+			forgottenAt.delete(gameId);
+		}
 		const state = stateOf(gameId);
 		const { powerPlay, emptyNet } = readHockeySituation(situation);
 		state.powerPlay = powerPlay;
@@ -435,9 +439,9 @@ export const createLiveExtras = () => {
 		};
 	};
 
-	const forget = (gameId: string) => {
+	const forget = (gameId: string, at: number = Date.now()) => {
 		games.delete(gameId);
-		forgotten.add(gameId);
+		forgottenAt.set(gameId, at);
 	};
 
 	const hasRosteredPlayer = (game: Game): boolean => rosterInGame(roster, game).length > 0;

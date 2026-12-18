@@ -50,8 +50,8 @@ const itemRow = <T,>(id: string, label: string, diff: setupDiff<T>, compared: bo
 			label,
 			diff.items.length === 0
 				? <span className='backup-setup-text'>{i18n.t('backup.none')}</span>
-				: diff.items.map(({ item, removed }) => (
-					<span key={nameOf(item)} className='backup-setup-item' data-removed={removed} title={nameOf(item)}>{draw(item)}</span>
+				: diff.items.map(({ item, key, removed }) => (
+					<span key={key} className='backup-setup-item' data-removed={removed} title={nameOf(item)}>{draw(item)}</span>
 				)),
 			changeLabel(diff, compared),
 		)}

@@ -34,6 +34,7 @@ import PregameStats from './pregameStats';
 import BoxScore from './boxScore';
 import ProTip from './proTip';
 import { resolveStatus } from '@arenaswap/ui/src/components/gameSituation';
+import { wasNotPlayed } from '@arenaswap/ui/src/components/gameFormat';
 import {
 	buildComponentContributionOption,
 	buildLeadTrackerOption,
@@ -222,7 +223,7 @@ const gameDetailView = ({
 	const isDelayed = game.delayed === true;
 	const isPreGame = game.status === 'pre';
 	const isFinal = game.status === 'post';
-	const showsPoster = isPreGame || game.disruption === 'postponed' || game.disruption === 'canceled';
+	const showsPoster = isPreGame || wasNotPlayed(game);
 	const chartsCoverGame = !isFinal
 		|| (coversWholeGame(orderedPowerScoreHistory, game) && coversWholeGame(orderedScoreHistory, game));
 	const [awayAccent, homeAccent] = resolveTeamColorPair(game.awayTeam, game.homeTeam, '#2274A5', '#F75C03');

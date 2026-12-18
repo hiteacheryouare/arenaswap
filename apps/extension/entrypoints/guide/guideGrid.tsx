@@ -3,7 +3,7 @@ import { isHomeFirst, leagueConfigMap, resolveLeagueLogoUrl } from '@arenaswap/c
 import type { Game, LeagueLogoMap, Team, TeamMonoLogoMap, TeamMonoMarks } from '@arenaswap/core/types';
 import { resolveTeamColorPair } from '@arenaswap/chromatic';
 import CrestDisc from '@arenaswap/ui/src/components/crestDisc';
-import { formatDisruption } from '@arenaswap/ui/src/components/gameFormat';
+import { formatDisruption, wasNotPlayed } from '@arenaswap/ui/src/components/gameFormat';
 import InningHalfIcon from '@arenaswap/ui/src/components/inningHalfIcon';
 import TeamCrest from '@arenaswap/ui/src/components/teamCrest';
 import { leagueLabels } from '@arenaswap/ui/src/components/popupChrome';
@@ -91,7 +91,7 @@ const GuideBar = ({ bar, toPx, top, height, selected, onOpen, mono, theme }: gui
 	const left = toPx(bar.startMs);
 	const width = Math.max(toPx(bar.endMs) - left, 24);
 	const { awayTeam: away, homeTeam: home } = game;
-	const scored = game.status !== 'pre' && game.disruption !== 'postponed' && game.disruption !== 'canceled';
+	const scored = game.status !== 'pre' && !wasNotPlayed(game);
 	const decided = game.status === 'post' && !game.disruption && away.score !== home.score;
 	const network = game.status === 'pre' ? game.broadcasts?.[0] : undefined;
 	const homeFirst = isHomeFirst(game);

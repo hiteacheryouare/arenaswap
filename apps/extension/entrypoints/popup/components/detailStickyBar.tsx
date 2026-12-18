@@ -2,6 +2,7 @@ import { i18n } from '#i18n';
 import { isHomeFirst } from '@arenaswap/core/constants';
 import type { Game, ResolvedTheme, Team, TeamMonoMarks } from '@arenaswap/core/types';
 import GameMorph from '@arenaswap/ui/src/components/gameMorph';
+import { wasNotPlayed } from '@arenaswap/ui/src/components/gameFormat';
 import TeamCrest from '@arenaswap/ui/src/components/teamCrest';
 import type { GameStatus } from '@arenaswap/ui/src/components/gameSituation';
 import GameStatusText from '@arenaswap/ui/src/components/gameStatusText';
@@ -60,7 +61,7 @@ interface detailStickyBarProps {
 }
 
 const detailStickyBar = ({ game, status, compact, monoLogos, dismiss = 'back', onBack, theme = 'dark', morphGameId }: detailStickyBarProps) => {
-	const showScores = game.status !== 'pre';
+	const showScores = game.status !== 'pre' && !wasNotPlayed(game);
 	const away = { team: game.awayTeam, marks: monoLogos.away, side: 'away' } as const;
 	const home = { team: game.homeTeam, marks: monoLogos.home, side: 'home' } as const;
 	const [left, right] = isHomeFirst(game) ? [home, away] : [away, home];

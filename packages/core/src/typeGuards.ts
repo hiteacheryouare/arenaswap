@@ -69,6 +69,14 @@ const isBlendResult = (value: unknown): value is ScoreBreakdown['blend'] => (
 	&& (value.floorApplied === undefined || typeof value.floorApplied === 'boolean')
 );
 
+const isRivalryResult = (value: unknown): value is NonNullable<ScoreBreakdown['rivalry']> => (
+	isObjectRecord(value)
+	&& (value.kind === 'beatdown' || value.kind === 'winning' || value.kind === 'ordinary')
+	&& (value.side === undefined || value.side === 'home' || value.side === 'away')
+	&& (value.blownLead === undefined || typeof value.blownLead === 'boolean')
+	&& isFiniteNumber(value.before) && isFiniteNumber(value.after)
+);
+
 const normalizeBreakdown = (value: unknown): ScoreBreakdown | undefined => {
 	if (!isObjectRecord(value) || typeof value.modeId !== 'string') return undefined;
 	const { signals, boosts, reasons } = value;
@@ -85,6 +93,7 @@ const normalizeBreakdown = (value: unknown): ScoreBreakdown | undefined => {
 		signalCeiling: isFiniteNumber(value.signalCeiling) ? value.signalCeiling : 0,
 		...(isFiniteNumber(value.classicTotal) ? { classicTotal: value.classicTotal } : {}),
 		...(isBlendResult(value.blend) ? { blend: value.blend } : {}),
+		...(isRivalryResult(value.rivalry) ? { rivalry: value.rivalry } : {}),
 	};
 };
 
@@ -126,7 +135,12 @@ export const normalizeScores = (value: unknown): LiveScore[] => {
 		.map(score => {
 			const breakdown = normalizeBreakdown((score as { breakdown?: unknown }).breakdown);
 			const normalized = normalizePowerScoreResult(score, { allowTotalOverflow: true });
-			return breakdown ? { ...normalized, breakdown } : normalized;
+			const { totalWithoutFavorite } = score as { totalWithoutFavorite?: unknown };
+			return {
+				...normalized,
+				...(breakdown ? { breakdown } : {}),
+				...(isFiniteNumber(totalWithoutFavorite) ? { totalWithoutFavorite } : {}),
+			};
 		});
 };
 

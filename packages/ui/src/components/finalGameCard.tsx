@@ -3,7 +3,7 @@ import FlipScore from './flipScore';
 import GameMorph from './gameMorph';
 import type { GameCardDisplayProps } from './gameCardTypes';
 import { buildCardShellProps, CardDetailsButton, CardStatusRow, ConferenceMark, formatCalendarDay, formatPeriod, GameMeta, SeasonLabel, TeamColumn } from './gameCardShared';
-import { formatDisruption, formatGameClock } from './gameFormat';
+import { formatDisruption, formatGameClock, wasNotPlayed } from './gameFormat';
 import { useDisplayLocale, useT } from './i18nContext';
 
 const finalGameCard = ({ game, favoriteTeamIds, onToggleFavoriteTeam, onOpenGameDetail, leagueSlot, interactive = true }: GameCardDisplayProps) => {
@@ -26,7 +26,7 @@ const finalGameCard = ({ game, favoriteTeamIds, onToggleFavoriteTeam, onOpenGame
 		: null;
 
 	const stoppedEarly = game.disruption === 'suspended' || game.disruption === 'abandoned';
-	const notPlayed = game.disruption === 'postponed' || game.disruption === 'canceled';
+	const notPlayed = wasNotPlayed(game);
 	const decidedByScore = !shootout && !stoppedEarly && game.disruption !== 'forfeit';
 	const lost = (score: number, other: number) => (game.disruption === 'forfeit' || (decidedByScore && score < other));
 	const scoreClass = (score: number, other: number) => (

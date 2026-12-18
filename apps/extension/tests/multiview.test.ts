@@ -438,6 +438,18 @@ describe('multiview hijacked', () => {
 		expect(deps.createTab).not.toHaveBeenCalled();
 	});
 
+	test('a second hijack keeps holding the games from the first', async () => {
+		const deps = createDeps();
+		const multiview = await openMultiview(deps);
+		await multiview.hijacked(multiviewTabId, 120_000);
+		const { holds } = deps.save.mock.calls.at(-1)![0] as { holds: Record<string, number> };
+		const boxes = [{ gameId: 'c', url: 'https://stream.example/c' }, { gameId: 'd', url: 'https://stream.example/d' }];
+		multiview.restore({ holds, session: { tabId: multiviewTabId, boxes, featuredGameId: 'c', readyGameIds: ['c'], startedAt: 130_000, featuredAt: 130_000 } });
+
+		await multiview.hijacked(multiviewTabId, 150_000);
+		expect(deps.save.mock.calls.at(-1)?.[0]).toMatchObject({ holds: { a: 120_000, b: 120_000, c: 150_000, d: 150_000 } });
+	});
+
 	test('ignores a tab that is not the session', async () => {
 		const multiview = await openMultiview(createDeps());
 		expect(await multiview.hijacked(99, 120_000)).toBe(false);

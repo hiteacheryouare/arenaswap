@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Final review fixes before 3.0 — 2026-12-17
+
+The popup's state parser now keeps `breakdown.rivalry` and `totalWithoutFavorite`, so the Rivals line in Blowouts mode finally reaches the screen. A postponed or cancelled game no longer shows 0–0 in the detail view's sticky bar (`wasNotPlayed` is now the one test for that), and a game that leaves the live list and comes back takes `/situation` replies again, because `liveExtras` now drops only replies asked for before the forget. Crest sampling waits at most 1.5 s per poll, Multiview registers its frame script without `matchOriginAsFallback` on Chrome before 119, a second Multiview hijack keeps the first one's holds, and backup setup cards key items by identity rather than display name.
+
 ## Four loading lines that didn't make sense are gone — 2026-12-17
 
 The mascot's eyes, both goals at once, the remote in timeout and the couch's tactical advice are out of every locale, so the list is 148 lines. Lines are picked by number, so the later keys moved down and `LOADING_MESSAGE_COUNT` has to match the last one.
