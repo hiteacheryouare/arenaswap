@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Four loading lines that didn't make sense are gone — 2026-12-17
+
+The mascot's eyes, both goals at once, the remote in timeout and the couch's tactical advice are out of every locale, so the list is 148 lines. Lines are picked by number, so the later keys moved down and `LOADING_MESSAGE_COUNT` has to match the last one.
+
 ## Review fixes for the user QA sweep — 2026-12-17
 
 Setup clears the team list before every roster fetch, so a failed load no longer shows teams from leagues the user just unticked. A released tab whose unmute fails keeps its `appliedMute` entry so the next sync tries again, the header and card gaps bottom out at 4px instead of 0 at very large text, and the spread on the odds line takes the display language's decimal mark like the over/under does.
