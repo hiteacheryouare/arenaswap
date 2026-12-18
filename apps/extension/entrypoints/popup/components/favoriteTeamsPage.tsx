@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { i18n } from '#i18n';
-import { fetchTeamsForLeagues } from '@arenaswap/sideline';
+import { fetchTeamsWithFailures } from '@arenaswap/sideline';
 import type { EspnTeamEntry } from '@arenaswap/sideline';
 import type { LeagueId } from '@arenaswap/core/types';
 import TeamListTabs, { teamListTabId } from './teamListTabs';
@@ -36,8 +36,12 @@ const favoriteTeamsPage = ({
 		setIsLoading(true);
 		setHasError(false);
 
-		fetchTeamsForLeagues(leagues)
-			.then(fetched => { if (!cancelled) setTeams(fetched); })
+		fetchTeamsWithFailures(leagues)
+			.then(fetched => {
+				if (cancelled) return;
+				setTeams(fetched.teams);
+				setHasError(fetched.failedLeagues.length > 0);
+			})
 			.catch(() => { if (!cancelled) setHasError(true); })
 			.finally(() => { if (!cancelled) setIsLoading(false); });
 

@@ -868,6 +868,12 @@
 		i { color: var(--as-fg-3); }
 
 		&:hover i { color: var(--as-fg-body); }
+
+		&:focus-visible {
+			outline:        2px solid bs.$primary;
+			outline-offset: 2px;
+			border-radius:  0.25rem;
+		}
 	}
 
 	.league-toggle-group + .league-toggle-group {
@@ -2742,6 +2748,12 @@
 			color: inherit;
 			line-height: 1;
 			cursor: default;
+
+			&:focus-visible {
+				outline:        1px solid bs.$primary;
+				outline-offset: 2px;
+				border-radius:  0.25rem;
+			}
 		}
 	}
 }

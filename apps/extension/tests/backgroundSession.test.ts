@@ -41,10 +41,12 @@ let onCommandHandler: ((command: string) => unknown) | undefined;
 let onMessageHandler!: (msg: unknown) => unknown;
 let onActivatedHandler: ((info: { tabId: number }) => unknown) | undefined;
 
+const mutedByTab = new Map<number, boolean>();
+
 const mockTabs = (openTabIds: number[], activeTabId: number) => {
 	tabsQuery.mockImplementation((query: unknown) => {
 		if ((query as { active?: boolean }).active) return Promise.resolve([{ id: activeTabId }]);
-		return Promise.resolve(openTabIds.map(id => ({ id, windowId: 1 })));
+		return Promise.resolve(openTabIds.map(id => ({ id, windowId: 1, mutedInfo: { muted: mutedByTab.get(id) ?? false } })));
 	});
 };
 
@@ -67,7 +69,10 @@ const startWorker = async ({ games, openTabIds, activeTabId, atMs }: StartOption
 	jest.setSystemTime(atMs);
 
 	tabsQuery = jest.fn();
-	tabsUpdate = jest.fn().mockResolvedValue(undefined);
+	tabsUpdate = jest.fn().mockImplementation((tabId: number, change: { muted?: boolean }) => {
+		if (change.muted !== undefined) mutedByTab.set(tabId, change.muted);
+		return Promise.resolve(undefined);
+	});
 	tabsCreate = jest.fn().mockResolvedValue(undefined);
 	onActivatedHandler = undefined;
 	mockTabs(openTabIds, activeTabId);
@@ -176,6 +181,7 @@ const seedStorage = (prefs: Partial<UserPreferences>, session: Record<string, un
 };
 
 afterEach(() => {
+	mutedByTab.clear();
 	jest.useRealTimers();
 });
 
@@ -238,7 +244,7 @@ describe('what survives the service worker being torn down', () => {
 		});
 		await poll();
 
-		expect(tabsUpdate).toHaveBeenCalledWith(3, { muted: true });
+		expect(mutedByTab.get(3)).toBe(true);
 		expect(sessionStore.mutedTabIds).toEqual([3]);
 
 		await startWorker({
@@ -255,6 +261,54 @@ describe('what survives the service worker being torn down', () => {
 
 		expect(tabsUpdate).toHaveBeenCalledWith(3, { muted: false });
 		expect(sessionStore.mutedTabIds).toEqual([]);
+	});
+
+	test('hands its mutes back when the worker wakes up to find auto-switching already off', async () => {
+		seedStorage(switchingPrefs);
+		await startWorker({ games: [thriller('g1'), runaway('g2')], openTabIds: [1, 2, 3], activeTabId: 2, atMs: 1_000_000 });
+		await poll();
+		expect(mutedByTab.get(3)).toBe(true);
+
+		syncStore = { prefs: normalizeUserPreferences({ ...createDefaultUserPreferences(), ...switchingPrefs, enabled: false }) };
+		await startWorker({ games: [thriller('g1'), runaway('g2')], openTabIds: [1, 2, 3], activeTabId: 2, atMs: 1_060_000 });
+		await sendMessage({
+			type: 'UPDATE_PREFS',
+			prefs: normalizeUserPreferences({ ...createDefaultUserPreferences(), ...switchingPrefs, enabled: false }),
+		});
+
+		expect(mutedByTab.get(3)).toBe(false);
+		expect(sessionStore.mutedTabIds).toEqual([]);
+	});
+
+	test('keeps a tab the user muted by hand muted through switching off and back on', async () => {
+		seedStorage(switchingPrefs);
+		await startWorker({ games: [thriller('g1'), runaway('g2')], openTabIds: [1, 2, 3], activeTabId: 2, atMs: 1_000_000 });
+		await poll();
+		mutedByTab.set(2, true);
+
+		const turn = (enabled: boolean) => sendMessage({
+			type: 'UPDATE_PREFS',
+			prefs: normalizeUserPreferences({ ...createDefaultUserPreferences(), ...switchingPrefs, enabled }),
+		});
+		await turn(false);
+		expect(mutedByTab.get(3)).toBe(false);
+		expect(mutedByTab.get(2)).toBe(true);
+
+		await turn(true);
+		expect(mutedByTab.get(2)).toBe(true);
+	});
+
+	test('remembers a tab the user unmuted by hand across a worker restart', async () => {
+		seedStorage(switchingPrefs);
+		await startWorker({ games: [thriller('g1'), runaway('g2')], openTabIds: [1, 2, 3], activeTabId: 2, atMs: 1_000_000 });
+		await poll();
+		mutedByTab.set(3, false);
+		await poll();
+
+		await startWorker({ games: [thriller('g1'), runaway('g2')], openTabIds: [1, 2, 3], activeTabId: 2, atMs: 1_060_000 });
+		await poll();
+
+		expect(mutedByTab.get(3)).toBe(false);
 	});
 
 	test('still hands a tab back unmuted when it stops being ours between workers', async () => {
@@ -498,9 +552,7 @@ describe('a Saturday afternoon with four games on', () => {
 		await poll();
 
 		expect(tabsUpdate).toHaveBeenCalledWith(3, { active: true });
-		expect(tabsUpdate).toHaveBeenCalledWith(2, { muted: true });
-		expect(tabsUpdate).toHaveBeenCalledWith(4, { muted: true });
-		expect(tabsUpdate).toHaveBeenCalledWith(5, { muted: true });
+		expect([2, 4, 5].map(id => mutedByTab.get(id))).toEqual([true, true, true]);
 	});
 
 	test('sits still while the cooldown runs, however loud another game gets', async () => {
@@ -585,14 +637,13 @@ describe('the boss button', () => {
 		await startWorker({ games: [thriller('g1'), runaway('g2')], openTabIds: [1, 2, 3], activeTabId: 2, atMs });
 	};
 
-	test('hushes everything: mutes every managed tab, opens a plain tab, pauses auto-switching and keeps every tab muted, even one unmuted by hand', async () => {
+	test('hushes everything: mutes every managed tab, opens a plain tab, pauses auto-switching and keeps every tab muted until the user unmutes one by hand', async () => {
 		await startWatching();
 
 		await bossIsComing();
 		await drain();
 
-		expect(tabsUpdate).toHaveBeenCalledWith(2, { muted: true });
-		expect(tabsUpdate).toHaveBeenCalledWith(3, { muted: true });
+		expect([2, 3].map(id => mutedByTab.get(id))).toEqual([true, true]);
 		expect(tabsCreate).toHaveBeenCalledWith({});
 
 		tabsUpdate.mockClear();
@@ -609,7 +660,29 @@ describe('the boss button', () => {
 		await onActivatedHandler!({ tabId: 2 });
 		await drain();
 
-		expect(tabsUpdate).toHaveBeenCalledWith(2, { muted: true });
+		expect(mutedByTab.get(2)).toBe(true);
+
+		mutedByTab.set(2, false);
+		await poll();
+		await onActivatedHandler!({ tabId: 2 });
+		await drain();
+
+		expect(mutedByTab.get(2)).toBe(false);
+		expect(mutedByTab.get(3)).toBe(true);
+	});
+
+	test('keeps a tab the user unmuted after the hush unmuted across a worker restart', async () => {
+		await startWatching();
+		await bossIsComing();
+		await drain();
+		mutedByTab.set(3, false);
+		await poll();
+
+		await startWorker({ games: [thriller('g1'), runaway('g2')], openTabIds: [1, 2, 3, 4], activeTabId: 4, atMs: 1_060_000 });
+		await poll();
+
+		expect(mutedByTab.get(3)).toBe(false);
+		expect(mutedByTab.get(2)).toBe(true);
 	});
 
 	test('stays quiet across a service worker restart', async () => {
@@ -622,7 +695,7 @@ describe('the boss button', () => {
 		await onActivatedHandler!({ tabId: 2 });
 		await drain();
 
-		expect(tabsUpdate).toHaveBeenCalledWith(2, { muted: true });
+		expect(mutedByTab.get(2)).toBe(true);
 		expect(tabsUpdate).not.toHaveBeenCalledWith(expect.anything(), { muted: false });
 	});
 
@@ -637,8 +710,8 @@ describe('the boss button', () => {
 		await startWorker({ games: [thriller('g1'), runaway('g2')], openTabIds: [1, 2, 3, 4], activeTabId: 2, atMs: 1_060_000 });
 		await poll();
 
-		expect(tabsUpdate).not.toHaveBeenCalledWith(2, { muted: true });
-		expect(tabsUpdate).toHaveBeenCalledWith(3, { muted: true });
+		expect(mutedByTab.get(2)).toBe(false);
+		expect(mutedByTab.get(3)).toBe(true);
 		expect(sessionStore.bossHushed).toBe(false);
 	});
 
@@ -657,8 +730,7 @@ describe('the boss button', () => {
 		await drain();
 
 		expect(tabsUpdate).not.toHaveBeenCalledWith(expect.anything(), { active: true });
-		expect(tabsUpdate).toHaveBeenCalledWith(2, { muted: true });
-		expect(tabsUpdate).toHaveBeenCalledWith(3, { muted: true });
+		expect([2, 3].map(id => mutedByTab.get(id))).toEqual([true, true]);
 		expect(sessionStore.bossHushed).toBe(true);
 
 		tabsUpdate.mockClear();
@@ -674,8 +746,7 @@ describe('the boss button', () => {
 
 		await sendMessage({ type: 'BOSS_BUTTON' });
 
-		expect(tabsUpdate).toHaveBeenCalledWith(2, { muted: true });
-		expect(tabsUpdate).toHaveBeenCalledWith(3, { muted: true });
+		expect([2, 3].map(id => mutedByTab.get(id))).toEqual([true, true]);
 	});
 
 	test('goes back to normal when the user turns auto-switching back on', async () => {

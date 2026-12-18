@@ -1192,7 +1192,7 @@
 		"feature1Title": "Awtomatikong Paglipat ng Tab",
 		"feature1Body": "Magbukas ng ilang laro sa magkakaibang tab. Kapag naging exciting ang isa, lilipat ang ArenaSwap sa tab nito.",
 		"feature2Title": "Ikaw ang Pipili ng Tab",
-		"feature2Body": "Buksan ang stream ng bawat laro sa sarili nitong tab, tapos i-link ang tab na iyon sa laro sa ArenaSwap.",
+		"feature2Body": "Buksan ang stream ng bawat laro sa sarili nitong tab, tapos i-assign ang tab na iyon sa laro sa ArenaSwap.",
 		"feature3Title": "Ikaw pa rin ang may Kontrol",
 		"feature3Body": "I-off ang paglipat kahit kailan. Sa Mga Setting, puwede mong piliin kung gaano kadalas lumipat at gaano katagal maghihintay ang ArenaSwap.",
 		"gotIt": "Gets Ko!",
@@ -1209,7 +1209,7 @@
 		"subtitle": "Sige, i-flip mo ang switch, dahil walang masa-save sa kahit anong gagawin mo sa tour na ito.",
 		"statusActive": "Naka-on ang ArenaSwap at naglilipat ng mga tab mo para sa'yo.",
 		"statusPaused": "Naka-off ang ArenaSwap, kaya nananatili ang mga tab mo kung nasaan sila.",
-		"body": "Habang naka-on ang switch, dadalhin ka ng ArenaSwap sa pinaka-exciting na laro na may naka-link kang tab, at puwede mo itong i-off kahit kailan.",
+		"body": "Habang naka-on ang switch, dadalhin ka ng ArenaSwap sa pinaka-exciting na laro na may naka-assign kang tab, at puwede mo itong i-off kahit kailan.",
 		"next": "Susunod"
 	},
 	"stepPowerScore": {
@@ -1245,8 +1245,8 @@
 		"next": "Susunod"
 	},
 	"stepTabAssign": {
-		"title": "I-link ang mga Tab sa mga Laro",
-		"subtitle": "Sa mga tab lang na naka-link sa laro makakalipat ang ArenaSwap.",
+		"title": "I-assign ang mga Tab sa mga Laro",
+		"subtitle": "Sa mga tab lang na naka-assign sa laro makakalipat ang ArenaSwap.",
 		"body": "Buksan ang stream ng bawat laro sa sarili nitong browser tab, tapos piliin ang tab na iyon sa menu ng game card para malaman ng ArenaSwap kung aling tab ang para sa aling laro.",
 		"back": "Bumalik",
 		"next": "Susunod"

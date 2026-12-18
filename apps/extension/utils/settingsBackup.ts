@@ -4,6 +4,7 @@ import type { FantasyRosterEntry } from '@arenaswap/core';
 import type { ExtensionMessage, UserPreferences } from '@arenaswap/core/types';
 import { breakdownFoldsKey, type breakdownSectionId } from './breakdownFolds';
 import { deviceFlagDefaults } from './deviceFlags';
+import { uiLanguage } from './uiLanguage';
 import { isDemoSeason, type demoSeason } from './holidayDecorations';
 import {
 	createProfile,
@@ -70,7 +71,7 @@ export const normalizeSettingsProfile = (value: unknown): settingsProfile => {
 	const profile = isPlainRecord(value) ? value : {};
 	return {
 		name: normalizeProfileName(profile.name) || defaultProfileName,
-		prefs: normalizeUserPreferences(profile.prefs),
+		prefs: normalizeUserPreferences(profile.prefs, uiLanguage()),
 		fantasyRoster: normalizeFantasyRoster(profile.fantasyRoster),
 		device: normalizeDeviceSettings(profile.device),
 	};
@@ -182,7 +183,9 @@ export const applySettingsProfile = async (profile: settingsProfile): Promise<pr
 	const { prefs, fantasyRoster, device } = profile;
 	const { demoMode: wasDemoMode } = await browser.storage.local.get({ demoMode: false });
 
-	const list = await replaceActiveProfile(profile.name, { prefs, fantasyRoster });
+	const { profiles, activeId } = await loadProfiles();
+	const activeName = profiles.find(entry => entry.id === activeId)?.name ?? defaultProfileName;
+	const list = await replaceActiveProfile(activeName, { prefs, fantasyRoster });
 	await browser.storage.local.set({
 		onboardingCompleted: device.onboardingCompleted,
 		standbyOnboardingDone: device.standbyOnboardingDone,

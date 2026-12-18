@@ -1,5 +1,5 @@
 import { i18n } from '#i18n';
-import { multiviewMaxBoxesMax, multiviewMaxBoxesMin } from '@arenaswap/core/constants';
+import { multiviewMaxBoxesMax, multiviewMaxBoxesMin, scoreThresholdStep } from '@arenaswap/core/constants';
 import ToggleSwitch from '@arenaswap/ui/src/components/toggleSwitch';
 import FormRange from '../formRange';
 import SelectDropdown from '../selectDropdown';
@@ -32,7 +32,7 @@ const settingsMultiviewPage = ({
 						id='multiviewThresholdSlider'
 						min={0}
 						max={100}
-						step={5}
+						step={scoreThresholdStep}
 						value={prefs.multiviewThreshold}
 						onChange={e => onMultiviewThresholdChange(Number(e.target.value))}
 						disabled={!prefsLoaded}

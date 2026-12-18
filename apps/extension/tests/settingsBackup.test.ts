@@ -107,17 +107,17 @@ describe('settings backup', () => {
 		expect(browser.sent.map(message => message.type)).toEqual(['UPDATE_PREFS']);
 	});
 
-	test('a replaced profile takes the file\'s name, and an added one sits beside the rest', async () => {
+	test('a replaced profile keeps its own name, and an added one takes the file\'s name beside the rest', async () => {
 		const fake = installBrowser();
 		fake.areas.local.set('demoMode', false);
 		const file = { ...(await loadSettingsProfile()), name: 'Weekend', prefs: tunedPrefs(), fantasyRoster: roster };
 
 		await applySettingsProfile(file);
-		expect((await loadProfiles()).profiles).toEqual([{ id: 'main', name: 'Weekend' }]);
-		expect(fake.areas.sync.get('activeProfile')).toEqual({ id: 'main', name: 'Weekend' });
+		expect((await loadProfiles()).profiles).toEqual([{ id: 'main', name: 'main' }]);
+		expect(fake.areas.sync.get('activeProfile')).toEqual({ id: 'main', name: 'main' });
 
 		const added = await addSettingsProfile({ ...file, prefs: createDefaultUserPreferences(), fantasyRoster: [] });
-		expect(added.profiles.map(profile => profile.name)).toEqual(['Weekend', 'Weekend 2']);
+		expect(added.profiles.map(profile => profile.name)).toEqual(['main', 'Weekend']);
 		expect(added.activeId).not.toBe('main');
 		expect((await loadProfileSetup('main')).prefs).toEqual(tunedPrefs());
 		expect(await loadFantasyRoster()).toEqual([]);

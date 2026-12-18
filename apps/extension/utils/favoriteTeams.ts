@@ -2,7 +2,7 @@ import type { EspnTeamEntry } from '@arenaswap/sideline';
 import { createFavoriteTeamKey, parseFavoriteTeamKey } from '@arenaswap/core/constants';
 import type { LeagueId } from '@arenaswap/core/types';
 import { leagueOrder } from './leagueOrder';
-import { foldForSearch } from './searchText';
+import { foldForNameSearch, nameSearchText } from './searchText';
 
 export interface favoriteTeamRow {
 	key: string;
@@ -24,11 +24,11 @@ export const leaguesForFavoritePicker = (
 };
 
 export const matchesTeamQuery = (team: EspnTeamEntry, query: string): boolean => {
-	const needle = foldForSearch(query);
-	if (!needle) return true;
+	const words = foldForNameSearch(query).split(/\s+/).filter(Boolean);
+	if (words.length === 0) return true;
 
-	return foldForSearch(team.name ?? '').includes(needle)
-		|| foldForSearch(team.abbreviation ?? '').includes(needle);
+	const text = nameSearchText(`${team.name ?? ''}\n${team.abbreviation ?? ''}`);
+	return words.every(word => text.includes(word));
 };
 
 export const favoriteTeamRows = (

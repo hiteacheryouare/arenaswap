@@ -1192,7 +1192,7 @@
 		"feature1Title": "Cambio automático de pestañas",
 		"feature1Body": "Abre varios partidos en pestañas distintas. Cuando uno se pone emocionante, ArenaSwap cambia a esa pestaña por ti.",
 		"feature2Title": "Tú eliges las pestañas",
-		"feature2Body": "Abre la transmisión de cada partido en su propia pestaña y luego vincula esa pestaña al partido en ArenaSwap.",
+		"feature2Body": "Abre la transmisión de cada partido en su propia pestaña y luego asigna esa pestaña al partido en ArenaSwap.",
 		"feature3Title": "Tú tienes el control",
 		"feature3Body": "Desactiva el cambio cuando quieras. En Ajustes puedes elegir cada cuánto cambia ArenaSwap y cuánto espera entre un cambio y otro.",
 		"gotIt": "Entendido",
@@ -1209,7 +1209,7 @@
 		"subtitle": "Anímate a mover el interruptor, porque nada de lo que hagas en este recorrido se guarda.",
 		"statusActive": "ArenaSwap está activado y cambia tus pestañas por ti.",
 		"statusPaused": "ArenaSwap está apagado, así que tus pestañas se quedan donde están.",
-		"body": "Mientras el interruptor esté encendido, ArenaSwap te lleva al partido más emocionante al que le hayas vinculado una pestaña, y puedes apagarlo cuando quieras.",
+		"body": "Mientras el interruptor esté encendido, ArenaSwap te lleva al partido más emocionante al que le hayas asignado una pestaña, y puedes apagarlo cuando quieras.",
 		"next": "Siguiente"
 	},
 	"stepPowerScore": {
@@ -1245,8 +1245,8 @@
 		"next": "Siguiente"
 	},
 	"stepTabAssign": {
-		"title": "Vincula pestañas a los partidos",
-		"subtitle": "ArenaSwap solo puede cambiar a pestañas que hayas vinculado a un partido.",
+		"title": "Asigna pestañas a los partidos",
+		"subtitle": "ArenaSwap solo puede cambiar a pestañas que hayas asignado a un partido.",
 		"body": "Abre la transmisión de cada partido en su propia pestaña del navegador y luego elige esa pestaña en el menú de la tarjeta del partido, para que ArenaSwap sepa qué pestaña va con qué partido.",
 		"back": "Atrás",
 		"next": "Siguiente"

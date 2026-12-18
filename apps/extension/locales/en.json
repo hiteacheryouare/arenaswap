@@ -1192,7 +1192,7 @@
 		"feature1Title": "Automatic Tab Switching",
 		"feature1Body": "Open a few games in different tabs. When one gets exciting, ArenaSwap switches to that tab for you.",
 		"feature2Title": "You Pick the Tabs",
-		"feature2Body": "Open each game's stream in its own tab, then link that tab to the game in ArenaSwap.",
+		"feature2Body": "Open each game's stream in its own tab, then assign that tab to the game in ArenaSwap.",
 		"feature3Title": "You Stay in Control",
 		"feature3Body": "Turn switching off any time. In Settings, you can choose how often ArenaSwap switches and how long it waits between switches.",
 		"gotIt": "Got it",
@@ -1209,7 +1209,7 @@
 		"subtitle": "Go ahead and flip the switch, because nothing you do in this tour gets saved.",
 		"statusActive": "ArenaSwap is on and switching your tabs for you.",
 		"statusPaused": "ArenaSwap is off, so your tabs stay right where they are.",
-		"body": "While the switch is on, ArenaSwap moves you to the most exciting game you've linked a tab to, and you can turn it off whenever you like.",
+		"body": "While the switch is on, ArenaSwap moves you to the most exciting game you've assigned a tab to, and you can turn it off whenever you like.",
 		"next": "Next"
 	},
 	"stepPowerScore": {
@@ -1245,8 +1245,8 @@
 		"next": "Next"
 	},
 	"stepTabAssign": {
-		"title": "Link Tabs to Games",
-		"subtitle": "ArenaSwap can only switch to tabs you've linked to a game.",
+		"title": "Assign Tabs to Games",
+		"subtitle": "ArenaSwap can only switch to tabs you've assigned to a game.",
 		"body": "Open each game's stream in its own browser tab, then pick that tab from the menu on the game's card so ArenaSwap knows which tab goes with which game.",
 		"back": "Back",
 		"next": "Next"

@@ -11,6 +11,90 @@
 
 The mascot's eyes, both goals at once, the remote in timeout and the couch's tactical advice are out of every locale, so the list is 148 lines. Lines are picked by number, so the later keys moved down and `LOADING_MESSAGE_COUNT` has to match the last one.
 
+## Review fixes for the user QA sweep — 2026-12-17
+
+Setup clears the team list before every roster fetch, so a failed load no longer shows teams from leagues the user just unticked. A released tab whose unmute fails keeps its `appliedMute` entry so the next sync tries again, the header and card gaps bottom out at 4px instead of 0 at very large text, and the spread on the odds line takes the display language's decimal mark like the over/under does.
+
+## Leaving Standby skips a favorite that is still losing big — 2026-12-17
+
+Standby now reads `totalWithoutFavorite`, a second score that `liveScoreFor` takes without the favorite boost, instead of subtracting the boost from the total. Blowouts mode rescales scores after the boost goes in, so the subtraction came out a couple of points low whenever rivals were saved. Leaving Standby now only picks among games that cleared the line, and saved thresholds snap to the slider's step of 5.
+
+## A blown-out favorite no longer blocks Standby — 2026-12-17
+
+Standby now measures each game without the favorite team boost, through `everyGameBelowStandby`, so your team losing big no longer keeps you off the backup stream while everything else is dead. At the new defaults that had been happening in about two-thirds of those moments. A favorite in a genuinely good game still keeps you there.
+
+## Favorites pull a little harder and Standby waits for a real lull — 2026-12-17
+
+New profiles start with a favorite team boost of 12 instead of 10, and Standby Stream kicks in below 15 instead of 20. On 270 replayed evenings 12 is the smallest boost that lets your team win a tie with an equally good game, and at 20 Standby was handing close early games to the highlight show for about 6% of the night. Saved settings keep their values, because every save writes the whole prefs object.
+
+## Each default is written down once — 2026-12-17
+
+`standbyStreamThreshold` gets a named default and `scoreThresholdStep` ties both threshold sliders to the step the defaults have to sit on, which a new test checks. The finished-tab, theme, Multiview games and scoring-mode normalizers now fall back to the default instead of repeating it, and the Days ahead and Switch delay sliders read core's bounds and default.
+
+## Soccer notifications put the home side first — 2026-12-16
+
+Switch and held notifications, the Multiview notification and frame title, and the names a screen reader gives the card, its details button and its tab picker now follow the card's order, so an Arsenal home game reads "ARS 2–1 LEE" everywhere. They all go through `isHomeFirst`, which also covers Olympic hoops and hockey.
+
+## A tab you mute by hand stays muted — 2026-12-16
+
+ArenaSwap remembers what it last set each tab to (`appliedMute`, kept in session storage so it survives a service worker restart), and a tab that differs was changed by the user and is left alone until ArenaSwap's own next switch. Turning ArenaSwap off only hands back the mutes it made itself, and after the boss button a tab the user unmutes stays unmuted. Mute syncs run one at a time, so an activation during a switch can't mistake ArenaSwap's own writes for the user's.
+
+## Turning Standby Stream off clears the standby banner — 2026-12-16
+
+Switching Standby Stream off while parked on the standby tab left "On Standby Stream until something heats up" up for good. `adoptPrefs` now drops `onStandbyStream` when the setting goes off.
+
+## Turning Multiview off keeps the browser permission — 2026-12-16
+
+The setting is per profile but the permission covers the whole browser, so removing it on turn-off made every other profile and backup with Multiview on read as off. Turning it off now only flips the setting; turning it on still asks for the permission when it's missing.
+
+## Replacing a profile from a file keeps its name — 2026-12-16
+
+"Replace main" swapped in the file's settings and also renamed main to whatever the file's profile was called. A replaced profile now keeps its own name, and adding the file as a new profile still takes the file's name.
+
+## Settings search hides what an off feature would show — 2026-12-16
+
+Searching "Standby below", "Exciting at" or "Days ahead" while Standby Stream, Multiview or upcoming games were off landed on a page with only the on/off toggle. Catalog entries now carry `needs`, like scoring modes' `requires`, and stay out of results until their feature is on.
+
+## Temperature starts in the unit your region uses — 2026-12-16
+
+A new profile's weather unit follows the browser language's region: °F in the US and the few places that share it, °C everywhere else. A stored choice always wins, so people who already have saved settings see no change, and `@arenaswap/core` with no locale behaves as before.
+
+## The tab picker only offers web pages — 2026-12-16
+
+"Assign a tab" and the Standby tab picker listed `edge://`, `brave://` and extension pages, including ArenaSwap's own settings. They now use the same `isSuggestableUrl` check the tab suggestions use.
+
+## The team picker says when a league didn't load — 2026-12-16
+
+If one selected league's teams failed to load, setup and Favorite Teams showed the others with no hint, so a search for that league's team said "No teams match". The picker now keeps the teams that loaded and shows the existing rosters error with Retry above them, via `fetchTeamsWithFailures`.
+
+## Setup is saved once "You're all set!" shows — 2026-12-16
+
+Closing the popup on the last setup screen used to throw away every pick and start over at Welcome. Leagues, favorites and the completed flag are now saved as that screen appears; Take the tour and Jump right in still start the tour and the welcome toast.
+
+## Search finds St. John's and Hawaiʻi — 2026-12-16
+
+Game and team search ignore apostrophes, periods and the ʻokina, and treat "st" and "saint" as the same word, so "st johns", "saint marys" and "hawaii" all match. Team search now matches every typed word in any order, like game search already did.
+
+## Setup and the tour say "assign", like the card — 2026-12-16
+
+The welcome screen and the tour told people to "link" a tab, but the control on every card says "Assign a tab". Four strings changed in every locale to the verb each one already uses on the card; French and Portuguese (Portugal) already matched.
+
+## Screen readers name every picker, and every control shows focus — 2026-12-16
+
+Each picker is named after its game, the sensitivity slider speaks its label, the settings back header and the ❤️ get the orange focus ring, Skip tour is readable over the dark PowerScore film in light theme, and cut-off Guide bars show focus on their text. Focus stays where the browser leaves it when views change: moving it onto the card after Back left an orange ring around that card for mouse users.
+
+## The popup holds together at very large browser text — 2026-12-16
+
+At Chrome's 150% text size the on/off switch ran off the edge of the header, crests covered the score on cards, and team names split mid-word in the detail header. All three now make room, and screenshots at the normal size are pixel-identical before and after.
+
+## Odds use your language's decimal mark — 2026-12-16
+
+The over/under number on cards now formats with the display locale, so German and Portuguese read "224,5". The "O/U" label itself is unchanged.
+
+## The settings e2e test counts the About row — 2026-12-16
+
+The About page added an eighth row to the settings index, and the round-trip test still expected seven.
+
 ## Even Multiview boxes stay put when the leader changes — 2026-12-15
 
 When every box is the same size (two games side by side), a new most exciting game no longer slides over to the top-left cell. Only the sound and the orange outline move to it. `placeBoxes` keeps arrival order whenever the grid's featured span is 1, and layouts with a big box still move the leader into it.

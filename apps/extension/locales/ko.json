@@ -1192,7 +1192,7 @@
 		"feature1Title": "자동 탭 전환",
 		"feature1Body": "경기 몇 개를 각각 다른 탭에서 열어 두세요. 어느 경기가 흥미진진해지면 ArenaSwap이 그 탭으로 전환해 줘요.",
 		"feature2Title": "탭은 당신이 골라요",
-		"feature2Body": "경기마다 스트림을 각자의 탭에서 열고, ArenaSwap에서 그 탭을 경기에 연결하세요.",
+		"feature2Body": "경기마다 스트림을 각자의 탭에서 열고, ArenaSwap에서 그 탭을 경기에 할당하세요.",
 		"feature3Title": "컨트롤은 항상 당신의 몫이에요",
 		"feature3Body": "언제든 전환을 끌 수 있어요. 설정에서 ArenaSwap이 얼마나 자주 전환할지, 전환 사이에 얼마나 기다릴지 고를 수 있어요.",
 		"gotIt": "확인",
@@ -1209,7 +1209,7 @@
 		"subtitle": "이 투어에서 하는 일은 저장되지 않으니, 편하게 스위치를 눌러 보세요.",
 		"statusActive": "ArenaSwap이 켜져 있고 탭을 대신 전환하고 있어요.",
 		"statusPaused": "ArenaSwap이 꺼져 있어서 탭은 그대로 있어요.",
-		"body": "스위치가 켜져 있는 동안 ArenaSwap은 탭을 연결해 둔 경기 중 가장 흥미진진한 경기로 데려다 주고, 원하면 언제든 끌 수 있어요.",
+		"body": "스위치가 켜져 있는 동안 ArenaSwap은 탭을 할당해 둔 경기 중 가장 흥미진진한 경기로 데려다 주고, 원하면 언제든 끌 수 있어요.",
 		"next": "다음"
 	},
 	"stepPowerScore": {
@@ -1245,8 +1245,8 @@
 		"next": "다음"
 	},
 	"stepTabAssign": {
-		"title": "탭을 경기에 연결하기",
-		"subtitle": "ArenaSwap은 경기에 연결해 둔 탭으로만 전환할 수 있어요.",
+		"title": "탭을 경기에 할당하기",
+		"subtitle": "ArenaSwap은 경기에 할당해 둔 탭으로만 전환할 수 있어요.",
 		"body": "경기마다 스트림을 각자의 브라우저 탭에서 열고, 경기 카드의 메뉴에서 그 탭을 고르면 ArenaSwap이 어떤 탭이 어떤 경기인지 알 수 있어요.",
 		"back": "뒤로",
 		"next": "다음"
