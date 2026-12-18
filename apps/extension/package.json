@@ -62,11 +62,11 @@
 		"autoprefixer": "^10.7.1",
 		"bootstrap": "6.0.0-alpha.2",
 		"bootstrap-icons": "^1.13.2",
-		"cypress": "^16.5.0",
+		"cypress": "^16.5.1",
 		"jest": "^30.5.2",
 		"react": "^19.3.1",
 		"react-dom": "^19.3.1",
-		"sass": "^1.108.2",
+		"sass": "^1.109.0",
 		"typescript": "^7.0.2",
 		"vite-plugin-istanbul": "^9.0.1",
 		"wxt": "^0.21.5"
