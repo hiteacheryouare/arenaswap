@@ -68,6 +68,10 @@ export const formatDisruption = (game: Pick<Game, 'disruption' | 'postponedReaso
 	return undefined;
 };
 
+export const wasNotPlayed = (game: Pick<Game, 'disruption'>): boolean => (
+	game.disruption === 'postponed' || game.disruption === 'canceled'
+);
+
 export const isHalftime = (game: PeriodSource): boolean => {
 	const regular = leagueConfigMap[game.league]?.regularPeriods;
 	return regular !== undefined && regular % 2 === 0 && game.period === regular / 2;

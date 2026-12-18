@@ -732,15 +732,18 @@ export default defineBackground(() => {
 			});
 			const registered = await browser.scripting.getRegisteredContentScripts({ ids: [multiviewFrameScriptId] });
 			if (registered.length > 0) return;
-			await browser.scripting.registerContentScripts([{
+			const frameScript = {
 				id: multiviewFrameScriptId,
 				js: [multiviewFrameScriptPath.slice(1)],
 				matches: ['<all_urls>'],
 				allFrames: true,
-				matchOriginAsFallback: true,
 				runAt: 'document_start',
 				persistAcrossSessions: false,
-			}]);
+			} satisfies Browser.scripting.RegisteredContentScript;
+			// Quirk: Chrome before 119 throws on matchOriginAsFallback as an unknown property, so those
+			// builds register without it and miss only the players that load into about:blank frames.
+			await browser.scripting.registerContentScripts([{ ...frameScript, matchOriginAsFallback: true }])
+				.catch(() => browser.scripting.registerContentScripts([frameScript]));
 		},
 		forbidFrames: async tabId => {
 			await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [tabId] });
@@ -1371,9 +1374,10 @@ export default defineBackground(() => {
 			(game.sportType === 'basketball' && (game.lastPlayId === undefined || situationPlayIds.get(game.id) !== game.lastPlayId))
 			|| (game.league === 'nhl' && Math.abs(game.homeTeam.score - game.awayTeam.score) <= blowoutMargin)));
 		if (wanted.length === 0) return;
+		const askedAt = Date.now();
 		const replies = Promise.all(wanted.map(game => fetchCompetitionSituation(game)
 			.then(situation => {
-				liveExtras.ingestSituation(game.id, situation);
+				liveExtras.ingestSituation(game.id, situation, askedAt);
 				if (game.lastPlayId !== undefined) situationPlayIds.set(game.id, game.lastPlayId);
 			})
 			.catch((err: unknown) => logWarn(`Failed to fetch the situation for ${game.id}.`, err))));

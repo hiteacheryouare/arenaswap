@@ -435,6 +435,14 @@ describe('basketball timeouts on the cards', () => {
 		expect(extras.ingestSituation(nbaGame.id, basketball.lastMinutes.raw)).toBe(false);
 		expect(extras.withTimeouts(nbaGame)).toBe(nbaGame);
 	});
+
+	test('a game that goes live again after being forgotten takes situations again', () => {
+		const extras = createLiveExtras();
+		extras.forget(nbaGame.id, 1_000);
+		expect(extras.ingestSituation(nbaGame.id, basketball.lastMinutes.raw, 900)).toBe(false);
+		expect(extras.ingestSituation(nbaGame.id, basketball.lastMinutes.raw, 2_000)).toBe(true);
+		expect(extras.withTimeouts(nbaGame)).not.toBe(nbaGame);
+	});
 });
 
 interface StandingsNode {

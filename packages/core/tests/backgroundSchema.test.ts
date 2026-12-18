@@ -49,4 +49,24 @@ describe('BackgroundStateSchema', () => {
 			stray: 'dropped',
 		})).toEqual({ ...empty, games, onStandbyStream: true, standbyStreamTabId: 12 });
 	});
+
+	it('carries a rival beatdown and the score without the favorite boost through to the popup', () => {
+		const rivalry = { kind: 'beatdown', side: 'away', before: 65, after: 95 };
+		const score = {
+			gameId: 'g1',
+			total: 95,
+			totalWithoutFavorite: 93,
+			breakdown: { modeId: 'blowouts', signals: [], boosts: [], reasons: [], frozen: false, scaledSubtotal: 65, signalCeiling: 100, rivalry },
+		};
+		const [parsed] = BackgroundStateSchema.parse(JSON.parse(JSON.stringify({ scores: [score] }))).scores;
+		expect(parsed?.breakdown?.rivalry).toEqual(rivalry);
+		expect(parsed?.totalWithoutFavorite).toBe(93);
+	});
+
+	it('drops a rivalry it cannot read rather than the whole breakdown', () => {
+		const breakdown = { modeId: 'blowouts', signals: [], boosts: [], reasons: [], rivalry: { kind: 'grudge', before: 'a lot' } };
+		const [parsed] = BackgroundStateSchema.parse({ scores: [{ gameId: 'g1', total: 50, breakdown }] }).scores;
+		expect(parsed?.breakdown?.modeId).toBe('blowouts');
+		expect(parsed?.breakdown).not.toHaveProperty('rivalry');
+	});
 });

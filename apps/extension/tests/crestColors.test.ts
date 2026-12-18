@@ -116,6 +116,26 @@ describe('createCrestColors', () => {
 		expect(painted.every(entry => entry.homeTeam.color === '#DC0000')).toBe(true);
 	});
 
+	test('a slow crest does not hold up the poll, and its colour is there by the next one', async () => {
+		let answer: (color: string) => void = () => {};
+		const sample = jest.fn((src: string) => (src === huskies
+			? new Promise<string>(resolve => { answer = resolve; })
+			: Promise.resolve('#75B5DE')));
+		const save = jest.fn().mockResolvedValue(undefined);
+		const crestColors = createCrestColors({ load: () => Promise.resolve(undefined), save, sample, waitMs: 20 });
+
+		const [first] = await crestColors.paint([collegeHockey()]);
+		expect(first!.awayTeam.color).toBeUndefined();
+		expect(first!.homeTeam.color).toBe('#75B5DE');
+
+		answer('#DC0000');
+		await new Promise(resolve => setTimeout(resolve, 0));
+		expect(save).toHaveBeenCalled();
+		const [second] = await crestColors.paint([collegeHockey()]);
+		expect(second!.awayTeam.color).toBe('#DC0000');
+		expect(sample).toHaveBeenCalledTimes(2);
+	});
+
 	test('does not save over the stored colours when they failed to load, and loads them on the next poll', async () => {
 		const stored = { calibration: crestColorCalibration, colors: { [falcons]: '#75B5DE' } };
 		const load = jest.fn()
