@@ -39,25 +39,25 @@
 	},
 	"devDependencies": {
 		"@latticeandcompany/lattice": "2.0.0",
-		"@swc/core": "^1.16.22",
+		"@swc/core": "^1.16.31",
 		"@swc/jest": "^0.2.39",
-		"oxlint": "^1.96.0",
-		"rolldown": "^1.4.0",
-		"skills": "^1.10.0",
-		"turbo": "^2.11.13",
-		"typescript": "^7.0.2",
+		"oxlint": "^1.98.0",
+		"rolldown": "^1.5.1",
+		"skills": "^1.11.0",
+		"turbo": "^2.11.17",
+		"typescript": "^7.1.2",
 		"yaml": "^2.9.1"
 	},
 	"overrides": {
-		"glob": "^14.0.7",
-		"minimatch": "^11.0.10",
-		"tar": "^8.0.2"
+		"glob": "^15.0.9",
+		"minimatch": "^11.0.19",
+		"tar": "^8.1.10"
 	},
 	"engines": {
 		"node": "^22.9.0 || ^24.0.0 || >=26.0.0",
 		"npm": ">=11.0.0"
 	},
-	"packageManager": "npm@12.1.0",
+	"packageManager": "npm@12.2.3",
 	"allowScripts": {
 		"cypress": true,
 		"@swc/core": false,
