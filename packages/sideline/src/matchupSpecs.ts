@@ -1,0 +1,95 @@
+import type { SportType } from '@arenaswap/core';
+
+export interface SeasonStatSpec {
+	name: string;
+	// Quirk: Baseball sends `runs` and `homeRuns` under both batting and pitching.
+	group?: string;
+	labelKey: typeof seasonStatLabelKeys[number];
+	lowerIsBetter?: true;
+	zeroIsReal?: true;
+}
+
+const seasonStatLabelKeys = [
+	'detail.statPoints',
+	'detail.statPointsAllowed',
+	'detail.statYards',
+	'detail.statYardsAllowed',
+	'detail.statPassingYards',
+	'detail.statRushingYards',
+	'detail.statFieldGoalPct',
+	'detail.statThreePointPct',
+	'detail.statRebounds',
+	'detail.statAssists',
+	'detail.statGoals',
+	'detail.statGoalsAllowed',
+	'detail.statPowerPlayPct',
+	'detail.statPenaltyKillPct',
+	'detail.statShots',
+	'detail.statRuns',
+	'detail.statHomeRuns',
+	'detail.statBattingAvg',
+	'detail.statOps',
+	'detail.statEra',
+	'detail.statWhip',
+	'detail.statGoalDifference',
+] as const;
+
+const seasonStatSpecs: Record<SportType, SeasonStatSpec[]> = {
+	football: [
+		{ name: 'totalPointsPerGame', labelKey: 'detail.statPoints' },
+		{ name: 'totalPointsPerGameAllowed', labelKey: 'detail.statPointsAllowed', lowerIsBetter: true },
+		{ name: 'yardsPerGame', labelKey: 'detail.statYards' },
+		{ name: 'yardsPerGameAllowed', labelKey: 'detail.statYardsAllowed', lowerIsBetter: true },
+		{ name: 'passingYardsPerGame', labelKey: 'detail.statPassingYards' },
+		{ name: 'rushingYardsPerGame', labelKey: 'detail.statRushingYards' },
+	],
+	basketball: [
+		{ name: 'avgPoints', labelKey: 'detail.statPoints' },
+		{ name: 'avgPointsAgainst', labelKey: 'detail.statPointsAllowed', lowerIsBetter: true },
+		{ name: 'fieldGoalPct', labelKey: 'detail.statFieldGoalPct' },
+		{ name: 'threePointFieldGoalPct', labelKey: 'detail.statThreePointPct' },
+		{ name: 'avgRebounds', labelKey: 'detail.statRebounds' },
+		{ name: 'avgAssists', labelKey: 'detail.statAssists' },
+	],
+	hockey: [
+		{ name: 'avgGoals', labelKey: 'detail.statGoals' },
+		{ name: 'avgGoalsAgainst', labelKey: 'detail.statGoalsAllowed', lowerIsBetter: true },
+		{ name: 'powerPlayPct', labelKey: 'detail.statPowerPlayPct' },
+		{ name: 'penaltyKillPct', labelKey: 'detail.statPenaltyKillPct' },
+		{ name: 'avgShots', labelKey: 'detail.statShots' },
+	],
+	baseball: [
+		{ name: 'runs', group: 'batting', labelKey: 'detail.statRuns' },
+		{ name: 'homeRuns', group: 'batting', labelKey: 'detail.statHomeRuns' },
+		{ name: 'avg', group: 'batting', labelKey: 'detail.statBattingAvg' },
+		{ name: 'OPS', group: 'batting', labelKey: 'detail.statOps' },
+		{ name: 'ERA', group: 'pitching', labelKey: 'detail.statEra', lowerIsBetter: true },
+		{ name: 'WHIP', group: 'pitching', labelKey: 'detail.statWhip', lowerIsBetter: true },
+	],
+	softball: [
+		{ name: 'runs', group: 'batting', labelKey: 'detail.statRuns' },
+		{ name: 'homeRuns', group: 'batting', labelKey: 'detail.statHomeRuns' },
+		{ name: 'avg', group: 'batting', labelKey: 'detail.statBattingAvg' },
+		{ name: 'ERA', group: 'pitching', labelKey: 'detail.statEra', lowerIsBetter: true },
+	],
+	soccer: [
+		{ name: 'totalGoals', labelKey: 'detail.statGoals', zeroIsReal: true },
+		{ name: 'goalsConceded', labelKey: 'detail.statGoalsAllowed', lowerIsBetter: true, zeroIsReal: true },
+		{ name: 'goalDifference', labelKey: 'detail.statGoalDifference', zeroIsReal: true },
+	],
+};
+
+export const seasonStatSpecsFor = (sportType: SportType | undefined): SeasonStatSpec[] => (
+	sportType ? seasonStatSpecs[sportType] : []
+);
+
+export type InjuryStatus = 'out' | 'doubtful' | 'questionable' | 'dayToDay';
+
+export const injuryStatusByType: Record<string, InjuryStatus> = {
+	INJURY_STATUS_OUT: 'out',
+	INJURY_STATUS_DOUBTFUL: 'doubtful',
+	INJURY_STATUS_QUESTIONABLE: 'questionable',
+	INJURY_STATUS_DAYTODAY: 'dayToDay',
+};
+
+export const injuryStatusOrder: readonly InjuryStatus[] = ['out', 'doubtful', 'questionable', 'dayToDay'];

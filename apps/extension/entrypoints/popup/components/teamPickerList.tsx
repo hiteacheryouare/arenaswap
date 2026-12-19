@@ -1,102 +1,97 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { i18n } from '#i18n';
-import type { EspnTeamEntry } from '@arenaswap/core';
-import { createFavoriteTeamKey } from '@arenaswap/core/constants';
+import type { EspnTeamEntry } from '@arenaswap/sideline';
+import { createFavoriteTeamKey, leagueLabels } from '@arenaswap/core/constants';
 import type { LeagueId } from '@arenaswap/core/types';
-import TeamPickerRow from './teamPickerRow';
+import TeamPickerRow, { type teamList } from './teamPickerRow';
 import { matchesTeamQuery } from '../../../utils/favoriteTeams';
-import { leagueLabels, leagueOrder } from '../popupHelpers';
+import { leagueOrder } from '../../../utils/leagueOrder';
+import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
+import LoadingMessage from '@arenaswap/ui/src/components/loadingMessage';
 
 interface teamPickerListProps {
 	teams: EspnTeamEntry[];
-	// Held by the caller so a pinned section can filter on the same text the league groups do.
 	query: string;
 	onQueryChange: (query: string) => void;
 	isLoading: boolean;
 	hasError: boolean;
-	selectedFavorites: ReadonlySet<string>;
-	onToggleFavorite: (team: EspnTeamEntry) => void;
+	list?: teamList;
+	selected: ReadonlySet<string>;
+	otherListSelected?: ReadonlySet<string>;
+	onToggle: (team: EspnTeamEntry) => void;
 	onRetry: () => void;
-	// Onboarding can walk away from a failed load; settings has nowhere to walk to.
-	onSkip?: () => void;
-	// Scrolls away with the list. The search box is what has to stay put.
-	leading?: ReactNode;
-	// Sits above the league groups. Callers drop it while a search is running rather than filtering
-	// it, so it never competes with the results.
 	pinned?: ReactNode;
 }
 
-// A fragment rather than a wrapper, so the search box and the scrolling list stay siblings of
-// whatever chrome the caller puts around them — onboarding pins its footer against that column.
 const teamPickerList = ({
-	teams, query, onQueryChange, isLoading, hasError, selectedFavorites, onToggleFavorite, onRetry, onSkip, leading, pinned,
+	teams, query, onQueryChange, isLoading, hasError, list = 'favorites', selected, otherListSelected, onToggle, onRetry, pinned,
 }: teamPickerListProps) => {
-	const filteredTeams = teams.filter(team => matchesTeamQuery(team, query));
-
-	const grouped = filteredTeams.reduce<Partial<Record<LeagueId, EspnTeamEntry[]>>>((acc, team) => {
-		(acc[team.leagueId] ??= []).push(team);
-		return acc;
-	}, {});
-
-	const sortedLeagues = (Object.keys(grouped) as LeagueId[]).toSorted(
-		(a, b) => (leagueOrder[a] ?? 99) - (leagueOrder[b] ?? 99)
-	);
+	const locale = useDisplayLocale();
+	const groups = useMemo(() => {
+		const collator = new Intl.Collator(locale);
+		const grouped = teams
+			.filter(team => matchesTeamQuery(team, query))
+			.reduce<Partial<Record<LeagueId, EspnTeamEntry[]>>>((acc, team) => {
+				(acc[team.leagueId] ??= []).push(team);
+				return acc;
+			}, {});
+		return (Object.keys(grouped) as LeagueId[])
+			.toSorted((a, b) => (leagueOrder[a] ?? 99) - (leagueOrder[b] ?? 99))
+			.map(leagueId => ({
+				leagueId,
+				teams: (grouped[leagueId] ?? []).toSorted((a, b) => collator.compare(a.name ?? '', b.name ?? '')),
+			}));
+	}, [teams, query, locale]);
 
 	return (
 		<>
-			<input
-				type='search'
-				className='form-control form-control-sm mb-2'
-				placeholder={i18n.t('teamPicker.searchPlaceholder')}
-				value={query}
-				onChange={e => onQueryChange(e.target.value)}
-			/>
+			<label className='form-control form-control-sm form-adorn mb-3'>
+				<span className='form-adorn-icon' aria-hidden='true'><i className='bi bi-search' /></span>
+				<input
+					type='search'
+					className='form-ghost'
+					placeholder={i18n.t('teamPicker.searchPlaceholder')}
+					aria-label={i18n.t('teamPicker.searchPlaceholder')}
+					value={query}
+					onChange={e => onQueryChange(e.target.value)}
+				/>
+			</label>
 
-			{/* The scroll region is always mounted, so whatever the caller puts above the list
-			    survives a failed roster fetch — the favorite team bonus has nothing to do with
-			    whether ESPN answered. */}
 			<div className='overflow-auto'>
-				{leading}
-
-				{isLoading && (
-					<div className='d-flex flex-column justify-content-center align-items-center mt-4 popup-loading-wrap'>
-						<div className='spinner-border popup-loading-spinner' role='status'>
-							<span className='visually-hidden'>{i18n.t('teamPicker.loading')}</span>
-						</div>
-						<div className='mt-2 text-center popup-loading-text'>{i18n.t('teamPicker.loading')}</div>
-					</div>
-				)}
+				{isLoading && <LoadingMessage message={i18n.t('teamPicker.loading')} label={i18n.t('teamPicker.loading')} />}
 
 				{hasError && !isLoading && (
-					<div className='text-center mt-3'>
-						<div className='small text-danger mb-2'>{i18n.t('teamPicker.loadError')}</div>
-						<div className='d-flex justify-content-center gap-2'>
-							<button type='button' className='btn btn-sm btn-outline-secondary' onClick={onRetry}>{i18n.t('teamPicker.retry')}</button>
-							{onSkip && <button type='button' className='btn btn-sm btn-link p-0 text-body-secondary' onClick={onSkip}>{i18n.t('teamPicker.skipForNow')}</button>}
-						</div>
+					<div className='text-center mt-5'>
+						<div className='small fg-danger mb-3'>{i18n.t('teamPicker.loadError')}</div>
+						<button type='button' className='btn btn-sm btn-outline theme-accent' onClick={onRetry}>{i18n.t('teamPicker.retry')}</button>
 					</div>
 				)}
 
-				{!isLoading && !hasError && (
+				{!isLoading && (!hasError || teams.length > 0) && (
 					<>
 						{pinned}
-						{sortedLeagues.map(leagueId => (
+						{groups.map(({ leagueId, teams: leagueTeams }) => (
 							<div key={leagueId}>
-								<div className='fw-bold text-uppercase popup-section-label mt-2'>
+								<div className='fw-bold popup-section-label mt-3'>
 									{leagueLabels[leagueId] ?? leagueId.toUpperCase()}
 								</div>
-								{(grouped[leagueId] ?? []).map(team => (
-									<TeamPickerRow
-										key={team.id}
-										team={team}
-										isFavorite={selectedFavorites.has(createFavoriteTeamKey(team.leagueId, team.id))}
-										onToggle={() => onToggleFavorite(team)}
-									/>
-								))}
+								{leagueTeams.map(team => {
+									const key = createFavoriteTeamKey(team.leagueId, team.id);
+									return (
+										<TeamPickerRow
+											key={team.id}
+											team={team}
+											list={list}
+											isSelected={selected.has(key)}
+											isOnOtherList={otherListSelected?.has(key)}
+											onToggle={() => onToggle(team)}
+										/>
+									);
+								})}
 							</div>
 						))}
-						{sortedLeagues.length === 0 && query && (
-							<div className='small text-body-secondary text-center mt-3'>
+						{groups.length === 0 && query && (
+							<div className='small fg-secondary text-center text-break mt-5'>
 								{i18n.t('teamPicker.noMatch', { query })}
 							</div>
 						)}

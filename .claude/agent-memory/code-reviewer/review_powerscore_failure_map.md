@@ -1,58 +1,24 @@
 ---
 name: review-powerscore-failure-map
-description: Where packages/powerscore v2 breaks — unknown-clock coercion, NaN reaching rawTotal, soccer "overtime" strings, README drift from constants, and the orphaned test tsconfigs
+description: Where packages/powerscore breaks: core adapter, mode blends, in-memory liveExtras, reason-key locale parity, win-probability sources, soccer "overtime" strings, README drift
 metadata:
   type: project
 ---
 
-Characteristic defects in `packages/powerscore` after the 2.0.0 rebuild. Check these first on any
-scorer diff.
-
-**Why:** the scorer is a published npm package with no CI, so its only guard is the 126-test jest
-suite, and several failure classes sit exactly where that suite does not look.
+Rewritten 2026-12-06 (full detail: `.agents/agents/powerscore-scientist/reference/engine-layout-and-failure-map.md`). Check these first on any scorer diff. PowerScore is a published npm package; its guards are its jest suite and the 20k-game `tests/classicParity.test.ts` sweep.
 
 **How to apply:**
+- Layout: `scoreGame` in `src/compose.ts` runs a mode (`src/modes`) of signals and boosts; `src/scorer.ts` keeps the 2.x wrappers. The extension reaches it via `packages/core/src/scoring.ts` (`toScoringGame` → `scoreLiveGame` → `toLegacyPowerScoreResult`).
+- The parity sweep pins the ENGINE only (it calls `scoreGame` directly). Core's adapter field mapping, `toLegacyPowerScoreResult`, unknown-league fallbacks and frozen-game legacy fields are untested by it: check by hand.
+- Reasons: the popup translates structured `breakdown.reasons` keys through `apps/extension/utils/powerScoreReason.ts`. A new reason key must be mapped there AND translated in all 12 locales (PS3 once shipped 75 en-only keys). The package's own English `reason` strings are English-only by design ([[project-powerscore-reason-strings]]).
+- Mode blends are where the math goes wrong, not the boost files. For any blend or floor change, score the same game with and without the mode's trigger. (Fixed, don't re-report: Fantasy's old mix scored a game WITH your player below one without; `compose.ts` paid postseason in Blowouts, now `paysPostseason: false`.)
+- `createLiveExtras` (core) is in memory per worker: "first seen" state resets on every start, and state derived from a user setting must re-baseline when the setting changes. Situation fetches ride `afterFetch`, which also runs on popup refresh, boost clicks and demo ticks, so "per poll" counters count fetches.
+- Win probability has two sources (scoreboard tracker, persisted; summary line, in memory). Whichever wins precedence decides the variance boost; `tracker.adopt()` takes a longer summary line only for games the tracker holds; `liveExtras` flags aren't reset on a demo toggle while the tracker and `winProbHistory` are; "has scoreboard readings" means "ever had". Basketball stays on the summary (`readBoxLeadChanges`). No WP exists for NHL or EPL.
+- Unknown league fallback (3.x): by sport (soccer → `mls`), else `nba`; v2 always used NBA.
+- "Soccer has no overtime" keeps regressing in reason strings: check soccer extra time/penalties and hockey's shootout.
+- README drift from `constants.ts`/API is the recurring documentation defect (the README is the migration surface for a published major).
+- Popup scores pass through `normalizeScores` → `normalizeBreakdown` (core `typeGuards.ts`) via `BackgroundStateSchema`, which WHITELISTS breakdown fields. A new `ScoreBreakdown`/`LiveScore` field is silently dropped unless added there; Cypress component specs mount `breakdown` directly and never see the drop. Found 2026-12-17: `rivalry` (and `totalWithoutFavorite`) stripped on 3.0.0.
+- Engine robustness (2026-12-17): a 200k-input random fuzz of `scoreGame` over all leagues/modes (NaN/Infinity clocks, missing fields, odd series/lines) produced no throw, NaN or total outside 0–100 without `gameBoost`. Hunt semantics, not range, next time. Production and the replay harness both append the current poll's snapshot AFTER scoring (history lags a poll), consistently.
+- Fixed and verified, don't re-flag: unknown clock is `null`; NaN win-prob samples are filtered; tests are typechecked (`tsc --noEmit -p tests`). Verified correct: totals stay in [0, 100] except via manual `gameBoost`; `historyWindowMs` ≥ 4x the longest half-life for all six sports; every league's `periodDurationSecs` matches its rules.
 
-- **`game.clockSeconds ?? 0` (`scorer.ts:186`) conflates "unknown" with "0:00".** `period` and
-  `clockSeconds` became optional in 2.0, but the scorer still coerces a missing clock to 0. For
-  countdown sports that reads as the final buzzer and pays the full `closeCeiling` (36) — an NFL Q4
-  game with 12:00 left jumps from lateGame 4 to 36, total 35 → 70. For count-up soccer the same 0
-  reads as kickoff and under-scores. `apiClient.ts` defaults `status.displayClock ?? '0:00'` and
-  `parseClockToSeconds` returns 0 for any unparsed format, so the extension reaches this too.
-- **Any NaN entering `rawTotal` silently discards the stall penalty.** `normalizePowerScoreResult`
-  falls back to `toFiniteNumber(score.total, rawTotal)` where the fallback is the *clamped signal
-  sum* — which never had the penalty subtracted. One NaN in `winProbabilityHistory` takes a stalled
-  game from 54 back to 79. `computeWinProbVarianceScore` returns NaN despite a `number | undefined`
-  signature; only `fetchWinProbability`'s `Number.isFinite` filter protects the extension.
-- **"Soccer has no overtime" keeps regressing in reason strings.** The 2026-08-03 release fixed the
-  *game card* (`ET1`/`ET2`/`PENS`); the scorer's reason line still says `overtime` for soccer extra
-  time and for a period-5 penalty shootout, and the new OT pre-boost adds
-  "tied — overtime looming" to ordinary league draws. Whenever a reason string mentions overtime,
-  check it against soccer and against hockey's shootout.
-- **A tie in the middle of the window double-counts as two lead changes** (`findLeadChanges`, sign
-  0 counts as its own state). 17-24 → 24-24 → 31-24 scores the `multiple` tier (18, "trading
-  leads") for one actual lead change. Pre-existing, unchanged in 2.0.
-- **The momentum reason says `N-0 run` where N is the score *differential*, not an unanswered run.**
-  Home +10 / away +2 renders "BOS on an 8-0 run". Pre-existing string, `scorer.ts:352`.
-- **README drift from `constants.ts` is the recurring documentation defect.** The 2026-08-19 entry
-  fixed the *docs site* PowerScore page (30/28/28/18/14 → real 42/38/38/18/20) by generating the
-  cards from the imported `scoreMax*` constants, but the package README carries the identical stale
-  table and was missed. Any calibration change needs a README pass, and the README is the migration
-  surface for a published major (`stallPenaltySteps[].multiplier` → `.deduction` is documented
-  nowhere).
-- **The test suite is not typechecked.** `typecheck` is `tsc --noEmit` against a tsconfig whose
-  `include` is `src/**/*` only — 0 test files. The 2.0 swap from ts-jest to `@swc/jest` removed the
-  only type checking the tests had, and left `tsconfig.jest.json` (invalid under TS 7:
-  `moduleResolution: "Node"` → TS5108) and `tests/tsconfig.json` wired to nothing.
-- **`leagueConfigMap[game.league]` is unguarded** in `getGameProgress` and `getLateGame` and throws
-  a TypeError on an unknown league, while `sportTypeConfigMap[game.sportType]` two lines away has a
-  `?? basketball` fallback.
-
-Verified-correct things not worth re-flagging: totals cannot leave [0, 100] out of
-`computePowerScore` (156 + 5 raw, clamped; the −5 variance floor clamps to 0); `historyWindowMs` is
-≥ 4× the longest half-life for all six sports; boosts in `background.ts` cap automatic sources at
-`scoreMaxTotal` and only a manual `gameBoost` uses `allowTotalOverflow`; every league's
-`periodDurationSecs` matches its real rules (NBA 720, WNBA/FIBA 600, NCAAB 2×1200, NFL 900,
-soccer 2700).
-
-See [[project-powerscore-reason-strings]], [[project-review-failure-map]].
+See [[project-powerscore-reason-strings]], [[project-review-failure-map]], [[history-window-footgun]], [[review-powerscore-replay-harness]].

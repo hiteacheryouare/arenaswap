@@ -1,11 +1,10 @@
 import type { Game } from '@arenaswap/core/types';
 
-// ESPN publishes no completion timestamp, so the only way to know when most games actually ended is
+// Quirk: The feed publishes no completion timestamp, so the only way to know when most games actually ended is
 // to be watching when the status flips. Held in `storage.local` because an MV3 worker is discarded
 // between polls, and a game seen live by one worker is usually seen final by the next.
 export const gameEndTimesKey = 'arenaswap.gameEndTimes';
 
-// The guide's slate reaches two local days back, so a record older than three has nothing to draw.
 export const gameEndRetentionMs = 3 * 24 * 60 * 60 * 1000;
 
 export interface gameEndRecord {
@@ -31,19 +30,27 @@ export const readGameEndRecords = (stored: unknown): gameEndRecords => {
 	return records;
 };
 
-// Only a game seen live before it was seen final gets stamped. One that was already final the first
-// time it turned up ended at some point nobody saw, and stamping it with the moment it was found
-// would stretch a noon kickoff into the evening.
-//
-// Null when nothing changed, which is what keeps this from writing to storage on every poll.
+const liveRefreshMs = 5 * 60_000;
+
+const trustedEndGapMs = 10 * 60_000;
+
 export const recordGameEnds = (records: gameEndRecords, fetched: Game[], now: number): gameEndRecords | null => {
 	let next: gameEndRecords | null = null;
 	for (const game of fetched) {
 		const existing = records[game.id];
-		if (game.status === 'in' && existing?.seenLiveAt === undefined) {
+		if (game.status === 'in') {
+			// Quirk: A suspended game arrives as final and later comes back live, so its stamped end was never the end.
+			const resumed = existing?.endedAt !== undefined;
+			const stale = existing?.seenLiveAt === undefined || now - existing.seenLiveAt >= liveRefreshMs;
+			if (!resumed && !stale) continue;
 			next ??= { ...records };
-			next[game.id] = { ...existing, seenLiveAt: now };
-		} else if (game.status === 'post' && existing?.seenLiveAt !== undefined && existing.endedAt === undefined) {
+			next[game.id] = { seenLiveAt: now };
+		} else if (
+			game.status === 'post'
+			&& existing?.seenLiveAt !== undefined
+			&& existing.endedAt === undefined
+			&& now - existing.seenLiveAt <= trustedEndGapMs
+		) {
 			next ??= { ...records };
 			next[game.id] = { ...existing, endedAt: now };
 		}
@@ -63,7 +70,6 @@ export const gameEndTimes = (records: gameEndRecords): Record<string, number> =>
 	)))
 );
 
-// Finals nobody saw end, in the sports whose summary says how long they took.
 export const gamesNeedingDuration = (games: Game[], records: gameEndRecords): Game[] => games.filter(game => (
 	game.status === 'post'
 	&& (game.sportType === 'baseball' || game.sportType === 'softball')

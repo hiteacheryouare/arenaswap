@@ -1,6 +1,8 @@
-import { useRef } from 'react';
-import type { Game, TeamMonoMarks } from '@arenaswap/core/types';
-import { readableInkOn, resolveTeamColorPair } from './colorUtils';
+import { useRef, useState } from 'react';
+import type { Game, GameConference, TeamMonoMarks } from '@arenaswap/core/types';
+import { resolveConferenceCrest } from '@arenaswap/core/constants';
+import { readableInkOn, resolveTeamColorPair } from '@arenaswap/chromatic';
+import Crest from './crest';
 import TeamCrest from './teamCrest';
 import {
 	awayEndZoneX,
@@ -21,47 +23,62 @@ import { useT } from './i18nContext';
 
 interface footballFieldStripProps {
 	game: Game;
-	// ESPN's monochrome marks for the two teams, where the detail screen has already fetched them.
-	// The end zone crests take the same three-way treatment the hero does, and without these the
-	// worst case falls back to a tinted disc rather than to a white mark.
 	monoMarks?: { away?: TeamMonoMarks | null; home?: TeamMonoMarks | null };
 }
 
-// Mown bands run the length of the field in ten-yard blocks, which is the width a triplex mower
-// actually lays down. They stop at the goal lines because an end zone is painted, not mown.
 const mownBands = [0, 1, 2, 3, 4].map(index => endZoneYards + index * 20);
 
 const midfieldX = stripYards / 2;
 const midlineY = stripHeight / 2;
-// The industry-standard midfield stencil is 30ft square, and the NFL's own cap is 1200 square feet
-// — about 13 yards across, which is what a real one looks like from above and also the largest
-// that clears the painted numbers. Measured off the rendered strip, their ink runs to 8.30 and
-// 22.84 across it; a 13-yard box centred on the midline reaches 9.55 and 22.45 even for the
-// tallest crest in either league, Central Connecticut's, which fills 99% of its own box.
 const logoYards = 13;
 const numberSize = 5;
 const ballSize = 6.4;
 const firstDownWidth = 0.8;
 const scrimmageWidth = 0.7;
-// The bar runs along the ball's own line, so it reads as the ground that ball has covered rather
-// than as a separate gauge. 2.2 keeps it inside the professional hash rows, which are the closest
-// pair of markings it has to sit between.
 const driveBarHeight = 2.2;
 const sidelineInset = 0.55;
+const conferenceCrestSize = { width: 7, height: 7 };
+const conferencePanelSize = { width: 8.5, height: 6 };
+const conferenceYardLines = [endZoneYards + 25, homeEndZoneX - 25] as const;
+
+const FieldConferenceCrest = ({ conference, x, y }: { conference: GameConference; x: number; y: number }) => {
+	const crest = resolveConferenceCrest(conference.crestSlug, 'dark');
+	const [failedSrcs, setFailedSrcs] = useState<string[]>([]);
+	const src = [crest.src, crest.fallbackSrc].find(candidate => candidate && !failedSrcs.includes(candidate));
+	if (!src) return null;
+	const onPanel = !crest.drawnForDark || src !== crest.src;
+	const { width, height } = onPanel ? conferencePanelSize : conferenceCrestSize;
+
+	return (
+		<foreignObject
+			className='ff-conference'
+			x={x - width / 2}
+			y={y - height / 2}
+			width={width}
+			height={height}
+		>
+			<span className={`ff-conference-shell${onPanel ? ' is-panel' : ''}`}>
+				<Crest
+					key={src}
+					logo={src}
+					abbreviation=''
+					className='ff-conference-art'
+					fallback='none'
+					onFailed={() => setFailedSrcs(failed => [...failed, src])}
+				/>
+			</span>
+		</foreignObject>
+	);
+};
 
 const footballFieldStrip = ({ game, monoMarks }: footballFieldStripProps) => {
 	const t = useT();
-	// Written during render rather than in an effect, so a dead ball never paints a frame with the
-	// field missing before the hold takes effect. Safe to do because the resolver is idempotent:
-	// feeding it its own output for the same game returns that output again.
 	const heldFrame = useRef<FieldFrame | null>(null);
 	const frame = resolveFieldFrame(game, heldFrame.current);
 	heldFrame.current = frame;
 	if (frame === null) return null;
 	const { diagram } = frame;
 
-	// The teams' real colours, unlifted. What keeps an end zone off the grass is the goal line
-	// painted between them, which is how a field does it too.
 	const [awayColor, homeColor] = resolveTeamColorPair(game.awayTeam, game.homeTeam, '#60a5fa', '#f87171');
 	const offenseColor = diagram.possession === 'home' ? homeColor : awayColor;
 	const offenseTeam = diagram.possession === 'home' ? game.homeTeam : game.awayTeam;
@@ -72,6 +89,7 @@ const footballFieldStrip = ({ game, monoMarks }: footballFieldStripProps) => {
 	] as const;
 
 	const hashRows = resolveHashRows(game.league);
+	const conference = game.conference;
 	const driveStart = diagram.driveStartX;
 	const driveLeft = driveStart === null ? 0 : Math.min(driveStart, diagram.ballX);
 	const driveWidth = driveStart === null ? 0 : Math.abs(driveStart - diagram.ballX);
@@ -104,15 +122,6 @@ const footballFieldStrip = ({ game, monoMarks }: footballFieldStripProps) => {
 					<text key={`${x}-${y}`} className='ff-number' x={x} y={y} fontSize={numberSize}>{label}</text>
 				)))}
 
-				{/* A `foreignObject` rather than the overlay the end zones use, because the crest has to
-				    keep its place in the paint order: the ball, the line of scrimmage and the line to
-				    gain all cross the 50 and all belong on top of it, the way they do on a broadcast.
-				    The viewBox scales uniformly, so the 10-yard box inside is 10 CSS px and every
-				    length in `.ff-logo-shell` can be a percentage of it.
-
-				    The verdict is taken against the base turf. The band beside it is a shade lighter,
-				    and of the two this is the one a dark crest reads worse on — which is the direction
-				    to be wrong in, since erring here substitutes a mark that is legible either way. */}
 				{game.homeTeam.logo && (
 					<foreignObject
 						className='ff-logo'
@@ -129,9 +138,14 @@ const footballFieldStrip = ({ game, monoMarks }: footballFieldStripProps) => {
 							discClassName='ff-logo-shell'
 							crestClassName='ff-logo-art'
 							fallback='blank'
+							teamColor={game.homeTeam.color}
 						/>
 					</foreignObject>
 				)}
+
+				{conference && conferenceYardLines.map((x, index) => (
+					<FieldConferenceCrest key={x} conference={conference} x={x} y={hashRows[index]!} />
+				))}
 
 				{[endZoneYards, homeEndZoneX].map(x => (
 					<line key={x} className='ff-goal-line' x1={x} x2={x} y1={0} y2={stripHeight} />
@@ -162,7 +176,7 @@ const footballFieldStrip = ({ game, monoMarks }: footballFieldStripProps) => {
 					/>
 				)}
 
-				{/* `x` on a <text> is a coordinate list rather than a CSS geometry property, so the ball
+				{/* Quirk: `x` on a <text> is a coordinate list rather than a CSS geometry property, so the ball
 				    cannot ease the way the yellow line does. The marker rides a translated group
 				    instead, which takes the line of scrimmage along with it for free. */}
 				<g className='ff-marker' style={{ transform: `translateX(${diagram.ballX}px)` }}>
@@ -171,13 +185,6 @@ const footballFieldStrip = ({ game, monoMarks }: footballFieldStripProps) => {
 				</g>
 			</svg>
 
-			{/* The end zone marks are HTML over the SVG rather than more of it, because the crest is
-			    the same three-treatment `TeamCrest` the hero draws and that is a DOM element that
-			    measures its own pixels. Positioned in percentages of the strip, which is the same
-			    120 yards the viewBox divides, so the two stay in register at any width.
-
-			    Hidden from screen readers: both team names are already read out by the hero above
-			    this strip, and a second copy of them is noise. */}
 			{endZones.map(({ side, team, color, marks }) => (
 				<div
 					key={side}
@@ -185,8 +192,6 @@ const footballFieldStrip = ({ game, monoMarks }: footballFieldStripProps) => {
 					style={{ color: readableInkOn(color) }}
 					aria-hidden='true'
 				>
-					{/* Nothing rather than a placeholder disc: at 13px an empty grey circle beside the
-					    nickname reads as a fault, and the nickname alone is already the label. */}
 					{team.logo && (
 						<TeamCrest
 							logo={team.logo}
@@ -196,6 +201,7 @@ const footballFieldStrip = ({ game, monoMarks }: footballFieldStripProps) => {
 							discClassName='ff-endzone-crest'
 							crestClassName='ff-endzone-crest-art'
 							fallback='blank'
+							teamColor={color}
 						/>
 					)}
 					<span className='ff-endzone-name'>{team.nickname || team.abbreviation}</span>

@@ -6,16 +6,14 @@ interface bsoIndicatorProps {
 	outs: number;
 }
 
-const bsoGroup = (label: string, count: number, max: number, fillColor: string) => (
+const bsoGroup = (label: string, count: number, max: number) => (
 	<div className='d-flex align-items-center gap-1'>
-		<span className='bso-label'>{label}</span>
+		<span className='bso-label' aria-hidden='true'>{label}</span>
 		{Array.from({ length: max }, (_, i) => (
 			<i
 				key={i}
-				// The unfilled colour is a class rather than an inline style, so a surface that is not
-				// a white card can re-tone it. An inline style cannot be overridden by a stylesheet.
 				className={`bi ${i < count ? 'bi-circle-fill' : 'bi-circle'} bso-dot${i < count ? '' : ' is-empty'}`}
-				style={i < count ? { color: fillColor } : undefined}
+				aria-hidden='true'
 			/>
 		))}
 	</div>
@@ -23,11 +21,16 @@ const bsoGroup = (label: string, count: number, max: number, fillColor: string) 
 
 const bsoIndicator = ({ balls, strikes, outs }: bsoIndicatorProps) => {
 	const t = useT();
+	const spoken = t('bso.countSpoken', {
+		balls: t('bso.ballsSpoken', balls),
+		strikes: t('bso.strikesSpoken', strikes),
+		outs: t('bso.outsSpoken', outs),
+	});
 	return (
-		<div className='d-flex align-items-center gap-2 bso-indicator'>
-			{bsoGroup(t('bso.balls'), balls, 3, '#4ade80')}
-			{bsoGroup(t('bso.strikes'), strikes, 2, '#f75c03')}
-			{bsoGroup(t('bso.outs'), outs, 2, '#ef4444')}
+		<div className='d-flex align-items-center gap-3 bso-indicator' role='img' aria-label={spoken}>
+			{bsoGroup(t('bso.balls'), balls, 3)}
+			{bsoGroup(t('bso.strikes'), strikes, 2)}
+			{bsoGroup(t('bso.outs'), outs, 2)}
 		</div>
 	);
 };

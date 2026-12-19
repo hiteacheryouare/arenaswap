@@ -1,54 +1,85 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { i18n } from '#i18n';
-import type { FinishedTabAction, LeagueId, LeagueLogoMap, SignalName, SportType, UserPreferences } from '@arenaswap/core/types';
+import { leagueConfigMap, resolveCollegeFilter } from '@arenaswap/core/constants';
+import { modesInUse } from '@arenaswap/core';
+import type { FantasyRosterEntry } from '@arenaswap/core';
+import type { BuiltInModeId, CollegeFilter, CollegeLeagueId, FinishedTabAction, LeagueId, LeagueLogoMap, LeagueScheduleMap, ScoringModeChoice, SignalName, SportType, TabRegistration, ThemePreference, UserPreferences } from '@arenaswap/core/types';
+import { fantasySportOf, type FantasySport } from 'powerscore';
 import type { Browser } from 'wxt/browser';
-import CooldownSlider from './cooldownSlider';
-import FavoriteTeamsPage from './favoriteTeamsPage';
-import LeagueLogo from './leagueLogo';
-import LeagueOrderList from './leagueOrderList';
-import PostseasonBoostInput from './postseasonBoostInput';
-import SensitivitySlider from './sensitivitySlider';
-import SettingTooltipIcon from './settingTooltipIcon';
-import SwitchDelaySlider from './switchDelaySlider';
-import TemperatureUnitToggle from './temperatureUnitToggle';
+import CollegeFilterPage from './collegeFilterPage';
+import BackupSyncPage, { type profileActions as profileActionHandlers } from './backupSyncPage';
 import StandbyStreamGuide from './standbyStreamGuide';
-import { searchSettings, settingsGroups, type settingsGroupId } from './settingsCatalog';
+import MultiviewGuide from './multiviewGuide';
+import SettingsSwitchingPage from './settings/settingsSwitchingPage';
+import SettingsScoringIndexPage from './settings/settingsScoringIndexPage';
+import SettingsFavoritesPage from './settings/settingsFavoritesPage';
+import SettingsDisplayPage from './settings/settingsDisplayPage';
+import SettingsStandbyPage from './settings/settingsStandbyPage';
+import SettingsMultiviewPage from './settings/settingsMultiviewPage';
+import SettingsLeaguesPage from './settings/settingsLeaguesPage';
+import SettingsAboutPage from './settings/settingsAboutPage';
+import { searchSettings, settingsGroups, translate, type settingsFeature, type settingsGroupId } from './settingsCatalog';
 import type { demoSeason } from '../../../utils/holidayDecorations';
-import { leaguesBySportType, sportTypeLabels, sportTypeOrder } from '../popupHelpers';
+import type { profileList } from '../../../utils/profiles';
+import useSlideDirection, { slideClassName } from '../useSlideDirection';
 
-interface setupViewProps {
+const FantasyRosterPage = lazy(() => import('./fantasy/fantasyRosterPage'));
+const FantasyScoringPage = lazy(() => import('./fantasy/fantasyScoringPage'));
+
+export type scoringSubPage = 'roster' | 'rules';
+
+export interface setupViewProps {
 	prefs: UserPreferences;
 	prefsLoaded: boolean;
 	demoMode: boolean;
 	demoSeason: demoSeason;
 	leagueLogos: LeagueLogoMap;
+	leagueSchedules: LeagueScheduleMap;
 	favoriteTeamIds: ReadonlySet<string>;
+	rivalTeamIds: ReadonlySet<string>;
 	standbyStreamTabId: number | null;
+	standbyTabElsewhere?: Browser.tabs.Tab | null;
 	standbyOnboardingDone: boolean;
 	openTabs: Browser.tabs.Tab[];
+	registry?: TabRegistration[];
 	formatTabLabel: (tab: Browser.tabs.Tab) => string;
 	onClose: () => void;
 	onSensitivityChange: (val: number) => void;
 	onCooldownChange: (val: number) => void;
 	onSwitchDelayChange: (val: number) => void;
+	onToggleContentAwareSwitching: () => void;
 	onFavoriteTeamBonusChange: (val: number) => void;
 	onToggleFavoriteTeam: (leagueId: LeagueId, teamId: string) => void;
+	onToggleRivalTeam: (leagueId: LeagueId, teamId: string) => void;
 	onToggleLeague: (leagueId: LeagueId) => void;
 	onToggleSport: (sport: SportType, selectAll: boolean) => void;
 	onReorderLeague: (fromIndex: number, toIndex: number) => void;
 	onResetLeagueOrder: () => void;
+	onCollegeFilterChange: (leagueId: CollegeLeagueId, filter: CollegeFilter) => void;
+	onToggleGroupByLeague: () => void;
 	onToggleShowUpcoming: () => void;
 	onToggleKeepFinalGames: () => void;
 	onFinishedTabActionChange: (action: FinishedTabAction) => void;
+	onThemeChange: (theme: ThemePreference) => void;
 	onUpcomingGamesDaysChange: (val: number) => void;
 	onToggleProTips: () => void;
 	onToggleNotifications: () => void;
+	bossShortcut?: string;
+	onBossDecoyChange: (url: string) => void;
 	onToggleDemo: () => void;
 	onDemoSeasonChange: (season: demoSeason) => void;
 	onToggleStandbyStream: () => void;
 	onStandbyThresholdChange: (val: number) => void;
 	onSetStandbyTab: (tabId: number | null) => void;
 	onStandbyOnboardingDone: () => void;
+	multiviewAvailable: boolean;
+	multiviewOn: boolean;
+	multiviewOnboardingDone: boolean;
+	onMultiviewOnboardingDone: () => void;
+	onToggleMultiview: () => void;
+	onMultiviewThresholdChange: (val: number) => void;
+	onMultiviewGamesChange: (games: UserPreferences['multiviewGames']) => void;
+	onMultiviewMaxBoxesChange: (val: number) => void;
 	onToggleBetting: () => void;
 	onToggleTemperatureUnit: () => void;
 	onUnlockRomer: () => void;
@@ -62,39 +93,130 @@ interface setupViewProps {
 	onToggleHolidayFireworks: () => void;
 	onPostseasonBoostChange: (val: number) => void;
 	onToggleSignal: (signal: SignalName) => void;
+	onToggleModeSignal: (mode: BuiltInModeId, signal: string) => void;
+	onScoringModeChange: (mode: ScoringModeChoice) => void;
+	onLeagueModeChange: (league: LeagueId, mode: BuiltInModeId) => void;
+	onFantasyBlendChange: (value: number) => void;
+	onFantasyRuleChange: (sport: FantasySport, rule: string, points: number) => void;
+	onFantasyRulesReset: (sport: FantasySport) => void;
+	fantasyRoster: readonly FantasyRosterEntry[];
+	onFantasyRosterChange: (update: (current: FantasyRosterEntry[]) => FantasyRosterEntry[]) => void;
+	profiles: profileList;
+	profilesBusy: boolean;
+	profileActions: profileActionHandlers;
+	onLeaveReview: () => void;
 }
 
-const setupSignalMeta = [
-	{ name: 'closeness' as SignalName, labelKey: 'powerScore.signalCloseness' as const, color: '#22c55e' },
-	{ name: 'lateGame' as SignalName, labelKey: 'powerScore.signalLateGame' as const, color: '#f75c03' },
-	{ name: 'momentum' as SignalName, labelKey: 'powerScore.signalMomentum' as const, color: '#2274a5' },
-	{ name: 'leadChanges' as SignalName, labelKey: 'powerScore.signalLeadChanges' as const, color: '#f1c40f' },
-	{ name: 'comeback' as SignalName, labelKey: 'powerScore.signalComeback' as const, color: '#d90368' },
-] as const;
+const firstFantasySport = (leagues: readonly LeagueId[]): FantasySport => {
+	for (const league of leagues) {
+		const sport = fantasySportOf(leagueConfigMap[league]?.sportType ?? '');
+		if (sport) return sport;
+	}
+	return 'football';
+};
+
+const pageFallback = (
+	<div className='d-flex justify-content-center mt-7'>
+		<div className='spinner-border popup-loading-spinner' role='status'>
+			<span className='visually-hidden'>{i18n.t('fantasy.loading')}</span>
+		</div>
+	</div>
+);
 
 const setupView = ({
-	prefs, prefsLoaded, demoMode, demoSeason, leagueLogos, favoriteTeamIds, standbyStreamTabId, standbyOnboardingDone,
-	openTabs, formatTabLabel, onClose, onSensitivityChange, onCooldownChange, onSwitchDelayChange,
-	onFavoriteTeamBonusChange, onToggleFavoriteTeam, onToggleLeague, onToggleSport, onReorderLeague, onResetLeagueOrder,
-	onToggleShowUpcoming, onToggleKeepFinalGames, onFinishedTabActionChange, onUpcomingGamesDaysChange,
-	onToggleProTips, onToggleNotifications, onToggleDemo, onDemoSeasonChange, onToggleStandbyStream, onStandbyThresholdChange,
-	onSetStandbyTab, onStandbyOnboardingDone, onToggleBetting, onToggleTemperatureUnit, onUnlockRomer, onToggleOpenReveal,
+	prefs, prefsLoaded, demoMode, demoSeason, leagueLogos, leagueSchedules, favoriteTeamIds, rivalTeamIds, standbyStreamTabId, standbyTabElsewhere = null, standbyOnboardingDone,
+	openTabs, registry = [], formatTabLabel, onClose, onSensitivityChange, onCooldownChange, onSwitchDelayChange, onToggleContentAwareSwitching,
+	onFavoriteTeamBonusChange, onToggleFavoriteTeam, onToggleRivalTeam, onToggleLeague, onToggleSport, onReorderLeague, onResetLeagueOrder, onCollegeFilterChange,
+	onToggleGroupByLeague, onToggleShowUpcoming, onToggleKeepFinalGames, onFinishedTabActionChange, onThemeChange, onUpcomingGamesDaysChange,
+	onToggleProTips, onToggleNotifications, bossShortcut, onBossDecoyChange, onToggleDemo, onDemoSeasonChange, onToggleStandbyStream, onStandbyThresholdChange,
+	onSetStandbyTab, onStandbyOnboardingDone, multiviewAvailable, multiviewOn, multiviewOnboardingDone, onMultiviewOnboardingDone,
+	onToggleMultiview, onMultiviewThresholdChange,
+	onMultiviewGamesChange, onMultiviewMaxBoxesChange, onToggleBetting, onToggleTemperatureUnit, onUnlockRomer, onToggleOpenReveal,
 	onPostseasonBoostChange,
 	onToggleHolidayDecorations, onToggleHolidaySnow, onToggleHolidayLights, onToggleHolidayLeaves,
 	onToggleHolidayChristmas, onToggleHolidayBunting, onToggleHolidayFireworks,
-	onToggleSignal,
+	onToggleSignal, onToggleModeSignal, onScoringModeChange, onLeagueModeChange, onFantasyBlendChange, onFantasyRuleChange,
+	onFantasyRulesReset, fantasyRoster, onFantasyRosterChange, profiles, profilesBusy, profileActions, onLeaveReview,
 }: setupViewProps) => {
 	const [page, setPage] = useState<settingsGroupId | null>(null);
+	const [collegeLeague, setCollegeLeague] = useState<CollegeLeagueId | null>(null);
+	const [scoringPage, setScoringPage] = useState<scoringSubPage | null>(null);
+	const pageRef = useRef<HTMLDivElement>(null);
+	const subPageScrollTop = useRef<number | null>(null);
 	const [query, setQuery] = useState('');
 	const [showStandbyGuide, setShowStandbyGuide] = useState(false);
+	const [showMultiviewGuide, setShowMultiviewGuide] = useState(false);
+	const onSubPage = (page === 'scoring' && scoringPage !== null) || (page === 'leagues' && collegeLeague !== null);
+	const slide = slideClassName(useSlideDirection(onSubPage ? 2 : page ? 1 : 0));
 
-	const results = useMemo(() => searchSettings(query), [query]);
+	const modes = modesInUse(prefs);
+	const fantasyInUse = modes.includes('fantasy');
+	const availableModesKey = [...modes, prefs.scoringMode].join(',');
+	const hiddenGroups = useMemo(() => new Set<settingsGroupId>(multiviewAvailable ? [] : ['multiview']), [multiviewAvailable]);
+	const { showUpcomingGames, standbyStreamEnabled } = prefs;
+	const results = useMemo(
+		() => {
+			const featuresOn = new Set<settingsFeature>();
+			if (showUpcomingGames) featuresOn.add('upcoming');
+			if (standbyStreamEnabled) featuresOn.add('standby');
+			if (multiviewOn) featuresOn.add('multiview');
+			return searchSettings(query, new Set(availableModesKey.split(',') as ScoringModeChoice[]), hiddenGroups, featuresOn);
+		},
+		[query, availableModesKey, hiddenGroups, showUpcomingGames, standbyStreamEnabled, multiviewOn]
+	);
 	const noLeaguesSelected = prefsLoaded && prefs.enabledLeagues.length === 0;
 
-	const openGroup = (id: settingsGroupId) => {
+	const lastGroupRef = useRef<settingsGroupId | null>(null);
+	const pendingControlRef = useRef<string | undefined>(undefined);
+
+	const openGroup = (id: settingsGroupId, controlId?: string) => {
+		lastGroupRef.current = id;
+		pendingControlRef.current = controlId;
 		setPage(id);
+		setCollegeLeague(null);
+		setScoringPage(null);
 		setQuery('');
 	};
+
+	useEffect(() => {
+		if (page) {
+			const control = pendingControlRef.current ? document.getElementById(pendingControlRef.current) : null;
+			pendingControlRef.current = undefined;
+			control?.scrollIntoView({ block: 'center' });
+			control?.focus({ preventScroll: true });
+			if (!control || document.activeElement !== control) pageRef.current?.querySelector<HTMLElement>('.setup-header')?.focus({ preventScroll: true });
+			return;
+		}
+		if (lastGroupRef.current) document.getElementById(`settingsGroup-${lastGroupRef.current}`)?.focus({ preventScroll: true });
+	}, [page]);
+
+	const openCollegeLeague = (leagueId: CollegeLeagueId) => {
+		subPageScrollTop.current = pageRef.current?.scrollTop ?? 0;
+		setCollegeLeague(leagueId);
+	};
+
+	const openScoringPage = (subPage: scoringSubPage) => {
+		subPageScrollTop.current = pageRef.current?.scrollTop ?? 0;
+		setScoringPage(subPage);
+	};
+
+	const lastScoringPageRef = useRef<scoringSubPage | null>(null);
+	useEffect(() => {
+		if (scoringPage) {
+			lastScoringPageRef.current = scoringPage;
+			pageRef.current?.querySelector<HTMLElement>('.setup-header')?.focus({ preventScroll: true });
+			return;
+		}
+		const last = lastScoringPageRef.current;
+		lastScoringPageRef.current = null;
+		if (last) document.getElementById(last === 'roster' ? 'fantasyRosterOpen' : 'fantasyRulesOpen')?.focus({ preventScroll: true });
+	}, [scoringPage]);
+
+	useLayoutEffect(() => {
+		if (collegeLeague || scoringPage || subPageScrollTop.current === null) return;
+		if (pageRef.current) pageRef.current.scrollTop = subPageScrollTop.current;
+		subPageScrollTop.current = null;
+	}, [collegeLeague, scoringPage, page]);
 
 	const handleToggleStandbyStream = () => {
 		if (!prefs.standbyStreamEnabled && !standbyOnboardingDone) {
@@ -112,442 +234,228 @@ const setupView = ({
 		return <StandbyStreamGuide onDone={handleStandbyGuideDone} />;
 	}
 
-	const switchingPage = (
-		<div className='settings-stack'>
-			<SensitivitySlider value={prefs.sensitivity} onChange={onSensitivityChange} />
-			<CooldownSlider value={prefs.cooldownSeconds} onChange={onCooldownChange} />
-			<SwitchDelaySlider value={prefs.switchDelaySeconds} onChange={onSwitchDelayChange} />
-		</div>
-	);
-
-	const scoringPage = (
-		<>
-			<div className='fw-bold popup-section-label'>
-				<i className='bi bi-sliders' />
-				{i18n.t('setup.signalsSection')}
-				<SettingTooltipIcon text={i18n.t('setup.signalsExplainer')} />
-			</div>
-			{setupSignalMeta.map(sig => {
-				const isDisabled = prefs.disabledSignals.includes(sig.name);
-				const isLastEnabled = !isDisabled && prefs.disabledSignals.length === setupSignalMeta.length - 1;
-				return (
-					<div key={sig.name} className='d-flex justify-content-between align-items-center mt-2'>
-						<label className='text-body-secondary setting-toggle-label' htmlFor={`signal-${sig.name}`}>
-							<span
-								className='d-inline-block rounded-circle me-1'
-								style={{ width: '8px', height: '8px', backgroundColor: isDisabled ? '#6c757d' : sig.color, verticalAlign: 'middle' }}
-							/>
-							{i18n.t(sig.labelKey)}
-						</label>
-						<div className='form-check form-switch mb-0'>
-							<input
-								className='form-check-input'
-								type='checkbox'
-								id={`signal-${sig.name}`}
-								checked={!isDisabled}
-								onChange={() => onToggleSignal(sig.name)}
-								disabled={!prefsLoaded || isLastEnabled}
-								title={isLastEnabled ? i18n.t('setup.signalLastActive') : undefined}
-							/>
-						</div>
-					</div>
-				);
-			})}
-
-			<div className='fw-bold popup-section-label mt-3'><i className='bi bi-plus-slash-minus' />{i18n.t('setup.bonusesSection')}</div>
-			<div className='settings-stack'>
-				<PostseasonBoostInput value={prefs.postseasonBoostPoints} onChange={onPostseasonBoostChange} />
-			</div>
-		</>
-	);
-
-	const favoritesPage = (
-		<FavoriteTeamsPage
-			enabledLeagues={prefs.enabledLeagues}
-			favoriteTeamIds={favoriteTeamIds}
-			favoriteTeamBonusPoints={prefs.favoriteTeamBonusPoints}
-			onFavoriteTeamBonusChange={onFavoriteTeamBonusChange}
-			onToggleFavoriteTeam={onToggleFavoriteTeam}
-		/>
-	);
-
-	const displayPage = (
-		<>
-			<div className='d-flex justify-content-between align-items-center'>
-				<label className='text-body-secondary setting-toggle-label' htmlFor='upcomingToggle'>{i18n.t('setup.showUpcoming')}</label>
-				<div className='form-check form-switch mb-0'>
-					<input className='form-check-input' type='checkbox' id='upcomingToggle' checked={prefs.showUpcomingGames} onChange={onToggleShowUpcoming} disabled={!prefsLoaded} />
-				</div>
-			</div>
-
-			{prefs.showUpcomingGames && (
-				<div className='mt-2 ms-3'>
-					<div className='d-flex justify-content-between align-items-baseline mb-1'>
-						<label className='text-body-secondary setting-toggle-label' htmlFor='upcomingDaysSlider'>
-							{i18n.t('setup.upcomingDaysLabel')}
-						</label>
-						<span className='fw-semibold text-body small'>{i18n.t('setup.upcomingDaysValue', prefs.upcomingGamesDays)}</span>
-					</div>
-					<input
-						type='range'
-						className='form-range'
-						id='upcomingDaysSlider'
-						min={1}
-						max={14}
-						step={1}
-						value={prefs.upcomingGamesDays}
-						onChange={e => onUpcomingGamesDaysChange(Number(e.target.value))}
-						disabled={!prefsLoaded}
-					/>
-					<div className='d-flex justify-content-between'>
-						<span className='setting-explainer'>{i18n.t('setup.upcomingDaysValue', 1)}</span>
-						<span className='setting-explainer'>{i18n.t('setup.upcomingDaysValue', 14)}</span>
-					</div>
-				</div>
-			)}
-
-			<div className='d-flex justify-content-between align-items-center mt-2'>
-				<label className='text-body-secondary setting-toggle-label' htmlFor='keepFinalToggle'>{i18n.t('setup.keepFinalGames')}</label>
-				<div className='form-check form-switch mb-0'>
-					<input className='form-check-input' type='checkbox' id='keepFinalToggle' checked={prefs.keepFinalGames} onChange={onToggleKeepFinalGames} disabled={!prefsLoaded} />
-				</div>
-			</div>
-			<div className='setting-explainer mt-1'>{i18n.t('setup.keepFinalGamesExplainer')}</div>
-
-			<div className='mt-3'>
-				<label className='text-body-secondary setting-toggle-label d-block mb-1' htmlFor='finishedTabSelect'>
-					{i18n.t('setup.finishedTabAction')}
-				</label>
-				<select
-					id='finishedTabSelect'
-					className='form-select form-select-sm'
-					value={prefs.finishedTabAction}
-					onChange={event => onFinishedTabActionChange(event.target.value as FinishedTabAction)}
-					disabled={!prefsLoaded}
-				>
-					<option value='keep'>{i18n.t('setup.finishedTabKeep')}</option>
-					<option value='free'>{i18n.t('setup.finishedTabFree')}</option>
-					<option value='close'>{i18n.t('setup.finishedTabClose')}</option>
-				</select>
-				{prefs.finishedTabAction !== 'keep' && (
-					<div className='setting-explainer mt-1'>{i18n.t('setup.finishedTabActiveExplainer')}</div>
-				)}
-				{prefs.finishedTabAction === 'close' && (
-					<div className='setting-explainer mt-1'>{i18n.t('setup.finishedTabCloseExplainer')}</div>
-				)}
-			</div>
-
-			<div className='d-flex justify-content-between align-items-center mt-2'>
-				<label className='text-body-secondary setting-toggle-label' htmlFor='proTipsToggle'>{i18n.t('setup.proTips')}</label>
-				<div className='form-check form-switch mb-0'>
-					<input className='form-check-input' type='checkbox' id='proTipsToggle' checked={prefs.proTipsEnabled} onChange={onToggleProTips} disabled={!prefsLoaded} />
-				</div>
-			</div>
-
-			<div className='d-flex justify-content-between align-items-center mt-2'>
-				<label className='text-body-secondary setting-toggle-label' htmlFor='notificationsToggle'>{i18n.t('setup.switchNotifications')}</label>
-				<div className='form-check form-switch mb-0'>
-					<input className='form-check-input' type='checkbox' id='notificationsToggle' checked={prefs.notificationsEnabled} onChange={onToggleNotifications} disabled={!prefsLoaded} />
-				</div>
-			</div>
-
-			<div className='d-flex justify-content-between align-items-center mt-2'>
-				<label className='text-body-secondary setting-toggle-label' htmlFor='bettingToggle'>{i18n.t('setup.showBetting')}</label>
-				<div className='form-check form-switch mb-0'>
-					<input className='form-check-input' type='checkbox' id='bettingToggle' checked={prefs.bettingEnabled} onChange={onToggleBetting} disabled={!prefsLoaded} />
-				</div>
-			</div>
-
-			<TemperatureUnitToggle
-				unit={prefs.temperatureUnit}
-				romerUnlocked={prefs.romerUnlocked}
-				disabled={!prefsLoaded}
-				onCycle={onToggleTemperatureUnit}
-				onUnlockRomer={onUnlockRomer}
-			/>
-
-			<div className='d-flex justify-content-between align-items-center mt-2'>
-				<div className='d-flex align-items-center gap-1'>
-					<label className='text-body-secondary setting-toggle-label' htmlFor='openRevealToggle'>{i18n.t('setup.openReveal')}</label>
-					<SettingTooltipIcon text={i18n.t('setup.openRevealExplainer')} />
-				</div>
-				<div className='form-check form-switch mb-0'>
-					<input className='form-check-input' type='checkbox' id='openRevealToggle' checked={prefs.openRevealEnabled} onChange={onToggleOpenReveal} disabled={!prefsLoaded} />
-				</div>
-			</div>
-
-			<div className='d-flex justify-content-between align-items-center mt-2'>
-				<div className='d-flex align-items-center gap-1'>
-					<label className='text-body-secondary setting-toggle-label' htmlFor='holidayDecorationsToggle'>{i18n.t('setup.holidayDecorations')}</label>
-					<SettingTooltipIcon text={i18n.t('setup.holidayDecorationsExplainer')} />
-				</div>
-				<div className='form-check form-switch mb-0'>
-					<input className='form-check-input' type='checkbox' id='holidayDecorationsToggle' checked={prefs.holidayDecorationsEnabled} onChange={onToggleHolidayDecorations} disabled={!prefsLoaded} />
-				</div>
-			</div>
-
-			{prefs.holidayDecorationsEnabled && (
-				<div className='ms-3'>
-					<div className='d-flex justify-content-between align-items-center mt-2'>
-						<label className='text-body-secondary setting-toggle-label' htmlFor='holidaySnowToggle'>{i18n.t('setup.holidaySnow')}</label>
-						<div className='form-check form-switch mb-0'>
-							<input className='form-check-input' type='checkbox' id='holidaySnowToggle' checked={prefs.holidaySnowEnabled} onChange={onToggleHolidaySnow} disabled={!prefsLoaded} />
-						</div>
-					</div>
-
-					<div className='d-flex justify-content-between align-items-center mt-2'>
-						<label className='text-body-secondary setting-toggle-label' htmlFor='holidayLightsToggle'>{i18n.t('setup.holidayLights')}</label>
-						<div className='form-check form-switch mb-0'>
-							<input className='form-check-input' type='checkbox' id='holidayLightsToggle' checked={prefs.holidayLightsEnabled} onChange={onToggleHolidayLights} disabled={!prefsLoaded} />
-						</div>
-					</div>
-
-					<div className='d-flex justify-content-between align-items-center mt-2'>
-						<label className='text-body-secondary setting-toggle-label' htmlFor='holidayLeavesToggle'>{i18n.t('setup.holidayLeaves')}</label>
-						<div className='form-check form-switch mb-0'>
-							<input className='form-check-input' type='checkbox' id='holidayLeavesToggle' checked={prefs.holidayLeavesEnabled} onChange={onToggleHolidayLeaves} disabled={!prefsLoaded} />
-						</div>
-					</div>
-
-					<div className='d-flex justify-content-between align-items-center mt-2'>
-						<label className='text-body-secondary setting-toggle-label' htmlFor='holidayChristmasToggle'>{i18n.t('setup.holidayChristmas')}</label>
-						<div className='form-check form-switch mb-0'>
-							<input className='form-check-input' type='checkbox' id='holidayChristmasToggle' checked={prefs.holidayChristmasEnabled} onChange={onToggleHolidayChristmas} disabled={!prefsLoaded} />
-						</div>
-					</div>
-
-					<div className='d-flex justify-content-between align-items-center mt-2'>
-						<label className='text-body-secondary setting-toggle-label' htmlFor='holidayBuntingToggle'>{i18n.t('setup.holidayBunting')}</label>
-						<div className='form-check form-switch mb-0'>
-							<input className='form-check-input' type='checkbox' id='holidayBuntingToggle' checked={prefs.holidayBuntingEnabled} onChange={onToggleHolidayBunting} disabled={!prefsLoaded} />
-						</div>
-					</div>
-
-					<div className='d-flex justify-content-between align-items-center mt-2'>
-						<label className='text-body-secondary setting-toggle-label' htmlFor='holidayFireworksToggle'>{i18n.t('setup.holidayFireworks')}</label>
-						<div className='form-check form-switch mb-0'>
-							<input className='form-check-input' type='checkbox' id='holidayFireworksToggle' checked={prefs.holidayFireworksEnabled} onChange={onToggleHolidayFireworks} disabled={!prefsLoaded} />
-						</div>
-					</div>
-				</div>
-			)}
-		</>
-	);
-
-	const standbyPage = (
-		<>
-			<div className='d-flex justify-content-between align-items-center'>
-				<label className='text-body-secondary setting-toggle-label' htmlFor='standbyStreamToggle'>{i18n.t('setup.enableStandby')}</label>
-				<div className='form-check form-switch mb-0'>
-					<input className='form-check-input' type='checkbox' id='standbyStreamToggle' checked={prefs.standbyStreamEnabled} onChange={handleToggleStandbyStream} disabled={!prefsLoaded} />
-				</div>
-			</div>
-
-			{prefs.standbyStreamEnabled && (
-				<div className='mt-3 d-flex flex-column gap-3'>
-					<div>
-						<div className='d-flex justify-content-between align-items-baseline mb-1'>
-							<label className='text-body-secondary setting-toggle-label' htmlFor='standbyThresholdSlider'>
-								{i18n.t('setup.standbyBelow')}
-							</label>
-							<span className='fw-semibold text-body small'>{prefs.standbyStreamThreshold}</span>
-						</div>
-						<input
-							type='range'
-							className='form-range'
-							id='standbyThresholdSlider'
-							min={0}
-							max={100}
-							step={1}
-							value={prefs.standbyStreamThreshold}
-							onChange={e => onStandbyThresholdChange(Number(e.target.value))}
-							disabled={!prefsLoaded}
-						/>
-						<div className='d-flex justify-content-between'>
-							<span className='setting-explainer'>{i18n.t('setup.morePatient')}</span>
-							<span className='setting-explainer'>{i18n.t('setup.switchesSooner')}</span>
-						</div>
-					</div>
-
-					<div>
-						<div className='text-body-secondary setting-toggle-label mb-1'>
-							{i18n.t('setup.standbyTab')}
-						</div>
-						<select
-							className='form-select form-select-sm'
-							value={standbyStreamTabId ?? ''}
-							onChange={e => {
-								const val = e.target.value;
-								const num = Number(val);
-								onSetStandbyTab(val && Number.isFinite(num) ? num : null);
-							}}
-							disabled={!prefsLoaded}
-							aria-label={i18n.t('setup.standbyTab')}
-						>
-							<option value=''>{i18n.t('setup.selectTab')}</option>
-							{openTabs.map(openTab => (
-								<option key={openTab.id} value={openTab.id}>
-									{formatTabLabel(openTab)}
-								</option>
-							))}
-						</select>
-					</div>
-				</div>
-			)}
-		</>
-	);
-
-	const demoPage = (
-		<>
-			<div className='d-flex justify-content-between align-items-center'>
-				<label className='text-body-secondary setting-toggle-label' htmlFor='demoToggle'>{i18n.t('setup.demoMode')}</label>
-				<div className='form-check form-switch mb-0'>
-					<input className='form-check-input' type='checkbox' id='demoToggle' checked={demoMode} onChange={onToggleDemo} />
-				</div>
-			</div>
-
-			{demoMode && (
-				<div className='mt-3'>
-					<label className='text-body-secondary setting-toggle-label d-block mb-1' htmlFor='demoSeasonSelect'>{i18n.t('setup.demoSeason')}</label>
-					<select
-						id='demoSeasonSelect'
-						className='form-select form-select-sm'
-						value={demoSeason}
-						onChange={event => onDemoSeasonChange(event.target.value as demoSeason)}
-					>
-						<option value='real'>{i18n.t('setup.demoSeasonReal')}</option>
-						<option value='thanksgiving'>{i18n.t('setup.demoSeasonThanksgiving')}</option>
-						<option value='december'>{i18n.t('setup.demoSeasonDecember')}</option>
-						<option value='christmas'>{i18n.t('setup.demoSeasonChristmas')}</option>
-						<option value='boxingDay'>{i18n.t('setup.demoSeasonBoxingDay')}</option>
-						<option value='julyFourth'>{i18n.t('setup.demoSeasonJulyFourth')}</option>
-					</select>
-					<div className='setting-explainer mt-1'>{i18n.t('setup.demoSeasonExplainer')}</div>
-				</div>
-			)}
-		</>
-	);
-
-	const leaguesPage = (
-		<>
-			{prefs.enabledLeagues.length > 1 && (
-				<>
-					<div className='fw-bold popup-section-label'>
-						<i className='bi bi-arrow-down-up' />
-						{i18n.t('setup.leagueOrderSection')}
-						<SettingTooltipIcon text={i18n.t('setup.leagueOrderExplainer')} />
-					</div>
-					<LeagueOrderList
-						order={prefs.enabledLeagues}
-						leagueLogos={leagueLogos}
-						disabled={!prefsLoaded}
-						onReorder={onReorderLeague}
-						onReset={onResetLeagueOrder}
-					/>
-				</>
-			)}
-			<div className='fw-bold popup-section-label'>
-				<i className='bi bi-trophy' />
-				{i18n.t('setup.groupLeagues')}
-				<SettingTooltipIcon text={i18n.t('setup.leaguesExplainer')} />
-			</div>
-			{(Object.keys(sportTypeOrder) as SportType[])
-				.toSorted((a, b) => sportTypeOrder[a] - sportTypeOrder[b])
-				.map(sportType => {
-					const leagues = leaguesBySportType[sportType];
-					const allSelected = leagues.every(l => prefs.enabledLeagues.includes(l.id));
-					return (
-						<div key={sportType} className='league-toggle-group'>
-							<div className='d-flex align-items-center justify-content-between'>
-								<div className='fw-semibold text-body-secondary setting-toggle-label'>{sportTypeLabels[sportType]}</div>
-								<button
-									type='button'
-									className='btn btn-outline-secondary btn-sm px-2 py-0 small'
-									onClick={() => onToggleSport(sportType, !allSelected)}
-									disabled={!prefsLoaded}
-								>
-									{allSelected ? i18n.t('setup.selectNone') : i18n.t('setup.selectAll')}
-								</button>
-							</div>
-							<div className='league-toggle-grid'>
-								{leagues.map(league => (
-									<div key={league.id} className='league-toggle-row'>
-										<div className='league-toggle-row-top'>
-											<LeagueLogo league={league} logos={leagueLogos} />
-											<div className='form-check form-switch mb-0'>
-												<input
-													className='form-check-input'
-													type='checkbox'
-													id={`league-${league.id}`}
-													checked={prefs.enabledLeagues.includes(league.id)}
-													onChange={() => onToggleLeague(league.id)}
-													disabled={!prefsLoaded}
-												/>
-											</div>
-										</div>
-										<label className='fw-semibold text-body mb-0 league-toggle-label' htmlFor={`league-${league.id}`}>{league.label}</label>
-									</div>
-								))}
-							</div>
-						</div>
-					);
-				})}
-			{noLeaguesSelected && (
-				<div className='setup-no-leagues-warn mt-2 mb-1'>
-					<i className='bi bi-exclamation-circle me-1' />
-					{i18n.t('setup.noLeaguesWarning')}
-				</div>
-			)}
-		</>
-	);
-
-	const pages: Record<settingsGroupId, ReactNode> = {
-		switching: switchingPage,
-		scoring: scoringPage,
-		favorites: favoritesPage,
-		leagues: leaguesPage,
-		display: displayPage,
-		standby: standbyPage,
-		demo: demoPage,
+	const handleToggleMultiview = () => {
+		if (!multiviewOn && !multiviewOnboardingDone) {
+			setShowMultiviewGuide(true);
+			return;
+		}
+		onToggleMultiview();
 	};
+
+	if (showMultiviewGuide) {
+		return (
+			<MultiviewGuide
+				onAllow={() => {
+					onToggleMultiview();
+					onMultiviewOnboardingDone();
+					setShowMultiviewGuide(false);
+				}}
+				onNotNow={() => setShowMultiviewGuide(false)}
+			/>
+		);
+	}
+
+	const finishedTabExplainer = [
+		prefs.finishedTabAction !== 'keep' && i18n.t('setup.finishedTabActiveExplainer'),
+		prefs.finishedTabAction === 'close' && i18n.t('setup.finishedTabCloseExplainer'),
+	].filter(Boolean).join(' ');
+
+	const now = Date.now();
+
+	const pages: Record<settingsGroupId, () => ReactNode> = {
+		switching: () => (
+			<SettingsSwitchingPage
+				prefs={prefs}
+				prefsLoaded={prefsLoaded}
+				demoMode={demoMode}
+				demoSeason={demoSeason}
+				bossShortcut={bossShortcut}
+				onSensitivityChange={onSensitivityChange}
+				onCooldownChange={onCooldownChange}
+				onSwitchDelayChange={onSwitchDelayChange}
+				onToggleContentAwareSwitching={onToggleContentAwareSwitching}
+				onToggleNotifications={onToggleNotifications}
+				onFinishedTabActionChange={onFinishedTabActionChange}
+				onBossDecoyChange={onBossDecoyChange}
+				onToggleDemo={onToggleDemo}
+				onDemoSeasonChange={onDemoSeasonChange}
+				finishedTabExplainer={finishedTabExplainer}
+			/>
+		),
+		scoring: () => (
+			<SettingsScoringIndexPage
+				prefs={prefs}
+				prefsLoaded={prefsLoaded}
+				leagueLogos={leagueLogos}
+				fantasyRoster={fantasyRoster}
+				onScoringModeChange={onScoringModeChange}
+				onLeagueModeChange={onLeagueModeChange}
+				onFantasyBlendChange={onFantasyBlendChange}
+				onToggleSignal={onToggleSignal}
+				onToggleModeSignal={onToggleModeSignal}
+				onPostseasonBoostChange={onPostseasonBoostChange}
+				onFavoriteTeamBonusChange={onFavoriteTeamBonusChange}
+				fantasyInUse={fantasyInUse}
+				openScoringPage={openScoringPage}
+			/>
+		),
+		favorites: () => (
+			<SettingsFavoritesPage
+				prefs={prefs}
+				favoriteTeamIds={favoriteTeamIds}
+				rivalTeamIds={rivalTeamIds}
+				onToggleFavoriteTeam={onToggleFavoriteTeam}
+				onToggleRivalTeam={onToggleRivalTeam}
+			/>
+		),
+		leagues: () => (
+			<SettingsLeaguesPage
+				prefs={prefs}
+				prefsLoaded={prefsLoaded}
+				leagueLogos={leagueLogos}
+				leagueSchedules={leagueSchedules}
+				onToggleSport={onToggleSport}
+				onToggleLeague={onToggleLeague}
+				noLeaguesSelected={noLeaguesSelected}
+				now={now}
+				openCollegeLeague={openCollegeLeague}
+			/>
+		),
+		display: () => (
+			<SettingsDisplayPage
+				prefs={prefs}
+				prefsLoaded={prefsLoaded}
+				leagueLogos={leagueLogos}
+				onToggleShowUpcoming={onToggleShowUpcoming}
+				onUpcomingGamesDaysChange={onUpcomingGamesDaysChange}
+				onToggleKeepFinalGames={onToggleKeepFinalGames}
+				onToggleBetting={onToggleBetting}
+				onToggleProTips={onToggleProTips}
+				onToggleGroupByLeague={onToggleGroupByLeague}
+				onReorderLeague={onReorderLeague}
+				onResetLeagueOrder={onResetLeagueOrder}
+				onThemeChange={onThemeChange}
+				onToggleTemperatureUnit={onToggleTemperatureUnit}
+				onUnlockRomer={onUnlockRomer}
+				onToggleOpenReveal={onToggleOpenReveal}
+				onToggleHolidayDecorations={onToggleHolidayDecorations}
+				onToggleHolidaySnow={onToggleHolidaySnow}
+				onToggleHolidayLights={onToggleHolidayLights}
+				onToggleHolidayLeaves={onToggleHolidayLeaves}
+				onToggleHolidayChristmas={onToggleHolidayChristmas}
+				onToggleHolidayBunting={onToggleHolidayBunting}
+				onToggleHolidayFireworks={onToggleHolidayFireworks}
+			/>
+		),
+		standby: () => (
+			<SettingsStandbyPage
+				prefs={prefs}
+				prefsLoaded={prefsLoaded}
+				standbyStreamTabId={standbyStreamTabId}
+				standbyTabElsewhere={standbyTabElsewhere}
+				openTabs={openTabs}
+				registry={registry}
+				formatTabLabel={formatTabLabel}
+				onStandbyThresholdChange={onStandbyThresholdChange}
+				onSetStandbyTab={onSetStandbyTab}
+				handleToggleStandbyStream={handleToggleStandbyStream}
+			/>
+		),
+		multiview: () => (
+			<SettingsMultiviewPage
+				prefs={prefs}
+				prefsLoaded={prefsLoaded}
+				multiviewOn={multiviewOn}
+				onMultiviewThresholdChange={onMultiviewThresholdChange}
+				onMultiviewGamesChange={onMultiviewGamesChange}
+				onMultiviewMaxBoxesChange={onMultiviewMaxBoxesChange}
+				handleToggleMultiview={handleToggleMultiview}
+			/>
+		),
+		backup: () => (
+			<BackupSyncPage prefs={prefs} fantasyRoster={fantasyRoster} profiles={profiles} profilesBusy={profilesBusy} profileActions={profileActions} />
+		),
+		about: () => <SettingsAboutPage onLeaveReview={onLeaveReview} />,
+	};
+
+	if (page === 'scoring' && scoringPage) {
+		const isRoster = scoringPage === 'roster';
+		return (
+			<div key={`scoring-${scoringPage}`} ref={pageRef} className={`popup-container settings-view${isRoster ? ' d-flex flex-column' : ''}${slide}`}>
+				<button type='button' className='setup-header' onClick={() => setScoringPage(null)}>
+					<i className='bi bi-arrow-left' />
+					{isRoster ? i18n.t('setup.fantasyRoster') : i18n.t('setup.fantasyRules')}
+				</button>
+				<Suspense fallback={pageFallback}>
+					{isRoster ? (
+						<FantasyRosterPage roster={fantasyRoster} onRosterChange={onFantasyRosterChange} />
+					) : (
+						<FantasyScoringPage
+							scoring={prefs.fantasyScoring}
+							initialSport={firstFantasySport(prefs.enabledLeagues)}
+							disabled={!prefsLoaded}
+							onRuleChange={onFantasyRuleChange}
+							onResetSport={onFantasyRulesReset}
+						/>
+					)}
+				</Suspense>
+			</div>
+		);
+	}
+
+	if (page === 'leagues' && collegeLeague) {
+		const league = { ...leagueConfigMap[collegeLeague], id: collegeLeague };
+		return (
+			<div key={`college-${collegeLeague}`} className={`popup-container settings-view${slide}`}>
+				<button type='button' className='setup-header' onClick={() => setCollegeLeague(null)}>
+					<i className='bi bi-arrow-left' />
+					{league.label}
+				</button>
+				<CollegeFilterPage
+					league={league}
+					leagueLogos={leagueLogos}
+					filter={resolveCollegeFilter(prefs.collegeFilters, collegeLeague)}
+					disabled={!prefsLoaded}
+					onChange={filter => onCollegeFilterChange(collegeLeague, filter)}
+				/>
+			</div>
+		);
+	}
 
 	if (page) {
 		const group = settingsGroups.find(candidate => candidate.id === page);
-		// Every other page is short enough to scroll as one block. The team picker is the only one
-		// that has to keep its own search box in view, so it takes the column and scrolls inside it.
 		const scrollsWithin = page === 'favorites';
 		return (
-			<div className={`popup-container${scrollsWithin ? ' d-flex flex-column' : ''}`}>
-				<button className='setup-header' onClick={() => setPage(null)}>
+			<div key={page} ref={pageRef} className={`popup-container settings-view${scrollsWithin ? ' d-flex flex-column' : ''}${slide}`}>
+				<button type='button' className='setup-header' onClick={() => setPage(null)}>
 					<i className='bi bi-arrow-left' />
-					{group ? i18n.t(group.labelKey) : i18n.t('setup.header')}
+					{group ? translate(group.labelKey) : i18n.t('setup.header')}
 				</button>
-				{group && <div className='settings-page-lede'>{i18n.t(group.descriptionKey)}</div>}
-				{pages[page]}
+				{pages[page]()}
 			</div>
 		);
 	}
 
 	return (
-		<div className='popup-container'>
-			<button className='setup-header' onClick={onClose}>
+		<div key='index' className={`popup-container settings-view${slide}`}>
+			<button type='button' className='setup-header' onClick={onClose}>
 				<i className='bi bi-arrow-left' />
 				{i18n.t('setup.header')}
 			</button>
 
-			<div className='settings-search'>
-				<i className='bi bi-search settings-search-icon' aria-hidden='true' />
+			<label className='form-control form-control-sm form-adorn settings-search'>
+				<span className='form-adorn-icon' aria-hidden='true'><i className='bi bi-search' /></span>
 				<input
 					type='search'
 					id='settingsSearch'
-					className='form-control form-control-sm settings-search-input'
+					className='form-ghost settings-search-input'
 					value={query}
 					onChange={e => setQuery(e.target.value)}
 					placeholder={i18n.t('setup.searchPlaceholder')}
 					aria-label={i18n.t('setup.searchPlaceholder')}
 					autoComplete='off'
 				/>
-			</div>
+			</label>
 
 			{query.trim() ? (
 				results.length > 0 ? (
@@ -557,7 +465,7 @@ const setupView = ({
 								key={`${result.group.id}-${String(result.labelKey)}`}
 								type='button'
 								className='settings-index-row'
-								onClick={() => openGroup(result.group.id)}
+								onClick={() => openGroup(result.group.id, result.controlId)}
 								aria-label={`${result.label}, ${result.sublabel}`}
 							>
 								<span className='settings-index-text'>
@@ -573,7 +481,7 @@ const setupView = ({
 				)
 			) : (
 				<div className='settings-index'>
-					{settingsGroups.map(group => (
+					{settingsGroups.filter(group => !hiddenGroups.has(group.id)).map(group => (
 						<button
 							key={group.id}
 							type='button'
@@ -583,11 +491,14 @@ const setupView = ({
 						>
 							<i className={`bi bi-${group.icon} settings-index-icon`} aria-hidden='true' />
 							<span className='settings-index-text'>
-								<span className='settings-index-name'>{i18n.t(group.labelKey)}</span>
-								<span className='settings-index-desc'>{i18n.t(group.descriptionKey)}</span>
+								<span className='settings-index-name'>{translate(group.labelKey)}</span>
+								<span className='settings-index-desc'>{translate(group.descriptionKey)}</span>
 							</span>
 							{group.id === 'leagues' && noLeaguesSelected && (
-								<i className='bi bi-exclamation-circle settings-index-warn' title={i18n.t('setup.noLeaguesWarning')} />
+								<>
+									<i className='bi bi-exclamation-circle settings-index-warn' title={i18n.t('setup.noLeaguesWarning')} aria-hidden='true' />
+									<span className='visually-hidden'>{i18n.t('setup.noLeaguesWarning')}</span>
+								</>
 							)}
 							<i className='bi bi-chevron-right settings-index-caret' aria-hidden='true' />
 						</button>

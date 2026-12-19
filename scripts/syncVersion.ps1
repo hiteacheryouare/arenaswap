@@ -39,12 +39,10 @@ if (-not (Test-Path $readme)) {
 if (Test-Path $readme) {
 	$rootPackagePath = Join-Path $root 'package.json'
 	$extensionPackagePath = Join-Path $root 'apps/extension/package.json'
-	$docsPackagePath = Join-Path $root 'apps/docs/package.json'
 	$tsconfigPath = Join-Path $root 'tsconfig.base.json'
 
 	$rootPackage = Get-Content $rootPackagePath -Raw | ConvertFrom-Json
 	$extensionPackage = Get-Content $extensionPackagePath -Raw | ConvertFrom-Json
-	$docsPackage = Get-Content $docsPackagePath -Raw | ConvertFrom-Json
 	$tsconfig = Get-Content $tsconfigPath -Raw | ConvertFrom-Json
 
 	$getDependencyVersion = {
@@ -97,9 +95,6 @@ if (Test-Path $readme) {
 		TypeScript = (& $majorVersion (& $getDependencyVersion $rootPackage 'typescript'))
 		JavaScript = [string]$tsconfig.compilerOptions.target
 		WXT = (& $majorMinorVersion (& $getDependencyVersion $extensionPackage 'wxt'))
-		# Tailwind is a docs-site dependency, not an extension one. Reading it off the
-		# extension package silently returned '' and froze the badge instead of failing.
-		TailwindCSS = (& $majorVersion (& $getDependencyVersion $docsPackage 'tailwindcss'))
 		Bootstrap = (& $majorVersion (& $getDependencyVersion $extensionPackage 'bootstrap'))
 		Turborepo = (& $majorVersion (& $getDependencyVersion $rootPackage 'turbo'))
 		npm = $npmVersion
@@ -111,7 +106,6 @@ if (Test-Path $readme) {
 		@{ Pattern = '(badge/TypeScript-)[^-]+(-3178C6\?logo=typescript&logoColor=white\))'; Value = $badgeValues.TypeScript },
 		@{ Pattern = '(badge/JavaScript-)[^-]+(-F7DF1E\?logo=javascript&logoColor=black\))'; Value = $badgeValues.JavaScript },
 		@{ Pattern = '(badge/WXT-)[^-]+(-FF6B35\?logo=googlechrome&logoColor=white\))'; Value = $badgeValues.WXT },
-		@{ Pattern = '(badge/TailwindCSS-)[^-]+(-06B6D4\?logo=tailwindcss&logoColor=white\))'; Value = $badgeValues.TailwindCSS },
 		@{ Pattern = '(badge/Bootstrap-)[^-]+(-7952B3\?logo=bootstrap&logoColor=white\))'; Value = $badgeValues.Bootstrap },
 		@{ Pattern = '(badge/Turborepo-)[^-]+(-EF4444\?logo=turborepo&logoColor=white\))'; Value = $badgeValues.Turborepo },
 		@{ Pattern = '(badge/npm-)[^-]+(-CB3837\?logo=npm&logoColor=white\))'; Value = $badgeValues.npm },
@@ -122,7 +116,7 @@ if (Test-Path $readme) {
 	$readmeUpdated = $false
 
 	# A dependency that moved packages resolves to '' here. Say so rather than leaving a
-	# stale badge behind, which is how the TailwindCSS badge quietly froze.
+	# stale badge behind.
 	foreach ($entry in $badgeValues.GetEnumerator()) {
 		if ([string]::IsNullOrWhiteSpace([string]$entry.Value)) {
 			Write-Warning "  no version resolved for the $($entry.Key) badge; leaving it unchanged"

@@ -72,7 +72,6 @@ const majorMinorVersion = (value) => {
 
 const rootPackage = readJson(path.join(root, 'package.json'));
 const extensionPackage = readJson(path.join(root, 'apps/extension/package.json'));
-const docsPackage = readJson(path.join(root, 'apps/docs/package.json'));
 const tsconfig = readJson(path.join(root, 'tsconfig.base.json'));
 const npmVersion = (rootPackage.packageManager || '').match(/^npm@(\d+)/)?.[1] || '';
 const esTarget = tsconfig.compilerOptions?.target || '';
@@ -82,9 +81,6 @@ const nextBadgeValues = {
 	TypeScript: majorVersion(getDependencyVersion(rootPackage, 'typescript')),
 	JavaScript: esTarget,
 	WXT: majorMinorVersion(getDependencyVersion(extensionPackage, 'wxt')),
-	// Tailwind is a docs-site dependency, not an extension one. Reading it off the extension
-	// package silently returned '' and froze the badge instead of failing.
-	TailwindCSS: majorVersion(getDependencyVersion(docsPackage, 'tailwindcss')),
 	Bootstrap: majorVersion(getDependencyVersion(extensionPackage, 'bootstrap')),
 	Turborepo: majorVersion(getDependencyVersion(rootPackage, 'turbo')),
 	npm: npmVersion,
@@ -96,7 +92,6 @@ const replacements = [
 	{ pattern: /(badge\/TypeScript-)[^-]+(-3178C6\?logo=typescript&logoColor=white\))/g, value: nextBadgeValues.TypeScript },
 	{ pattern: /(badge\/JavaScript-)[^-]+(-F7DF1E\?logo=javascript&logoColor=black\))/g, value: nextBadgeValues.JavaScript },
 	{ pattern: /(badge\/WXT-)[^-]+(-FF6B35\?logo=googlechrome&logoColor=white\))/g, value: nextBadgeValues.WXT },
-	{ pattern: /(badge\/TailwindCSS-)[^-]+(-06B6D4\?logo=tailwindcss&logoColor=white\))/g, value: nextBadgeValues.TailwindCSS },
 	{ pattern: /(badge\/Bootstrap-)[^-]+(-7952B3\?logo=bootstrap&logoColor=white\))/g, value: nextBadgeValues.Bootstrap },
 	{ pattern: /(badge\/Turborepo-)[^-]+(-EF4444\?logo=turborepo&logoColor=white\))/g, value: nextBadgeValues.Turborepo },
 	{ pattern: /(badge\/npm-)[^-]+(-CB3837\?logo=npm&logoColor=white\))/g, value: nextBadgeValues.npm },
@@ -107,7 +102,7 @@ let content = fs.readFileSync(readmePath, 'utf8');
 let readmeUpdated = false;
 
 // A dependency that moved packages resolves to '' here. Say so rather than leaving a stale badge
-// behind, which is how the TailwindCSS badge quietly froze.
+// behind.
 for (const [name, value] of Object.entries(nextBadgeValues)) {
 	if (!value) {
 		console.warn(`  warning: no version resolved for the ${name} badge; leaving it unchanged`);

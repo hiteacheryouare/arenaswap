@@ -1,0 +1,52 @@
+---
+sourceHash: '4e37bdc9bf89'
+title: So legst du in ArenaSwap Lieblingsteams fest
+description: Markiere deine Teams mit einem Stern, und ihre Spiele bekommen Rückenwind Richtung Bildschirm und einen Platz ganz oben in der Liste. Alle anderen Spiele bleiben, wo sie waren.
+section: extension
+order: 4
+navLabel: Lieblingsteams
+faq:
+  - q: Blendet ein Stern bei einem Lieblingsteam andere Spiele aus?
+    a: Nein. Jedes Spiel erscheint weiterhin. Die Spiele deiner Teams stehen nur oben in der Liste und gewinnen mehr Wechsel.
+  - q: Was passiert, wenn beide Teams eines Spiels meine Lieblinge sind?
+    a: Das Spiel bekommt den Bonus doppelt, einmal pro Team.
+  - q: Warum hat das Spiel meines Teams meinen Tab nicht gewechselt?
+    a: Ein unterbrochenes Spiel, etwa in der Halbzeit, in einer Drittelpause oder bei einer Verzögerung, bekommt null Punkte, bis wieder gespielt wird. Ein Stern kann ihm dann keinen Wechsel verschaffen. Es bleibt oben in der Liste.
+  - q: Bewirken Rivalen etwas außerhalb von Kantersiege?
+    a: Nein. In Klassisch und Fantasy werden die Spiele eines Rivalen wie jedes andere Spiel bewertet.
+---
+
+import Demo from '../../../../components/docs/demo.astro';
+
+Markiere ein Team mit einem Stern, und ArenaSwap hält mehr auf seine Spiele. Knappe Spiele schlagen weiterhin Kantersiege, aber wenn zwei Spiele ungefähr gleich gut sind, entscheidet dein Team.
+
+## Team markieren
+
+Teams kannst du schon bei der Einrichtung markieren, unter **Wähle deine Teams**. Danach setzt oder entfernst du Sterne an einer dieser Stellen:
+
+- Der Stern neben dem Teamnamen auf einer Spielkarte.
+- Der Stern neben dem Wappen eines Teams im Detailbildschirm eines kommenden Spiels.
+- Die Einstellungen unter **Lieblingsteams**, wo du alle Teams deiner Ligen durchsuchen kannst.
+
+<Demo name='live-card' favorite />
+
+## Was ein Stern bewirkt
+
+Die Spiele deiner Teams bekommen Extrapunkte dafür, dass ArenaSwap zu ihnen wechselt. Sind beide Teams eines Spiels markiert, gibt es die Extrapunkte doppelt.
+
+Außerdem stehen die Spiele deiner Teams oben in der Liste, über Spielen, die spannender sind, aber niemandem gehören, dem du folgst. Ist **Spiele nach Liga gruppieren** an, stehen sie stattdessen oben in ihrer Liga.
+
+Wie groß der Schub ausfällt, stellst du in den Einstellungen unter Bewertung mit **Lieblingsteam-Boost** ein. Er startet bei 12 Punkten. Der Boost zählt nicht zur Standby-Grenze, deshalb muss das Spiel eines Lieblingsteams von allein spannend sein, damit du nicht auf Standby landest.
+
+## Rivalen festlegen
+
+Manche Teams schaust du, um sie gewinnen zu sehen. Bei anderen willst du sie verlieren sehen. Öffne in den Einstellungen unter **Lieblingsteams** den Tab **Rivalen** und tippe auf jedes Team, das du nicht ausstehen kannst.
+
+Rivalen zählen im [Bewertungsmodus](/arenaswap/docs/extension/scoring-modes/) Kantersiege. Dort steht ein Spiel, in dem ein Rivale mit mehr als zwei Scores zurückliegt, über allen anderen Spielen. ArenaSwap wechselt dorthin wie zu jedem anderen Spiel, sobald es deinen Abstand bei **Wechselempfindlichkeit** überschreitet. Ein Spiel, das ein Rivale gewinnt, sinkt tiefer, je größer sein Vorsprung ist.
+
+Ein Team kann Favorit oder Rivale sein, nicht beides. Wählst du es in der anderen Liste, wandert es dorthin.
+
+## Verwandt
+
+- [Mehrere Spiele gleichzeitig schauen](/arenaswap/docs/extension/watching-multiple-games/) erklärt, wie die Spieleliste aufgebaut ist.
+- [Die ArenaSwap-Einstellungen im Überblick](/arenaswap/docs/extension/settings/) nennt den Bereich für den Lieblingsteam-Boost.

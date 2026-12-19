@@ -1,0 +1,51 @@
+---
+title: How to set favorite teams in ArenaSwap
+description: Star your teams and their games get a boost toward your screen and a spot at the top of the list. Every other game stays right where it was.
+section: extension
+order: 4
+navLabel: Favorite teams
+faq:
+  - q: Does starring a favorite team hide other games?
+    a: No. Every game still shows up. Your teams' games just sit at the top of the list and win more switches.
+  - q: What happens if both teams in a game are my favorites?
+    a: The game gets the bonus twice, once for each team.
+  - q: Why didn't my team's game switch my tab?
+    a: A game that's paused, like halftime, an intermission, or a delay, scores zero until play picks back up, so a star can't win it a switch. It stays at the top of the list.
+  - q: Do rivals do anything outside Blowouts?
+    a: No. In Classic and Fantasy, a rival's games are scored like any other game.
+---
+
+import Demo from '../../../components/docs/demo.astro';
+
+Star a team and ArenaSwap leans toward its games. Close games still beat blowouts, but when two games are about equally good, your team gets the call.
+
+## Star a team
+
+You can star teams while setting up, on **Pick Your Teams**. After that, star or unstar from any of these:
+
+- The star next to a team's name on a game card.
+- The star next to a team's crest on an upcoming game's detail screen.
+- Settings, under **Favorite Teams**, where you can search every team in your leagues.
+
+<Demo name='live-card' favorite />
+
+## What a star does
+
+Your teams' games get extra points toward being the one ArenaSwap switches to. If both teams in a game are starred, it gets the extra points twice.
+
+Your teams' games also sit at the top of the list, above games that are more exciting but belong to nobody you follow. With **Group games by league** on, they sit at the top of their league instead.
+
+To change how big the bump is, adjust **Favorite team boost** under Scoring in Settings. It starts at 12 points. The boost doesn't count toward the Standby line, so a favorite's game has to be exciting on its own to keep you off standby.
+
+## Pick your rivals
+
+Some teams you watch to see win. Others, you watch to see lose. In Settings under **Favorite Teams**, open the **Rivals** tab and tap any team you can't stand.
+
+Rivals count in the Blowouts [scoring mode](/arenaswap/docs/extension/scoring-modes/). There, a game where a rival is down by more than two scores goes above every other game. ArenaSwap switches to it the way it switches to any game, once it clears your Sensitivity gap. A game a rival is winning drops further the bigger its lead.
+
+A team can be a favorite or a rival, not both. Picking one on the other list moves it over.
+
+## Related
+
+- [How to watch multiple games at once](/arenaswap/docs/extension/watching-multiple-games/) covers how the game list is laid out.
+- [ArenaSwap settings reference](/arenaswap/docs/extension/settings/) has the range for the favorite team boost.

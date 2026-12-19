@@ -1,38 +1,79 @@
 {
 	"meta": {
-		"homeTitle": "ArenaSwap — 不再错过精彩瞬间。",
+		"homeTitle": "ArenaSwap：自动切换到最精彩的直播比赛",
 		"homeDescription": "ArenaSwap 会监控 {leagues} 个联赛的所有直播比赛，并自动将您的浏览器标签页切换到最精彩的比赛。免费，无需账户，无追踪。",
-		"faqTitle": "常见问题 — ArenaSwap",
+		"faqTitle": "常见问题 | ArenaSwap",
 		"faqDescription": "了解 ArenaSwap 如何切换标签页、支持哪些联赛和流媒体服务、PowerScore 衡量什么，以及它如何处理您的数据。",
-		"powerscoreTitle": "PowerScore 包 — ArenaSwap",
+		"aboutTitle": "关于 | ArenaSwap",
+		"aboutDescription": "我们为什么做 ArenaSwap、我们相信什么，以及接下来要去哪儿。免费，无需账户，没有广告，出自每场比赛都在用它的球迷之手。",
+		"powerscoreTitle": "PowerScore 包 | ArenaSwap",
 		"powerscoreDescription": "PowerScore 将任何直播比赛转化为 0 到 100 的精彩度评分。从 npm 安装它，了解五个信号的运作方式，并实时观看它为今晚的比赛评分。",
-		"legalTitle": "法律声明 — ArenaSwap",
+		"legalTitle": "法律声明 | ArenaSwap",
 		"legalDescription": "ArenaSwap 的隐私声明、许可信息、素材授权说明和免责声明。",
-		"privacyTitle": "隐私 — ArenaSwap",
+		"privacyTitle": "隐私 | ArenaSwap",
 		"privacyDescription": "ArenaSwap 的隐私声明：扩展程序保留的偏好设置、传输的信息、请求的浏览器权限，以及本网站的处理方式。",
-		"termsTitle": "免责声明 — ArenaSwap",
+		"termsTitle": "免责声明 | ArenaSwap",
 		"termsDescription": "ArenaSwap 不隶属于 ESPN 或任何提及的联赛，其软件不提供任何担保，并依赖于其无法控制的数据。",
-		"creditsTitle": "鸣谢 — ArenaSwap",
+		"creditsTitle": "鸣谢 | ArenaSwap",
 		"creditsDescription": "ArenaSwap 主页所展示比赛素材的授权说明，以及所显示比分、联赛标志和球队徽标的权属信息。",
-		"licensesTitle": "许可 — ArenaSwap",
+		"licensesTitle": "许可 | ArenaSwap",
 		"licensesDescription": "ArenaSwap 依据 ISC 许可分发。此处列出了其所依赖的开源软件与字体，并附有各自的许可协议。",
-		"notFoundTitle": "404 — ArenaSwap",
+		"notFoundTitle": "404 | ArenaSwap",
 		"notFoundDescription": "该页面不在赛程表上。返回 ArenaSwap。",
-		"releaseFeedTitle": "ArenaSwap 更新日志"
+		"releaseFeedTitle": "ArenaSwap 更新日志",
+		"compareTitle": "ArenaSwap 与 Multiview、RedZone 对比 | ArenaSwap",
+		"compareDescription": "把 ArenaSwap 与 YouTube TV Multiview、NFL RedZone、Apple TV 和 DirecTV 多画面，以及手动切换标签页放在一起比较：各自能做什么，又各自强在哪里。"
 	},
 	"nav": {
 		"home": "首页",
+		"about": "关于",
 		"powerscore": "PowerScore",
 		"docs": "文档",
 		"releases": "更新日志",
 		"faq": "常见问题",
 		"legal": "法律声明",
 		"openMenu": "打开菜单",
+		"menu": "菜单",
+		"skipToContent": "跳到主要内容",
 		"language": "语言",
 		"chooseLanguage": "选择语言",
+		"themeLabel": "主题：{mode}",
 		"englishOnly": "此页面仅提供英文版本。",
 		"untranslatedHeading": "此页面尚未翻译。",
 		"untranslatedBody": "文档和更新日志使用英文撰写。本网站的其余部分均提供中文版本。"
+	},
+	"reading": {
+		"docsHeading": "文档。",
+		"docsMetaTitle": "ArenaSwap 文档",
+		"docsMetaDescription": "教您用 ArenaSwap 同时观看多场比赛的指南，以及决定哪场比赛胜出的 PowerScore 软件包的开发者参考。",
+		"docsSectionMetaTitle": "{heading} | ArenaSwap 文档",
+		"docsSectionHeading": "{heading}。",
+		"docsNavLabel": "文档",
+		"docsBeingWritten": "正在撰写中。",
+		"commonQuestions": "常见问题",
+		"nearbyArticles": "相关文章",
+		"releasesHeading": "更新日志。",
+		"releasesMetaTitle": "更新日志 | ArenaSwap",
+		"releasesMetaDescription": "ArenaSwap 每个版本带来了什么，以及这对您意味着什么。",
+		"releasesRss": "通过 RSS 订阅",
+		"releasesEmpty": "暂无发布内容。",
+		"releaseVersion": "版本 {version}",
+		"backToReleases": "返回更新日志",
+		"inThisRelease": "本次更新",
+		"onThisPage": "本页内容",
+		"otherReleases": "其他版本",
+		"sections": {
+			"extension": {
+				"title": "扩展程序",
+				"heading": "使用 ArenaSwap",
+				"description": "安装 ArenaSwap、为比赛分配标签页、调整切换时机，以及 Standby Stream。"
+			},
+			"powerscore": {
+				"title": "PowerScore",
+				"heading": "PowerScore 软件包",
+				"description": "比赛如何评分。五个信号、加成、扣分以及类型。"
+			}
+		}
 	},
 	"install": {
 		"addTo": "添加到 {browser}",
@@ -41,6 +82,7 @@
 	"footer": {
 		"tagline": "由体育迷打造，为体育迷服务。",
 		"product": "产品",
+		"compare": "对比",
 		"documentation": "文档",
 		"powerscorePackage": "PowerScore 包",
 		"releaseNotes": "更新日志",
@@ -54,7 +96,7 @@
 		"firefoxAddons": "Firefox Add-ons",
 		"edgeAddons": "Edge Add-ons",
 		"iscLicense": "ISC License",
-		"disclaimer": "本扩展程序与 ESPN、NFL、NBA、NHL、MLB、MLS 及其追踪的任何其他联赛均无隶属或认可关系。",
+		"disclaimer": "本扩展程序与 NFL、NBA、NHL、MLB、MLS 及其追踪的任何其他联赛均无隶属或认可关系。",
 		"legalNotices": "法律声明",
 		"madeWith": "由 {name} 在费城和波士顿用 ❤️ 打造"
 	},
@@ -70,40 +112,47 @@
 		"hero": {
 			"titleLine1": "不再错过",
 			"titleLine2": "精彩瞬间。",
-			"lede": "ArenaSwap 会监控 {leagues} 个联赛的所有直播比赛，并最快每 6 秒自动将您的浏览器标签页切换到最精彩的比赛。",
+			"lede": "ArenaSwap 会监控 {leagues} 个联赛的所有直播比赛，并最快每 12 秒自动将您的浏览器标签页切换到最精彩的一场。",
 			"teamStrip": "支持 {leagues} 个联赛的每一支球队，也包括您支持的那一支。",
 			"captionSwitched": "ArenaSwap 已将您从 {from} 切换到了 {to}。",
 			"captionWatching": "您正在观看 {game}，这是当前最值得关注的比赛。",
 			"replay": "播放演示",
-			"tabLabel": "标签页 {number}：{host}"
+			"tabLabel": "标签页 {number}：{host}",
+			"browserLabel": "一个打开了三场直播比赛、正在运行 ArenaSwap 的浏览器"
 		},
 		"tabs": {
 			"titleLine1": "只需设置一次。",
 			"titleLine2": "尽览所有比赛。",
-			"copy": "打开您的直播流，将其分配给比赛，然后就可以放心离开了。此后的每一次切换都交给 ArenaSwap 来处理。",
 			"steps": [
 				{
 					"title": "打开您的直播流。",
-					"copy": "在不同的浏览器标签页中打开您想看的比赛。任何能在浏览器中运行的流媒体服务都可与 ArenaSwap 搭配使用。"
+					"copy": "在不同的浏览器标签页中打开您的比赛。只要能在浏览器中播放的直播流都可以。"
 				},
 				{
 					"title": "为每个标签页分配比赛。",
-					"copy": "打开扩展程序，在列表中找到每场比赛，通过一个下拉菜单将其关联到正确的标签页。"
+					"copy": "从列表中选择比赛，用一个下拉菜单把它和对应的标签页关联起来。"
 				},
 				{
 					"title": "最精彩的比赛会主动找到您。",
-					"copy": "ArenaSwap 会为每场直播比赛评分，并自动切换到最精彩的一场。您只需观看即可。"
+					"copy": "放心走开。ArenaSwap 会带您切到最精彩的比赛，并将其余标签页静音。"
 				}
 			]
 		},
 		"charts": {
 			"title": "每一次都能看到原因。",
-			"copy": "五个信号共同构成每一个评分。打开任意一场比赛，都能看到详细的分解，以及 PowerScore 走势、比分历史和分差图表。"
+			"copy": "五个信号汇成每一个 PowerScore。打开任意比赛，即可查看完整明细、变化趋势和分差图表。"
+		},
+		"multiview": {
+			"title": "难以取舍？那就全都看。",
+			"copy": "当您的两场或更多比赛同时精彩起来，Multiview 会把屏幕分给它们。",
+			"browsers": "支持 Chrome 和 Edge。",
+			"label": "Multiview 在同一屏幕上显示四场精彩比赛，最大的一场开着声音。",
+			"soundOn": "声音已开"
 		},
 		"leagues": {
 			"titleLine1": "只要是直播，",
 			"titleLine2": "就都能覆盖。",
-			"copy": "{sports} 项运动，覆盖所有级别的比赛。ArenaSwap 会同时监控这一切。关闭您不看的项目，它就会停止追踪。",
+			"copy": "{sports} 项运动，覆盖所有级别的比赛，从 NBA、英超到奥运会。关闭您不看的项目即可。",
 			"numerals": [
 				"零",
 				"一",
@@ -116,38 +165,97 @@
 				"八",
 				"九",
 				"十"
-			]
+			],
+			"seeAll": "查看全部 {count} 个联赛",
+			"listTitle": "全部 {count} 个联赛",
+			"close": "关闭"
 		},
 		"settings": {
 			"title": "为您量身调校。",
-			"copy": "灵敏度太高？调低一点。喜欢自己的球队，但也想看最精彩的比赛？加一个加成分。要出去买杯啤酒？Standby Stream 会让屏幕上始终有内容。ArenaSwap 会按照您需要的方式运行。",
+			"copy": "决定 ArenaSwap 有多挑剔，剩下的切换交给它。",
 			"items": [
 				{
 					"name": "灵敏度（1–{levels}）",
-					"copy": "ArenaSwap 切换前所需的评分差距大小。"
+					"copy": "分差要多大，ArenaSwap 才会切换。"
 				},
 				{
 					"name": "切换冷却",
-					"copy": "两次切换之间的最短时间，防止标签页快速反复切换。"
+					"copy": "两次切换之间的最短间隔，保证您不会在关键回合中途被切走。"
 				},
 				{
 					"name": "切换延迟",
-					"copy": "切换前的等待时间，适用于您的直播流落后于数据的情况。"
+					"copy": "当您的直播流落后于实时比分时，先等一等再切换。"
 				},
 				{
 					"name": "收藏球队加成",
-					"copy": "为您支持的球队所参加的比赛加分。"
+					"copy": "您收藏的球队参加的任何比赛都会额外加分。"
 				},
 				{
-					"name": "Standby Stream",
-					"copy": "当所有直播比赛都冷场时，ArenaSwap 会让您停留在您选择的备用标签页上。"
+					"name": "比赛加成",
+					"copy": "手动提高任意比赛的 PowerScore，让它留在屏幕上。"
 				},
 				{
-					"name": "比赛加速",
-					"copy": "手动提高某场比赛的 PowerScore，让它在屏幕上停留更久。"
+					"name": "切换通知",
+					"copy": "ArenaSwap 每次为您切换时，弹出一条浏览器通知。"
 				}
 			],
 			"levelOf": "第 {level} 级，共 {levels} 级"
+		},
+		"standby": {
+			"title": "没有精彩比赛？有我们在。",
+			"copy": "把 Standby Stream 指向集锦节目、赛前节目或轮播多场比赛的频道，遇到广告、中场休息和一边倒的比赛时，ArenaSwap 会带您过去，等有比赛打得火热再带您回来。",
+			"browserLabel": "打开了三场比赛和一档集锦节目、并运行着 ArenaSwap 的浏览器",
+			"tabTitle": "集锦",
+			"captionWatching": "您正在观看 {game}。",
+			"captionCommercial": "所有比赛都在播广告。ArenaSwap 已将您从 {game} 切换到 {tab}。",
+			"captionHalftime": "所有比赛都在中场休息。ArenaSwap 已将您从 {game} 切换到 {tab}。",
+			"captionBlowout": "所有比赛都是一边倒。ArenaSwap 已将您从 {game} 切换到 {tab}。",
+			"captionBack": "{game} 打得火热了。ArenaSwap 已将您从 {tab} 切回 {game}。",
+			"ads": {
+				"betting": {
+					"label": "一则吵闹夸张的博彩网站假广告。",
+					"card1": "立即注册！！！",
+					"card2": "MEGA-BONANZA ULTRA",
+					"card3": "免费* 奖金* 全都有*",
+					"fine": "*免费指按月收费。奖金指一张贴纸。全都有不包括任何东西。重力适用之处无效。赔率全凭感觉。你的第一注就是我们的第二注。读到这里，你就欠我们一只山羊。条款以本条款的条款为准。"
+				},
+				"tickets": {
+					"label": "一则假广告：黄牛在体育场外，赛前几分钟举着手写纸板牌。",
+					"card1": "要票吗？",
+					"card2": "真票。大概。",
+					"card3": "5分钟开赛。要涨价。",
+					"fine": "只收现金。不留名。"
+				},
+				"fluid": {
+					"label": "一则重型皮卡转向灯液的假广告。",
+					"card1": "转向灯太慢？",
+					"card2": "TORQUE-ALL HD",
+					"card3": "给大得像心事的皮卡用的转向灯液。",
+					"fine": "重型。非常重。"
+				}
+			}
+		},
+		"free": {
+			"title": "免费。私密。开源。",
+			"items": [
+				{
+					"title": "无需注册。",
+					"copy": "没有账号，无需登录，没有广告。"
+				},
+				{
+					"title": "您的设置只属于您。",
+					"copy": "没有跟踪。您看什么，永远不会离开您的浏览器。"
+				},
+				{
+					"title": "我们没什么可隐瞒的。",
+					"copy": "ArenaSwap 免费且开源。每一行代码都可以{link}查看。"
+				}
+			],
+			"githubLink": "在 GitHub 上"
+		},
+		"closing": {
+			"title": "今晚最精彩的比赛正在等您。",
+			"copy": "添加 ArenaSwap，打开您的直播流，让最精彩的比赛来找您。"
 		}
 	},
 	"faq": {
@@ -155,6 +263,10 @@
 		"lede": "如果这里没有您想了解的内容，{link}",
 		"ledeLink": "请提交一个 issue",
 		"items": [
+			{
+				"q": "等等，你们到底想卖给我什么？",
+				"a": "什么都不卖。ArenaSwap 完全免费，没有广告，也不收集任何数据，所以根本没什么可卖的。我们是一群同时看太多比赛的体育迷，做它只是因为我们希望有这样一个东西。这就是我们全部的商业计划。"
+			},
 			{
 				"q": "ArenaSwap 支持哪些联赛？",
 				"a": "覆盖六项运动的 {leagues} 个联赛。篮球：NBA、WNBA、NCAA Basketball、NCAA Women's Basketball 以及两项奥运会比赛。橄榄球：NFL、NCAA Football 和 UFL。冰球：NHL、NCAA Men's Hockey 以及两项奥运会比赛。棒球和垒球：MLB、NCAA Baseball、NCAA Softball、世界棒球经典赛以及奥运棒球。足球：英超、西甲、德甲、意甲、墨西哥甲级联赛、美国大联盟、美国女足联赛、欧冠、欧联，以及两届 FIFA 世界杯和两项奥运会比赛。"
@@ -165,11 +277,11 @@
 			},
 			{
 				"q": "需要账户或订阅吗？",
-				"a": "不需要。ArenaSwap 完全免费，无需账户，也不收集任何信息。它完全在您的浏览器中运行，读取 ESPN 公开的比分数据。您观看的任何内容都不会被发送到任何地方。"
+				"a": "不需要。ArenaSwap 完全免费，无需账户，也不收集任何信息。它读取公开的比分，并且完全在您的浏览器中运行。您观看的任何内容都不会被发送到任何地方。"
 			},
 			{
 				"q": "它能配合我使用的流媒体服务吗？",
-				"a": "任何能在浏览器标签页中播放的直播流都可以配合使用，因为 ArenaSwap 是通过切换和静音标签页来工作的，而不是与某个服务进行集成。这涵盖了 ESPN+、Peacock、Paramount+、YouTube TV、Hulu Live、Fubo 以及各联赛的免费直播。但它无法帮助原生应用或机顶盒。"
+				"a": "任何能在浏览器标签页中播放的直播流都可以配合使用，因为 ArenaSwap 是通过切换和静音标签页来工作的，而不是与某个服务进行集成。这涵盖了 Peacock、Paramount+、Prime Video、YouTube TV、Hulu Live、Fubo 以及各联赛的免费直播。但它无法帮助原生应用或机顶盒。"
 			},
 			{
 				"q": "PowerScore 是如何运作的？",
@@ -181,13 +293,122 @@
 			},
 			{
 				"q": "如果所有比赛都很无聊会怎样？",
-				"a": "打开 Standby Stream 并选择一个标签页。当您追踪的比赛中没有一场达到阈值时，ArenaSwap 会让您停留在那里，而不是把您留在最不糟糕的那场比赛上。"
+				"a": "打开 Standby Stream 并选择一个标签页。当您追踪的比赛中没有一场达到阈值时，ArenaSwap 会切换过去，而不是把您留在最不糟糕的那场比赛上。"
 			},
 			{
 				"q": "源代码是否公开？",
 				"a": "是的，公开在 GitHub 上，其中包括 PowerScore 算法。该算法也单独发布在 npm 上，因此您即使不使用扩展程序，也可以为比赛评分。"
 			}
 		]
+	},
+	"compare": {
+		"title": "ArenaSwap 与其他方式对比。",
+		"lede": "同时关注多场比赛有几种办法：YouTube TV、Apple TV 和 DirecTV 的多画面功能，NFL RedZone，或者自己在各个直播流之间来回切换。下面是各自擅长什么，包括 ArenaSwap 不是最佳答案的地方。",
+		"tableLabel": "ArenaSwap 与其他观看多场比赛方式的对比",
+		"yes": "是",
+		"no": "否",
+		"products": {
+			"arenaswap": "ArenaSwap",
+			"youtubeTv": "YouTube TV Multiview",
+			"redZone": "NFL RedZone",
+			"appleTv": "Apple TV 多画面",
+			"directv": "DirecTV Multiview",
+			"diy": "自己动手"
+		},
+		"groups": {
+			"watching": {
+				"title": "屏幕上放哪场比赛。",
+				"note": "ArenaSwap 会在 {leagues} 个联赛中替您选好比赛，只要当天有比赛就行。RedZone 靠制作人和主持人做同样的事，这一点我们比不了，但它只覆盖周日下午的 NFL。"
+			},
+			"subscriptions": {
+				"title": "您已经在付的费用。",
+				"note": "其他方案大多只在一个服务或套餐内运作。ArenaSwap 在您已有的直播流之间切换，所以不用再订阅新的。"
+			},
+			"preferences": {
+				"title": "您关心的球队。",
+				"note": "您可以告诉 ArenaSwap 该盯着谁：您的球队、您的宿敌、切换有多积极，以及计入哪些大学联赛级别和联盟。"
+			},
+			"where": {
+				"title": "费用与适用环境。",
+				"note": "ArenaSwap 免费且开源，可在电脑上的 Chrome、Firefox 和 Edge 中运行。如果您用电视观看，其他几个才是为沙发准备的。"
+			}
+		},
+		"rows": {
+			"autoSwitch": "自动切换到最精彩的比赛",
+			"rates": "为每场比赛的精彩程度打分",
+			"sports": "覆盖不止一种运动",
+			"whenever": "有比赛的日子随时可用",
+			"splitScreen": "一个屏幕显示多场比赛",
+			"backup": "没有精彩比赛时的备用直播流",
+			"host": "有真人主持人现场讲解",
+			"existing": "使用您已订阅的服务",
+			"mixServices": "混合来自不同服务的比赛",
+			"noNewSubscription": "无需新订阅",
+			"favorites": "优先您的球队",
+			"rivals": "可选择希望其落败的宿敌",
+			"tuning": "由您设定切换频率",
+			"collegeDivisions": "可选择大学联赛级别和联盟",
+			"free": "免费",
+			"openSource": "开源",
+			"browser": "在电脑浏览器中运行",
+			"tv": "可在电视上使用"
+		},
+		"notes": {
+			"producerPicks": "由制作人挑选",
+			"leagueCount": "{leagues} 个联赛",
+			"nflOnly": "仅限 NFL",
+			"oneSportPerScreen": "每个画面一种运动",
+			"nflSundays": "周日下午的 NFL",
+			"upToEight": "最多 8 个",
+			"upToFour": "最多 4 个",
+			"studioShow": "Big Inning，可选",
+			"ownChannels": "自有频道",
+			"ownGames": "仅限 Apple 的比赛",
+			"suggestions": "推荐比赛",
+			"notAnApp": "不是应用",
+			"appleTvOnly": "Apple TV 4K",
+			"plugIn": "连上你的电脑"
+		}
+	},
+	"about": {
+		"hero": {
+			"title": "最好看的比赛，该主动找到您。",
+			"lede": "ArenaSwap 会盯着您所有联赛的每一场直播比赛，把最精彩的一场送到您面前。"
+		},
+		"problem": {
+			"title": "看多场比赛，不该像上班。",
+			"copy1": "过去，想在网上看一整晚的体育比赛，就得自己动手切换。四个标签页开着，只有一个有声音，手一直按在鼠标上，永远比终场哨声慢一次点击。有些球迷更进一步，搭出了像安防指挥中心一样的多屏装置。",
+			"copy2": "NFL 的美式橄榄球周日，多年来都有专属的频道。网络上却一直没有一个，能覆盖每项运动、每个夜晚。",
+			"demoLabel": "一个浏览器里四场比赛开在四个标签页里。声音在标签页之间跳来跳去，光标总是慢了一步。",
+			"kicker": "所以我们自己做了一个。"
+		},
+		"values": {
+			"title": "我们相信什么。",
+			"smallStuffTitle": "小细节，我们也较真。",
+			"smallStuffCopy": "ArenaSwap 出自一群体育迷之手，他们对那些让比赛更好玩的小事格外执着。您的球队得分了？彩带会以球队的颜色升空。碰上圣诞节比赛？我们把装饰都搬来了。球场下雪了？ArenaSwap 里也在下。设置里还藏着一种比华氏温标更老的温标，纯粹为了好玩。",
+			"smallStuffDemo": "圣诞节决赛的比赛画面，{away} {awayScore}，{home} {homeScore}，花环下为两队各挂了一只圣诞袜。赢家的袜子里塞满糖果，输家的袜子里是煤块。",
+			"funTitle": "体育本该好玩。",
+			"funCopy": "我们不是在拯救生命。我们只是帮您找到更好看的比赛，所以做的时候自己也玩得开心。",
+			"funAnother": "显示另一条加载提示",
+			"watchTitle": "我们自己也在用。",
+			"watchCopy": "每次看比赛，我们都在用 ArenaSwap。要是在我们家沙发上都不够好，就不会拿到您的沙发上。",
+			"freeTitle": "免费，毫无隐瞒。",
+			"freeCopy": "有线电视和流媒体已经够贵了。您最不需要的，就是再订一个专门用来在订阅之间切换的订阅。ArenaSwap 免费，无需账户，没有广告。坦白说，我们也不想知道您看了哪些比赛，哪怕是牛仔队的下一场 NFC 冠军赛，如果它哪天真的出现的话。您的设置只保存在您的浏览器里，每一行代码都公开{link}。",
+			"githubLink": "在 GitHub 上"
+		},
+		"goals": {
+			"title": "我们要去哪儿。",
+			"bestTitle": "在网上看体育比赛的最佳方式。",
+			"bestCopy": "Multiview、Standby Stream 和节目表只是开始。我们希望 ArenaSwap 成为比赛夜您唯一需要开着的东西。",
+			"bestDemo": "Multiview 会把大画面和声音交给最好看的比赛，要是只有这一场值得看，就让它占满整个屏幕。",
+			"sportsTitle": "每项运动，每个夜晚。",
+			"sportsCopy": "目前已覆盖 {leagues} 个联赛。我们会一直添加，直到无论您身处哪个时区，随时都有值得看的比赛。",
+			"everyoneTitle": "属于每一个人。",
+			"everyoneCopy": "ArenaSwap 目前支持 {languages} 种语言，我们还会继续添加，服务世界各地的体育迷。因为体育属于每一个人。",
+			"stakesTitle": "懂得什么才是关键。",
+			"stakesCopy": "PowerScore 已经分得清抢七和系列赛第二场，也知道第八局还没被打破的无安打比赛，比大多数比分胶着的比赛更好看。我们希望它读懂一场比赛之所以重要的每一个理由。"
+		},
+		"closingTitle": "因为体育值得一看。"
 	},
 	"notFound": {
 		"title": "该页面不在赛程表上。",
@@ -217,24 +438,31 @@
 		"privacy": {
 			"title": "隐私。",
 			"updated": "最后更新时间：{date}",
-			"updatedDate": "2026 年 8 月 19 日",
+			"updatedDate": "2026 年 12 月 12 日",
 			"retainsHeading": "扩展程序保留的信息",
-			"retains1": "扩展程序会保留您设置的偏好，包括您关注的联赛、您标记为收藏的球队、您的灵敏度、冷却时间与切换延迟设置、您的 Standby Stream 阈值，以及评分的构成方式。您的浏览器会像保存书签一样保存这些偏好设置，因此在您使用同一浏览器账户登录的其他电脑上，这些设置也可能同样可用。",
-			"retains2": "所有其他信息都属于产生它们的那次浏览会话，并在该会话结束时被丢弃，包括您为特定比赛分配的标签页、您指定为 Standby Stream 的标签页、您对某场比赛所做的任何手动调整，以及用于绘制图表的近期评分历史。",
+			"retains1": "扩展程序会保留您设置的偏好，包括您关注的联赛、您标记为收藏或宿敌的球队、您 Fantasy 阵容中的球员、您选择的掩护页面的地址、当前使用的配置文件的名称，以及您的其余设置，从灵敏度和冷却时间到您的 Standby Stream、Multiview 和显示偏好。您的浏览器会像保存书签一样保存这些偏好设置，因此在您使用同一浏览器账户登录的其他电脑上，这些设置也可能同样可用。",
+			"retainsLocal": "部分信息仅保存在这台电脑上，不会同步：当前使用的配置文件以外的其他配置文件、您在扩展程序的介绍和提示中的进度、演示模式是否开启、球队徽标、联赛标志、联赛赛程、球队颜色和大学联盟列表的副本，以及近期比赛的结束时间。这些信息会一直保留，直到您移除扩展程序。",
+			"retains2": "其他所有信息都属于产生它们的那次浏览会话，并在该会话结束时被丢弃，包括您为特定比赛分配的标签页、您指定为 Standby Stream 的标签页、Multiview 标签页及其中显示的比赛、扩展程序已静音的标签页、您已忽略的标签页建议、您对某场比赛所做的任何手动调整，以及用于绘制图表的近期评分历史。",
+			"retainsExport": "当您导出设置时，扩展程序会将设置写入一个文件，由您的浏览器像保存其他任何下载内容一样保存，并且不会将其发送到其他任何地方。当您之后导入该文件时，其内容仅在这台电脑上读取。",
 			"retains3": "扩展程序不会保留您的姓名、地址、账户、联系方式，或任何其他可用于识别您身份的信息。任何时候都不会向您索取此类信息。",
 			"transmitsHeading": "扩展程序传输的信息",
-			"transmits1": "扩展程序仅与两台均由 ESPN 运营的主机通信，无法访问其他任何主机：",
-			"transmitsHost1": "用于获取比分、赛程、比赛计时、赔率和获胜概率。",
+			"transmits1": "扩展程序与三台均由 ESPN 运营的主机通信，不会向其他任何主机请求信息：",
+			"transmitsHost1": "用于获取比分、赛程、比赛计时、赔率、获胜概率、积分榜、技术统计、球队列表，以及您 Fantasy 阵容的球员搜索。",
 			"transmitsHost2": "用于获取球队徽标和联赛标志。",
+			"transmitsHost3": "用于获取进行中比赛的局势、您 Fantasy 阵容中球员的详细信息，以及大学联盟列表。",
 			"transmits2": "这些都是对 ESPN 公开发布信息的普通请求。因此，ESPN 会收到您的网络地址以及所请求联赛比分板的记录，这与您自己访问其网站时的情况完全相同。扩展程序不会在这些请求中附加任何标识符、账户或个人信息。如果您在设置中停用某个联赛，扩展程序会完全停止请求该联赛的数据。",
 			"permissionsHeading": "浏览器权限",
-			"permissions1": "扩展程序会向您的浏览器请求三项权限，每一项都仅用于所述目的：",
+			"permissions1": "扩展程序会向您的浏览器请求四项权限，每一项都仅用于所述目的。在 Chrome 和 Edge 中，它还持有 Multiview 所需的权限，详见下文：",
 			"permissionTabsName": "标签页。",
-			"permissionTabs": "用于展示您已打开的标签页，以便您为其分配比赛，以及用于切换、静音和取消静音这些标签页。此权限仅传递标签页列表，不涉及其他任何内容。扩展程序的任何部分都不会在您访问的页面内运行。",
+			"permissionTabs": "用于展示您已打开的标签页，以便您为其分配比赛；用于切换、静音和取消静音这些标签页；用于打开和关闭扩展程序自行管理的标签页，例如 Multiview 和您的掩护页面；以及在您提出要求时，用于关闭已结束比赛的标签页。此权限仅传递标签页列表，不涉及其他任何内容。在 Multiview 之外，扩展程序的任何部分都不会在您访问的页面内运行。",
 			"permissionStorageName": "存储。",
 			"permissionStorage": "用于保留上述偏好设置。",
 			"permissionNotificationsName": "通知。",
 			"permissionNotifications": "用于告知您已发生切换。每条通知均由您的浏览器生成和显示，在此过程中不会有任何内容离开您的电脑。",
+			"permissionAlarmsName": "闹钟。",
+			"permissionAlarms": "用于在没有比赛即将开始时，于下一次计划检查的时间唤醒扩展程序。",
+			"multiviewHeading": "Multiview",
+			"multiview1": "Multiview 仅在 Chrome 和 Edge 中提供，在您开启之前保持关闭。为此，扩展程序自安装起就持有另外两项权限，即 Scripting 和 Declarative Net Request，但在 Multiview 开启之前不会使用。开启 Multiview 时，您的浏览器会请您授予扩展程序访问所有网站的权限，同时请您授予 Web Navigation 权限。扩展程序只在其自己的 Multiview 标签页内使用该访问权限：在其中并排打开您分配给比赛的页面，仅针对该标签页内的框架移除会阻止这些页面在框架中显示的指令，并在每个框架内运行一个小脚本，观察其视频是否正在播放，以便将其静音和取消静音。它不会读取这些页面上的其他任何内容，也没有任何内容离开您的电脑。若您拒绝，Multiview 将保持关闭。",
 			"websiteHeading": "关于本网站",
 			"website1": "本网站不设置 Cookie，不使用任何分析工具，也不包含任何形式的追踪，并且由于没有任何需要征得同意的内容，因此也不会请求您的同意。本网站由 GitHub Pages 托管，GitHub 会在其正常托管业务中记录对其服务器发出的请求。字体由本网站自行提供，而非来自任何第三方。",
 			"website2": "本网站有两项功能确实会从您的浏览器与 ESPN 通信：演示界面会向 {host} 请求球队徽标，而{link}会为进行中的比赛评分，因此只要您让它保持打开，就会持续请求实时比分板数据。",
@@ -297,14 +525,21 @@
 		"heroTaglineSuffix": "比分背后的比分。",
 		"heroRestingToken": "",
 		"heroRestingSuffix": "比分背后的比分。",
-		"heroSub": "PowerScore 会将任何直播比赛转化为 0 到 100 的精彩度评分，并随着比赛进程实时更新。这与 ArenaSwap 用来选择您接下来该看哪场比赛的引擎完全相同，并且可以独立安装。",
+		"heroSub": "PowerScore 会按精彩程度为任何直播比赛打出 0 到 100 的分数，并随着比赛进程实时更新。从 npm 安装，就能在您自己的项目里为比赛评分。",
 		"viewOnNpm": "在 npm 上查看",
 		"sourceOnGithub": "GitHub 上的源代码",
-		"installHeading": "一条命令即可安装",
-		"copy": "复制",
-		"copied": "已复制",
-		"signalsHeading": "这个数字由什么构成",
-		"signalsSub": "五个信号叠加构成一个 0 到 {max} 的评分。它们各自的上限之和刻意超过了 {max}，而总分设有上限，因此胶着的比赛会冲得很高，一边倒的比赛则会保持较低。评分越高，代表此刻的看点越多。",
+		"whatHeading": "PowerScore 做什么。",
+		"whatCopy": "它读取一场直播比赛，告诉您现在有多值得看，以及为什么。",
+		"whatReads": "它读取",
+		"whatScore": "比分",
+		"whatScoreValue": "{away} {awayScore}，{home} {homeScore}",
+		"whatClock": "比赛时间",
+		"whatClockValue": "第四节，还剩 {clock}",
+		"whatTrail": "比赛如何走到这一步",
+		"whatGivesBack": "它给出",
+		"whatClose": "ArenaSwap 就是这样为您联赛里的每场直播比赛评分的，最快每 {seconds} 秒一次，并把您的标签页切到分数最高的那场。",
+		"signalsHeading": "这个数字由什么构成。",
+		"signalsSub": "五个信号叠加成 0 到 {max} 的分数。胶着的比赛分数攀升，一边倒的比赛分数偏低。",
 		"signalMax": "最高 {max}",
 		"signals": [
 			{
@@ -328,38 +563,200 @@
 				"copy": "落后一方奋起直追，会推高评分。"
 			}
 		],
-		"liveHeading": "实时 PowerScore",
+		"modesHeading": "由您定义什么叫精彩。",
+		"modesCopy": "在设置里切换模式。",
+		"modesMatchup": "{away} @ {home}",
+		"modesFantasyNote": "您的梦幻阵容里有 {player}。",
+		"boostsHeading": "高光时刻有额外加分。",
+		"boostGroups": [
+			{
+				"sport": "美式橄榄球",
+				"boosts": [
+					{
+						"name": "两分钟进攻",
+						"copy": "比分战平或仅落后一次得分，在半场末段推进。"
+					},
+					{
+						"name": "红区",
+						"copy": "胶着比赛中攻入 20 码线内的一次进攻。第四档分值最高。"
+					}
+				]
+			},
+			{
+				"sport": "棒球和垒球",
+				"boosts": [
+					{
+						"name": "无安打比赛",
+						"copy": "某队从第 6 局起（垒球为第 4 局）仍没有安打。"
+					},
+					{
+						"name": "反超跑者上垒",
+						"copy": "能反超或追平的跑者已经上垒。比赛后段分值更高。"
+					},
+					{
+						"name": "垒上有跑者",
+						"copy": "每有一名跑者上垒就加分，满垒时加得最多。"
+					}
+				]
+			},
+			{
+				"sport": "冰球",
+				"boosts": [
+					{
+						"name": "多打少或撤下门将",
+						"copy": "比赛双方相差不超过两球，或最后 4 分钟撤下门将、空门作战。"
+					}
+				]
+			},
+			{
+				"sport": "足球",
+				"boosts": [
+					{
+						"name": "红牌",
+						"copy": "在比分战平或仅差一球的比赛中，接下来的十分钟。"
+					}
+				]
+			},
+			{
+				"sport": "所有运动",
+				"boosts": [
+					{
+						"name": "爆冷关注",
+						"copy": "赛前不被看好的一方在比赛过半后领先、战平，或落后不超过一个得分回合。"
+					},
+					{
+						"name": "利害关系",
+						"copy": "系列赛生死一线、两支排名球队对决，或赛季末段的争夺。"
+					}
+				]
+			}
+		],
+		"deductionsHeading": "扣分项",
+		"deductions": [
+			{
+				"name": "广告时段",
+				"copy": "比赛处于广告时段时，最多扣 {max}。"
+			},
+			{
+				"name": "胜率",
+				"copy": "最近胜率一直接近五五开或摆动时最多加 {max}，比赛沉寂、一方稳操胜券时最多扣 {max}。"
+			}
+		],
+		"liveHeading": "实时 PowerScore。",
 		"liveLoading": "正在加载实时 PowerScore",
 		"liveError": "目前无法加载实时比赛数据。",
 		"liveNow": "直播中",
-		"machineHeading": "看看它是如何运作的。",
-		"machineSub": "ArenaSwap 会实时为每场直播比赛评分，然后将您的标签页切换到最精彩的那场。它的运作方式如下。",
-		"machineWatch": "监控",
-		"machineWatchCopy": "同时监控您关注的每个联赛的所有直播比赛。",
-		"machineScore": "评分",
-		"machineScoreCopy": "PowerScore 会实时评估每场比赛有多精彩。",
-		"machineSwitch": "切换",
-		"machineSwitchCopy": "您的标签页会自动跳转到最精彩的比赛。",
-		"liveLoadingCopy": "正在获取直播比赛并计算 PowerScore。",
-		"liveEmptyTitle": "目前没有直播比赛",
-		"liveEmptyCopy": "当比赛开始直播时，本区域会自动刷新，并显示所有受支持联赛的实时 PowerScore。",
-		"liveScoreBadge": "PowerScore {score} / 100",
-		"machineAlt": "ArenaSwap 正在监控并为每场直播比赛评分",
-		"machineNowWatching": "正在观看",
-		"machineNowOn": "位于 {service}",
-		"machineCaptions": [
-			"它会监控您关注联赛的每一场直播比赛",
-			"并实时为每一场比赛的精彩程度评分",
-			"打开一场比赛，即可看到确切原因",
-			"随后您的标签页会落在最精彩的比赛上"
+		"liveEmptyTitle": "目前没有直播比赛。",
+		"devHeading": "用在您自己的项目里。",
+		"devCopy": "PowerScore 在 npm 上免费提供。给它比分、比赛时间，以及您的数据源知道的其他信息，它就会返回一个 0 到 100 的数字，并附上原因。",
+		"installTitle": "安装它。",
+		"packageManager": "包管理器",
+		"copy": "复制",
+		"copied": "已复制",
+		"quickTitle": "为一场比赛评分。",
+		"feedTitle": "从比分和比赛时间开始。",
+		"feedCopy": "有这些就足够算出胶着程度和比赛后段。下面每个字段都会多启用一部分评分，没有的字段可以省略。",
+		"feedGive": "传入",
+		"feedOn": "随之启用",
+		"feedRows": [
+			{
+				"give": "比分、比赛时间和节次",
+				"on": "胶着程度和比赛后段"
+			},
+			{
+				"give": "几份比分快照，从最早的开始",
+				"on": "势头、领先变化和逆转"
+			},
+			{
+				"give": "每次轮询的胜率",
+				"on": "±5 的胜率波动"
+			},
+			{
+				"give": "档数、码数、场上位置和球权",
+				"on": "两分钟进攻和红区"
+			},
+			{
+				"give": "跑者、出局数和安打",
+				"on": "垒上有跑者、反超跑者和无安打比赛"
+			},
+			{
+				"give": "多打少和空门",
+				"on": "冰球的得分机会"
+			},
+			{
+				"give": "红牌",
+				"on": "红牌加成"
+			},
+			{
+				"give": "赛前盘口",
+				"on": "爆冷关注"
+			},
+			{
+				"give": "您的梦幻阵容",
+				"on": "梦幻模式"
+			}
 		],
-		"machineSignals": [
-			"胶着程度",
-			"比赛后段压力",
-			"势头",
-			"领先变化",
-			"逆转"
+		"ownFeedTitle": "接入您自己的数据源。",
+		"ownFeedCopy": "它没见过的联赛会套用对应运动的默认值。如果您的联赛节次划分不一样，请在调用时一并传入。",
+		"docsLinks": [
+			{
+				"title": "为您的第一场比赛评分",
+				"copy": "安装后，几行代码就能为一场比赛评分。"
+			},
+			{
+				"title": "用实时数据为比赛评分",
+				"copy": "把您的数据源映射成比赛，并在多次轮询之间保留历史。"
+			},
+			{
+				"title": "API 参考",
+				"copy": "该包导出的每个函数和常量。"
+			}
 		]
+	},
+	"docDemos": {
+		"popup": "ArenaSwap 弹窗按 PowerScore 列出三场直播比赛：波士顿对纽约，剩 2:10 时 100–100 战平（85 分）；费城对匹兹堡，第三节 2–2 战平（76 分）；切尔西在第 78 分钟以 2–1 领先阿森纳（63 分）。",
+		"popupTabs": "ArenaSwap 弹窗按 PowerScore 列出三场直播比赛，每场都标着它所在的标签页：波士顿对纽约，剩 2:10 时 100–100 战平（85 分）；费城对匹兹堡，第三节 2–2 战平（76 分）；切尔西在第 78 分钟以 2–1 领先阿森纳（63 分）。",
+		"liveCard": "一张直播比赛卡片：波士顿凯尔特人对纽约尼克斯，第四节剩 2:10 时 100–100 战平，PowerScore 85（满分 100）。",
+		"liveCardFavorite": "一张直播比赛卡片：波士顿凯尔特人对纽约尼克斯，第四节剩 2:10 时 100–100 战平，PowerScore 85（满分 100），凯尔特人带星标，是收藏球队。",
+		"liveCardTab": "一张直播比赛卡片：波士顿凯尔特人对纽约尼克斯，第四节剩 2:10 时 100–100 战平，PowerScore 85（满分 100），已分配给标签页“Boston at New York”。",
+		"liveCardFavoriteTab": "一张直播比赛卡片：波士顿凯尔特人对纽约尼克斯，第四节剩 2:10 时 100–100 战平，PowerScore 85（满分 100），凯尔特人带星标，是收藏球队，已分配给标签页“Boston at New York”。",
+		"upcomingCard": "一张即将开赛的比赛卡片：堪萨斯城酋长对布法罗比尔，周日 4:25 PM，在 Highmark Stadium。",
+		"finalCard": "一张已结束的比赛卡片：俄亥俄州立 27，密歇根 24，在 Ohio Stadium。",
+		"charts": "比赛详情里的四张图表：PowerScore 随时间的变化、比分随时间的变化、胜率，以及每个信号在 PowerScore 中所占的份额。",
+		"breakdown": "一个“{heading}”：{closeness} 38/42，{lateGame} 31/38，{momentum} 8/38，{leadChanges} 5/18，{comeback} 3/20，信号总计 85。一个 5 分的{gameBoost}把{final}提到 90（满分 100）。{reason}。",
+		"gameBoost": "比赛详情里的“{heading}”字段，设为 {points} 分。",
+		"suggestBanner": "弹窗顶部的“{title}”横幅，带一个“{action}”按钮和一个关闭按钮。",
+		"guide": "晚上 9:40 的节目表：时间轴从晚上 7 点排到午夜，NBA、NHL 和 NCAA 篮球的比赛是一条条横杠，一条线标出当前时间，9:15 到 10:15 之间用阴影标出最佳观赛时段。",
+		"browserTabs": "一个打开了三个比赛标签页的浏览器。Boston at New York 是当前标签页，正在出声；另外两个已静音。",
+		"notification": "一条通知：{title}。{message}",
+		"sliderSensitivity": "“{label}”滑块在默认位置：{value}。",
+		"sliderCooldown": "“{label}”滑块在默认位置：45 秒。",
+		"sliderDelay": "“{label}”滑块在默认位置：{value}。",
+		"toggleOn": "设置里的“{label}”开关，已打开。",
+		"toggleOff": "设置里的“{label}”开关，已关闭。",
+		"modes": "“{section}”选择器已展开，当前选中{classic}，选项有{classic}、{blowouts}、{fantasy}和{custom}。",
+		"multiview": "一个 Multiview 标签页，四场比赛排成 2×2 的网格。左上角的 Boston at New York 有轮廓框，并且有声音。",
+		"standby": "浏览器里开着一个叫“{tab}”的 Standby Stream 标签页，旁边是两个已静音的比赛标签页，弹窗里写着：{line}",
+		"profiles": "设置里的“{section}”列表有两个个人资料，正在使用的是“{current}”，它的菜单展开着，显示“{rename}”和“{export}”，列表下方是“{new}”和“{backup}”按钮。",
+		"backup": "已载入文件的备份标签页：“{addAsNew}”或“{replace}”，以及文件会带来的改动。多一个联赛，收藏球队不变，评分模式从{from}变成{to}。",
+		"bossButton": "老板键快捷键 Alt + Shift + X，以及它打开的诱饵电子表格标签页，比赛标签页已静音。",
+		"notificationNow": "刚刚",
+		"profileWeeknights": "工作日夜晚",
+		"profileFantasySunday": "梦幻周日",
+		"standbyTab": "精彩集锦",
+		"decoyTab": "第三季度预测",
+		"decoyRegion": "地区",
+		"decoyQuarter": "第{quarter}季度",
+		"decoyRegions": [
+			"东北",
+			"中西部",
+			"南部",
+			"西部"
+		]
+	},
+	"docPhotos": {
+		"multiviewFour": "一个 Multiview 标签页，里面有四场大学篮球赛。左边的大框是 Ole Miss at Virginia Tech，并且有声音。右边从上到下是 Duke at Florida、Syracuse at Oklahoma 和 Texas at Louisville。",
+		"multiviewFive": "一个 Multiview 标签页，里面有五场大学篮球赛。左上角的大框是 Wake Forest at LSU，并且有声音。右边是 Ole Miss at Virginia Tech 和 Duke at Florida，下方是 Syracuse at Oklahoma 和 Texas at Louisville。"
 	},
 	"ui": {
 		"gameCard": {
@@ -378,6 +775,17 @@
 			"topOfInning": "上半局",
 			"bottomOfInning": "下半局",
 			"shootout": "点球 {away}–{home}",
+			"periodQuarter": "第{count}节",
+			"periodFirstHalf": "上半场",
+			"periodSecondHalf": "下半场",
+			"period": "第{count}节",
+			"periodInning": "第{count}局",
+			"periodOvertime": "OT",
+			"periodOvertimeNumbered": "{count}OT",
+			"periodExtraTimeFirst": "加1",
+			"periodExtraTimeSecond": "加2",
+			"periodShootout": "点球",
+			"periodHockeyShootout": "SO",
 			"downDistanceAt": "{fieldPosition} {downDistance}"
 		},
 		"field": {
@@ -391,10 +799,10 @@
 			"sectionOtherLiveGames": "直播比赛",
 			"sectionUpNext": "即将开赛",
 			"enableToggleLabel": "启用自动切换",
-			"onStandbyStream": "处于 Standby Stream，等待精彩时刻"
+			"onStandbyStream": "在 Standby Stream 待命，等比赛升温"
 		},
 		"tabAssign": {
-			"placeholder": "— 分配标签页 —"
+			"placeholder": "分配标签页"
 		},
 		"detail": {
 			"chartPowerScoreTitle": "PowerScore 走势",
@@ -404,18 +812,16 @@
 		},
 		"setup": {
 			"groupSwitching": "切换",
-			"groupSwitchingDesc": "ArenaSwap 有多积极把您带到更精彩的比赛。",
 			"groupScoring": "评分",
-			"groupScoringDesc": "哪些信号构成 PowerScore，以及什么能加分。",
 			"groupLeagues": "联赛",
-			"groupLeaguesDesc": "追踪哪些联赛，以及它们的显示顺序。",
 			"groupDisplay": "显示",
-			"groupDisplayDesc": "主界面上显示的内容。",
 			"groupStandby": "Standby Stream",
-			"groupStandbyDesc": "所有比赛都冷场时把您停在哪里。",
 			"groupDemo": "演示模式",
-			"groupDemoDesc": "用虚构的比赛，随时看一次切换是怎么发生的。",
-			"switchNotifications": "切换通知"
+			"switchNotifications": "切换通知",
+			"theme": "主题",
+			"themeLight": "浅色",
+			"themeDark": "深色",
+			"themeSystem": "跟随系统"
 		},
 		"sensitivity": {
 			"label": "切换灵敏度"
@@ -436,7 +842,21 @@
 		"bso": {
 			"balls": "B",
 			"strikes": "S",
-			"outs": "O"
+			"outs": "O",
+			"ballsSpoken": "1个坏球 | $1个坏球",
+			"strikesSpoken": "1个好球 | $1个好球",
+			"outsSpoken": "1人出局 | $1人出局",
+			"countSpoken": "{balls}，{strikes}，{outs}"
+		},
+		"bases": {
+			"empty": "垒上无人",
+			"first": "一垒有人",
+			"second": "二垒有人",
+			"third": "三垒有人",
+			"firstSecond": "一、二垒有人",
+			"firstThird": "一、三垒有人",
+			"secondThird": "二、三垒有人",
+			"loaded": "满垒"
 		}
 	}
 }

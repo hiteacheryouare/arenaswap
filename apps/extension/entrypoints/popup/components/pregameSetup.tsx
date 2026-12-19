@@ -2,7 +2,7 @@ import { i18n } from '#i18n';
 import type { Browser } from 'wxt/browser';
 import type { Game, TabRegistration } from '@arenaswap/core/types';
 import GameBoostInput from './gameBoostInput';
-import TabAssignSelect from './tabAssignSelect';
+import TabAssignSelect, { matchupLabel } from './tabAssignSelect';
 import { startPhraseKey } from './gameStartPhrase';
 
 interface pregameSetupProps {
@@ -13,13 +13,10 @@ interface pregameSetupProps {
 	onSetGameBoost: (gameId: string, boost: number) => void;
 	onRegistryChange: (updated: TabRegistration[]) => void;
 	formatTabLabel: (tab: Browser.tabs.Tab) => string;
-	// Off where there is no tab registry to write to, which leaves the picker with nothing to list.
+	standbyStreamTabId?: number | null;
 	tabAssignEnabled?: boolean;
 }
 
-// Before a game starts there is nothing to report on it, so the screen offers the two things
-// you would actually want to decide in advance: which tab it lands in, and how much it should
-// outrank everything else. Favourites live on the poster, next to the team they apply to.
 const pregameSetup = ({
 	game,
 	currentBoost,
@@ -28,6 +25,7 @@ const pregameSetup = ({
 	onSetGameBoost,
 	onRegistryChange,
 	formatTabLabel,
+	standbyStreamTabId,
 	tabAssignEnabled = true,
 }: pregameSetupProps) => (
 	<div className='gd-setup'>
@@ -38,10 +36,12 @@ const pregameSetup = ({
 				<span className='gd-setup-explainer'>{i18n.t('detail.pregameTabExplainer')}</span>
 				<TabAssignSelect
 					gameId={game.id}
+					matchup={matchupLabel(game)}
 					openTabs={openTabs}
 					registry={registry}
 					onChange={onRegistryChange}
 					formatTabLabel={formatTabLabel}
+					standbyStreamTabId={standbyStreamTabId}
 				/>
 			</div>
 		)}

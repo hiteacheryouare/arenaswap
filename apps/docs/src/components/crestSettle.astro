@@ -1,0 +1,20 @@
+---
+// Quirk: This is a deferred module, so a crest above the fold has usually fired `load` before it
+// runs. And `complete` is true for a broken image too, which is what `naturalWidth` is deciding.
+---
+<script>
+	document.querySelectorAll<HTMLElement>('[data-crest-settle] .crest[data-crest-state="pending"]').forEach(crest => {
+		const image = crest.querySelector('img');
+		if (!image) return;
+
+		const settle = (state: 'loaded' | 'failed') => { crest.dataset.crestState = state; };
+		if (image.complete) {
+			settle(image.naturalWidth > 0 ? 'loaded' : 'failed');
+			return;
+		}
+		image.addEventListener('load', () => settle('loaded'), { once: true });
+		image.addEventListener('error', () => settle('failed'), { once: true });
+	});
+</script>
+
+<noscript><style>[data-crest-settle] .crest { border-radius: var(--crest-logo-radius); background-color: transparent; } [data-crest-settle] .crest > :not(img) { display: none; }</style></noscript>

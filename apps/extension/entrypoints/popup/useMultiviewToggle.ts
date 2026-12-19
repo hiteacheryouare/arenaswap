@@ -1,0 +1,30 @@
+import { useEffect, useMemo, useState } from 'react';
+import { isMultiviewBuild, multiviewPermissions } from '../../utils/multiview';
+
+export default (enabled: boolean, setEnabled: (enabled: boolean) => void) => {
+	const available = useMemo(() => isMultiviewBuild(browser.runtime.getManifest()), []);
+	const [granted, setGranted] = useState(false);
+
+	useEffect(() => {
+		if (!available) return;
+		browser.permissions.contains(multiviewPermissions).then(setGranted).catch(() => setGranted(false));
+	}, [available]);
+
+	const on = available && enabled && granted;
+
+	const toggle = () => {
+		if (on) {
+			setEnabled(false);
+			return;
+		}
+		// Quirk: Asked inside the click, before anything is awaited, or the browser refuses to show the prompt.
+		const request = browser.permissions.request(multiviewPermissions);
+		setEnabled(true);
+		request.then(allowed => {
+			setGranted(allowed);
+			if (!allowed) setEnabled(false);
+		}).catch(() => setEnabled(false));
+	};
+
+	return { available, on, toggle };
+};

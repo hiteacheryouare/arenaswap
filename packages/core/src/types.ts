@@ -8,7 +8,20 @@ import type {
 	ScorerTunables,
 	LeagueConfig,
 	LeagueRunMinutes,
+	BuiltInModeId,
+	FantasySport,
+	ReasonFragment,
+	ScoredBoost,
+	ScoredSignal,
+	BlendResult,
+	RivalryResult,
+	WinProbabilityReading,
 } from 'powerscore';
+import type { PlayBreakSport } from './playBreaks';
+import type { PollMode } from './pollModeTracker';
+import type { CommercialBreakEntry } from './commercialBreaks';
+
+export type ScoringModeChoice = BuiltInModeId | 'custom';
 
 export type SignalName = 'closeness' | 'lateGame' | 'momentum' | 'leadChanges' | 'comeback';
 export type {
@@ -21,52 +34,40 @@ export type {
 	ScorerTunables,
 	LeagueConfig,
 	LeagueRunMinutes,
+	BuiltInModeId,
+	FantasySport,
+	ReasonFragment,
+	ScoredBoost,
+	ScoredSignal,
+	BlendResult,
+	WinProbabilityReading,
 };
 
-// Baseball pitchers and hockey goalies arrive in the same `probables` structure, so this is not
-// named for either one.
 export interface ProbableStarter {
 	name: string;
-	// Present for 97% of pitchers and every goalie sampled. Soccer has almost none, which is why
-	// the UI needs a fallback rather than treating absence as an edge case.
 	headshot?: string;
-	// Assembled from the separate wins and losses stats rather than parsed back out of `line`, so
-	// each number can carry its own label. All 182 upcoming probables sampled had both, plus ERA.
 	winLoss?: string;
 	era?: string;
-	// ESPN's own pre-formatted "(7-7, 5.17)". Rendered unlabelled, and only when the two above are
-	// missing — which no baseball probable sampled was, and every goalie is.
 	line?: string;
-	// Hockey only. ESPN sends no starter status for baseball.
 	status?: 'expected' | 'confirmed';
 }
 
-// The live counterpart to ProbableStarter. That one is deliberately pre-game only, because the
-// categories behind it turn into a box line at first pitch — this is that box line, for the two
-// players the game is currently waiting on.
 export interface AtBatPlayer {
+	id?: string;
 	name: string;
-	// Absent often enough that the panel needs an initials fallback rather than a broken image.
 	headshot?: string;
 	jersey?: string;
-	// A bare string here — "RP", "CF" — unlike the object `leaders` sends under the same name.
 	position?: string;
-	// ESPN's own pre-formatted line: "1.1 IP, 0 ER, H, BB" for a pitcher, "0-2, K" for a batter.
-	// Passed through rather than reassembled, the same way ProbableStarter.line is.
 	summary?: string;
 }
 
-// Only ever set when both sides arrived, so the panel cannot be drawn half-empty. ESPN drops the
-// pair between innings while the rest of the situation survives.
 export interface AtBat {
 	pitcher: AtBatPlayer;
 	batter: AtBatPlayer;
 }
 
 export interface TeamLeader {
-	// ESPN's category name, normalized. The key a label is looked up by, never display text.
 	category: string;
-	// ESPN's own abbreviation, rendered only for a category we have no translation for.
 	fallbackLabel: string;
 	player: string;
 	value: string;
@@ -76,41 +77,65 @@ export interface TeamLeader {
 export interface Team {
 	id: string;
 	name: string;
-	// ESPN's own `team.name`: the nickname alone, without the city or the school. "Titans", not
-	// "Tennessee Titans"; "Nittany Lions", not "Lions", which is why it is carried rather than
-	// sliced off the end of `name`. Painted in the end zones of the football field diagram.
 	nickname?: string;
+	shortName?: string;
 	abbreviation: string;
 	score: number;
-	// Soccer only, once a match reaches a shootout: `score` stays frozen at the 120-minute
-	// scoreline while this decides the tie.
 	shootoutScore?: number;
 	logo?: string;
-	// CSS hex, from the API. `alternateColor` is used when the primary clashes with the opponent.
+	onColorLogos?: TeamOnColorLogos;
 	color?: string;
 	alternateColor?: string;
-	// The overall record, e.g. "76-58". Carried in every status because the detail hero shows it
-	// for live and finished games too.
 	record?: string;
-	// Games at home only, e.g. "1-0". Like `record`, it already counts this game once it is final.
 	homeRecord?: string;
-	// Pre-game only, and only where ESPN sends them. Leaders in particular are pre-game only for
-	// correctness rather than economy: once a game starts, the same categories hold that game's box
-	// line ("1-4, HR, 4 RBI") instead of a season total.
+	conferenceRecord?: string;
 	probableStarter?: ProbableStarter;
 	leaders?: TeamLeader[];
-	// Poll position, 1–25. Undefined for an unranked team and for every league without a poll —
-	// ESPN sends 99 in both cases, which is filtered out on the way in rather than rendered.
 	rank?: number;
-	// Timeouts left. Live games only, and only in the sports that send them, which among the
-	// leagues we ship is the two gridiron ones.
+	conferenceId?: string;
 	timeouts?: number;
+	hits?: number;
+	errors?: number;
+}
+
+export interface SeriesState {
+	kind: 'playoff' | 'season';
+	homeWins: number;
+	awayWins: number;
+	bestOf: number;
+}
+
+export interface RedCardEvent {
+	teamId: string;
+	minute: number;
+	addedMinutes?: number;
+	player?: string;
+}
+
+export interface GoalEvent {
+	teamId: string;
+	minute: number;
+	addedMinutes?: number;
+	player?: string;
+	ownGoal?: boolean;
+	penalty?: boolean;
+}
+
+export interface BroadcastLogo {
+	logo?: string;
+	darkLogo?: string;
+}
+
+export interface GameConference {
+	id: string;
+	shortName: string;
+	crestSlug?: string;
 }
 
 export interface GameCondition {
-	// °F, as reported by ESPN.
 	temperatureF: number;
 	conditionLabel: string;
+	conditionCode?: number;
 }
 
 export interface GameOddsProvider {
@@ -119,12 +144,26 @@ export interface GameOddsProvider {
 	darkLogoUrl?: string;
 }
 
+export interface GameOddsQuote {
+	line?: string;
+	price?: string;
+}
+
+export interface GameOddsSide {
+	spread?: GameOddsQuote;
+	moneyline?: string;
+}
+
 export interface GameOdds {
 	details?: string;
 	overUnder?: number;
 	provider?: GameOddsProvider;
+	away?: GameOddsSide;
+	home?: GameOddsSide;
+	over?: GameOddsQuote;
+	under?: GameOddsQuote;
+	draw?: string;
 }
-
 
 export interface Game {
 	id: string;
@@ -133,107 +172,99 @@ export interface Game {
 	homeTeam: Team;
 	awayTeam: Team;
 	venueName?: string;
-	// Already comma-joined for display, e.g. 'Inglewood, CA' or 'London, England'.
 	venueLocation?: string;
-	// Only ever set on a final game: ESPN sends the key on every state and fills it in at the same
-	// moment it flips the status, so a scheduled or live game arrives at 0 and is dropped here.
 	attendance?: number;
-	// Whatever ESPN puts after the slash in `Final/3OT`, `Final/10` or `Final/SO` — taken from its
-	// own label rather than derived from the period, which is the only way `SO` is ever produced.
-	// Undefined on a game that ended in regulation, and on every game that has not ended.
 	finalPeriodSuffix?: string;
 	period: number;
 	clockSeconds: number;
+	clockStoppageMinutes?: number;
+	clockTenths?: number;
 	status: 'pre' | 'in' | 'post';
 	startTime?: string;
 	broadcasts?: string[];
 	odds?: GameOdds;
 	intermission?: boolean;
-	// Top of inning = true, bottom = false.
 	topOfInning?: boolean;
+	inningEnded?: boolean;
+	inningBreak?: boolean;
 	baseRunners?: { first: boolean; second: boolean; third: boolean };
 	bso?: { balls: number; strikes: number; outs: number };
-	// Inning sports only. Dropped between innings, which is what makes the panel come and go.
 	atBat?: AtBat;
-	// The play that just happened, as ESPN describes it. Live games only, and absent in soccer,
-	// which sends no situation at all. Newlines are meaningful — a penalty is two sentences — so
-	// this is rendered with `white-space: pre-line` rather than collapsed.
+	dueUp?: AtBatPlayer[];
 	lastPlay?: string;
-	// ESPN's own summary of the drive in progress, e.g. "3 plays, 5 yards, 0:10". Football only.
 	lastPlayDrive?: string;
-	// Whose play it was, as ESPN attributes it — the offense in football, the shooting side in
-	// hockey, the fielding side in baseball. Matches `homeTeam.id` or `awayTeam.id`, and is
-	// undefined when ESPN names a team we do not recognise. Colours the play's accent bar.
+	homeWinProbability?: number;
+	lastPlayId?: string;
+	lastPlayType?: string;
 	lastPlayTeamId?: string;
-	// Football only, from here down. e.g. "3rd & 5".
 	downDistance?: string;
-	// ESPN's "ABBR yardLine" label; joined onto downDistance via gameCard.downDistanceAt.
 	fieldPosition?: string;
 	isRedZone?: boolean;
-	// Weights the red-zone scoring-opportunity boost.
 	down?: number;
 	distance?: number;
 	isGoalToGo?: boolean;
-	// Absolute field coordinate, 0-100: 0 is the home team's own goal line and 100 is the away
-	// team's. So the home offense always drives toward 100 and the away offense toward 0, and the
-	// field diagram reads its direction of travel off `possessionTeamId` alone.
 	yardLine?: number;
-	// Matches `homeTeam.id` or `awayTeam.id`.
 	possessionTeamId?: string;
-	// Where the current drive began, in the same coordinates as `yardLine`.
+	possessionSide?: 'home' | 'away';
 	driveStartYardLine?: number;
 	weather?: GameCondition;
-	// ESPN signals this three different ways — see resolvePostseason in apiClient.ts.
 	isPostseason?: boolean;
-	// Distance from the trophy: 0 the title game, 1 a semifinal, 2 a quarterfinal, 3 anything
-	// earlier. Undefined on a postseason game that deliberately scores nothing — a non-playoff
-	// bowl, the Pro Bowl, a secondary tournament's early round — as well as on every game that is
-	// not postseason at all. See gradePostseason in postseasonRound.ts.
 	postseasonRound?: 0 | 1 | 2 | 3;
-	// ESPN's own name for the round, trimmed of the prefix that repeats the league and otherwise
-	// untouched, sponsors included. Passed through untranslated like the venue and broadcast names
-	// beside it. Present on games that score nothing, because a bowl's name is worth showing even
-	// when the game is not.
 	postseasonLabel?: string;
-	// An exhibition before the regular season: NBA and NHL preseason, NFL preseason, MLB spring
-	// training. Read off `season.slug` alone, see resolvePreseason in apiClient.ts.
 	isPreseason?: boolean;
 	delayed?: boolean;
 	delayDescription?: string;
+	delayKind?: 'rain' | 'weather' | 'other';
+	disruption?: 'postponed' | 'suspended' | 'forfeit' | 'canceled' | 'abandoned';
+	postponedReason?: 'rain' | 'weather' | 'airQuality' | 'travel';
+	makeupDate?: string;
+	forfeitWinnerId?: string;
+	doubleheaderGame?: 1 | 2;
+	isMakeup?: boolean;
+	collegeGroups?: string[];
+	collegeTitleRound?: boolean;
+	collegeSeeded?: boolean;
+	series?: SeriesState;
+	redCardEvents?: RedCardEvent[];
+	goalEvents?: GoalEvent[];
+	broadcastLogos?: Record<string, BroadcastLogo>;
+	neutralSite?: boolean;
+	conference?: GameConference;
 }
 
-// What becomes of a registered tab once its game is over. 'keep' is what ArenaSwap has always
-// done. 'free' drops the registration and hands the tab back unmuted; 'close' shuts it.
 export type FinishedTabAction = 'keep' | 'free' | 'close';
+
+export type ThemePreference = 'dark' | 'light' | 'system';
+export type ResolvedTheme = Exclude<ThemePreference, 'system'>;
 
 export interface UserPreferences {
 	sensitivity: 1 | 2 | 3 | 4 | 5 | 6 | 7;
 	cooldownSeconds: number;
 	switchDelaySeconds: number;
+	contentAwareSwitching: boolean;
 	enabled: boolean;
 	enabledLeagues: LeagueId[];
-	// Stored as `${league}:${teamId}`, e.g. `nba:20`.
 	favoriteTeamIds: string[];
 	favoriteTeamBonusPoints: number;
+	rivalTeamIds: string[];
 	showUpcomingGames: boolean;
-	// Keeps a finished game reachable for finalRetentionMs after it wrapped instead of discarding
-	// it the instant ESPN reports it final.
+	groupByLeague: boolean;
 	keepFinalGames: boolean;
 	finishedTabAction: FinishedTabAction;
 	proTipsEnabled: boolean;
 	notificationsEnabled: boolean;
+	bossDecoyUrl: string;
 	standbyStreamEnabled: boolean;
-	// Switch to standby once every registered game falls below this.
 	standbyStreamThreshold: number;
+	multiviewEnabled: boolean;
+	multiviewThreshold: number;
+	multiviewGames: 'hot' | 'all';
+	multiviewMaxBoxes: number;
 	bettingEnabled: boolean;
 	temperatureUnit: 'F' | 'C' | 'Ro';
-	// Rømer is not offered by the settings list, so the toggle needs to know whether this user
-	// has found it before it will cycle through a third unit.
 	romerUnlocked: boolean;
-	// The matchup poster every card arrives as when the popup opens. Off means the list is simply
-	// there, the way it was before the graphic existed.
 	openRevealEnabled: boolean;
-	// Seasonal decoration on the game detail screen. The parent gates the rest.
+	theme: ThemePreference;
 	holidayDecorationsEnabled: boolean;
 	holidaySnowEnabled: boolean;
 	holidayLightsEnabled: boolean;
@@ -242,10 +273,42 @@ export interface UserPreferences {
 	holidayBuntingEnabled: boolean;
 	holidayFireworksEnabled: boolean;
 	postseasonBoostPoints: number;
-	// 1–14.
 	upcomingGamesDays: number;
-	// The remaining signals are renormalized to 0–100.
 	disabledSignals: SignalName[];
+	scoringMode: ScoringModeChoice;
+	leagueModes: Partial<Record<LeagueId, BuiltInModeId>>;
+	modeDisabledSignals: Partial<Record<Exclude<BuiltInModeId, 'classic'>, string[]>>;
+	fantasyBlend: number;
+	fantasyScoring: Partial<Record<FantasySport, Partial<Record<string, number>>>>;
+	collegeFilters: CollegeFilterMap;
+}
+
+export type CollegeLeagueId = Extract<LeagueId, 'ncaaf' | 'ncaab' | 'ncaaw' | 'ncaamh' | 'cbase' | 'csoft'>;
+
+export interface CollegeFilter {
+	divisions: string[];
+	conferences: string[];
+	ranked: boolean;
+	titleRounds: boolean;
+}
+
+export type CollegeFilterMap = Partial<Record<CollegeLeagueId, CollegeFilter>>;
+
+export interface ConferenceEntry {
+	id: string;
+	name: string;
+	shortName: string;
+	divisionKey: string;
+	crestSlug?: string;
+}
+
+export interface ConferenceDirectory {
+	leagueId: CollegeLeagueId;
+	seasonYear: number;
+	conferences: ConferenceEntry[];
+	teamConference: Record<string, string>;
+	teamDivision: Record<string, string>;
+	fetchedAt: number;
 }
 
 export interface TabRegistration {
@@ -255,15 +318,24 @@ export interface TabRegistration {
 
 export type LeagueLogoMap = Partial<Record<LeagueId, string>>;
 
-// ESPN's two monochrome marks for a team. They are drawn as a pair — of 916 teams sampled across
-// six leagues, 453 have both and not one has only one of them — so a team either has this or has
-// nothing, and a team with nothing keeps the tinted disc.
+export interface LeagueSchedule {
+	startsAt?: number;
+	endsAt?: number;
+}
+
+export type LeagueScheduleMap = Partial<Record<LeagueId, LeagueSchedule>>;
+
+export interface TeamOnColorLogos {
+	primary?: string;
+	secondary?: string;
+}
+
 export interface TeamMonoMarks {
 	white?: string;
 	black?: string;
+	onColor?: TeamOnColorLogos;
 }
 
-// Team id to those marks, per league.
 export type TeamMonoLogoMap = Partial<Record<LeagueId, Record<string, TeamMonoMarks>>>;
 export type ScoreHistoryMap = Record<string, ScoreSnapshot[]>;
 
@@ -283,12 +355,36 @@ export interface PowerScoreSnapshot {
 	gameBoost?: number;
 	scoringOpportunityBoost?: number;
 	postseasonBoost?: number;
-	stalled: boolean;
-	stallPenalty?: number;
+	onBreak?: boolean;
+	breakPenalty?: number;
 	reason: string;
+	modeId?: string;
+	signals?: Record<string, number>;
+	boosts?: Record<string, number>;
+	reasons?: ReasonFragment[];
+}
+
+export interface ScoreBreakdown {
+	modeId: string;
+	signals: ScoredSignal[];
+	boosts: ScoredBoost[];
+	reasons: ReasonFragment[];
+	frozen: boolean;
+	scaledSubtotal: number;
+	signalCeiling: number;
+	classicTotal?: number;
+	blend?: BlendResult;
+	rivalry?: RivalryResult;
+}
+
+export interface LiveScore extends PowerScoreResult {
+	breakdown?: ScoreBreakdown;
+	totalWithoutFavorite?: number;
 }
 
 export type PowerScoreHistoryMap = Record<string, PowerScoreSnapshot[]>;
+
+export type LeagueLastGoodAt = Partial<Record<LeagueId, number>>;
 
 export interface BackgroundState {
 	games: Game[];
@@ -299,22 +395,14 @@ export interface BackgroundState {
 	gameBoosts: Record<string, number>;
 	onStandbyStream: boolean;
 	standbyStreamTabId: number | null;
-	// Leagues ESPN refused on the last slate fetch. An empty slate alongside a non-empty list here
-	// is a slate we cannot vouch for, which the popup reports as a failure rather than as no games.
 	slateShedLeagues: LeagueId[];
+	leagueLastGoodAt: LeagueLastGoodAt;
+	stuckSince: Record<string, number>;
+	heldSwitch: { gameId: string; sport: PlayBreakSport } | null;
 }
 
-export interface ScoresUpdatedMessage {
+export interface ScoresUpdatedMessage extends BackgroundState {
 	type: 'SCORES_UPDATED';
-	scores: PowerScoreResult[];
-	games: Game[];
-	leagueLogos: LeagueLogoMap;
-	scoreHistory: ScoreHistoryMap;
-	powerScoreHistory: PowerScoreHistoryMap;
-	gameBoosts: Record<string, number>;
-	onStandbyStream: boolean;
-	standbyStreamTabId: number | null;
-	slateShedLeagues: LeagueId[];
 }
 
 export interface UpdatePrefsMessage {
@@ -348,52 +436,101 @@ export interface SetStandbyStreamTabMessage {
 	tabId: number | null;
 }
 
+export interface MultiviewBox {
+	gameId: string;
+	url: string;
+}
+
+export interface MultiviewLineup {
+	boxes: MultiviewBox[];
+	featuredGameId: string | null;
+	solo: boolean;
+	games: Game[];
+}
+
+export interface GetMultiviewMessage {
+	type: 'GET_MULTIVIEW';
+}
+
+export interface MultiviewUpdatedMessage extends MultiviewLineup {
+	type: 'MULTIVIEW_UPDATED';
+	tabId: number;
+}
+
+export interface MultiviewReadyMessage {
+	type: 'MULTIVIEW_READY';
+	gameIds: string[];
+}
+
+export interface MultiviewFrameStatusMessage {
+	type: 'MULTIVIEW_FRAME_STATUS';
+	name: string;
+	firstLevel: boolean;
+	href: string;
+	playing: boolean;
+	paused: boolean;
+	time: number;
+}
+
+export interface MultiviewMuteMessage {
+	type: 'MULTIVIEW_MUTE';
+	muted: boolean;
+}
+
+export interface BossButtonMessage {
+	type: 'BOSS_BUTTON';
+}
+
 export interface GetDebugStateMessage {
 	type: 'GET_DEBUG_STATE';
 }
 
-// The guide draws today's whole slate, including finals, whatever the popup's display preferences
-// say. refreshSlate discards `pre` games when showUpcomingGames is off and `post` games when
-// keepFinalGames is off, and tickLeague evicts anything extra within one poll, so the guide fetches
-// for itself rather than reading GET_STATE.
+export interface RefreshScoreboardsMessage {
+	type: 'REFRESH_SCOREBOARDS';
+}
+
 export interface GetGuideSlateMessage {
 	type: 'GET_GUIDE_SLATE';
+	force?: boolean;
 }
 
 export interface GuideSlate {
 	games: Game[];
+	refused?: boolean;
 	leagueLogos: LeagueLogoMap;
 	monoLogos: TeamMonoLogoMap;
 	gameBoosts: Record<string, number>;
-	// Game id to the moment it ended, for the finals whose end is actually known. Everything else is
-	// still drawn at its estimate.
 	endTimes: Record<string, number>;
 }
 
-// Sent when end times land after the slate already went back, so an open guide asks again.
 export interface GuideSlateUpdatedMessage {
 	type: 'GUIDE_SLATE_UPDATED';
 }
 
 export interface DebugState {
-	pollModes: Record<string, 'eager' | 'dormant' | 'hebetudinous'>;
+	pollModes: Record<string, PollMode>;
 	leagueIntervals: Record<string, number>;
 	demoMode: boolean;
 	lastSwitchTime: number;
 	pendingSwitch: { gameId: string; tabId: number; reason?: string } | null;
+	heldSwitch: { gameId: string; tabId: number; leavingGameId: string; holdUntil: number } | null;
 	liveGameCount: number;
 	upcomingGameCount: number;
 	totalGameCount: number;
 	tabRegistry: TabRegistration[];
 	onStandbyStream: boolean;
 	standbyStreamTabId: number | null;
-	clockStalls: Record<string, { lastClock: number; stallCount: number }>;
+	commercialBreaks: Record<string, CommercialBreakEntry>;
 	scores: PowerScoreResult[];
 	gameLabels: Record<string, string>;
 	enabledLeagues: string[];
 	sensitivity: number;
 	cooldownSeconds: number;
 	switchDelaySeconds: number;
+	contentAwareSwitching: boolean;
+	workerStartedAt: number;
+	leagueLastGoodAt: LeagueLastGoodAt;
+	leagueFailures: Partial<Record<LeagueId, number>>;
 }
 
 export type ExtensionMessage =
@@ -404,5 +541,13 @@ export type ExtensionMessage =
 	| GetStateMessage
 	| SetDemoModeMessage
 	| SetStandbyStreamTabMessage
+	| BossButtonMessage
 	| GetDebugStateMessage
-	| GetGuideSlateMessage;
+	| RefreshScoreboardsMessage
+	| GetGuideSlateMessage
+	| GuideSlateUpdatedMessage
+	| GetMultiviewMessage
+	| MultiviewUpdatedMessage
+	| MultiviewReadyMessage
+	| MultiviewFrameStatusMessage
+	| MultiviewMuteMessage;

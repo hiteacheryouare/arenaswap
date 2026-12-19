@@ -1,5 +1,5 @@
 /**
- * React installs a value tracker on every controlled input and skips onChange when it believes the
+ * Quirk: React installs a value tracker on every controlled input and skips onChange when it believes the
  * value is unchanged — which is exactly what jQuery's .val() looks like to it. Going through the
  * prototype's own setter clears that tracker, so the dispatched event reaches React.
  */
@@ -16,15 +16,17 @@ Cypress.Commands.add('setInputValue', { prevSubject: 'element' }, (subject: JQue
 	return cy.wrap(subject, { log: false });
 });
 
+Cypress.Commands.add('choose', { prevSubject: 'element' }, (toggle: JQuery<HTMLElement>, label: string) => {
+	cy.wrap(toggle, { log: false }).click();
+	cy.wrap(toggle, { log: false }).parent().find('.menu.show').contains('.menu-item', label).click();
+	return cy.wrap(toggle, { log: false });
+});
+
 declare global {
 	namespace Cypress {
 		interface Chainable {
-			/**
-			 * Sets a React-controlled input to `value` in one shot. Use over .type() on any input
-			 * whose value round-trips through background state: typing re-renders per keystroke and
-			 * the stale prop wipes the digits already entered.
-			 */
 			setInputValue: (value: number | string) => Chainable<JQuery<HTMLElement>>;
+			choose: (label: string) => Chainable<JQuery<HTMLElement>>;
 		}
 	}
 }

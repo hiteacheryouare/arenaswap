@@ -5,9 +5,9 @@ ArenaSwap es una extensión de navegador gratuita y de código abierto que obser
 ━━━━━━━━━━━━━━━━━━━━━━
 CÓMO FUNCIONA
 ━━━━━━━━━━━━━━━━━━━━━━
-1. Abre tus transmisiones. Abre tus partidos en pestañas separadas del navegador. ESPN+, Peacock, Paramount+, YouTube TV, Hulu o cualquier otra transmisión basada en navegador funciona.
-2. Asigna cada pestaña una vez. Abre el popup de ArenaSwap, busca cada partido en vivo en la lista y conéctalo a su pestaña con un solo menú desplegable.
-3. Despreocúpate. ArenaSwap puntúa continuamente cada partido en vivo y te cambia al mejor. Revisa hasta cada 6 segundos cuando las cosas se ponen tensas, y menos seguido en momentos más tranquilos. La pestaña correcta queda con sonido, y las demás se silencian para que siempre escuches la transmisión correcta.
+1. Abre tus transmisiones. Abre tus partidos en pestañas separadas del navegador. Peacock, Paramount+, YouTube TV, Hulu o cualquier otra transmisión basada en navegador funciona.
+2. Asigna cada pestaña una vez. Abre el popup de ArenaSwap, busca cada partido en vivo en la lista y conéctalo a su pestaña con un solo menú desplegable. ¿Ya tienes las transmisiones abiertas? ArenaSwap detecta las pestañas que parecen partidos y te ofrece asignarlas por ti.
+3. Despreocúpate. ArenaSwap puntúa continuamente cada partido en vivo y te cambia al mejor. Revisa hasta cada 12 segundos cuando las cosas se ponen tensas, y menos seguido en momentos más tranquilos. La pestaña correcta queda con sonido, y las demás se silencian para que siempre escuches la transmisión correcta.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
@@ -22,34 +22,43 @@ Cada partido en vivo recibe un PowerScore de 0 a 100 construido a partir de cinc
 - Cambios de ventaja: el vaivén caótico del marcador
 - Factor de remontada: equipos que están saliendo de un déficit
 
-Las señales se suman y el puntaje tiene un tope de 100, así que un partido realmente emocionante sube a los 80 o 90, mientras que una goleada se mantiene bajo. El puntaje crece con el partido en lugar de quedarse en una base plana: un partido temprano o desigual puntúa bajo, y la tensión aumenta hacia el pitido final. Las rachas de anotación recientes disparan las señales en vivo y luego se apagan, así que hasta los deportes de pocos puntos mantienen una gráfica en movimiento en lugar de una línea plana.
+Un partido realmente emocionante sube a los 80 o 90. En el modo Clásico, que es el predeterminado, una goleada se mantiene baja.
 
-Los partidos con el reloj detenido (entretiempos, tiempos fuera, pausas) reciben una penalización para que nunca te cambien a un corte comercial.
+Los partidos que se van a comerciales (pausas entre entradas, cambios de pitcher, tiempos fuera de TV) reciben una penalización y los entretiempos no puntúan, para que nunca te cambien a un corte comercial.
 
-Cada tarjeta en el popup muestra una barra de PowerScore codificada por color para que veas el nivel de emoción de un vistazo. Abre cualquier partido para ver el desglose completo: valores de señales en vivo, PowerScore a lo largo del tiempo, marcadores a lo largo del tiempo, probabilidad de victoria y gráficos de contribución de cada componente.
+Cada tarjeta en el popup muestra una barra de PowerScore codificada por color para que veas el nivel de emoción de un vistazo. Abre cualquier partido para ver el desglose completo: valores de señales en vivo, PowerScore a lo largo del tiempo, marcadores a lo largo del tiempo, probabilidad de victoria y gráficos de contribución de cada componente, además del boxscore y la tabla.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 LIGAS COMPATIBLES (31)
 ━━━━━━━━━━━━━━━━━━━━━━
 
-ArenaSwap monitorea 31 ligas en seis deportes, y puedes activar o desactivar cualquiera de ellas.
-
-La cobertura abarca baloncesto, fútbol americano, hockey, béisbol y sóftbol a nivel profesional, universitario y olímpico. Eso incluye a la NBA y la WNBA, la NFL, la NHL y la MLB, además de sus equivalentes universitarios e internacionales en cada deporte. También incluye fútbol, desde clubes norteamericanos hasta las principales ligas europeas y los grandes torneos internacionales.
+La cobertura abarca baloncesto, fútbol americano, hockey, béisbol y sóftbol a nivel profesional, universitario y olímpico. Eso incluye a la NBA y la WNBA, la NFL, la NHL y la MLB, además de sus equivalentes universitarios e internacionales en cada deporte. También incluye fútbol, desde clubes norteamericanos hasta las principales ligas europeas y los grandes torneos internacionales. Las ligas universitarias se pueden acotar por división, conferencia o el Top 25.
 
 Mira solo los deportes que sigues, o actívalos todos y deja que ArenaSwap encuentre el mejor partido del mundo en cualquier momento.
+
+━━━━━━━━━━━━━━━━━━━━━━
+LA GUÍA Y A CONTINUACIÓN
+━━━━━━━━━━━━━━━━━━━━━━
+
+La Guía acomoda todos los partidos en una sola línea de tiempo y sombrea el mejor tramo del día para ver, así puedes planear en torno a las buenas ventanas antes de que lleguen. Abre un partido desde ahí para ver los detalles, o dale un Impulso del partido antes de que empiece.
+
+A continuación muestra partidos hasta con 14 días de anticipación, para que asignes pestañas antes del arranque. Una sola búsqueda cubre En vivo, A continuación y Finalizados.
+
 
 ━━━━━━━━━━━━━━━━━━━━━━
 AJUSTADO A TU MEDIDA
 ━━━━━━━━━━━━━━━━━━━━━━
 
-- Sensibilidad (1–7): qué tan grande debe ser la diferencia de puntaje antes de que ArenaSwap cambie.
+- Sensibilidad (1–7): cuánto más emocionante tiene que ser otro partido para que ArenaSwap cambie. Más alto significa más cambios.
 - Tiempo de espera entre cambios: tiempo mínimo entre cambios, para que nunca te cambien de pestaña a mitad de una jugada.
 - Retardo de cambio: margen para cuando tu transmisión va con retraso respecto a los datos en vivo.
 - Bonificación de equipo favorito: peso extra para los partidos con equipos que te importan. Se admite un favorito por liga.
 - Impulso del partido: sube manualmente el PowerScore de cualquier partido para mantenerlo en pantalla más tiempo.
-- Filtros de liga: sigue solo los deportes que realmente ves.
 - Consejos: sugerencias opcionales dentro de la app para sacarle el máximo provecho a la extensión.
 - Notificaciones de cambio: notificaciones del navegador cada vez que ArenaSwap hace un cambio.
+- Cambio en pausas del juego: retiene un cambio hasta que el partido que dejas llegue a una pausa. Desactivado por defecto.
+- Viene el jefe: un clic, o Alt+Shift+X, silencia tus partidos, pausa el cambio automático y abre una página que parece trabajo.
+- Tema: oscuro, claro o el predeterminado del sistema.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
@@ -60,12 +69,48 @@ Cuando todos los partidos en vivo caen por debajo de un umbral de PowerScore (en
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
+MULTIVIEW
+━━━━━━━━━━━━━━━━━━━━━━
+
+Cuando dos o más de tus partidos están emocionantes al mismo tiempo, ArenaSwap puede mostrarlos juntos en una sola pestaña. El partido más emocionante recibe el cuadro más grande y el único sonido. Cuando solo queda uno, vuelves a su pestaña.
+
+- Emocionante desde: el PowerScore que necesita un partido para ganarse un cuadro (55 por defecto). Más bajo abre Multiview más seguido; más alto lo reserva para los grandes momentos.
+- Mostrar: partidos emocionantes, o todos los partidos a los que les asignaste una pestaña.
+- Máximo de cuadros: cuántos partidos comparten la pantalla, de 2 a 8 (4 por defecto).
+
+Multiview está desactivado hasta que lo actives en los ajustes, y tu navegador te pide permiso antes. Disponible en Chrome y Edge.
+
+
+━━━━━━━━━━━━━━━━━━━━━━
+MODOS DE PUNTUACIÓN
+━━━━━━━━━━━━━━━━━━━━━━
+
+Elige qué busca PowerScore.
+
+- Clásico: partidos cerrados, tardíos y con vaivenes. Es el modo por defecto.
+- Palizas: partidos desiguales, para cuando quieres ver a un equipo arrasar. Nombra a tus rivales y sus palizas van primero.
+- Fantasy: partidos con tus jugadores de Fantasy. Las plantillas cubren la NFL, NBA, WNBA, MLB y NHL, hasta 50 jugadores.
+- Personalizado: un modo distinto para cada liga.
+
+
+━━━━━━━━━━━━━━━━━━━━━━
+PERFILES Y COPIA
+━━━━━━━━━━━━━━━━━━━━━━
+
+Guarda configuraciones separadas y cambia entre ellas: una para los domingos de fútbol americano, otra para una semana de playoffs de básquetbol. Cada perfil tiene sus propios ajustes y su propia plantilla de Fantasy.
+
+- Perfiles: crea uno a partir de una copia de tu configuración actual o desde cero, y luego renómbralo, expórtalo o elimínalo.
+- Copia: descarga un perfil como archivo e impórtalo como perfil nuevo o sobre el que estás usando. Sirve para llevar tu configuración a otro navegador.
+- Solo el perfil en uso se sincroniza con tu navegador.
+
+
+━━━━━━━━━━━━━━━━━━━━━━
 PRIVADO POR DEFECTO
 ━━━━━━━━━━━━━━━━━━━━━━
 
 - Sin cuenta. Sin inicio de sesión. Sin suscripción.
 - Sin rastreo, sin análisis, sin anuncios.
-- Los marcadores en vivo vienen directamente de la API pública de ESPN. Todo lo demás se ejecuta localmente en tu navegador.
+- Todo funciona en tu navegador. Nada de lo que ves se envía a ningún lado.
 - 100% de código abierto. El código completo, incluido el paquete PowerScore, está en GitHub.
 
 

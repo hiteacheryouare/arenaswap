@@ -1,15 +1,19 @@
 import { i18n, type GeneratedI18nStructure } from '#i18n';
+import type { ScoringModeChoice } from '@arenaswap/core/types';
+import { foldForSearch } from '../../../utils/searchText';
 
-export type settingsGroupId = 'switching' | 'scoring' | 'favorites' | 'leagues' | 'display' | 'standby' | 'demo';
+export type settingsGroupId = 'switching' | 'scoring' | 'favorites' | 'leagues' | 'display' | 'standby' | 'multiview' | 'backup' | 'about';
 
-// i18n.t is overloaded, so Parameters<> on it collapses to never. Narrowing the generated
+// Quirk: i18n.t is overloaded, so Parameters<> on it collapses to never. Narrowing the generated
 // structure gives the catalog a real key type. Named substitutions are reported alongside
 // `substitutions: 0`, so keys carrying them have to be excluded separately.
-type plainMessageKey = {
+export type plainMessageKey = {
 	[K in keyof GeneratedI18nStructure]: GeneratedI18nStructure[K] extends { substitutions: 0 }
 		? GeneratedI18nStructure[K] extends { namedSubstitutions: readonly string[] } ? never : K
 		: never;
 }[keyof GeneratedI18nStructure];
+
+export type settingsFeature = 'upcoming' | 'standby' | 'multiview';
 
 export interface settingsGroup {
 	id: settingsGroupId;
@@ -22,6 +26,9 @@ export interface settingsEntry {
 	group: settingsGroupId;
 	labelKey: plainMessageKey;
 	keywordsKey: plainMessageKey;
+	controlId?: string;
+	requires?: ScoringModeChoice;
+	needs?: settingsFeature;
 }
 
 export const settingsGroups: readonly settingsGroup[] = [
@@ -31,71 +38,99 @@ export const settingsGroups: readonly settingsGroup[] = [
 	{ id: 'leagues', icon: 'trophy', labelKey: 'setup.groupLeagues', descriptionKey: 'setup.groupLeaguesDesc' },
 	{ id: 'display', icon: 'eye', labelKey: 'setup.groupDisplay', descriptionKey: 'setup.groupDisplayDesc' },
 	{ id: 'standby', icon: 'broadcast', labelKey: 'setup.groupStandby', descriptionKey: 'setup.groupStandbyDesc' },
-	{ id: 'demo', icon: 'joystick', labelKey: 'setup.groupDemo', descriptionKey: 'setup.groupDemoDesc' },
+	{ id: 'multiview', icon: 'grid-1x2', labelKey: 'setup.groupMultiview', descriptionKey: 'setup.groupMultiviewDesc' },
+	{ id: 'backup', icon: 'people', labelKey: 'setup.groupBackup', descriptionKey: 'setup.groupBackupDesc' },
+	{ id: 'about', icon: 'info-circle', labelKey: 'setup.groupAbout', descriptionKey: 'setup.groupAboutDesc' },
 ] as const;
 
 export const settingsEntries: readonly settingsEntry[] = [
-	{ group: 'switching', labelKey: 'sensitivity.label', keywordsKey: 'setup.keywordsSensitivity' },
-	{ group: 'switching', labelKey: 'cooldown.label', keywordsKey: 'setup.keywordsCooldown' },
-	{ group: 'switching', labelKey: 'switchDelay.label', keywordsKey: 'setup.keywordsSwitchDelay' },
-	{ group: 'scoring', labelKey: 'powerScore.signalCloseness', keywordsKey: 'setup.keywordsCloseness' },
-	{ group: 'scoring', labelKey: 'powerScore.signalLateGame', keywordsKey: 'setup.keywordsLateGame' },
-	{ group: 'scoring', labelKey: 'powerScore.signalMomentum', keywordsKey: 'setup.keywordsMomentum' },
-	{ group: 'scoring', labelKey: 'powerScore.signalLeadChanges', keywordsKey: 'setup.keywordsLeadChanges' },
-	{ group: 'scoring', labelKey: 'powerScore.signalComeback', keywordsKey: 'setup.keywordsComeback' },
-	{ group: 'scoring', labelKey: 'postseasonBoost.label', keywordsKey: 'setup.keywordsPostseasonBoost' },
+	{ group: 'switching', labelKey: 'sensitivity.label', keywordsKey: 'setup.keywordsSensitivity', controlId: 'sensitivity-range' },
+	{ group: 'switching', labelKey: 'cooldown.label', keywordsKey: 'setup.keywordsCooldown', controlId: 'cooldown-range' },
+	{ group: 'switching', labelKey: 'switchDelay.label', keywordsKey: 'setup.keywordsSwitchDelay', controlId: 'switch-delay-range' },
+	{ group: 'switching', labelKey: 'contentAwareSwitching.label', keywordsKey: 'setup.keywordsContentAwareSwitching', controlId: 'contentAwareSwitchingToggle' },
+	{ group: 'switching', labelKey: 'setup.switchNotifications', keywordsKey: 'setup.keywordsNotifications', controlId: 'notificationsToggle' },
+	{ group: 'switching', labelKey: 'setup.finishedTabAction', keywordsKey: 'setup.keywordsFinishedTab', controlId: 'finishedTabSelect' },
+	{ group: 'switching', labelKey: 'setup.bossDecoy', keywordsKey: 'setup.keywordsBossDecoy', controlId: 'bossDecoyInput' },
+	{ group: 'switching', labelKey: 'setup.demoMode', keywordsKey: 'setup.keywordsDemo', controlId: 'demoToggle' },
+	{ group: 'scoring', labelKey: 'setup.scoringMode', keywordsKey: 'setup.keywordsScoringMode', controlId: 'scoringModeSelect' },
+	{ group: 'scoring', labelKey: 'setup.leagueModes', keywordsKey: 'setup.keywordsLeagueModes', controlId: 'leagueModeList', requires: 'custom' },
+	{ group: 'scoring', labelKey: 'setup.fantasyBlend', keywordsKey: 'setup.keywordsFantasyBlend', controlId: 'fantasyBlendSlider', requires: 'fantasy' },
+	{ group: 'scoring', labelKey: 'setup.fantasyRoster', keywordsKey: 'setup.keywordsFantasyRoster', controlId: 'fantasyRosterOpen', requires: 'fantasy' },
+	{ group: 'scoring', labelKey: 'setup.fantasyRules', keywordsKey: 'setup.keywordsFantasyRules', controlId: 'fantasyRulesOpen', requires: 'fantasy' },
+	{ group: 'scoring', labelKey: 'powerScore.signalCloseness', keywordsKey: 'setup.keywordsCloseness', controlId: 'signal-closeness', requires: 'classic' },
+	{ group: 'scoring', labelKey: 'powerScore.signalLateGame', keywordsKey: 'setup.keywordsLateGame', controlId: 'signal-lateGame', requires: 'classic' },
+	{ group: 'scoring', labelKey: 'powerScore.signalMomentum', keywordsKey: 'setup.keywordsMomentum', controlId: 'signal-momentum', requires: 'classic' },
+	{ group: 'scoring', labelKey: 'powerScore.signalLeadChanges', keywordsKey: 'setup.keywordsLeadChanges', controlId: 'signal-leadChanges', requires: 'classic' },
+	{ group: 'scoring', labelKey: 'powerScore.signalComeback', keywordsKey: 'setup.keywordsComeback', controlId: 'signal-comeback', requires: 'classic' },
+	{ group: 'scoring', labelKey: 'powerScore.signalBlowoutMargin', keywordsKey: 'setup.keywordsBlowoutMargin', controlId: 'signal-blowouts-blowoutMargin', requires: 'blowouts' },
+	{ group: 'scoring', labelKey: 'powerScore.signalSustained', keywordsKey: 'setup.keywordsSustained', controlId: 'signal-blowouts-sustained', requires: 'blowouts' },
+	{ group: 'scoring', labelKey: 'powerScore.signalTiming', keywordsKey: 'setup.keywordsTiming', controlId: 'signal-blowouts-timing', requires: 'blowouts' },
+	{ group: 'scoring', labelKey: 'powerScore.signalPileOn', keywordsKey: 'setup.keywordsPileOn', controlId: 'signal-blowouts-pileOn', requires: 'blowouts' },
+	{ group: 'scoring', labelKey: 'powerScore.signalSituation', keywordsKey: 'setup.keywordsSituation', controlId: 'signal-fantasy-situation', requires: 'fantasy' },
+	{ group: 'scoring', labelKey: 'powerScore.signalProduction', keywordsKey: 'setup.keywordsProduction', controlId: 'signal-fantasy-production', requires: 'fantasy' },
+	{ group: 'scoring', labelKey: 'powerScore.signalExposure', keywordsKey: 'setup.keywordsExposure', controlId: 'signal-fantasy-exposure', requires: 'fantasy' },
+	{ group: 'scoring', labelKey: 'postseasonBoost.label', keywordsKey: 'setup.keywordsPostseasonBoost', controlId: 'postseasonBoostInput' },
+	{ group: 'scoring', labelKey: 'favoriteTeamBonus.label', keywordsKey: 'setup.keywordsFavoriteBonus', controlId: 'favoriteTeamBonusInput' },
 	{ group: 'favorites', labelKey: 'setup.followedTeams', keywordsKey: 'setup.keywordsFavoriteTeams' },
-	{ group: 'favorites', labelKey: 'favoriteTeamBonus.label', keywordsKey: 'setup.keywordsFavoriteBonus' },
+	{ group: 'favorites', labelKey: 'setup.rivalTeams', keywordsKey: 'setup.keywordsRivals' },
 	{ group: 'leagues', labelKey: 'setup.groupLeagues', keywordsKey: 'setup.keywordsLeagues' },
-	{ group: 'leagues', labelKey: 'setup.leagueOrderSection', keywordsKey: 'setup.keywordsLeagueOrder' },
-	{ group: 'display', labelKey: 'setup.showUpcoming', keywordsKey: 'setup.keywordsUpcoming' },
-	{ group: 'display', labelKey: 'setup.upcomingDaysLabel', keywordsKey: 'setup.keywordsUpcomingDays' },
-	{ group: 'display', labelKey: 'setup.keepFinalGames', keywordsKey: 'setup.keywordsKeepFinal' },
-	{ group: 'display', labelKey: 'setup.finishedTabAction', keywordsKey: 'setup.keywordsFinishedTab' },
-	{ group: 'display', labelKey: 'setup.proTips', keywordsKey: 'setup.keywordsProTips' },
-	{ group: 'display', labelKey: 'setup.switchNotifications', keywordsKey: 'setup.keywordsNotifications' },
-	{ group: 'display', labelKey: 'setup.showBetting', keywordsKey: 'setup.keywordsBetting' },
-	{ group: 'display', labelKey: 'setup.temperatureUnit', keywordsKey: 'setup.keywordsTemperature' },
-	{ group: 'display', labelKey: 'setup.openReveal', keywordsKey: 'setup.keywordsOpenReveal' },
-	{ group: 'display', labelKey: 'setup.holidayDecorations', keywordsKey: 'setup.keywordsHoliday' },
-	{ group: 'standby', labelKey: 'setup.enableStandby', keywordsKey: 'setup.keywordsStandby' },
-	{ group: 'standby', labelKey: 'setup.standbyBelow', keywordsKey: 'setup.keywordsStandbyThreshold' },
-	{ group: 'standby', labelKey: 'setup.standbyTab', keywordsKey: 'setup.keywordsStandbyTab' },
-	{ group: 'demo', labelKey: 'setup.demoMode', keywordsKey: 'setup.keywordsDemo' },
+	{ group: 'leagues', labelKey: 'collegeFilter.searchLabel', keywordsKey: 'collegeFilter.keywords', controlId: 'college-league-ncaab' },
+	{ group: 'display', labelKey: 'setup.showUpcoming', keywordsKey: 'setup.keywordsUpcoming', controlId: 'upcomingToggle' },
+	{ group: 'display', labelKey: 'setup.upcomingDaysLabel', keywordsKey: 'setup.keywordsUpcomingDays', controlId: 'upcomingDaysSlider', needs: 'upcoming' },
+	{ group: 'display', labelKey: 'setup.keepFinalGames', keywordsKey: 'setup.keywordsKeepFinal', controlId: 'keepFinalToggle' },
+	{ group: 'display', labelKey: 'setup.showBetting', keywordsKey: 'setup.keywordsBetting', controlId: 'bettingToggle' },
+	{ group: 'display', labelKey: 'setup.proTips', keywordsKey: 'setup.keywordsProTips', controlId: 'proTipsToggle' },
+	{ group: 'display', labelKey: 'setup.groupByLeague', keywordsKey: 'setup.keywordsGroupByLeague', controlId: 'groupByLeagueToggle' },
+	{ group: 'display', labelKey: 'setup.leagueOrderSection', keywordsKey: 'setup.keywordsLeagueOrder', controlId: 'leagueOrderSection' },
+	{ group: 'display', labelKey: 'setup.theme', keywordsKey: 'setup.keywordsTheme', controlId: 'themeSelect' },
+	{ group: 'display', labelKey: 'setup.temperatureUnit', keywordsKey: 'setup.keywordsTemperature', controlId: 'temperatureUnitToggle' },
+	{ group: 'display', labelKey: 'setup.openReveal', keywordsKey: 'setup.keywordsOpenReveal', controlId: 'openRevealToggle' },
+	{ group: 'display', labelKey: 'setup.holidayDecorations', keywordsKey: 'setup.keywordsHoliday', controlId: 'holidayDecorationsToggle' },
+	{ group: 'standby', labelKey: 'setup.enableStandby', keywordsKey: 'setup.keywordsStandby', controlId: 'standbyStreamToggle' },
+	{ group: 'standby', labelKey: 'setup.standbyBelow', keywordsKey: 'setup.keywordsStandbyThreshold', controlId: 'standbyThresholdSlider', needs: 'standby' },
+	{ group: 'standby', labelKey: 'setup.standbyTab', keywordsKey: 'setup.keywordsStandbyTab', controlId: 'standbyTabSelect', needs: 'standby' },
+	{ group: 'multiview', labelKey: 'setup.enableMultiview', keywordsKey: 'setup.keywordsMultiview', controlId: 'multiviewToggle' },
+	{ group: 'multiview', labelKey: 'setup.multiviewHotAt', keywordsKey: 'setup.keywordsMultiviewThreshold', controlId: 'multiviewThresholdSlider', needs: 'multiview' },
+	{ group: 'multiview', labelKey: 'setup.multiviewGames', keywordsKey: 'setup.keywordsMultiviewGames', controlId: 'multiviewGamesSelect', needs: 'multiview' },
+	{ group: 'multiview', labelKey: 'setup.multiviewMaxBoxes', keywordsKey: 'setup.keywordsMultiviewMaxBoxes', controlId: 'multiviewMaxBoxesSlider', needs: 'multiview' },
+	{ group: 'backup', labelKey: 'profiles.new', keywordsKey: 'setup.keywordsBackup', controlId: 'profileNew' },
+	{ group: 'backup', labelKey: 'backup.open', keywordsKey: 'setup.keywordsBackup', controlId: 'backupOpen' },
 ] as const;
 
-// Strips diacritics and case so "prevision" reaches "Previsión" and "COOLDOWN" reaches "Cooldown".
-// Locales without a Latin script are unaffected, which is correct — they match on their own glyphs.
-export const normalize = (value: string): string =>
-	value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+export const normalize = foldForSearch;
 
 export interface settingsSearchResult {
 	group: settingsGroup;
 	label: string;
 	sublabel: string;
 	labelKey: plainMessageKey;
+	controlId?: string;
 }
 
-// Group text is matched per group, never folded into each entry's haystack: "bonus" appears in
-// the Scoring description, and mixing the two returned all five signals for it.
-export const searchSettings = (query: string): settingsSearchResult[] => {
+// Quirk: Calling i18n.t with the whole key union cost the typechecker over a minute per build; checking
+// the assignment once here and calling through it is instant.
+export const translate: (key: plainMessageKey) => string = i18n.t;
+
+export const searchSettings = (query: string, available?: ReadonlySet<ScoringModeChoice>, hidden?: ReadonlySet<settingsGroupId>, featuresOn?: ReadonlySet<settingsFeature>): settingsSearchResult[] => {
 	const needle = normalize(query);
 	if (!needle) return [];
 
-	const groupById = new Map(settingsGroups.map(group => [group.id, group]));
+	const shownGroups = settingsGroups.filter(group => !hidden?.has(group.id));
+	const groupById = new Map(shownGroups.map(group => [group.id, group]));
 
-	const groupHits = settingsGroups
-		.filter(group => normalize(`${i18n.t(group.labelKey)} ${i18n.t(group.descriptionKey)}`).includes(needle))
-		.map(group => ({ group, label: i18n.t(group.labelKey), sublabel: i18n.t(group.descriptionKey), labelKey: group.labelKey }));
+	const groupHits = shownGroups
+		.filter(group => normalize(`${translate(group.labelKey)} ${translate(group.descriptionKey)}`).includes(needle))
+		.map(group => ({ group, label: translate(group.labelKey), sublabel: translate(group.descriptionKey), labelKey: group.labelKey }));
 
 	const entryHits = settingsEntries.flatMap(entry => {
 		const group = groupById.get(entry.group);
-		if (!group) return [];
+		if (!group || (entry.requires && available && !available.has(entry.requires))) return [];
+		if (entry.needs && featuresOn && !featuresOn.has(entry.needs)) return [];
 
-		const label = i18n.t(entry.labelKey);
-		if (!normalize(`${label} ${i18n.t(entry.keywordsKey)}`).includes(needle)) return [];
+		const label = translate(entry.labelKey);
+		if (!normalize(`${label} ${translate(entry.keywordsKey)}`).includes(needle)) return [];
 
-		return [{ group, label, sublabel: i18n.t(group.labelKey), labelKey: entry.labelKey }];
+		return [{ group, label, sublabel: translate(group.labelKey), labelKey: entry.labelKey, controlId: entry.controlId }];
 	});
 
 	const seen = new Set<string>();

@@ -1,0 +1,127 @@
+@use '@arenaswap/ui/src/bootstrap' as bs;
+@use '@arenaswap/ui/src/motion' as m;
+@layer custom {
+	.league-mode-select {
+		flex:  0 0 8.25rem;
+		width: 8.25rem;
+	}
+
+	.mode-signals-heading,
+	.fantasy-rule-heading {
+		margin-bottom: 0.15rem;
+	}
+
+	.fantasy-rule-row {
+		display:         flex;
+		align-items:     center;
+		justify-content: space-between;
+		gap:             0.75rem;
+		padding:         0.35rem 0;
+
+		& + & { border-top: 1px solid var(--as-bg-1); }
+	}
+
+	.fantasy-rule-label {
+		flex:      1 1 auto;
+		min-width: 0;
+		margin:    0;
+	}
+
+	.fantasy-rule-input {
+		flex:  0 0 4.6rem;
+		width: 4.6rem;
+		text-align: end;
+		font-family: 'Geist Figures', 'DM Sans', system-ui, sans-serif;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.fantasy-player-shot {
+		width:  28px;
+		height: 28px;
+	}
+
+	.fantasy-pick-row:disabled {
+		opacity: 0.55;
+	}
+
+	.fantasy-pick-row[aria-busy='true'] {
+		opacity: 1;
+	}
+
+	.fantasy-pick-icon {
+		font-size:  0.9rem;
+		color:      var(--as-fg-3);
+		transition: color m.$motion-snap m.$motion-ease;
+
+		.fantasy-pick-row:hover:not(:disabled) &,
+		&[data-added='true'] { color: var(--as-accent-ink); }
+	}
+
+	.fantasy-pick-spinner {
+		width:        0.85rem;
+		height:       0.85rem;
+		border-width: 0.12em;
+		color:        var(--as-fg-3);
+	}
+
+	.fantasy-roster-remove {
+		flex-shrink: 0;
+		padding:     0 0.2rem;
+		line-height: 1;
+		font-size:   0.75rem;
+		color:       var(--as-fg-3);
+
+		&:hover { color: var(--as-fg-body); }
+
+		&:focus-visible {
+			outline:        1px solid bs.$primary;
+			outline-offset: 1px;
+		}
+	}
+
+	.fantasy-player-row {
+		display:               grid;
+		grid-template-columns: 20px minmax(0, 1fr);
+		align-items:           start;
+		column-gap:            0.4rem;
+
+		& + & { margin-top: 0.3rem; }
+	}
+
+	.fantasy-player-name {
+		font-size:   0.62rem;
+		font-weight: 600;
+		line-height: 1.35;
+		color:       var(--as-fg-body);
+	}
+
+	.fantasy-player-position {
+		margin-inline-start: 0.3rem;
+		font-weight:         400;
+		color:               var(--as-faint);
+	}
+
+	.fantasy-player-line {
+		font-size:     0.58rem;
+		line-height:   1.35;
+		color:         var(--as-ink-soft);
+		overflow-wrap: anywhere;
+	}
+
+	.fantasy-player-crest-disc {
+		display:         inline-flex;
+		align-items:     center;
+		justify-content: center;
+		width:           20px;
+		height:          20px;
+		border-radius:   999px;
+		overflow:        hidden;
+		box-shadow:      0 0 0 1px color-mix(in srgb, var(--as-overlay) 28%, transparent);
+	}
+
+	.fantasy-player-crest-logo {
+		--as-avatar-size:  15px;
+		--as-avatar-bg:    transparent;
+		--as-avatar-color: #111827;
+	}
+}

@@ -1,25 +1,35 @@
 import { i18n } from '#i18n';
 import type { Browser } from 'wxt/browser';
-import type { TabRegistration } from '@arenaswap/core/types';
+import type { Game, TabRegistration } from '@arenaswap/core/types';
 import { assignTabToGame } from '../../../utils/tabSuggestions';
+import SelectDropdown from './selectDropdown';
+import TabFavicon from '@arenaswap/ui/src/components/tabFavicon';
+import { teamsInOrder } from '@arenaswap/ui/src/components/gameCardShared';
 
 interface tabAssignSelectProps {
 	gameId: string;
+	matchup?: string;
 	openTabs: Browser.tabs.Tab[];
 	registry: TabRegistration[];
 	onChange: (updated: TabRegistration[]) => void;
 	formatTabLabel: (tab: Browser.tabs.Tab) => string;
+	standbyStreamTabId?: number | null;
 }
 
-const tabAssignSelect = ({ gameId, openTabs, registry, onChange, formatTabLabel }: tabAssignSelectProps) => {
+const unassignedValue = '';
+
+export const matchupLabel = (game: Game) => {
+	const [first, second] = teamsInOrder(game);
+	return `${first.abbreviation} ${i18n.t('gameCard.vs')} ${second.abbreviation}`;
+};
+
+const tabAssignSelect = ({ gameId, matchup, openTabs, registry, onChange, formatTabLabel, standbyStreamTabId = null }: tabAssignSelectProps) => {
 	const currentTabId = registry.find(r => r.gameId === gameId)?.tabId;
 
 	const onSelect = (tabIdStr: string) => {
-		const tabId = Number(tabIdStr);
-		// The placeholder option is '', which Number turns into a falsy 0 — that is the unassign path.
-		onChange(tabId
-			? assignTabToGame(registry, tabId, gameId)
-			: registry.filter(r => r.gameId !== gameId));
+		onChange(tabIdStr === unassignedValue
+			? registry.filter(r => r.gameId !== gameId)
+			: assignTabToGame(registry, Number(tabIdStr), gameId));
 	};
 
 	const assignedTabIds = new Set(
@@ -28,21 +38,26 @@ const tabAssignSelect = ({ gameId, openTabs, registry, onChange, formatTabLabel 
 
 	return (
 		<div className='game-card-tab-assign' data-card-control='true'>
-			<select
-				className='form-select form-select-sm'
-				value={currentTabId ?? ''}
-				onChange={e => onSelect(e.target.value)}
-			>
-				<option value=''>{i18n.t('tabAssign.placeholder')}</option>
-				{openTabs.map(tab => {
-					const inUse = tab.id !== undefined && assignedTabIds.has(tab.id);
-					return (
-						<option key={tab.id} value={tab.id} disabled={inUse}>
-							{formatTabLabel(tab)}{inUse ? i18n.t('tabAssign.inUse') : ''}
-						</option>
-					);
-				})}
-			</select>
+			<SelectDropdown
+				value={currentTabId === undefined ? unassignedValue : String(currentTabId)}
+				onChange={onSelect}
+				ariaLabel={matchup ?? i18n.t('tabAssign.placeholder')}
+				options={[
+					{ value: unassignedValue, label: i18n.t('tabAssign.placeholder') },
+					...openTabs.filter(tab => tab.id !== undefined).map(tab => {
+						const inUse = assignedTabIds.has(tab.id!);
+						const isStandby = tab.id === standbyStreamTabId;
+						const hint = inUse ? i18n.t('tabAssign.inUse') : isStandby ? i18n.t('tabAssign.standby') : undefined;
+						return {
+							value: String(tab.id),
+							label: formatTabLabel(tab),
+							hint: hint?.trim(),
+							image: <TabFavicon url={tab.favIconUrl} />,
+							disabled: inUse || isStandby,
+						};
+					}),
+				]}
+			/>
 		</div>
 	);
 };

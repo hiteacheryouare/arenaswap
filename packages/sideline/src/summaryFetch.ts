@@ -1,0 +1,53 @@
+import { leagueConfigMap } from '@arenaswap/core';
+import type { Game, LeagueId } from '@arenaswap/core';
+import { espnGet, standingsUrl, summaryUrl } from './endpoints';
+import { usesFullLeagueStandings } from './standingsParse';
+
+// Quirk: The feed sends a `max-age` of five seconds at most, already counted down by its edge.
+export const sharedRequestFreshMs = 15_000;
+
+interface sharedRequest {
+	startedAt: number;
+	status: string | null;
+	body: Promise<unknown>;
+}
+
+const requests = new Map<string, sharedRequest>();
+
+const isFresh = (request: sharedRequest) => {
+	const age = Date.now() - request.startedAt;
+	return age >= 0 && age < sharedRequestFreshMs;
+};
+
+const fetchSharedJson = (url: string, status: string | null = null): Promise<unknown> => {
+	for (const [key, request] of requests) if (!isFresh(request)) requests.delete(key);
+	const existing = requests.get(url);
+	if (existing && existing.status === status) return existing.body;
+	const body = espnGet(url).then(r => {
+		if (!r.ok) throw new Error(`HTTP ${r.status}`);
+		return r.json() as Promise<unknown>;
+	});
+	requests.set(url, { startedAt: Date.now(), status, body });
+	body.catch(() => {
+		if (requests.get(url)?.body === body) requests.delete(url);
+	});
+	return body;
+};
+
+export const fetchSummary = (espnPath: string, gameId: string, status: Game['status']) => (
+	fetchSharedJson(summaryUrl(espnPath, gameId), status)
+);
+
+export const fetchSharedLeagueStandings = (espnPath: string) => fetchSharedJson(standingsUrl(espnPath));
+
+export const prefetchGameDetail = (game: Pick<Game, 'id' | 'league' | 'status'>) => {
+	if (game.id.startsWith('mock-')) return;
+	const config = leagueConfigMap[game.league as LeagueId];
+	if (!config) return;
+	void fetchSummary(config.espnPath, game.id, game.status);
+	if (usesFullLeagueStandings(game.league)) void fetchSharedLeagueStandings(config.espnPath);
+};
+
+export const clearSharedRequests = () => {
+	requests.clear();
+};

@@ -1,0 +1,418 @@
+{
+	"capturedAt": "2026-11-22T03:25:00.000Z",
+	"games": [
+		{
+			"game": {
+				"id": "401934232",
+				"league": "nwsl",
+				"sportType": "soccer",
+				"homeTeam": {
+					"id": "15365",
+					"name": "Washington Spirit",
+					"nickname": "Washington Spirit",
+					"shortName": "Washington",
+					"abbreviation": "WAS",
+					"score": 1,
+					"logo": "https://a.espncdn.com/i/teamlogos/soccer/500/15365.png",
+					"color": "#000000",
+					"alternateColor": "#EDE939",
+					"onColorLogos": {
+						"primary": "https://a.espncdn.com/combiner/i?img=/guid/ceb0544b-1663-0efa-3eab-383896a3f48b/logos/primary_logo_on_primary_color.png&w=500&h=500",
+						"secondary": "https://a.espncdn.com/combiner/i?img=/guid/ceb0544b-1663-0efa-3eab-383896a3f48b/logos/primary_logo_on_secondary_color.png&w=500&h=500"
+					}
+				},
+				"awayTeam": {
+					"id": "20907",
+					"name": "Kansas City Current",
+					"nickname": "Kansas City Current",
+					"shortName": "Kansas City",
+					"abbreviation": "KC",
+					"score": 2,
+					"logo": "https://a.espncdn.com/i/teamlogos/soccer/500/20907.png",
+					"color": "#CF3339",
+					"alternateColor": "#62CBC9",
+					"onColorLogos": {
+						"primary": "https://a.espncdn.com/combiner/i?img=/guid/fe4c7049-0000-3c2d-9e33-926cf8b95cad/logos/primary_logo_on_primary_color.png&w=500&h=500",
+						"secondary": "https://a.espncdn.com/combiner/i?img=/guid/fe4c7049-0000-3c2d-9e33-926cf8b95cad/logos/primary_logo_on_secondary_color.png&w=500&h=500"
+					}
+				},
+				"venueName": "Audi Field",
+				"venueLocation": "Washington, District of Columbia, USA",
+				"attendance": 19365,
+				"period": 2,
+				"clockSeconds": 6000,
+				"clockStoppageMinutes": 10,
+				"status": "in",
+				"startTime": "2026-11-22T01:00Z",
+				"broadcasts": [
+					"CBS",
+					"Paramount+"
+				],
+				"intermission": false,
+				"lastPlay": "Attempt blocked. Tara Rudd (Washington Spirit) right footed shot from outside the box is blocked. Assisted by Monique Ngock.",
+				"lastPlayId": "55524695",
+				"lastPlayType": "Shot Blocked",
+				"isPostseason": true,
+				"postseasonRound": 0,
+				"isPreseason": false,
+				"goalEvents": [
+					{
+						"teamId": "20907",
+						"minute": 53.9,
+						"player": "DiBernardo"
+					},
+					{
+						"teamId": "20907",
+						"minute": 90,
+						"addedMinutes": 7,
+						"player": "Debinha"
+					},
+					{
+						"teamId": "15365",
+						"minute": 90,
+						"addedMinutes": 8,
+						"player": "Rodman"
+					}
+				]
+			},
+			"excitementResult": {
+				"gameId": "401934232",
+				"total": 78,
+				"closeness": 34,
+				"lateGame": 36,
+				"momentum": 0,
+				"leadChanges": 0,
+				"comeback": 0,
+				"reason": "Kansas City up 1 in the 100th minute",
+				"onBreak": false,
+				"breakPenalty": 0,
+				"signalsSubtotal": 70,
+				"favoriteBonus": 0,
+				"favoriteTeamCount": 0,
+				"gameBoost": 0,
+				"scoringOpportunityBoost": 0,
+				"postseasonBoost": 8,
+				"breakdown": {
+					"modeId": "classic",
+					"signals": [
+						{
+							"id": "closeness",
+							"points": 34,
+							"ceiling": 42,
+							"disabled": false
+						},
+						{
+							"id": "lateGame",
+							"points": 36,
+							"ceiling": 38,
+							"disabled": false
+						},
+						{
+							"id": "momentum",
+							"points": 0,
+							"ceiling": 38,
+							"disabled": false
+						},
+						{
+							"id": "leadChanges",
+							"points": 0,
+							"ceiling": 18,
+							"disabled": false
+						},
+						{
+							"id": "comeback",
+							"points": 0,
+							"ceiling": 20,
+							"disabled": false
+						}
+					],
+					"boosts": [
+						{
+							"id": "favoriteBoost",
+							"points": 0,
+							"meta": {
+								"teams": 0
+							}
+						},
+						{
+							"id": "gameBoost",
+							"points": 0
+						},
+						{
+							"id": "scoringOpportunity",
+							"points": 0,
+							"details": [
+								{
+									"key": "noScoringPosition"
+								}
+							]
+						},
+						{
+							"id": "goAheadRun",
+							"points": 0
+						},
+						{
+							"id": "twoMinuteDrill",
+							"points": 0
+						},
+						{
+							"id": "lastShot",
+							"points": 0
+						},
+						{
+							"id": "suddenDeath",
+							"points": 0
+						},
+						{
+							"id": "redCard",
+							"points": 0
+						},
+						{
+							"id": "noHitter",
+							"points": 0
+						},
+						{
+							"id": "upsetWatch",
+							"points": 0
+						},
+						{
+							"id": "stakes",
+							"points": 0
+						},
+						{
+							"id": "postseasonBoost",
+							"points": 8,
+							"details": [
+								{
+									"key": "postseasonRound",
+									"params": {
+										"round": 0
+									}
+								}
+							]
+						}
+					],
+					"reasons": [
+						{
+							"key": "state",
+							"params": {
+								"score": "lead",
+								"team": "Kansas City",
+								"margin": 1,
+								"unit": "goal",
+								"when": "minute",
+								"period": 100
+							}
+						}
+					],
+					"frozen": false,
+					"scaledSubtotal": 70,
+					"signalCeiling": 156
+				}
+			}
+		},
+		{
+			"game": {
+				"id": "401910025",
+				"league": "nba",
+				"sportType": "basketball",
+				"homeTeam": {
+					"id": "6",
+					"name": "Dallas Mavericks",
+					"nickname": "Mavericks",
+					"shortName": "Mavericks",
+					"abbreviation": "DAL",
+					"score": 104,
+					"logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/dal.png",
+					"color": "#0064B1",
+					"alternateColor": "#BBC4CA",
+					"record": "8-7",
+					"homeRecord": "6-2",
+					"onColorLogos": {
+						"primary": "https://a.espncdn.com/combiner/i?img=/guid/f00d1f4e-4ce6-d581-466c-5b52531cf7ad/logos/primary_logo_on_primary_color.png&w=500&h=500",
+						"secondary": "https://a.espncdn.com/combiner/i?img=/guid/f00d1f4e-4ce6-d581-466c-5b52531cf7ad/logos/primary_logo_on_secondary_color.png&w=500&h=500"
+					}
+				},
+				"awayTeam": {
+					"id": "12",
+					"name": "LA Clippers",
+					"nickname": "Clippers",
+					"shortName": "Clippers",
+					"abbreviation": "LAC",
+					"score": 95,
+					"logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/lac.png",
+					"color": "#12173F",
+					"alternateColor": "#C8102E",
+					"record": "4-10",
+					"homeRecord": "4-4",
+					"onColorLogos": {
+						"primary": "https://a.espncdn.com/combiner/i?img=/guid/083a58a6-b849-3501-e67b-059290d12295/logos/primary_logo_on_primary_color.png&w=500&h=500",
+						"secondary": "https://a.espncdn.com/combiner/i?img=/guid/083a58a6-b849-3501-e67b-059290d12295/logos/primary_logo_on_secondary_color.png&w=500&h=500"
+					}
+				},
+				"venueName": "American Airlines Center",
+				"venueLocation": "Dallas, TX",
+				"attendance": 19888,
+				"period": 4,
+				"clockSeconds": 99,
+				"status": "in",
+				"startTime": "2026-11-22T01:00Z",
+				"broadcasts": [
+					"KFAA-TV",
+					"MavsTV",
+					"ClipperVision"
+				],
+				"intermission": false,
+				"possessionSide": "home",
+				"lastPlay": "Baba Miller makes free throw 2 of 2",
+				"lastPlayTeamId": "12",
+				"homeWinProbability": 0.99,
+				"lastPlayId": "401910025716",
+				"lastPlayType": "Free Throw - 2 of 2",
+				"isPostseason": false,
+				"isPreseason": false
+			},
+			"excitementResult": {
+				"gameId": "401910025",
+				"total": 76,
+				"closeness": 20,
+				"lateGame": 31,
+				"momentum": 14,
+				"leadChanges": 0,
+				"comeback": 8,
+				"winProbabilityVariance": 3,
+				"reason": "Clippers cut the deficit from 14 to 9. Mavericks up 9 with 1:39 left",
+				"onBreak": false,
+				"breakPenalty": 0,
+				"signalsSubtotal": 73,
+				"favoriteBonus": 0,
+				"favoriteTeamCount": 0,
+				"gameBoost": 0,
+				"scoringOpportunityBoost": 0,
+				"postseasonBoost": 0,
+				"breakdown": {
+					"modeId": "classic",
+					"signals": [
+						{
+							"id": "closeness",
+							"points": 20,
+							"ceiling": 42,
+							"disabled": false
+						},
+						{
+							"id": "lateGame",
+							"points": 31,
+							"ceiling": 38,
+							"disabled": false
+						},
+						{
+							"id": "momentum",
+							"points": 14,
+							"ceiling": 38,
+							"disabled": false
+						},
+						{
+							"id": "leadChanges",
+							"points": 0,
+							"ceiling": 18,
+							"disabled": false
+						},
+						{
+							"id": "comeback",
+							"points": 8,
+							"ceiling": 20,
+							"disabled": false
+						}
+					],
+					"boosts": [
+						{
+							"id": "favoriteBoost",
+							"points": 0,
+							"meta": {
+								"teams": 0
+							}
+						},
+						{
+							"id": "gameBoost",
+							"points": 0
+						},
+						{
+							"id": "scoringOpportunity",
+							"points": 0,
+							"details": [
+								{
+									"key": "noScoringPosition"
+								}
+							]
+						},
+						{
+							"id": "goAheadRun",
+							"points": 0
+						},
+						{
+							"id": "twoMinuteDrill",
+							"points": 0
+						},
+						{
+							"id": "lastShot",
+							"points": 0
+						},
+						{
+							"id": "suddenDeath",
+							"points": 0
+						},
+						{
+							"id": "redCard",
+							"points": 0
+						},
+						{
+							"id": "noHitter",
+							"points": 0
+						},
+						{
+							"id": "upsetWatch",
+							"points": 0
+						},
+						{
+							"id": "stakes",
+							"points": 0
+						},
+						{
+							"id": "postseasonBoost",
+							"points": 0,
+							"details": [
+								{
+									"key": "regularSeason"
+								}
+							]
+						}
+					],
+					"reasons": [
+						{
+							"key": "cutDeficit",
+							"params": {
+								"team": "Clippers",
+								"from": 14,
+								"to": 9
+							}
+						},
+						{
+							"key": "state",
+							"params": {
+								"score": "lead",
+								"team": "Mavericks",
+								"margin": 9,
+								"unit": "point",
+								"when": "clock",
+								"clock": "1:39"
+							}
+						}
+					],
+					"frozen": false,
+					"scaledSubtotal": 73,
+					"signalCeiling": 156
+				}
+			}
+		}
+	]
+}

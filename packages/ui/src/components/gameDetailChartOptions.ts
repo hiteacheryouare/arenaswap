@@ -1,30 +1,62 @@
 import type { EChartsOption } from 'echarts';
 import { scoreMaxTotal } from '@arenaswap/core/constants';
-import type { Game, PowerScoreSnapshot, ScoreSnapshot } from '@arenaswap/core/types';
-import { resolveTeamColorPair } from './colorUtils';
-import { chartEasing, motionDuration } from '../motion';
+import type { Game, PowerScoreSnapshot, ResolvedTheme, ScoreSnapshot, SignalName } from '@arenaswap/core/types';
+import { resolveChartLineColors } from '@arenaswap/chromatic';
+import { defaultTranslate } from './defaultStrings';
+import { isModeSignalId, modeSignalIds, signalColorOf, signalPresentation } from './scoringModeMeta';
+import { chartEasing, motionDuration, prefersReducedMotion } from '../motion';
 
-const axisLabelColor = '#8b949e';
-const axisLineColor = 'rgba(71, 85, 105, 0.95)';
-const splitLineColor = 'rgba(71, 85, 105, 0.34)';
-const textColor = '#e6edf3';
-const tooltipBackgroundColor = '#111827';
+const htmlEscapes: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const escapeHtml = (text: string) => text.replace(/[&<>"']/g, character => htmlEscapes[character]!);
 
-const formatTimeLabel = (timestamp: number): string => (
-	new Date(timestamp).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+// Quirk: ECharts draws to a canvas, so these cannot follow the page's CSS variables.
+export interface chartPalette {
+	axisLabel: string;
+	axisLine: string;
+	splitLine: string;
+	text: string;
+	tooltipBackground: string;
+	surface: ResolvedTheme;
+}
+
+export const darkChartPalette: chartPalette = {
+	axisLabel: '#8b949e',
+	axisLine: 'rgba(71, 85, 105, 0.95)',
+	splitLine: 'rgba(71, 85, 105, 0.34)',
+	text: '#e6edf3',
+	tooltipBackground: '#111827',
+	surface: 'dark',
+};
+
+export const lightChartPalette: chartPalette = {
+	axisLabel: '#3d4652',
+	axisLine: 'rgba(71, 85, 105, 0.55)',
+	splitLine: 'rgba(71, 85, 105, 0.16)',
+	text: '#0b1016',
+	tooltipBackground: '#ffffff',
+	surface: 'light',
+};
+
+const formatTimeLabel = (timestamp: number, locale?: string): string => (
+	new Date(timestamp).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })
 );
 
+// Quirk: ECharts animates every later setOption too, at its own 300ms cubicInOut unless told otherwise.
 const baseOption = (
 	labels: string[],
+	palette: chartPalette,
 	gridTop = 24,
 ): EChartsOption => ({
+	animation: !prefersReducedMotion(),
 	animationDuration: motionDuration.slow,
 	animationEasing: chartEasing,
+	animationDurationUpdate: motionDuration.base,
+	animationEasingUpdate: chartEasing,
 	tooltip: {
 		trigger: 'axis',
-		backgroundColor: tooltipBackgroundColor,
-		borderColor: axisLineColor,
-		textStyle: { color: textColor, fontSize: 11 },
+		backgroundColor: palette.tooltipBackground,
+		borderColor: palette.axisLine,
+		textStyle: { color: palette.text, fontSize: 11 },
 	},
 	grid: {
 		left: 34,
@@ -36,22 +68,36 @@ const baseOption = (
 	xAxis: {
 		type: 'category',
 		data: labels,
-		axisLabel: { color: axisLabelColor, fontSize: 10 },
-		axisLine: { lineStyle: { color: axisLineColor } },
+		axisLabel: { color: palette.axisLabel, fontSize: 10 },
+		axisLine: { lineStyle: { color: palette.axisLine } },
 	},
 	yAxis: {
 		type: 'value',
-		axisLabel: { color: axisLabelColor, fontSize: 10 },
-		axisLine: { lineStyle: { color: axisLineColor } },
-		splitLine: { lineStyle: { color: splitLineColor } },
+		axisLabel: { color: palette.axisLabel, fontSize: 10 },
+		axisLine: { lineStyle: { color: palette.axisLine } },
+		splitLine: { lineStyle: { color: palette.splitLine } },
 	},
 });
 
-export const buildPowerScoreOption = (powerHistory: PowerScoreSnapshot[]): EChartsOption => {
-	const labels = powerHistory.map(point => formatTimeLabel(point.timestamp));
+const englishSignalLabel = (id: string): string => (isModeSignalId(id) ? defaultTranslate(signalPresentation[id].labelKey) : id);
+
+interface axisTooltipParam {
+	axisValueLabel: string;
+	dataIndex: number;
+	marker: string;
+	seriesName: string;
+	value: number;
+}
+
+export const buildPowerScoreOption = (
+	powerHistory: PowerScoreSnapshot[],
+	palette = darkChartPalette,
+	locale?: string,
+): EChartsOption => {
+	const labels = powerHistory.map(point => formatTimeLabel(point.timestamp, locale));
 	const totals = powerHistory.map(point => point.total);
 	const showSinglePointSymbols = totals.length === 1;
-	const option = baseOption(labels);
+	const option = baseOption(labels, palette);
 	return {
 		...option,
 		yAxis: {
@@ -73,19 +119,24 @@ export const buildPowerScoreOption = (powerHistory: PowerScoreSnapshot[]): EChar
 	};
 };
 
-export const buildTeamScoreOption = (scoreHistory: ScoreSnapshot[], game: Game): EChartsOption => {
-	const labels = scoreHistory.map(point => formatTimeLabel(point.timestamp));
+const chartTeamColors = (game: Game, palette: chartPalette): [string, string] => (
+	resolveChartLineColors(game.awayTeam, game.homeTeam, palette.surface)
+);
+
+export const buildTeamScoreOption = (
+	scoreHistory: ScoreSnapshot[],
+	game: Game,
+	palette = darkChartPalette,
+	[awayColor, homeColor] = chartTeamColors(game, palette),
+	locale?: string,
+): EChartsOption => {
+	const labels = scoreHistory.map(point => formatTimeLabel(point.timestamp, locale));
 	const awayScores = scoreHistory.map(point => point.awayScore);
 	const homeScores = scoreHistory.map(point => point.homeScore);
 	const showSinglePointSymbols = scoreHistory.length === 1;
-	const [awayColor, homeColor] = resolveTeamColorPair(game.awayTeam, game.homeTeam, '#60a5fa', '#f87171', true);
-	const option = baseOption(labels, 24);
+	const option = baseOption(labels, palette, 24);
 	return {
 		...option,
-		// The history is a rolling window, so a basketball chart's first point is already in the
-		// sixties and a zero baseline spends most of 176px on scores nobody is looking at — which
-		// flattens the gap between the two teams, the one thing the chart exists to show. Safe here
-		// and not on the PowerScore chart above, because these lines carry no area fill.
 		yAxis: { ...(option.yAxis as EChartsOption['yAxis']), scale: true },
 		series: [
 			{
@@ -110,49 +161,42 @@ export const buildTeamScoreOption = (scoreHistory: ScoreSnapshot[], game: Game):
 	};
 };
 
-export const buildWinProbabilityOption = (homeWinPcts: number[], game: Game): EChartsOption => {
+export const buildWinProbabilityOption = (
+	homeWinPcts: number[],
+	game: Game,
+	palette = darkChartPalette,
+	[awayColor, homeColor] = chartTeamColors(game, palette),
+): EChartsOption => {
 	if (homeWinPcts.length === 0) return {};
 	const step = Math.max(1, Math.floor(homeWinPcts.length / 80));
 	const sampled = homeWinPcts.filter((_, i) => i % step === 0 || i === homeWinPcts.length - 1);
 	const homeVals = sampled.map(p => Math.round(p * 100));
-	// A line one poll old is a single point, and a point with no symbol draws nothing at all.
-	// The score and PowerScore builders above already make this exception.
+	// Quirk: A line one poll old is a single point, and a point with no symbol draws nothing at all.
 	const showSinglePointSymbols = sampled.length === 1;
 	const awayVals = sampled.map(p => 100 - Math.round(p * 100));
 	const labels = sampled.map(() => '');
-	const [awayColor, homeColor] = resolveTeamColorPair(game.awayTeam, game.homeTeam, '#60a5fa', '#f87171', true);
 	return {
-		...baseOption(labels, 24),
+		...baseOption(labels, palette, 24),
 		yAxis: {
 			type: 'value',
 			min: 0,
 			max: 100,
 			interval: 25,
-			axisLabel: { color: axisLabelColor, fontSize: 10, formatter: (v: number) => `${v}%` },
-			axisLine: { lineStyle: { color: axisLineColor } },
-			splitLine: { lineStyle: { color: splitLineColor } },
+			axisLabel: { color: palette.axisLabel, fontSize: 10, formatter: (v: number) => `${v}%` },
+			axisLine: { lineStyle: { color: palette.axisLine } },
+			splitLine: { lineStyle: { color: palette.splitLine } },
 		},
 		tooltip: {
 			trigger: 'axis',
-			backgroundColor: tooltipBackgroundColor,
-			borderColor: axisLineColor,
-			textStyle: { color: textColor, fontSize: 11 },
+			backgroundColor: palette.tooltipBackground,
+			borderColor: palette.axisLine,
+			textStyle: { color: palette.text, fontSize: 11 },
 			formatter: (params: unknown) => {
 				const arr = params as Array<{ value: number; seriesName: string; color: string }>;
-				return arr.map(p => `<span style="color:${p.color}">●</span> ${p.seriesName}: ${p.value}%`).join('<br/>');
+				return arr.map(p => `<span style="color:${p.color}">●</span> ${escapeHtml(p.seriesName)}: ${p.value}%`).join('<br/>');
 			},
 		},
 		series: [
-			{
-				type: 'line',
-				name: game.homeTeam.abbreviation,
-				data: homeVals,
-				smooth: true,
-				showSymbol: showSinglePointSymbols,
-				symbolSize: showSinglePointSymbols ? 7 : 0,
-				lineStyle: { width: 2, color: homeColor },
-				itemStyle: { color: homeColor },
-			},
 			{
 				type: 'line',
 				name: game.awayTeam.abbreviation,
@@ -163,25 +207,110 @@ export const buildWinProbabilityOption = (homeWinPcts: number[], game: Game): EC
 				lineStyle: { width: 2, color: awayColor },
 				itemStyle: { color: awayColor },
 			},
+			{
+				type: 'line',
+				name: game.homeTeam.abbreviation,
+				data: homeVals,
+				smooth: true,
+				showSymbol: showSinglePointSymbols,
+				symbolSize: showSinglePointSymbols ? 7 : 0,
+				lineStyle: { width: 2, color: homeColor },
+				itemStyle: { color: homeColor },
+			},
 		],
 	};
 };
 
-export const buildComponentContributionOption = (powerHistory: PowerScoreSnapshot[]): EChartsOption => {
-	const labels = powerHistory.map(point => formatTimeLabel(point.timestamp));
-	const closeness = powerHistory.map(point => point.closeness);
-	const lateGame = powerHistory.map(point => point.lateGame);
-	const momentum = powerHistory.map(point => point.momentum);
-	const leadChanges = powerHistory.map(point => point.leadChanges);
-	const comeback = powerHistory.map(point => point.comeback);
+const classicFields = modeSignalIds.classic satisfies readonly SignalName[];
+
+const modeOf = (snapshot: PowerScoreSnapshot): string => snapshot.modeId ?? 'classic';
+
+const latestModeOf = (powerHistory: readonly PowerScoreSnapshot[]): string | undefined => {
+	const latest = powerHistory[powerHistory.length - 1];
+	return latest ? modeOf(latest) : undefined;
+};
+
+export const contributionSignalIds = (powerHistory: readonly PowerScoreSnapshot[]): string[] => {
+	const latestMode = latestModeOf(powerHistory);
+	const ids = new Set<string>();
+	for (const snapshot of powerHistory) {
+		if (modeOf(snapshot) !== latestMode) continue;
+		for (const id of snapshot.signals ? Object.keys(snapshot.signals) : classicFields) ids.add(id);
+	}
+	return ids.size > 0 ? [...ids] : [...classicFields];
+};
+
+const signalValue = (snapshot: PowerScoreSnapshot, id: string, latestMode: string | undefined): number => {
+	if (modeOf(snapshot) !== latestMode) return 0;
+	if (snapshot.signals) return snapshot.signals[id] ?? 0;
+	return (classicFields as readonly string[]).includes(id) ? snapshot[id as SignalName] : 0;
+};
+
+export const buildComponentContributionOption = (
+	powerHistory: PowerScoreSnapshot[],
+	palette = darkChartPalette,
+	signalLabel = englishSignalLabel,
+	locale?: string,
+): EChartsOption => {
+	const labels = powerHistory.map(point => formatTimeLabel(point.timestamp, locale));
+	const latestMode = latestModeOf(powerHistory);
 	return {
-		...baseOption(labels, 24),
+		...baseOption(labels, palette, 24),
+		series: contributionSignalIds(powerHistory).map(id => ({
+			type: 'bar',
+			stack: 'signals',
+			name: signalLabel(id),
+			data: powerHistory.map(snapshot => signalValue(snapshot, id, latestMode)),
+			itemStyle: { color: signalColorOf(id) },
+		})),
+	};
+};
+
+const englishLeadLabel = (team: string | undefined, margin: number): string => (
+	margin === 0 || team === undefined ? defaultTranslate('detail.leadTied') : defaultTranslate('detail.leadBy', { team, margin })
+);
+
+export const buildLeadTrackerOption = (
+	scoreHistory: ScoreSnapshot[],
+	game: Game,
+	palette = darkChartPalette,
+	[awayColor, homeColor] = chartTeamColors(game, palette),
+	locale?: string,
+	describeLead = englishLeadLabel,
+): EChartsOption => {
+	const labels = scoreHistory.map(point => formatTimeLabel(point.timestamp, locale));
+	const margins = scoreHistory.map(point => point.awayScore - point.homeScore);
+	const showSinglePointSymbols = scoreHistory.length === 1;
+	const option = baseOption(labels, palette, 24);
+	const side = (name: string, color: string, data: number[]) => ({
+		type: 'line' as const,
+		name,
+		data,
+		showSymbol: showSinglePointSymbols,
+		symbolSize: showSinglePointSymbols ? 7 : 0,
+		lineStyle: { width: 2, color },
+		itemStyle: { color },
+		areaStyle: { color, opacity: 0.3 },
+	});
+	return {
+		...option,
+		yAxis: {
+			...(option.yAxis as object),
+			axisLabel: { color: palette.axisLabel, fontSize: 10, formatter: (value: number) => String(Math.abs(value)) },
+		},
+		tooltip: {
+			...(option.tooltip as object),
+			formatter: (params: unknown) => {
+				const [point] = params as axisTooltipParam[];
+				if (!point) return '';
+				const margin = margins[point.dataIndex] ?? 0;
+				const leader = margin > 0 ? game.awayTeam.abbreviation : margin < 0 ? game.homeTeam.abbreviation : undefined;
+				return `${point.axisValueLabel}<br/>${describeLead(leader && escapeHtml(leader), Math.abs(margin))}`;
+			},
+		},
 		series: [
-			{ type: 'bar', stack: 'signals', name: 'Closeness', data: closeness, itemStyle: { color: '#22c55e' } },
-			{ type: 'bar', stack: 'signals', name: 'Late-game', data: lateGame, itemStyle: { color: '#f75c03' } },
-			{ type: 'bar', stack: 'signals', name: 'Momentum', data: momentum, itemStyle: { color: '#2274a5' } },
-			{ type: 'bar', stack: 'signals', name: 'Lead changes', data: leadChanges, itemStyle: { color: '#f1c40f' } },
-			{ type: 'bar', stack: 'signals', name: 'Comeback', data: comeback, itemStyle: { color: '#d90368' } },
+			side(game.awayTeam.abbreviation, awayColor, margins.map(margin => Math.max(0, margin))),
+			side(game.homeTeam.abbreviation, homeColor, margins.map(margin => Math.min(0, margin))),
 		],
 	};
 };

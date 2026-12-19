@@ -1,17 +1,20 @@
 ---
 name: project-ci-and-enforcement
-description: What actually gates merges in arenaswap (almost nothing) and which rule classes no tool checks — read before deciding a finding is "lint will catch it"
+description: What CI runs on arenaswap PRs and what tooling already enforces (oxlint incl. arenaswap/no-comments, react-hooks, spec-group inputs) so you know when "lint will catch it" is true
 metadata:
   type: project
 ---
 
-There is no CI that runs tests, typecheck, or lint on pull requests. `.github/workflows/` holds only `dependabot-automerge.yaml` and `docs.yml` (deploys the docs site on push to `mega`, and commits the built `docs/` tree back to the branch).
+Rewritten 2026-12-06 after verifying `.github/workflows/ci.yml`, `.oxlintrc.json` and `turbo.json`.
 
-**Why:** the project is maintained by one person who hand-tests the extension while watching sports; automated gating was never set up.
+**CI (`ci.yml`, on PRs and push to `mega`):** `Lint & typecheck` (`turbo run lint typecheck --continue`), `Unit tests` (`test:unit test:specGroups`), one `Component tests (<group>)` job per Cypress group (12 groups), `E2E tests` (popup, settings, tabs, site), `Build & zip` per browser (chrome, edge, firefox). `docs.yml` deploys the docs site as a Pages artifact on push to `mega` and never commits; `docs/` is gone from the tree, so a branch cut earlier can hit modify/delete conflicts on `docs/**` (resolve with `git rm -r docs`, never semantically). Whether checks are REQUIRED for merge is unknown.
+
+**Why this matters:** `test:specGroups` (`apps/extension/tests/specGroups/specGroups.test.ts`) fails when a Cypress spec imports a file outside its turbo group's `inputs` (`apps/extension/turbo.json`) or a group is missing from CI. A new `cypress/support/*.ts` must be listed per group. The `ui` group deliberately has no extension source: don't let ui specs import `utils/*`.
 
 **How to apply:**
-- Never assume a red test or type error would have been caught before the PR. Run `npx turbo run test typecheck lint` yourself and paste real output — it is often the only verification a branch has had.
-- oxlint (`.oxlintrc.json`) enables only the `react`, `typescript`, `jsx-a11y`, and `unicorn` plugins. **`react-hooks` is NOT enabled**, so Rules-of-Hooks and exhaustive-deps violations are invisible to tooling and are always worth reporting. Any `// eslint-disable-next-line react-hooks/...` comment in the tree is inert.
-- `apps/extension` `npm test` = jest unit projects **plus** `cypress run --component`. Cypress component specs are real gating in that command but run nowhere automatically.
-- `docs.yml` uses `npm install`, not `npm ci`, so lockfile drift is not caught either.
-- The docs workflow committing `docs/` back to `mega` is why `docs/**/*.html` shows up in almost every merge conflict — those conflicts are regenerable, not semantic.
+- Turbo only covers npm workspaces (`apps/*`, `packages/*`). `scripts/` is never linted or typechecked, so treat code there as unverified. The PowerScore tools and films now ARE workspaces (`packages/powerscore-tools`, `apps/film`); CI still never runs `build:film` or a render.
+- oxlint plugins: `react`, `typescript`, `jsx-a11y`, `unicorn`, plus the JS plugin `scripts/oxlint/arenaswap.mjs` (`arenaswap/no-comments`: error; only `Quirk:` comments allowed, `allowJsDoc` in `packages/powerscore/src` and `packages/core/src`). `react-hooks/exhaustive-deps` IS enforced and `// eslint-disable-next-line react-hooks/...` is a live suppression. The old finding "react-hooks is not enabled" was wrong; test lint claims with `npx oxlint <file>`. `no-empty` is NOT on.
+- Style (tabs, CRLF, single quotes, camelCase) is enforced by lint/`.gitattributes`/`.github/CONTRIBUTING.md`. There is no `.agents/CODESTYLE.md`. Don't leave style comments.
+- `apps/extension` `npm test` = jest unit projects plus Cypress component groups; `npm run typecheck` includes `wxt prepare` and a separate `tsc -p cypress` pass, so removing a prop breaks specs that still pass it even though `wxt build` is fine.
+- **Lint vs rolldown race (unverified whether it still occurs):** `lint` has no `dependsOn`, and no ignore pattern covers the transient `rolldown.config.<hash>.js` that `rolldown -c` writes beside a `.ts` config (core, powerscore, powerscore-tools, apps/film). A Lint job failing with "Failed to open file …rolldown.config.XXXX.js" is a flake; rerun. Fix is one ignore pattern.
+- WXT's Firefox sources zip uses `sourcesRoot = apps/extension` with `dot: false`, so `.output/<anything>` and anything outside `apps/extension` never enters it.

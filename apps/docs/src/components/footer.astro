@@ -1,0 +1,85 @@
+---
+import { Image } from 'astro:assets';
+import logoImg from '../assets/full_logo_white_on_transparent.svg';
+import logoImgBlack from '../assets/full_logo_black.svg';
+import latticeMark from '../assets/lattice-rosette-white.svg';
+import latticeMarkBlack from '../assets/lattice-rosette-black.svg';
+import { chromeWebStore, edgeAddons, firefoxAddons } from '../lib/installTargets';
+import { localePath } from '../i18n/locales';
+import { currentLocale, tokenize, useTranslations } from '../i18n/ui';
+
+const locale = currentLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+
+const credit = tokenize(t('footer.madeWith'));
+---
+<footer class="site-footer">
+	<div class="container">
+
+		<div class="footer-top">
+			<div class="footer-brand">
+				<a href={localePath(locale)} title="ArenaSwap" class="footer-brand-item">
+					<Image src={logoImg} alt="ArenaSwap" class="footer-arenaswap-mark for-dark" />
+					<Image src={logoImgBlack} alt="ArenaSwap" class="footer-arenaswap-mark for-light" />
+				</a>
+				<p class="footer-tagline">{t('footer.tagline')}</p>
+			</div>
+
+			<div>
+				<p class="footer-col-label">{t('footer.product')}</p>
+				<ul class="list-unstyled footer-links">
+					<li><a href={localePath(locale, 'about/')}>{t('nav.about')}</a></li>
+					<li><a href={localePath(locale, 'faq/')}>{t('nav.faq')}</a></li>
+					<li><a href={localePath(locale, 'compare/')}>{t('footer.compare')}</a></li>
+					<li><a href={localePath(locale, 'docs/')}>{t('footer.documentation')}</a></li>
+					<li><a href={localePath(locale, 'powerscore/')}>{t('footer.powerscorePackage')}</a></li>
+					<li><a href={localePath(locale, 'releases/')}>{t('footer.releaseNotes')}</a></li>
+					<li><a href="https://github.com/hiteacheryouare/arenaswap">GitHub</a></li>
+				</ul>
+			</div>
+
+			<div>
+				<p class="footer-col-label">{t('footer.legal')}</p>
+				<ul class="list-unstyled footer-links">
+					<li><a href={localePath(locale, 'legal/privacy/')}>{t('footer.privacy')}</a></li>
+					<li><a href={localePath(locale, 'legal/licenses/')}>{t('footer.licenses')}</a></li>
+					<li><a href={localePath(locale, 'legal/credits/')}>{t('footer.credits')}</a></li>
+					<li><a href={localePath(locale, 'legal/terms/')}>{t('footer.disclaimers')}</a></li>
+				</ul>
+			</div>
+
+			<div>
+				<p class="footer-col-label">{t('footer.install')}</p>
+				<ul class="list-unstyled footer-links">
+					<li><a href={chromeWebStore}><i class="bi bi-browser-chrome" aria-hidden="true"></i>{t('footer.chromeWebStore')}</a></li>
+					<li><a href={firefoxAddons}><i class="bi bi-browser-firefox" aria-hidden="true"></i>{t('footer.firefoxAddons')}</a></li>
+					<li><a href={edgeAddons}><i class="bi bi-browser-edge" aria-hidden="true"></i>{t('footer.edgeAddons')}</a></li>
+				</ul>
+			</div>
+		</div>
+
+		<div class="footer-bottom">
+			<a href="https://latticeandcompany.github.io" title="Lattice &amp; Company" class="footer-brand-item latticeco-lockup">
+				<Image src={latticeMark} alt="" aria-hidden="true" class="latticeco-mark for-dark" />
+				<Image src={latticeMarkBlack} alt="" aria-hidden="true" class="latticeco-mark for-light" />
+				<span class="latticeco-word">Lattice <span class="latticeco-amp">&amp;</span> Company</span>
+			</a>
+			<div class="footer-icons">
+				<a href="https://github.com/hiteacheryouare/arenaswap" title="GitHub" class="footer-icon-link"><i class="bi bi-github"></i></a>
+				<a href={chromeWebStore} title={t('footer.chromeWebStore')} class="footer-icon-link"><i class="bi bi-browser-chrome"></i></a>
+				<a href={firefoxAddons} title={t('footer.firefoxAddons')} class="footer-icon-link"><i class="bi bi-browser-firefox"></i></a>
+				<a href={edgeAddons} title={t('footer.edgeAddons')} class="footer-icon-link"><i class="bi bi-browser-edge"></i></a>
+			</div>
+		</div>
+
+		<p class="footer-disclaimer">
+			{t('footer.disclaimer')}{' '}
+			<a href={localePath(locale, 'legal/')}>{t('footer.legalNotices')}</a>.{' '}
+			<a href={localePath(locale, 'legal/licenses/')}>{t('footer.iscLicense')}</a>
+		</p>
+		<p class="footer-credit">{credit.map(part => (
+			typeof part === 'string' ? part : <a href="https://hiteacheryouare.github.io">Ryan Mullin</a>
+		))}</p>
+
+	</div>
+</footer>

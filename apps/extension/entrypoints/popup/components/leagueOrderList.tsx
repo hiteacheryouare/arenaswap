@@ -1,9 +1,9 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { i18n } from '#i18n';
 import { leagueConfigMap } from '@arenaswap/core/constants';
 import type { LeagueId, LeagueLogoMap } from '@arenaswap/core/types';
 import LeagueLogo from './leagueLogo';
-import { leagueOrder } from '../popupHelpers';
+import { leagueOrder } from '../../../utils/leagueOrder';
 
 interface leagueOrderListProps {
 	order: LeagueId[];
@@ -22,8 +22,32 @@ const LeagueOrderList = ({ order, leagueLogos, disabled, onReorder, onReset }: l
 	const dragIndexRef = useRef<number | null>(null);
 	const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
 	const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+	const pendingFocusRef = useRef<{ leagueId: LeagueId; direction: 'up' | 'down' } | null>(null);
+
+	useLayoutEffect(() => {
+		const pending = pendingFocusRef.current;
+		if (!pending) return;
+		pendingFocusRef.current = null;
+		const opposite = pending.direction === 'up' ? 'down' : 'up';
+		const preferred = document.getElementById(`league-order-${pending.direction}-${pending.leagueId}`) as HTMLButtonElement | null;
+		const target = preferred && !preferred.disabled
+			? preferred
+			: document.getElementById(`league-order-${opposite}-${pending.leagueId}`);
+		target?.focus();
+	});
 
 	if (order.length < 2) return null;
+
+	const move = (leagueId: LeagueId, index: number, direction: 'up' | 'down') => {
+		pendingFocusRef.current = { leagueId, direction };
+		onReorder(index, direction === 'up' ? index - 1 : index + 1);
+	};
+
+	const reset = () => {
+		const first = order.toSorted((a, b) => (leagueOrder[a] ?? 99) - (leagueOrder[b] ?? 99))[0];
+		if (first) pendingFocusRef.current = { leagueId: first, direction: 'down' };
+		onReset();
+	};
 
 	const clearDragState = () => {
 		dragIndexRef.current = null;
@@ -39,7 +63,7 @@ const LeagueOrderList = ({ order, leagueLogos, disabled, onReorder, onReset }: l
 	};
 
 	return (
-		<div className='league-order-list mb-3'>
+		<div className='league-order-list mb-5'>
 			{order.map((leagueId, index) => {
 				const league = leagueConfigMap[leagueId];
 				if (!league) return null;
@@ -57,7 +81,7 @@ const LeagueOrderList = ({ order, leagueLogos, disabled, onReorder, onReset }: l
 							dragIndexRef.current = index;
 							setDraggingIndex(index);
 							event.dataTransfer.effectAllowed = 'move';
-							// Firefox refuses to start a drag with an empty data transfer, and Cypress
+							// Quirk: Firefox refuses to start a drag with an empty data transfer, and Cypress
 							// cannot drive one either.
 							event.dataTransfer.setData('text/plain', leagueId);
 						}}
@@ -75,12 +99,12 @@ const LeagueOrderList = ({ order, leagueLogos, disabled, onReorder, onReset }: l
 					>
 						<i className='bi bi-grip-vertical league-order-handle' aria-hidden='true' title={i18n.t('setup.leagueDragHandle')} />
 						<LeagueLogo league={league} logos={leagueLogos} />
-						<span className='league-order-label fw-semibold text-body'>{league.label}</span>
+						<span className='league-order-label fw-semibold fg-body'>{league.label}</span>
 						<button
 							type='button'
 							id={`league-order-up-${leagueId}`}
 							className='btn btn-sm btn-link league-order-move-btn'
-							onClick={() => onReorder(index, index - 1)}
+							onClick={() => move(leagueId, index, 'up')}
 							disabled={disabled || index === 0}
 							aria-label={i18n.t('setup.leagueMoveUp', { label: league.label })}
 						>
@@ -90,7 +114,7 @@ const LeagueOrderList = ({ order, leagueLogos, disabled, onReorder, onReset }: l
 							type='button'
 							id={`league-order-down-${leagueId}`}
 							className='btn btn-sm btn-link league-order-move-btn'
-							onClick={() => onReorder(index, index + 1)}
+							onClick={() => move(leagueId, index, 'down')}
 							disabled={disabled || index === order.length - 1}
 							aria-label={i18n.t('setup.leagueMoveDown', { label: league.label })}
 						>
@@ -104,7 +128,7 @@ const LeagueOrderList = ({ order, leagueLogos, disabled, onReorder, onReset }: l
 					type='button'
 					id='leagueOrderReset'
 					className='btn btn-sm btn-link league-order-reset'
-					onClick={onReset}
+					onClick={reset}
 					disabled={disabled}
 				>
 					<i className='bi bi-arrow-counterclockwise me-1' aria-hidden='true' />

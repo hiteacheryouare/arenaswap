@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { sensitivityThresholds } from '@arenaswap/core/constants';
 import { i18n } from '#i18n';
+import FormRange from './formRange';
 import SettingTooltipIcon from './settingTooltipIcon';
 import LudicrousSpeedOverlay from './ludicrousSpeedOverlay';
+import LudicrousSpeedLabel from './ludicrousSpeedLabel';
 
 interface sensitivitySliderProps {
 	value: number;
@@ -21,53 +23,52 @@ const labels: Record<number, string> = {
 
 const sensitivitySlider = ({ value, onChange }: sensitivitySliderProps) => {
 	const [showLudicrous, setShowLudicrous] = useState(false);
+	const closeLudicrous = useCallback(() => setShowLudicrous(false), []);
+	const [dragged, setDragged] = useState(false);
 
 	return (
 	<div>
-		{showLudicrous && <LudicrousSpeedOverlay onClose={() => setShowLudicrous(false)} />}
-		<div className='d-flex justify-content-between align-items-center mb-1'>
-			<div className='d-flex align-items-center gap-1'>
-				<label htmlFor='sensitivity-range' className='text-body-secondary setting-toggle-label'><i className='bi bi-sliders me-1 text-primary' />{i18n.t('sensitivity.label')}</label>
-				<SettingTooltipIcon text={i18n.t('sensitivity.explainer')} />
+		{showLudicrous && <LudicrousSpeedOverlay onClose={closeLudicrous} />}
+		<div className='d-flex justify-content-between align-items-center gap-2 mb-1'>
+			<div className='d-flex align-items-center gap-1 min-w-0'>
+				<label htmlFor='sensitivity-range' className='fg-secondary setting-toggle-label'><i className='bi bi-sliders me-1 fg-primary' />{i18n.t('sensitivity.label')}</label>
+				<SettingTooltipIcon text={i18n.t('sensitivity.explainer')} label={i18n.t('sensitivity.label')} />
 			</div>
 			{value === 7 ? (
 				<button
-					className='fw-semibold setting-value-label ludicrous-speed ludicrous-speed-clickable'
+					className='fw-semibold setting-value-label ludicrous-speed-clickable text-end'
 					onClick={() => setShowLudicrous(true)}
 					title={i18n.t('sensitivity.hyperdriveTitle')}
 					style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', color: 'inherit' }}
 				>
-					{i18n.t('sensitivity.valueLabel', { label: labels[value]!, gap: sensitivityThresholds[value]! })}
+					<LudicrousSpeedLabel text={i18n.t('sensitivity.valueLabel', { label: labels[value]!, gap: sensitivityThresholds[value]! })} landing={dragged} />
 				</button>
 			) : (
-				<span className='fw-semibold setting-value-label'>
+				<span className='fw-semibold setting-value-label text-end'>
 					{i18n.t('sensitivity.valueLabel', { label: labels[value]!, gap: sensitivityThresholds[value]! })}
 				</span>
 			)}
 		</div>
-		<input
+		<FormRange
 			id='sensitivity-range'
-			type='range'
 			min={1}
 			max={7}
 			step={1}
 			value={value}
+			aria-valuetext={i18n.t('sensitivity.valueLabel', { label: labels[value]!, gap: sensitivityThresholds[value]! })}
+			list='sensitivity-ticks'
 			onChange={e => {
 				const next = Number(e.target.value);
+				setDragged(true);
 				if (next !== value) onChange(next);
 			}}
-			className='form-range w-100'
-		/>
-		<div className='position-relative sensitivity-ticks'>
-			{[1, 2, 3, 4, 5, 6, 7].map((level, i) => (
-				<span
-					key={level}
-					className={`position-absolute translate-middle-x text-body-secondary sensitivity-tick sensitivity-tick-${i}`}
-				>
-					{sensitivityThresholds[level]}
-				</span>
-			))}
-		</div>
+		>
+			<datalist id='sensitivity-ticks'>
+				{[1, 2, 3, 4, 5, 6, 7].map(level => (
+					<option key={level} value={level} label={String(sensitivityThresholds[level])}>{sensitivityThresholds[level]}</option>
+				))}
+			</datalist>
+		</FormRange>
 	</div>
 	);
 };

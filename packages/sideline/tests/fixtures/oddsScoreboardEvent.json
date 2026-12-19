@@ -1,0 +1,613 @@
+{
+	"id": "401873107",
+	"uid": "s:20~l:28~e:401873107",
+	"date": "2026-12-07T01:20Z",
+	"name": "Houston Texans at Pittsburgh Steelers",
+	"shortName": "HOU @ PIT",
+	"season": {
+		"year": 2026,
+		"type": 2,
+		"slug": "regular-season"
+	},
+	"week": {
+		"number": 13
+	},
+	"competitions": [
+		{
+			"id": "401873107",
+			"uid": "s:20~l:28~e:401873107~c:401873107",
+			"date": "2026-12-07T01:20Z",
+			"attendance": 0,
+			"type": {
+				"id": "1",
+				"abbreviation": "STD"
+			},
+			"timeValid": true,
+			"neutralSite": false,
+			"conferenceCompetition": false,
+			"playByPlayAvailable": false,
+			"recent": true,
+			"venue": {
+				"id": "3752",
+				"fullName": "Acrisure Stadium",
+				"address": {
+					"city": "Pittsburgh",
+					"state": "PA",
+					"country": "USA"
+				},
+				"indoor": false
+			},
+			"competitors": [
+				{
+					"id": "23",
+					"uid": "s:20~l:28~t:23",
+					"type": "team",
+					"order": 0,
+					"homeAway": "home",
+					"team": {
+						"id": "23",
+						"uid": "s:20~l:28~t:23",
+						"location": "Pittsburgh",
+						"name": "Steelers",
+						"abbreviation": "PIT",
+						"displayName": "Pittsburgh Steelers",
+						"shortDisplayName": "Steelers",
+						"color": "000000",
+						"alternateColor": "ffb612",
+						"isActive": true,
+						"venue": {
+							"id": "3752"
+						},
+						"logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/pit.png",
+						"logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/pit.png"
+					},
+					"score": "0",
+					"curatedRank": {
+						"current": 99
+					},
+					"statistics": [],
+					"records": [
+						{
+							"name": "overall",
+							"abbreviation": "Any",
+							"type": "total",
+							"summary": "7-4"
+						},
+						{
+							"name": "Home",
+							"type": "home",
+							"summary": "5-0"
+						},
+						{
+							"name": "Road",
+							"type": "road",
+							"summary": "2-4"
+						}
+					],
+					"leaders": [
+						{
+							"name": "passingLeader",
+							"displayName": "Passing Leader",
+							"shortDisplayName": "PASS",
+							"abbreviation": "PYDS",
+							"leaders": [
+								{
+									"displayValue": "220/361, 2241 YDS, 16 TD, 6 INT",
+									"value": 2241,
+									"athlete": {
+										"id": "8439",
+										"fullName": "Aaron Rodgers",
+										"displayName": "Aaron Rodgers",
+										"shortName": "A. Rodgers",
+										"headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/8439.png",
+										"jersey": "8",
+										"position": {
+											"abbreviation": "QB"
+										},
+										"team": {
+											"id": "23"
+										},
+										"active": true
+									},
+									"team": {
+										"id": "23"
+									}
+								}
+							]
+						},
+						{
+							"name": "rushingLeader",
+							"displayName": "Rushing Leader",
+							"shortDisplayName": "RUSH",
+							"abbreviation": "RYDS",
+							"leaders": [
+								{
+									"displayValue": "155 CAR, 793 YDS, 2 TD",
+									"value": 793,
+									"athlete": {
+										"id": "4569987",
+										"fullName": "Jaylen Warren",
+										"displayName": "Jaylen Warren",
+										"shortName": "J. Warren",
+										"headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4569987.png",
+										"jersey": "30",
+										"position": {
+											"abbreviation": "RB"
+										},
+										"team": {
+											"id": "23"
+										},
+										"active": true
+									},
+									"team": {
+										"id": "23"
+									}
+								}
+							]
+						},
+						{
+							"name": "receivingLeader",
+							"displayName": "Receiving Leader",
+							"shortDisplayName": "REC",
+							"abbreviation": "RECYDS",
+							"leaders": [
+								{
+									"displayValue": "39 REC, 470 YDS, 3 TD",
+									"value": 470,
+									"athlete": {
+										"id": "4047650",
+										"fullName": "DK Metcalf",
+										"displayName": "DK Metcalf",
+										"shortName": "D. Metcalf",
+										"headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4047650.png",
+										"jersey": "4",
+										"position": {
+											"abbreviation": "WR"
+										},
+										"team": {
+											"id": "23"
+										},
+										"active": true
+									},
+									"team": {
+										"id": "23"
+									}
+								}
+							]
+						}
+					]
+				},
+				{
+					"id": "34",
+					"uid": "s:20~l:28~t:34",
+					"type": "team",
+					"order": 1,
+					"homeAway": "away",
+					"team": {
+						"id": "34",
+						"uid": "s:20~l:28~t:34",
+						"location": "Houston",
+						"name": "Texans",
+						"abbreviation": "HOU",
+						"displayName": "Houston Texans",
+						"shortDisplayName": "Texans",
+						"color": "021018",
+						"alternateColor": "eb0028",
+						"isActive": true,
+						"venue": {
+							"id": "3891"
+						},
+						"logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/hou.png",
+						"logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/hou.png"
+					},
+					"score": "0",
+					"curatedRank": {
+						"current": 99
+					},
+					"statistics": [],
+					"records": [
+						{
+							"name": "overall",
+							"abbreviation": "Any",
+							"type": "total",
+							"summary": "5-6"
+						},
+						{
+							"name": "Home",
+							"type": "home",
+							"summary": "2-4"
+						},
+						{
+							"name": "Road",
+							"type": "road",
+							"summary": "3-2"
+						}
+					],
+					"leaders": [
+						{
+							"name": "passingLeader",
+							"displayName": "Passing Leader",
+							"shortDisplayName": "PASS",
+							"abbreviation": "PYDS",
+							"leaders": [
+								{
+									"displayValue": "248/389, 3002 YDS, 24 TD, 4 INT",
+									"value": 3002,
+									"athlete": {
+										"id": "4432577",
+										"fullName": "C.J. Stroud",
+										"displayName": "C.J. Stroud",
+										"shortName": "C.J. Stroud",
+										"headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4432577.png",
+										"jersey": "7",
+										"position": {
+											"abbreviation": "QB"
+										},
+										"team": {
+											"id": "34"
+										},
+										"active": true
+									},
+									"team": {
+										"id": "34"
+									}
+								}
+							]
+						},
+						{
+							"name": "rushingLeader",
+							"displayName": "Rushing Leader",
+							"shortDisplayName": "RUSH",
+							"abbreviation": "RYDS",
+							"leaders": [
+								{
+									"displayValue": "114 CAR, 404 YDS, 2 TD",
+									"value": 404,
+									"athlete": {
+										"id": "4429059",
+										"fullName": "Woody Marks",
+										"displayName": "Woody Marks",
+										"shortName": "W. Marks",
+										"headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4429059.png",
+										"jersey": "4",
+										"position": {
+											"abbreviation": "RB"
+										},
+										"team": {
+											"id": "34"
+										},
+										"active": true
+									},
+									"team": {
+										"id": "34"
+									}
+								}
+							]
+						},
+						{
+							"name": "receivingLeader",
+							"displayName": "Receiving Leader",
+							"shortDisplayName": "REC",
+							"abbreviation": "RECYDS",
+							"leaders": [
+								{
+									"displayValue": "46 REC, 638 YDS, 6 TD",
+									"value": 638,
+									"athlete": {
+										"id": "4258173",
+										"fullName": "Nico Collins",
+										"displayName": "Nico Collins",
+										"shortName": "N. Collins",
+										"headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4258173.png",
+										"jersey": "12",
+										"position": {
+											"abbreviation": "WR"
+										},
+										"team": {
+											"id": "34"
+										},
+										"active": true
+									},
+									"team": {
+										"id": "34"
+									}
+								}
+							]
+						}
+					]
+				}
+			],
+			"notes": [],
+			"status": {
+				"clock": 0,
+				"displayClock": "0:00",
+				"period": 0,
+				"type": {
+					"id": "1",
+					"name": "STATUS_SCHEDULED",
+					"state": "pre",
+					"completed": false,
+					"description": "Scheduled",
+					"detail": "Sun, December 6th at 8:20 PM EST",
+					"shortDetail": "12/6 - 8:20 PM EST"
+				},
+				"isTBDFlex": false
+			},
+			"broadcasts": [
+				{
+					"market": "national",
+					"names": [
+						"NBC"
+					]
+				}
+			],
+			"leaders": [
+				{
+					"name": "passingYards",
+					"displayName": "Passing Leader",
+					"shortDisplayName": "PASS",
+					"abbreviation": "PYDS",
+					"leaders": [
+						{
+							"displayValue": "3002 YDS, 24 TD, 4 INT",
+							"value": 3002,
+							"athlete": {
+								"id": "4432577",
+								"fullName": "C.J. Stroud",
+								"displayName": "C.J. Stroud",
+								"shortName": "C.J. Stroud",
+								"headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4432577.png",
+								"jersey": "7",
+								"position": {
+									"abbreviation": "QB"
+								},
+								"team": {
+									"id": "34"
+								},
+								"active": true
+							},
+							"team": {
+								"id": "34"
+							}
+						}
+					]
+				},
+				{
+					"name": "rushingYards",
+					"displayName": "Rushing Leader",
+					"shortDisplayName": "RUSH",
+					"abbreviation": "RYDS",
+					"leaders": [
+						{
+							"displayValue": "155 CAR, 793 YDS, 2 TD",
+							"value": 793,
+							"athlete": {
+								"id": "4569987",
+								"fullName": "Jaylen Warren",
+								"displayName": "Jaylen Warren",
+								"shortName": "J. Warren",
+								"headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4569987.png",
+								"jersey": "30",
+								"position": {
+									"abbreviation": "RB"
+								},
+								"team": {
+									"id": "23"
+								},
+								"active": true
+							},
+							"team": {
+								"id": "23"
+							}
+						}
+					]
+				},
+				{
+					"name": "receivingYards",
+					"displayName": "Receiving Leader",
+					"shortDisplayName": "REC",
+					"abbreviation": "RECYDS",
+					"leaders": [
+						{
+							"displayValue": "46 REC, 638 YDS, 6 TD",
+							"value": 638,
+							"athlete": {
+								"id": "4258173",
+								"fullName": "Nico Collins",
+								"displayName": "Nico Collins",
+								"shortName": "N. Collins",
+								"headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4258173.png",
+								"jersey": "12",
+								"position": {
+									"abbreviation": "WR"
+								},
+								"team": {
+									"id": "34"
+								},
+								"active": true
+							},
+							"team": {
+								"id": "34"
+							}
+						}
+					]
+				}
+			],
+			"format": {
+				"regulation": {
+					"periods": 4
+				},
+				"overtime": {
+					"periods": 1
+				}
+			},
+			"tickets": [
+				{
+					"summary": "Tickets as low as $35",
+					"numberAvailable": 4867
+				}
+			],
+			"startDate": "2026-12-07T01:20Z",
+			"broadcast": "NBC",
+			"geoBroadcasts": [
+				{
+					"type": {
+						"id": "1",
+						"shortName": "TV"
+					},
+					"market": {
+						"id": "1",
+						"type": "National"
+					},
+					"media": {
+						"shortName": "NBC"
+					},
+					"lang": "en",
+					"region": "us"
+				}
+			],
+			"odds": [
+				{
+					"provider": {
+						"id": "100",
+						"name": "DraftKings",
+						"priority": 1,
+						"logos": [
+							{
+								"href": "https://a.espncdn.com/i/betting/Draftkings_Light.svg",
+								"rel": [
+									"light"
+								]
+							},
+							{
+								"href": "https://a.espncdn.com/i/betting/Draftkings_Dark.svg",
+								"rel": [
+									"dark"
+								]
+							}
+						],
+						"displayName": "DraftKings"
+					},
+					"details": "HOU -2.5",
+					"overUnder": 36.5,
+					"spread": 2.5,
+					"awayTeamOdds": {
+						"favorite": true,
+						"underdog": false,
+						"team": {
+							"id": "34",
+							"uid": "s:20~l:28~t:34",
+							"abbreviation": "HOU",
+							"name": "Texans",
+							"displayName": "Houston Texans",
+							"logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/hou.png"
+						},
+						"favoriteAtOpen": true
+					},
+					"homeTeamOdds": {
+						"favorite": false,
+						"underdog": true,
+						"team": {
+							"id": "23",
+							"uid": "s:20~l:28~t:23",
+							"abbreviation": "PIT",
+							"name": "Steelers",
+							"displayName": "Pittsburgh Steelers",
+							"logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/pit.png"
+						},
+						"favoriteAtOpen": false
+					},
+					"moneyline": {
+						"displayName": "Moneyline",
+						"shortDisplayName": "ML",
+						"home": {
+							"close": {
+								"odds": "+110"
+							},
+							"open": {
+								"odds": "-102"
+							}
+						},
+						"away": {
+							"close": {
+								"odds": "-130"
+							},
+							"open": {
+								"odds": "-118"
+							}
+						}
+					},
+					"pointSpread": {
+						"displayName": "Spread",
+						"shortDisplayName": "Spread",
+						"home": {
+							"close": {
+								"line": "+2.5",
+								"odds": "-116"
+							},
+							"open": {
+								"line": "+1.5",
+								"odds": "-115"
+							}
+						},
+						"away": {
+							"close": {
+								"line": "-2.5",
+								"odds": "-103"
+							},
+							"open": {
+								"line": "-1.5",
+								"odds": "-105"
+							}
+						}
+					},
+					"total": {
+						"displayName": "Total",
+						"shortDisplayName": "Total",
+						"over": {
+							"close": {
+								"line": "o36.5",
+								"odds": "-111"
+							},
+							"open": {
+								"line": "o41.5",
+								"odds": "-110"
+							}
+						},
+						"under": {
+							"close": {
+								"line": "u36.5",
+								"odds": "-108"
+							},
+							"open": {
+								"line": "u41.5",
+								"odds": "-110"
+							}
+						}
+					}
+				}
+			],
+			"highlights": []
+		}
+	],
+	"weather": {
+		"displayValue": "Rain",
+		"temperature": 57,
+		"highTemperature": 57,
+		"conditionId": "18"
+	},
+	"status": {
+		"clock": 0,
+		"displayClock": "0:00",
+		"period": 0,
+		"type": {
+			"id": "1",
+			"name": "STATUS_SCHEDULED",
+			"state": "pre",
+			"completed": false,
+			"description": "Scheduled",
+			"detail": "Sun, December 6th at 8:20 PM EST",
+			"shortDetail": "12/6 - 8:20 PM EST"
+		}
+	}
+}

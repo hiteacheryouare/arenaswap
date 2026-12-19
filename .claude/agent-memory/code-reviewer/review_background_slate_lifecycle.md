@@ -1,41 +1,20 @@
 ---
 name: background-slate-lifecycle
-description: refreshSlate runs on every worker start (never on a timer) and now costs one ESPN request per Eastern day per league; only tickLeague polls, and two empty polls is all it takes to walk a league quiet
+description: refreshSlate runs on every worker start (never on a timer) and costs one ESPN request per Eastern day per league; only tickLeague polls, two empty polls walk a league quiet, guideSlateAt is the Guide's only throttle
 metadata:
   type: project
 ---
 
-In `apps/extension/entrypoints/background.ts`, non-demo polling is **per league only**:
-`startLeaguePolling` → `setTimeout(tickLeague)`. `tick()`/`refreshScores` (the whole-slate refresh)
-runs at worker startup and on a popup `forceRefresh`. `refreshSlate()` — the only caller that passes
-`includeUpcoming: true` — runs at startup and inside the `UPDATE_PREFS` handler. It is never
-scheduled.
+Rewritten 2026-12-06; full detail in `.agents/agents/extension-platform-engineer/reference/polling-and-slate.md`.
 
-**Startup is not rare.** `stateReady.then(...)` sits at the top level of `defineBackground`, so
-`refreshSlate()` → `refreshScores(false)` → `startLeaguePolling()` re-run on **every** service-worker
-start, and it `await`s them in that order — nothing reaches the popup until the slate sweep finishes.
-There is no `browser.alarms` anywhere (see [[project-extension-runtime-footguns]]), so a quiet worker
-is torn down and woken by user events instead.
-
-**Since 2026-09-16 a window is a list of Eastern days, one ESPN request each** (`buildDayWindowKeys`
-in `packages/core/src/apiClient.ts`); ESPN now 400s every ranged `dates=` in all 31 leagues. So
-`refreshSlate` costs `(upcomingGamesDays + 3)` requests per league — ~310 at the defaults, ~530 at
-`upcomingGamesDays: 14` — against 62 for the two-leg version, all paced by the 16-token/10-per-second
-bucket. An in-memory `dayCache` (module scope, keyed `league:day`) pays for it and dies with the
-worker.
+Non-demo polling is per league (`startLeaguePolling` → `scheduleLeagueTick` → `tickLeague`). `refreshSlate()` (the only caller passing `includeUpcoming: true`) runs at worker startup (awaited before `startLeaguePolling()`) and in `UPDATE_PREFS`, never on a timer. Startup is not rare: the worker restarts whenever idle (keep-awake only holds it while a league is due within 5 min).
 
 **How to apply:**
-
-- Anything that has to survive across polls: ask (1) is it populated *only* by `refreshSlate`? then
-  it is a snapshot from worker start. (2) does `tickLeague` re-derive it, or does it fall into
-  `otherGames = games.filter(g => g.league !== leagueId)` and get carried untouched? `absorbFinalGames`
-  and the poll's own live window do restore today's finals and kickoffs, which is what makes
-  `fetchLeagueGames` tolerating a failed *today* on a wide window safe.
-- **`pollDormantThresholdPolls` is 2.** Two consecutive polls with nothing live is the whole budget,
-  so any path that can hand `tickLeague` a stale or empty live board — even for a minute — walks the
-  league to a 2–3 minute cadence or asleep while games are on. Weigh "briefly stale live data"
-  findings accordingly; this is not a cosmetic class of bug in this repo.
-- Any new per-league or per-day in-memory cache in `packages/core` should be checked against the
-  MV3 worker lifetime before its comment is believed. The 2026-09-15 entry moved the team marks out
-  of a module-scope `let` into `storage.local` for exactly this reason; the day cache reintroduced
-  the pattern one commit later.
+- A window is a list of Eastern days, one ESPN request each (`buildDayWindowKeys`; every ranged `dates=` 400s). `refreshSlate` costs about `(upcomingGamesDays + 3)` requests per league (default 7, max 14), paced by the 16-token / 10-per-second bucket and a pool of 6 in `packages/sideline/src/requestPool.ts`. `dayCache` is module-scope and dies with the worker; today is never cached.
+- For anything that must survive across polls ask: is it populated only by `refreshSlate` (then it's a snapshot from worker start)? Does `tickLeague` re-derive it, or does it fall into the carried `otherGames`?
+- **`pollDormantThresholdPolls` is 2.** Two consecutive polls with nothing live is the whole budget, so any path that hands `tickLeague` a stale or empty live board walks the league to the dormant cadence. "Briefly stale live data" is not cosmetic here.
+- A failed poll never changes a league's mode, and the mode tracker starts empty on every start, so a league failing from startup stays eager. `computeRetryDelayMs` caps backoff at the league's normal interval (`pollMaxEagerMs` 25 s for eager-with-nothing-live): a cold-start IP shed gets almost no backoff. Check failure-cadence changes against "failing since startup". A hebetudinous schedule expires after 6 h and the lookahead only runs after a success.
+- Request timeouts (`AbortSignal.timeout`) start at `fetch()` after `takeRequestSlot` and are per underlying request; a late joiner to a `dayRequests` dedup entry inherits the remaining budget.
+- **The Guide's only throttle is `guideSlateAt` + `guideSlateTtlMs`** (`apps/extension/utils/slateMerge.ts`; `guideSlateHoldMs` 10 min full / 60 s after a refusal, `guideRetryAfter` for no-write refusals; only `force` skips them). The Guide calls `GET_GUIDE_SLATE` on every `SCORES_UPDATED`, so skipping the stamp makes a refetch loop that drains the shared bucket. Still open: no in-flight dedup across concurrent wide fetches.
+- The fan-out `tick()` now carries a refused league's live games (`heldLive` + `freshGameIds`, PR #208). Still check any new `games = [...]` rebuild for the same id mask: the `UPDATE_PREFS` rebuilds were noted without one (a game that went live after the slate, in a league refused during that `refreshSlate`, could show twice, live and pre). Re-verify before reporting; `upcomingGames` is never pruned when a game goes live.
+- Any new per-league or per-day in-memory cache in `packages/core` must be checked against the worker lifetime before its comment is believed.

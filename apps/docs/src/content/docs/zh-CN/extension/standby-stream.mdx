@@ -1,0 +1,47 @@
+---
+sourceHash: '363ebea8c3e4'
+title: 如何设置 Standby Stream
+description: 选一个备用直播流，比如集锦节目或赛前节目。没有比赛精彩时 ArenaSwap 切换过去，有比赛精彩时再切回来。
+section: extension
+order: 5
+navLabel: Standby Stream
+faq:
+  - q: ArenaSwap 里的 Standby Stream 是什么？
+    a: 一个您提前选好的备用直播流，比如集锦节目、赛前节目，或轮播各场比赛的频道。当您分配过标签页的比赛都不精彩时，ArenaSwap 会切换过去。有比赛重新精彩起来，ArenaSwap 再把您带回来。
+  - q: 为什么 Standby Stream 已经打开了，却没有任何反应？
+    a: 请检查您是否在设置里选了待机标签页，是否至少给一场直播比赛分配了标签页，以及是否打开了“启用自动切换”。如果 Multiview 正在显示，它优先。
+---
+
+import Demo from '../../../../components/docs/demo.astro';
+
+有些夜晚，您的比赛同时都不值得看：大比分碾压、雨中断赛、中场休息。Standby Stream 就是这些时段的备用直播流，比如集锦节目、赛前节目，或轮播各场比赛的频道。
+
+## 设置它
+
+1. 在一个标签页里打开您的备用直播流，并让它一直开着。
+2. 在设置里打开 **Standby Stream**，然后打开**启用 Standby Stream**。
+3. 在**待机标签页**下拉菜单里选出您的标签页。
+
+如果下拉菜单仍然显示**选择标签页**，那么没有比赛精彩时什么也不会发生。
+
+第一次打开它时，会有一份两步的简短说明，展示同样的步骤。看完后，在第二个画面点击**明白了**。
+
+<Demo name='standby' />
+
+## 选择何时启用待机
+
+**低于以下值时待机**是一个 0 到 100 的滑块，默认是 15。往上滑，ArenaSwap 会更早切换到待机页，这时比赛还算有点意思。往下滑，ArenaSwap 会让您的比赛在屏幕上留得更久，再放弃它们。
+
+## 会发生什么
+
+当您分配过标签页的所有比赛都低于这条线时，ArenaSwap 会切换到您的待机标签页。其中任何一场重新升到这条线以上，它就把您切换回去。 收藏球队加成不计入这条线，所以收藏球队被打得一败涂地，也拦不住您进入待机。
+
+如果您点到了别的标签页，ArenaSwap 会带您去最好看的比赛。如果冷却结束时仍没有比赛升温，它会把您带回待机标签页。想随意浏览而完全不被带走，请关闭**启用自动切换**。
+
+Standby Stream 只监控您分配过标签页的比赛。没有分配任何比赛标签页，就没有什么可以让它退守的。
+
+## 相关内容
+
+- [如何同时观看多场比赛](/arenaswap/docs/extension/watching-multiple-games/)介绍如何给比赛分配标签页。
+- [ArenaSwap 设置参考](/arenaswap/docs/extension/settings/)列出了每项 Standby Stream 设置的默认值。
+- [如何使用 Multiview](/arenaswap/docs/extension/multiview/)在不止一场比赛精彩时分屏。

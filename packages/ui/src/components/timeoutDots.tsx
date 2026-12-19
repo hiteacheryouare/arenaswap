@@ -1,26 +1,45 @@
+import { leagueConfigMap } from '@arenaswap/core/constants';
+import type { Game, LeagueId } from '@arenaswap/core/types';
 import { useT } from './i18nContext';
 
 interface timeoutDotsProps {
 	remaining: number;
-	// What a full allotment looks like in this sport. Gridiron is 3 a half, which is the only
-	// value the leagues we ship ever send — but the NBA carries 7, and seven dots do not fit in a
-	// 60px column, so the ceiling is a parameter and anything above it falls back to a numeral.
 	max?: number;
 	teamAbbreviation: string;
 }
 
-export const gridironTimeouts = 3;
-const maxDrawableDots = 4;
+const gridironTimeouts = 3;
+const ncaafOvertimeTimeouts = 1;
+const nflRegularSeasonOvertimeTimeouts = 2;
+
+export const gridironTimeoutAllotment = (game: Pick<Game, 'league' | 'period' | 'isPostseason'>): number => {
+	const regular = leagueConfigMap[game.league]?.regularPeriods;
+	if (regular === undefined || game.period <= regular) return gridironTimeouts;
+	if (game.league === 'ncaaf') return ncaafOvertimeTimeouts;
+	if (game.league === 'nfl' && !game.isPostseason) return nflRegularSeasonOvertimeTimeouts;
+	return gridironTimeouts;
+};
+
+const basketballTimeoutAllotments: Partial<Record<LeagueId, number>> = { nba: 7, wnba: 5 };
+
+export const basketballTimeoutAllotment = (league: LeagueId): number => basketballTimeoutAllotments[league] ?? 4;
+
+export const timeoutAllotment = (game: Pick<Game, 'sportType' | 'league' | 'period' | 'isPostseason'>): number | undefined => {
+	if (game.sportType === 'football') return gridironTimeoutAllotment(game);
+	if (game.sportType === 'basketball') return basketballTimeoutAllotment(game.league);
+	return undefined;
+};
+
+const maxFullSizeDots = 4;
+const maxDrawableDots = 7;
 
 const timeoutDots = ({ remaining, max = gridironTimeouts, teamAbbreviation }: timeoutDotsProps) => {
 	const t = useT();
 	if (!Number.isFinite(remaining) || remaining < 0) return null;
 
-	const label = t('gameCard.timeoutsRemaining', { team: teamAbbreviation, count: remaining });
+	const label = t('gameCard.timeoutsRemaining', remaining, { team: teamAbbreviation });
 	const total = Math.max(max, remaining);
 
-	// A count too wide to draw still has to be readable, so it says the number instead of
-	// silently rendering a shorter row than the sport actually allows.
 	if (total > maxDrawableDots) {
 		return (
 			<span className='timeout-dots timeout-dots-numeric' title={label} aria-label={label}>
@@ -30,12 +49,10 @@ const timeoutDots = ({ remaining, max = gridironTimeouts, teamAbbreviation }: ti
 	}
 
 	return (
-		<span className='timeout-dots' role='img' title={label} aria-label={label}>
+		<span className={`timeout-dots${total > maxFullSizeDots ? ' is-compact' : ''}`} role='img' title={label} aria-label={label}>
 			{Array.from({ length: total }, (_, i) => (
 				<i
 					key={i}
-					// Same pair and the same `.is-empty` hook as BsoIndicator, so the hero's dark
-					// re-toning already covers the unfilled half.
 					className={`bi ${i < remaining ? 'bi-circle-fill' : 'bi-circle'} timeout-dot${i < remaining ? '' : ' is-empty'}`}
 					aria-hidden='true'
 				/>

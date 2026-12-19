@@ -1,10 +1,20 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { i18n } from '#i18n';
 import { createPortal } from 'react-dom';
 import { buildScript, type DisplayState, type Phase, type View } from './ludicrousScript';
 import { preloadLogoImages } from './ludicrousLeagueLogos';
 import { cockpitBrakeRect } from './ludicrousCockpit';
 import LudicrousStage from './ludicrousStage';
+
+const trailingEllipsis = /(…+|\.{3})$/;
+
+const stopHoldMs = 2600;
+
+const renderDisplayText = ({ text, cls }: DisplayState) => {
+	const dots = cls.includes('announce') ? text.match(trailingEllipsis)?.[0] : undefined;
+	if (!dots) return text;
+	return <>{text.slice(0, -dots.length)}<span className='ls-dots'>{dots}</span></>;
+};
 
 export default ({ onClose }: { onClose: () => void }) => {
 	const script = useMemo(buildScript, []);
@@ -13,9 +23,13 @@ export default ({ onClose }: { onClose: () => void }) => {
 	const phaseRef = useRef<Phase>('prelaunch');
 	const speedRef = useRef(0.08);
 	const logosRef = useRef(false);
+	const viewRef = useRef<View>('cockpit');
 
 	const [view, setView] = useState<View>('cockpit');
-	const [display, setDisplay] = useState<DisplayState>({ text: '', cls: 'dialogue prelaunch' });
+	const [display, setDisplay] = useState<DisplayState>({ text: '', cls: 'dialogue' });
+	const [displayKey, setDisplayKey] = useState(0);
+	const [beatIndex, setBeatIndex] = useState(0);
+	const [stopped, setStopped] = useState(false);
 	const [brakeState, setBrakeState] = useState<'hidden' | 'visible' | 'pressed'>('hidden');
 	const [closing, setClosing] = useState(false);
 	const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -24,19 +38,15 @@ export default ({ onClose }: { onClose: () => void }) => {
 	const manualTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 	const finishedRef = useRef(false);
 
-	/* Skipping and braking both stop the ship, and they want different amounts of time for it.
-	   Clicking to skip is someone asking to leave, so it leaves. Pulling the brake is a beat in the
-	   sequence, so the deceleration gets played out the same way the scripted ending does. */
 	const finish = useCallback((fast: boolean) => {
 		if (finishedRef.current) return;
 		finishedRef.current = true;
 		clearTimeout(beatTimerRef.current);
-		phaseRef.current = 'stopping';
-		speedRef.current = 0;
-		logosRef.current = false;
+		setStopped(true);
 		setView('rear');
-		setDisplay({ text: i18n.t('ludicrousSpeed.stop'), cls: 'stop' });
-		manualTimersRef.current.push(setTimeout(() => setClosing(true), fast ? 700 : 3800));
+		setDisplay({ text: i18n.t('ludicrousSpeed.stop'), cls: 'shout stop' });
+		setDisplayKey(key => key + 1);
+		manualTimersRef.current.push(setTimeout(() => setClosing(true), fast ? 700 : stopHoldMs));
 	}, []);
 
 	const runBeat = useCallback((index: number) => {
@@ -47,22 +57,38 @@ export default ({ onClose }: { onClose: () => void }) => {
 			setClosing(true);
 			return;
 		}
-		if (beat.phase) phaseRef.current = beat.phase;
-		if (beat.speed !== undefined) speedRef.current = beat.speed;
+		setBeatIndex(index);
 		if (beat.view) setView(beat.view);
-		if (beat.display) setDisplay(beat.display);
+		if (beat.display) {
+			setDisplay(beat.display);
+			setDisplayKey(index);
+		}
 		if (beat.brake) setBrakeState(beat.brake);
-		logosRef.current = Boolean(beat.logos);
 
 		beatTimerRef.current = setTimeout(() => runBeat(index + 1), beat.ms);
 	}, [script]);
+
+	useLayoutEffect(() => {
+		if (stopped) {
+			phaseRef.current = 'stopping';
+			speedRef.current = 0;
+			logosRef.current = false;
+			viewRef.current = 'rear';
+			return;
+		}
+		const beat = script[beatIndex];
+		if (!beat || beat.end) return;
+		if (beat.phase) phaseRef.current = beat.phase;
+		if (beat.speed !== undefined) speedRef.current = beat.speed;
+		if (beat.view) viewRef.current = beat.view;
+		logosRef.current = Boolean(beat.logos);
+	}, [beatIndex, stopped, script]);
 
 	useEffect(() => {
 		runBeat(0);
 		return () => clearTimeout(beatTimerRef.current);
 	}, [runBeat]);
 
-	// Stops a queued skip / emergency-brake timer setting state after unmount.
 	useEffect(() => () => manualTimersRef.current.forEach(clearTimeout), []);
 
 	useEffect(() => {
@@ -80,7 +106,6 @@ export default ({ onClose }: { onClose: () => void }) => {
 		manualTimersRef.current.push(setTimeout(() => finish(false), 500));
 	}, [brakeState, finish]);
 
-	// The overlay is role='button', so these are the click rather than controls of their own.
 	const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
 		if (e.key !== 'Enter' && e.key !== ' ') return;
 		e.preventDefault();
@@ -92,8 +117,6 @@ export default ({ onClose }: { onClose: () => void }) => {
 	const overlayRef = useRef<HTMLDivElement>(null);
 	useEffect(() => overlayRef.current?.focus(), []);
 
-	// The brake is part of the console rather than a floating button, so it is placed onto the rect
-	// the canvas drew its placard into instead of being guessed at in CSS.
 	const brakeRect = size ? cockpitBrakeRect(size.w, size.h) : null;
 	const brakeStyle = brakeRect
 		? { left: `${brakeRect.x}px`, top: `${brakeRect.y}px`, width: `${brakeRect.w}px`, height: `${brakeRect.h}px` }
@@ -109,7 +132,7 @@ export default ({ onClose }: { onClose: () => void }) => {
 			tabIndex={0}
 		>
 			<LudicrousStage
-				view={view}
+				viewRef={viewRef}
 				phaseRef={phaseRef}
 				speedRef={speedRef}
 				logosRef={logosRef}
@@ -118,7 +141,7 @@ export default ({ onClose }: { onClose: () => void }) => {
 				logoImages={logoImages}
 				onMeasure={handleMeasure}
 			/>
-			<div className={`ls-text ${display.cls}`}>{display.text}</div>
+			<div key={displayKey} className={`ls-text ${display.cls}`}>{renderDisplayText(display)}</div>
 			{brakeState !== 'hidden' && view === 'cockpit' && brakeStyle && (
 				<button
 					className={`ls-emergency-brake${brakeState === 'pressed' ? ' pressed' : ''}`}

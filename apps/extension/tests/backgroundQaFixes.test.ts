@@ -5,8 +5,8 @@ jest.mock('@porkyproductions/hat', () => ({
 	randomInRange: jest.fn().mockImplementation((_min: number, max: number) => max),
 }));
 
-jest.mock('@arenaswap/core', () => ({
-	...jest.requireActual('@arenaswap/core'),
+jest.mock('@arenaswap/sideline', () => ({
+	...jest.requireActual('@arenaswap/sideline'),
 	fetchGamesWithLeagueLogos: jest.fn(),
 	fetchNextScheduledStart: jest.fn().mockResolvedValue(null),
 	fetchWinProbability: jest.fn().mockResolvedValue([]),
@@ -54,22 +54,28 @@ const sendMessage = async (msg: unknown): Promise<unknown> => {
 	return result;
 };
 
-const sideline = () => require('@arenaswap/core') as {
+const sideline = () => require('@arenaswap/sideline') as {
 	fetchGamesWithLeagueLogos: jest.Mock;
 	fetchWinProbability: jest.Mock;
 	fetchTeamMonoLogos: jest.Mock;
 };
 
+const localSet = () => (globalThis as unknown as { browser: { storage: { local: { set: jest.Mock } } } }).browser.storage.local.set;
 
 const startWorker = async (atMs: number) => {
 	jest.resetModules();
 	jest.useFakeTimers({ doNotFake: ['setImmediate'] });
 	jest.setSystemTime(atMs);
-	tabsUpdate = jest.fn().mockResolvedValue(undefined);
+	tabsUpdate = jest.fn().mockImplementation((tabId: number, change: { muted?: boolean }) => {
+		const tab = openTabs.find(open => open.id === tabId);
+		if (tab && change.muted !== undefined) tab.mutedInfo = { muted: change.muted };
+		return Promise.resolve(undefined);
+	});
 	(globalThis as { defineBackground?: unknown }).defineBackground = (fn: () => void) => fn();
 	(globalThis as { browser?: unknown }).browser = {
-		storage: { sync: storeApi(() => syncStore), session: storeApi(() => sessionStore), local: storeApi(() => localStore) },
+		storage: { onChanged: { addListener: () => {} }, sync: { ...storeApi(() => syncStore), onChanged: { addListener: () => {} } }, session: storeApi(() => sessionStore), local: storeApi(() => localStore) },
 		runtime: {
+			getPlatformInfo: jest.fn().mockResolvedValue({}),
 			sendMessage: jest.fn().mockResolvedValue(undefined),
 			onMessage: { addListener: (handler: (msg: unknown) => unknown) => { onMessageHandler = handler; } },
 		},
@@ -82,6 +88,7 @@ const startWorker = async (atMs: number) => {
 			remove: jest.fn().mockResolvedValue(undefined),
 			onActivated: { addListener: () => {} },
 			onRemoved: { addListener: () => {} },
+			onUpdated: { addListener: () => {} },
 		},
 		windows: {
 			update: jest.fn().mockResolvedValue(undefined),
@@ -89,6 +96,7 @@ const startWorker = async (atMs: number) => {
 			getLastFocused: jest.fn().mockResolvedValue({ id: 1, state: 'normal' }),
 		},
 		commands: { onCommand: { addListener: () => {} } },
+		alarms: { create: jest.fn(), clear: jest.fn(), onAlarm: { addListener: () => {} } },
 		notifications: { create: jest.fn().mockResolvedValue(undefined) },
 		i18n: { getUILanguage: () => 'en-US' },
 	};
@@ -129,38 +137,72 @@ const seed = (prefs: Partial<UserPreferences>, session: Record<string, unknown> 
 afterEach(() => jest.useRealTimers());
 
 describe('re-scoring games already in hand is not another poll', () => {
-	test('a fresh worker does not count its own startup re-score as a stalled clock', async () => {
-		seed({ enabledLeagues: ['nba'], enabled: true });
-		currentGames = [mkGame('g1', 'nba', 'basketball', 'in', 0)];
+	test('startup re-score and sixteen boost nudges put no game on a break', async () => {
+		seed({ enabledLeagues: ['ncaamh'], enabled: true });
+		currentGames = [mkGame('g1', 'ncaamh', 'hockey', 'in', 0), mkGame('g2', 'ncaamh', 'hockey', 'in', 0)];
 		await startWorker(1_000_000);
 
-		const debug = await sendMessage({ type: 'GET_DEBUG_STATE' }) as { clockStalls: Record<string, { stallCount: number }> };
-		expect(debug.clockStalls.g1?.stallCount ?? 0).toBe(0);
-	});
-
-	test('nudging a game boost up sixteen times leaves every clock unstalled', async () => {
-		seed({ enabledLeagues: ['nba'], enabled: true });
-		currentGames = [mkGame('g1', 'nba', 'basketball', 'in', 0), mkGame('g2', 'nba', 'basketball', 'in', 0)];
-		await startWorker(1_000_000);
+		const fresh = await sendMessage({ type: 'GET_DEBUG_STATE' }) as { commercialBreaks: Record<string, { kind?: string; clockStall?: { stallCount: number } }> };
+		expect(fresh.commercialBreaks.g1?.clockStall?.stallCount ?? 0).toBe(0);
+		expect(fresh.commercialBreaks.g1?.kind).toBeUndefined();
 
 		for (let boost = 1; boost <= 16; boost++) await sendMessage({ type: 'SET_GAME_BOOST', gameId: 'g1', boost });
 
-		const debug = await sendMessage({ type: 'GET_DEBUG_STATE' }) as { clockStalls: Record<string, { stallCount: number }>; scores: { gameId: string; stalled?: boolean; gameBoost?: number }[] };
-		expect(debug.clockStalls.g2?.stallCount ?? 0).toBe(0);
-		expect(debug.scores.find(score => score.gameId === 'g1')?.stalled).toBeFalsy();
-		expect(debug.scores.find(score => score.gameId === 'g2')?.stalled).toBeFalsy();
+		const debug = await sendMessage({ type: 'GET_DEBUG_STATE' }) as { commercialBreaks: Record<string, { kind?: string; clockStall?: { stallCount: number } }>; scores: { gameId: string; onBreak?: boolean; gameBoost?: number }[] };
+		expect(debug.commercialBreaks.g2?.clockStall?.stallCount ?? 0).toBe(0);
+		expect(debug.scores.find(score => score.gameId === 'g1')?.onBreak).toBeFalsy();
+		expect(debug.scores.find(score => score.gameId === 'g2')?.onBreak).toBeFalsy();
 		expect(debug.scores.find(score => score.gameId === 'g1')?.gameBoost).toBe(16);
 	});
 
-	test('a boost edit adds no score snapshot of its own', async () => {
+	test('eight real polls on one college hockey clock are a break, and the score carries it', async () => {
+		seed({ enabledLeagues: ['ncaamh'], enabled: true });
+		currentGames = [mkGame('g1', 'ncaamh', 'hockey', 'in', 0)];
+		await startWorker(1_000_000);
+		for (let i = 0; i < 8; i++) await poll();
+
+		const debug = await sendMessage({ type: 'GET_DEBUG_STATE' }) as { commercialBreaks: Record<string, { kind?: string }>; scores: { gameId: string; onBreak?: boolean; breakPenalty?: number }[] };
+		expect(debug.commercialBreaks.g1?.kind).toBe('clockStall');
+		expect(debug.scores.find(score => score.gameId === 'g1')).toMatchObject({ onBreak: true, breakPenalty: 15 });
+	});
+
+	test('an NFL TV timeout is a break from the first poll that shows it', async () => {
+		seed({ enabledLeagues: ['nfl'], enabled: true });
+		currentGames = [{ ...mkGame('g1', 'nfl', 'football', 'in', 0), lastPlayId: '4018729793513', lastPlayType: 'Official Timeout' }];
+		await startWorker(1_000_000);
+
+		const debug = await sendMessage({ type: 'GET_DEBUG_STATE' }) as { commercialBreaks: Record<string, { kind?: string }>; scores: { gameId: string; onBreak?: boolean }[] };
+		expect(debug.commercialBreaks.g1?.kind).toBe('tvTimeout');
+		expect(debug.scores.find(score => score.gameId === 'g1')?.onBreak).toBe(true);
+	});
+
+});
+
+describe('a per-game boost', () => {
+	const boostOf = async (gameId: string) => (
+		(await sendMessage({ type: 'GET_STATE' }) as { scores: { gameId: string; gameBoost?: number }[] })
+			.scores.find(score => score.gameId === gameId)?.gameBoost ?? 0
+	);
+
+	test('is stored when set, gone once set back to 0, ignored when not a number, and adds no score snapshot', async () => {
 		seed({ enabledLeagues: ['nba'], enabled: true });
 		currentGames = [mkGame('g1', 'nba', 'basketball', 'in', 0)];
 		await startWorker(1_000_000);
-		const before = (sessionStore.scoreHistory as Record<string, unknown[]>).g1!.length;
+		const snapshotsBefore = (sessionStore.scoreHistory as Record<string, unknown[]>).g1!.length;
 
 		await sendMessage({ type: 'SET_GAME_BOOST', gameId: 'g1', boost: 5 });
+		expect(sessionStore.gameBoosts).toEqual({ g1: 5 });
+		expect(await boostOf('g1')).toBe(5);
+		expect((sessionStore.scoreHistory as Record<string, unknown[]>).g1).toHaveLength(snapshotsBefore);
 
-		expect((sessionStore.scoreHistory as Record<string, unknown[]>).g1).toHaveLength(before);
+		await sendMessage({ type: 'SET_GAME_BOOST', gameId: 'g1', boost: 0 });
+		expect(sessionStore.gameBoosts).not.toHaveProperty('g1');
+		expect(await boostOf('g1')).toBe(0);
+
+		await sendMessage({ type: 'SET_GAME_BOOST', gameId: 'g1', boost: 'abc' });
+
+		expect(sessionStore.gameBoosts).not.toHaveProperty('g1');
+		expect(await boostOf('g1')).toBe(0);
 	});
 });
 
@@ -223,6 +265,96 @@ describe('score history ages out', () => {
 
 		const state = await sendMessage({ type: 'GET_STATE' }) as { scoreHistory: Record<string, unknown[]> };
 		expect(Object.keys(state.scoreHistory)).not.toContain('old');
+	});
+});
+
+describe('team mono marks for a league that has none', () => {
+	test('are asked for once, and nothing is rewritten on every Guide ask', async () => {
+		seed({ enabledLeagues: ['nba', 'epl'], enabled: true });
+		currentGames = [mkGame('g1', 'nba', 'basketball', 'in', 1_000_000)];
+		await startWorker(1_000_000);
+		sideline().fetchTeamMonoLogos.mockResolvedValue({ nba: { 'g1-h': { white: 'w.png' } } });
+
+		const first = await sendMessage({ type: 'GET_GUIDE_SLATE' }) as { monoLogos: Record<string, unknown> };
+		expect(first.monoLogos.nba).toEqual({ 'g1-h': { white: 'w.png' } });
+		localSet().mockClear();
+		for (let i = 0; i < 5; i++) await sendMessage({ type: 'GET_GUIDE_SLATE' });
+
+		const monoWrites = localSet().mock.calls.filter(call => 'arenaswap.teamMonoLogos' in (call[0] as object));
+		expect(monoWrites).toHaveLength(0);
+		const asked = sideline().fetchTeamMonoLogos.mock.calls.flatMap(call => call[0] as string[]);
+		expect(asked.toSorted()).toEqual(['epl', 'nba']);
+	});
+});
+
+describe('mute sync', () => {
+	test('leaves a tab alone when it is already in the state it should be in', async () => {
+		const registry: TabRegistration[] = [
+			{ tabId: 1, gameId: 'g1' } as TabRegistration,
+			{ tabId: 2, gameId: 'g2' } as TabRegistration,
+		];
+		seed({ enabledLeagues: ['nba'], enabled: true }, { tabRegistry: registry });
+		openTabs = [{ id: 1, windowId: 1, mutedInfo: { muted: false } }, { id: 2, windowId: 1, mutedInfo: { muted: true } }];
+		currentGames = [mkGame('g1', 'nba', 'basketball', 'in', 0), mkGame('g2', 'nba', 'basketball', 'in', 0)];
+		await startWorker(1_000_000);
+		tabsUpdate.mockClear();
+
+		await poll();
+
+		expect(tabsUpdate.mock.calls.filter(call => 'muted' in (call[1] as object))).toEqual([]);
+		expect(sessionStore.mutedTabIds).toEqual([2]);
+	});
+
+	test('leaves a tab alone that the user unmuted by hand', async () => {
+		const registry: TabRegistration[] = [
+			{ tabId: 1, gameId: 'g1' } as TabRegistration,
+			{ tabId: 2, gameId: 'g2' } as TabRegistration,
+		];
+		seed({ enabledLeagues: ['nba'], enabled: true }, { tabRegistry: registry });
+		openTabs = [{ id: 1, windowId: 1, mutedInfo: { muted: false } }, { id: 2, windowId: 1, mutedInfo: { muted: false } }];
+		currentGames = [mkGame('g1', 'nba', 'basketball', 'in', 0), mkGame('g2', 'nba', 'basketball', 'in', 0)];
+		await startWorker(1_000_000);
+		expect(openTabs[1].mutedInfo?.muted).toBe(true);
+		openTabs[1].mutedInfo = { muted: false };
+		tabsUpdate.mockClear();
+
+		await poll();
+
+		expect(tabsUpdate.mock.calls.filter(call => 'muted' in (call[1] as object))).toEqual([]);
+		expect(openTabs[1].mutedInfo?.muted).toBe(false);
+	});
+
+	test('leaves the watched tab muted when the user muted it by hand', async () => {
+		const registry: TabRegistration[] = [
+			{ tabId: 1, gameId: 'g1' } as TabRegistration,
+			{ tabId: 2, gameId: 'g2' } as TabRegistration,
+		];
+		seed({ enabledLeagues: ['nba'], enabled: true }, { tabRegistry: registry });
+		openTabs = [{ id: 1, windowId: 1 }, { id: 2, windowId: 1 }];
+		activeTabId = 1;
+		currentGames = [mkGame('g1', 'nba', 'basketball', 'in', 0), mkGame('g2', 'nba', 'basketball', 'in', 0)];
+		await startWorker(1_000_000);
+		expect(openTabs[0].mutedInfo?.muted).toBe(false);
+		openTabs[0].mutedInfo = { muted: true };
+		tabsUpdate.mockClear();
+
+		await poll();
+
+		expect(tabsUpdate.mock.calls.filter(call => 'muted' in (call[1] as object))).toEqual([]);
+	});
+
+	test('does not touch sound while switched off', async () => {
+		const registry: TabRegistration[] = [{ tabId: 1, gameId: 'g1' } as TabRegistration];
+		seed({ enabledLeagues: ['nba'], enabled: false }, { tabRegistry: registry });
+		openTabs = [{ id: 1, windowId: 1, mutedInfo: { muted: true } }];
+		activeTabId = 1;
+		currentGames = [mkGame('g1', 'nba', 'basketball', 'in', 0)];
+		await startWorker(1_000_000);
+		tabsUpdate.mockClear();
+
+		await poll();
+
+		expect(tabsUpdate.mock.calls.filter(call => 'muted' in (call[1] as object))).toEqual([]);
 	});
 });
 

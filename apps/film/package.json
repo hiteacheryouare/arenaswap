@@ -1,0 +1,35 @@
+{
+	"name": "@arenaswap/film",
+	"version": "3.0.0",
+	"description": "ArenaSwap's ad films, rendered frame by frame from the shipped popup and a real Saturday night",
+	"private": true,
+	"scripts": {
+		"build:film": "vite build --configLoader runner && rolldown -c",
+		"render": "node render/render.cjs",
+		"extract": "rolldown -c && node --max-old-space-size=6144 extract/extractSlate.cjs",
+		"pregame": "rolldown -c && node extract/fetchPregame.cjs",
+		"typecheck": "tsc --noEmit",
+		"lint": "oxlint ."
+	},
+	"dependencies": {
+		"@arenaswap/chromatic": "*",
+		"@arenaswap/core": "*",
+		"@arenaswap/powerscore-tools": "*",
+		"@arenaswap/sideline": "*",
+		"@arenaswap/ui": "*",
+		"bootstrap": "6.0.0-alpha.2",
+		"bootstrap-icons": "^1.13.2",
+		"powerscore": "*",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	},
+	"devDependencies": {
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"@vitejs/plugin-react": "^6.3.1",
+		"rolldown": "^1.5.1",
+		"sass": "^2.2.0",
+		"typescript": "^7.1.2",
+		"vite": "^8.4.4"
+	}
+}

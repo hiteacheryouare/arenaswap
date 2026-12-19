@@ -1,16 +1,19 @@
 import './commands';
+import './safetyNet/containmentCommand';
 import '@cypress/code-coverage/support';
 import { mount } from 'cypress/react';
+import { resetSharedModules } from './safetyNet/freshWorld';
 
-// Every spec mounts against the shipped stylesheets, in the same order main.jsx loads them, so
-// layout and computed-style assertions describe what the extension actually renders. The guide's
-// sheet is here too: its grid is positioned entirely in CSS, so a spec without it measures a stack
-// of unpositioned divs and reports zero for every box.
 import '../../assets/bootstrap.scss';
 import '../../assets/global.scss';
 import '../../assets/guide.scss';
+import '../../assets/settingsBackup.scss';
 
 Cypress.Commands.add('mount', mount);
+
+Cypress.on('uncaught:exception', error => !error.message.includes('ResizeObserver loop'));
+
+beforeEach(resetSharedModules);
 
 declare global {
 	namespace Cypress {

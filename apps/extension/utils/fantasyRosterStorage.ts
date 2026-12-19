@@ -1,0 +1,29 @@
+import { fantasyRosterStorageKey, logWarn, normalizeFantasyRoster } from '@arenaswap/core';
+import type { FantasyRosterEntry } from '@arenaswap/core';
+
+// Quirk: The roster lives under its own key, beside prefs rather than inside them, so a full roster can't
+// push the prefs item past sync storage's per-item limit.
+export const fantasyRosterUpdatedAtKey = `${fantasyRosterStorageKey}UpdatedAt`;
+
+export const loadFantasyRoster = async (): Promise<FantasyRosterEntry[]> => {
+	const empty = { [fantasyRosterStorageKey]: null, [fantasyRosterUpdatedAtKey]: 0 };
+	const [sync, local] = await Promise.all([
+		browser.storage.sync.get(empty).catch(() => empty),
+		browser.storage.local.get(empty).catch(() => empty),
+	]);
+	const newer = Number(local[fantasyRosterUpdatedAtKey]) > Number(sync[fantasyRosterUpdatedAtKey]) ? local : sync;
+	return normalizeFantasyRoster(newer[fantasyRosterStorageKey] ?? local[fantasyRosterStorageKey]);
+};
+
+export const rosterPayload = (roster: readonly FantasyRosterEntry[], now = Date.now()) => ({
+	[fantasyRosterStorageKey]: normalizeFantasyRoster(roster),
+	[fantasyRosterUpdatedAtKey]: now,
+});
+
+export const saveFantasyRoster = async (roster: FantasyRosterEntry[]): Promise<void> => {
+	const value = rosterPayload(roster);
+	await Promise.all([
+		browser.storage.sync.set(value).catch(err => logWarn('Could not sync the fantasy roster.', err)),
+		browser.storage.local.set(value),
+	]);
+};

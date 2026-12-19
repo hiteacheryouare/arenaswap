@@ -1,38 +1,58 @@
 import { i18n } from '#i18n';
-import type { EspnTeamEntry } from '@arenaswap/core';
+import type { EspnTeamEntry } from '@arenaswap/sideline';
 import CrestDisc from '@arenaswap/ui/src/components/crestDisc';
+
+export type teamList = 'favorites' | 'rivals';
 
 interface teamPickerRowProps {
 	team: EspnTeamEntry;
-	isFavorite: boolean;
+	list?: teamList;
+	isSelected: boolean;
+	isOnOtherList?: boolean;
 	sublabel?: string;
 	onToggle: () => void;
 }
 
-const teamPickerRow = ({ team, isFavorite, sublabel, onToggle }: teamPickerRowProps) => (
-	<div className='d-flex align-items-center justify-content-between gap-2 mt-1 py-1'>
-		<div className='d-flex align-items-center gap-2 min-w-0'>
-			<CrestDisc
-				logo={team.logo}
-				abbreviation={(team.abbreviation ?? team.name ?? '?').slice(0, 3)}
-				discClassName='team-pick-crest flex-shrink-0'
-				crestClassName='team-pick-crest-logo'
-				loading='lazy'
-			/>
-			<div className='min-w-0'>
-				<div className='fw-semibold text-body lh-sm small'>{team.name}</div>
-				{sublabel && <div className='setting-explainer lh-sm'>{sublabel}</div>}
-			</div>
-		</div>
+const marks = {
+	favorites: { className: 'team-pick-star', on: 'bi-star-fill', off: 'bi-star' },
+	rivals: { className: 'team-pick-rival', on: 'bi-emoji-angry-fill', off: 'bi-emoji-angry' },
+} as const;
+
+const labelFor = (list: teamList, isSelected: boolean, team: string): string => {
+	if (list === 'rivals') return isSelected ? i18n.t('teamPicker.removeRival', { team }) : i18n.t('teamPicker.addRival', { team });
+	return isSelected ? i18n.t('teamPicker.removeFavorite', { team }) : i18n.t('teamPicker.addFavorite', { team });
+};
+
+const teamPickerRow = ({ team, list = 'favorites', isSelected, isOnOtherList = false, sublabel, onToggle }: teamPickerRowProps) => {
+	const mark = isOnOtherList && !isSelected ? marks[list === 'favorites' ? 'rivals' : 'favorites'] : marks[list];
+	return (
 		<button
 			type='button'
-			className={`btn btn-link btn-sm p-0 flex-shrink-0 ${isFavorite ? 'text-warning' : 'text-body-secondary'}`}
+			className='d-flex align-items-center justify-content-between gap-3 mt-1 py-1 team-pick-row'
 			onClick={onToggle}
-			aria-label={isFavorite ? i18n.t('teamPicker.removeFavorite', { team: team.name }) : i18n.t('teamPicker.addFavorite', { team: team.name })}
+			aria-label={labelFor(list, isSelected, team.name)}
 		>
-			<i className={`bi ${isFavorite ? 'bi-star-fill' : 'bi-star'} fs-6`} />
+			<span className='d-flex align-items-center gap-3 min-w-0'>
+				<CrestDisc
+					logo={team.logo}
+					abbreviation={(team.abbreviation ?? team.name ?? '?').slice(0, 3)}
+					discClassName='team-pick-crest flex-shrink-0'
+					crestClassName='team-pick-crest-logo'
+					loading='lazy'
+				/>
+				<span className='d-block min-w-0'>
+					<span className='d-block fw-semibold fg-body lh-xs small'>{team.name}</span>
+					{sublabel && <span className='d-block setting-explainer lh-xs'>{sublabel}</span>}
+				</span>
+			</span>
+			<i
+				className={`bi ${isSelected || isOnOtherList ? mark.on : mark.off} fs-md flex-shrink-0 ${mark.className}`}
+				data-selected={isSelected}
+				data-other-list={isOnOtherList && !isSelected}
+				aria-hidden='true'
+			/>
 		</button>
-	</div>
-);
+	);
+};
 
 export default teamPickerRow;

@@ -1,11 +1,14 @@
-// Stands in for the `#i18n` virtual module, which resolves through the browser i18n runtime and
+// Quirk: The `#i18n` virtual module resolves through the browser i18n runtime and
 // so is unavailable in the Cypress dev-server.
 import enJson from '../../locales/en.json';
 
-// Type-only, so it erases at bundle time; wxt prepare has already written it by the time tsc runs.
 export type { GeneratedI18nStructure } from '../../.wxt/i18n/structure';
 
-const messages = enJson as Record<string, unknown>;
+let messages = enJson as Record<string, unknown>;
+
+export const setStubLocale = (localeJson: object = enJson) => {
+	messages = localeJson as Record<string, unknown>;
+};
 
 const lookup = (key: string): unknown =>
 	key.split('.').reduce<unknown>((node, part) => (
@@ -29,7 +32,7 @@ const t = (key: string, subsOrCount?: unknown, subs?: unknown): string => {
 		const forms = entry as Record<string, string>;
 		const count = subsOrCount;
 		const form = forms[String(count)] ?? forms.n ?? forms['1'] ?? '';
-		return applySubstitutions(form, subs ?? [count]);
+		return applySubstitutions(applySubstitutions(form, [count]), subs);
 	}
 	return key;
 };

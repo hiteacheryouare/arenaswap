@@ -1,7 +1,7 @@
 {
 	"name": "arenaswap",
-	"version": "2.3.0",
-	"description": "Watches every live game across 31 leagues and auto-switches your browser tab to the most exciting one, as fast as every 6 seconds.",
+	"version": "3.0.0",
+	"description": "Watches every live game across 31 leagues and auto-switches your browser tab to the most exciting one, as often as every 12 seconds.",
 	"private": true,
 	"workspaces": [
 		"apps/*",
@@ -16,34 +16,48 @@
 		"zip:edge": "turbo run zip:edge",
 		"zip:all": "turbo run zip zip:firefox zip:edge",
 		"test": "turbo run test",
+		"test:oxlint": "node --test scripts/oxlint",
 		"test:e2e": "turbo run test:e2e",
 		"typecheck": "turbo run typecheck",
-		"lint": "turbo run lint",
-		"powerscore:simulate": "rolldown scripts/powerscore/simulateDistribution.ts --platform=node --file=scripts/powerscore/simulateDistribution.cjs --format=cjs --log-level=silent && node scripts/powerscore/simulateDistribution.cjs 100000",
-		"powerscore:validate-live": "rolldown scripts/powerscore/validateLive.ts --platform=node --file=scripts/powerscore/validateLive.cjs --format=cjs --log-level=silent && node scripts/powerscore/validateLive.cjs",
+		"lint": "node scripts/agentsSync.mjs --check && node scripts/licenseSync.mjs --check && turbo run lint",
+		"agents:sync": "node scripts/agentsSync.mjs",
+		"license:sync": "node scripts/licenseSync.mjs",
+		"cypress:agent": "bash scripts/cypressAgent.sh",
+		"powerscore:replay": "npm run replay -w @arenaswap/powerscore-tools --",
+		"powerscore:simulate": "npm run simulate -w @arenaswap/powerscore-tools --",
+		"powerscore:record": "npm run record -w @arenaswap/powerscore-tools --",
+		"powerscore:validate-live": "npm run validate-live -w @arenaswap/powerscore-tools --",
+		"powerscore:breaks": "npm run breaks -w @arenaswap/powerscore-tools --",
 		"ui:wordmark-shapes": "node scripts/ui/buildWordmarkShapes.mjs",
-		"docs:validate-hero": "rolldown scripts/docs/validateHeroTimeline.ts --platform=node --file=scripts/docs/validateHeroTimeline.cjs --format=cjs --log-level=silent && node scripts/docs/validateHeroTimeline.cjs"
+		"film": "npm run film:build && npm run film:render --",
+		"film:build": "turbo run build:film --filter=@arenaswap/film",
+		"film:render": "npm run render -w @arenaswap/film --",
+		"film:extract": "npm run extract -w @arenaswap/film --",
+		"film:pregame": "npm run pregame -w @arenaswap/film --",
+		"docs:validate-hero": "rolldown scripts/docs/validateHeroTimeline.ts --platform=node --file=scripts/docs/validateHeroTimeline.cjs --format=cjs --log-level=silent && node scripts/docs/validateHeroTimeline.cjs",
+		"docs:validate-standby": "rolldown scripts/docs/validateStandbyTimeline.ts --platform=node --file=scripts/docs/validateStandbyTimeline.cjs --format=cjs --log-level=silent && node scripts/docs/validateStandbyTimeline.cjs"
 	},
 	"devDependencies": {
-		"@swc/core": "^1.16.2",
+		"@latticeandcompany/lattice": "2.0.0",
+		"@swc/core": "^1.16.31",
 		"@swc/jest": "^0.2.39",
-		"oxlint": "^1.83.0",
-		"rolldown": "^1.2.9",
-		"turbo": "^2.11.2",
-		"typescript": "^7.0.2"
+		"oxlint": "^1.98.0",
+		"rolldown": "^1.5.1",
+		"skills": "^1.11.0",
+		"turbo": "^2.11.17",
+		"typescript": "^7.1.2",
+		"yaml": "^2.9.1"
 	},
 	"overrides": {
-		"@webext-core/fake-browser": "1.3.4",
-		"shell-quote": "1.8.4"
+		"glob": "^15.0.9",
+		"minimatch": "^11.0.19",
+		"tar": "^8.1.10"
 	},
 	"engines": {
 		"node": "^22.9.0 || ^24.0.0 || >=26.0.0",
 		"npm": ">=11.0.0"
 	},
-	"packageManager": "npm@12.1.0",
-	"dependencies": {
-		"skills": "^1.7.0"
-	},
+	"packageManager": "npm@12.2.3",
 	"allowScripts": {
 		"cypress": true,
 		"@swc/core": false,

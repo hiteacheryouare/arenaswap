@@ -1,26 +1,30 @@
+import { useState } from 'react';
+import type { SportType } from '@arenaswap/core/types';
 import { i18n } from '#i18n';
 import FlipScore from './flipScore';
-import { formatStartDateTime } from './gameCardShared';
+import { formatStartDateTime } from '@arenaswap/ui/src/components/gameCardShared';
+import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
 import { countdownShowsSeconds, useStartCountdown } from './startCountdown';
+import { getRandomStartsSoonMessage } from '../../../utils/loadingMessages';
 
 interface startCountdownDisplayProps {
 	startTime: string | undefined;
+	sportType: SportType;
 }
 
 interface segment {
 	value: number;
 	unit: string;
-	// Trailing segments hold two digits so the row does not reflow as values cross 9.
 	padded: boolean;
 }
 
-// Owns `useStartCountdown` rather than taking parts as a prop so a tick re-renders these few
-// spans and leaves the hero, the breakdown and the four ECharts canvases untouched.
-const startCountdownDisplay = ({ startTime }: startCountdownDisplayProps) => {
+const startCountdownDisplay = ({ startTime, sportType }: startCountdownDisplayProps) => {
 	const parts = useStartCountdown(startTime);
+	const [startsSoonMessage] = useState(() => getRandomStartsSoonMessage(sportType));
+	const locale = useDisplayLocale();
 
 	if (!parts || parts.remainingMs <= 0) {
-		return <div className='gd-countdown-soon'>{i18n.t('detail.startsSoon')}</div>;
+		return <div className='gd-countdown-soon'>{startsSoonMessage}</div>;
 	}
 
 	const segments: segment[] = countdownShowsSeconds(parts)
@@ -37,7 +41,7 @@ const startCountdownDisplay = ({ startTime }: startCountdownDisplayProps) => {
 
 	return (
 		<div className='gd-countdown'>
-			{startTime && <div className='gd-countdown-when'>{formatStartDateTime(startTime)}</div>}
+			{startTime && <div className='gd-countdown-when'>{formatStartDateTime(startTime, locale)}</div>}
 			<div className='gd-countdown-clock'>
 				{segments.map(({ value, unit, padded }) => (
 					<span key={unit} className='gd-countdown-seg'>

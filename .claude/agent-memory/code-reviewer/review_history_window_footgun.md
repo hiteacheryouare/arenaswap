@@ -1,30 +1,17 @@
 ---
 name: history-window-footgun
-description: Score and PowerScore history in background.ts is trimmed to a 5-20 min rolling window, so any feature assuming a full-game history is dead on arrival
+description: Scoring reads a 5-20 min rolling window of score and PowerScore history; a whole-game history exists only with keepFinalGames, as a coarse 400-sample cap
 metadata:
   type: project
 ---
 
-`background.ts` trims both `history` (scores) and `powerScoreHistory` on **every poll** via
-`trimSnapshots(snapshots, now - getHistoryWindowMsForGame(game))`. The window is per sport, from
-`powerscore`'s `sportTypeConfigMap[...].historyWindowMs`:
+Corrected 2026-12-06 (the earlier "there is no long-form history anywhere" is no longer true).
 
-| sport | window |
-| --- | --- |
-| basketball | 5 min |
-| baseball / football / softball | 12 min |
-| hockey | 16 min |
-| soccer | 20 min |
+`background.ts` trims `history` (scores) and `powerScoreHistory` per poll with `retainSnapshots(snapshots, now - getHistoryWindowMsForGame(game), prefs.keepFinalGames)` (`packages/core/src/snapshotHistory.ts`). The window is per sport (`sportTypeConfigMap[...].historyWindowMs`): basketball 5 min, baseball/football/softball 12 min, hockey 16 min, soccer 20 min. Scoring itself always uses `recentSnapshots` over that window.
 
-`hydrateHistoryMaps` also re-trims to `maxHistoryWindowMs` (20 min) on worker wake, and the popup
-reads these already-trimmed maps out of `BackgroundState`. There is no long-form history anywhere.
+- With `keepFinalGames` ON, `retainSnapshots` also keeps a coarse whole-game sample (120 s spacing) thinned to `maxSnapshotsPerGame` = 400, so charts can cover a whole game (`coversWholeGame` in `wrapCoverage.ts`).
+- With it OFF, history is only the rolling window. Any code that reasons about a history SPANNING a game ("does this chart cover the whole game", "when did this game start according to history") is false in production unless that preference is on, however green its unit tests are. This trap shipped once: 13 unit tests and 3 Cypress tests gated three charts behind a condition that couldn't be true.
+- Hydrate caps each game at 400 and `pruneStaleHistory` drops a game 3 days after its newest snapshot. The popup reads these already-trimmed maps from `BackgroundState`.
+- Unit tests that build snapshots at fractions of a game's length fabricate data the runtime can't produce.
 
-**Why:** it is a live switching signal, not an archive; unbounded arrays would fill session storage.
-
-**How to apply:** any code that reasons about a history *spanning* a game — "does this chart cover
-the whole game", "when did this game start according to history", "replay the game's arc" — is
-provably false in production, however well its unit tests pass. Unit tests that build snapshots at
-fractions of a game's length fabricate data the runtime cannot produce. This exact trap shipped in
-the keep-finished-games PR (`wrapCoverage.ts` / `coversWholeGame`), where 13 green unit tests and 3
-green Cypress tests gated three charts behind a condition that can never be true.
 See [[review-powerscore-failure-map]] and [[project-extension-runtime-footguns]].

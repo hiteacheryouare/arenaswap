@@ -1,0 +1,47 @@
+---
+sourceHash: '363ebea8c3e4'
+title: So richtest du Standby Stream ein
+description: Wähl einen Reserve-Stream, etwa eine Highlight-Show oder Pregame-Show, und ArenaSwap wechselt dorthin, wenn keines deiner Spiele spannend ist, und danach zurück, sobald eines es wird.
+section: extension
+order: 5
+navLabel: Standby Stream
+faq:
+  - q: Was ist Standby Stream in ArenaSwap?
+    a: Ein Reserve-Stream, den du vorher wählst, etwa eine Highlight-Show, eine Pregame-Show oder ein Kanal, der zwischen Spielen hin und her schaltet. Ist keines der Spiele, denen du einen Tab zugewiesen hast, spannend, wechselt ArenaSwap dorthin. Wird wieder eines spannend, bringt ArenaSwap dich zurück.
+  - q: Warum tut Standby Stream nichts, obwohl es eingeschaltet ist?
+    a: Prüf, ob du in den Einstellungen einen Standby-Tab gewählt, mindestens einem Live-Spiel einen Tab zugewiesen und Automatisches Wechseln aktivieren eingeschaltet hast. Zeigt Multiview gerade Spiele, hat es Vorrang.
+---
+
+import Demo from '../../../../components/docs/demo.astro';
+
+An manchen Abenden ist keines deiner Spiele gleichzeitig sehenswert: Kantersiege, eine Regenpause, Halbzeit. Standby Stream ist ein Reserve-Stream für diese Phasen, etwa eine Highlight-Show, eine Pregame-Show oder ein Kanal, der zwischen Spielen hin und her schaltet.
+
+## Einrichten
+
+1. Öffne deinen Reserve-Stream in einem Tab und lass ihn offen.
+2. Öffne in den Einstellungen **Standby Stream** und schalte **Standby Stream aktivieren** ein.
+3. Wähl deinen Tab im Dropdown **Standby-Tab**.
+
+Steht im Dropdown noch **Tab auswählen**, passiert nichts, wenn keines deiner Spiele spannend ist.
+
+Beim ersten Einschalten zeigt dir eine kurze Anleitung in zwei Schritten dieselben Schritte. Tipp auf dem zweiten Bildschirm auf **Verstanden**, wenn du fertig bist.
+
+<Demo name='standby' />
+
+## Festlegen, wann Standby beginnt
+
+**Standby unter** ist ein Regler von 0 bis 100, standardmäßig auf 15. Schieb ihn nach oben, und ArenaSwap wechselt früher auf Standby, solange Spiele noch mäßig interessant sind. Schieb ihn nach unten, und ArenaSwap lässt deine Spiele länger auf dem Bildschirm, bevor es sie aufgibt.
+
+## Was dich erwartet
+
+Fällt jedes Spiel, dem du einen Tab zugewiesen hast, unter diese Linie, wechselt ArenaSwap zu deinem Standby-Tab. Steigt eines davon wieder darüber, wechselt es dich zurück. Lieblingsteam-Boosts zählen nicht zur Linie, deshalb hält dich ein Lieblingsteam, das untergeht, nicht vom Standby ab.
+
+Klickst du selbst auf einen anderen Tab, bringt ArenaSwap dich zu deinem besten Spiel. Ist am Ende des Cooldowns nichts heißer geworden, holt es dich zurück zum Standby-Tab. Um zu stöbern, ohne dass du überhaupt umgesetzt wirst, schalte **Automatisches Wechseln aktivieren** aus.
+
+Standby Stream beobachtet nur Spiele, denen du einen Tab zugewiesen hast. Ohne zugewiesene Spiel-Tabs gibt es nichts, wovon es ausweichen könnte.
+
+## Verwandt
+
+- [Mehrere Spiele gleichzeitig schauen](/arenaswap/docs/extension/watching-multiple-games/) behandelt das Zuweisen von Tabs zu Spielen.
+- [Die ArenaSwap-Einstellungen im Überblick](/arenaswap/docs/extension/settings/) führt den Standardwert jeder Standby-Stream-Einstellung auf.
+- [So nutzt du Multiview](/arenaswap/docs/extension/multiview/) teilt den Bildschirm, wenn mehr als ein Spiel spannend ist.

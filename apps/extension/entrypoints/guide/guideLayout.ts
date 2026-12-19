@@ -1,44 +1,37 @@
 import { leagueConfigs } from '@arenaswap/core/constants';
 import type { LeagueId } from '@arenaswap/core/types';
-import type { dateGroup } from '../popup/popupHelpers';
+import type { dateGroup } from '../../utils/gameGroups';
 import type { guideBar } from './guideHeat';
 
-// Fixed rather than fitting the day to the viewport. A whole NFL Sunday squeezed into 1280px puts a
-// two-hour soccer match at 115px, which cannot hold two crests and a matchup — so the axis keeps its
-// scale and the grid scrolls instead. At this rate the shortest bar in the table, a 108-minute
-// Olympic basketball game, is 227px.
 export const pxPerMinute = 2.1;
 export const rowHeight = 30;
 export const barHeight = 22;
 
-// The left column carrying the league mark, which stays on screen at every horizontal scroll
-// position. Nothing drawn on the grid accounts for it: the bars, the hour marks, the gridlines and
-// the band all sit inside containers that begin after it, so their x stays measured from the start
-// of the day. Only the canvas width and the opening scroll position add it.
 export const gutterPx = 168;
+export const rulerHeightPx = 40;
+export const groupPaddingPx = 6.4;
+export const plotWidthOf = (scrollerWidthPx: number) => scrollerWidthPx - gutterPx;
+export const nowLinePlotShare = 1 / 3;
 
 const hourMs = 60 * 60_000;
 
-export const minutesToPx = (minutes: number): number => minutes * pxPerMinute;
-export const msToPx = (ms: number, fromMs: number): number => ((ms - fromMs) / 60_000) * pxPerMinute;
+const floorToLocalHour = (ms: number): number => new Date(ms).setMinutes(0, 0, 0);
+const ceilToLocalHour = (ms: number): number => {
+	const floored = floorToLocalHour(ms);
+	return floored === ms ? ms : floored + hourMs;
+};
 
-// Clamped to the slate rather than to local midnight. A day whose first game is at 7pm should not
-// open on nineteen hours of empty grid.
+export const minutesToPx = (minutes: number): number => minutes * pxPerMinute;
+export const msToPx = (ms: number, fromMs: number, scale = pxPerMinute): number => ((ms - fromMs) / 60_000) * scale;
+
 export const axisBounds = (bars: guideBar[]): { fromMs: number; toMs: number } | null => {
 	if (bars.length === 0) return null;
 	const earliest = Math.min(...bars.map(b => b.startMs));
 	const latest = Math.max(...bars.map(b => b.endMs));
 	return {
-		fromMs: Math.floor((earliest - 30 * 60_000) / hourMs) * hourMs,
-		toMs: Math.ceil((latest + 30 * 60_000) / hourMs) * hourMs,
+		fromMs: floorToLocalHour(earliest - 30 * 60_000),
+		toMs: ceilToLocalHour(latest + 30 * 60_000),
 	};
-};
-
-// Runs the axis on past the last game until it fills the width it is drawn in. Whole hours, so the
-// last mark still lands on the canvas's own edge.
-export const fillAxis = (bounds: { fromMs: number; toMs: number }, minPlotPx: number): { fromMs: number; toMs: number } => {
-	const hoursToFill = Math.ceil(minPlotPx / (pxPerMinute * 60));
-	return { fromMs: bounds.fromMs, toMs: Math.max(bounds.toMs, bounds.fromMs + hoursToFill * hourMs) };
 };
 
 export const hourMarks = (fromMs: number, toMs: number): number[] => {
@@ -54,8 +47,6 @@ export interface guideLeagueGroup {
 	bars: guideBar[];
 }
 
-// Grouped by league in the popup's own display order, then by start time inside each group — which
-// is what lets the league logo sit once in a group header rather than repeating down every row.
 export const groupByLeague = (bars: guideBar[]): guideLeagueGroup[] => {
 	const groups = new Map<LeagueId, guideBar[]>();
 	for (const bar of bars) {
@@ -71,24 +62,44 @@ export const groupByLeague = (bars: guideBar[]): guideLeagueGroup[] => {
 		}));
 };
 
-// Which day the guide opens on. Not simply the first group: the slate reaches two local days into
-// the past, because that is what the range query does once finals are asked for, so the earliest
-// group is usually a day of results nobody opened the guide to read.
-//
-// Past days are kept in the list rather than filtered out. A game that kicked off at 11pm yesterday
-// and is still running belongs to yesterday by start date, and dropping those days would make a
-// live game disappear from the guide entirely.
+export interface guideViewport {
+	width: number;
+	height: number;
+}
+
+export interface guideScale {
+	pxPerMinute: number;
+	rowScale: number;
+	barScale: number;
+}
+
+export const naturalScale: guideScale = { pxPerMinute, rowScale: 1, barScale: 1 };
+
+// Quirk: Browsers snap every row and padding to a fraction of a pixel, and those roundings can sum
+// past an exact fit, which puts a scrollbar on a grid that has nothing to scroll.
+const subpixelSlackPx = 1;
+const lastGridlinePx = 1;
+export const maxBarScale = 2;
+
+export const fitToViewport = (bounds: { fromMs: number; toMs: number }, groups: guideLeagueGroup[], viewport: guideViewport | null): guideScale => {
+	if (!viewport || groups.length === 0) return naturalScale;
+	const minutes = (bounds.toMs - bounds.fromMs) / 60_000;
+	const stretchedPxPerMinute = Math.max(pxPerMinute, (viewport.width - gutterPx - lastGridlinePx) / minutes);
+	const rows = groups.reduce((sum, group) => sum + group.bars.length, 0);
+	const groupRules = groups.length - 1;
+	const fixedHeight = rulerHeightPx + groups.length * 2 * groupPaddingPx + groupRules;
+	const rowScale = Math.max(1, (viewport.height - fixedHeight - subpixelSlackPx) / (rows * rowHeight));
+	return { pxPerMinute: stretchedPxPerMinute, rowScale, barScale: Math.min(rowScale, maxBarScale) };
+};
+
 export const defaultDayKey = (days: dateGroup[], now: number): string | null => {
 	const todayKey = new Date(now).toDateString();
 	if (days.some(day => day.key === todayKey)) return todayKey;
 
-	// Nothing on today: open on the next day that has something rather than on the last thing that
-	// happened.
 	const todayStart = new Date(now);
 	todayStart.setHours(0, 0, 0, 0);
 	const ahead = days.find(day => new Date(day.key).getTime() >= todayStart.getTime());
 	if (ahead) return ahead.key;
 
-	// Only results left, so the most recent of them rather than the oldest.
 	return days.at(-1)?.key ?? null;
 };

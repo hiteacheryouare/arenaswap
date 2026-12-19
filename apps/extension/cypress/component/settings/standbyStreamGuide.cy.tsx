@@ -1,0 +1,23 @@
+import StandbyStreamGuide from '../../../entrypoints/popup/components/standbyStreamGuide';
+
+describe('standbyStreamGuide', () => {
+	it('fades in without waiting on anything', () => {
+		cy.mount(<StandbyStreamGuide onDone={() => {}} />);
+		cy.get('.standby-guide-content').should('have.css', 'animation-delay', '0s');
+	});
+
+	it('steps through both pages and back, and finishes from the second', () => {
+		const onDone = cy.spy().as('done');
+		cy.mount(<StandbyStreamGuide onDone={onDone} />);
+		cy.contains('button', 'Next').click();
+		cy.contains('Step 2 of 2').should('exist');
+		cy.get('.flow-stepper .stepper-item').last().should('have.class', 'is-current');
+		cy.contains('button', 'Back').click();
+		cy.contains('Step 1 of 2').should('exist');
+		cy.get('.flow-stepper .stepper-item').first().should('have.class', 'is-current');
+		cy.contains('button', 'Next').click();
+		cy.contains('button', 'Got it').click();
+		cy.get('@done').should('have.been.calledOnce');
+	});
+
+});

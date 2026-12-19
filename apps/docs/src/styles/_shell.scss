@@ -1,691 +1,921 @@
-// One quiet reading shell for every page that is not the landing page: release notes, docs, the
-// FAQ, credits. Only the homepage carries the visual idea; these pages carry text, and the job
-// here is a comfortable measure and a side-nav that stays out of the way.
 @use '@arenaswap/ui/src/motion' as m;
+@layer custom {
+	$text-subtle: light-dark(#6b6b6b, #8a8a8a);
 
-.page-head {
-	// Clears the fixed header with room to breathe, on a page whose first element is a heading.
-	padding: 7rem 0 0;
-}
+	.page-head {
+		padding: calc(64px + clamp(3.5rem, 7vw, 5.5rem)) 0 0;
+	}
 
-.page-title {
-	font-size: clamp(2.1rem, 4.6vw, 3rem);
-	font-weight: 700;
-	letter-spacing: -0.045em;
-	line-height: 1.02;
-	margin: 0;
-}
+	.page-title {
+		font-size: clamp(2.6rem, 5vw, 4.5rem);
+		font-weight: 700;
+		letter-spacing: -0.042em;
+		line-height: 0.98;
+		margin: 0;
+	}
 
-.page-lede {
-	font-size: 1.05rem;
-	color: var(--color-muted);
-	line-height: 1.7;
-	margin: 0.9rem 0 0;
-	max-width: 62ch;
-}
+	.page-lede {
+		font-size: clamp(1.0625rem, 1.3vw, 1.2rem);
+		color: var(--as-fg-3);
+		line-height: 1.6;
+		margin: 1.25rem 0 0;
+		max-width: 56ch;
+	}
 
-.reading-shell {
-	display: grid;
-	grid-template-columns: 13rem minmax(0, 1fr);
-	gap: 3rem;
-	padding: 2.5rem 0 5rem;
-	align-items: start;
-}
+	.reading-shell {
+		display: grid;
+		grid-template-columns: 13rem minmax(0, 1fr);
+		gap: clamp(2.5rem, 5vw, 5rem);
+		padding: clamp(2.5rem, 5vw, 4rem) 0 clamp(5rem, 9vw, 8rem);
+		align-items: start;
+	}
 
-.reading-shell.reading-shell-plain {
-	grid-template-columns: minmax(0, 1fr);
-	gap: 0;
-}
+	.reading-shell.reading-shell-plain {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0;
+	}
 
-.reading-nav {
-	position: sticky;
-	top: 5.5rem;
+	.reading-nav {
+		position: sticky;
+		top: 5.5rem;
 
-	// Kept flat rather than collapsible: with this few links, a disclosure control would be one
-	// more thing to operate for no less scrolling.
-	h2 {
-		font-size: 0.95rem;
+		h2 {
+			font-size: 0.95rem;
+			font-weight: 600;
+			color: var(--as-fg-body);
+			margin: 1.75rem 0 0.5rem;
+
+			&:first-child {
+				margin-top: 0;
+			}
+		}
+
+		ul {
+			list-style: none;
+			margin: 0;
+			padding: 0;
+		}
+
+		a {
+			display: block;
+			font-size: 0.85rem;
+			color: var(--as-fg-3);
+			padding: 0.28rem 0;
+			text-decoration: none;
+
+			&:hover {
+				color: var(--as-fg-body);
+			}
+
+			&[aria-current='page'] {
+				color: var(--as-accent-ink);
+			}
+		}
+	}
+
+	.docs-nav h2 a {
+		display: inline;
+		font: inherit;
+		color: inherit;
+		padding: 0;
+		text-decoration: none;
+
+		&:hover {
+			color: var(--as-fg-body);
+		}
+
+		&[aria-current='page'] {
+			color: var(--as-accent-ink);
+		}
+	}
+
+	.docs-title {
+		font-size: clamp(1.9rem, 3.6vw, 2.5rem);
+		letter-spacing: -0.038em;
+		line-height: 1.1;
+		max-width: 30ch;
+	}
+
+	.docs-index {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		max-width: 68ch;
+
+		li {
+			padding: 1.5rem 0;
+			border-top: 1px solid var(--as-border-muted);
+
+			&:last-child {
+				border-bottom: 1px solid var(--as-border-muted);
+			}
+		}
+
+		h2 {
+			font-size: 1.15rem;
+			font-weight: 600;
+			letter-spacing: -0.025em;
+			margin: 0;
+
+			a {
+				color: inherit;
+				text-decoration: none;
+
+				&:hover {
+					color: var(--as-accent-ink);
+				}
+			}
+		}
+
+		p {
+			font-size: 0.925rem;
+			color: var(--as-fg-3);
+			line-height: 1.65;
+			margin: 0.4rem 0 0;
+		}
+	}
+
+	.docs-faq {
+		max-width: 68ch;
+		margin: 3.5rem 0 0;
+	}
+
+	.docs-adjacent {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem;
+		max-width: 68ch;
+		margin: 3.5rem 0 0;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--as-border-muted);
+
+		a {
+			font-size: 0.9rem;
+			font-weight: 600;
+			color: var(--as-fg-body);
+			text-decoration: none;
+
+			&:hover {
+				color: var(--as-accent-ink);
+			}
+		}
+
+		.docs-adjacent-next {
+			grid-column: 2;
+			text-align: right;
+		}
+	}
+
+	.docs-faq + .docs-adjacent {
+		margin-top: 1.5rem;
+		padding-top: 0;
+		border-top: 0;
+	}
+
+	@media (max-width: 767.98px) {
+		.docs-adjacent {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.docs-adjacent .docs-adjacent-next {
+			grid-column: 1;
+			text-align: left;
+		}
+	}
+
+	.release-index {
+		padding: 2.75rem 0 5rem;
+		max-width: 70ch;
+		margin: 0 auto;
+	}
+
+	.release-index-page {
+		.page-head,
+		.untranslated-notice {
+			max-width: 70ch;
+			margin-inline: auto;
+		}
+	}
+
+	.release-feed a {
+		color: inherit;
+		text-decoration: none;
+		transition: color m.$motion-quick m.$motion-ease;
+
+		&:hover {
+			color: var(--as-accent-ink);
+		}
+	}
+
+	.release-meta {
+		font-size: 0.85rem;
+		color: $text-subtle;
+		margin: 0;
+	}
+
+	.release-page {
+		padding: 6rem 0 5rem;
+	}
+
+	.release-back {
+		display: inline-block;
+		font-size: 0.85rem;
+		color: $text-subtle;
+		text-decoration: none;
+
+		&:hover {
+			color: var(--as-fg-body);
+		}
+	}
+
+	.release-masthead {
+		text-align: center;
+		padding: 3.25rem 0 0;
+
+		.release-meta {
+			display: block;
+		}
+	}
+
+	.release-title {
+		font-size: clamp(2.6rem, 5vw, 4.5rem);
+		font-weight: 700;
+		letter-spacing: -0.042em;
+		line-height: 0.98;
+		margin: 1.1rem auto 0;
+		max-width: 24ch;
+	}
+
+	.release-summary {
+		font-size: 1.05rem;
+		color: var(--as-fg-3);
+		line-height: 1.7;
+		margin: 1.2rem auto 0;
+		max-width: 62ch;
+	}
+
+	.release-body {
+		display: grid;
+		grid-template-columns: minmax(0, 14rem) minmax(0, 68ch) minmax(0, 14rem);
+		justify-content: center;
+		gap: clamp(1.75rem, 4vw, 3.5rem);
+		align-items: start;
+		padding: 3.5rem 0 0;
+
+		.prose {
+			grid-column: 2;
+		}
+	}
+
+	.release-toc {
+		grid-column: 3;
+	}
+
+	.page-toc {
+		position: sticky;
+		top: 6rem;
+		max-height: calc(100vh - 7rem);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+
+		ul {
+			list-style: none;
+			margin: 0;
+			padding: 0;
+		}
+
+		a {
+			display: block;
+			font-size: 0.8rem;
+			line-height: 1.5;
+			color: $text-subtle;
+			padding: 0.35rem 0 0.35rem 0.8rem;
+			border-left: 1px solid var(--as-border-color);
+			text-decoration: none;
+			transition: color m.$motion-quick m.$motion-ease, border-color m.$motion-quick m.$motion-ease;
+
+			&:hover {
+				color: var(--as-fg-body);
+			}
+
+			&.is-current {
+				color: var(--as-fg-body);
+				border-left-color: var(--as-accent-ink);
+			}
+		}
+	}
+
+	.release-adjacent {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.5rem;
+		max-width: 68ch;
+		margin: 4.5rem auto 0;
+		padding-top: 1.5rem;
+		border-top: 1px solid var(--as-border-muted);
+
+		a {
+			font-size: 0.9rem;
+			font-weight: 600;
+			color: var(--as-fg-body);
+			text-decoration: none;
+
+			&:hover {
+				color: var(--as-accent-ink);
+			}
+		}
+
+		.release-adjacent-next {
+			grid-column: 2;
+			text-align: right;
+		}
+	}
+
+	@media (max-width: 991.98px) {
+		.release-body {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0;
+
+			.prose {
+				grid-column: 1;
+				margin: 0 auto;
+			}
+		}
+
+		.release-toc {
+			display: none;
+		}
+
+		.release-adjacent {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.release-adjacent .release-adjacent-next {
+			grid-column: 1;
+			text-align: left;
+		}
+	}
+
+	.legal-index {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		max-width: 72ch;
+
+		li {
+			padding: 1.5rem 0;
+			border-top: 1px solid var(--as-border-muted);
+
+			&:last-child {
+				border-bottom: 1px solid var(--as-border-muted);
+			}
+		}
+
+		h2 {
+			font-size: 1.15rem;
+			font-weight: 600;
+			letter-spacing: -0.025em;
+			margin: 0;
+
+			a {
+				color: inherit;
+				text-decoration: none;
+
+				&:hover {
+					color: var(--as-accent-ink);
+				}
+			}
+		}
+
+		p {
+			font-size: 0.925rem;
+			color: var(--as-fg-3);
+			line-height: 1.65;
+			margin: 0.4rem 0 0;
+			max-width: 70ch;
+		}
+	}
+
+	.untranslated-notice {
+		margin: 1.5rem 0 2rem;
+		max-width: 70ch;
+		color: light-dark(var(--as-blue-800), var(--as-accent-fg));
+	}
+
+	.untranslated-notice-heading {
+		font-size: 0.925rem;
 		font-weight: 600;
-		color: var(--color-text);
-		margin: 1.75rem 0 0.5rem;
+		margin: 0;
+	}
 
-		&:first-child {
+	.untranslated-notice-body {
+		font-size: 0.875rem;
+		line-height: 1.65;
+		margin: 0.3rem 0 0;
+		opacity: 0.85;
+	}
+
+	.legal-measure {
+		max-width: 72ch;
+	}
+
+	.legal-updated {
+		font-size: 0.85rem;
+		color: $text-subtle;
+	}
+
+	@media (max-width: 991.98px) {
+		.reading-shell {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 1.75rem;
+		}
+
+		.reading-nav {
+			position: static;
+			padding-bottom: 1.25rem;
+			border-bottom: 1px solid var(--as-border-muted);
+		}
+	}
+
+	.faq-list {
+		margin-top: 0.5rem;
+		max-width: 52rem;
+
+		--as-accordion-padding-x: 0;
+		--as-accordion-padding-y: 1.5rem;
+		--as-accordion-body-padding-y: 0;
+		--as-accordion-bg: transparent;
+		--as-accordion-btn-bg: transparent;
+		--as-accordion-active-bg: transparent;
+		--as-accordion-border-color: var(--as-border-muted);
+		--as-accordion-border-radius: 0;
+		--as-accordion-btn-icon-transition: transform #{m.$motion-quick} #{m.$motion-ease};
+	}
+
+	.faq-item {
+		border-inline: 0;
+
+		> summary {
+			align-items: baseline;
+			gap: 0.75rem;
+			font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+			font-weight: 700;
+			letter-spacing: -0.02em;
+			line-height: 1.25;
+			color: var(--as-fg-body);
+			box-shadow: none;
+		}
+
+		.accordion-icon {
+			translate: 0.35rem 0.33rem;
+			color: var(--as-accent-ink);
+		}
+
+		> p {
+			font-size: 1.0625rem;
+			color: var(--as-fg-3);
+			line-height: 1.7;
+			margin: 0 0 1.75rem;
+			max-width: 44rem;
+		}
+	}
+
+	@supports not (interpolate-size: allow-keywords) {
+		.faq-item::details-content {
+			transition: none;
+		}
+	}
+}
+
+@layer custom {
+	.page-title {
+		font-size: clamp(2.75rem, 6.5vw, 5.75rem);
+		letter-spacing: -0.048em;
+		line-height: 0.94;
+		hyphens: auto;
+		overflow-wrap: break-word;
+	}
+
+	.docs-hub {
+		padding: clamp(2.5rem, 5vw, 4rem) 0 clamp(5rem, 9vw, 8rem);
+	}
+
+	.docs-hub-tree {
+		display: grid;
+		grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+		gap: clamp(2rem, 5vw, 5rem);
+		padding: clamp(2.5rem, 5vw, 3.5rem) 0;
+		border-top: 1px solid var(--as-border-muted);
+
+		h2 {
+			font-size: clamp(1.6rem, 2.6vw, 2.25rem);
+			font-weight: 700;
+			letter-spacing: -0.035em;
+			line-height: 1.05;
+			margin: 0;
+
+			a {
+				color: inherit;
+				text-decoration: none;
+
+				&:hover {
+					color: var(--as-accent-ink);
+				}
+			}
+		}
+	}
+
+	.docs-hub-intro {
+		position: sticky;
+		top: 6rem;
+		align-self: start;
+	}
+
+	.docs-hub-lede {
+		font-size: 1rem;
+		color: var(--as-fg-3);
+		line-height: 1.6;
+		margin: 0.85rem 0 0;
+		max-width: 34ch;
+	}
+
+	.docs-hub-list,
+	.docs-index {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 2.25rem 2.5rem;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+
+		li,
+		li:last-child {
+			padding: 0;
+			border: 0;
+		}
+	}
+
+	.docs-hub-list a {
+		display: block;
+		text-decoration: none;
+
+		&:hover .docs-hub-title {
+			color: var(--as-accent-ink);
+		}
+	}
+
+	.docs-hub-title,
+	.docs-index h2 {
+		display: block;
+		font-size: 1.125rem;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		line-height: 1.3;
+		color: var(--as-fg-body);
+		transition: color m.$motion-quick m.$motion-ease;
+	}
+
+	.docs-hub-description {
+		display: block;
+		margin-top: 0.4rem;
+		font-size: 0.925rem;
+		line-height: 1.6;
+		color: var(--as-fg-3);
+	}
+
+	.docs-hub-empty {
+		font-size: 0.9rem;
+		color: var(--as-fg-3);
+		margin: 0;
+	}
+
+	.reading-shell.docs-article {
+		grid-template-rows: auto 1fr;
+		row-gap: 0;
+		padding-top: calc(64px + clamp(3rem, 6vw, 4.5rem));
+
+		> .page-head {
+			grid-column: 2;
+			grid-row: 1;
+		}
+
+		> .reading-nav {
+			grid-column: 1;
+			grid-row: 1 / span 2;
+		}
+
+		> .docs-article-body {
+			grid-column: 2;
+			grid-row: 2;
+		}
+
+		> .page-toc {
+			grid-column: 3;
+			grid-row: 1 / span 2;
+		}
+
+		.reading-nav,
+		.page-toc {
+			top: 6rem;
+		}
+
+		.page-head {
+			padding: 0 0 clamp(2rem, 4vw, 2.75rem);
+		}
+
+		.docs-title {
+			font-size: clamp(2.1rem, 4vw, 3.25rem);
+			line-height: 1.02;
+			max-width: 22ch;
+		}
+
+		.page-lede {
+			max-width: 60ch;
+		}
+	}
+
+	.reading-shell.has-toc {
+		grid-template-columns: 13rem minmax(0, 1fr) 12rem;
+	}
+
+	.docs-toc {
+		margin-top: 0.35rem;
+	}
+
+	.prose {
+		--as-content-font-size: 1.0625rem;
+		font-size: 1.0625rem;
+	}
+
+	.release-index-page .page-head,
+	.release-index-page .untranslated-notice,
+	.release-index {
+		max-width: 64rem;
+	}
+
+	.release-index {
+		padding: clamp(2.5rem, 5vw, 4rem) 0 clamp(5rem, 9vw, 8rem);
+	}
+
+	.release-ledger {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.release-row {
+		display: grid;
+		grid-template-columns: 13rem minmax(0, 1fr);
+		gap: 1rem clamp(1.5rem, 4vw, 3rem);
+		align-items: start;
+		padding: 2rem 0;
+		border-top: 1px solid var(--as-border-muted);
+
+		&.is-latest {
+			padding: 0 0 clamp(2.5rem, 5vw, 3.5rem);
+			border-top: 0;
+		}
+	}
+
+	.release-version {
+		margin: 0;
+		font-family: 'Geist', var(--as-body-font-family);
+		font-size: 2.5rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.04em;
+		line-height: 1;
+		color: var(--as-fg-4);
+
+		.is-latest & {
+			font-size: clamp(3rem, 6vw, 4.5rem);
+			color: var(--as-fg-body);
+		}
+	}
+
+	.release-row-key .release-meta {
+		margin-top: 0.6rem;
+	}
+
+	.release-row-title {
+		font-size: 1.35rem;
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 1.15;
+		margin: 0.35rem 0 0;
+
+		a {
+			color: var(--as-fg-body);
+			text-decoration: none;
+
+			&:hover {
+				color: var(--as-accent-ink);
+			}
+		}
+
+		.is-latest & {
+			margin-top: 0.5rem;
+			font-size: clamp(1.85rem, 3.4vw, 2.6rem);
+			letter-spacing: -0.04em;
+			line-height: 1.05;
+		}
+	}
+
+	.release-row-summary {
+		font-size: 0.975rem;
+		color: var(--as-fg-3);
+		line-height: 1.65;
+		margin: 0.6rem 0 0;
+		max-width: 60ch;
+
+		.is-latest & {
+			font-size: 1.1rem;
+		}
+	}
+
+	.release-masthead {
+		position: relative;
+		padding: clamp(3.5rem, 7vw, 5.5rem) 0 clamp(7rem, 12vw, 9.5rem);
+
+		.glow {
+			--glow-width: 55%;
+			--glow-height: 7rem;
+			--glow-spill: 1rem;
+			--glow-lift: 1rem;
+		}
+	}
+
+	.release-title {
+		font-size: clamp(2.75rem, 6.5vw, 5.75rem);
+		letter-spacing: -0.05em;
+		line-height: 0.94;
+		max-width: 16ch;
+	}
+
+	.release-summary {
+		font-size: clamp(1.0625rem, 1.3vw, 1.2rem);
+		color: var(--as-fg-2);
+		margin-top: 1.6rem;
+		max-width: 52ch;
+	}
+
+	.release-body {
+		padding-top: clamp(1rem, 3vw, 2rem);
+	}
+
+	.faq-layout {
+		display: grid;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: clamp(2.5rem, 6vw, 6rem);
+		align-items: start;
+		padding-bottom: clamp(5rem, 9vw, 8rem);
+
+		.page-title {
+			font-size: clamp(2.75rem, 5.5vw, 5.25rem);
+		}
+
+		.faq-list {
+			margin-top: calc(64px + clamp(3.5rem, 7vw, 5.5rem));
+			max-width: none;
+		}
+	}
+
+	.faq-head {
+		position: sticky;
+		top: 0;
+	}
+
+	.legal-index {
+		li {
+			padding: 1.75rem 0;
+		}
+
+		h2 {
+			font-size: clamp(1.35rem, 2vw, 1.6rem);
+			font-weight: 700;
+			letter-spacing: -0.03em;
+		}
+
+		p {
+			font-size: 1rem;
+			margin-top: 0.5rem;
+		}
+	}
+
+	.credit-heading {
+		font-size: 1.35rem;
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		color: var(--as-fg-body);
+		margin: 0;
+	}
+
+	.credit-list {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+		gap: 2.25rem 1.5rem;
+		margin: 1.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.credit-still {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 9;
+		object-fit: cover;
+		border-radius: 0.6rem;
+		background: #000;
+	}
+
+	.credit-item {
+		h3 {
+			font-size: 1rem;
+			font-weight: 600;
+			letter-spacing: -0.02em;
+			line-height: 1.35;
+			margin: 0.9rem 0 0;
+		}
+
+		p {
+			font-size: 0.875rem;
+			color: var(--as-fg-3);
+			line-height: 1.6;
+			margin: 0.35rem 0 0;
+
+			a {
+				color: inherit;
+			}
+		}
+
+		.credit-licence {
+			color: var(--as-fg-3);
+		}
+	}
+
+	.credit-prose {
+		margin-top: clamp(3rem, 6vw, 4.5rem);
+	}
+
+	.licence-link {
+		text-decoration-color: transparent;
+
+		&:hover {
+			text-decoration-color: currentcolor;
+		}
+	}
+
+	@media (max-width: 1199.98px) {
+		.reading-shell.has-toc {
+			grid-template-columns: 13rem minmax(0, 1fr);
+		}
+
+		.docs-toc {
+			display: none;
+		}
+	}
+
+	@media (max-width: 991.98px) {
+		.reading-shell.has-toc {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.reading-shell.docs-article {
+			> .page-head,
+			> .reading-nav,
+			> .docs-article-body {
+				grid-column: 1;
+				grid-row: auto;
+			}
+		}
+
+		.docs-hub-tree,
+		.faq-layout {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.docs-hub-intro,
+		.faq-head {
+			position: static;
+		}
+
+		.faq-layout .faq-list {
 			margin-top: 0;
 		}
 	}
 
-	ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-
-	a {
-		display: block;
-		font-size: 0.85rem;
-		color: var(--color-muted);
-		padding: 0.28rem 0;
-		text-decoration: none;
-
-		&:hover {
-			color: var(--color-text);
+	@media (max-width: 767.98px) {
+		.docs-hub-list,
+		.docs-index {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 1.75rem;
 		}
 
-		&[aria-current='page'] {
-			color: var(--color-primary);
+		.release-row {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 0.25rem;
 		}
-	}
-
-}
-
-// ─── Documentation ───────────────────────────────────────────────────────────
-// The hub at /docs/, the two section indexes, and one article per page. Everything here shares the
-// reading shell with the release notes; only the pieces the docs add need styles of their own.
-
-// Both trees are listed in the side nav, so the section names became links. `font: inherit` keeps
-// them reading as the headings they are; the generic `.reading-nav a` rule would otherwise shrink
-// them to the size of the articles underneath.
-.docs-nav h2 a {
-	display: inline;
-	font: inherit;
-	color: inherit;
-	padding: 0;
-	text-decoration: none;
-
-	&:hover {
-		color: var(--color-text);
-	}
-
-	&[aria-current='page'] {
-		color: var(--color-primary);
-	}
-}
-
-// An article title is a sentence, not a word. At the size the section headings use, "How to watch
-// several games at once" would take three lines and shout while doing it.
-.docs-title {
-	font-size: clamp(1.9rem, 3.6vw, 2.5rem);
-	letter-spacing: -0.038em;
-	line-height: 1.1;
-	max-width: 30ch;
-}
-
-.docs-index {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	max-width: 68ch;
-
-	li {
-		padding: 1.5rem 0;
-		border-top: 1px solid #21262d;
-
-		&:last-child {
-			border-bottom: 1px solid #21262d;
-		}
-	}
-
-	h2 {
-		font-size: 1.15rem;
-		font-weight: 600;
-		letter-spacing: -0.025em;
-		margin: 0;
-
-		a {
-			color: inherit;
-			text-decoration: none;
-
-			&:hover {
-				color: var(--color-primary);
-			}
-		}
-	}
-
-	p {
-		font-size: 0.925rem;
-		color: var(--color-muted);
-		line-height: 1.65;
-		margin: 0.4rem 0 0;
-	}
-}
-
-// Questions a reader arrives with, kept below the article rather than woven into it. Same
-// disclosure widget as the FAQ page.
-//
-// No rule of its own: every .faq-item already draws one above itself and the last draws one below,
-// so a section border lands a second identical line a couple of rem from the first, and the band
-// between them reads as a question with nothing in it.
-.docs-faq {
-	max-width: 68ch;
-	margin: 3.5rem 0 0;
-}
-
-.docs-adjacent {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 1.5rem;
-	max-width: 68ch;
-	margin: 3.5rem 0 0;
-	padding-top: 1.5rem;
-	border-top: 1px solid #21262d;
-
-	a {
-		font-size: 0.9rem;
-		font-weight: 600;
-		color: var(--color-text);
-		text-decoration: none;
-
-		&:hover {
-			color: var(--color-primary);
-		}
-	}
-
-	// Sits second in the source so a single "Next" still lands on the right.
-	.docs-adjacent-next {
-		grid-column: 2;
-		text-align: right;
-	}
-}
-
-// The FAQ list closes with a rule of its own, so the nav borrows it rather than drawing a second.
-.docs-faq + .docs-adjacent {
-	margin-top: 1.5rem;
-	padding-top: 0;
-	border-top: 0;
-}
-
-.docs-hub {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: clamp(2rem, 5vw, 4rem);
-	padding: 3rem 0 5rem;
-	align-items: start;
-}
-
-.docs-hub-tree {
-	h2 {
-		font-size: 1.35rem;
-		font-weight: 700;
-		letter-spacing: -0.03em;
-		margin: 0;
-
-		a {
-			color: inherit;
-			text-decoration: none;
-
-			&:hover {
-				color: var(--color-primary);
-			}
-		}
-	}
-}
-
-.docs-hub-lede {
-	font-size: 0.925rem;
-	color: var(--color-muted);
-	line-height: 1.65;
-	margin: 0.5rem 0 0;
-	max-width: 48ch;
-}
-
-.docs-hub-list {
-	list-style: none;
-	margin: 1.5rem 0 0;
-	padding: 0;
-
-	li {
-		border-top: 1px solid #21262d;
-
-		&:last-child {
-			border-bottom: 1px solid #21262d;
-		}
-	}
-
-	a {
-		display: block;
-		padding: 0.8rem 0;
-		font-size: 0.95rem;
-		color: var(--color-text);
-		text-decoration: none;
-
-		&:hover {
-			color: var(--color-primary);
-		}
-	}
-}
-
-.docs-hub-empty {
-	font-size: 0.9rem;
-	color: #6e7681;
-	margin: 1.5rem 0 0;
-}
-
-@media (max-width: 767.98px) {
-	.docs-hub {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.docs-adjacent {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.docs-adjacent .docs-adjacent-next {
-		grid-column: 1;
-		text-align: left;
-	}
-}
-
-// ─── Release notes: index ────────────────────────────────────────────────────
-// The newest release carries the page; everything before it is a line in a list.
-.release-index {
-	padding: 2.75rem 0 5rem;
-	max-width: 70ch;
-	margin: 0 auto;
-}
-
-.release-index-page {
-	.page-head {
-		max-width: 70ch;
-		margin: 0 auto;
-	}
-}
-
-.release-meta {
-	font-size: 0.85rem;
-	color: #6e7681;
-	margin: 0;
-}
-
-.release-latest-title {
-	font-size: clamp(1.85rem, 3.6vw, 2.5rem);
-	font-weight: 700;
-	letter-spacing: -0.04em;
-	line-height: 1.08;
-	margin: 0.7rem 0 0;
-
-	a {
-		color: inherit;
-		text-decoration: none;
-
-		&:hover {
-			color: var(--color-primary);
-		}
-	}
-}
-
-.release-latest-summary {
-	font-size: 1.05rem;
-	color: var(--color-muted);
-	line-height: 1.7;
-	margin: 1rem 0 0;
-}
-
-.release-list {
-	list-style: none;
-	margin: 4.5rem 0 0;
-	padding: 0;
-
-	li {
-		padding: 1.6rem 0;
-		border-top: 1px solid #21262d;
-	}
-
-	h3 {
-		font-size: 1.2rem;
-		font-weight: 600;
-		letter-spacing: -0.025em;
-		margin: 0.55rem 0 0;
-
-		a {
-			color: inherit;
-			text-decoration: none;
-
-			&:hover {
-				color: var(--color-primary);
-			}
-		}
-	}
-}
-
-.release-list-summary {
-	font-size: 0.925rem;
-	color: var(--color-muted);
-	line-height: 1.65;
-	margin: 0.5rem 0 0;
-}
-
-// ─── Release notes: one release ──────────────────────────────────────────────
-.release-page {
-	padding: 6rem 0 5rem;
-}
-
-.release-back {
-	display: inline-block;
-	font-size: 0.85rem;
-	color: #6e7681;
-	text-decoration: none;
-
-	&:hover {
-		color: var(--color-text);
-	}
-}
-
-.release-masthead {
-	text-align: center;
-	padding: 3.25rem 0 0;
-
-	.release-meta {
-		// Centred by the block, not by the flow: the separator dots would otherwise sit ragged.
-		display: block;
-	}
-}
-
-.release-title {
-	font-size: clamp(2.1rem, 5vw, 3.35rem);
-	font-weight: 700;
-	letter-spacing: -0.045em;
-	line-height: 1.04;
-	margin: 1.1rem auto 0;
-	max-width: 24ch;
-}
-
-.release-summary {
-	font-size: 1.05rem;
-	color: var(--color-muted);
-	line-height: 1.7;
-	margin: 1.2rem auto 0;
-	max-width: 62ch;
-}
-
-.release-figure {
-	margin: 3rem 0 0;
-
-	img {
-		width: 100%;
-		height: auto;
-		border: 1px solid #21262d;
-		border-radius: 0.75rem;
-	}
-}
-
-.release-body {
-	display: grid;
-	grid-template-columns: minmax(0, 14rem) minmax(0, 68ch) minmax(0, 14rem);
-	justify-content: center;
-	gap: clamp(1.75rem, 4vw, 3.5rem);
-	align-items: start;
-	padding: 3.5rem 0 0;
-
-	.prose {
-		grid-column: 2;
-	}
-}
-
-// The note's own section headings, pinned beside it. The bar on the left of each row is the
-// reading position.
-.release-toc {
-	position: sticky;
-	top: 6rem;
-	grid-column: 3;
-
-	ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-
-	a {
-		display: block;
-		font-size: 0.8rem;
-		line-height: 1.5;
-		color: #6e7681;
-		padding: 0.35rem 0 0.35rem 0.8rem;
-		border-left: 1px solid var(--color-border);
-		text-decoration: none;
-		transition: color m.$motion-quick m.$motion-ease, border-color m.$motion-quick m.$motion-ease;
-
-		&:hover {
-			color: var(--color-text);
-		}
-
-		&.is-current {
-			color: var(--color-text);
-			border-left-color: var(--color-primary);
-		}
-	}
-}
-
-.release-adjacent {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 1.5rem;
-	max-width: 68ch;
-	margin: 4.5rem auto 0;
-	padding-top: 1.5rem;
-	border-top: 1px solid #21262d;
-
-	a {
-		font-size: 0.9rem;
-		font-weight: 600;
-		color: var(--color-text);
-		text-decoration: none;
-
-		&:hover {
-			color: var(--color-primary);
-		}
-	}
-
-	// Sits second in the source so a single "Next" still lands on the right.
-	.release-adjacent-next {
-		grid-column: 2;
-		text-align: right;
-	}
-}
-
-@media (max-width: 991.98px) {
-	.release-body {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0;
-
-		.prose {
-			grid-column: 1;
-			margin: 0 auto;
-		}
-	}
-
-	// An outline stacked above the article it outlines is two lists to scroll past.
-	.release-toc {
-		display: none;
-	}
-
-	.release-adjacent {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.release-adjacent .release-adjacent-next {
-		grid-column: 1;
-		text-align: left;
-	}
-}
-
-// ─── Legal notices ───────────────────────────────────────────────────────────
-.legal-index {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	max-width: 72ch;
-
-	li {
-		padding: 1.5rem 0;
-		border-top: 1px solid #21262d;
-
-		&:last-child {
-			border-bottom: 1px solid #21262d;
-		}
-	}
-
-	h2 {
-		font-size: 1.15rem;
-		font-weight: 600;
-		letter-spacing: -0.025em;
-		margin: 0;
-
-		a {
-			color: inherit;
-			text-decoration: none;
-
-			&:hover {
-				color: var(--color-primary);
-			}
-		}
-	}
-
-	p {
-		font-size: 0.925rem;
-		color: var(--color-muted);
-		line-height: 1.65;
-		margin: 0.4rem 0 0;
-		max-width: 70ch;
-	}
-}
-
-// Bootstrap's alert, doing the work. Only the measure and the two type sizes are set here: an alert
-// is styled for a full-width form, and this one heads a reading column.
-.untranslated-notice {
-	margin: 0 0 2rem;
-	max-width: 70ch;
-}
-
-.untranslated-notice-heading {
-	font-size: 0.925rem;
-	font-weight: 600;
-	margin: 0;
-}
-
-.untranslated-notice-body {
-	font-size: 0.875rem;
-	line-height: 1.65;
-	// Bootstrap's .alert sets a bottom margin on its own children; the body is the last thing in
-	// the box and does not need one.
-	margin: 0.3rem 0 0;
-	opacity: 0.85;
-}
-
-.legal-measure {
-	max-width: 72ch;
-}
-
-.legal-updated {
-	font-size: 0.85rem;
-	color: #6e7681;
-}
-
-// ─── Credits ─────────────────────────────────────────────────────────────────
-.credit-list {
-	list-style: none;
-	margin: 1.5rem 0 0;
-	padding: 0;
-}
-
-.credit-item {
-	padding: 1.1rem 0;
-	border-top: 1px solid #21262d;
-
-	h3 {
-		font-size: 1rem;
-		font-weight: 600;
-		letter-spacing: -0.02em;
-		margin: 0;
-	}
-
-	p {
-		font-size: 0.875rem;
-		color: var(--color-muted);
-		line-height: 1.65;
-		margin: 0.35rem 0 0;
-		max-width: 74ch;
-	}
-
-	.credit-licence {
-		color: #6e7681;
-	}
-}
-
-@media (max-width: 991.98px) {
-	.reading-shell {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 1.75rem;
-	}
-
-	.reading-nav {
-		position: static;
-		padding-bottom: 1.25rem;
-		border-bottom: 1px solid #21262d;
-	}
-}
-
-// ─── FAQ ─────────────────────────────────────────────────────────────────────
-.faq-list {
-	margin-top: 0.5rem;
-	// Without the side nav the list would run the width of the container, leaving each rule about
-	// twice as long as the answer it sits under.
-	max-width: 76ch;
-}
-
-// Native disclosure widgets. The marker is replaced with a caret that rotates, which is the one
-// piece of motion here; everything else about a <details> already works.
-
-.faq-item {
-	border-top: 1px solid #21262d;
-
-	&:last-of-type {
-		border-bottom: 1px solid #21262d;
-	}
-
-	> summary {
-		display: flex;
-		align-items: baseline;
-		gap: 0.75rem;
-		padding: 1rem 0;
-		font-size: 1rem;
-		font-weight: 600;
-		letter-spacing: -0.015em;
-		color: var(--color-text);
-		cursor: pointer;
-		list-style: none;
-
-		&::-webkit-details-marker {
-			display: none;
-		}
-
-		&::after {
-			content: '';
-			margin-left: auto;
-			flex-shrink: 0;
-			width: 0.5rem;
-			height: 0.5rem;
-			border-right: 1.5px solid var(--color-primary);
-			border-bottom: 1.5px solid var(--color-primary);
-			transform: rotate(45deg) translateY(-0.15rem);
-			transition: transform m.$motion-quick m.$motion-ease;
-		}
-	}
-
-	&[open] > summary::after {
-		transform: rotate(-135deg) translateY(-0.15rem);
-	}
-
-	> p {
-		font-size: 0.925rem;
-		color: var(--color-muted);
-		line-height: 1.7;
-		margin: 0 0 1.15rem;
-		max-width: 74ch;
-	}
-}
-
-@include m.reduced-motion {
-	.faq-item > summary::after {
-		transition: none;
 	}
 }

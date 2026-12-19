@@ -1,0 +1,396 @@
+@use '@arenaswap/ui/src/motion' as m;
+@use '@arenaswap/ui/src/airbrush';
+
+@layer custom {
+	.multiview {
+		@include airbrush.tokens;
+		--multiview-bar-height: 2.5rem;
+		--multiview-gap: 4px;
+
+		// Sized off this box rather than the viewport, whose width counts a scrollbar the page never shows.
+		container-type: size;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		position: relative;
+		width: 100%;
+		height: 100vh;
+		overflow: hidden;
+		background: var(--as-bg-body);
+	}
+
+	.multiview-backdrop {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		pointer-events: none;
+	}
+
+	.multiview-light {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		isolation: isolate;
+		background: #000;
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: airbrush.$grain 0 0 / 160px 160px;
+			mix-blend-mode: overlay;
+		}
+	}
+
+	.multiview-beam {
+		--multiview-beam-strength: 0.62;
+
+		position: absolute;
+		inset: -40% -120%;
+		mix-blend-mode: plus-lighter;
+		animation:
+			multiview-sweep var(--multiview-sweep) ease-in-out var(--multiview-delay) infinite alternate,
+			multiview-breathe var(--multiview-breath) ease-in-out var(--multiview-delay) infinite alternate;
+	}
+
+	.multiview-beam-1 {
+		--multiview-sweep: 13s;
+		--multiview-breath: 7s;
+		--multiview-delay: 0s;
+		--multiview-dim: 0.7;
+		background: linear-gradient(100deg, transparent 43%, rgb(247 92 3 / 0.35) 47.5%, #f8823c 49.5%, rgb(247 92 3 / 0.4) 51.5%, transparent 56%);
+	}
+
+	.multiview-beam-2 {
+		--multiview-sweep: 19s;
+		--multiview-breath: 9s;
+		--multiview-delay: -7s;
+		--multiview-dim: 0.55;
+		background: linear-gradient(78deg, transparent 38%, rgb(191 76 14 / 0.4) 45%, #e9661e 48.5%, rgb(191 76 14 / 0.4) 52%, transparent 59%);
+	}
+
+	.multiview-beam-3 {
+		--multiview-sweep: 23s;
+		--multiview-breath: 6s;
+		--multiview-delay: -15s;
+		--multiview-dim: 0.45;
+		background: linear-gradient(118deg, transparent 47.5%, #ffa066 49.6%, transparent 51.5%);
+		animation-direction: alternate-reverse;
+	}
+
+	.multiview-beam-4 {
+		--multiview-sweep: 31s;
+		--multiview-breath: 11s;
+		--multiview-delay: -4s;
+		--multiview-dim: 0.6;
+		background: linear-gradient(64deg, transparent 30%, rgb(122 46 7 / 0.6) 42%, rgb(233 102 30 / 0.8) 49%, rgb(122 46 7 / 0.6) 56%, transparent 68%);
+		animation-direction: alternate-reverse;
+	}
+
+	@keyframes multiview-sweep {
+		from { transform: translateX(-12%); }
+		to { transform: translateX(12%); }
+	}
+
+	@keyframes multiview-breathe {
+		from { opacity: calc(var(--multiview-beam-strength) * var(--multiview-dim)); }
+		to { opacity: var(--multiview-beam-strength); }
+	}
+
+	.multiview-flight {
+		--multiview-flight-ink: #fff;
+
+		position: absolute;
+		inset: 0;
+	}
+
+	.multiview-flight-orange {
+		--multiview-flight-ink: var(--as-primary-base);
+	}
+
+	.multiview-flight-trail {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		overflow: visible;
+	}
+
+	.multiview-flight-line,
+	.multiview-flight-reveal {
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.multiview-flight-line {
+		stroke: var(--multiview-flight-ink);
+		stroke-width: 6px;
+	}
+
+	.multiview-flight-dashes {
+		stroke-dasharray: 20 15;
+	}
+
+	.multiview-flight-reveal {
+		stroke: #fff;
+		stroke-width: 14px;
+	}
+
+	.multiview-flight-head {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 21px;
+		height: 28px;
+		offset-anchor: 60% 50%;
+		offset-rotate: auto;
+
+		svg {
+			display: block;
+			width: 100%;
+			height: 100%;
+			overflow: visible;
+		}
+
+		path {
+			fill: none;
+			stroke: var(--multiview-flight-ink);
+			stroke-width: 3.2;
+			stroke-linecap: round;
+			stroke-linejoin: round;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.multiview-box {
+			animation: none;
+		}
+
+		.multiview-beam {
+			animation: none;
+			opacity: var(--multiview-beam-strength);
+		}
+	}
+
+	.multiview-grid {
+		--multiview-width: min(
+			100cqw,
+			max(
+				0px,
+				(100cqh - var(--multiview-rows) * var(--multiview-bar-height) - (var(--multiview-rows) - 1) * var(--multiview-gap))
+				* var(--multiview-columns) * 16 / (var(--multiview-rows) * 9)
+			)
+			+ (var(--multiview-columns) - 1) * var(--multiview-gap)
+		);
+		display: grid;
+		grid-template-columns: repeat(var(--multiview-columns), minmax(0, 1fr));
+		grid-template-rows: repeat(var(--multiview-rows), minmax(0, 1fr));
+		gap: var(--multiview-gap);
+		width: var(--multiview-width);
+		height: calc(
+			var(--multiview-rows) * var(--multiview-bar-height) + (var(--multiview-rows) - 1) * var(--multiview-gap)
+			+ (var(--multiview-width) - (var(--multiview-columns) - 1) * var(--multiview-gap)) * var(--multiview-rows) * 9 / (var(--multiview-columns) * 16)
+		);
+		position: relative;
+		isolation: isolate;
+	}
+
+	.multiview-box {
+		position: relative;
+		z-index: 1;
+		transition: transform 0.7s m.$motion-ease-in-out;
+		transform-origin: 0 0;
+		animation: multiview-box-in 0.45s ease both;
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		min-height: 0;
+		overflow: hidden;
+		background: #000;
+		border-radius: var(--as-radius-3);
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			border: 3px solid var(--as-primary-base);
+			border-radius: inherit;
+			opacity: 0;
+			transition: opacity 0.3s ease;
+			pointer-events: none;
+		}
+	}
+
+	.multiview-box-audible::after {
+		opacity: 1;
+	}
+
+	// See-through rather than hidden or moved offscreen, either of which Chrome takes as a reason to pause the stream.
+	.multiview-box-hidden {
+		z-index: 0;
+		animation: multiview-box-out 0.45s ease both;
+		pointer-events: none;
+	}
+
+	@keyframes multiview-box-in {
+		from { opacity: 0; }
+		to { opacity: 1; }
+	}
+
+	@keyframes multiview-box-out {
+		from { opacity: 1; }
+		to { opacity: 0; }
+	}
+
+	.multiview-bar {
+		position: relative;
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		justify-content: space-between;
+		height: var(--multiview-bar-height);
+		padding: 0 0.625rem;
+		background-color: var(--as-bg-2);
+		font-weight: 700;
+		font-size: 0.9375rem;
+		letter-spacing: 0.02em;
+	}
+
+	.multiview-team {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.multiview-team-left {
+		color: var(--matchup-ink-left);
+		text-shadow: var(--matchup-shadow-left);
+	}
+
+	.multiview-team-right {
+		color: var(--matchup-ink-right);
+		text-shadow: var(--matchup-shadow-right);
+	}
+
+	.multiview-sound {
+		position: absolute;
+		left: 50%;
+		color: #fff;
+		font-size: 1.25rem;
+		line-height: 1;
+		text-shadow: 0 1px 2px rgb(3 7 12 / 0.55);
+		transform: translateX(-50%);
+	}
+
+	.multiview-crest {
+		width: 2rem;
+		height: 2rem;
+		object-fit: contain;
+	}
+
+	.multiview-picture {
+		position: relative;
+		display: flex;
+		flex: 1;
+		min-height: 0;
+	}
+
+	.multiview-stream {
+		flex: 1;
+		width: 100%;
+		border: 0;
+		background: #000;
+	}
+
+	.multiview-off-air {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		container-type: size;
+		background: var(--as-bg-body);
+		pointer-events: none;
+		transition: opacity 0.45s ease;
+	}
+
+	.multiview-off-air-gone {
+		opacity: 0;
+	}
+
+	.multiview-off-air-side {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding-bottom: 14cqh;
+	}
+
+	.multiview-off-air-crest {
+		--as-avatar-bg: transparent;
+		--as-avatar-color: #fff;
+
+		width: min(42cqh, 36cqw);
+		height: min(42cqh, 36cqw);
+		filter: drop-shadow(0 0.25rem 0.75rem rgb(3 7 12 / 0.35));
+	}
+
+	.multiview-off-air-mark {
+		position: absolute;
+		left: 50%;
+		bottom: 9cqh;
+		width: min(30cqw, 60cqh);
+		transform: translateX(-50%);
+		filter: drop-shadow(0 1px 3px rgb(3 7 12 / 0.6));
+	}
+
+	.multiview-off-air-mark:only-child {
+		top: 50%;
+		bottom: auto;
+		transform: translate(-50%, -50%);
+	}
+
+	.multiview-watermark {
+		position: absolute;
+		width: auto;
+		height: 1.5rem;
+		visibility: hidden;
+		opacity: 0.5;
+		pointer-events: none;
+		user-select: none;
+	}
+
+	.multiview-closed {
+		padding: 2rem;
+		color: var(--as-fg-body);
+	}
+
+	.multiview-closed-mark {
+		width: clamp(10rem, 24cqw, 18rem);
+		margin-bottom: 3.5rem;
+		filter: drop-shadow(0 1px 3px rgb(3 7 12 / 0.6));
+	}
+
+	.multiview-closed-title {
+		margin: 0 0 1rem;
+		font-size: clamp(2.25rem, 4vw, 3rem);
+		font-weight: 700;
+		letter-spacing: -0.04em;
+		line-height: 1;
+
+		&::after {
+			content: '.';
+			color: var(--as-primary-base);
+		}
+
+		&:is(:lang(ja), :lang(zh))::after {
+			content: '。';
+		}
+	}
+
+	.multiview-empty {
+		max-width: 28rem;
+		margin: 0 0 2rem;
+		color: var(--as-fg-2);
+		text-wrap: balance;
+	}
+}
