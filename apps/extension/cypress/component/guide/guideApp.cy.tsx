@@ -255,9 +255,8 @@ describe('the guide page', () => {
 			expect(guide.sentMessages).to.deep.include({ type: 'SET_GAME_BOOST', gameId: 'nfl-eagles', boost: 25 });
 		});
 
-		cy.get('body').trigger('keydown', { key: 'Escape' }).then(() => {
-			expect(Cypress.$('.guide-drawer[data-closing="true"]')).to.have.length(1);
-		});
+		cy.get('body').trigger('keydown', { key: 'Escape' });
+		cy.get('.guide-drawer[data-closing="true"]').should('have.length', 1);
 		cy.get('.guide-bar-content').eq(1).click();
 
 		cy.get('.guide-drawer').should('exist').and('not.have.attr', 'data-closing');
@@ -277,9 +276,8 @@ describe('the guide page', () => {
 		mountGuide();
 		openFirstGame();
 
-		cy.get('body').trigger('keydown', { key: 'Escape' }).then(() => {
-			expect(Cypress.$('.guide-drawer')).to.have.length(0);
-		});
+		cy.get('body').trigger('keydown', { key: 'Escape' });
+		cy.get('.guide-drawer').should('not.exist');
 
 		cy.then(() => Cypress.automation('remote:debugger:protocol', {
 			command: 'Emulation.setEmulatedMedia',
