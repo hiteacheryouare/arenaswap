@@ -36,6 +36,7 @@ import useSectionArrivals from '../useSectionArrivals';
 import { buildFinalComparator, buildLeagueRank, buildLiveComparator, buildUpcomingComparator, isInUpcomingWindow } from '../../../utils/gameOrdering';
 import { groupByDate, groupByLeague, resolveSelectedDayIndex } from '../../../utils/gameGroups';
 import { getRandomLoadingMessage } from '../../../utils/loadingMessages';
+import { channelArrivals as arrivingChannelTabs, type ChannelArrival } from '../../../utils/channelRollover';
 import type { BettingDisplayPrefs, WeatherDisplayPrefs } from './gameCardTypes';
 import useRestoredScroll from '../useRestoredScroll';
 import useGlowScrollFade from '../useGlowScrollFade';
@@ -63,6 +64,8 @@ interface gameSectionProps {
 	onRegistryChange: (updated: TabRegistration[]) => void;
 	formatTabLabel: (tab: Browser.tabs.Tab) => string;
 	onOpenGameDetail: (gameId: string) => void;
+	channelArrivals: ReadonlyMap<string, readonly ChannelArrival[]>;
+	allGames: readonly Game[];
 	bettingPrefs: BettingDisplayPrefs;
 	weatherPrefs: WeatherDisplayPrefs;
 	reveal: cardRevealPlan;
@@ -142,6 +145,8 @@ const gameSection = ({
 	onRegistryChange,
 	formatTabLabel,
 	onOpenGameDetail,
+	channelArrivals,
+	allGames,
 	bettingPrefs,
 	weatherPrefs,
 	reveal,
@@ -176,6 +181,8 @@ const gameSection = ({
 					onRegistryChange={onRegistryChange}
 					formatTabLabel={formatTabLabel}
 					onOpenGameDetail={onOpenGameDetail}
+					channelArrivals={channelArrivals}
+					games={allGames}
 					bettingPrefs={bettingPrefs}
 					weatherPrefs={weatherPrefs}
 					dayNamedAbove={dayNamedAbove}
@@ -264,6 +271,7 @@ const mainView = ({
 	const loadingMessage = useMemo(() => getRandomLoadingMessage(), []);
 	const scoreByGameId = useMemo(() => new Map(scores.map(s => [s.gameId, s.total])), [scores]);
 	const scoreMap = useMemo(() => new Map(scores.map(s => [s.gameId, s])), [scores]);
+	const channelArrivals = useMemo(() => arrivingChannelTabs(games, registry), [games, registry]);
 	const leagueRank = useMemo(() => buildLeagueRank(prefs.enabledLeagues), [prefs.enabledLeagues]);
 	const grouped = prefs.groupByLeague;
 	const revealScoresRef = useRef<Map<string, number> | null>(null);
@@ -385,6 +393,8 @@ const mainView = ({
 		onRegistryChange,
 		formatTabLabel,
 		onOpenGameDetail,
+		channelArrivals,
+		allGames: games,
 		bettingPrefs,
 		weatherPrefs,
 		reveal,

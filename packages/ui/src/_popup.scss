@@ -379,6 +379,15 @@ $glow-height: 240px;
 		max-width: min(18rem, calc(100vw - 1.5rem));
 	}
 
+	.select-dropdown-search {
+		position: sticky;
+		font-size: 0.72rem;
+		top: 0;
+		z-index: 1;
+		margin-bottom: 0.25rem;
+		background: var(--menu-bg);
+	}
+
 	// Every notice above the game list. Its `theme-*` class says what it is for, in Bootstrap's
 	// meanings: primary asks you to act, info reports what ArenaSwap is doing, danger is an error and
 	// secondary is a tip. Bootstrap fills an alert with `bg-subtle`, which is heavy beside the game

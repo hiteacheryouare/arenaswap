@@ -3,12 +3,14 @@ import type { Browser } from 'wxt/browser';
 import type { Game, TabRegistration } from '@arenaswap/core/types';
 import GameBoostInput from './gameBoostInput';
 import TabAssignSelect, { matchupLabel } from './tabAssignSelect';
-import ChannelNextRow, { channelNextFor } from './channelNextRow';
+import ChannelLineup from './channelLineup';
+import { channelLineup, type ChannelArrival } from '../../../utils/channelRollover';
 import { startPhraseKey } from './gameStartPhrase';
 
 interface pregameSetupProps {
 	game: Game;
 	games: readonly Game[];
+	arrivals?: readonly ChannelArrival[];
 	currentBoost: number;
 	openTabs: Browser.tabs.Tab[];
 	registry: TabRegistration[];
@@ -22,6 +24,7 @@ interface pregameSetupProps {
 const pregameSetup = ({
 	game,
 	games,
+	arrivals,
 	currentBoost,
 	openTabs,
 	registry,
@@ -31,7 +34,8 @@ const pregameSetup = ({
 	standbyStreamTabId,
 	tabAssignEnabled = true,
 }: pregameSetupProps) => {
-	const channel = tabAssignEnabled ? channelNextFor(game, games, registry) : null;
+	const tabId = registry.find(entry => entry.gameId === game.id)?.tabId;
+	const lineup = tabAssignEnabled && tabId !== undefined ? channelLineup(game, games, registry) : [];
 	return (
 		<div className='gd-setup'>
 			<div className='gd-setup-heading'>{i18n.t(startPhraseKey(game.sportType))}</div>
@@ -47,11 +51,13 @@ const pregameSetup = ({
 						onChange={onRegistryChange}
 						formatTabLabel={formatTabLabel}
 						standbyStreamTabId={standbyStreamTabId}
+						arrivals={arrivals}
+						games={games}
 					/>
 				</div>
 			)}
 
-			{channel && <ChannelNextRow channel={channel} registry={registry} onRegistryChange={onRegistryChange} />}
+			{tabId !== undefined && <ChannelLineup lineup={lineup} tabId={tabId} games={games} registry={registry} onRegistryChange={onRegistryChange} />}
 
 			<GameBoostInput bare gameId={game.id} currentBoost={currentBoost} onSetGameBoost={onSetGameBoost} />
 		</div>

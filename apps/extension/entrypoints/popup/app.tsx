@@ -37,6 +37,7 @@ import {
 	type TabSuggestion,
 } from '../../utils/tabSuggestions';
 import { finishedTabNoticeKey, normalizeFinishedTabNotice } from '../../utils/finishedTabs';
+import { channelPickDetailKey, readChannelPickDetail } from '../../utils/channelRollover';
 import { deviceFlagDefaults } from '../../utils/deviceFlags';
 import { loadStoredUserPreferencesWithPresence, saveUserPrefs } from '../../utils/prefsStorage';
 import { loadFantasyRoster, saveFantasyRoster } from '../../utils/fantasyRosterStorage';
@@ -105,6 +106,7 @@ export default () => {
 	const [fantasyRoster, setFantasyRoster] = useState<FantasyRosterEntry[]>([]);
 	const fantasyRosterRef = useRef<FantasyRosterEntry[]>([]);
 	const [registry, setRegistry] = useState<TabRegistration[]>([]);
+	const [pendingDetailId, setPendingDetailId] = useState<string | null>(null);
 	const [openTabs, setOpenTabs] = useState<Browser.tabs.Tab[]>([]);
 	const [demoMode, setDemoMode] = useState(false);
 	const [demoSeason, setDemoSeason] = useState<demoSeason>('real');
@@ -199,8 +201,10 @@ export default () => {
 			standbyStreamTabId: null,
 			[tabSuggestionDismissalsKey]: [],
 			[finishedTabNoticeKey]: null,
+			[channelPickDetailKey]: null,
 		}).then(result => {
 			setRegistry(result.tabRegistry as TabRegistration[]);
+			setPendingDetailId(readChannelPickDetail(result[channelPickDetailKey], Date.now()));
 			setStandbyStreamTabId((result.standbyStreamTabId as number | null) ?? null);
 			setDismissedSuggestions(normalizeDismissedSuggestions(result[tabSuggestionDismissalsKey]));
 
@@ -235,6 +239,7 @@ export default () => {
 		browser.runtime.onMessage.addListener(handleMessage);
 		const handleSessionChange = (changes: Record<string, { newValue?: unknown }>) => {
 			if (changes.tabRegistry) setRegistry((changes.tabRegistry.newValue as TabRegistration[] | undefined) ?? []);
+			if (changes[channelPickDetailKey]?.newValue) setPendingDetailId(readChannelPickDetail(changes[channelPickDetailKey].newValue, Date.now()));
 		};
 		browser.storage.session.onChanged.addListener(handleSessionChange);
 		return () => {
@@ -483,6 +488,16 @@ export default () => {
 			setView('detail');
 		});
 	};
+
+	useEffect(() => {
+		if (!pendingDetailId || !games.some(game => game.id === pendingDetailId)) return;
+		setPendingDetailId(null);
+		void browser.storage.session.remove(channelPickDetailKey);
+		startTransition(() => {
+			setSelectedGameId(pendingDetailId);
+			setView('detail');
+		});
+	}, [games, pendingDetailId]);
 
 	const closeGameDetail = () => {
 		startTransition(() => setView('main'));

@@ -64,6 +64,7 @@ let windowsUpdate: jest.Mock;
 let windowsGet: jest.Mock;
 let windowsGetLastFocused: jest.Mock;
 let notificationsCreate: jest.Mock;
+let notificationClicked: jest.Mock;
 let tabsRemove: jest.Mock;
 let storageSessionSet: jest.Mock;
 let onMessageHandler!: (msg: unknown) => unknown;
@@ -145,6 +146,7 @@ const loadBackground = async (options: LoadOptions = {}) => {
 	windowsGet = jest.fn().mockResolvedValue({ id: 1, state: 'normal' });
 	windowsGetLastFocused = jest.fn().mockResolvedValue({ id: 1, state: 'normal' });
 	notificationsCreate = jest.fn().mockResolvedValue(undefined);
+	notificationClicked = jest.fn();
 	tabsRemove = jest.fn().mockResolvedValue(undefined);
 	storageSessionSet = jest.fn().mockResolvedValue(undefined);
 	onActivatedHandler = undefined;
@@ -196,7 +198,7 @@ const loadBackground = async (options: LoadOptions = {}) => {
 			},
 			onUpdated: { addListener: () => {} },
 		},
-		notifications: { create: notificationsCreate },
+		notifications: { create: notificationsCreate, onClicked: { addListener: notificationClicked } },
 		windows: { update: windowsUpdate, get: windowsGet, getLastFocused: windowsGetLastFocused },
 		commands: { onCommand: { addListener: jest.fn() } },
 		alarms: { create: jest.fn(), clear: jest.fn(), onAlarm: { addListener: () => {} } },
@@ -2367,6 +2369,49 @@ describe('handing a tab back once its game finishes', () => {
 
 			expect(tabsRemove).toHaveBeenCalledWith(7);
 			expect(notificationsCreate).not.toHaveBeenCalledWith('arenaswap-channel-7', expect.anything());
+		});
+
+		const startingIn = (minutes: number): string => new Date(Date.now() + minutes * 60_000).toISOString();
+
+		test('follows the channel across a gap of up to two hours, and lets the setting have the tab past that', async () => {
+			const evening = { ...lateGame, status: 'pre' as const, startTime: startingIn(90) };
+			await load('close', { fetchReturnValue: { games: [onCbs(finishedTabGame('wrapped', 'in')), evening], leagueLogos: {}, shedLeagues: [] } });
+			await channelWhistle(evening);
+			expect(await registry()).toEqual([{ tabId: 7, gameId: 'late' }]);
+
+			const tooLate = { ...lateGame, status: 'pre' as const, startTime: startingIn(150) };
+			await load('close', { fetchReturnValue: { games: [onCbs(finishedTabGame('wrapped', 'in')), tooLate], leagueLogos: {}, shedLeagues: [] } });
+			await channelWhistle(tooLate);
+			expect(tabsRemove).toHaveBeenCalledWith(7);
+		});
+
+		describe('asking for a pick', () => {
+			const closingStages = { ...onCbs(finishedTabGame('wrapped', 'in')), period: 4, clockSeconds: 200 };
+			const regional = (id: string) => ({ ...lateGame, id, status: 'pre' as const, startTime: startingIn(60) });
+			const slate = () => ({ games: [closingStages, regional('a'), regional('b')], leagueLogos: {}, shedLeagues: [] });
+
+			test('nudges once the game reaches its final stretch with several games next, and remembers it did', async () => {
+				await load('keep', { fetchReturnValue: slate() });
+				await poll();
+
+				expect(notificationsCreate).toHaveBeenCalledWith('arenaswap-channel-pick-wrapped', expect.objectContaining({ type: 'basic' }));
+				expect(storageSessionSet).toHaveBeenCalledWith({ channelNudged: ['wrapped'] });
+			});
+
+			test('stays quiet when it already asked about this game', async () => {
+				await load('keep', { fetchReturnValue: slate(), storedSession: { channelNudged: ['wrapped'] } });
+				await poll();
+
+				expect(notificationsCreate).not.toHaveBeenCalledWith('arenaswap-channel-pick-wrapped', expect.anything());
+			});
+
+			test('clicking the nudge leaves the popup a note to open that game', async () => {
+				await load('keep', { fetchReturnValue: slate() });
+				const [onClick] = notificationClicked.mock.calls[0] as [(id: string) => void];
+				onClick('arenaswap-channel-pick-wrapped');
+
+				expect(storageSessionSet).toHaveBeenCalledWith({ channelPickDetail: { gameId: 'wrapped', at: expect.any(Number) } });
+			});
 		});
 	});
 

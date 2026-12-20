@@ -99,7 +99,7 @@ const startWorker = async (prefs: Partial<UserPreferences>, whistleAt?: number) 
 		},
 		commands: { onCommand: { addListener: () => {} } },
 		alarms: { create: jest.fn(), clear: jest.fn(), onAlarm: { addListener: () => {} } },
-		notifications: { create: notify, clear: clearNotice },
+		notifications: { onClicked: { addListener: jest.fn() }, create: notify, clear: clearNotice },
 		i18n: { getUILanguage: () => 'en' },
 	};
 

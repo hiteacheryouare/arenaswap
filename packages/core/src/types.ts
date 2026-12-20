@@ -315,7 +315,7 @@ export interface ConferenceDirectory {
 export interface TabRegistration {
 	tabId: number;
 	gameId: string;
-	nextGameId?: string;
+	channelPicks?: string[];
 }
 
 export type LeagueLogoMap = Partial<Record<LeagueId, string>>;

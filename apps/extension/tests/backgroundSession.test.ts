@@ -125,7 +125,7 @@ const startWorker = async ({ games, openTabIds, activeTabId, atMs }: StartOption
 		},
 		commands: { onCommand: { addListener: (h: (command: string) => unknown) => { onCommandHandler = h; } } },
 		alarms: { create: jest.fn(), clear: jest.fn(), onAlarm: { addListener: () => {} } },
-		notifications: { create: jest.fn().mockResolvedValue(undefined) },
+		notifications: { onClicked: { addListener: jest.fn() }, create: jest.fn().mockResolvedValue(undefined) },
 	};
 
 	fetchMock = (require('@arenaswap/sideline') as { fetchGamesWithLeagueLogos: jest.Mock }).fetchGamesWithLeagueLogos;

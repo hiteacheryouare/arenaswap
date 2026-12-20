@@ -30,7 +30,8 @@ import MatchupPanel from './matchupPanel';
 import { hasLineups, hasMatchupContent } from '@arenaswap/sideline';
 import PowerScoreBreakdown from './powerScoreBreakdown';
 import PregameSetup from './pregameSetup';
-import ChannelNextRow, { channelNextFor } from './channelNextRow';
+import ChannelLineup from './channelLineup';
+import { channelArrivals, channelLineup } from '../../../utils/channelRollover';
 import PregameStats from './pregameStats';
 import BoxScore from './boxScore';
 import ProTip from './proTip';
@@ -227,7 +228,9 @@ const gameDetailView = ({
 	const isDelayed = game.delayed === true;
 	const isPreGame = game.status === 'pre';
 	const isFinal = game.status === 'post';
-	const liveChannel = !isPreGame && !isFinal && tabAssignEnabled ? channelNextFor(game, games, registry) : null;
+	const channelTabId = tabAssignEnabled ? registry.find(entry => entry.gameId === game.id)?.tabId : undefined;
+	const lineup = useMemo(() => (channelTabId === undefined || isFinal ? [] : channelLineup(game, games, registry)), [channelTabId, isFinal, game, games, registry]);
+	const arrivals = useMemo(() => (isPreGame ? channelArrivals(games, registry).get(game.id) : undefined), [isPreGame, games, registry, game.id]);
 	const showsPoster = isPreGame || wasNotPlayed(game);
 	const chartsCoverGame = !isFinal
 		|| (coversWholeGame(orderedPowerScoreHistory, game) && coversWholeGame(orderedScoreHistory, game));
@@ -274,6 +277,7 @@ const gameDetailView = ({
 				<PregameSetup
 					game={game}
 					games={games}
+					arrivals={arrivals}
 					currentBoost={currentBoost}
 					openTabs={openTabs}
 					registry={registry}
@@ -290,9 +294,9 @@ const gameDetailView = ({
 			</>
 		) : (
 			<>
-				{liveChannel && (
+				{channelTabId !== undefined && lineup.length > 0 && (
 					<div className='gd-setup'>
-						<ChannelNextRow channel={liveChannel} registry={registry} onRegistryChange={onRegistryChange} />
+						<ChannelLineup lineup={lineup} tabId={channelTabId} games={games} registry={registry} onRegistryChange={onRegistryChange} />
 					</div>
 				)}
 				<DueUpPanel game={game} awayColor={awayLineColor} homeColor={homeLineColor} />
