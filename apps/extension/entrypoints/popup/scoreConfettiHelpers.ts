@@ -1,4 +1,4 @@
-import { createFavoriteTeamKey, leagueConfigMap } from '@arenaswap/core/constants';
+import { isTeamListed, leagueConfigMap } from '@arenaswap/core/constants';
 import type { Game, LeagueId, Team } from '@arenaswap/core/types';
 import { hexLuminance, rgbToHex } from '@arenaswap/chromatic';
 
@@ -106,8 +106,7 @@ export const findFavoriteTeamScoreConfettiBursts = (
 		const regularPeriods = leagueConfigMap[next.league]?.regularPeriods ?? 4;
 		const isOvertime = next.period > regularPeriods;
 
-		const homeFavoriteTeamKey = createFavoriteTeamKey(next.league, next.homeTeamId);
-		if (favoriteTeamIds.has(homeFavoriteTeamKey) && next.homeScore > previous.homeScore) {
+		if (isTeamListed(favoriteTeamIds, next.league, next.homeTeamId) && next.homeScore > previous.homeScore) {
 			const didOvertake = previous.homeScore < previous.awayScore && next.homeScore > next.awayScore;
 			const baseParticleCount = didOvertake ? overtakeParticleCount : normalParticleCount;
 			bursts.push({
@@ -119,8 +118,7 @@ export const findFavoriteTeamScoreConfettiBursts = (
 			});
 		}
 
-		const awayFavoriteTeamKey = createFavoriteTeamKey(next.league, next.awayTeamId);
-		if (favoriteTeamIds.has(awayFavoriteTeamKey) && next.awayScore > previous.awayScore) {
+		if (isTeamListed(favoriteTeamIds, next.league, next.awayTeamId) && next.awayScore > previous.awayScore) {
 			const didOvertake = previous.awayScore < previous.homeScore && next.awayScore > next.homeScore;
 			const baseParticleCount = didOvertake ? overtakeParticleCount : normalParticleCount;
 			bursts.push({

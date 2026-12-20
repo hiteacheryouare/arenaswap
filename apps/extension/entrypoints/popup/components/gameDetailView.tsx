@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { i18n } from '#i18n';
 import type { Browser } from 'wxt/browser';
-import { createFavoriteTeamKey, isHomeFirst, leagueConfigMap, scoreMaxTotal } from '@arenaswap/core/constants';
+import { isHomeFirst, isTeamListed, leagueConfigMap, scoreMaxTotal } from '@arenaswap/core/constants';
 import type { Game, LeagueId, LiveScore, PowerScoreSnapshot, ScoreSnapshot, SignalName, TabRegistration } from '@arenaswap/core/types';
 import { hasCommercialBreaks, type FantasyRosterEntry } from '@arenaswap/core';
 import DetailHero from '@arenaswap/ui/src/components/detailHero';
@@ -154,7 +154,7 @@ const gameDetailView = ({
 	const hasBreaks = hasCommercialBreaks(game);
 	const favoriteBonus = activePowerScore?.favoriteBonus ?? 0;
 	const favoriteTeams = [game.awayTeam, game.homeTeam]
-		.filter(team => favoriteTeamIds.has(createFavoriteTeamKey(game.league, team.id)))
+		.filter(team => isTeamListed(favoriteTeamIds, game.league, team.id))
 		.map(team => team.abbreviation);
 	const decorations = resolveDecorations(game, decorationDate ?? new Date(), decorationPrefs);
 

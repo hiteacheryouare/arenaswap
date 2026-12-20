@@ -1,4 +1,4 @@
-import { createFavoriteTeamKey, isHomeFirst } from '@arenaswap/core/constants';
+import { isHomeFirst, isTeamListed } from '@arenaswap/core/constants';
 import FlipScore from './flipScore';
 import GameMorph from './gameMorph';
 import type { GameCardDisplayProps } from './gameCardTypes';
@@ -11,8 +11,8 @@ const finalGameCard = ({ game, favoriteTeamIds, onToggleFavoriteTeam, onOpenGame
 	const locale = useDisplayLocale();
 	if (!game) return null;
 
-	const awayFavorited = favoriteTeamIds.has(createFavoriteTeamKey(game.league, game.awayTeam.id));
-	const homeFavorited = favoriteTeamIds.has(createFavoriteTeamKey(game.league, game.homeTeam.id));
+	const awayFavorited = isTeamListed(favoriteTeamIds, game.league, game.awayTeam.id);
+	const homeFavorited = isTeamListed(favoriteTeamIds, game.league, game.homeTeam.id);
 	const shellProps = buildCardShellProps(game, t, onOpenGameDetail, interactive);
 
 	const homeFirst = isHomeFirst(game);

@@ -1,5 +1,5 @@
 import { i18n } from '#i18n';
-import { createFavoriteTeamKey } from '@arenaswap/core/constants';
+import { isTeamListed } from '@arenaswap/core/constants';
 import type { LeagueId, SportType, Team } from '@arenaswap/core/types';
 import type { BracketMatchup, BracketSlot, BracketTeam } from '@arenaswap/sideline';
 import type { SeriesInfo } from '@arenaswap/ui/src/components/detailSummary';
@@ -70,7 +70,7 @@ const SlotRow = ({ slot, matchup, tier, surface, league, favoriteTeamIds }: {
 	const outcome = slot.kind === 'team' ? slot.outcome : undefined;
 	const tally = slot.kind !== 'team' ? undefined : matchup.series ? slot.seriesWins : matchup.status === 'pre' ? undefined : slot.score;
 	const seed = slot.kind === 'team' ? slot.team.seed : slot.kind === 'pending' ? slot.teams[0].seed : undefined;
-	const favorite = team && favoriteTeamIds.has(createFavoriteTeamKey(league, team.id));
+	const favorite = team && isTeamListed(favoriteTeamIds, league, team.id);
 	const state = outcome === 'won' ? ' is-win' : outcome === 'lost' ? ' is-lose' : slot.kind === 'team' ? '' : ' is-tbd';
 	return (
 		<span className={`bk-row${state}`}>
