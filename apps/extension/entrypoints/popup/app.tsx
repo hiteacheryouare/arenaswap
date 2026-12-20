@@ -1,8 +1,8 @@
 import { startTransition, useEffect, useMemo, useRef, useState, ViewTransition } from 'react';
 import useSWR from 'swr';
-import { createDefaultUserPreferences, normalizeUserPreferences, withCollegeFilter } from '@arenaswap/core/constants';
+import { createDefaultUserPreferences, normalizeUserPreferences, withCollegeFilter, withTeamPackFollowed, withTeamPackUnfollowed } from '@arenaswap/core/constants';
 import type { FantasyRosterEntry } from '@arenaswap/core';
-import type { CollegeFilter, CollegeLeagueId, ExtensionMessage, Game, LeagueId, LeagueLogoMap, PowerScoreSnapshot, ScoreSnapshot, SignalName, SportType, TabRegistration, UserPreferences } from '@arenaswap/core/types';
+import type { CollegeFilter, CollegeLeagueId, ExtensionMessage, Game, LeagueId, LeagueLogoMap, PowerScoreSnapshot, ScoreSnapshot, SignalName, SportType, TabRegistration, TeamPack, TeamPackList, UserPreferences } from '@arenaswap/core/types';
 import type { Browser } from 'wxt/browser';
 import { bracketKindOf } from '@arenaswap/sideline';
 import GameDetailView from './components/gameDetailView';
@@ -300,13 +300,13 @@ export default () => {
 			.finally(() => window.close());
 	};
 
-	const onOnboardingSave = (leagues: LeagueId[], favorites: string[]) => {
-		persistPrefs(currentPrefs => ({ ...currentPrefs, enabledLeagues: leagues, favoriteTeamIds: favorites }));
+	const onOnboardingSave = (leagues: LeagueId[], favorites: string[], teamPacks: TeamPack[] = []) => {
+		persistPrefs(currentPrefs => ({ ...currentPrefs, enabledLeagues: leagues, favoriteTeamIds: favorites, teamPacks }));
 		void browser.storage.local.set({ onboardingCompleted: true });
 	};
 
-	const onOnboardingComplete = (leagues: LeagueId[], favorites: string[]) => {
-		onOnboardingSave(leagues, favorites);
+	const onOnboardingComplete = (leagues: LeagueId[], favorites: string[], teamPacks: TeamPack[] = []) => {
+		onOnboardingSave(leagues, favorites, teamPacks);
 		showToast(i18n.t('app.welcomeToast'), 'success');
 		settledRef.current = false;
 		setSettled(false);
@@ -379,8 +379,8 @@ export default () => {
 		if (returnToId) void runProfileChange(() => abandonProfile(profiles.activeId, returnToId));
 	};
 
-	const onFreshProfileComplete = (leagues: LeagueId[], favorites: string[]) => {
-		persistPrefs(currentPrefs => ({ ...currentPrefs, enabledLeagues: leagues, favoriteTeamIds: favorites }));
+	const onFreshProfileComplete = (leagues: LeagueId[], favorites: string[], teamPacks: TeamPack[] = []) => {
+		persistPrefs(currentPrefs => ({ ...currentPrefs, enabledLeagues: leagues, favoriteTeamIds: favorites, teamPacks }));
 		settingsOnOpenRef.current = settingsSnapshot();
 		freshProfileReturnIdRef.current = null;
 		setFreshProfileSetup(false);
@@ -452,6 +452,14 @@ export default () => {
 
 	const toggleRivalTeam = (leagueId: LeagueId, teamId: string) => {
 		persistPrefs(currentPrefs => withRivalTeamToggled(currentPrefs, leagueId, teamId));
+	};
+
+	const followCity = (list: TeamPackList, marketId: string) => {
+		persistPrefs(currentPrefs => withTeamPackFollowed(currentPrefs, list, marketId));
+	};
+
+	const unfollowCity = (marketId: string) => {
+		persistPrefs(currentPrefs => withTeamPackUnfollowed(currentPrefs, marketId));
 	};
 
 	const onSetStandbyTab = (tabId: number | null) => {
@@ -564,8 +572,8 @@ export default () => {
 					leagueLogos={leagueLogos}
 					onComplete={onOnboardingComplete}
 					onSave={onOnboardingSave}
-					onStartWalkthrough={(leagues, favorites) => {
-						onOnboardingComplete(leagues, favorites);
+					onStartWalkthrough={(leagues, favorites, teamPacks) => {
+						onOnboardingComplete(leagues, favorites, teamPacks);
 						setWalkthroughActive(true);
 					}}
 				/>
@@ -626,6 +634,8 @@ export default () => {
 							onToggleFavoriteTeam={toggleFavoriteTeam}
 							rivalTeamIds={rivalTeamIds}
 							onToggleRivalTeam={toggleRivalTeam}
+							onFollowCity={followCity}
+							onUnfollowCity={unfollowCity}
 							onToggleLeague={onToggleLeague}
 							onToggleSport={onToggleSport}
 							onReorderLeague={onReorderLeague}

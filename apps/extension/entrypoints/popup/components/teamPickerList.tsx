@@ -21,10 +21,12 @@ interface teamPickerListProps {
 	onToggle: (team: EspnTeamEntry) => void;
 	onRetry: () => void;
 	pinned?: ReactNode;
+	belowSearch?: ReactNode;
+	hasOtherMatches?: boolean;
 }
 
 const teamPickerList = ({
-	teams, query, onQueryChange, isLoading, hasError, list = 'favorites', selected, otherListSelected, onToggle, onRetry, pinned,
+	teams, query, onQueryChange, isLoading, hasError, list = 'favorites', selected, otherListSelected, onToggle, onRetry, pinned, belowSearch, hasOtherMatches = false,
 }: teamPickerListProps) => {
 	const locale = useDisplayLocale();
 	const groups = useMemo(() => {
@@ -56,6 +58,7 @@ const teamPickerList = ({
 					onChange={e => onQueryChange(e.target.value)}
 				/>
 			</label>
+			{belowSearch}
 
 			<div className='overflow-auto'>
 				{isLoading && <LoadingMessage message={i18n.t('teamPicker.loading')} label={i18n.t('teamPicker.loading')} />}
@@ -90,7 +93,7 @@ const teamPickerList = ({
 								})}
 							</div>
 						))}
-						{groups.length === 0 && query && (
+						{groups.length === 0 && query && !hasOtherMatches && (
 							<div className='small fg-secondary text-center text-break mt-5'>
 								{i18n.t('teamPicker.noMatch', { query })}
 							</div>

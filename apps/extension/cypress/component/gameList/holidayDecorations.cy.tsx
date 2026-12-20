@@ -202,6 +202,8 @@ const setupProps = {
 	onToggleFavoriteTeam: () => {},
 	rivalTeamIds: new Set<string>(),
 	onToggleRivalTeam: () => {},
+	onFollowCity: () => {},
+	onUnfollowCity: () => {},
 	onToggleLeague: () => {},
 	onToggleSport: () => {},
 	onReorderLeague: () => {},

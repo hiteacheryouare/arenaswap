@@ -2,8 +2,8 @@ import { useRef, useState } from 'react';
 import { i18n } from '#i18n';
 import { fetchTeamsWithFailures } from '@arenaswap/sideline';
 import type { EspnTeamEntry } from '@arenaswap/sideline';
-import { parseFavoriteTeamKey } from '@arenaswap/core/constants';
-import type { LeagueId, LeagueLogoMap, SportType } from '@arenaswap/core/types';
+import { parseFavoriteTeamKey, withTeamPackFollowed, withTeamPackUnfollowed } from '@arenaswap/core/constants';
+import type { LeagueId, LeagueLogoMap, SportType, TeamPack } from '@arenaswap/core/types';
 import useDocumentTheme from '@arenaswap/ui/src/components/useDocumentTheme';
 import { leagueOrder, leaguesBySportType } from '../../../../utils/leagueOrder';
 import { fullLogoSrc } from '../../../../utils/theme';
@@ -14,9 +14,9 @@ import focusStepTitle from '../stepTitleFocus';
 
 interface onboardingViewProps {
 	leagueLogos: LeagueLogoMap;
-	onComplete: (leagues: LeagueId[], favorites: string[]) => void;
-	onSave?: (leagues: LeagueId[], favorites: string[]) => void;
-	onStartWalkthrough?: (leagues: LeagueId[], favorites: string[]) => void;
+	onComplete: (leagues: LeagueId[], favorites: string[], teamPacks?: TeamPack[]) => void;
+	onSave?: (leagues: LeagueId[], favorites: string[], teamPacks?: TeamPack[]) => void;
+	onStartWalkthrough?: (leagues: LeagueId[], favorites: string[], teamPacks?: TeamPack[]) => void;
 	startStep?: 1 | 2;
 	onLeave?: () => void;
 }
@@ -28,11 +28,13 @@ const onboardingView = ({ leagueLogos, onComplete, onSave, onStartWalkthrough, s
 	const theme = useDocumentTheme();
 	const [selectedLeagues, setSelectedLeagues] = useState<Set<LeagueId>>(() => new Set(defaultLeagues));
 	const [selectedFavorites, setSelectedFavorites] = useState<Set<string>>(new Set());
+	const [teamPacks, setTeamPacks] = useState<TeamPack[]>([]);
 	const [teams, setTeams] = useState<EspnTeamEntry[]>([]);
 	const [teamsLoading, setTeamsLoading] = useState(false);
 	const [teamsError, setTeamsError] = useState(false);
 	const [pendingLeagues, setPendingLeagues] = useState<LeagueId[]>([]);
 	const [pendingFavorites, setPendingFavorites] = useState<string[]>([]);
+	const [pendingTeamPacks, setPendingTeamPacks] = useState<TeamPack[]>([]);
 
 	const onToggleLeague = (id: LeagueId) => {
 		setSelectedLeagues(prev => {
@@ -85,21 +87,33 @@ const onboardingView = ({ leagueLogos, onComplete, onSave, onStartWalkthrough, s
 		});
 	};
 
+	const applyCities = (change: (lists: { favoriteTeamIds: string[]; rivalTeamIds: string[]; teamPacks: TeamPack[] }) => { favoriteTeamIds: string[]; teamPacks: TeamPack[] }) => {
+		const next = change({ favoriteTeamIds: [...selectedFavorites], rivalTeamIds: [], teamPacks });
+		setSelectedFavorites(new Set(next.favoriteTeamIds));
+		setTeamPacks(next.teamPacks);
+	};
+
+	const onFollowCity = (marketId: string) => applyCities(lists => withTeamPackFollowed(lists, 'favorite', marketId));
+	const onUnfollowCity = (marketId: string) => applyCities(lists => withTeamPackUnfollowed(lists, marketId));
+
 	const finish = (withFavorites: boolean) => {
 		const leagues = [...selectedLeagues].toSorted((a, b) => leagueOrder[a] - leagueOrder[b]);
+		const fromCities = new Set(teamPacks.flatMap(pack => pack.offered));
 		const favorites = withFavorites
 			? [...selectedFavorites].filter(key => {
 				const leagueId = parseFavoriteTeamKey(key)?.leagueId;
-				return leagueId !== undefined && selectedLeagues.has(leagueId);
+				return fromCities.has(key) || (leagueId !== undefined && selectedLeagues.has(leagueId));
 			})
 			: [];
+		const packs = withFavorites ? teamPacks : [];
 		if (startStep !== 1) {
-			onComplete(leagues, favorites);
+			onComplete(leagues, favorites, packs);
 			return;
 		}
-		onSave?.(leagues, favorites);
+		onSave?.(leagues, favorites, packs);
 		setPendingLeagues(leagues);
 		setPendingFavorites(favorites);
+		setPendingTeamPacks(packs);
 		setStep(4);
 	};
 
@@ -127,7 +141,11 @@ const onboardingView = ({ leagueLogos, onComplete, onSave, onStartWalkthrough, s
 						isLoading={teamsLoading}
 						hasError={teamsError}
 						selectedFavorites={selectedFavorites}
+						trackedLeagues={[...selectedLeagues]}
+						teamPacks={teamPacks}
 						onToggleFavorite={onToggleFavorite}
+						onFollowCity={onFollowCity}
+						onUnfollowCity={onUnfollowCity}
 						onBack={() => setStep(2)}
 						onRetry={() => { void onNext(); }}
 						step={step - startStep + 1}
@@ -154,7 +172,7 @@ const onboardingView = ({ leagueLogos, onComplete, onSave, onStartWalkthrough, s
 								<button
 									type='button'
 									className='btn btn-solid theme-primary w-100'
-									onClick={() => onStartWalkthrough?.(pendingLeagues, pendingFavorites)}
+									onClick={() => onStartWalkthrough?.(pendingLeagues, pendingFavorites, pendingTeamPacks)}
 								>
 									<i className='bi bi-play-fill me-1' />
 									{i18n.t('onboarding.takeTour')}
@@ -162,7 +180,7 @@ const onboardingView = ({ leagueLogos, onComplete, onSave, onStartWalkthrough, s
 								<button
 									type='button'
 									className='btn btn-outline theme-accent w-100'
-									onClick={() => onComplete(pendingLeagues, pendingFavorites)}
+									onClick={() => onComplete(pendingLeagues, pendingFavorites, pendingTeamPacks)}
 								>
 									{i18n.t('onboarding.jumpIn')}
 								</button>

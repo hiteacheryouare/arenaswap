@@ -238,6 +238,15 @@ export type FinishedTabAction = 'keep' | 'free' | 'close';
 export type ThemePreference = 'dark' | 'light' | 'system';
 export type ResolvedTheme = Exclude<ThemePreference, 'system'>;
 
+export type TeamPackList = 'favorite' | 'rival';
+
+export interface TeamPack {
+	list: TeamPackList;
+	market: string;
+	offered: string[];
+	own: string[];
+}
+
 export interface UserPreferences {
 	sensitivity: 1 | 2 | 3 | 4 | 5 | 6 | 7;
 	cooldownSeconds: number;
@@ -248,6 +257,7 @@ export interface UserPreferences {
 	favoriteTeamIds: string[];
 	favoriteTeamBonusPoints: number;
 	rivalTeamIds: string[];
+	teamPacks: TeamPack[];
 	showUpcomingGames: boolean;
 	groupByLeague: boolean;
 	keepFinalGames: boolean;

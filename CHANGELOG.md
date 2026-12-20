@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Follow every team in a city at once — 2026-12-20
+
+Favorites and Rivals gain a Cities page and city search: following one of 79 TV markets in North America and Europe adds its teams, lets the fan pick where a league has two or more, and brings in teams that join later, up to five cities per list. Teams are still copied into the flat favorite and rival lists, so nothing that reads them changed; `reconcileTeamPacks` in `packages/core/src/teamPacks.ts` works out on every load what each pack still owes, and because a pack's `offered` set only grows, a removed team stays removed and a relocated one stays followed. Closes #262.
+
 ## Favorite and rival clubs count in Europe too — 2026-12-20
 
 A club you follow in the Premier League, La Liga, the Bundesliga or Serie A now counts as a favorite or rival in its Champions League and Europa League games, and the other way around, for the boost, confetti, ordering and the starred crests. Favorites are still stored as `leagueId:teamId`; `teamKeysFor` in `packages/core/src/leagues.ts` is the one place that knows which competitions share a club's id, and national-team tournaments are deliberately left out. Closes #296.

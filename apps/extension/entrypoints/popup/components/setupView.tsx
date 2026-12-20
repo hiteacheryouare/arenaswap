@@ -1,9 +1,9 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { i18n } from '#i18n';
-import { leagueConfigMap, resolveCollegeFilter } from '@arenaswap/core/constants';
+import { leagueConfigMap, resolveCollegeFilter, teamMarketMap } from '@arenaswap/core/constants';
 import { modesInUse } from '@arenaswap/core';
 import type { FantasyRosterEntry } from '@arenaswap/core';
-import type { BuiltInModeId, CollegeFilter, CollegeLeagueId, FinishedTabAction, LeagueId, LeagueLogoMap, LeagueScheduleMap, ScoringModeChoice, SignalName, SportType, TabRegistration, ThemePreference, UserPreferences } from '@arenaswap/core/types';
+import type { BuiltInModeId, CollegeFilter, CollegeLeagueId, FinishedTabAction, LeagueId, LeagueLogoMap, LeagueScheduleMap, ScoringModeChoice, SignalName, SportType, TabRegistration, TeamPackList, ThemePreference, UserPreferences } from '@arenaswap/core/types';
 import { fantasySportOf, type FantasySport } from 'powerscore';
 import type { Browser } from 'wxt/browser';
 import CollegeFilterPage from './collegeFilterPage';
@@ -22,6 +22,11 @@ import { searchSettings, settingsGroups, translate, type settingsFeature, type s
 import type { demoSeason } from '../../../utils/holidayDecorations';
 import type { profileList } from '../../../utils/profiles';
 import useSlideDirection, { slideClassName } from '../useSlideDirection';
+import useTeams, { type teamCache } from '../useTeams';
+import CityPages, { allCities } from './cities/cityPages';
+import { cityName } from './cities/cityName';
+import type { teamList } from './teamPickerRow';
+import { leaguesOfMarkets, marketLeagues } from '../../../utils/cityPacks';
 
 const FantasyRosterPage = lazy(() => import('./fantasy/fantasyRosterPage'));
 const FantasyScoringPage = lazy(() => import('./fantasy/fantasyScoringPage'));
@@ -51,6 +56,8 @@ export interface setupViewProps {
 	onFavoriteTeamBonusChange: (val: number) => void;
 	onToggleFavoriteTeam: (leagueId: LeagueId, teamId: string) => void;
 	onToggleRivalTeam: (leagueId: LeagueId, teamId: string) => void;
+	onFollowCity: (list: TeamPackList, marketId: string) => void;
+	onUnfollowCity: (marketId: string) => void;
 	onToggleLeague: (leagueId: LeagueId) => void;
 	onToggleSport: (sport: SportType, selectAll: boolean) => void;
 	onReorderLeague: (fromIndex: number, toIndex: number) => void;
@@ -126,7 +133,7 @@ const pageFallback = (
 const setupView = ({
 	prefs, prefsLoaded, demoMode, demoSeason, leagueLogos, leagueSchedules, favoriteTeamIds, rivalTeamIds, standbyStreamTabId, standbyTabElsewhere = null, standbyOnboardingDone,
 	openTabs, registry = [], formatTabLabel, onClose, onSensitivityChange, onCooldownChange, onSwitchDelayChange, onToggleContentAwareSwitching,
-	onFavoriteTeamBonusChange, onToggleFavoriteTeam, onToggleRivalTeam, onToggleLeague, onToggleSport, onReorderLeague, onResetLeagueOrder, onCollegeFilterChange,
+	onFavoriteTeamBonusChange, onToggleFavoriteTeam, onToggleRivalTeam, onFollowCity, onUnfollowCity, onToggleLeague, onToggleSport, onReorderLeague, onResetLeagueOrder, onCollegeFilterChange,
 	onToggleGroupByLeague, onToggleShowUpcoming, onToggleKeepFinalGames, onFinishedTabActionChange, onThemeChange, onUpcomingGamesDaysChange,
 	onToggleProTips, onToggleNotifications, bossShortcut, onBossDecoyChange, onToggleDemo, onDemoSeasonChange, onToggleStandbyStream, onStandbyThresholdChange,
 	onSetStandbyTab, onStandbyOnboardingDone, multiviewAvailable, multiviewOn, multiviewOnboardingDone, onMultiviewOnboardingDone,
@@ -141,13 +148,19 @@ const setupView = ({
 	const [page, setPage] = useState<settingsGroupId | null>(null);
 	const [collegeLeague, setCollegeLeague] = useState<CollegeLeagueId | null>(null);
 	const [scoringPage, setScoringPage] = useState<scoringSubPage | null>(null);
+	const [teamListTab, setTeamListTab] = useState<teamList>('favorites');
+	const [cityStack, setCityStack] = useState<string[]>([]);
 	const pageRef = useRef<HTMLDivElement>(null);
 	const subPageScrollTop = useRef<number | null>(null);
 	const [query, setQuery] = useState('');
 	const [showStandbyGuide, setShowStandbyGuide] = useState(false);
 	const [showMultiviewGuide, setShowMultiviewGuide] = useState(false);
+	const cityPage = page === 'favorites' ? cityStack.at(-1) : undefined;
 	const onSubPage = (page === 'scoring' && scoringPage !== null) || (page === 'leagues' && collegeLeague !== null);
-	const slide = slideClassName(useSlideDirection(onSubPage ? 2 : page ? 1 : 0));
+	const slide = slideClassName(useSlideDirection(cityPage ? 1 + cityStack.length : onSubPage ? 2 : page ? 1 : 0));
+	const [teamCache] = useState<teamCache>(() => new Map());
+	const cityMarket = cityPage ? teamMarketMap.get(cityPage) : undefined;
+	const cityDirectory = useTeams(cityMarket ? leaguesOfMarkets([cityMarket]) : cityPage ? marketLeagues : [], teamCache);
 
 	const modes = modesInUse(prefs);
 	const fantasyInUse = modes.includes('fantasy');
@@ -175,6 +188,7 @@ const setupView = ({
 		setPage(id);
 		setCollegeLeague(null);
 		setScoringPage(null);
+		setCityStack([]);
 		setQuery('');
 	};
 
@@ -307,6 +321,11 @@ const setupView = ({
 				rivalTeamIds={rivalTeamIds}
 				onToggleFavoriteTeam={onToggleFavoriteTeam}
 				onToggleRivalTeam={onToggleRivalTeam}
+				list={teamListTab}
+				onListChange={setTeamListTab}
+				onOpenCities={() => setCityStack([allCities])}
+				onOpenCity={marketId => setCityStack([marketId])}
+				teamCache={teamCache}
 			/>
 		),
 		leagues: () => (
@@ -400,6 +419,31 @@ const setupView = ({
 						/>
 					)}
 				</Suspense>
+			</div>
+		);
+	}
+
+	if (cityPage) {
+		return (
+			<div key={`city-${cityPage}`} className={`popup-container settings-view d-flex flex-column${slide}`}>
+				<button type='button' className='setup-header' onClick={() => setCityStack(stack => stack.slice(0, -1))}>
+					<i className='bi bi-arrow-left' />
+					{cityPage === allCities ? i18n.t('cities.heading') : cityName(cityPage)}
+				</button>
+				<CityPages
+					page={cityPage}
+					list={teamListTab}
+					enabledLeagues={prefs.enabledLeagues}
+					teamPacks={prefs.teamPacks}
+					favoriteTeamIds={favoriteTeamIds}
+					rivalTeamIds={rivalTeamIds}
+					directory={cityDirectory}
+					onOpenCity={marketId => setCityStack(stack => [...stack, marketId])}
+					onFollowCity={onFollowCity}
+					onUnfollowCity={onUnfollowCity}
+					onToggleFavoriteTeam={onToggleFavoriteTeam}
+					onToggleRivalTeam={onToggleRivalTeam}
+				/>
 			</div>
 		);
 	}

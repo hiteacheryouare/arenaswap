@@ -13,7 +13,7 @@ interface teamPickerRowProps {
 	onToggle: () => void;
 }
 
-const marks = {
+export const marks = {
 	favorites: { className: 'team-pick-star', on: 'bi-star-fill', off: 'bi-star' },
 	rivals: { className: 'team-pick-rival', on: 'bi-emoji-angry-fill', off: 'bi-emoji-angry' },
 } as const;

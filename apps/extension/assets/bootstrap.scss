@@ -1080,6 +1080,69 @@
 		--as-avatar-color: #111827;
 	}
 
+	.city-crests > .avatar {
+		--as-avatar-size: 30px;
+
+		width:  var(--as-avatar-size);
+		height: var(--as-avatar-size);
+	}
+
+	.city-crests {
+		// Quirk: Bootstrap's stack rules reach every `.avatar` below the stack, so they land on the
+		// crest inside each disc as well as on the disc.
+		.team-pick-crest-logo {
+			--as-avatar-size: 24px;
+
+			margin-left: 0;
+			border:      0;
+			transform:   none;
+			transition:  none;
+		}
+	}
+
+	.city-crests-more {
+		font-size:      0.55rem;
+		font-weight:    700;
+		text-transform: none;
+	}
+
+	.city-browse {
+		display:     inline-flex;
+		align-items: center;
+		gap:         0.3rem;
+		padding:     0;
+		border:      0;
+		background:  none;
+		color:       var(--as-accent-ink);
+		font-size:   0.75rem;
+		font-weight: 700;
+
+		&:focus-visible {
+			outline:        2px solid var(--as-theme-focus-ring);
+			outline-offset: 2px;
+			border-radius:  var(--as-radius-3);
+		}
+
+		.bi-arrow-right {
+			font-size:  0.7rem;
+			transition: transform m.$motion-snap m.$motion-ease;
+		}
+
+		&:hover .bi-arrow-right,
+		&:focus-visible .bi-arrow-right { transform: translateX(2px); }
+	}
+
+	@include m.reduced-motion {
+		.city-browse .bi-arrow-right { @include m.motion-still; }
+
+		.city-browse:hover .bi-arrow-right,
+		.city-browse:focus-visible .bi-arrow-right { transform: none; }
+	}
+
+	.team-pick-row .bi[data-dimmed='true'] { opacity: 0.35; }
+
+	.team-pick-row:disabled { cursor: default; }
+
 	.league-toggle-grid {
 		display:               grid;
 		grid-template-columns: 1fr 1fr;

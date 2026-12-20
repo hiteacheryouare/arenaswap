@@ -144,6 +144,7 @@ const listPrefs: UserPreferences = {
 	bossDecoyUrl: '',
 	favoriteTeamBonusPoints: 0,
 	rivalTeamIds: [],
+	teamPacks: [],
 	favoriteTeamIds: [],
 	standbyStreamEnabled: false,
 	standbyStreamThreshold: 20,

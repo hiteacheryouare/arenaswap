@@ -53,6 +53,8 @@ export const settingsProps = {
 	onToggleFavoriteTeam: noop,
 	rivalTeamIds: new Set<string>(),
 	onToggleRivalTeam: noop,
+	onFollowCity: noop,
+	onUnfollowCity: noop,
 	onToggleLeague: noop,
 	onToggleSport: noop,
 	onReorderLeague: noop,
