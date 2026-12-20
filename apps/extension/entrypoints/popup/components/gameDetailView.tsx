@@ -89,6 +89,7 @@ interface gameDetailViewProps {
 	dismiss?: 'back' | 'close';
 	onSetGameBoost: (gameId: string, boost: number) => void;
 	onBack: () => void;
+	onOpenBracket?: () => void;
 	theme?: ResolvedTheme;
 }
 
@@ -128,6 +129,7 @@ const gameDetailView = ({
 	dismiss = 'back',
 	onSetGameBoost,
 	onBack,
+	onOpenBracket,
 	theme = 'dark',
 }: gameDetailViewProps) => {
 	const orderedScoreHistory = useMemo(
@@ -385,7 +387,7 @@ const gameDetailView = ({
 	return (
 		<div className='popup-container game-detail-shell' ref={shellRef}>
 			{decorations.falling && <HolidayFall kind={decorations.falling} theme={theme} />}
-			<DetailStickyBar game={game} status={status} compact={heroScrolledAway} monoLogos={monoLogos} dismiss={dismiss} onBack={onBack} theme={theme} morphGameId={barMorphId} />
+			<DetailStickyBar game={game} status={status} compact={heroScrolledAway} monoLogos={monoLogos} dismiss={dismiss} onBack={onBack} theme={theme} morphGameId={barMorphId} onOpenBracket={onOpenBracket} />
 			{decorations.lights && (
 				<HolidayLights
 					flashColors={scoreFlash}
@@ -413,6 +415,7 @@ const gameDetailView = ({
 						favoriteTeamIds={favoriteTeamIds}
 						onToggleFavoriteTeam={onToggleFavoriteTeam}
 						morphGameId={heroMorphId}
+						onOpenBracket={onOpenBracket}
 					/>
 				) : (
 					<DetailHero
@@ -429,6 +432,7 @@ const gameDetailView = ({
 						basketballSituation={basketballSituation}
 						possession={possession}
 						morphGameId={heroMorphId}
+						onOpenBracket={onOpenBracket}
 					/>
 				)}
 				{decorations.fireworks && <HolidayFireworks volley={fireworkVolley} />}

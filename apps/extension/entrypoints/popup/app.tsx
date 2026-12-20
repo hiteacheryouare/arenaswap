@@ -2,9 +2,11 @@ import { startTransition, useEffect, useMemo, useRef, useState, ViewTransition }
 import useSWR from 'swr';
 import { createDefaultUserPreferences, normalizeUserPreferences, withCollegeFilter } from '@arenaswap/core/constants';
 import type { FantasyRosterEntry } from '@arenaswap/core';
-import type { CollegeFilter, CollegeLeagueId, ExtensionMessage, LeagueId, LeagueLogoMap, PowerScoreSnapshot, ScoreSnapshot, SignalName, SportType, TabRegistration, UserPreferences } from '@arenaswap/core/types';
+import type { CollegeFilter, CollegeLeagueId, ExtensionMessage, Game, LeagueId, LeagueLogoMap, PowerScoreSnapshot, ScoreSnapshot, SignalName, SportType, TabRegistration, UserPreferences } from '@arenaswap/core/types';
 import type { Browser } from 'wxt/browser';
+import { bracketKindOf } from '@arenaswap/sideline';
 import GameDetailView from './components/gameDetailView';
+import BracketView from './components/bracket/bracketView';
 import MainView from './components/mainView';
 import OnboardingView from './components/onboarding/onboardingView';
 import SetupView from './components/setupView';
@@ -94,7 +96,9 @@ export default () => {
 	const [view, setView] = useState<popupView>('main');
 	const [navigated, setNavigated] = useState(false);
 	if (!navigated && view !== 'main') setNavigated(true);
-	const viewSlide = useSlideDirection(view === 'main' ? 0 : 1);
+	const [bracketOrigin, setBracketOrigin] = useState<{ game: Game; focusGameId: string } | null>(null);
+	const [detailFromBracket, setDetailFromBracket] = useState(false);
+	const viewSlide = useSlideDirection(view === 'main' ? 0 : view === 'bracket' ? 2 : view === 'detail' && detailFromBracket ? 3 : 1);
 	const morphArrival = useMorphArrival(view);
 	const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
 	const [selectedDayKey, setSelectedDayKey] = useState<string | null>(null);
@@ -259,6 +263,7 @@ export default () => {
 		if (selectedGameExists) return;
 		startTransition(() => {
 			setSelectedGameId(null);
+			setDetailFromBracket(false);
 			setView('main');
 		});
 	}, [games, selectedGameId, view]);
@@ -485,8 +490,27 @@ export default () => {
 	const openGameDetail = (gameId: string) => {
 		startTransition(() => {
 			setSelectedGameId(gameId);
+			setDetailFromBracket(false);
 			setView('detail');
 		});
+	};
+
+	const openBracket = (game: Game) => {
+		setBracketOrigin({ game, focusGameId: game.id });
+		setDetailFromBracket(false);
+		setView('bracket');
+	};
+
+	const openGameFromBracket = (gameId: string) => {
+		setBracketOrigin(origin => origin && { ...origin, focusGameId: gameId });
+		setSelectedGameId(gameId);
+		setDetailFromBracket(true);
+		setView('detail');
+	};
+
+	const closeBracket = () => {
+		if (bracketOrigin) setSelectedGameId(bracketOrigin.game.id);
+		setView('detail');
 	};
 
 	useEffect(() => {
@@ -495,11 +519,17 @@ export default () => {
 		void browser.storage.session.remove(channelPickDetailKey);
 		startTransition(() => {
 			setSelectedGameId(pendingDetailId);
+			setDetailFromBracket(false);
 			setView('detail');
 		});
 	}, [games, pendingDetailId]);
 
 	const closeGameDetail = () => {
+		if (detailFromBracket && bracketOrigin) {
+			setDetailFromBracket(false);
+			setView('bracket');
+			return;
+		}
 		startTransition(() => setView('main'));
 	};
 
@@ -523,6 +553,7 @@ export default () => {
 	const selectedScore = selectedGameId ? scores.find(score => score.gameId === selectedGameId) : undefined;
 	const selectedScoreHistory = (selectedGameId && scoreHistory[selectedGameId]) || noSnapshots;
 	const selectedPowerScoreHistory = (selectedGameId && powerScoreHistory[selectedGameId]) || noPowerScoreSnapshots;
+	const selectedHasBracket = selectedGame ? bracketKindOf(selectedGame) !== null : false;
 
 	if (onboardingDone === null) return <div className='popup-root' />;
 
@@ -749,7 +780,20 @@ export default () => {
 							formatTabLabel={tab => formatTabLabel(tab, openTabs)}
 							onSetGameBoost={onSetGameBoost}
 							onBack={closeGameDetail}
+							onOpenBracket={selectedHasBracket ? () => openBracket(selectedGame) : undefined}
 							theme={theme}
+						/>
+					)}
+					{view === 'bracket' && bracketOrigin && (
+						<BracketView
+							game={bracketOrigin.game}
+							focusGameId={bracketOrigin.focusGameId}
+							games={games}
+							favoriteTeamIds={favoriteTeamIds}
+							leagueLogos={leagueLogos}
+							theme={theme}
+							onOpenGame={openGameFromBracket}
+							onClose={closeBracket}
 						/>
 					)}
 					{view === 'detail' && !selectedGame && (

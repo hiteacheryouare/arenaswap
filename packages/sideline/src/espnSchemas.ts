@@ -2,7 +2,7 @@ import * as z from 'zod/mini';
 
 // Quirk: The feed is inconsistent about whether a numeric-looking field arrives as a JSON number
 // or a quoted string, and it varies by sport and by endpoint.
-const espnNumericText = z.pipe(z.union([z.string(), z.number()]), z.transform(String));
+export const espnNumericText = z.pipe(z.union([z.string(), z.number()]), z.transform(String));
 
 const EspnLeagueLogoSchema = z.object({
 	href: z.optional(z.string()),

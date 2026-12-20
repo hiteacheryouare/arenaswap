@@ -2,7 +2,7 @@ import type { SportType } from '@arenaswap/core/types';
 import type { Browser } from 'wxt/browser';
 import { i18n } from '#i18n';
 
-export type popupView = 'main' | 'setup' | 'detail' | 'suggest';
+export type popupView = 'main' | 'setup' | 'detail' | 'suggest' | 'bracket';
 export const sportTypeOrder: Record<SportType, number> = {
 	basketball: 0,
 	football: 1,

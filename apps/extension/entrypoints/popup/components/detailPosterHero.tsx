@@ -3,6 +3,7 @@ import { createFavoriteTeamKey, isHomeFirst } from '@arenaswap/core/constants';
 import type { Game, LeagueId, Team } from '@arenaswap/core/types';
 import { SeasonLabel } from '@arenaswap/ui/src/components/gameCardShared';
 import GameMorph from '@arenaswap/ui/src/components/gameMorph';
+import HeroBracketButton from '@arenaswap/ui/src/components/heroBracketButton';
 import OnColorCrest from '@arenaswap/ui/src/components/onColorCrest';
 import SeriesDots from '@arenaswap/ui/src/components/seriesDots';
 import StartCountdownDisplay from './startCountdownDisplay';
@@ -20,6 +21,7 @@ interface detailPosterHeroProps {
 	favoriteTeamIds: ReadonlySet<string>;
 	onToggleFavoriteTeam: (leagueId: LeagueId, teamId: string) => void;
 	morphGameId?: string;
+	onOpenBracket?: () => void;
 }
 
 const PosterTeam = ({
@@ -66,7 +68,7 @@ const PosterTeam = ({
 	</div>
 );
 
-const detailPosterHero = ({ game, seriesInfo, records, statusText, heroStyle, awayColor, homeColor, favoriteTeamIds, onToggleFavoriteTeam, morphGameId }: detailPosterHeroProps) => {
+const detailPosterHero = ({ game, seriesInfo, records, statusText, heroStyle, awayColor, homeColor, favoriteTeamIds, onToggleFavoriteTeam, morphGameId, onOpenBracket }: detailPosterHeroProps) => {
 	const awayFavorited = favoriteTeamIds.has(createFavoriteTeamKey(game.league, game.awayTeam.id));
 	const homeFavorited = favoriteTeamIds.has(createFavoriteTeamKey(game.league, game.homeTeam.id));
 
@@ -87,9 +89,11 @@ const detailPosterHero = ({ game, seriesInfo, records, statusText, heroStyle, aw
 
 				{!statusText && <StartCountdownDisplay startTime={game.startTime} sportType={game.sportType} />}
 
-				<SeasonLabel game={game} className='gd-hero-title' />
+				{!onOpenBracket && <SeasonLabel game={game} className='gd-hero-title' />}
 
 				{seriesInfo && <SeriesDots info={seriesInfo} game={game} />}
+
+				{onOpenBracket && <HeroBracketButton game={game} onOpen={onOpenBracket} />}
 			</div>
 		</GameMorph>
 	);

@@ -52,6 +52,7 @@
 		"test:component": {
 			"dependsOn": [
 				"test:specGroups",
+				"test:component:bracket",
 				"test:component:detail",
 				"test:component:gameList",
 				"test:component:guide",
@@ -65,6 +66,10 @@
 				"test:component:settingsSubpages",
 				"test:component:ui"
 			]
+		},
+		"test:component:bracket": {
+			"dependsOn": ["^build"],
+			"inputs": ["package.json", "tsconfig.json", "cypress.config.ts", "cypress/componentResolve.ts", "cypress/staticServer.ts", "cypress/support/component.ts", "cypress/support/component-index.html", "cypress/support/commands.ts", "cypress/support/safetyNet/**", "cypress/stubs/**", "cypress/fixtures/**", "tests/stubs/**", "assets/**", "public/**", "cypress/component/bracket/**", "entrypoints/popup/**", "utils/**", "locales/**"]
 		},
 		"test:component:detail": {
 			"dependsOn": ["^build"],

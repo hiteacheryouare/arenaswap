@@ -50,7 +50,7 @@ const normalizeOne = (value?: string): string | undefined => {
 	return undefined;
 };
 
-const resolveTeamColors = (primary?: string, alternate?: string): { color?: string; alternateColor?: string } => {
+export const resolveTeamColors = (primary?: string, alternate?: string): { color?: string; alternateColor?: string } => {
 	const p = normalizeOne(primary);
 	const a = normalizeOne(alternate);
 	if (!p) return { color: a };

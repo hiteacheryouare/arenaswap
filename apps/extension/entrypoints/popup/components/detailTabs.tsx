@@ -5,15 +5,16 @@ import Tab from 'bootstrap/js/dist/tab.js';
 
 export type DetailTabId = 'overview' | 'matchup' | 'lineups' | 'box' | 'standings';
 
-export interface DetailTab {
-	id: DetailTabId;
+export interface DetailTab<Id extends string = DetailTabId> {
+	id: Id;
 	label: string;
 }
 
-interface detailTabsProps {
-	tabs: readonly DetailTab[];
-	tabId: (id: DetailTabId) => string;
-	paneId: (id: DetailTabId) => string;
+interface detailTabsProps<Id extends string> {
+	tabs: readonly DetailTab<Id>[];
+	tabId: (id: Id) => string;
+	paneId: (id: Id) => string;
+	activeId?: Id;
 }
 
 // Quirk: Two things the declarative markup does not cover on its own. Importing `Tab` registers the
@@ -53,11 +54,12 @@ const placeUnderline = (wrapper: HTMLElement, list: HTMLElement) => {
 	list.style.setProperty('--gd-tab-width', `${box.width}px`);
 };
 
-const detailTabs = ({ tabs, tabId, paneId }: detailTabsProps) => {
+const detailTabs = <Id extends string>({ tabs, tabId, paneId, activeId }: detailTabsProps<Id>) => {
 	const wrapperRef = useRef<HTMLDivElement>(null);
 	const listRef = useRef<HTMLUListElement>(null);
 
 	const tabKey = tabs.map(tab => tab.id).join();
+	const firstActiveId = activeId ?? tabs[0]?.id;
 
 	useLayoutEffect(() => {
 		const wrapper = wrapperRef.current!;
@@ -119,17 +121,17 @@ const detailTabs = ({ tabs, tabId, paneId }: detailTabsProps) => {
 	return (
 		<div className='nav-overflow gd-tabs-overflow' ref={wrapperRef}>
 			<ul className='nav nav-underline gd-tabs' role='tablist' ref={listRef}>
-				{tabs.map((tab, index) => (
+				{tabs.map(tab => (
 					<li className='nav-item' role='presentation' key={tab.id}>
 						<button
 							type='button'
 							role='tab'
 							id={tabId(tab.id)}
-							className={`nav-link${index === 0 ? ' active' : ''}`}
+							className={`nav-link${tab.id === firstActiveId ? ' active' : ''}`}
 							data-bs-toggle='tab'
 							data-bs-target={`#${paneId(tab.id)}`}
 							aria-controls={paneId(tab.id)}
-							aria-selected={index === 0}
+							aria-selected={tab.id === firstActiveId}
 						>
 							{tab.label}
 						</button>

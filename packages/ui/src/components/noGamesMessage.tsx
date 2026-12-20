@@ -6,6 +6,7 @@ interface noGamesMessageProps {
 	onOpenSetup?: () => void;
 	onRefresh: () => unknown;
 	offseasonLine?: string | null;
+	message?: { title: string; sub: string };
 }
 
 const noGamesMessages = (t: Translator) => [
@@ -18,9 +19,10 @@ const noGamesMessages = (t: Translator) => [
 	{ title: t('noGames.m7.title'), sub: t('noGames.m7.sub') },
 ];
 
-const noGamesMessage = ({ onOpenSetup, onRefresh, offseasonLine }: noGamesMessageProps) => {
+const noGamesMessage = ({ onOpenSetup, onRefresh, offseasonLine, message }: noGamesMessageProps) => {
 	const t = useT();
 	const [msg] = useState(() => {
+		if (message) return message;
 		const messages = noGamesMessages(t);
 		return messages[Math.floor(Math.random() * messages.length)]!;
 	});
