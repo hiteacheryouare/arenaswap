@@ -71,6 +71,15 @@ describe('withFavoriteTeamToggled', () => {
 	});
 });
 
+describe('toggling a club that plays in several competitions', () => {
+	it('unstars a domestic favorite from a Champions League card, and moves it to rivals from a Europa League card', () => {
+		const arsenal = createFavoriteTeamKey('epl', '359');
+		const start = prefs({ favoriteTeamIds: [arsenal], rivalTeamIds: [] });
+		expect(withFavoriteTeamToggled(start, 'ucl', '359')).toEqual({ ...start, favoriteTeamIds: [] });
+		expect(withRivalTeamToggled(start, 'uel', '359')).toEqual({ ...start, favoriteTeamIds: [], rivalTeamIds: [createFavoriteTeamKey('uel', '359')] });
+	});
+});
+
 describe('withRivalTeamToggled', () => {
 	it('adds a rival and removes the same team from favorites, and toggles it off again', () => {
 		const key = createFavoriteTeamKey('nba', 'bos');

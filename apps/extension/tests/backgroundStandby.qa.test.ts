@@ -110,7 +110,7 @@ const startWorker = async ({ games, openTabIds, activeTabId, atMs }: StartOption
 		},
 		commands: { onCommand: { addListener: () => {} } },
 		alarms: { create: jest.fn(), clear: jest.fn(), onAlarm: { addListener: () => {} } },
-		notifications: { create: notificationsCreate },
+		notifications: { onClicked: { addListener: jest.fn() }, create: notificationsCreate },
 		i18n: { getUILanguage: () => 'en-US' },
 	};
 

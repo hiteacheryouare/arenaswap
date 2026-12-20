@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { i18n } from '#i18n';
 import type { Browser } from 'wxt/browser';
-import type { Game, Team } from '@arenaswap/core/types';
-import CrestDisc from '@arenaswap/ui/src/components/crestDisc';
+import type { Game } from '@arenaswap/core/types';
 import { suggestionPairKey, type TabSuggestion } from '../../../utils/tabSuggestions';
 import TabFavicon from '@arenaswap/ui/src/components/tabFavicon';
+import { TeamMark } from './teamMark';
 
 interface suggestViewProps {
 	suggestions: TabSuggestion[];
@@ -14,20 +14,6 @@ interface suggestViewProps {
 	onApply: (accepted: TabSuggestion[]) => void;
 	onBack: () => void;
 }
-
-const TeamMark = ({ team }: { team: Team }) => (
-	<span className='d-inline-flex align-items-center gap-1 min-w-0'>
-		<CrestDisc
-			logo={team.logo}
-			abbreviation={team.abbreviation}
-			discClassName='suggest-crest-disc'
-			crestClassName='suggest-crest'
-			fallback='blank'
-			teamColor={team.color}
-		/>
-		<span className='fw-bold text-nowrap'>{team.abbreviation}</span>
-	</span>
-);
 
 const suggestView = ({ suggestions, games, openTabs, formatTabLabel, onApply, onBack }: suggestViewProps) => {
 	const [checked, setChecked] = useState<string[]>(() => {

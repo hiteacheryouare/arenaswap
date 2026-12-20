@@ -17,4 +17,5 @@
 - [Cypress test strength](review_cypress_test_strength.md) — StrictMode wrappers don't double-run effects, growing alias counts, mutation recipe
 - [Baseball situation timing](review_baseball_situation_timing.md) — dueUp only between half-innings, never beside atBat; End → topOfInning undefined
 - [Film stage map](review_film_stage_map.md) — one page per cut+format+locale, card close vs next-shot seam, zoom scales Desk transforms
+- [Bracket failure map](review_bracket_failure_map.md) — TBD rows placed by date, Final Four pairing, First Four focus, jiti fixture recipe
 - [Package boundaries](review_package_boundaries.md) — core↔sideline resolution per env, turbo NONEXISTENT-task hashing, worktree recipe proving a move duplicated no module state

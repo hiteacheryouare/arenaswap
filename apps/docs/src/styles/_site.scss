@@ -53,7 +53,7 @@ html:root[data-bs-theme='light'] {
 	html {
 		scroll-behavior: smooth;
 		scroll-padding-top: 5rem;
-		overflow-x: hidden;
+		overflow-x: clip;
 		max-width: 100%;
 	}
 
@@ -93,7 +93,7 @@ html:root[data-bs-theme='light'] {
 		color: var(--as-fg-body);
 		font-family: 'DM Sans', system-ui, sans-serif;
 		-webkit-font-smoothing: antialiased;
-		overflow-x: hidden;
+		overflow-x: clip;
 		max-width: 100%;
 	}
 

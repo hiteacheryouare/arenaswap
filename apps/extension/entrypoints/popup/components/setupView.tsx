@@ -256,6 +256,7 @@ const setupView = ({
 	}
 
 	const finishedTabExplainer = [
+		i18n.t('setup.finishedTabChannelExplainer'),
 		prefs.finishedTabAction !== 'keep' && i18n.t('setup.finishedTabActiveExplainer'),
 		prefs.finishedTabAction === 'close' && i18n.t('setup.finishedTabCloseExplainer'),
 	].filter(Boolean).join(' ');

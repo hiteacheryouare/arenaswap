@@ -1,4 +1,4 @@
-import { createFavoriteTeamKey } from '@arenaswap/core/constants';
+import { isTeamListed } from '@arenaswap/core/constants';
 import type { Game } from '@arenaswap/core/types';
 
 export interface gameScoreline {
@@ -35,7 +35,7 @@ export const favoriteScoreFlashColors = (
 		? game.homeTeam
 		: next.away > previous.away ? game.awayTeam : null;
 	if (!scorer) return null;
-	if (!favoriteTeamIds.has(createFavoriteTeamKey(game.league, scorer.id))) return null;
+	if (!isTeamListed(favoriteTeamIds, game.league, scorer.id)) return null;
 
 	return teamColors(scorer.color, scorer.alternateColor);
 };

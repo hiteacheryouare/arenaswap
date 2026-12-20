@@ -58,16 +58,17 @@ interface detailStickyBarProps {
 	onBack: () => void;
 	theme?: ResolvedTheme;
 	morphGameId?: string;
+	onOpenBracket?: () => void;
 }
 
-const detailStickyBar = ({ game, status, compact, monoLogos, dismiss = 'back', onBack, theme = 'dark', morphGameId }: detailStickyBarProps) => {
+const detailStickyBar = ({ game, status, compact, monoLogos, dismiss = 'back', onBack, theme = 'dark', morphGameId, onOpenBracket }: detailStickyBarProps) => {
 	const showScores = game.status !== 'pre' && !wasNotPlayed(game);
 	const away = { team: game.awayTeam, marks: monoLogos.away, side: 'away' } as const;
 	const home = { team: game.homeTeam, marks: monoLogos.home, side: 'home' } as const;
 	const [left, right] = isHomeFirst(game) ? [home, away] : [away, home];
 
 	return (
-		<div className='game-detail-header'>
+		<div className={`game-detail-header${onOpenBracket ? ' has-bracket' : ''}`}>
 			<button type='button' className='btn btn-sm game-detail-back-button' onClick={onBack}>
 				<i className={dismiss === 'close' ? 'bi bi-x-lg' : 'bi bi-arrow-left'} aria-hidden='true' />
 				<span>{i18n.t(dismiss === 'close' ? 'detail.close' : 'detail.back')}</span>
@@ -94,6 +95,18 @@ const detailStickyBar = ({ game, status, compact, monoLogos, dismiss = 'back', o
 				</GameMorph>
 			</div>
 			<BarSlot game={game} status={status} compact={compact} morphGameId={morphGameId} />
+			{onOpenBracket && (
+				<button
+					type='button'
+					className={`btn btn-sm game-detail-back-button gd-bar-bracket${compact ? ' is-visible' : ''}`}
+					aria-label={i18n.t('bracket.open')}
+					title={i18n.t('bracket.open')}
+					inert={!compact}
+					onClick={onOpenBracket}
+				>
+					<i className='bi bi-diagram-2' aria-hidden='true' />
+				</button>
+			)}
 		</div>
 	);
 };

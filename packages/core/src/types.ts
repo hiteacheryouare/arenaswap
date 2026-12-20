@@ -182,6 +182,7 @@ export interface Game {
 	status: 'pre' | 'in' | 'post';
 	startTime?: string;
 	broadcasts?: string[];
+	tvNetworks?: string[];
 	odds?: GameOdds;
 	intermission?: boolean;
 	topOfInning?: boolean;
@@ -314,6 +315,7 @@ export interface ConferenceDirectory {
 export interface TabRegistration {
 	tabId: number;
 	gameId: string;
+	channelPicks?: string[];
 }
 
 export type LeagueLogoMap = Partial<Record<LeagueId, string>>;

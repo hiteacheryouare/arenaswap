@@ -1,6 +1,6 @@
 import { i18n } from '#i18n';
 import { randomInRange } from '@porkyproductions/hat';
-import { createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, liveScoreFor, toScoreSnapshot, clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId } from '@arenaswap/core';
+import { computeGameProgress, createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, liveScoreFor, toScoreSnapshot, clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId } from '@arenaswap/core';
 import { fetchGamesWithLeagueLogos, fetchGameDurationMins, fetchTeamMonoLogos, fetchWinProbability, fetchNextScheduledStart, scoreboardRefreshMs, createLiveExtras, fetchCompetitionSituation, fetchLeagueStandings, fetchesLeagueStandings } from '@arenaswap/sideline';
 import type { CommercialBreakEntry, HeldSwitch, PlayBreakSport, WinProbabilityReading } from '@arenaswap/core';
 import { describeDelayLeft, findDelayedGameLeft } from '../utils/delayNotice';
@@ -16,6 +16,8 @@ import {
 	normalizeFinishedTabNotice,
 	resolveFinishedTabs,
 } from '../utils/finishedTabs';
+import { applyChannelRollovers, channelNudges, channelPickDetailKey, finalStretchProgress, resolveChannelRollovers } from '../utils/channelRollover';
+import type { ChannelRollover } from '../utils/channelRollover';
 import { loadConferenceDirectory } from '../utils/collegeConferences';
 import { bossCommandName, bossHushedKey, createBossMode } from '../utils/bossMode';
 import { createMultiview, isMultiviewBuild, leftMultiviewPage, multiviewFrameScriptId, multiviewFrameScriptPath, multiviewPagePath, multiviewPermissions, multiviewStateKey } from '../utils/multiview';
@@ -94,6 +96,9 @@ const readStoredSwitchTime = (value: unknown, now: number): number => (
 
 const switchNotificationId = 'arenaswap-switch';
 const multiviewLeftNotificationId = 'arenaswap-multiview-left';
+const channelRolloverNotificationId = (tabId: number) => `arenaswap-channel-${tabId}`;
+const channelPickNotificationPrefix = 'arenaswap-channel-pick-';
+const channelNudgedKey = 'channelNudged';
 const standingsRefreshMs = 30 * 60 * 1000;
 const blowoutSummaryIntervalMs = 180_000;
 const situationWaitMs = 2_000;
@@ -169,6 +174,11 @@ const describeOpenWindows = (allTabs: { id?: number; windowId?: number }[]) => {
 		tabCountByWindowId.set(tab.windowId, (tabCountByWindowId.get(tab.windowId) ?? 0) + 1);
 	}
 	return { windowIdByTabId, tabCountByWindowId };
+};
+
+const matchupOf = (game: Game): string => {
+	const [first, second] = teamsInOrder(game);
+	return `${first.abbreviation} ${i18n.t('gameCard.vs')} ${second.abbreviation}`;
 };
 
 const slateBeside = (onScreen: Game[], slate: Game[]): Game[] => {
@@ -451,9 +461,7 @@ export default defineBackground(() => {
 
 	const getGameLabel = (gameId: string): string => {
 		const game = games.find(g => g.id === gameId);
-		if (!game) return i18n.t('notification.unknownGame');
-		const [first, second] = teamsInOrder(game);
-		return `${first.abbreviation} ${i18n.t('gameCard.vs')} ${second.abbreviation}`;
+		return game ? matchupOf(game) : i18n.t('notification.unknownGame');
 	};
 
 	const getManagedTabIds = (): number[] => {
@@ -1023,16 +1031,105 @@ export default defineBackground(() => {
 		prefs.keepFinalGames ? fetched : fetched.filter(game => game.status !== 'post')
 	);
 
+	const channelSlate = async (): Promise<Game[]> => {
+		const guideHeld = guideSlateAt !== 0 && Date.now() - guideSlateAt < guideSlateHoldMs;
+		if (!prefs.showUpcomingGames && !guideHeld) {
+			guideSlateRequest ??= fetchGuideSlate().finally(() => { guideSlateRequest = null; });
+			await guideSlateRequest;
+		}
+		const byId = new Map<string, Game>();
+		for (const game of [...guideSlate, ...upcomingGames, ...games]) byId.set(game.id, game);
+		return [...byId.values()];
+	};
+
+	const announceChannelRollover = async ({ tabId, fromGame, toGame, network }: ChannelRollover) => {
+		if (!prefs.notificationsEnabled) return;
+		await browser.notifications.create(channelRolloverNotificationId(tabId), {
+			type: 'basic',
+			iconUrl: 'icon/128.png',
+			title: network
+				? i18n.t('notification.channelRolloverTitle', { matchup: matchupOf(toGame), network })
+				: i18n.t('notification.channelRolloverTitleAnyNetwork', { matchup: matchupOf(toGame) }),
+			message: i18n.t('notification.channelRolloverMessage', { finished: matchupOf(fromGame) }),
+		});
+	};
+
+	const rollChannelTabs = async (finishedGames: Game[], openTabIds: Set<number>) => {
+		const registeredIds = new Set(tabRegistry.map(reg => reg.gameId));
+		if (!finishedGames.some(game => registeredIds.has(game.id) && game.tvNetworks?.length)) return;
+
+		const rollovers = resolveChannelRollovers({
+			registry: tabRegistry,
+			finishedGames,
+			games: await channelSlate(),
+			openTabIds,
+			now: Date.now(),
+		});
+		if (rollovers.length === 0) return;
+
+		const rolledTabIds = new Set(rollovers.map(rollover => rollover.tabId));
+		tabRegistry = applyChannelRollovers(tabRegistry, rollovers);
+		if ((pendingSwitch && rolledTabIds.has(pendingSwitch.tabId)) || (heldSwitch && rolledTabIds.has(heldSwitch.tabId))) clearPendingSwitch();
+		try {
+			await browser.storage.session.set({ tabRegistry });
+		} catch (err) {
+			logWarn('Failed to persist the registry after moving channel tabs.', err);
+		}
+		for (const rollover of rollovers) {
+			try {
+				await announceChannelRollover(rollover);
+			} catch (err) {
+				logWarn(`Failed to announce the channel move for tab ${rollover.tabId}.`, err);
+			}
+		}
+	};
+
+	const nudgeChannelPicks = async (liveGames: Game[]) => {
+		if (!prefs.notificationsEnabled || demoMode) return;
+		const registered = new Set(tabRegistry.map(reg => reg.gameId));
+		const closing = liveGames.filter(game => registered.has(game.id) && game.tvNetworks?.length && computeGameProgress(game) >= finalStretchProgress);
+		if (closing.length === 0) return;
+
+		const stored = await browser.storage.session.get({ [channelNudgedKey]: [] });
+		const remembered = stored[channelNudgedKey];
+		const nudged = new Set(Array.isArray(remembered) ? remembered.filter((id): id is string => typeof id === 'string') : []);
+		const nudges = channelNudges(tabRegistry, closing, await channelSlate(), nudged);
+		if (nudges.length === 0) return;
+
+		const locale = displayLocale();
+		for (const { game, slot } of nudges) {
+			nudged.add(game.id);
+			const time = new Date(slot.startsAt).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
+			try {
+				await browser.notifications.create(`${channelPickNotificationPrefix}${game.id}`, {
+					type: 'basic',
+					iconUrl: 'icon/128.png',
+					title: slot.network
+						? i18n.t('notification.channelPickTitle', { network: slot.network })
+						: i18n.t('notification.channelPickTitleAnyNetwork'),
+					message: i18n.t('notification.channelPickMessage', { matchup: matchupOf(game), time }),
+				});
+			} catch (err) {
+				logWarn(`Failed to ask for the next game on the channel after ${game.id}.`, err);
+			}
+		}
+		await browser.storage.session.set({ [channelNudgedKey]: [...nudged] });
+	};
+
 	const settleFinishedTabs = async (finishedGames: Game[], tabs: tabSnapshot) => {
-		if (prefs.finishedTabAction === 'keep' || demoMode) return;
+		if (demoMode) return;
 		const finishedGameIds = new Set(finishedGames.map(game => game.id));
 		if (!tabRegistry.some(reg => finishedGameIds.has(reg.gameId))) return;
+
+		const openTabIds = tabIdsOf(tabs);
+		await rollChannelTabs(finishedGames, openTabIds);
+		if (prefs.finishedTabAction === 'keep') return;
 
 		const resolutions = resolveFinishedTabs({
 			registry: tabRegistry,
 			action: prefs.finishedTabAction,
 			finishedGameIds,
-			openTabIds: tabIdsOf(tabs),
+			openTabIds,
 			activeTabIds: activeTabIdsOf(tabs),
 			...describeOpenWindows(tabs.allTabs),
 		});
@@ -1103,6 +1200,7 @@ export default defineBackground(() => {
 
 		const tabs = getManagedTabIds().length > 0 || mutedTabIds.size > 0 ? await readTabs() : undefined;
 		if (tabs) await settleFinishedTabs(finishedGames, tabs);
+		await nudgeChannelPicks(liveGames);
 		const switched = await evaluateSwitch({ liveGames, scores: switchableScores(scores), freshGames, now, allowTabSwitch, tabs });
 
 		if (changedLeagueId === null || freshGames.length > 0 || pruned) persistHistoryToSession();
@@ -1786,6 +1884,14 @@ export default defineBackground(() => {
 				message: host ? i18n.t('notification.multiviewLeftMessage', { host }) : i18n.t('notification.multiviewLeftMessageNoHost'),
 			});
 		}).catch(err => logWarn('Failed to handle the Multiview tab leaving its page.', err));
+	});
+
+	browser.notifications.onClicked.addListener(notificationId => {
+		if (!notificationId.startsWith(channelPickNotificationPrefix)) return;
+		const gameId = notificationId.slice(channelPickNotificationPrefix.length);
+		browser.action?.openPopup?.().catch(err => logWarn('The browser would not open the popup from a notification.', err));
+		browser.storage.session.set({ [channelPickDetailKey]: { gameId, at: Date.now() } })
+			.catch(err => logWarn('Failed to remember which game to open.', err));
 	});
 
 	browser.tabs.onRemoved.addListener(tabId => {

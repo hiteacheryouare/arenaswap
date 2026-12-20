@@ -1,4 +1,4 @@
-import { createFavoriteTeamKey } from '@arenaswap/core/constants';
+import { createFavoriteTeamKey, isTeamListed, withoutTeamKeys } from '@arenaswap/core/constants';
 import type { LeagueId, SportType, UserPreferences } from '@arenaswap/core/types';
 import { insertLeagueAtDefaultPosition, leagueOrder, leaguesBySportType, moveLeague } from './leagueOrder';
 
@@ -28,17 +28,15 @@ export const withLeagueOrderReset = (prefs: UserPreferences): UserPreferences =>
 });
 
 export const withFavoriteTeamToggled = (prefs: UserPreferences, leagueId: LeagueId, teamId: string): UserPreferences => {
-	const favoriteTeamKey = createFavoriteTeamKey(leagueId, teamId);
-	const current = new Set(prefs.favoriteTeamIds);
-	if (current.has(favoriteTeamKey)) current.delete(favoriteTeamKey);
-	else current.add(favoriteTeamKey);
-	return { ...prefs, favoriteTeamIds: [...current], rivalTeamIds: prefs.rivalTeamIds.filter(key => key !== favoriteTeamKey) };
+	const favoriteTeamIds = isTeamListed(new Set(prefs.favoriteTeamIds), leagueId, teamId)
+		? withoutTeamKeys(prefs.favoriteTeamIds, leagueId, teamId)
+		: [...prefs.favoriteTeamIds, createFavoriteTeamKey(leagueId, teamId)];
+	return { ...prefs, favoriteTeamIds, rivalTeamIds: withoutTeamKeys(prefs.rivalTeamIds, leagueId, teamId) };
 };
 
 export const withRivalTeamToggled = (prefs: UserPreferences, leagueId: LeagueId, teamId: string): UserPreferences => {
-	const rivalTeamKey = createFavoriteTeamKey(leagueId, teamId);
-	const current = new Set(prefs.rivalTeamIds);
-	if (current.has(rivalTeamKey)) current.delete(rivalTeamKey);
-	else current.add(rivalTeamKey);
-	return { ...prefs, rivalTeamIds: [...current], favoriteTeamIds: prefs.favoriteTeamIds.filter(key => key !== rivalTeamKey) };
+	const rivalTeamIds = isTeamListed(new Set(prefs.rivalTeamIds), leagueId, teamId)
+		? withoutTeamKeys(prefs.rivalTeamIds, leagueId, teamId)
+		: [...prefs.rivalTeamIds, createFavoriteTeamKey(leagueId, teamId)];
+	return { ...prefs, rivalTeamIds, favoriteTeamIds: withoutTeamKeys(prefs.favoriteTeamIds, leagueId, teamId) };
 };

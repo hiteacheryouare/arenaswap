@@ -20,6 +20,7 @@
 @use '@arenaswap/ui/src/popup';
 @use '@arenaswap/ui/src/gameDetail';
 @use 'aboutPage';
+@use 'bracket';
 @use 'collegeFilter';
 @use 'gameDetailExtras';
 @use 'multiviewGuide';
@@ -678,7 +679,7 @@
 	// The same white disc the team picker uses, at row size. The two crests here sit on the popup's
 	// #0d1117, where a navy or black mark is a silhouette. The disc grows around the crest rather than
 	// squeezing it, so the mark stays the size it has always been.
-	.suggest-crest-disc {
+	.team-mark-disc {
 		display:         inline-flex;
 		align-items:     center;
 		justify-content: center;
@@ -691,7 +692,7 @@
 	}
 
 	// The disc already carries the wash, so the shared grey placeholder inside it would read as a hole.
-	.suggest-crest {
+	.team-mark-crest {
 		--as-avatar-size: 0.95rem;
 		--as-avatar-bg:   transparent;
 	}

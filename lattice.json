@@ -225,6 +225,7 @@
 					"run": "node -e 0",
 					"dependsOn": [
 						"test:specGroups",
+						"test:component:bracket",
 						"test:component:detail",
 						"test:component:gameList",
 						"test:component:guide",
@@ -239,6 +240,13 @@
 						"test:component:ui"
 					],
 					"cache": false
+				},
+				"test:component:bracket": {
+					"run": "turbo run test:component:bracket --only",
+					"cache": false,
+					"dependsOn": [
+						"^build"
+					]
 				},
 				"test:component:detail": {
 					"run": "turbo run test:component:detail --only",

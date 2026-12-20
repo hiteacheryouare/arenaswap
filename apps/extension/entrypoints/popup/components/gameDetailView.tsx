@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { i18n } from '#i18n';
 import type { Browser } from 'wxt/browser';
-import { createFavoriteTeamKey, isHomeFirst, leagueConfigMap, scoreMaxTotal } from '@arenaswap/core/constants';
+import { isHomeFirst, isTeamListed, leagueConfigMap, scoreMaxTotal } from '@arenaswap/core/constants';
 import type { Game, LeagueId, LiveScore, PowerScoreSnapshot, ScoreSnapshot, SignalName, TabRegistration } from '@arenaswap/core/types';
 import { hasCommercialBreaks, type FantasyRosterEntry } from '@arenaswap/core';
 import DetailHero from '@arenaswap/ui/src/components/detailHero';
@@ -30,6 +30,8 @@ import MatchupPanel from './matchupPanel';
 import { hasLineups, hasMatchupContent } from '@arenaswap/sideline';
 import PowerScoreBreakdown from './powerScoreBreakdown';
 import PregameSetup from './pregameSetup';
+import ChannelLineup from './channelLineup';
+import { channelArrivals, channelLineup } from '../../../utils/channelRollover';
 import PregameStats from './pregameStats';
 import BoxScore from './boxScore';
 import ProTip from './proTip';
@@ -77,6 +79,7 @@ interface gameDetailViewProps {
 	fantasyRoster?: readonly FantasyRosterEntry[];
 	favoriteTeamIds?: ReadonlySet<string>;
 	openTabs?: Browser.tabs.Tab[];
+	games?: readonly Game[];
 	registry?: TabRegistration[];
 	standbyStreamTabId?: number | null;
 	onToggleFavoriteTeam?: (leagueId: LeagueId, teamId: string) => void;
@@ -86,11 +89,13 @@ interface gameDetailViewProps {
 	dismiss?: 'back' | 'close';
 	onSetGameBoost: (gameId: string, boost: number) => void;
 	onBack: () => void;
+	onOpenBracket?: () => void;
 	theme?: ResolvedTheme;
 }
 
 const noFavorites: ReadonlySet<string> = new Set();
 const noRoster: readonly FantasyRosterEntry[] = [];
+const noGames: readonly Game[] = [];
 
 const favoriteFlashMs = 5000;
 
@@ -114,6 +119,7 @@ const gameDetailView = ({
 	fantasyRoster = noRoster,
 	favoriteTeamIds = noFavorites,
 	openTabs = [],
+	games = noGames,
 	registry = [],
 	standbyStreamTabId = null,
 	onToggleFavoriteTeam = () => {},
@@ -123,6 +129,7 @@ const gameDetailView = ({
 	dismiss = 'back',
 	onSetGameBoost,
 	onBack,
+	onOpenBracket,
 	theme = 'dark',
 }: gameDetailViewProps) => {
 	const orderedScoreHistory = useMemo(
@@ -147,7 +154,7 @@ const gameDetailView = ({
 	const hasBreaks = hasCommercialBreaks(game);
 	const favoriteBonus = activePowerScore?.favoriteBonus ?? 0;
 	const favoriteTeams = [game.awayTeam, game.homeTeam]
-		.filter(team => favoriteTeamIds.has(createFavoriteTeamKey(game.league, team.id)))
+		.filter(team => isTeamListed(favoriteTeamIds, game.league, team.id))
 		.map(team => team.abbreviation);
 	const decorations = resolveDecorations(game, decorationDate ?? new Date(), decorationPrefs);
 
@@ -223,6 +230,9 @@ const gameDetailView = ({
 	const isDelayed = game.delayed === true;
 	const isPreGame = game.status === 'pre';
 	const isFinal = game.status === 'post';
+	const channelTabId = tabAssignEnabled ? registry.find(entry => entry.gameId === game.id)?.tabId : undefined;
+	const lineup = useMemo(() => (channelTabId === undefined || isFinal ? [] : channelLineup(game, games, registry)), [channelTabId, isFinal, game, games, registry]);
+	const arrivals = useMemo(() => (isPreGame ? channelArrivals(games, registry).get(game.id) : undefined), [isPreGame, games, registry, game.id]);
 	const showsPoster = isPreGame || wasNotPlayed(game);
 	const chartsCoverGame = !isFinal
 		|| (coversWholeGame(orderedPowerScoreHistory, game) && coversWholeGame(orderedScoreHistory, game));
@@ -268,6 +278,8 @@ const gameDetailView = ({
 			<>
 				<PregameSetup
 					game={game}
+					games={games}
+					arrivals={arrivals}
 					currentBoost={currentBoost}
 					openTabs={openTabs}
 					registry={registry}
@@ -284,6 +296,11 @@ const gameDetailView = ({
 			</>
 		) : (
 			<>
+				{channelTabId !== undefined && lineup.length > 0 && (
+					<div className='gd-setup'>
+						<ChannelLineup lineup={lineup} tabId={channelTabId} games={games} registry={registry} onRegistryChange={onRegistryChange} />
+					</div>
+				)}
 				<DueUpPanel game={game} awayColor={awayLineColor} homeColor={homeLineColor} />
 				<LatestPlayPanel game={game} awayColor={awayLineColor} homeColor={homeLineColor} />
 				<FantasyPlayersPanel game={game} roster={fantasyRoster} boxScore={boxScore} />
@@ -370,7 +387,7 @@ const gameDetailView = ({
 	return (
 		<div className='popup-container game-detail-shell' ref={shellRef}>
 			{decorations.falling && <HolidayFall kind={decorations.falling} theme={theme} />}
-			<DetailStickyBar game={game} status={status} compact={heroScrolledAway} monoLogos={monoLogos} dismiss={dismiss} onBack={onBack} theme={theme} morphGameId={barMorphId} />
+			<DetailStickyBar game={game} status={status} compact={heroScrolledAway} monoLogos={monoLogos} dismiss={dismiss} onBack={onBack} theme={theme} morphGameId={barMorphId} onOpenBracket={onOpenBracket} />
 			{decorations.lights && (
 				<HolidayLights
 					flashColors={scoreFlash}
@@ -398,6 +415,7 @@ const gameDetailView = ({
 						favoriteTeamIds={favoriteTeamIds}
 						onToggleFavoriteTeam={onToggleFavoriteTeam}
 						morphGameId={heroMorphId}
+						onOpenBracket={onOpenBracket}
 					/>
 				) : (
 					<DetailHero
@@ -414,6 +432,7 @@ const gameDetailView = ({
 						basketballSituation={basketballSituation}
 						possession={possession}
 						morphGameId={heroMorphId}
+						onOpenBracket={onOpenBracket}
 					/>
 				)}
 				{decorations.fireworks && <HolidayFireworks volley={fireworkVolley} />}

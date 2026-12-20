@@ -19,7 +19,7 @@ const isFresh = (request: sharedRequest) => {
 	return age >= 0 && age < sharedRequestFreshMs;
 };
 
-const fetchSharedJson = (url: string, status: string | null = null): Promise<unknown> => {
+export const fetchSharedJson = (url: string, status: string | null = null): Promise<unknown> => {
 	for (const [key, request] of requests) if (!isFresh(request)) requests.delete(key);
 	const existing = requests.get(url);
 	if (existing && existing.status === status) return existing.body;

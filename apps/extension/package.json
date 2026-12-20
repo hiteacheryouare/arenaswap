@@ -17,6 +17,7 @@
 		"test:unit": "jest --passWithNoTests --selectProjects unit",
 		"test:specGroups": "jest --selectProjects specGroups",
 		"test:coverage": "jest --passWithNoTests --selectProjects unit --coverage",
+		"test:component:bracket": "ARENASWAP_SPEC_GROUP=bracket cypress run --component",
 		"test:component:detail": "ARENASWAP_SPEC_GROUP=detail cypress run --component",
 		"test:component:gameList": "ARENASWAP_SPEC_GROUP=gameList cypress run --component",
 		"test:component:guide": "ARENASWAP_SPEC_GROUP=guide cypress run --component",

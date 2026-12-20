@@ -32,3 +32,5 @@ export { injuryStatusByType, injuryStatusOrder, seasonStatSpecsFor } from './mat
 export type { InjuryStatus, SeasonStatSpec } from './matchupSpecs';
 export { clearSharedRequests, fetchSharedLeagueStandings, fetchSummary, prefetchGameDetail, sharedRequestFreshMs } from './summaryFetch';
 export { standingsUrl, summaryUrl } from './endpoints';
+export { bracketKindOf, fetchBracket } from './bracket';
+export type { Bracket, BracketGame, BracketKind, BracketMatchup, BracketOutcome, BracketRound, BracketRoundKey, BracketSection, BracketSeries, BracketSeriesGame, BracketSlot, BracketTeam } from './bracket';

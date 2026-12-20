@@ -14,8 +14,6 @@ const releases = defineCollection({
 		title: z.string(),
 		summary: z.string(),
 		date: z.coerce.date(),
-		image: z.string().optional(),
-		imageAlt: z.string().optional(),
 		draft: z.boolean().optional().default(false),
 		sourceHash,
 	}),

@@ -47,6 +47,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - group: bracket
+            tasks: test:component:bracket
           - group: detail
             tasks: test:component:detail
           - group: gameList

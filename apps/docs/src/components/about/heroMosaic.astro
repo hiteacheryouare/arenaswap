@@ -83,8 +83,6 @@ const tiles = mosaicGames.map(game => {
 		const pullBackMs = 2400;
 		const pickEveryMs = 2600;
 		const scoreAfterMs = 900;
-		const intro = !still && window.scrollY < 10;
-		const introEndsAt = performance.now() + (intro ? holdMs + pullBackMs : 0);
 		let picked: HTMLElement | null = null;
 		let timer = 0;
 		let onScreen = true;
@@ -112,12 +110,19 @@ const tiles = mosaicGames.map(game => {
 			return { left, top, right: left + tile.offsetWidth, bottom: top + tile.offsetHeight, width: tile.offsetWidth, height: tile.offsetHeight };
 		};
 
-		const sizeTiles = () => {
+		const layout = () => {
 			const frame = hero.getBoundingClientRect();
 			const gap = parseFloat(getComputedStyle(mosaic).columnGap) || 14;
-			const smallest = window.innerWidth < 768 ? 80 : 100;
+			const phone = window.innerWidth < 768;
 			const side = Math.sqrt((frame.width * frame.height) / tiles.length) - gap;
-			mosaic.style.setProperty('--tile', `${Math.round(Math.min(260, Math.max(smallest, side)))}px`);
+			let size = Math.round(Math.min(260, Math.max(phone ? 80 : 100, side)));
+			const floor = phone ? 64 : size;
+			for (;;) {
+				mosaic.style.setProperty('--tile', `${size}px`);
+				fade();
+				if (size <= floor || tiles.some(tile => tile.hasAttribute('data-pickable'))) return;
+				size = Math.max(floor, size - 8);
+			}
 		};
 
 		const fade = () => {
@@ -192,18 +197,16 @@ const tiles = mosaicGames.map(game => {
 			}, Math.max(delay, introEndsAt - performance.now() + pickEveryMs * 0.6));
 		};
 
-		sizeTiles();
-		fade();
-		new ResizeObserver(() => {
-			sizeTiles();
-			fade();
-		}).observe(hero);
+		layout();
+		new ResizeObserver(layout).observe(hero);
 		document.fonts.ready.then(fade);
-
-		if (!intro) hero.style.setProperty('--intro', '0ms');
 
 		const opener = tiles.filter(tile => tile.hasAttribute('data-pickable'));
 		const start = opener[Math.floor(Math.random() * opener.length)];
+		const intro = !still && window.scrollY < 10 && start !== undefined;
+		const introEndsAt = performance.now() + (intro ? holdMs + pullBackMs : 0);
+
+		if (!intro) hero.style.setProperty('--intro', '0ms');
 
 		if (still) {
 			pick();

@@ -1037,7 +1037,9 @@ describe('what happens to a tab once its game finishes', () => {
 
 	it('finished-tab tooltip grows with what the setting does', () => {
 		openSwitching();
-		finishedTabTooltip().should('not.exist');
+		finishedTabTooltip().focus();
+		cy.get('.tooltip').should('contain.text', en.setup.finishedTabChannelExplainer)
+			.and('not.contain.text', en.setup.finishedTabActiveExplainer);
 		openSwitching({ ...defaultPrefs, finishedTabAction: 'free' });
 		cy.contains(en.setup.finishedTabActiveExplainer).should('not.exist');
 		finishedTabTooltip().focus();
