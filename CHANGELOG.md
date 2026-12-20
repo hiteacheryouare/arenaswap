@@ -14,3 +14,15 @@ The detail screen of a postseason game opens a bracket for the College Football 
 ## A TV channel tab follows the channel to its next game — 2026-12-20
 
 When a game on a TV network ends, its tab moves to that network's next game if it's live or starts within two hours, before the "When a game finishes" setting gets a say, and it keeps following the channel through the rest of the day's lineup. A channel is any network our sources mark as TV, never a streaming service. When several regional games share a slot (an NFL Sunday on CBS), the tab waits for a pick from any of those games' tab pickers or the detail view's lineup, and one notification asks for it as the earlier game nears its end. Closes #283.
+
+## The about page's opening zoom plays on phones — 2026-12-20
+
+On a phone with the browser's toolbars showing, no hero tile had room to start the zoom, so the headline sat out its 2.6s intro delay over a still grid. Tiles now shrink in 8px steps down to 64px until one fits, and when none does, the headline appears right away instead of waiting for a zoom that never starts.
+
+## The homepage scoreboard demo fits on phones — 2026-12-20
+
+On phone screens, the Celtics–Knicks scores in the homepage's PowerScore demo ran into both team crests. The band enlarges the extension's teams row with `zoom: 1.3` so it fills a desktop-width card, and under 576px that enlargement now turns off, so the row renders at the popup's own size.
+
+## Sideways swipes on the compare table no longer freeze the page — 2026-12-20
+
+Swiping the comparison table sideways on a phone could leave the page unable to scroll up or down. `html` and `body` clipped sideways overflow with `overflow-x: hidden`, which turns `body` into a second scroll container that iOS mishandles next to a sideways scroller; `overflow-x: clip` hides the overflow without making one.
