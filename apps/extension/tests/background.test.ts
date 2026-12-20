@@ -2341,6 +2341,35 @@ describe('handing a tab back once its game finishes', () => {
 		expect(tabsRemove).not.toHaveBeenCalled();
 	});
 
+	describe('on a TV channel', () => {
+		const onCbs = (onAir: Game): Game => ({ ...onAir, tvNetworks: ['CBS'] });
+		const lateGame: Game = { ...onCbs(finishedTabGame('late', 'in')), startTime: startedHoursAgo(0.25), homeTeam: { id: 'kc', name: 'Chiefs', abbreviation: 'KC', score: 0 }, awayTeam: { id: 'lv', name: 'Raiders', abbreviation: 'LV', score: 0 } };
+
+		const channelWhistle = async (late: Game) => {
+			fetchMock.mockResolvedValue({ games: [onCbs(finishedTabGame('wrapped', 'post')), late], leagueLogos: {}, shedLeagues: [] });
+			await poll();
+		};
+
+		test('moves the tab to the next game on the channel instead of closing it, and says so', async () => {
+			await load('close', { fetchReturnValue: { games: [onCbs(finishedTabGame('wrapped', 'in')), lateGame], leagueLogos: {}, shedLeagues: [] } });
+			await channelWhistle(lateGame);
+
+			expect(await registry()).toEqual([{ tabId: 7, gameId: 'late' }]);
+			expect(tabsRemove).not.toHaveBeenCalled();
+			expect(notice()).toBeUndefined();
+			expect(notificationsCreate).toHaveBeenCalledWith('arenaswap-channel-7', expect.objectContaining({ type: 'basic' }));
+		});
+
+		test('falls back to the setting when the next game is only streaming', async () => {
+			const streamed = { ...lateGame, tvNetworks: undefined, broadcasts: ['CBS'] };
+			await load('close', { fetchReturnValue: { games: [onCbs(finishedTabGame('wrapped', 'in')), streamed], leagueLogos: {}, shedLeagues: [] } });
+			await channelWhistle(streamed);
+
+			expect(tabsRemove).toHaveBeenCalledWith(7);
+			expect(notificationsCreate).not.toHaveBeenCalledWith('arenaswap-channel-7', expect.anything());
+		});
+	});
+
 	test('frees the tab without closing it, asking the poll for finals while keeping them out of the popup list', async () => {
 		await load('free');
 		await whistle();

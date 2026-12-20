@@ -726,6 +726,7 @@ export default () => {
 							fantasyRoster={fantasyRoster}
 							favoriteTeamIds={favoriteTeamIds}
 							openTabs={openTabs}
+							games={games}
 							registry={registry}
 							standbyStreamTabId={standbyStreamTabId}
 							onToggleFavoriteTeam={toggleFavoriteTeam}

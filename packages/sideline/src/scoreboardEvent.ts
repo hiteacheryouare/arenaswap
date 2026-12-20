@@ -73,6 +73,15 @@ const parseBroadcasts = (competition: EspnCompetition): string[] | undefined => 
 	return parsed.length > 0 ? parsed : undefined;
 };
 
+const parseTvNetworks = (competition: EspnCompetition): string[] | undefined => {
+	const names = new Set<string>();
+	for (const geoBroadcast of competition.geoBroadcasts ?? []) {
+		const shortName = geoBroadcast.media?.shortName?.trim();
+		if (shortName && geoBroadcast.type?.shortName?.toUpperCase() === 'TV') names.add(shortName);
+	}
+	return names.size > 0 ? [...names] : undefined;
+};
+
 const parseVenueLocation = (address?: EspnVenueAddress): string | undefined => {
 	const city = address?.city?.trim();
 	const state = address?.state?.trim();
@@ -492,6 +501,7 @@ export const parseEvent = (event: EspnEvent, league: LeagueId): Game | null => {
 		status: state,
 		startTime: event.date,
 		broadcasts: parseBroadcasts(comp),
+		tvNetworks: parseTvNetworks(comp),
 		odds: parseOdds(comp),
 		intermission: /HALFTIME|END_PERIOD|INTERMISSION/i.test(status.type?.name ?? ''),
 		topOfInning: isInningSport ? parseTopOfInning(status.type?.shortDetail) : undefined,

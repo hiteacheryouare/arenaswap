@@ -16,6 +16,8 @@ import {
 	normalizeFinishedTabNotice,
 	resolveFinishedTabs,
 } from '../utils/finishedTabs';
+import { applyChannelRollovers, resolveChannelRollovers } from '../utils/channelRollover';
+import type { ChannelRollover } from '../utils/channelRollover';
 import { loadConferenceDirectory } from '../utils/collegeConferences';
 import { bossCommandName, bossHushedKey, createBossMode } from '../utils/bossMode';
 import { createMultiview, isMultiviewBuild, leftMultiviewPage, multiviewFrameScriptId, multiviewFrameScriptPath, multiviewPagePath, multiviewPermissions, multiviewStateKey } from '../utils/multiview';
@@ -94,6 +96,7 @@ const readStoredSwitchTime = (value: unknown, now: number): number => (
 
 const switchNotificationId = 'arenaswap-switch';
 const multiviewLeftNotificationId = 'arenaswap-multiview-left';
+const channelRolloverNotificationId = (tabId: number) => `arenaswap-channel-${tabId}`;
 const standingsRefreshMs = 30 * 60 * 1000;
 const blowoutSummaryIntervalMs = 180_000;
 const situationWaitMs = 2_000;
@@ -169,6 +172,11 @@ const describeOpenWindows = (allTabs: { id?: number; windowId?: number }[]) => {
 		tabCountByWindowId.set(tab.windowId, (tabCountByWindowId.get(tab.windowId) ?? 0) + 1);
 	}
 	return { windowIdByTabId, tabCountByWindowId };
+};
+
+const matchupOf = (game: Game): string => {
+	const [first, second] = teamsInOrder(game);
+	return `${first.abbreviation} ${i18n.t('gameCard.vs')} ${second.abbreviation}`;
 };
 
 const slateBeside = (onScreen: Game[], slate: Game[]): Game[] => {
@@ -451,9 +459,7 @@ export default defineBackground(() => {
 
 	const getGameLabel = (gameId: string): string => {
 		const game = games.find(g => g.id === gameId);
-		if (!game) return i18n.t('notification.unknownGame');
-		const [first, second] = teamsInOrder(game);
-		return `${first.abbreviation} ${i18n.t('gameCard.vs')} ${second.abbreviation}`;
+		return game ? matchupOf(game) : i18n.t('notification.unknownGame');
 	};
 
 	const getManagedTabIds = (): number[] => {
@@ -1023,16 +1029,71 @@ export default defineBackground(() => {
 		prefs.keepFinalGames ? fetched : fetched.filter(game => game.status !== 'post')
 	);
 
+	const channelSlate = async (): Promise<Game[]> => {
+		const guideHeld = guideSlateAt !== 0 && Date.now() - guideSlateAt < guideSlateHoldMs;
+		if (!prefs.showUpcomingGames && !guideHeld) {
+			guideSlateRequest ??= fetchGuideSlate().finally(() => { guideSlateRequest = null; });
+			await guideSlateRequest;
+		}
+		const byId = new Map<string, Game>();
+		for (const game of [...guideSlate, ...upcomingGames, ...games]) byId.set(game.id, game);
+		return [...byId.values()];
+	};
+
+	const announceChannelRollover = async ({ tabId, fromGame, toGame, network }: ChannelRollover) => {
+		if (!prefs.notificationsEnabled) return;
+		await browser.notifications.create(channelRolloverNotificationId(tabId), {
+			type: 'basic',
+			iconUrl: 'icon/128.png',
+			title: i18n.t('notification.channelRolloverTitle', { matchup: matchupOf(toGame), network }),
+			message: i18n.t('notification.channelRolloverMessage', { finished: matchupOf(fromGame) }),
+		});
+	};
+
+	const rollChannelTabs = async (finishedGames: Game[], openTabIds: Set<number>) => {
+		const registeredIds = new Set(tabRegistry.map(reg => reg.gameId));
+		if (!finishedGames.some(game => registeredIds.has(game.id) && game.tvNetworks?.length)) return;
+
+		const rollovers = resolveChannelRollovers({
+			registry: tabRegistry,
+			finishedGames,
+			games: await channelSlate(),
+			openTabIds,
+			now: Date.now(),
+		});
+		if (rollovers.length === 0) return;
+
+		const rolledTabIds = new Set(rollovers.map(rollover => rollover.tabId));
+		tabRegistry = applyChannelRollovers(tabRegistry, rollovers);
+		if ((pendingSwitch && rolledTabIds.has(pendingSwitch.tabId)) || (heldSwitch && rolledTabIds.has(heldSwitch.tabId))) clearPendingSwitch();
+		try {
+			await browser.storage.session.set({ tabRegistry });
+		} catch (err) {
+			logWarn('Failed to persist the registry after moving channel tabs.', err);
+		}
+		for (const rollover of rollovers) {
+			try {
+				await announceChannelRollover(rollover);
+			} catch (err) {
+				logWarn(`Failed to announce the channel move for tab ${rollover.tabId}.`, err);
+			}
+		}
+	};
+
 	const settleFinishedTabs = async (finishedGames: Game[], tabs: tabSnapshot) => {
-		if (prefs.finishedTabAction === 'keep' || demoMode) return;
+		if (demoMode) return;
 		const finishedGameIds = new Set(finishedGames.map(game => game.id));
 		if (!tabRegistry.some(reg => finishedGameIds.has(reg.gameId))) return;
+
+		const openTabIds = tabIdsOf(tabs);
+		await rollChannelTabs(finishedGames, openTabIds);
+		if (prefs.finishedTabAction === 'keep') return;
 
 		const resolutions = resolveFinishedTabs({
 			registry: tabRegistry,
 			action: prefs.finishedTabAction,
 			finishedGameIds,
-			openTabIds: tabIdsOf(tabs),
+			openTabIds,
 			activeTabIds: activeTabIdsOf(tabs),
 			...describeOpenWindows(tabs.allTabs),
 		});

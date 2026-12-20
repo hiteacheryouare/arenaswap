@@ -30,6 +30,7 @@ import MatchupPanel from './matchupPanel';
 import { hasLineups, hasMatchupContent } from '@arenaswap/sideline';
 import PowerScoreBreakdown from './powerScoreBreakdown';
 import PregameSetup from './pregameSetup';
+import ChannelNextRow, { channelNextFor } from './channelNextRow';
 import PregameStats from './pregameStats';
 import BoxScore from './boxScore';
 import ProTip from './proTip';
@@ -77,6 +78,7 @@ interface gameDetailViewProps {
 	fantasyRoster?: readonly FantasyRosterEntry[];
 	favoriteTeamIds?: ReadonlySet<string>;
 	openTabs?: Browser.tabs.Tab[];
+	games?: readonly Game[];
 	registry?: TabRegistration[];
 	standbyStreamTabId?: number | null;
 	onToggleFavoriteTeam?: (leagueId: LeagueId, teamId: string) => void;
@@ -91,6 +93,7 @@ interface gameDetailViewProps {
 
 const noFavorites: ReadonlySet<string> = new Set();
 const noRoster: readonly FantasyRosterEntry[] = [];
+const noGames: readonly Game[] = [];
 
 const favoriteFlashMs = 5000;
 
@@ -114,6 +117,7 @@ const gameDetailView = ({
 	fantasyRoster = noRoster,
 	favoriteTeamIds = noFavorites,
 	openTabs = [],
+	games = noGames,
 	registry = [],
 	standbyStreamTabId = null,
 	onToggleFavoriteTeam = () => {},
@@ -223,6 +227,7 @@ const gameDetailView = ({
 	const isDelayed = game.delayed === true;
 	const isPreGame = game.status === 'pre';
 	const isFinal = game.status === 'post';
+	const liveChannel = !isPreGame && !isFinal && tabAssignEnabled ? channelNextFor(game, games, registry) : null;
 	const showsPoster = isPreGame || wasNotPlayed(game);
 	const chartsCoverGame = !isFinal
 		|| (coversWholeGame(orderedPowerScoreHistory, game) && coversWholeGame(orderedScoreHistory, game));
@@ -268,6 +273,7 @@ const gameDetailView = ({
 			<>
 				<PregameSetup
 					game={game}
+					games={games}
 					currentBoost={currentBoost}
 					openTabs={openTabs}
 					registry={registry}
@@ -284,6 +290,11 @@ const gameDetailView = ({
 			</>
 		) : (
 			<>
+				{liveChannel && (
+					<div className='gd-setup'>
+						<ChannelNextRow channel={liveChannel} registry={registry} onRegistryChange={onRegistryChange} />
+					</div>
+				)}
 				<DueUpPanel game={game} awayColor={awayLineColor} homeColor={homeLineColor} />
 				<LatestPlayPanel game={game} awayColor={awayLineColor} homeColor={homeLineColor} />
 				<FantasyPlayersPanel game={game} roster={fantasyRoster} boxScore={boxScore} />

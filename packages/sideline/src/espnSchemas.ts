@@ -229,6 +229,9 @@ const EspnCompetitionBroadcastSchema = z.object({
 });
 
 const EspnCompetitionGeoBroadcastSchema = z.object({
+	type: z.optional(z.object({
+		shortName: z.optional(z.string()),
+	})),
 	media: z.optional(z.object({
 		shortName: z.optional(z.string()),
 		logo: z.optional(z.string()),
