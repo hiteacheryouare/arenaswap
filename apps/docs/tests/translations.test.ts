@@ -12,7 +12,7 @@ import {
 const contentRoot = join(__dirname, '../src/content');
 const collections = ['docs', 'releases'] as const;
 
-const fixedFields = ['section', 'order', 'version', 'date', 'image', 'draft'];
+const fixedFields = ['section', 'order', 'version', 'date', 'draft'];
 
 const frontmatter = (text: string) => text.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n/)?.[1] ?? '';
 

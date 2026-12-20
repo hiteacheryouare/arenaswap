@@ -11,6 +11,7 @@ import bootstrapTokenPrefix from '@arenaswap/ui/src/bootstrapTokenPrefix.ts';
 import { copyrightLine } from '../../packages/core/src/copyright.ts';
 import relativeDocLinks from './src/lib/relativeDocLinks.ts';
 import scrollableTables from './src/lib/scrollableTables.ts';
+import shareCards from './src/lib/shareCard/shareCardIntegration.ts';
 import translatedHeadingIds from './src/lib/translatedHeadingIds.ts';
 import { translatedPagePaths } from './src/lib/translationSource.ts';
 
@@ -41,6 +42,7 @@ export default defineConfig({
 	integrations: [
 		react(),
 		mdx(),
+		shareCards(),
 		sitemap({
 			filter: page => !page.includes('/screenshots/') && !isUntranslatedLocalePage(page),
 			i18n: {
