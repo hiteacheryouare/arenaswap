@@ -1694,6 +1694,22 @@
 			"n": "$1 Tabs zugewiesen."
 		}
 	},
+	"watchedTeams": {
+		"bannerTitle": "Teams, die du schaust",
+		"bannerCopy": {
+			"1": "Wir glauben, dass dir ein Team aus den Spielen gefällt, die du schaust.",
+			"n": "Wir glauben, dass dir diese $1 Teams aus den Spielen gefallen, die du schaust."
+		},
+		"bannerAction": "Mal reinschauen",
+		"bannerDismiss": "Teamvorschläge ausblenden",
+		"header": "Vorgeschlagene Teams",
+		"lede": "Entferne das Häkchen bei jedem Team, das du lieber überspringst.",
+		"follow": {
+			"1": "1 Team folgen",
+			"n": "$1 Teams folgen"
+		},
+		"followNone": "Teams folgen"
+	},
 	"favoriteTeamBonus": {
 		"label": "Lieblingsteam-Boost",
 		"unit": "Pkt. pro Team",

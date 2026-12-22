@@ -780,3 +780,17 @@ describe('the boss button', () => {
 		expect(tabsCreate).not.toHaveBeenCalled();
 	});
 });
+
+describe('the teams a fan watches', () => {
+	test('a game the fan gives a tab to counts its two teams, and games that already had a tab do not', async () => {
+		seedStorage(switchingPrefs);
+		await startWorker({ games: [thriller('g1'), runaway('g2'), thriller('g3')], openTabIds: [1, 2, 3, 4], activeTabId: 2, atMs: 1_000_000 });
+
+		await sendMessage({ type: 'UPDATE_REGISTRY', tabRegistry: [...registry, { gameId: 'g3', tabId: 4 }] });
+		await drain(8);
+
+		const watched = (localStore.watchedTeamGames as Record<string, { team: string; gameId: string }[]>).main;
+		expect(watched.map(watch => [watch.team, watch.gameId])).toEqual([['nba:g3-a', 'g3'], ['nba:g3-h', 'g3']]);
+		expect(syncStore.watchedTeamGames).toBeUndefined();
+	});
+});

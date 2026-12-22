@@ -1694,6 +1694,22 @@
 			"n": "$1 pestañas asignadas."
 		}
 	},
+	"watchedTeams": {
+		"bannerTitle": "Equipos que ves",
+		"bannerCopy": {
+			"1": "Creemos que te va a gustar un equipo de los partidos que ves.",
+			"n": "Creemos que te van a gustar estos $1 equipos de los partidos que ves."
+		},
+		"bannerAction": "Echar un vistazo",
+		"bannerDismiss": "Descartar sugerencias de equipos",
+		"header": "Equipos sugeridos",
+		"lede": "Desmarca los equipos que prefieras omitir.",
+		"follow": {
+			"1": "Seguir 1 equipo",
+			"n": "Seguir $1 equipos"
+		},
+		"followNone": "Seguir equipos"
+	},
 	"favoriteTeamBonus": {
 		"label": "Impulso de equipo favorito",
 		"unit": "pts por equipo",

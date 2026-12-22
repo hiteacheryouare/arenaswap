@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Suggested favorites from the games you watch — 2026-12-22
+
+Each game a fan gives a tab to counts toward both of its teams, and a team that turns up in 3 games within 60 days (5 for baseball) is offered in a banner at the top of the Favorites page, with a checklist to follow it. Teams the fan passes on, by closing the banner, unchecking them or unfollowing them, stay hidden for 90 days, and no new suggestion appears within 30 days of the last pass. The history lives in `watchedTeamGames` and `passedTeams` in local storage, keyed by profile and never synced or backed up; channel rollover doesn't count, because only the popup's `UPDATE_REGISTRY` message records a game. Closes #284.
+
 ## Favorite-against-rival games show up as rivalries — 2026-12-22
 
 A game between a favorite and a team on the Rivals list now appears among the fan's rivalries, mixed into its league, where it can be named or unchecked; its page says why it's there. Those edits are stored under `auto:` plus the pair key in the same `off` and `names` maps the starters use, so they stay put if the teams come and go from the lists. The team picker for a new rivalry now shows each college school once under College, and Northeastern against Boston University joins the starters.

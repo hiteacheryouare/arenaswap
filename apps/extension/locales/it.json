@@ -1694,6 +1694,22 @@
 			"n": "$1 schede assegnate."
 		}
 	},
+	"watchedTeams": {
+		"bannerTitle": "Le squadre che guardi",
+		"bannerCopy": {
+			"1": "Pensiamo che ti piacerà una squadra tra le partite che guardi.",
+			"n": "Pensiamo che ti piaceranno queste $1 squadre tra le partite che guardi."
+		},
+		"bannerAction": "Dai un'occhiata",
+		"bannerDismiss": "Ignora i suggerimenti di squadre",
+		"header": "Squadre suggerite",
+		"lede": "Deseleziona le squadre che preferisci saltare.",
+		"follow": {
+			"1": "Segui 1 squadra",
+			"n": "Segui $1 squadre"
+		},
+		"followNone": "Segui squadre"
+	},
 	"favoriteTeamBonus": {
 		"label": "Boost squadra preferita",
 		"unit": "pts per squadra",

@@ -1694,6 +1694,22 @@
 			"n": "$1 onglets associés."
 		}
 	},
+	"watchedTeams": {
+		"bannerTitle": "Les équipes que tu regardes",
+		"bannerCopy": {
+			"1": "On pense qu'une équipe des matchs que tu regardes va te plaire.",
+			"n": "On pense que ces $1 équipes, issues des matchs que tu regardes, vont te plaire."
+		},
+		"bannerAction": "Jeter un œil",
+		"bannerDismiss": "Ignorer les suggestions d'équipes",
+		"header": "Équipes suggérées",
+		"lede": "Décoche les équipes que tu préfères laisser de côté.",
+		"follow": {
+			"1": "Suivre 1 équipe",
+			"n": "Suivre $1 équipes"
+		},
+		"followNone": "Suivre des équipes"
+	},
 	"favoriteTeamBonus": {
 		"label": "Bonus d'équipe favorite",
 		"unit": "pts par équipe",

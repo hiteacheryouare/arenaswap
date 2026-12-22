@@ -1694,6 +1694,22 @@
 			"n": "已分配 $1 个标签页。"
 		}
 	},
+	"watchedTeams": {
+		"bannerTitle": "您观看的球队",
+		"bannerCopy": {
+			"1": "我们认为，您观看的比赛中有 1 支球队您会喜欢。",
+			"n": "我们认为，您观看的比赛中有这 $1 支球队您会喜欢。"
+		},
+		"bannerAction": "查看",
+		"bannerDismiss": "忽略球队建议",
+		"header": "球队建议",
+		"lede": "取消勾选您想跳过的球队。",
+		"follow": {
+			"1": "关注 1 支球队",
+			"n": "关注 $1 支球队"
+		},
+		"followNone": "关注球队"
+	},
 	"favoriteTeamBonus": {
 		"label": "收藏球队加成",
 		"unit": "分（每支球队）",

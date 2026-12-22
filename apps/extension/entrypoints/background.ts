@@ -26,6 +26,8 @@ import { loadStoredUserPreferences, persistStoredUserPreferences } from '../util
 import { loadFantasyRoster } from '../utils/fantasyRosterStorage';
 import { loadRivalries } from '../utils/rivalriesStorage';
 import { activeProfileSyncKey, followSyncedProfile } from '../utils/profiles';
+import { newlyAssignedGames } from '../utils/watchedTeams';
+import { recordWatchedGames } from '../utils/watchedTeamsStorage';
 import { capitalizeReason, speakReason } from '../utils/powerScoreReason';
 import { displayLocale } from '../utils/displayLocale';
 import type { guideSlateOutcome } from '../utils/slateMerge';
@@ -1760,7 +1762,9 @@ export default defineBackground(() => {
 		if (msg.type === 'UPDATE_REGISTRY') {
 			return stateReady.then(async () => {
 				const openTabIds = await getOpenTabIds();
+				const previous = tabRegistry;
 				tabRegistry = msg.tabRegistry.filter(reg => openTabIds.has(reg.tabId));
+				void recordWatchedGames(newlyAssignedGames(previous, tabRegistry, games));
 				clearPendingSwitch();
 				await browser.storage.session.set({ tabRegistry });
 				await syncManagedTabMuteState(prefs.enabled);

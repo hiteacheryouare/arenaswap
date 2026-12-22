@@ -1694,6 +1694,22 @@
 			"n": "$1 tabs assigned."
 		}
 	},
+	"watchedTeams": {
+		"bannerTitle": "Teams You Watch",
+		"bannerCopy": {
+			"1": "We think you will like a team from the games you watch.",
+			"n": "We think you will like these $1 teams from the games you watch."
+		},
+		"bannerAction": "Take a look",
+		"bannerDismiss": "Dismiss team suggestions",
+		"header": "Suggested Teams",
+		"lede": "Uncheck any team you would rather skip.",
+		"follow": {
+			"1": "Follow 1 team",
+			"n": "Follow $1 teams"
+		},
+		"followNone": "Follow teams"
+	},
 	"favoriteTeamBonus": {
 		"label": "Favorite team boost",
 		"unit": "pts per team",

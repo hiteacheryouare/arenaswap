@@ -1694,6 +1694,22 @@
 			"n": "$1 abas atribuídas."
 		}
 	},
+	"watchedTeams": {
+		"bannerTitle": "Times que você assiste",
+		"bannerCopy": {
+			"1": "A gente acha que você vai gostar de um time dos jogos que você assiste.",
+			"n": "A gente acha que você vai gostar destes $1 times dos jogos que você assiste."
+		},
+		"bannerAction": "Dar uma olhada",
+		"bannerDismiss": "Dispensar sugestões de times",
+		"header": "Times sugeridos",
+		"lede": "Desmarque os times que você prefere pular.",
+		"follow": {
+			"1": "Seguir 1 time",
+			"n": "Seguir $1 times"
+		},
+		"followNone": "Seguir times"
+	},
 	"favoriteTeamBonus": {
 		"label": "Impulso de time favorito",
 		"unit": "pts por time",

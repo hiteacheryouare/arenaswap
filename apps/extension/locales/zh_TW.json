@@ -1694,6 +1694,22 @@
 			"n": "已指派 $1 個分頁。"
 		}
 	},
+	"watchedTeams": {
+		"bannerTitle": "你觀看的球隊",
+		"bannerCopy": {
+			"1": "我們認為，你觀看的比賽中有 1 支球隊你會喜歡。",
+			"n": "我們認為，你觀看的比賽中有這 $1 支球隊你會喜歡。"
+		},
+		"bannerAction": "查看",
+		"bannerDismiss": "忽略球隊建議",
+		"header": "球隊建議",
+		"lede": "取消勾選你想跳過的球隊。",
+		"follow": {
+			"1": "追蹤 1 支球隊",
+			"n": "追蹤 $1 支球隊"
+		},
+		"followNone": "追蹤球隊"
+	},
 	"favoriteTeamBonus": {
 		"label": "收藏球隊加成",
 		"unit": "分（每支球隊）",

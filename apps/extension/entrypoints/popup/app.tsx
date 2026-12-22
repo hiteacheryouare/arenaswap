@@ -1,6 +1,6 @@
 import { startTransition, useEffect, useMemo, useRef, useState, ViewTransition } from 'react';
 import useSWR from 'swr';
-import { createDefaultUserPreferences, normalizeUserPreferences, withCollegeFilter, withTeamPackFollowed, withTeamPackUnfollowed } from '@arenaswap/core/constants';
+import { createDefaultUserPreferences, createFavoriteTeamKey, isTeamListed, normalizeUserPreferences, withCollegeFilter, withTeamPackFollowed, withTeamPackUnfollowed } from '@arenaswap/core/constants';
 import { createEmptyRivalries, normalizeRivalries, rivalriesFitSync } from '@arenaswap/core';
 import type { FantasyRosterEntry, StoredRivalries } from '@arenaswap/core';
 import type { CollegeFilter, CollegeLeagueId, ExtensionMessage, Game, LeagueId, LeagueLogoMap, PowerScoreSnapshot, ScoreSnapshot, SignalName, SportType, TabRegistration, TeamPack, TeamPackList, UserPreferences } from '@arenaswap/core/types';
@@ -16,6 +16,7 @@ import ToastContainer from './components/toastContainer';
 import { formatTabLabel, popupView } from './popupHelpers';
 import { fetchState, normalizeBackgroundState } from '../../utils/backgroundState';
 import { withFavoriteTeamToggled, withLeagueMoved, withLeagueOrderReset, withLeagueToggled, withRivalTeamToggled, withSportToggled } from '../../utils/prefsUpdates';
+import useWatchedTeams from './useWatchedTeams';
 import { i18n } from '#i18n';
 import { TranslationContext } from '@arenaswap/ui/src/components/i18nContext';
 import { StaleLeaguesProvider } from '@arenaswap/ui/src/components/staleLeagueNote';
@@ -295,6 +296,7 @@ export default () => {
 		void syncPromise.catch(() => {});
 	};
 
+	const watchedTeams = useWatchedTeams();
 	const multiviewToggle = useMultiviewToggle(
 		prefs.multiviewEnabled,
 		enabled => persistPrefs(currentPrefs => ({ ...currentPrefs, multiviewEnabled: enabled })),
@@ -495,6 +497,7 @@ export default () => {
 	};
 
 	const toggleFavoriteTeam = (leagueId: LeagueId, teamId: string) => {
+		if (isTeamListed(new Set(prefsRef.current.favoriteTeamIds), leagueId, teamId)) watchedTeams.pass([createFavoriteTeamKey(leagueId, teamId)]);
 		persistPrefs(currentPrefs => withFavoriteTeamToggled(currentPrefs, leagueId, teamId));
 	};
 
@@ -662,6 +665,8 @@ export default () => {
 					{view === 'setup' && (
 						<SetupView
 							prefs={prefs}
+							watchedTeams={watchedTeams.snapshot}
+							onPassTeams={watchedTeams.pass}
 							prefsLoaded={prefsLoaded}
 							demoMode={demoMode}
 							demoSeason={demoSeason}

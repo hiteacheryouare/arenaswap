@@ -8,6 +8,7 @@ import { loadStoredUserPreferences, normalizeTimestamp, prefsPayload, prefsStora
 import { loadRivalries, rivalriesPayload, rivalriesUpdatedAtKey } from './rivalriesStorage';
 import { themeStorageKey } from './theme';
 import { uiLanguage } from './uiLanguage';
+import { passedTeamsKey, watchedTeamGamesKey } from './watchedTeams';
 
 export const defaultProfileId = 'main';
 export const defaultProfileName = 'main';
@@ -15,7 +16,7 @@ export const profileNameLimit = 40;
 export const activeProfileSyncKey = 'activeProfile';
 
 const profilesKey = 'profiles';
-const activeProfileIdKey = 'activeProfileId';
+export const activeProfileIdKey = 'activeProfileId';
 const profileSetupsKey = 'profileSetups';
 const syncedSeenKey = 'activeProfileSeen';
 
@@ -273,6 +274,16 @@ export const deleteProfile = async (id: string): Promise<profileList> => {
 	if (id === activeId) return { profiles, activeId };
 	const { [id]: _deleted, ...rest } = setups;
 	const next = profiles.filter(profile => profile.id !== id);
-	await browser.storage.local.set({ [profilesKey]: next, [profileSetupsKey]: rest });
+	const history = await browser.storage.local.get({ [watchedTeamGamesKey]: {}, [passedTeamsKey]: {} });
+	const withoutProfile = (value: unknown) => {
+		const { [id]: _gone, ...kept } = isPlainRecord(value) ? value : {};
+		return kept;
+	};
+	await browser.storage.local.set({
+		[profilesKey]: next,
+		[profileSetupsKey]: rest,
+		[watchedTeamGamesKey]: withoutProfile(history[watchedTeamGamesKey]),
+		[passedTeamsKey]: withoutProfile(history[passedTeamsKey]),
+	});
 	return { profiles: next, activeId };
 };

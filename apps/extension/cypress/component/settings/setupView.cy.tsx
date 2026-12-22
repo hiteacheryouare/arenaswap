@@ -880,6 +880,83 @@ describe('setupView favorites group', () => {
 		});
 	});
 
+	const daysAgo = (days: number) => Date.now() - days * 24 * 60 * 60 * 1000;
+	const hawksAtCeltics = (gameId: string, days: number) => [
+		{ team: 'nba:1', gameId, sport: 'basketball' as const, at: daysAgo(days) },
+		{ team: 'nba:2', gameId, sport: 'basketball' as const, at: daysAgo(days) },
+	];
+	const threeNights = { watches: [...hawksAtCeltics('g1', 9), ...hawksAtCeltics('g2', 5), ...hawksAtCeltics('g3', 1)], passed: {} };
+	const hawksAndCeltics: [string, string][] = [['1', 'Atlanta Hawks'], ['2', 'Boston Celtics']];
+
+	it('suggests the teams a fan keeps watching, follows the ones left checked and passes on the rest', () => {
+		stubTeamsFetch(hawksAndCeltics);
+		cy.viewport(320, 560);
+		cy.mount(<SetupView
+			{...defaultProps}
+			watchedTeams={threeNights}
+			onToggleFavoriteTeam={cy.stub().as('follow')}
+			onPassTeams={cy.stub().as('pass')}
+		/>);
+		openGroup('favorites');
+		cy.get('[data-testid=watched-teams-banner]').should('contain.text', en.watchedTeams.bannerTitle).and('contain.text', en.watchedTeams.bannerCopy.n.replace('$1', '2'));
+		cy.contains('[data-testid=watched-teams-banner] button', en.watchedTeams.bannerAction).click();
+
+		cy.contains('.setup-header', en.watchedTeams.header).should('exist');
+		cy.get('.suggest-row').should('have.length', 2).find('input:checked').should('have.length', 2);
+		cy.contains('.suggest-row', 'Boston Celtics').click();
+		cy.contains('button', en.watchedTeams.follow['1']).click();
+
+		cy.get('@follow').should('have.been.calledOnceWith', 'nba', '1');
+		cy.get('@pass').should('have.been.calledOnceWith', ['nba:2']);
+		cy.get('[role=tab]').should('exist');
+	});
+
+	it('leaves the Rivals tab alone, and closing the banner passes on every team in it', () => {
+		stubTeamsFetch(hawksAndCeltics);
+		cy.mount(<SetupView {...defaultProps} watchedTeams={threeNights} onPassTeams={cy.stub().as('pass')} />);
+		openGroup('favorites');
+		cy.contains('[role=tab]', en.teamPicker.rivalsTab).click();
+		cy.get('[data-testid=watched-teams-banner]').should('not.exist');
+		cy.contains('[role=tab]', en.teamPicker.favoritesTab).click();
+		cy.get('[data-testid=watched-teams-banner] .btn-close').click();
+		cy.get('@pass').should('have.been.calledOnce').its('firstCall.args.0').should('have.members', ['nba:1', 'nba:2']);
+	});
+
+	it('shows nothing for teams already followed or watched only twice', () => {
+		stubTeamsFetch(hawksAndCeltics);
+		const twoNights = { watches: [...hawksAtCeltics('g1', 9), ...hawksAtCeltics('g2', 5)], passed: {} };
+		cy.mount(<SetupView {...defaultProps} watchedTeams={twoNights} />);
+		openGroup('favorites');
+		cy.contains('Atlanta Hawks').should('exist');
+		cy.get('[data-testid=watched-teams-banner]').should('not.exist');
+		cy.mount(<SetupView {...defaultProps} watchedTeams={threeNights} prefs={{ ...defaultPrefs, favoriteTeamIds: ['nba:1', 'nba:2'] }} />);
+		openGroup('favorites');
+		cy.contains('Atlanta Hawks').should('exist');
+		cy.get('[data-testid=watched-teams-banner]').should('not.exist');
+	});
+
+	it('keeps the banner action and the follow button on one line in every locale', () => {
+		stubTeamsFetch(hawksAndCeltics);
+		cy.viewport(320, 560);
+		cy.mount(<SetupView {...defaultProps} watchedTeams={threeNights} />);
+		openGroup('favorites');
+		cy.get('[data-testid=watched-teams-banner] .popup-notice-action').then(([action]: JQuery<HTMLElement>) => {
+			const lineHeight = action.getBoundingClientRect().height;
+			Object.entries(locales).forEach(([name, locale]) => {
+				action.firstChild!.textContent = locale.watchedTeams.bannerAction;
+				expect(action.getBoundingClientRect().height, `banner action stays one line in ${name}`).to.be.at.most(lineHeight + 1);
+			});
+		});
+		cy.get('[data-testid=watched-teams-banner] .popup-notice-action').click();
+		cy.contains('button', en.watchedTeams.follow.n.replace('$1', '2')).then(([button]: JQuery<HTMLElement>) => {
+			const oneLine = button.getBoundingClientRect().height;
+			Object.entries(locales).forEach(([name, locale]) => {
+				button.textContent = locale.watchedTeams.follow.n.replace('$1', '12');
+				expect(button.getBoundingClientRect().height, `follow button stays one line in ${name}`).to.be.at.most(oneLine + 1);
+			});
+		});
+	});
+
 });
 
 describe('setupView leagues group', () => {

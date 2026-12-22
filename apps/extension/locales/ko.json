@@ -1694,6 +1694,22 @@
 			"n": "탭 $1개를 할당했어요."
 		}
 	},
+	"watchedTeams": {
+		"bannerTitle": "자주 보는 팀",
+		"bannerCopy": {
+			"1": "보고 있는 경기에서 마음에 들 만한 팀을 찾았어요.",
+			"n": "보고 있는 경기에서 마음에 들 만한 팀 $1개를 찾았어요."
+		},
+		"bannerAction": "살짝 보기",
+		"bannerDismiss": "팀 추천 닫기",
+		"header": "추천 팀",
+		"lede": "건너뛰고 싶은 팀은 체크 해제하세요.",
+		"follow": {
+			"1": "팀 1개 팔로우",
+			"n": "팀 $1개 팔로우"
+		},
+		"followNone": "팀 팔로우"
+	},
 	"favoriteTeamBonus": {
 		"label": "응원팀 부스트",
 		"unit": "점 (팀당)",

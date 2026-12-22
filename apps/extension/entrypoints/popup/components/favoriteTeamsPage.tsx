@@ -18,6 +18,7 @@ import { rivalryTitle } from './rivalries/rivalryText';
 import type { rivalriesUpdate } from './rivalries/rivalryPages';
 import { customRivalryTeamKeys, matchesRivalryQuery, pinnedRivalryRows, rivalryRowsFor, type rivalryRow } from '../../../utils/rivalryRows';
 import { withRivalryOn } from '../../../utils/rivalryUpdates';
+import WatchedTeamsBanner from './watchedTeamsBanner';
 
 interface favoriteTeamsPageProps {
 	enabledLeagues: readonly LeagueId[];
@@ -35,6 +36,9 @@ interface favoriteTeamsPageProps {
 	onOpenRivalries: () => void;
 	onOpenRivalry: (id: string) => void;
 	teamCache?: teamCache;
+	suggestedTeamCount?: number;
+	onOpenSuggestedTeams?: () => void;
+	onDismissSuggestedTeams?: () => void;
 }
 
 const panelId = 'teamListPanel';
@@ -42,6 +46,7 @@ const panelId = 'teamListPanel';
 const favoriteTeamsPage = ({
 	enabledLeagues, favoriteTeamIds, rivalTeamIds, teamPacks, list, onListChange, onToggleFavoriteTeam, onToggleRivalTeam, onOpenCities, onOpenCity,
 	rivalries, onRivalriesChange, onOpenRivalries, onOpenRivalry, teamCache,
+	suggestedTeamCount = 0, onOpenSuggestedTeams, onDismissSuggestedTeams,
 }: favoriteTeamsPageProps) => {
 	const [query, setQuery] = useState('');
 	const [leagues] = useState(() => leaguesForFavoritePicker(enabledLeagues, [...favoriteTeamIds, ...rivalTeamIds, ...customRivalryTeamKeys(rivalries)]));
@@ -129,6 +134,9 @@ const favoriteTeamsPage = ({
 			<TeamListTabs list={list} panelId={panelId} onChange={onListChange} />
 			<div id={panelId} role='tabpanel' aria-labelledby={teamListTabId(list)} className='d-flex flex-column min-h-0 flex-grow-1'>
 				{isRivals && <div className='setting-explainer mb-3'>{i18n.t('teamPicker.rivalsExplainer')}</div>}
+				{!isRivals && suggestedTeamCount > 0 && onOpenSuggestedTeams && onDismissSuggestedTeams && (
+					<WatchedTeamsBanner count={suggestedTeamCount} onReview={onOpenSuggestedTeams} onDismiss={onDismissSuggestedTeams} />
+				)}
 				<TeamPickerList
 					teams={trackedTeams}
 					query={query}

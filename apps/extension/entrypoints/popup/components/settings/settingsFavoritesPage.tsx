@@ -11,10 +11,14 @@ interface settingsFavoritesPageProps extends Pick<setupViewProps, 'prefs' | 'fav
 	onOpenRivalries: () => void;
 	onOpenRivalry: (id: string) => void;
 	teamCache?: teamCache;
+	suggestedTeamCount: number;
+	onOpenSuggestedTeams: () => void;
+	onDismissSuggestedTeams: () => void;
 }
 
 const settingsFavoritesPage = ({
 	prefs, favoriteTeamIds, rivalTeamIds, onToggleFavoriteTeam, onToggleRivalTeam, list, onListChange, onOpenCities, onOpenCity, rivalries, onRivalriesChange, onOpenRivalries, onOpenRivalry, teamCache,
+	suggestedTeamCount, onOpenSuggestedTeams, onDismissSuggestedTeams,
 }: settingsFavoritesPageProps) => (
 	<FavoriteTeamsPage
 		enabledLeagues={prefs.enabledLeagues}
@@ -32,6 +36,9 @@ const settingsFavoritesPage = ({
 		onOpenRivalries={onOpenRivalries}
 		onOpenRivalry={onOpenRivalry}
 		teamCache={teamCache}
+		suggestedTeamCount={suggestedTeamCount}
+		onOpenSuggestedTeams={onOpenSuggestedTeams}
+		onDismissSuggestedTeams={onDismissSuggestedTeams}
 	/>
 );
 

@@ -1694,6 +1694,22 @@
 			"n": "$1 separadores associados."
 		}
 	},
+	"watchedTeams": {
+		"bannerTitle": "Equipas que vês",
+		"bannerCopy": {
+			"1": "Achamos que vais gostar de uma equipa dos jogos que vês.",
+			"n": "Achamos que vais gostar destas $1 equipas dos jogos que vês."
+		},
+		"bannerAction": "Espreitar",
+		"bannerDismiss": "Dispensar sugestões de equipas",
+		"header": "Equipas sugeridas",
+		"lede": "Desmarca as equipas que preferes saltar.",
+		"follow": {
+			"1": "Seguir 1 equipa",
+			"n": "Seguir $1 equipas"
+		},
+		"followNone": "Seguir equipas"
+	},
 	"favoriteTeamBonus": {
 		"label": "Impulso de equipa favorita",
 		"unit": "pts por equipa",

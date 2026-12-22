@@ -1694,6 +1694,22 @@
 			"n": "Na-assign ang $1 na tab."
 		}
 	},
+	"watchedTeams": {
+		"bannerTitle": "Mga Team na Pinapanood Mo",
+		"bannerCopy": {
+			"1": "Sa tingin namin, magugustuhan mo ang isang team mula sa mga larong pinapanood mo.",
+			"n": "Sa tingin namin, magugustuhan mo ang $1 na team na ito mula sa mga larong pinapanood mo."
+		},
+		"bannerAction": "Tingnan",
+		"bannerDismiss": "I-dismiss ang mga mungkahing team",
+		"header": "Mga Iminumungkahing Team",
+		"lede": "Alisan ng check ang mga team na gusto mong laktawan.",
+		"follow": {
+			"1": "I-follow ang 1 team",
+			"n": "I-follow ang $1 na team"
+		},
+		"followNone": "I-follow ang mga team"
+	},
 	"favoriteTeamBonus": {
 		"label": "Boost ng Paboritong Team",
 		"unit": "pts kada team",

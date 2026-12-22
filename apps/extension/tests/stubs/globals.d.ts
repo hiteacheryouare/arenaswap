@@ -24,6 +24,10 @@ declare const browser: {
 		local: {
 			get: (keys: unknown) => Promise<any>;
 			set: (items: unknown) => Promise<void>;
+			onChanged: {
+				addListener: (listener: (changes: Record<string, { newValue?: unknown }>) => void) => void;
+				removeListener: (listener: (changes: Record<string, { newValue?: unknown }>) => void) => void;
+			};
 		};
 	};
 	tabs: {

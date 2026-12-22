@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { i18n } from '#i18n';
-import { leagueConfigMap, resolveCollegeFilter, teamMarketMap } from '@arenaswap/core/constants';
+import { leagueConfigMap, parseFavoriteTeamKey, resolveCollegeFilter, teamMarketMap } from '@arenaswap/core/constants';
 import { modesInUse } from '@arenaswap/core';
 import type { FantasyRosterEntry, StoredRivalries } from '@arenaswap/core';
 import type { BuiltInModeId, CollegeFilter, CollegeLeagueId, FinishedTabAction, LeagueId, LeagueLogoMap, LeagueScheduleMap, ScoringModeChoice, SignalName, SportType, TabRegistration, TeamPackList, ThemePreference, UserPreferences } from '@arenaswap/core/types';
@@ -30,6 +30,8 @@ import { leaguesOfMarkets, marketLeagues } from '../../../utils/cityPacks';
 import RivalryPages, { allRivalries, type rivalriesUpdate } from './rivalries/rivalryPages';
 import { leaguesForFavoritePicker } from '../../../utils/favoriteTeams';
 import { customRivalryTeamKeys } from '../../../utils/rivalryRows';
+import { suggestedTeams, type watchedTeamsSnapshot } from '../../../utils/watchedTeams';
+import WatchedTeamsView from './watchedTeamsView';
 
 const FantasyRosterPage = lazy(() => import('./fantasy/fantasyRosterPage'));
 const FantasyScoringPage = lazy(() => import('./fantasy/fantasyScoringPage'));
@@ -118,7 +120,12 @@ export interface setupViewProps {
 	profilesBusy: boolean;
 	profileActions: profileActionHandlers;
 	onLeaveReview: () => void;
+	watchedTeams?: watchedTeamsSnapshot;
+	onPassTeams?: (teamKeys: readonly string[]) => void;
 }
+
+const nothingWatched: watchedTeamsSnapshot = { watches: [], passed: {} };
+const ignorePass = () => {};
 
 const firstFantasySport = (leagues: readonly LeagueId[]): FantasySport => {
 	for (const league of leagues) {
@@ -150,6 +157,7 @@ const setupView = ({
 	onToggleHolidayChristmas, onToggleHolidayBunting, onToggleHolidayFireworks,
 	onToggleSignal, onToggleModeSignal, onScoringModeChange, onLeagueModeChange, onFantasyBlendChange, onFantasyRuleChange,
 	onFantasyRulesReset, fantasyRoster, onFantasyRosterChange, profiles, profilesBusy, profileActions, onLeaveReview,
+	watchedTeams: watched = nothingWatched, onPassTeams: passTeams = ignorePass,
 }: setupViewProps) => {
 	const [page, setPage] = useState<settingsGroupId | null>(null);
 	const [collegeLeague, setCollegeLeague] = useState<CollegeLeagueId | null>(null);
@@ -157,6 +165,7 @@ const setupView = ({
 	const [teamListTab, setTeamListTab] = useState<teamList>('favorites');
 	const [cityStack, setCityStack] = useState<string[]>([]);
 	const [rivalryStack, setRivalryStack] = useState<string[]>([]);
+	const [watchedOpen, setWatchedOpen] = useState(false);
 	const pageRef = useRef<HTMLDivElement>(null);
 	const subPageScrollTop = useRef<number | null>(null);
 	const [query, setQuery] = useState('');
@@ -164,12 +173,22 @@ const setupView = ({
 	const [showMultiviewGuide, setShowMultiviewGuide] = useState(false);
 	const cityPage = page === 'favorites' ? cityStack.at(-1) : undefined;
 	const rivalryPage = page === 'favorites' ? rivalryStack.at(-1) : undefined;
+	const watchedPage = page === 'favorites' && watchedOpen;
 	const onSubPage = (page === 'scoring' && scoringPage !== null) || (page === 'leagues' && collegeLeague !== null);
-	const slide = slideClassName(useSlideDirection(cityPage ? 1 + cityStack.length : rivalryPage ? 1 + rivalryStack.length : onSubPage ? 2 : page ? 1 : 0));
+	const slide = slideClassName(useSlideDirection(cityPage ? 1 + cityStack.length : rivalryPage ? 1 + rivalryStack.length : onSubPage || watchedPage ? 2 : page ? 1 : 0));
 	const [teamCache] = useState<teamCache>(() => new Map());
 	const cityMarket = cityPage ? teamMarketMap.get(cityPage) : undefined;
 	const cityDirectory = useTeams(cityMarket ? leaguesOfMarkets([cityMarket]) : cityPage ? marketLeagues : [], teamCache);
 	const rivalryDirectory = useTeams(rivalryPage ? leaguesForFavoritePicker(prefs.enabledLeagues, customRivalryTeamKeys(rivalries)) : [], teamCache);
+	const { favoriteTeamIds: favoriteKeys, rivalTeamIds: rivalKeys, enabledLeagues } = prefs;
+	const suggestedTeamKeys = useMemo(
+		() => suggestedTeams({ ...watched, favoriteTeamIds: favoriteKeys, rivalTeamIds: rivalKeys, enabledLeagues }),
+		[watched, favoriteKeys, rivalKeys, enabledLeagues],
+	);
+	const watchedDirectory = useTeams(watchedPage ? enabledLeagues : [], teamCache);
+	const onFollowTeams = (keys: readonly string[]) => {
+		for (const team of keys.flatMap(key => parseFavoriteTeamKey(key) ?? [])) onToggleFavoriteTeam(team.leagueId, team.teamId);
+	};
 
 	const modes = modesInUse(prefs);
 	const fantasyInUse = modes.includes('fantasy');
@@ -199,6 +218,7 @@ const setupView = ({
 		setScoringPage(null);
 		setCityStack([]);
 		setRivalryStack([]);
+		setWatchedOpen(false);
 		setQuery('');
 	};
 
@@ -341,6 +361,9 @@ const setupView = ({
 				onOpenRivalries={() => setRivalryStack([allRivalries])}
 				onOpenRivalry={id => setRivalryStack([id])}
 				teamCache={teamCache}
+				suggestedTeamCount={suggestedTeamKeys.length}
+				onOpenSuggestedTeams={() => setWatchedOpen(true)}
+				onDismissSuggestedTeams={() => passTeams(suggestedTeamKeys)}
 			/>
 		),
 		leagues: () => (
@@ -458,6 +481,23 @@ const setupView = ({
 					onUnfollowCity={onUnfollowCity}
 					onToggleFavoriteTeam={onToggleFavoriteTeam}
 					onToggleRivalTeam={onToggleRivalTeam}
+				/>
+			</div>
+		);
+	}
+
+	if (watchedPage) {
+		return (
+			<div key='watched-teams' className={`popup-container settings-view d-flex flex-column${slide}`}>
+				<WatchedTeamsView
+					teamKeys={suggestedTeamKeys}
+					teams={watchedDirectory.teams}
+					onApply={(followed, passed) => {
+						passTeams(passed);
+						onFollowTeams(followed);
+						setWatchedOpen(false);
+					}}
+					onBack={() => setWatchedOpen(false)}
 				/>
 			</div>
 		);
