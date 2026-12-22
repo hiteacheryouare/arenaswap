@@ -194,8 +194,20 @@ $glow-height: 240px;
 		@include glow-layers(var(--lifted, 0));
 	}
 
+	// Each `::after` widens what counts as a hover by half the gap, so a pointer that slips a few
+	// pixels off an icon this small doesn't drop it.
 	.popup-header-controls {
 		gap: max(4px, min(0.5rem, 28px - 1rem));
+
+		.popup-settings-button {
+			position: relative;
+		}
+
+		.popup-settings-button::after {
+			content: '';
+			position: absolute;
+			inset: -4px;
+		}
 	}
 
 	.popup-container {
@@ -276,7 +288,11 @@ $glow-height: 240px;
 	// `:not(:disabled)` is what keeps it off the website, which renders this same header as a
 	// picture of the popup with both buttons disabled. A disabled button still matches `:hover`,
 	// and a control that answers the pointer and then does nothing is worse than an inert one.
+	//
+	// The glyph takes no pointer events because mid-turn its corners reach past the button. A pointer
+	// resting there would unhover, catch a corner on the way back, rehover, and flicker in place.
 	.popup-settings-button .bi-gear-fill::before {
+		pointer-events: none;
 		transition: transform m.$motion-slow m.$motion-ease;
 	}
 

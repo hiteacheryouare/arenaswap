@@ -11,6 +11,10 @@
 
 On the Favorites and Rivals tabs, in onboarding's team picker and on the Rivalries page, the Cities, Rivalries and Add rivalry links are now the same chevron rows as the settings index, built from `settingsIndexRow.tsx`. They sit at the top of the scrolling list and hide while the fan searches, since matching cities and rivalries already show up as results; Add rivalry stays put and dims at the cap.
 
+## The settings cog stops flickering on hover — 2026-12-22
+
+The gear's quarter turn swings its corners past the button, so a pointer resting just off the edge could unhover, catch a corner on the way back and rehover, spinning the cog back and forth in place. The glyph now takes no pointer events, and every header icon button counts a hover up to 4px past its edge, so the turn still starts the instant the pointer arrives.
+
 ## Suggested favorites from the games you watch — 2026-12-22
 
 Each game a fan gives a tab to counts toward both of its teams, and a team that turns up in 3 games within 60 days (5 for baseball) is offered in a banner at the top of the Favorites page, with a checklist to follow it. Teams the fan passes on, by closing the banner, unchecking them or unfollowing them, stay hidden for 90 days, and no new suggestion appears within 30 days of the last pass. The history lives in `watchedTeamGames` and `passedTeams` in local storage, keyed by profile and never synced or backed up; channel rollover doesn't count, because only the popup's `UPDATE_REGISTRY` message records a game. Closes #284.
