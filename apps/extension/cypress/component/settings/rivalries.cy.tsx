@@ -90,11 +90,20 @@ describe('rivalries on the Rivals tab', () => {
 		cy.contains('.team-pick-row', 'Auburn Tigers').should('exist');
 	});
 
-	it('sits the Rivalries button beside Cities, on the Rivals tab only', () => {
+	it('lists Rivalries under Cities, on the Rivals tab only', () => {
 		openRivalsTab();
-		cy.get('[data-browse=rivalries]').should('be.visible');
+		cy.get('.settings-index [data-browse]').then(rows => expect([...rows].map(r => r.dataset.browse)).to.deep.equal(['cities', 'rivalries']));
 		cy.contains('[role=tab]', 'Favorites').click();
+		cy.get('[data-browse=cities]').should('be.visible');
 		cy.get('[data-browse=rivalries]').should('not.exist');
+	});
+
+	it('hides the Cities and Rivalries rows while searching', () => {
+		openRivalsTab();
+		cy.get('input[type=search]').type('auburn', { delay: 0 });
+		cy.get('[data-browse]').should('not.exist');
+		cy.get('input[type=search]').clear();
+		cy.get('[data-browse=rivalries]').should('be.visible');
 	});
 });
 

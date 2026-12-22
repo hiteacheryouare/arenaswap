@@ -3,6 +3,7 @@ import { i18n } from '#i18n';
 import { customRivalryLimit } from '@arenaswap/core';
 import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
 import RivalryRowView from './rivalryRow';
+import SettingsIndexRow from '../settingsIndexRow';
 import { groupLabel, rivalryTitle } from './rivalryText';
 import { groupOrder, matchesRivalryQuery, type rivalryGroup, type rivalryRow } from '../../../../utils/rivalryRows';
 
@@ -20,11 +21,7 @@ export const sortedRivalryRows = (rows: readonly rivalryRow[], locale: string | 
 };
 
 export const RivalriesButton = ({ onClick }: { onClick: () => void }) => (
-	<button type='button' className='align-self-start mb-1 city-browse' onClick={onClick} data-browse='rivalries'>
-		<i className='bi bi-fire' aria-hidden='true' />
-		{i18n.t('rivalries.heading')}
-		<i className='bi bi-arrow-right' aria-hidden='true' />
-	</button>
+	<SettingsIndexRow icon='fire' label={i18n.t('rivalries.heading')} browse='rivalries' onClick={onClick} />
 );
 
 const rivalriesPage = ({ rows, customCount, onOpen, onToggle, onAdd }: rivalriesPageProps) => {
@@ -55,11 +52,10 @@ const rivalriesPage = ({ rows, customCount, onOpen, onToggle, onAdd }: rivalries
 					onChange={e => setQuery(e.target.value)}
 				/>
 			</label>
-			<button type='button' className='align-self-start mb-1 city-browse' onClick={onAdd} disabled={atCap} data-browse='addRivalry'>
-				<i className='bi bi-plus-lg' aria-hidden='true' />
-				{i18n.t('rivalries.add')}
-			</button>
 			<div className='overflow-auto'>
+				<div className='settings-index'>
+					<SettingsIndexRow icon='plus-lg' label={i18n.t('rivalries.add')} browse='addRivalry' onClick={onAdd} disabled={atCap} />
+				</div>
 				{groups.map(([group, groupRows]) => (
 					<div key={group}>
 						<div className='fw-bold popup-section-label mt-3'>{groupLabel(group)}</div>

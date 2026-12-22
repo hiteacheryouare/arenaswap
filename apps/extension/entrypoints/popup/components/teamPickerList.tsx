@@ -32,7 +32,7 @@ interface teamPickerListProps {
 	onToggle: (team: EspnTeamEntry) => void;
 	onRetry: () => void;
 	pinned?: ReactNode;
-	belowSearch?: ReactNode;
+	drillDowns?: ReactNode;
 	hasOtherMatches?: boolean;
 	pickLabel?: (team: EspnTeamEntry) => string;
 	searchPlaceholder?: string;
@@ -40,7 +40,7 @@ interface teamPickerListProps {
 }
 
 const teamPickerList = ({
-	teams, query, onQueryChange, isLoading, hasError, list = 'favorites', selected, otherListSelected, onToggle, onRetry, pinned, belowSearch, hasOtherMatches = false, pickLabel,
+	teams, query, onQueryChange, isLoading, hasError, list = 'favorites', selected, otherListSelected, onToggle, onRetry, pinned, drillDowns, hasOtherMatches = false, pickLabel,
 	searchPlaceholder = i18n.t('teamPicker.searchPlaceholder'), groupFor = leagueGroup,
 }: teamPickerListProps) => {
 	const locale = useDisplayLocale();
@@ -75,9 +75,9 @@ const teamPickerList = ({
 					onChange={e => onQueryChange(e.target.value)}
 				/>
 			</label>
-			{belowSearch}
 
 			<div className='overflow-auto'>
+				{drillDowns && !query.trim() && <div className='settings-index'>{drillDowns}</div>}
 				{isLoading && <LoadingMessage message={i18n.t('teamPicker.loading')} label={i18n.t('teamPicker.loading')} />}
 
 				{hasError && !isLoading && (

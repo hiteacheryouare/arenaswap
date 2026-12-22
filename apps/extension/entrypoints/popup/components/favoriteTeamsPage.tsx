@@ -149,12 +149,12 @@ const favoriteTeamsPage = ({
 					onToggle={toggle}
 					onRetry={retry}
 					pinned={pinned}
-					belowSearch={isRivals ? (
-						<div className='d-flex gap-4'>
+					drillDowns={(
+						<>
 							<CitiesButton onClick={onOpenCities} />
-							<RivalriesButton onClick={onOpenRivalries} />
-						</div>
-					) : <CitiesButton onClick={onOpenCities} />}
+							{isRivals && <RivalriesButton onClick={onOpenRivalries} />}
+						</>
+					)}
 					hasOtherMatches={matchingCities.length > 0 || matchingRivalries.length > 0}
 				/>
 			</div>

@@ -658,6 +658,12 @@
 			outline-offset: -1px;
 			border-radius:  0.25rem;
 		}
+
+		&:disabled {
+			opacity:    0.35;
+			cursor:     default;
+			background: none;
+		}
 	}
 
 	.suggest-list {
@@ -1104,44 +1110,6 @@
 		font-size:      0.55rem;
 		font-weight:    700;
 		text-transform: none;
-	}
-
-	.city-browse {
-		display:     inline-flex;
-		align-items: center;
-		gap:         0.3rem;
-		padding:     0;
-		border:      0;
-		background:  none;
-		color:       var(--as-accent-ink);
-		font-size:   0.75rem;
-		font-weight: 700;
-
-		&:focus-visible {
-			outline:        2px solid var(--as-theme-focus-ring);
-			outline-offset: 2px;
-			border-radius:  var(--as-radius-3);
-		}
-
-		.bi-arrow-right {
-			font-size:  0.7rem;
-			transition: transform m.$motion-snap m.$motion-ease;
-		}
-
-		&:hover .bi-arrow-right,
-		&:focus-visible .bi-arrow-right { transform: translateX(2px); }
-	}
-
-	@include m.reduced-motion {
-		.city-browse .bi-arrow-right { @include m.motion-still; }
-
-		.city-browse:hover .bi-arrow-right,
-		.city-browse:focus-visible .bi-arrow-right { transform: none; }
-	}
-
-	.city-browse:disabled {
-		opacity: 0.35;
-		cursor:  default;
 	}
 
 	// The slot a rivalry's second team will fill, drawn as the crest disc's outline.

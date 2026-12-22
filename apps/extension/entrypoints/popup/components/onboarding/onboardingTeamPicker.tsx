@@ -100,7 +100,7 @@ const onboardingTeamPicker = ({
 						selected={selectedFavorites}
 						onToggle={team => onToggleFavorite(createFavoriteTeamKey(team.leagueId, team.id))}
 						onRetry={onRetry}
-						belowSearch={<CitiesButton onClick={() => setCityStack([allCities])} />}
+						drillDowns={<CitiesButton onClick={() => setCityStack([allCities])} />}
 						pinned={matchingCities.length > 0 ? (
 							<CityMatches markets={matchingCities} list='favorites' listed={selectedFavorites} teamPacks={teamPacks} teams={crestTeams} onOpenCity={openCity} />
 						) : undefined}

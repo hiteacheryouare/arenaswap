@@ -3,6 +3,7 @@ import type { EspnTeamEntry } from '@arenaswap/sideline';
 import { teamMarkets, type TeamMarket } from '@arenaswap/core/constants';
 import type { TeamPack } from '@arenaswap/core/types';
 import CityRow from './cityRow';
+import SettingsIndexRow from '../settingsIndexRow';
 import { cityName } from './cityName';
 import type { teamList } from '../teamPickerRow';
 import { matchesCityQuery, packListFor } from '../../../../utils/cityPacks';
@@ -40,11 +41,7 @@ export const CityRows = ({ markets, list, listed, teamPacks, teams, onOpenCity }
 };
 
 export const CitiesButton = ({ onClick }: { onClick: () => void }) => (
-	<button type='button' className='align-self-start mb-1 city-browse' onClick={onClick} data-browse='cities'>
-		<i className='bi bi-buildings' aria-hidden='true' />
-		{i18n.t('cities.heading')}
-		<i className='bi bi-arrow-right' aria-hidden='true' />
-	</button>
+	<SettingsIndexRow icon='buildings' label={i18n.t('cities.heading')} browse='cities' onClick={onClick} />
 );
 
 const cityMatches = (props: cityRowsProps) => (
