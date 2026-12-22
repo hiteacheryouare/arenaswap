@@ -25,6 +25,8 @@ export interface fakeBackground {
 	pushScores: (patch?: Partial<BackgroundState>) => void;
 }
 
+const fakeManifestVersion = '2.0.0';
+
 const emptyState = (): BackgroundState => ({
 	games: [],
 	scores: [],
@@ -78,7 +80,7 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 		openedUrls: [],
 		guideSlate: options.guideSlate ?? { games: [], leagueLogos: {}, monoLogos: {}, gameBoosts: {}, endTimes: {} },
 		storage: {
-			local:   new Map(Object.entries(options.local ?? {})),
+			local:   new Map(Object.entries({ releaseNotesSeenVersion: fakeManifestVersion, ...options.local })),
 			session: new Map(Object.entries(options.session ?? {})),
 			sync:    new Map(Object.entries(options.sync ?? {})),
 		},
@@ -155,7 +157,7 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 		runtime: {
 			// Quirk: WXT's shim picks globalThis.browser only when runtime.id is truthy.
 			id: 'arenaswap-e2e',
-			getManifest: () => ({ version: '2.0.0', manifest_version: 3 }),
+			getManifest: () => ({ version: fakeManifestVersion, manifest_version: 3 }),
 			getURL: (path: string) => `chrome-extension://arenaswap-e2e${path}`,
 			sendMessage: (message: ExtensionMessage) => {
 				background.sent.push(message);

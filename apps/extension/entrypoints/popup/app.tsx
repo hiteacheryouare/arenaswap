@@ -72,10 +72,13 @@ import {
 	reviewPromptStorageKey,
 	shouldShowReviewPrompt,
 } from '../../utils/reviewPrompt';
+import { checkReleaseNotes, releaseLineLabel, releaseNotesPath, releaseNotesSeenVersionKey } from '../../utils/releaseNotesPrompt';
+import { websitePage } from '../../utils/aboutLinks';
 
 const noSnapshots: ScoreSnapshot[] = [];
 const noPowerScoreSnapshots: PowerScoreSnapshot[] = [];
 const rivalriesSaveDelayMs = 400;
+const currentVersion = browser.runtime.getManifest().version;
 
 const onSetGameBoost = (gameId: string, boost: number) => {
 	void browser.runtime.sendMessage({ type: 'SET_GAME_BOOST', gameId, boost } satisfies ExtensionMessage);
@@ -134,6 +137,7 @@ export default () => {
 	const [standbyTabElsewhere, setStandbyTabElsewhere] = useState<Browser.tabs.Tab | null>(null);
 	const [dismissedSuggestions, setDismissedSuggestions] = useState<string[]>([]);
 	const [reviewPromptState, setReviewPromptState] = useState<ReviewPromptState>(normalizeReviewPromptState(null));
+	const [showReleaseNotes, setShowReleaseNotes] = useState(false);
 	const [settled, setSettled] = useState(false);
 	const theme = useTheme(prefsLoaded ? prefs.theme : null);
 	const settledRef = useRef(false);
@@ -183,7 +187,7 @@ export default () => {
 			setProfiles(await followSyncedProfile().catch(() => defaultProfiles));
 			const [{ prefs: normalizedPrefs, hasStored: hasStoredPrefs }, localResult, storedRoster, storedRivalries] = await Promise.all([
 				loadStoredUserPreferencesWithPresence(),
-				browser.storage.local.get({ ...deviceFlagDefaults, [reviewPromptStorageKey]: null }),
+				browser.storage.local.get({ ...deviceFlagDefaults, [reviewPromptStorageKey]: null, [releaseNotesSeenVersionKey]: null }),
 				loadFantasyRoster().catch(() => []),
 				loadRivalries().catch(() => createEmptyRivalries()),
 			]);
@@ -201,6 +205,10 @@ export default () => {
 			setReviewPromptState(normalizeReviewPromptState(localResult[reviewPromptStorageKey]));
 
 			const onboardingFlag = localResult.onboardingCompleted === true;
+			const releaseNotes = checkReleaseNotes(localResult[releaseNotesSeenVersionKey], currentVersion, onboardingFlag || hasStoredPrefs);
+			if (releaseNotes === 'show') setShowReleaseNotes(true);
+			if (releaseNotes === 'record') void browser.storage.local.set({ [releaseNotesSeenVersionKey]: currentVersion });
+
 			if (!onboardingFlag && hasStoredPrefs) {
 				void browser.storage.local.set({ onboardingCompleted: true });
 				setOnboardingDone(true);
@@ -609,6 +617,16 @@ export default () => {
 		});
 	};
 
+	const retireReleaseNotes = () => {
+		setShowReleaseNotes(false);
+		void browser.storage.local.set({ [releaseNotesSeenVersionKey]: currentVersion });
+	};
+
+	const readReleaseNotes = () => {
+		retireReleaseNotes();
+		void browser.tabs.create({ url: websitePage(uiLanguage() ?? 'en', releaseNotesPath(currentVersion)) });
+	};
+
 	const selectedGame = selectedGameId ? games.find(game => game.id === selectedGameId) : undefined;
 	const selectedScore = selectedGameId ? scores.find(score => score.gameId === selectedGameId) : undefined;
 	const selectedScoreHistory = (selectedGameId && scoreHistory[selectedGameId]) || noSnapshots;
@@ -787,6 +805,9 @@ export default () => {
 							bossShortcut={bossShortcut}
 							onDismissReviewPrompt={dismissReviewPrompt}
 							onLeaveReview={leaveReview}
+							releaseNotesVersion={showReleaseNotes ? releaseLineLabel(currentVersion) : null}
+							onDismissReleaseNotes={retireReleaseNotes}
+							onReadReleaseNotes={readReleaseNotes}
 							onToggleFavoriteTeam={toggleFavoriteTeam}
 							onRegistryChange={onRegistryChange}
 							formatTabLabel={tab => formatTabLabel(tab, openTabs)}

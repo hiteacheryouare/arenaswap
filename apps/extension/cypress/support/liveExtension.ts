@@ -126,7 +126,7 @@ const createWorld = (options: liveExtensionOptions, manifest: unknown, messages:
 	}));
 
 	const storage = {
-		local: new Map(Object.entries(clone(options.local ?? {}))),
+		local: new Map(Object.entries(clone({ releaseNotesSeenVersion: (manifest as { version: string }).version, ...options.local }))),
 		session: new Map(Object.entries(clone(options.session ?? {}))),
 		sync: new Map(Object.entries(clone(options.sync ?? {}))),
 	};

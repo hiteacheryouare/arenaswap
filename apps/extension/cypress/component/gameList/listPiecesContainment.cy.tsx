@@ -4,6 +4,7 @@ import EmptyGameState from '../../../entrypoints/popup/components/emptyGameState
 import GameListHeader from '../../../entrypoints/popup/components/gameListHeader';
 import NoGamesMessage from '@arenaswap/ui/src/components/noGamesMessage';
 import ProTip from '../../../entrypoints/popup/components/proTip';
+import ReleaseNotesBanner from '../../../entrypoints/popup/components/releaseNotesBanner';
 import ReviewPromptBanner from '../../../entrypoints/popup/components/reviewPromptBanner';
 import SuggestBanner from '../../../entrypoints/popup/components/suggestBanner';
 import SuggestView from '../../../entrypoints/popup/components/suggestView';
@@ -49,6 +50,11 @@ describe('notices and headers containment', () => {
 
 	inEveryLocale('keeps the review prompt inside the popup', locale => {
 		mountInPopup(<ReviewPromptBanner onDismiss={() => {}} onLeaveReview={() => {}} />, locale);
+		cy.get(popupSurface).assertContained();
+	});
+
+	inEveryLocale('keeps the release notes pointer inside the popup with a two-digit version', locale => {
+		mountInPopup(<ReleaseNotesBanner version='10.12' onDismiss={() => {}} onReadNotes={() => {}} />, locale);
 		cy.get(popupSurface).assertContained();
 	});
 

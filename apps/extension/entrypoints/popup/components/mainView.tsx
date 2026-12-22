@@ -18,10 +18,12 @@ import { LeagueSectionHeader, PopupHeader, PopupSectionTitle, PopupStatusNotice 
 import GameCard from './gameCard';
 import GameCardReveal from './gameCardReveal';
 import PopupFooter from './popupFooter';
-import ProTip from './proTip';
+import ProTip, { useProTipRoll } from './proTip';
+import useBannerSlots from '../useBannerSlots';
 import EmptyGameState from './emptyGameState';
 import GameListHeader from './gameListHeader';
 import NoticeReveal from './noticeReveal';
+import ReleaseNotesBanner from './releaseNotesBanner';
 import ReviewPromptBanner from './reviewPromptBanner';
 import SuggestBanner from './suggestBanner';
 import UpcomingDayPager from './upcomingDayPager';
@@ -116,6 +118,9 @@ interface mainViewProps {
 	bossShortcut?: string;
 	onDismissReviewPrompt: () => void;
 	onLeaveReview: () => void;
+	releaseNotesVersion: string | null;
+	onDismissReleaseNotes: () => void;
+	onReadReleaseNotes: () => void;
 	onToggleFavoriteTeam: (leagueId: LeagueId, teamId: string) => void;
 	onRegistryChange: (updated: TabRegistration[]) => void;
 	formatTabLabel: (tab: Browser.tabs.Tab) => string;
@@ -250,6 +255,9 @@ const mainView = ({
 	onToggleEnabled,
 	onDismissReviewPrompt,
 	onLeaveReview,
+	releaseNotesVersion,
+	onDismissReleaseNotes,
+	onReadReleaseNotes,
 	onToggleFavoriteTeam,
 	onRegistryChange,
 	formatTabLabel,
@@ -310,6 +318,13 @@ const mainView = ({
 	useEffect(() => {
 		if (!isLoading) setListShown(true);
 	}, [isLoading]);
+	const proTipRolled = useProTipRoll();
+	const hasSlot = useBannerSlots({
+		suggestions: suggestionCount > 0,
+		releaseNotes: !isLoading && !hasError && releaseNotesVersion !== null,
+		reviewPrompt: !isLoading && !hasError && showReviewPrompt,
+		proTip: proTipRolled && !isLoading && !noLeaguesSelected && prefs.proTipsEnabled,
+	}, listShown);
 	const registeredGameIds = useMemo(() => new Set(registry.map(r => r.gameId)), [registry]);
 	const assignedLiveGames = useMemo(
 		() => liveGames.filter(g => registeredGameIds.has(g.id)).toSorted(sortGames),
@@ -477,14 +492,19 @@ const mainView = ({
 
 			<GameListHeader isLoading={isLoading} hasError={hasError} loadingMessage={loadingMessage} onRefresh={onRefresh} />
 
-			<NoticeReveal show={suggestionCount > 0} animate={listShown}>
+			<NoticeReveal show={hasSlot('suggestions')} animate={listShown}>
 				<SuggestBanner
 					count={suggestionCount}
 					onReview={onReviewSuggestions}
 					onDismiss={onDismissSuggestions}
 				/>
 			</NoticeReveal>
-			<NoticeReveal show={!isLoading && !hasError && showReviewPrompt && suggestionCount === 0} animate={listShown}>
+			<NoticeReveal show={hasSlot('releaseNotes')} animate={listShown}>
+				{releaseNotesVersion !== null && (
+					<ReleaseNotesBanner version={releaseNotesVersion} onDismiss={onDismissReleaseNotes} onReadNotes={onReadReleaseNotes} />
+				)}
+			</NoticeReveal>
+			<NoticeReveal show={hasSlot('reviewPrompt')} animate={listShown}>
 				<ReviewPromptBanner onDismiss={onDismissReviewPrompt} onLeaveReview={onLeaveReview} />
 			</NoticeReveal>
 
@@ -508,7 +528,7 @@ const mainView = ({
 				offseasonLine={offseasonLine}
 			/>
 
-			{!isLoading && !noLeaguesSelected && prefs.proTipsEnabled && <ProTip context='main' />}
+			{hasSlot('proTip') && <ProTip context='main' chance={1} />}
 			{shownSections.map(({ key, props }, index) => (
 				<Fragment key={key}>
 					{gameSection({

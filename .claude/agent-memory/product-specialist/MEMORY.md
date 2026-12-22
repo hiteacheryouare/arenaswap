@@ -1,2 +1,3 @@
 - [Settled default rulings](project_settled_default_rulings.md) — content-aware off, theme dark, flat list, keepFinal opt-in; Standby/Multiview can't default on
 - [City packs #262](project_city_packs_262.md) — TV-market membership, bundled table, Europe by metro, live linked, no college, both lists
+- [Popup banner slots](project_popup_banner_slots.md) — 2 optional slots: suggestions → release notes → review → pro tip; errors/status lines outside; no refill after ✕

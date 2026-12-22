@@ -1779,6 +1779,12 @@
 		"leaveReview": "去评价",
 		"dismiss": "忽略评价请求"
 	},
+	"releaseNotes": {
+		"title": "已更新至 ArenaSwap {version}",
+		"copy": "看看这个版本有什么新变化。",
+		"read": "阅读更新日志",
+		"dismiss": "忽略更新提示"
+	},
 	"cooldown": {
 		"label": "切换冷却",
 		"explainer": "两次自动切换之间最短的等待时间。",
