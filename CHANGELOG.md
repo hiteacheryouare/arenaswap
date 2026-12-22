@@ -15,6 +15,14 @@ Each game a fan gives a tab to counts toward both of its teams, and a team that 
 
 A game between a favorite and a team on the Rivals list now appears among the fan's rivalries, mixed into its league, where it can be named or unchecked; its page says why it's there. Those edits are stored under `auto:` plus the pair key in the same `off` and `names` maps the starters use, so they stay put if the teams come and go from the lists. The team picker for a new rivalry now shows each college school once under College, and Northeastern against Boston University joins the starters.
 
+## At most two optional banners above the games — 2026-12-22
+
+Tab suggestions, the release notes pointer, the review prompt and the pro tip now share two slots, in that order of precedence, and the rest wait for a later open without being marked seen; the load error and the Standby and held-switch lines always show. Slots lock once the list settles, so a banner closed with ✕ leaves its slot empty instead of pulling the next one in, and a new optional banner has to be added to `optionalBannerPrecedence` in `apps/extension/utils/bannerSlots.ts`.
+
+## The popup points at the release notes after an update — 2026-12-22
+
+After a minor or major update, the popup shows a banner that links to that version's release notes on the site, until the fan opens the notes or closes the banner; patch updates and fresh installs stay quiet. The last version seen lives in `releaseNotesSeenVersion` in local storage, and because 3.0 never wrote one, a missing value from someone who finished onboarding counts as an update. Closes #297.
+
 ## Rivalry games get a boost — 2026-12-21
 
 The Rivals tab now holds rivalries too: 121 researched starters that are on by default, up to 10 a fan adds, and any game between a favorite and a hated team, each with an editable name and an optional side to root for. A live rivalry gets a boost (default 8, 0 turns it off) that drops away as the margin grows, and a side the fan picks is scored as a favorite even at 0. Our sources give college baseball and softball their own school ids, so `packages/core/src/collegeSchools.json` (rebuilt by `npm run core:college-schools`) is what lets a college rivalry count in every sport. Closes #269.

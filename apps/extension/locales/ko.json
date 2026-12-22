@@ -1779,6 +1779,12 @@
 		"leaveReview": "리뷰 남기기",
 		"dismiss": "리뷰 요청 닫기"
 	},
+	"releaseNotes": {
+		"title": "ArenaSwap {version} 버전으로 업데이트됐어요",
+		"copy": "이번 버전에서 달라진 점을 확인해 보세요.",
+		"read": "릴리스 노트 읽기",
+		"dismiss": "업데이트 알림 닫기"
+	},
 	"cooldown": {
 		"label": "전환 쿨다운",
 		"explainer": "두 번의 자동 전환 사이에 기다리는 최소 시간이에요.",

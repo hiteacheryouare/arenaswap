@@ -209,6 +209,9 @@ const StatefulMainView = ({ games, prefs, favoriteTeamIds = new Set<string>() }:
 			onToggleEnabled={() => {}}
 			onDismissReviewPrompt={() => {}}
 			onLeaveReview={() => {}}
+			releaseNotesVersion={null}
+			onDismissReleaseNotes={() => {}}
+			onReadReleaseNotes={() => {}}
 			onToggleFavoriteTeam={() => {}}
 			onRegistryChange={() => {}}
 			formatTabLabel={() => 'Tab'}

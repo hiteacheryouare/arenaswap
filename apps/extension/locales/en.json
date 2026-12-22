@@ -1779,6 +1779,12 @@
 		"leaveReview": "Leave a review",
 		"dismiss": "Dismiss review request"
 	},
+	"releaseNotes": {
+		"title": "Updated to ArenaSwap {version}",
+		"copy": "See what changed in this version.",
+		"read": "Read the release notes",
+		"dismiss": "Dismiss update notice"
+	},
 	"cooldown": {
 		"label": "Switch cooldown",
 		"explainer": "The shortest wait between two automatic switches.",

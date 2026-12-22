@@ -1779,6 +1779,12 @@
 		"leaveReview": "レビューを書く",
 		"dismiss": "レビューリクエストを閉じる"
 	},
+	"releaseNotes": {
+		"title": "ArenaSwap {version}にアップデートしました",
+		"copy": "このバージョンでの変更点をチェックしましょう。",
+		"read": "リリースノートを読む",
+		"dismiss": "アップデートのお知らせを閉じる"
+	},
 	"cooldown": {
 		"label": "切り替えクールダウン",
 		"explainer": "2回の自動切り替えの間に空ける最短の待ち時間です。",

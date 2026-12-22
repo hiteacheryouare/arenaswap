@@ -81,6 +81,9 @@ const Harness = ({ games = slate, userPrefs = prefs }: { games?: Game[]; userPre
 				onToggleEnabled={() => {}}
 				onDismissReviewPrompt={() => {}}
 				onLeaveReview={() => {}}
+				releaseNotesVersion={null}
+				onDismissReleaseNotes={() => {}}
+				onReadReleaseNotes={() => {}}
 				onToggleFavoriteTeam={() => {}}
 				onRegistryChange={() => {}}
 				formatTabLabel={() => 'Tab'}

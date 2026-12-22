@@ -1779,6 +1779,12 @@
 		"leaveReview": "Mag-iwan ng review",
 		"dismiss": "I-dismiss ang Request ng Review"
 	},
+	"releaseNotes": {
+		"title": "Na-update sa ArenaSwap {version}",
+		"copy": "Tingnan kung ano ang nagbago sa bersyong ito.",
+		"read": "Basahin ang mga release note",
+		"dismiss": "I-dismiss ang Abiso sa Update"
+	},
 	"cooldown": {
 		"label": "Cooldown ng Paglipat",
 		"explainer": "Pinakamaikling paghihintay sa pagitan ng dalawang awtomatikong paglipat.",

@@ -1779,6 +1779,12 @@
 		"leaveReview": "Lascia una recensione",
 		"dismiss": "Ignora richiesta di recensione"
 	},
+	"releaseNotes": {
+		"title": "Aggiornato a ArenaSwap {version}",
+		"copy": "Scopri cosa è cambiato in questa versione.",
+		"read": "Leggi le note di rilascio",
+		"dismiss": "Ignora avviso di aggiornamento"
+	},
 	"cooldown": {
 		"label": "Tempo di attesa tra i cambi",
 		"explainer": "L'attesa minima tra due cambi automatici.",
