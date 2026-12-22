@@ -20,6 +20,7 @@ import { loadConferenceDirectory } from '../utils/collegeConferences';
 import { bossCommandName, bossHushedKey, createBossMode } from '../utils/bossMode';
 import { createMultiview, isMultiviewBuild, leftMultiviewPage, multiviewFrameScriptId, multiviewFrameScriptPath, multiviewPagePath, multiviewPermissions, multiviewStateKey } from '../utils/multiview';
 import type { multiviewOutcome } from '../utils/multiview';
+import { createFrameCookies } from '../utils/multiviewCookies';
 import { loadStoredUserPreferences, persistStoredUserPreferences } from '../utils/prefsStorage';
 import { loadFantasyRoster } from '../utils/fantasyRosterStorage';
 import { activeProfileSyncKey, followSyncedProfile } from '../utils/profiles';
@@ -706,6 +707,22 @@ export default defineBackground(() => {
 		return true;
 	};
 
+	let watchingCookies = false;
+	const frameCookies = createFrameCookies({
+		readCookies: site => browser.cookies.getAll({ domain: site }),
+		sessionRuleIds: async () => (await browser.declarativeNetRequest.getSessionRules()).map(rule => rule.id),
+		updateSessionRules: options => browser.declarativeNetRequest.updateSessionRules(options),
+	});
+	// Quirk: frames nested inside a box never get a site's SameSite=Lax login cookies, so a sign-in check
+	// run in one (Xfinity's) lands on a sign-in page unless the Multiview tab sends them itself.
+	const shareFrameCookies = async (tabId: number, urls: string[]) => {
+		if (!watchingCookies) {
+			browser.cookies.onChanged.addListener(({ cookie }) => frameCookies.cookieChanged(cookie.domain));
+			watchingCookies = true;
+		}
+		return frameCookies.share(tabId, urls);
+	};
+
 	const multiview = createMultiview({
 		createTab: async ({ url, windowId, index }) => (
 			await browser.tabs.create({ url: browser.runtime.getURL(url as '/multiview.html'), active: false, windowId, index })
@@ -747,12 +764,15 @@ export default defineBackground(() => {
 		},
 		forbidFrames: async tabId => {
 			await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [tabId] });
+			await frameCookies.stop().catch(() => {});
 			await browser.scripting.unregisterContentScripts({ ids: [multiviewFrameScriptId] }).catch(() => {});
 		},
 		broadcast: lineup => {
 			const tabId = multiview.tabId();
 			if (tabId === null) return;
-			browser.runtime.sendMessage({ type: 'MULTIVIEW_UPDATED', tabId, ...lineup } satisfies ExtensionMessage).catch(() => {});
+			shareFrameCookies(tabId, lineup.boxes.map(box => box.url))
+				.catch(err => logWarn('Failed to share sign-in cookies with the Multiview tab.', err))
+				.finally(() => browser.runtime.sendMessage({ type: 'MULTIVIEW_UPDATED', tabId, ...lineup } satisfies ExtensionMessage).catch(() => {}));
 		},
 		reveal: async (tabId, lineup) => {
 			if (!await landOnTab(tabId)) return false;
