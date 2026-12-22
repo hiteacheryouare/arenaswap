@@ -83,7 +83,7 @@ const startWorker = async (games: Game[], prefs: Partial<UserPreferences>) => {
 	});
 	tabsMove = jest.fn().mockResolvedValue(undefined);
 	sessionRules = jest.fn().mockResolvedValue(undefined);
-	cookiesGetAll = jest.fn().mockResolvedValue([{ name: 'session', value: 'signed-in', domain: 'stream.example', hostOnly: true, path: '/', sameSite: 'lax' }]);
+	cookiesGetAll = jest.fn().mockResolvedValue([{ name: 'session', value: 'signed-in', domain: 'stream.example', hostOnly: true, path: '/' }]);
 	registerScripts = jest.fn().mockResolvedValue(undefined);
 	permissionsContains = jest.fn().mockResolvedValue(true);
 	notificationsCreate = jest.fn().mockResolvedValue(undefined);
@@ -232,7 +232,7 @@ describe('Multiview in the background', () => {
 		expect(cookiesGetAll).toHaveBeenCalledWith({ domain: 'stream.example' });
 		expect(sessionRules).toHaveBeenCalledWith(expect.objectContaining({
 			addRules: [expect.objectContaining({
-				action: expect.objectContaining({ requestHeaders: [{ header: 'cookie', operation: 'append', value: 'session=signed-in' }] }),
+				action: expect.objectContaining({ requestHeaders: [{ header: 'cookie', operation: 'set', value: 'session=signed-in' }] }),
 				condition: { tabIds: [multiviewTabId], resourceTypes: ['sub_frame'], urlFilter: '|https://stream.example/' },
 			})],
 		}));

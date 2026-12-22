@@ -9,7 +9,6 @@ const cookie = (name: string, domain: string, extra: Partial<frameCookie> = {}):
 	domain,
 	hostOnly: !domain.startsWith('.'),
 	path: '/',
-	sameSite: 'lax',
 	...extra,
 });
 
@@ -42,26 +41,23 @@ describe('siteOf', () => {
 });
 
 describe('planFrameCookieRules', () => {
-	test('adds each sign-in host\'s own cookies on top of the ones every host on the site gets', () => {
+	test('sends each sign-in host exactly the cookies a normal tab would, in place of the browser\'s', () => {
+		const rules = planFrameCookieRules({ tabId: multiviewTabId, boxHosts: ['www.xfinity.com'], cookies: xfinityJar });
+
+		expect(rules.flatMap(rule => rule.action.requestHeaders ?? []).map(header => header.operation)).toEqual(rules.map(() => 'set'));
+		expect(headerFor(rules, '|https://login.xfinity.com/')).toBe('bm_sz=bm_sz-value; SESSION=SESSION-value; kndctr=kndctr-value');
+		expect(headerFor(rules, '|https://oauth.xfinity.com/')).toBe('bm_sz=bm_sz-value; oauth_session=oauth_session-value');
+		expect(headerFor(rules, '|https://www.xfinity.com/')).toBe('bm_sz=bm_sz-value; watch_state=watch_state-value');
+	});
+
+	test('falls back to the site-wide cookies for any other https subdomain, below the exact hosts', () => {
 		const rules = planFrameCookieRules({ tabId: multiviewTabId, boxHosts: ['www.xfinity.com'], cookies: xfinityJar });
 		const siteWide = rules.find(rule => rule.condition.requestDomains);
+		const exact = rules.find(rule => rule.condition.urlFilter?.startsWith('|https://www.'));
 
 		expect(siteWide?.condition).toMatchObject({ urlFilter: '|https://', requestDomains: ['xfinity.com'] });
 		expect(siteWide?.action.requestHeaders?.[0]?.value).toBe('bm_sz=bm_sz-value');
-		expect(headerFor(rules, '|https://login.xfinity.com/')).toBe('SESSION=SESSION-value; kndctr=kndctr-value');
-		expect(headerFor(rules, '|https://oauth.xfinity.com/')).toBe('oauth_session=oauth_session-value');
-		expect(headerFor(rules, '|https://www.xfinity.com/')).toBe('watch_state=watch_state-value');
-	});
-
-	test('appends to the browser\'s own Cookie header and leaves out the cookies it already sends', () => {
-		const rules = planFrameCookieRules({
-			tabId: multiviewTabId,
-			boxHosts: ['www.xfinity.com'],
-			cookies: [...xfinityJar, cookie('partitionable', 'oauth.xfinity.com', { sameSite: 'no_restriction' })],
-		});
-
-		expect(rules.flatMap(rule => rule.action.requestHeaders ?? []).map(header => header.operation)).toEqual(rules.map(() => 'append'));
-		expect(rules.flatMap(rule => rule.action.requestHeaders ?? []).map(header => header.value).join()).not.toMatch(/partitionable/);
+		expect(siteWide!.priority).toBeLessThan(exact!.priority!);
 	});
 
 	test('only touches frame requests inside the Multiview tab, with ids clear of the per-tab frame rule', () => {
