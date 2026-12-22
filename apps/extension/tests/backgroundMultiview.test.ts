@@ -44,6 +44,7 @@ let tabsCreate: jest.Mock;
 let tabsRemove: jest.Mock;
 let tabsMove: jest.Mock;
 let sessionRules: jest.Mock;
+let cookiesGetAll: jest.Mock;
 let registerScripts: jest.Mock;
 let permissionsContains: jest.Mock;
 let openTabIds: number[] = [];
@@ -82,6 +83,7 @@ const startWorker = async (games: Game[], prefs: Partial<UserPreferences>) => {
 	});
 	tabsMove = jest.fn().mockResolvedValue(undefined);
 	sessionRules = jest.fn().mockResolvedValue(undefined);
+	cookiesGetAll = jest.fn().mockResolvedValue([{ name: 'session', value: 'signed-in', domain: 'stream.example', hostOnly: true, path: '/' }]);
 	registerScripts = jest.fn().mockResolvedValue(undefined);
 	permissionsContains = jest.fn().mockResolvedValue(true);
 	notificationsCreate = jest.fn().mockResolvedValue(undefined);
@@ -105,7 +107,8 @@ const startWorker = async (games: Game[], prefs: Partial<UserPreferences>) => {
 			onMessage: { addListener: (h: typeof onMessageHandler) => { onMessageHandler = h; } },
 		},
 		permissions: { contains: permissionsContains },
-		declarativeNetRequest: { updateSessionRules: sessionRules },
+		declarativeNetRequest: { updateSessionRules: sessionRules, getSessionRules: jest.fn().mockResolvedValue([]) },
+		cookies: { getAll: cookiesGetAll, onChanged: { addListener: () => {} } },
 		scripting: {
 			getRegisteredContentScripts: jest.fn().mockResolvedValue([]),
 			registerContentScripts: registerScripts,
@@ -220,6 +223,23 @@ describe('Multiview in the background', () => {
 		expect(activations()).toEqual([2]);
 		expect(tabsRemove).toHaveBeenCalledWith(multiviewTabId);
 		expect(sessionRules).toHaveBeenLastCalledWith({ removeRuleIds: [multiviewTabId] });
+	});
+
+	test('hands the boxed site\'s sign-in cookies to frames inside the Multiview tab before the page hears the lineup', async () => {
+		await startWorker([thriller('g2'), thriller('g3')], multiviewPrefs);
+		await poll();
+
+		expect(cookiesGetAll).toHaveBeenCalledWith({ domain: 'stream.example' });
+		expect(sessionRules).toHaveBeenCalledWith(expect.objectContaining({
+			addRules: [expect.objectContaining({
+				action: expect.objectContaining({ requestHeaders: [{ header: 'cookie', operation: 'set', value: 'session=signed-in' }] }),
+				condition: { tabIds: [multiviewTabId], resourceTypes: ['sub_frame'], urlFilter: '|https://stream.example/' },
+			})],
+		}));
+		const sendRuntime = (globalThis as unknown as { browser: { runtime: { sendMessage: jest.Mock } } }).browser.runtime.sendMessage;
+		const shared = sessionRules.mock.calls.findIndex(([options]) => (options as { addRules?: { action: { requestHeaders?: unknown } }[] }).addRules?.some(rule => rule.action.requestHeaders));
+		const told = sendRuntime.mock.calls.findIndex(([msg]) => (msg as { type: string }).type === 'MULTIVIEW_UPDATED');
+		expect(sendRuntime.mock.invocationCallOrder[told]).toBeGreaterThan(sessionRules.mock.invocationCallOrder[shared]!);
 	});
 
 	test('switches between game tabs as usual while Multiview stays shut', async () => {

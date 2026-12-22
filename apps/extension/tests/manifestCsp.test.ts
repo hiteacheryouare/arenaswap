@@ -32,13 +32,14 @@ describe('Multiview permissions', () => {
 		const manifest = manifestFor('firefox');
 		expect(manifest.permissions).not.toContain('declarativeNetRequestWithHostAccess');
 		expect(manifest.permissions).not.toContain('scripting');
+		expect(manifest.permissions).not.toContain('cookies');
 		expect(manifest.optional_host_permissions).toBeUndefined();
 		expect(manifest.optional_permissions).toBeUndefined();
 	});
 
 	test.each(['chrome', 'edge'])('asks %s for every site only as an optional permission', browser => {
 		const manifest = manifestFor(browser);
-		expect(manifest.permissions).toEqual(expect.arrayContaining(['declarativeNetRequestWithHostAccess', 'scripting']));
+		expect(manifest.permissions).toEqual(expect.arrayContaining(['declarativeNetRequestWithHostAccess', 'scripting', 'cookies']));
 		expect(manifest.optional_host_permissions).toEqual(['<all_urls>']);
 		expect(manifest.optional_permissions).toEqual(['webNavigation']);
 		expect(manifest.host_permissions).not.toContain('<all_urls>');
