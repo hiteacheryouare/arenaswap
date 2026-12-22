@@ -111,10 +111,27 @@ export const createFavoriteTeamKey = (leagueId: LeagueId, teamId: string): strin
 	`${leagueId}:${teamId.trim()}`
 );
 
+const europeanClubLeagues: readonly LeagueId[] = ['epl', 'laliga', 'bundesliga', 'seriea', 'ucl', 'uel'];
+
+export const teamKeysFor = (leagueId: LeagueId, teamId: string): string[] => (
+	europeanClubLeagues.includes(leagueId)
+		? europeanClubLeagues.map(id => createFavoriteTeamKey(id, teamId))
+		: [createFavoriteTeamKey(leagueId, teamId)]
+);
+
+export const isTeamListed = (keys: ReadonlySet<string>, leagueId: LeagueId, teamId: string): boolean => (
+	teamKeysFor(leagueId, teamId).some(key => keys.has(key))
+);
+
+export const withoutTeamKeys = (keys: readonly string[], leagueId: LeagueId, teamId: string): string[] => {
+	const teamKeys = teamKeysFor(leagueId, teamId);
+	return keys.filter(key => !teamKeys.includes(key));
+};
+
 export const isFavoriteTeamGame = (
 	game: Pick<Game, 'league' | 'homeTeam' | 'awayTeam'>,
-	favoriteTeamIds: Set<string>,
+	favoriteTeamIds: ReadonlySet<string>,
 ): boolean => (
-	favoriteTeamIds.has(createFavoriteTeamKey(game.league, game.homeTeam.id))
-	|| favoriteTeamIds.has(createFavoriteTeamKey(game.league, game.awayTeam.id))
+	isTeamListed(favoriteTeamIds, game.league, game.homeTeam.id)
+	|| isTeamListed(favoriteTeamIds, game.league, game.awayTeam.id)
 );

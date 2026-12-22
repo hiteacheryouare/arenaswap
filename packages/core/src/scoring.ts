@@ -1,6 +1,6 @@
 import { scoreGame, signalPoints, boostPoints, getTimelineProgress, resolveLeagueConfig, resolveSportConfig, sportTypeConfigMap } from 'powerscore';
 import type { Game as ScoringGame, PowerScore, PowerScoreResult, ScoreOptions, ScoringContext, ScoreSnapshot, Side, WinProbabilityReading } from 'powerscore';
-import { createFavoriteTeamKey } from './constants';
+import { isTeamListed } from './constants';
 import { getHistoryWindowMsForGame, recentSnapshots } from './snapshotHistory';
 import { resolveModeForGame } from './scoringMode';
 import type { Game, LiveScore, Team, UserPreferences } from './types';
@@ -90,13 +90,14 @@ export const nextClockStall = (game: Game, previous: ClockStallEntry | undefined
 };
 
 export const getFavoriteTeamCount = (game: Game, favoriteTeamIds: ReadonlySet<string>): number => (
-	(favoriteTeamIds.has(createFavoriteTeamKey(game.league, game.homeTeam.id)) ? 1 : 0)
-	+ (favoriteTeamIds.has(createFavoriteTeamKey(game.league, game.awayTeam.id)) ? 1 : 0)
+	(isTeamListed(favoriteTeamIds, game.league, game.homeTeam.id) ? 1 : 0)
+	+ (isTeamListed(favoriteTeamIds, game.league, game.awayTeam.id) ? 1 : 0)
 );
 
-export const rivalSidesOf = (game: Game, rivalTeamIds: readonly string[]): Side[] => (
-	(['home', 'away'] as const).filter(side => rivalTeamIds.includes(createFavoriteTeamKey(game.league, (side === 'home' ? game.homeTeam : game.awayTeam).id)))
-);
+export const rivalSidesOf = (game: Game, rivalTeamIds: readonly string[]): Side[] => {
+	const rivals = new Set(rivalTeamIds);
+	return (['home', 'away'] as const).filter(side => isTeamListed(rivals, game.league, (side === 'home' ? game.homeTeam : game.awayTeam).id));
+};
 
 export interface LiveScoringInput {
 	game: Game;

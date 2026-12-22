@@ -1,6 +1,6 @@
 {
 	"name": "@arenaswap/powerscore-tools",
-	"version": "3.0.0",
+	"version": "3.0.1",
 	"description": "PowerScore calibration harness: slate recorder, replay, distribution simulator and live validator",
 	"private": true,
 	"exports": {

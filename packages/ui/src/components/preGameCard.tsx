@@ -1,4 +1,4 @@
-import { createFavoriteTeamKey, isHomeFirst } from '@arenaswap/core/constants';
+import { isHomeFirst, isTeamListed } from '@arenaswap/core/constants';
 import type { GameCardDisplayProps } from './gameCardTypes';
 import GameMorph from './gameMorph';
 import { CardStatusRow, ConferenceMark, GameMeta, SeasonLabel, TeamColumn, CardDetailsButton, buildCardShellProps, buildGameCardSurface, formatStartDateTime, formatStartTime } from './gameCardShared';
@@ -12,10 +12,8 @@ const preGameCard = ({ game, favoriteTeamIds, onToggleFavoriteTeam, onOpenGameDe
 	useSwitchCrest(game?.awayTeam ?? {}, game?.homeTeam ?? {});
 	if (!game) return null;
 
-	const awayFavoriteTeamKey = createFavoriteTeamKey(game.league, game.awayTeam.id);
-	const homeFavoriteTeamKey = createFavoriteTeamKey(game.league, game.homeTeam.id);
-	const awayFavorited = favoriteTeamIds.has(awayFavoriteTeamKey);
-	const homeFavorited = favoriteTeamIds.has(homeFavoriteTeamKey);
+	const awayFavorited = isTeamListed(favoriteTeamIds, game.league, game.awayTeam.id);
+	const homeFavorited = isTeamListed(favoriteTeamIds, game.league, game.homeTeam.id);
 	const isDelayed = game.delayed === true;
 	const shellProps = buildCardShellProps(game, t, onOpenGameDetail, interactive);
 	const surface = buildGameCardSurface(game, isDelayed);

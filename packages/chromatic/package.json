@@ -1,6 +1,6 @@
 {
 	"name": "@arenaswap/chromatic",
-	"version": "3.0.0",
+	"version": "3.0.1",
 	"description": "ArenaSwap colour science — contrast and colour difference, team colour pairing, and reading colours off crest pixels",
 	"private": true,
 	"exports": {

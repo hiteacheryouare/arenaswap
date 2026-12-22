@@ -8,7 +8,7 @@ import { copyrightLine } from '../../packages/core/src/copyright';
 // Quirk: Multiview strips the headers that stop a site being framed, inside its own tab. AMO's policy
 // forbids relaxing them at all, so the Firefox build has no Multiview.
 const multiviewPermissions = (browser: string): string[] => (
-	browser === 'firefox' ? [] : ['declarativeNetRequestWithHostAccess', 'scripting']
+	browser === 'firefox' ? [] : ['declarativeNetRequestWithHostAccess', 'scripting', 'cookies']
 );
 
 const buildStamp = createBuildStamp();

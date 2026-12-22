@@ -1,6 +1,6 @@
 {
 	"name": "@arenaswap/film",
-	"version": "3.0.0",
+	"version": "3.0.1",
 	"description": "ArenaSwap's ad films, rendered frame by frame from the shipped popup and a real Saturday night",
 	"private": true,
 	"scripts": {

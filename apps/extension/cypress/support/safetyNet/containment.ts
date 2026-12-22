@@ -27,7 +27,6 @@ interface span {
 }
 
 const defaultTolerancePx = 0.5;
-const phantomOverflowPx = 2;
 
 const isElement = (node: Node): node is Element => node.nodeType === Node.ELEMENT_NODE;
 const styleOf = (element: Element) => element.ownerDocument.defaultView!.getComputedStyle(element);
@@ -81,11 +80,6 @@ const paddingSpan = (element: Element): span => {
 	return { left, right: left + element.clientWidth };
 };
 
-const overhangsSideways = (root: Element, bound: span, tolerancePx: number) => Array.from(root.querySelectorAll('*')).some(element => {
-	const box = element.getBoundingClientRect();
-	return box.width > 0 && (box.right - bound.right > tolerancePx || bound.left - box.left > tolerancePx);
-});
-
 const contentSpan = (element: Element): span => {
 	const outer = paddingSpan(element);
 	const style = styleOf(element);
@@ -97,6 +91,14 @@ const rectsOf = (node: Node): DOMRect[] => {
 	const range = node.ownerDocument!.createRange();
 	range.selectNodeContents(node);
 	return Array.from(range.getClientRects());
+};
+
+const overhangsSideways = (root: Element, bound: span, tolerancePx: number) => {
+	const walker = root.ownerDocument.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+	for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+		if (rectsOf(node).some(box => box.width > 0 && (box.right - bound.right > tolerancePx || bound.left - box.left > tolerancePx))) return true;
+	}
+	return false;
 };
 
 // Quirk: An ellipsis only ever cuts inline content. Inside a flex or grid container the children are
@@ -125,8 +127,9 @@ export const findContainmentViolations = (root: Element, options: containmentOpt
 	const rootSpan = paddingSpan(root);
 	const rootName = `the surface root ${describeElement(root)}`;
 
-	const sidewaysOverflow = root.scrollWidth - root.clientWidth;
-	if (sidewaysOverflow > phantomOverflowPx || (sidewaysOverflow > 0 && overhangsSideways(root, rootSpan, tolerancePx))) {
+	// Quirk: Chrome on Linux sometimes reports a root up to 14px wider than anything inside it after a long
+	// address is typed into a field, so a wider root only counts when an element or some text sticks out.
+	if (root.scrollWidth > root.clientWidth && overhangsSideways(root, rootSpan, tolerancePx)) {
 		violations.push({
 			rule: 'rootScrollsSideways',
 			node: root,

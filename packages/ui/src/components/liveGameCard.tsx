@@ -1,5 +1,5 @@
 import {
-	createFavoriteTeamKey,
+	isTeamListed,
 	isHomeFirst,
 	leagueConfigMap,
 	scoreMaxTotal,
@@ -30,10 +30,8 @@ const liveGameCard = ({ game, excitementResult, favoriteTeamIds, onToggleFavorit
 	const sportTypeConfig = sportTypeConfigMap[game.sportType];
 	const isInningSport = leagueConfigMap[game.league]?.periodFormat === 'innings';
 	const hasClock = sportTypeConfig.clockBased;
-	const awayFavoriteTeamKey = createFavoriteTeamKey(game.league, game.awayTeam.id);
-	const homeFavoriteTeamKey = createFavoriteTeamKey(game.league, game.homeTeam.id);
-	const awayFavorited = favoriteTeamIds.has(awayFavoriteTeamKey);
-	const homeFavorited = favoriteTeamIds.has(homeFavoriteTeamKey);
+	const awayFavorited = isTeamListed(favoriteTeamIds, game.league, game.awayTeam.id);
+	const homeFavorited = isTeamListed(favoriteTeamIds, game.league, game.homeTeam.id);
 	const homeFirst = isHomeFirst(game);
 	const [leftTeam, rightTeam] = homeFirst ? [game.homeTeam, game.awayTeam] : [game.awayTeam, game.homeTeam];
 	const shootout = leftTeam.shootoutScore !== undefined && rightTeam.shootoutScore !== undefined

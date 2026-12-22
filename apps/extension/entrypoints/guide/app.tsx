@@ -1,5 +1,5 @@
 import { i18n } from '#i18n';
-import { createDefaultUserPreferences, createFavoriteTeamKey, isFavoriteTeamGame, normalizeUserPreferences } from '@arenaswap/core/constants';
+import { createDefaultUserPreferences, isFavoriteTeamGame, normalizeUserPreferences } from '@arenaswap/core/constants';
 import type { BackgroundState, ExtensionMessage, Game, GuideSlate, LeagueId, LeagueLogoMap, PowerScoreSnapshot, ScoreSnapshot, TeamMonoLogoMap, UserPreferences } from '@arenaswap/core/types';
 import { TranslationContext } from '@arenaswap/ui/src/components/i18nContext';
 import ToggleSwitch from '@arenaswap/ui/src/components/toggleSwitch';
@@ -18,6 +18,7 @@ import { getRandomLoadingMessage } from '../../utils/loadingMessages';
 import useFavoriteScoreConfetti from '../popup/useFavoriteScoreConfetti';
 import { guideConfettiStage } from './guideConfettiStage';
 import { loadStoredUserPreferences, saveUserPrefs } from '../../utils/prefsStorage';
+import { withFavoriteTeamToggled } from '../../utils/prefsUpdates';
 import { fullLogoSrc, useTheme } from '../../utils/theme';
 import { bandLabel } from './guideFormat';
 import GuideGrid from './guideGrid';
@@ -161,11 +162,7 @@ const App = () => {
 	});
 
 	const toggleFavoriteTeam = (leagueId: LeagueId, teamId: string) => {
-		const favoriteTeamKey = createFavoriteTeamKey(leagueId, teamId);
-		const current = new Set(prefsRef.current.favoriteTeamIds);
-		if (current.has(favoriteTeamKey)) current.delete(favoriteTeamKey);
-		else current.add(favoriteTeamKey);
-		const next = normalizeUserPreferences({ ...prefsRef.current, favoriteTeamIds: [...current] });
+		const next = normalizeUserPreferences(withFavoriteTeamToggled(prefsRef.current, leagueId, teamId));
 		prefsRef.current = next;
 		setPrefs(next);
 		void saveUserPrefs(next).catch(() => {});

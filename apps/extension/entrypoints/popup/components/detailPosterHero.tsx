@@ -1,5 +1,5 @@
 import { i18n } from '#i18n';
-import { createFavoriteTeamKey, isHomeFirst } from '@arenaswap/core/constants';
+import { isHomeFirst, isTeamListed } from '@arenaswap/core/constants';
 import type { Game, LeagueId, Team } from '@arenaswap/core/types';
 import { SeasonLabel } from '@arenaswap/ui/src/components/gameCardShared';
 import GameMorph from '@arenaswap/ui/src/components/gameMorph';
@@ -67,8 +67,8 @@ const PosterTeam = ({
 );
 
 const detailPosterHero = ({ game, seriesInfo, records, statusText, heroStyle, awayColor, homeColor, favoriteTeamIds, onToggleFavoriteTeam, morphGameId }: detailPosterHeroProps) => {
-	const awayFavorited = favoriteTeamIds.has(createFavoriteTeamKey(game.league, game.awayTeam.id));
-	const homeFavorited = favoriteTeamIds.has(createFavoriteTeamKey(game.league, game.homeTeam.id));
+	const awayFavorited = isTeamListed(favoriteTeamIds, game.league, game.awayTeam.id);
+	const homeFavorited = isTeamListed(favoriteTeamIds, game.league, game.homeTeam.id);
 
 	const awayPoster = <PosterTeam side='away' morphGameId={morphGameId} team={game.awayTeam} color={awayColor} record={records.away} leagueId={game.league} isFavorited={awayFavorited} onToggleFavoriteTeam={onToggleFavoriteTeam} />;
 	const homePoster = <PosterTeam side='home' morphGameId={morphGameId} team={game.homeTeam} color={homeColor} record={records.home} leagueId={game.league} isFavorited={homeFavorited} onToggleFavoriteTeam={onToggleFavoriteTeam} />;
