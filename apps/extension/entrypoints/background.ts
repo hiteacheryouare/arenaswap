@@ -771,8 +771,8 @@ export default defineBackground(() => {
 				.catch(() => browser.scripting.registerContentScripts([frameScript]));
 		},
 		forbidFrames: async tabId => {
-			await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [tabId] });
 			await frameCookies.stop().catch(() => {});
+			await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [tabId] });
 			await browser.scripting.unregisterContentScripts({ ids: [multiviewFrameScriptId] }).catch(() => {});
 		},
 		broadcast: lineup => {

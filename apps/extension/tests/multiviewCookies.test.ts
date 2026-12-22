@@ -9,6 +9,7 @@ const cookie = (name: string, domain: string, extra: Partial<frameCookie> = {}):
 	domain,
 	hostOnly: !domain.startsWith('.'),
 	path: '/',
+	sameSite: 'lax',
 	...extra,
 });
 
@@ -31,28 +32,36 @@ describe('siteOf', () => {
 		['tv.youtube.com', 'youtube.com'],
 		['xfinity.com', 'xfinity.com'],
 		['www.bbc.co.uk', 'bbc.co.uk'],
+		['play.foxtel.com.au', 'foxtel.com.au'],
+		['www.zdf.de', 'zdf.de'],
+		['www.nba.tv', 'nba.tv'],
+		['www.sky.it', 'sky.it'],
 	])('%s belongs to %s', (host, site) => {
 		expect(siteOf(host)).toBe(site);
 	});
 });
 
 describe('planFrameCookieRules', () => {
-	test('sends each sign-in host exactly the cookies a normal tab would', () => {
-		const rules = planFrameCookieRules({ tabId: multiviewTabId, boxHosts: ['www.xfinity.com'], cookies: xfinityJar });
-
-		expect(headerFor(rules, '|https://login.xfinity.com/')).toBe('bm_sz=bm_sz-value; SESSION=SESSION-value; kndctr=kndctr-value');
-		expect(headerFor(rules, '|https://oauth.xfinity.com/')).toBe('bm_sz=bm_sz-value; oauth_session=oauth_session-value');
-		expect(headerFor(rules, '|https://www.xfinity.com/')).toBe('bm_sz=bm_sz-value; watch_state=watch_state-value');
-	});
-
-	test('falls back to the site-wide cookies for any other subdomain, below the exact hosts', () => {
+	test('adds each sign-in host\'s own cookies on top of the ones every host on the site gets', () => {
 		const rules = planFrameCookieRules({ tabId: multiviewTabId, boxHosts: ['www.xfinity.com'], cookies: xfinityJar });
 		const siteWide = rules.find(rule => rule.condition.requestDomains);
-		const exact = rules.find(rule => rule.condition.urlFilter);
 
-		expect(siteWide?.condition.requestDomains).toEqual(['xfinity.com']);
+		expect(siteWide?.condition).toMatchObject({ urlFilter: '|https://', requestDomains: ['xfinity.com'] });
 		expect(siteWide?.action.requestHeaders?.[0]?.value).toBe('bm_sz=bm_sz-value');
-		expect(siteWide!.priority).toBeLessThan(exact!.priority!);
+		expect(headerFor(rules, '|https://login.xfinity.com/')).toBe('SESSION=SESSION-value; kndctr=kndctr-value');
+		expect(headerFor(rules, '|https://oauth.xfinity.com/')).toBe('oauth_session=oauth_session-value');
+		expect(headerFor(rules, '|https://www.xfinity.com/')).toBe('watch_state=watch_state-value');
+	});
+
+	test('appends to the browser\'s own Cookie header and leaves out the cookies it already sends', () => {
+		const rules = planFrameCookieRules({
+			tabId: multiviewTabId,
+			boxHosts: ['www.xfinity.com'],
+			cookies: [...xfinityJar, cookie('partitionable', 'oauth.xfinity.com', { sameSite: 'no_restriction' })],
+		});
+
+		expect(rules.flatMap(rule => rule.action.requestHeaders ?? []).map(header => header.operation)).toEqual(rules.map(() => 'append'));
+		expect(rules.flatMap(rule => rule.action.requestHeaders ?? []).map(header => header.value).join()).not.toMatch(/partitionable/);
 	});
 
 	test('only touches frame requests inside the Multiview tab, with ids clear of the per-tab frame rule', () => {
@@ -65,7 +74,7 @@ describe('planFrameCookieRules', () => {
 		expect(new Set(rules.map(rule => rule.id)).size).toBe(rules.length);
 	});
 
-	test('sends a deeper path first, the way the browser orders them', () => {
+	test('lists a cookie set for a deeper path first, the way the browser orders them', () => {
 		const rules = planFrameCookieRules({
 			tabId: multiviewTabId,
 			boxHosts: ['oauth.xfinity.com'],
@@ -148,6 +157,16 @@ describe('createFrameCookies', () => {
 		await jest.advanceTimersByTimeAsync(1_000);
 
 		expect(deps.readCookies.mock.calls).toEqual([['xfinity.com']]);
+	});
+
+	test('leaves no rules behind when Multiview stops while a lineup is still being shared', async () => {
+		const deps = createDeps();
+		const frameCookies = createFrameCookies(deps);
+		const sharing = frameCookies.share(multiviewTabId, ['https://www.xfinity.com/stream/live/a']);
+		const stopping = frameCookies.stop();
+		await Promise.all([sharing, stopping]);
+
+		expect(deps.ruleIds()).toEqual([multiviewTabId]);
 	});
 
 	test('stops refreshing once Multiview is gone', async () => {
