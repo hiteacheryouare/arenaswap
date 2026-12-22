@@ -2,3 +2,4 @@
 - [Bracket view #287](project_bracket_view_mockup.md) — Ryan's rulings on the round window, hero button, regions; mockup + code paths
 - [PNG mockup pipeline](reference_png_mockup_pipeline.md) — SSR real components → headless-shell PNGs at 320x560 both themes; --dump-dom probe to measure
 - [Rivalries UI #269](project_rivalries_ui_269.md) — Ryan ruled 2026-12-21: layout B, side dropdown, 4 approved pieces, facts-only copy
+- [Popup banner slots](project_popup_banner_slots.md) — 2 optional slots: suggestions → release notes → review → pro tip; errors/status lines outside; no refill after ✕
