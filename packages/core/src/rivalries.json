@@ -27,6 +27,7 @@
 		{"id": "miamiFloridaState", "league": "college", "teams": ["2390", "52"]},
 		{"id": "michiganMichiganState", "league": "college", "teams": ["130", "127"]},
 		{"id": "minnesotaNorthDakota", "league": "college", "teams": ["135", "155"]},
+		{"id": "northeasternBostonUniversity", "league": "college", "teams": ["111", "104"]},
 		{"id": "notreDameUsc", "league": "college", "teams": ["87", "30"]},
 		{"id": "oldOakenBucket", "league": "college", "teams": ["84", "2509"], "name": "Old Oaken Bucket"},
 		{"id": "palmettoBowl", "league": "college", "teams": ["228", "2579"], "name": "Palmetto Bowl"},

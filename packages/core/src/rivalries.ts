@@ -41,6 +41,7 @@ export const rivalryNameLimit = 32;
 export const syncItemByteLimit = 8192;
 export const favoriteVsRivalId = 'favoriteVsRival';
 export const customRivalryIdPrefix = 'custom:';
+export const automaticRivalryIdPrefix = 'auto:';
 
 const storedIdLimit = 64;
 
@@ -67,6 +68,8 @@ export const starterTeamKey = (starter: Pick<StarterRivalry, 'league'>, teamId: 
 export const starterRivalryPairKey = (starter: StarterRivalry): string => (
 	rivalryPairKey(starterTeamKey(starter, starter.teams[0]), starterTeamKey(starter, starter.teams[1]))
 );
+
+export const automaticRivalryId = (pair: string): string => `${automaticRivalryIdPrefix}${pair}`;
 
 export const customTeamKey = (teamKey: string): string | undefined => {
 	const parsed = parseFavoriteTeamKey(teamKey);
@@ -164,6 +167,7 @@ interface IndexedRivalry {
 export interface RivalryIndex {
 	pairs: ReadonlyMap<string, IndexedRivalry>;
 	switchedOff: ReadonlySet<string>;
+	automaticNames: ReadonlyMap<string, string>;
 	favorites: ReadonlySet<string>;
 	hated: ReadonlySet<string>;
 }
@@ -194,8 +198,13 @@ export const compileRivalryIndex = (stored: StoredRivalries, prefs: Pick<UserPre
 		}
 		pairs.set(customRivalryPairKey(custom), indexed(`${customRivalryIdPrefix}${index}`, custom.name, custom.side ? customTeamKey(custom.side) : undefined));
 	});
+	const automaticNames = new Map<string, string>();
+	for (const id of stored.off) if (id.startsWith(automaticRivalryIdPrefix)) switchedOff.add(id.slice(automaticRivalryIdPrefix.length));
+	for (const [id, name] of Object.entries(stored.names)) {
+		if (id.startsWith(automaticRivalryIdPrefix) && name) automaticNames.set(id.slice(automaticRivalryIdPrefix.length), name);
+	}
 	for (const pair of pairs.keys()) switchedOff.delete(pair);
-	return { pairs, switchedOff, favorites: new Set(prefs.favoriteTeamIds), hated: new Set(prefs.rivalTeamIds) };
+	return { pairs, switchedOff, automaticNames, favorites: new Set(prefs.favoriteTeamIds), hated: new Set(prefs.rivalTeamIds) };
 };
 
 export const rivalryFor = (game: Pick<Game, 'league' | 'homeTeam' | 'awayTeam'>, index: RivalryIndex): GameRivalry | undefined => {
@@ -212,5 +221,48 @@ export const rivalryFor = (game: Pick<Game, 'league' | 'homeTeam' | 'awayTeam'>,
 	const hated = (teamId: string) => isTeamListed(index.hated, game.league, teamId);
 	const homeId = game.homeTeam.id;
 	const awayId = game.awayTeam.id;
-	return (favorite(homeId) && hated(awayId)) || (favorite(awayId) && hated(homeId)) ? { id: favoriteVsRivalId } : undefined;
+	if (!(favorite(homeId) && hated(awayId)) && !(favorite(awayId) && hated(homeId))) return undefined;
+	const name = index.automaticNames.get(pair);
+	return { id: favoriteVsRivalId, ...(name ? { name } : {}) };
+};
+
+export interface AutomaticRivalry {
+	id: string;
+	favorite: string;
+	rival: string;
+}
+
+const listedPairs = (stored: StoredRivalries): Set<string> => new Set([
+	...starterRivalries.map(starterRivalryPairKey),
+	...stored.custom.map(customRivalryPairKey),
+]);
+
+const meetInSameLeague = (a: LeagueId, b: LeagueId): boolean => (
+	a === b || (europeanClubLeagues.includes(a) && europeanClubLeagues.includes(b))
+);
+
+export const automaticRivalries = (
+	stored: StoredRivalries,
+	lists: { favoriteTeamIds: Iterable<string>; rivalTeamIds: Iterable<string> },
+): AutomaticRivalry[] => {
+	const seen = listedPairs(stored);
+	const rivals = [...lists.rivalTeamIds].flatMap(key => {
+		const parsed = parseFavoriteTeamKey(key);
+		return parsed ? [{ key, ...parsed }] : [];
+	});
+	const found: AutomaticRivalry[] = [];
+	for (const favorite of lists.favoriteTeamIds) {
+		const parsed = parseFavoriteTeamKey(favorite);
+		if (!parsed) continue;
+		const favoriteKey = rivalryTeamKey(parsed.leagueId, parsed.teamId);
+		for (const rival of rivals) {
+			if (!meetInSameLeague(parsed.leagueId, rival.leagueId)) continue;
+			const rivalKey = rivalryTeamKey(rival.leagueId, rival.teamId);
+			const pair = rivalryPairKey(favoriteKey, rivalKey);
+			if (favoriteKey === rivalKey || seen.has(pair)) continue;
+			seen.add(pair);
+			found.push({ id: automaticRivalryId(pair), favorite, rival: rival.key });
+		}
+	}
+	return found;
 };

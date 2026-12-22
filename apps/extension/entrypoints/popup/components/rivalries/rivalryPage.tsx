@@ -14,13 +14,14 @@ interface rivalryPageProps {
 }
 
 const countsWhere = (row: rivalryRow): string | undefined => {
+	if (row.automatic) return i18n.t('rivalries.automatic', { team: teamShortName(row.teams[0]), other: teamShortName(row.teams[1]) });
 	if (row.realm === 'college') return i18n.t('rivalries.countsCollege', { team: teamShortName(row.teams[0]), other: teamShortName(row.teams[1]) });
 	return row.realm === 'club' ? i18n.t('rivalries.countsClubs') : undefined;
 };
 
 const rivalryPage = ({ row, onToggle, onRename, onSide, onRemove }: rivalryPageProps) => {
 	const counts = countsWhere(row);
-	const isCustom = row.starter === undefined;
+	const isCustom = row.starter === undefined && !row.automatic;
 	return (
 		<>
 			<RivalryRowView row={row} onToggle={onToggle} />
@@ -30,7 +31,7 @@ const rivalryPage = ({ row, onToggle, onRename, onSide, onRemove }: rivalryPageP
 				placeholder={defaultRivalryName(row) ?? versusLine(row)}
 				onCommit={onRename}
 			/>
-			<RivalrySideSelect teams={row.teams} sideIndex={row.sideIndex} onChange={onSide} />
+			{!row.automatic && <RivalrySideSelect teams={row.teams} sideIndex={row.sideIndex} onChange={onSide} />}
 			{isCustom && (
 				<div className='mt-auto pt-5'>
 					<button type='button' className='btn btn-sm btn-outline theme-accent w-100' onClick={onRemove}>{i18n.t('rivalries.remove')}</button>

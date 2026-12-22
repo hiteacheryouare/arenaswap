@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { i18n } from '#i18n';
 import type { EspnTeamEntry } from '@arenaswap/sideline';
-import { createFavoriteTeamKey, leagueLabels } from '@arenaswap/core/constants';
-import TeamPickerList from '../teamPickerList';
+import { isCollegeLeagueId } from '@arenaswap/core';
+import { createFavoriteTeamKey } from '@arenaswap/core/constants';
+import TeamPickerList, { type teamPickerGroup } from '../teamPickerList';
 import TeamPickerRow from '../teamPickerRow';
 import RivalryNameField from './rivalryNameField';
 import RivalrySideSelect from './rivalrySideSelect';
+import { teamLeagueLabel } from './rivalryText';
 import { rivalryCandidates, teamShortName } from '../../../../utils/rivalryRows';
+import { leagueOrder } from '../../../../utils/leagueOrder';
 
 export interface newRivalry {
 	teams: [string, string];
@@ -24,11 +27,20 @@ interface newRivalryPageProps {
 
 const noneSelected: ReadonlySet<string> = new Set();
 
+const rivalryPickerGroup = (team: EspnTeamEntry): teamPickerGroup => {
+	const college = isCollegeLeagueId(team.leagueId);
+	return {
+		key: college ? 'college' : team.leagueId,
+		label: teamLeagueLabel(team),
+		order: leagueOrder[college ? 'ncaaf' : team.leagueId] ?? 99,
+	};
+};
+
 const PickedTeam = ({ team, onClear }: { team: EspnTeamEntry; onClear: () => void }) => (
 	<TeamPickerRow
 		team={team}
 		isSelected
-		sublabel={leagueLabels[team.leagueId]}
+		sublabel={teamLeagueLabel(team)}
 		pickLabel={i18n.t('rivalries.changeTeam', { team: team.name })}
 		onToggle={onClear}
 	/>
@@ -96,6 +108,7 @@ const newRivalryPage = ({ teams, isLoading, hasError, onRetry, onAdd }: newRival
 						onRetry={onRetry}
 						pickLabel={team => team.name}
 						searchPlaceholder={i18n.t('rivalries.searchTeams')}
+						groupFor={rivalryPickerGroup}
 					/>
 				</div>
 			)}

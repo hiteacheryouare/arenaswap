@@ -1,4 +1,5 @@
 import { i18n } from '#i18n';
+import { isCollegeLeagueId } from '@arenaswap/core';
 import { leagueLabels } from '@arenaswap/core/constants';
 import type { EspnTeamEntry } from '@arenaswap/sideline';
 import { translate, type plainMessageKey } from '../settingsCatalog';
@@ -29,6 +30,8 @@ export const groupLabel = (group: rivalryGroup): string => {
 	return group === 'college' ? i18n.t('rivalries.college') : leagueLabels[group];
 };
 
-export const rowLeagueLabel = (row: rivalryRow): string => (
-	row.realm === 'college' ? i18n.t('rivalries.college') : leagueLabels[row.teams[0].leagueId]
+export const rowLeagueLabel = (row: rivalryRow): string => teamLeagueLabel(row.teams[0]);
+
+export const teamLeagueLabel = (team: EspnTeamEntry): string => (
+	isCollegeLeagueId(team.leagueId) ? i18n.t('rivalries.college') : leagueLabels[team.leagueId]
 );

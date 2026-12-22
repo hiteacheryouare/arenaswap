@@ -1376,6 +1376,7 @@
 		"yourSide": "你這一邊",
 		"countsCollege": "{team} 和 {other} 參加的每一項大學體育都適用。",
 		"countsClubs": "兩隊在歐冠或歐聯盃相遇時也適用。",
+		"automatic": "已自動加入，因為{team}在你的收藏中，{other}在你的宿敵中。",
 		"nameLabel": "名稱",
 		"sideLabel": "你支持的一方",
 		"sideNeither": "都不支持",

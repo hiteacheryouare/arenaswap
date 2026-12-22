@@ -2,6 +2,8 @@ import { collegeLeagueIds } from '../src/college';
 import collegeSchools from '../src/collegeSchools.json';
 import { normalizeUserPreferences } from '../src/constants';
 import {
+	automaticRivalries,
+	automaticRivalryId,
 	compileRivalryIndex,
 	createEmptyRivalries,
 	customRivalryLimit,
@@ -203,6 +205,41 @@ describe('rivalryFor', () => {
 		const pausedCustom = indexOf({ custom: [{ teams: ['mlb:16', 'mlb:10'], name: 'Old Grudge', off: true }] }, lists);
 		expect(rivalryFor(game('mlb', '16', '10'), pausedCustom)).toBeUndefined();
 		expect(rivalryFor(game('mlb', '16', '10'), indexOf({}, lists))).toEqual({ id: favoriteVsRivalId });
+	});
+
+	test('names or switches off a favorite against a hated team by its pair', () => {
+		const lists = teamLists(['mlb:16'], ['mlb:10']);
+		const pair = automaticRivalryId('mlb:10|mlb:16');
+		expect(rivalryFor(game('mlb', '16', '10'), indexOf({ names: { [pair]: 'Old Grudge' } }, lists))).toEqual({ id: favoriteVsRivalId, name: 'Old Grudge' });
+		expect(rivalryFor(game('mlb', '10', '16'), indexOf({ off: [pair] }, lists))).toBeUndefined();
+		expect(normalizeRivalries({ off: [pair], names: { [pair]: 'Old Grudge' } })).toMatchObject({ off: [pair], names: { [pair]: 'Old Grudge' } });
+	});
+});
+
+describe('automatic rivalries', () => {
+	test('pairs each favorite with each hated team it can meet in the same league', () => {
+		const found = automaticRivalries(createEmptyRivalries(), {
+			favoriteTeamIds: ['mlb:16', 'ncaamh:111', 'ncaab:111', 'laliga:86'],
+			rivalTeamIds: ['mlb:10', 'nfl:12', 'ncaamh:222', 'ncaab:222', 'ucl:132'],
+		});
+		expect(found).toEqual([
+			{ id: 'auto:mlb:10|mlb:16', favorite: 'mlb:16', rival: 'mlb:10' },
+			{ id: 'auto:college:111|college:222', favorite: 'ncaamh:111', rival: 'ncaamh:222' },
+			{ id: 'auto:club:132|club:86', favorite: 'laliga:86', rival: 'ucl:132' },
+		]);
+	});
+
+	test('skips pairs already listed as a starter or the fan\'s own, switched off or not', () => {
+		const lists = { favoriteTeamIds: ['ncaaf:333', 'mlb:16', 'ncaamh:111'], rivalTeamIds: ['ncaaf:2', 'mlb:10', 'ncaamh:104'] };
+		expect(automaticRivalries({ ...createEmptyRivalries(), off: ['ironBowl'] }, lists).map(found => found.id)).toEqual(['auto:mlb:10|mlb:16']);
+		const custom = { ...createEmptyRivalries(), custom: [{ teams: ['mlb:16', 'mlb:10'] as [string, string], off: true as const }] };
+		expect(automaticRivalries(custom, lists)).toEqual([]);
+	});
+
+	test('ships Northeastern against Boston University as a starter in every college sport', () => {
+		const index = indexOf();
+		expect(rivalryFor(game('ncaamh', '111', '104'), index)?.id).toBe('northeasternBostonUniversity');
+		expect(rivalryFor(game('csoft', '759', '677'), index)?.id).toBe('northeasternBostonUniversity');
 	});
 });
 

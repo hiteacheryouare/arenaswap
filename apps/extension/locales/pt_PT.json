@@ -1376,6 +1376,7 @@
 		"yourSide": "o teu lado",
 		"countsCollege": "Conta em todos os desportos universitários em que {team} e {other} jogam.",
 		"countsClubs": "Conta também quando se defrontam na Liga dos Campeões ou na Liga Europa.",
+		"automatic": "Adicionado automaticamente porque {team} é um dos teus favoritos e {other} é um dos teus rivais.",
 		"nameLabel": "Nome",
 		"sideLabel": "O teu lado",
 		"sideNeither": "Nenhum",

@@ -1,4 +1,5 @@
 import {
+	automaticRivalryIdPrefix,
 	customRivalryIdPrefix,
 	customRivalryLimit,
 	customRivalryPairKey,
@@ -46,7 +47,7 @@ export const withRivalryOn = (rivalries: StoredRivalries, id: string, on: boolea
 	if (customIndex !== undefined) {
 		return withCustomAt(rivalries, customIndex, ({ off: _old, ...rivalry }) => (on ? rivalry : { ...rivalry, off: true }));
 	}
-	if (!starterRivalryMap.has(id)) return rivalries;
+	if (!starterRivalryMap.has(id) && !id.startsWith(automaticRivalryIdPrefix)) return rivalries;
 	return { ...rivalries, off: on ? rivalries.off.filter(offId => offId !== id) : [...rivalries.off, id] };
 };
 
@@ -55,6 +56,9 @@ export const withRivalryRenamed = (rivalries: StoredRivalries, id: string, name:
 	const customIndex = customIndexOf(id);
 	if (customIndex !== undefined) {
 		return withCustomAt(rivalries, customIndex, ({ name: _old, ...rivalry }) => (clean ? { ...rivalry, name: clean } : rivalry));
+	}
+	if (id.startsWith(automaticRivalryIdPrefix)) {
+		return { ...rivalries, names: clean ? { ...rivalries.names, [id]: clean } : without(rivalries.names, id) };
 	}
 	const starter = starterRivalryMap.get(id);
 	if (!starter) return rivalries;

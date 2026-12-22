@@ -1376,6 +1376,7 @@
 		"yourSide": "ton camp",
 		"countsCollege": "Compte dans tous les sports universitaires où jouent {team} et {other}.",
 		"countsClubs": "Compte aussi quand ils se rencontrent en Ligue des champions ou en Ligue Europa.",
+		"automatic": "Ajouté automatiquement parce que {team} fait partie de tes favoris et {other} de tes rivaux.",
 		"nameLabel": "Nom",
 		"sideLabel": "Ton camp",
 		"sideNeither": "Aucun",

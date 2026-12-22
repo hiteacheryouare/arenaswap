@@ -51,6 +51,28 @@ describe('rivalryRowsFor', () => {
 	});
 });
 
+describe('automatic rivalry rows', () => {
+	const northeastern = team('ncaamh', '111', 'Northeastern Huskies', 'Northeastern');
+	const villanova = team('ncaamh', '222', 'Villanova Wildcats', 'Villanova');
+	const lists = { favoriteTeamIds: ['ncaamh:111', 'mlb:16'], rivalTeamIds: ['ncaamh:222', 'mlb:10'] };
+
+	test('mixes a favorite against a hated team into its league, favorite first, and pins it', () => {
+		const rows = rivalryRowsFor(stored({ names: { 'auto:college:111|college:222': 'Huskies Hate' } }), [northeastern, villanova, cubs, yankees], [northeastern, villanova, cubs, yankees], lists);
+		const automatic = rows.filter(row => row.automatic);
+		expect(automatic.map(({ id, group, name, sideIndex, isOn }) => ({ id, group, name, sideIndex, isOn }))).toEqual([
+			{ id: 'auto:college:111|college:222', group: 'college', name: 'Huskies Hate', sideIndex: 0, isOn: true },
+			{ id: 'auto:mlb:10|mlb:16', group: 'mlb', name: undefined, sideIndex: 0, isOn: true },
+		]);
+		expect(automatic[0]?.teams).toEqual([northeastern, villanova]);
+		expect(ids(pinnedRivalryRows(rows, []))).toEqual(ids(automatic));
+	});
+
+	test('shows an unchecked one, and leaves out leagues the fan doesn\'t track', () => {
+		const rows = rivalryRowsFor(stored({ off: ['auto:mlb:10|mlb:16'] }), [cubs, yankees], [northeastern, villanova, cubs, yankees], lists);
+		expect(rows.filter(row => row.automatic).map(({ id, isOn }) => ({ id, isOn }))).toEqual([{ id: 'auto:mlb:10|mlb:16', isOn: false }]);
+	});
+});
+
 describe('pinnedRivalryRows', () => {
 	test('pins the fan\'s own rivalries, the ones with a side, and the starters a favorite plays in', () => {
 		const rows = rivalryRowsFor(
@@ -67,7 +89,8 @@ describe('pinnedRivalryRows', () => {
 describe('rivalryCandidates', () => {
 	test('lists every team until one is picked, then only teams it can meet, each school once', () => {
 		const teams = [yankees, cubs, alabamaHoops, auburnHoops, alabamaBaseball, auburnBaseball];
-		expect(rivalryCandidates(teams, undefined)).toHaveLength(teams.length);
+		expect(rivalryCandidates(teams, undefined)).toEqual(expect.arrayContaining([yankees, cubs, alabamaHoops, auburnHoops]));
+		expect(rivalryCandidates(teams, undefined)).toHaveLength(4);
 		expect(rivalryCandidates(teams, yankees)).toEqual([cubs]);
 		expect(rivalryCandidates(teams, alabamaBaseball)).toEqual([auburnHoops]);
 	});

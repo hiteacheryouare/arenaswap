@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { i18n } from '#i18n';
-import { customTeamKey, rivalryTeamKey } from '@arenaswap/core';
+import { automaticRivalryId, customRivalryPairKey, customTeamKey, rivalryTeamKey } from '@arenaswap/core';
 import type { StoredRivalries } from '@arenaswap/core';
 import type { LeagueId } from '@arenaswap/core/types';
 import LoadingMessage from '@arenaswap/ui/src/components/loadingMessage';
@@ -9,7 +9,7 @@ import RivalryPage from './rivalryPage';
 import NewRivalryPage, { type newRivalry } from './newRivalryPage';
 import { rivalryTitle } from './rivalryText';
 import type { teamsState } from '../../useTeams';
-import { rivalryRowsFor, type rivalryRow } from '../../../../utils/rivalryRows';
+import { rivalryRowsFor, type rivalryRow, type rivalryTeamLists } from '../../../../utils/rivalryRows';
 import {
 	withCustomRivalryAdded,
 	withCustomRivalryRemoved,
@@ -27,6 +27,7 @@ interface rivalryPagesProps {
 	stack: readonly string[];
 	enabledLeagues: readonly LeagueId[];
 	rivalries: StoredRivalries;
+	teamLists: rivalryTeamLists;
 	directory: teamsState;
 	onStackChange: (stack: string[]) => void;
 	onRivalriesChange: rivalriesUpdate;
@@ -40,11 +41,11 @@ const sideOf = (row: rivalryRow, sideIndex: 0 | 1 | undefined): string | undefin
 	sideIndex === undefined ? undefined : row.sides[sideIndex]
 );
 
-const rivalryPages = ({ stack, enabledLeagues, rivalries, directory, onStackChange, onRivalriesChange }: rivalryPagesProps) => {
+const rivalryPages = ({ stack, enabledLeagues, rivalries, teamLists, directory, onStackChange, onRivalriesChange }: rivalryPagesProps) => {
 	const page = stack.at(-1) ?? allRivalries;
 	const tracked = useMemo(() => new Set(enabledLeagues), [enabledLeagues]);
 	const trackedTeams = useMemo(() => directory.teams.filter(team => tracked.has(team.leagueId)), [directory.teams, tracked]);
-	const rows = useMemo(() => rivalryRowsFor(rivalries, trackedTeams, directory.teams), [rivalries, trackedTeams, directory.teams]);
+	const rows = useMemo(() => rivalryRowsFor(rivalries, trackedTeams, directory.teams, teamLists), [rivalries, trackedTeams, directory.teams, teamLists]);
 	const row = rows.find(candidate => candidate.id === page);
 
 	const push = (next: string) => onStackChange([...stack, next]);
@@ -52,7 +53,10 @@ const rivalryPages = ({ stack, enabledLeagues, rivalries, directory, onStackChan
 
 	const add = ({ teams, name, sideIndex }: newRivalry) => {
 		const side = sideIndex === undefined ? undefined : teams[sideIndex];
-		const result = withCustomRivalryAdded(rivalries, { teams, ...(name.trim() ? { name } : {}), ...(side ? { side } : {}) });
+		const automatic = rows.find(candidate => candidate.automatic && candidate.id === automaticRivalryId(customRivalryPairKey({ teams })));
+		const result = automatic
+			? { ok: false as const, problem: 'exists' as const, id: automatic.id }
+			: withCustomRivalryAdded(rivalries, { teams, ...(name.trim() ? { name } : {}), ...(side ? { side } : {}) });
 		if (result.ok) {
 			onRivalriesChange(() => result.rivalries);
 			back();

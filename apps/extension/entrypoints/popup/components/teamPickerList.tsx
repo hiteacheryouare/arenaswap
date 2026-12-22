@@ -2,12 +2,23 @@ import { useMemo, type ReactNode } from 'react';
 import { i18n } from '#i18n';
 import type { EspnTeamEntry } from '@arenaswap/sideline';
 import { createFavoriteTeamKey, leagueLabels } from '@arenaswap/core/constants';
-import type { LeagueId } from '@arenaswap/core/types';
 import TeamPickerRow, { type teamList } from './teamPickerRow';
 import { matchesTeamQuery } from '../../../utils/favoriteTeams';
 import { leagueOrder } from '../../../utils/leagueOrder';
 import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
 import LoadingMessage from '@arenaswap/ui/src/components/loadingMessage';
+
+export interface teamPickerGroup {
+	key: string;
+	label: string;
+	order: number;
+}
+
+const leagueGroup = (team: EspnTeamEntry): teamPickerGroup => ({
+	key: team.leagueId,
+	label: leagueLabels[team.leagueId] ?? team.leagueId.toUpperCase(),
+	order: leagueOrder[team.leagueId] ?? 99,
+});
 
 interface teamPickerListProps {
 	teams: EspnTeamEntry[];
@@ -25,28 +36,31 @@ interface teamPickerListProps {
 	hasOtherMatches?: boolean;
 	pickLabel?: (team: EspnTeamEntry) => string;
 	searchPlaceholder?: string;
+	groupFor?: (team: EspnTeamEntry) => teamPickerGroup;
 }
 
 const teamPickerList = ({
 	teams, query, onQueryChange, isLoading, hasError, list = 'favorites', selected, otherListSelected, onToggle, onRetry, pinned, belowSearch, hasOtherMatches = false, pickLabel,
-	searchPlaceholder = i18n.t('teamPicker.searchPlaceholder'),
+	searchPlaceholder = i18n.t('teamPicker.searchPlaceholder'), groupFor = leagueGroup,
 }: teamPickerListProps) => {
 	const locale = useDisplayLocale();
 	const groups = useMemo(() => {
 		const collator = new Intl.Collator(locale);
-		const grouped = teams
-			.filter(team => matchesTeamQuery(team, query))
-			.reduce<Partial<Record<LeagueId, EspnTeamEntry[]>>>((acc, team) => {
-				(acc[team.leagueId] ??= []).push(team);
-				return acc;
-			}, {});
-		return (Object.keys(grouped) as LeagueId[])
-			.toSorted((a, b) => (leagueOrder[a] ?? 99) - (leagueOrder[b] ?? 99))
-			.map(leagueId => ({
-				leagueId,
-				teams: (grouped[leagueId] ?? []).toSorted((a, b) => collator.compare(a.name ?? '', b.name ?? '')),
+		const grouped = new Map<string, { group: teamPickerGroup; teams: EspnTeamEntry[] }>();
+		for (const team of teams) {
+			if (!matchesTeamQuery(team, query)) continue;
+			const group = groupFor(team);
+			const entry = grouped.get(group.key) ?? { group, teams: [] };
+			entry.teams.push(team);
+			grouped.set(group.key, entry);
+		}
+		return [...grouped.values()]
+			.toSorted((a, b) => a.group.order - b.group.order)
+			.map(({ group, teams: groupTeams }) => ({
+				group,
+				teams: groupTeams.toSorted((a, b) => collator.compare(a.name ?? '', b.name ?? '')),
 			}));
-	}, [teams, query, locale]);
+	}, [teams, query, locale, groupFor]);
 
 	return (
 		<>
@@ -76,16 +90,14 @@ const teamPickerList = ({
 				{!isLoading && (!hasError || teams.length > 0) && (
 					<>
 						{pinned}
-						{groups.map(({ leagueId, teams: leagueTeams }) => (
-							<div key={leagueId}>
-								<div className='fw-bold popup-section-label mt-3'>
-									{leagueLabels[leagueId] ?? leagueId.toUpperCase()}
-								</div>
-								{leagueTeams.map(team => {
+						{groups.map(({ group, teams: groupTeams }) => (
+							<div key={group.key}>
+								<div className='fw-bold popup-section-label mt-3'>{group.label}</div>
+								{groupTeams.map(team => {
 									const key = createFavoriteTeamKey(team.leagueId, team.id);
 									return (
 										<TeamPickerRow
-											key={team.id}
+											key={key}
 											team={team}
 											list={list}
 											isSelected={selected.has(key)}

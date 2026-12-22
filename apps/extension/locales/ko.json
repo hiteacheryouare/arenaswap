@@ -1376,6 +1376,7 @@
 		"yourSide": "내 편",
 		"countsCollege": "{team}, {other} 두 학교가 뛰는 모든 대학 스포츠에 적용돼요.",
 		"countsClubs": "챔피언스리그나 유로파리그에서 만나도 적용돼요.",
+		"automatic": "내 응원팀 {team}, 내 라이벌 {other} 조합이라서 자동으로 추가됐어요.",
 		"nameLabel": "이름",
 		"sideLabel": "내 편",
 		"sideNeither": "없음",

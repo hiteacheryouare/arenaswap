@@ -65,7 +65,7 @@ const favoriteTeamsPage = ({
 		const trackedLeagues = new Set(enabledLeagues);
 		return teams.filter(team => trackedLeagues.has(team.leagueId));
 	}, [teams, enabledLeagues]);
-	const rivalryRows = useMemo(() => (isRivals ? sortedRivalryRows(rivalryRowsFor(rivalries, trackedTeams, teams), locale) : []), [isRivals, rivalries, trackedTeams, teams, locale]);
+	const rivalryRows = useMemo(() => (isRivals ? sortedRivalryRows(rivalryRowsFor(rivalries, trackedTeams, teams, { favoriteTeamIds, rivalTeamIds }), locale) : []), [isRivals, rivalries, trackedTeams, teams, favoriteTeamIds, rivalTeamIds, locale]);
 	const matchingRivalries = query.trim() ? rivalryRows.filter(row => matchesRivalryQuery(row, rivalryTitle(row), query)) : [];
 	const pinnedRivalries = query.trim() ? [] : pinnedRivalryRows(rivalryRows, favoriteTeamIds);
 	const rivalryRowFor = (row: rivalryRow) => (

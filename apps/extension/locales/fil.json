@@ -1376,6 +1376,7 @@
 		"yourSide": "panig mo",
 		"countsCollege": "Binibilang sa bawat college sport na nilalaro ng {team} at {other}.",
 		"countsClubs": "Binibilang din kapag nagharap sila sa Champions League o Europa League.",
+		"automatic": "Awtomatikong idinagdag dahil paborito mo ang {team} at rival mo ang {other}.",
 		"nameLabel": "Pangalan",
 		"sideLabel": "Panig mo",
 		"sideNeither": "Wala",

@@ -1,5 +1,6 @@
 import type { EspnTeamEntry } from '@arenaswap/sideline';
 import {
+	automaticRivalries,
 	canMeetInRivalry,
 	createFavoriteTeamKey,
 	customTeamKey,
@@ -27,7 +28,13 @@ export interface rivalryRow {
 	sideIndex?: 0 | 1;
 	name?: string;
 	starter?: StarterRivalry;
+	automatic?: true;
 	isOn: boolean;
+}
+
+export interface rivalryTeamLists {
+	favoriteTeamIds: Iterable<string>;
+	rivalTeamIds: Iterable<string>;
 }
 
 export const teamShortName = (team: EspnTeamEntry): string => team.shortName ?? team.name;
@@ -86,6 +93,7 @@ export const rivalryRowsFor = (
 	stored: StoredRivalries,
 	trackedTeams: readonly EspnTeamEntry[],
 	allTeams: readonly EspnTeamEntry[],
+	teamLists: rivalryTeamLists = { favoriteTeamIds: [], rivalTeamIds: [] },
 ): rivalryRow[] => {
 	const trackedDirectory = rivalryTeamDirectory(trackedTeams);
 	const allDirectory = rivalryTeamDirectory(allTeams);
@@ -107,7 +115,26 @@ export const rivalryRowsFor = (
 		}];
 	});
 	const starters = starterRivalries.flatMap(starter => starterRow(starter, stored, trackedDirectory) ?? []);
-	return [...custom, ...starters];
+	const trackedLeagues = new Set(trackedTeams.map(team => team.leagueId));
+	const automatic = automaticRivalries(stored, teamLists).flatMap(({ id, favorite, rival }): rivalryRow[] => {
+		const first = customTeam(favorite, byKey, allDirectory);
+		const second = customTeam(rival, byKey, allDirectory);
+		if (!first || !second || !trackedLeagues.has(first.leagueId)) return [];
+		const realm = realmOf(first.leagueId);
+		const name = stored.names[id];
+		return [{
+			id,
+			group: realm === 'college' ? 'college' : first.leagueId,
+			realm,
+			teams: [first, second],
+			sides: [favorite, rival],
+			sideIndex: 0,
+			...(name ? { name } : {}),
+			automatic: true,
+			isOn: isRivalryOn(stored, id),
+		}];
+	});
+	return [...custom, ...starters, ...automatic];
 };
 
 export const groupOrder = (group: rivalryGroup): number => {
@@ -119,6 +146,7 @@ export const pinnedRivalryRows = (rows: readonly rivalryRow[], favoriteTeamIds: 
 	const favorites = new Set([...favoriteTeamIds].flatMap(key => customTeamKey(key) ?? []));
 	return rows.filter(row => (
 		row.group === 'custom'
+		|| row.automatic === true
 		|| row.sideIndex !== undefined
 		|| (row.starter !== undefined && row.starter.teams.some(teamId => favorites.has(starterTeamKey(row.starter!, teamId))))
 	));
@@ -132,11 +160,9 @@ export const matchesRivalryQuery = (row: rivalryRow, title: string, query: strin
 };
 
 export const rivalryCandidates = (teams: readonly EspnTeamEntry[], first: EspnTeamEntry | undefined): EspnTeamEntry[] => {
-	if (!first) return [...teams];
-	const firstKey = rivalryTeamKey(first.leagueId, first.id);
-	const seen = new Set([firstKey]);
+	const seen = new Set(first ? [rivalryTeamKey(first.leagueId, first.id)] : []);
 	return teams.toSorted(byLeagueOrder).filter(team => {
-		if (!canMeetInRivalry(first.leagueId, team.leagueId)) return false;
+		if (first && !canMeetInRivalry(first.leagueId, team.leagueId)) return false;
 		const key = rivalryTeamKey(team.leagueId, team.id);
 		if (seen.has(key)) return false;
 		seen.add(key);

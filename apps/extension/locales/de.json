@@ -1376,6 +1376,7 @@
 		"yourSide": "deine Seite",
 		"countsCollege": "Gilt in jeder College-Sportart, in der {team} und {other} spielen.",
 		"countsClubs": "Gilt auch, wenn sie in der Champions League oder Europa League aufeinandertreffen.",
+		"automatic": "Automatisch hinzugefügt, weil {team} zu deinen Favoriten und {other} zu deinen Rivalen gehört.",
 		"nameLabel": "Name",
 		"sideLabel": "Deine Seite",
 		"sideNeither": "Keine",

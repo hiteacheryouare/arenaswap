@@ -1376,6 +1376,7 @@
 		"yourSide": "応援する側",
 		"countsCollege": "{team}と{other}がプレーするすべての大学スポーツが対象です。",
 		"countsClubs": "チャンピオンズリーグやヨーロッパリーグでの対戦も対象です。",
+		"automatic": "{team}がお気に入り、{other}がライバルに入っているため、自動で追加されました。",
 		"nameLabel": "名前",
 		"sideLabel": "応援する側",
 		"sideNeither": "どちらでもない",

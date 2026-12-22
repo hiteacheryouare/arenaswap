@@ -470,6 +470,7 @@ const setupView = ({
 					stack={rivalryStack}
 					enabledLeagues={prefs.enabledLeagues}
 					rivalries={rivalries}
+					teamLists={prefs}
 					directory={rivalryDirectory}
 					onStackChange={setRivalryStack}
 					onRivalriesChange={onRivalriesChange}

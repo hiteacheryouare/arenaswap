@@ -10,7 +10,8 @@ import { settingsProps } from '../../support/safetyNet/settingsFixture';
 
 const teamsByLeague: Partial<Record<LeagueId, [string, string, string][]>> = {
 	mlb: [['10', 'New York Yankees', 'Yankees'], ['2', 'Boston Red Sox', 'Red Sox'], ['16', 'Chicago Cubs', 'Cubs'], ['24', 'St. Louis Cardinals', 'Cardinals']],
-	ncaab: [['333', 'Alabama Crimson Tide', 'Alabama'], ['2', 'Auburn Tigers', 'Auburn'], ['150', 'Duke Blue Devils', 'Duke'], ['153', 'North Carolina Tar Heels', 'North Carolina']],
+	ncaab: [['333', 'Alabama Crimson Tide', 'Alabama'], ['2', 'Auburn Tigers', 'Auburn'], ['150', 'Duke Blue Devils', 'Duke'], ['153', 'North Carolina Tar Heels', 'North Carolina'], ['104', 'Boston University Terriers', 'Boston University']],
+	ncaamh: [['111', 'Northeastern Huskies', 'Northeastern'], ['104', 'Boston University Terriers', 'Boston University']],
 };
 
 const leagueForUrl = (url: string): LeagueId | undefined => (
@@ -145,6 +146,39 @@ describe('the Rivalries page', () => {
 		cy.contains('.popup-section-label', 'Added by you').should('exist');
 		row('custom:0').should('contain.text', 'Old Grudge').find('input[type=checkbox]').should('be.checked').uncheck();
 		stored().its('custom.0.off').should('equal', true);
+	});
+
+	it('shows a school once under College in the team picker, and lands on its starter when the pair already is one', () => {
+		openRivalsTab({ enabledLeagues: ['mlb', 'ncaab', 'ncaamh'] });
+		cy.get('[data-browse=rivalries]').click();
+		cy.get('[data-browse=addRivalry]').click();
+		cy.get('input[type=search]').type('northeastern', { delay: 0 });
+		cy.get('.team-pick-row[aria-label="Northeastern Huskies"]').click();
+		cy.get('.team-pick-row[aria-label="Change Northeastern Huskies"]').should('contain.text', 'College');
+		cy.get('input[type=search]').type('boston university', { delay: 0 });
+		cy.get('.team-pick-row[aria-label="Boston University Terriers"]').should('have.length', 1);
+		cy.get('.popup-section-label').should('have.length', 1).and('have.text', 'College');
+		cy.get('.team-pick-row[aria-label="Boston University Terriers"]').click();
+		cy.contains('button', 'Add rivalry').click();
+		stored().its('custom').should('deep.equal', []);
+		cy.get('.setup-header').should('contain.text', 'Northeastern vs Boston University');
+	});
+
+	it('mixes a favorite against a rival into the list, and explains it only on its own page', () => {
+		const id = 'auto:mlb:10|mlb:16';
+		openRivalsTab({ favoriteTeamIds: ['mlb:16'], rivalTeamIds: ['mlb:10'] });
+		row(id).should('contain.text', 'Cubs vs Yankees');
+		cy.get('[data-browse=rivalries]').click();
+		cy.contains('.setting-explainer', 'Added automatically').should('not.exist');
+		row(id).closest('div:has(> .popup-section-label)').find('.popup-section-label').should('have.text', 'MLB');
+		row(id).find('button').click();
+		cy.contains('.setting-explainer', 'Added automatically because Cubs is one of your favorites and Yankees is one of your rivals.').should('exist');
+		cy.get('#rivalrySide').should('not.exist');
+		cy.contains('button', 'Remove rivalry').should('not.exist');
+		cy.get('#rivalryName').type('Old Grudge').blur();
+		stored().its('names').should('deep.equal', { [id]: 'Old Grudge' });
+		cy.get('.rivalry-row input[type=checkbox]').uncheck();
+		stored().its('off').should('deep.equal', [id]);
 	});
 
 	it('removes a rivalry the fan added', () => {

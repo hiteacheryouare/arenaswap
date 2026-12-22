@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Favorite-against-rival games show up as rivalries — 2026-12-22
+
+A game between a favorite and a team on the Rivals list now appears among the fan's rivalries, mixed into its league, where it can be named or unchecked; its page says why it's there. Those edits are stored under `auto:` plus the pair key in the same `off` and `names` maps the starters use, so they stay put if the teams come and go from the lists. The team picker for a new rivalry now shows each college school once under College, and Northeastern against Boston University joins the starters.
+
 ## Rivalry games get a boost — 2026-12-21
 
 The Rivals tab now holds rivalries too: 121 researched starters that are on by default, up to 10 a fan adds, and any game between a favorite and a hated team, each with an editable name and an optional side to root for. A live rivalry gets a boost (default 8, 0 turns it off) that drops away as the margin grows, and a side the fan picks is scored as a favorite even at 0. Our sources give college baseball and softball their own school ids, so `packages/core/src/collegeSchools.json` (rebuilt by `npm run core:college-schools`) is what lets a college rivalry count in every sport. Closes #269.

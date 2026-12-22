@@ -1376,6 +1376,7 @@
 		"yourSide": "您这一边",
 		"countsCollege": "{team} 和 {other} 参加的每一项大学体育都适用。",
 		"countsClubs": "两队在欧冠或欧联杯相遇时也适用。",
+		"automatic": "已自动添加，因为{team}在您的收藏中，{other}在您的宿敌中。",
 		"nameLabel": "名称",
 		"sideLabel": "您支持的一方",
 		"sideNeither": "都不支持",

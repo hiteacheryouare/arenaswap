@@ -70,6 +70,16 @@ describe('rivalry updates', () => {
 		expect(withRivalryOn(empty, 'madeUp', false)).toBe(empty);
 	});
 
+	test('switch off and name a favorite-against-rival matchup by its pair', () => {
+		const id = 'auto:mlb:10|mlb:16';
+		const off = withRivalryOn(empty, id, false);
+		expect(off.off).toEqual([id]);
+		expect(withRivalryOn(off, id, true).off).toEqual([]);
+		const named = withRivalryRenamed(empty, id, '  Old   Grudge ');
+		expect(named.names).toEqual({ [id]: 'Old Grudge' });
+		expect(withRivalryRenamed(named, id, ' ').names).toEqual({});
+	});
+
 	test('switch a custom rivalry off and back on without losing it', () => {
 		const added = withCustomRivalryAdded(empty, { teams: ['mlb:16', 'mlb:10'], name: 'Old Grudge' });
 		if (!added.ok) throw new Error(added.problem);
