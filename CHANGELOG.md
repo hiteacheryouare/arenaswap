@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The containment check stops failing on Linux's phantom width — 2026-12-21
+
+After a long address is typed into the Boss Button field, Chrome on Linux sometimes reports the popup up to 14px wider than anything in it, which failed CI about one run in two. `cypress/support/safetyNet/containment.ts` now flags a sideways-scrolling root only when an element or a line of text actually sticks out, instead of forgiving a fixed 2px.
+
 ## Multiview boxes stay signed in to Xfinity — 2026-12-21
 
 A box could freeze and then show Xfinity's sign-in page, because frames nested inside an extension page never get a site's `SameSite=Lax` cookies and Xfinity checks the login from one. The Chrome and Edge builds now hold the `cookies` permission, which warns nothing and reads nothing until Multiview's optional site access is granted, and `utils/multiviewCookies.ts` appends the boxed sites' withheld cookies to frame requests inside the Multiview tab only. It appends rather than replaces so cookies the browser does send, including partitioned ones, survive, and every matching append rule applies, so the site-wide and per-host rules never carry the same cookie.
