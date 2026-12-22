@@ -9,7 +9,15 @@
 
 ## Multiview boxes stay signed in to Xfinity — 2026-12-21
 
-A box could freeze and then show Xfinity's sign-in page, because frames nested inside an extension page never get a site's `SameSite=Lax` cookies and Xfinity checks the login from one. The Chrome and Edge builds now hold the `cookies` permission, which warns nothing and reads nothing until Multiview's optional site access is granted, and `utils/multiviewCookies.ts` sets the Cookie header on frame requests inside the Multiview tab only, to the boxed sites' own cookies.
+A box could freeze and then show Xfinity's sign-in page, because frames nested inside an extension page never get a site's `SameSite=Lax` cookies and Xfinity checks the login from one. The Chrome and Edge builds now hold the `cookies` permission, which warns nothing and reads nothing until Multiview's optional site access is granted, and `utils/multiviewCookies.ts` appends the boxed sites' withheld cookies to frame requests inside the Multiview tab only. It appends rather than replaces so cookies the browser does send, including partitioned ones, survive, and every matching append rule applies, so the site-wide and per-host rules never carry the same cookie.
+
+## The privacy policy says what Multiview does with cookies — 2026-12-21
+
+The Multiview paragraph of the privacy policy, in all 12 languages, now says the boxes are sent the sign-in cookies a normal tab of that site would get, that none are changed, kept after Multiview closes or sent anywhere else, and the policy's date moves to December 21, 2026.
+
+## Every Chrome permission explanation fits the store's limit — 2026-12-21
+
+The Chrome Web Store caps each permission explanation at 1,000 characters, and `optional_host.txt` and others in `apps/extension/marketing/justifications/` ran over. They're trimmed, the network-rules one now mentions the cookie rules, and the claim that ArenaSwap drops its site access with `chrome.permissions.remove()` is gone, because it never did.
 
 ## Favorite and rival clubs count in Europe too — 2026-12-20
 
