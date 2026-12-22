@@ -165,6 +165,7 @@ const listPrefs: UserPreferences = {
 	holidayBuntingEnabled: false,
 	holidayFireworksEnabled: false,
 	postseasonBoostPoints: 0,
+	rivalryBoostPoints: 0,
 	upcomingGamesDays: 14,
 	disabledSignals: [],
 	scoringMode: 'classic',

@@ -1,0 +1,147 @@
+import type { EspnTeamEntry } from '@arenaswap/sideline';
+import {
+	canMeetInRivalry,
+	createFavoriteTeamKey,
+	customTeamKey,
+	europeanClubLeagues,
+	isCollegeLeagueId,
+	parseFavoriteTeamKey,
+	rivalryTeamKey,
+	starterRivalries,
+	starterTeamKey,
+} from '@arenaswap/core';
+import type { LeagueId, StarterRivalry, StarterRivalryLeague, StoredRivalries } from '@arenaswap/core';
+import { leagueOrder } from './leagueOrder';
+import { customRivalryId, isRivalryOn } from './rivalryUpdates';
+import { nameSearchText, foldForNameSearch } from './searchText';
+
+export type rivalryGroup = StarterRivalryLeague | 'custom';
+export type rivalryRealm = 'college' | 'club' | 'other';
+
+export interface rivalryRow {
+	id: string;
+	group: rivalryGroup;
+	realm: rivalryRealm;
+	teams: readonly [EspnTeamEntry, EspnTeamEntry];
+	sides: readonly [string, string];
+	sideIndex?: 0 | 1;
+	name?: string;
+	starter?: StarterRivalry;
+	isOn: boolean;
+}
+
+export const teamShortName = (team: EspnTeamEntry): string => team.shortName ?? team.name;
+
+const byLeagueOrder = (a: EspnTeamEntry, b: EspnTeamEntry) => (leagueOrder[a.leagueId] ?? 99) - (leagueOrder[b.leagueId] ?? 99);
+
+export const rivalryTeamDirectory = (teams: readonly EspnTeamEntry[]): Map<string, EspnTeamEntry> => {
+	const directory = new Map<string, EspnTeamEntry>();
+	for (const team of teams.toSorted(byLeagueOrder)) {
+		const key = rivalryTeamKey(team.leagueId, team.id);
+		if (!directory.has(key)) directory.set(key, team);
+	}
+	return directory;
+};
+
+const realmOf = (leagueId: LeagueId): rivalryRealm => {
+	if (europeanClubLeagues.includes(leagueId)) return 'club';
+	return isCollegeLeagueId(leagueId) ? 'college' : 'other';
+};
+
+const sideIndexOf = (sides: readonly [string, string], side: string | undefined): 0 | 1 | undefined => {
+	if (side === undefined) return undefined;
+	const index = sides.indexOf(side);
+	return index === 0 || index === 1 ? index : undefined;
+};
+
+const starterRow = (starter: StarterRivalry, stored: StoredRivalries, directory: ReadonlyMap<string, EspnTeamEntry>): rivalryRow | undefined => {
+	const first = directory.get(starterTeamKey(starter, starter.teams[0]));
+	const second = directory.get(starterTeamKey(starter, starter.teams[1]));
+	if (!first || !second) return undefined;
+	const sideIndex = sideIndexOf(starter.teams, stored.sides[starter.id]);
+	return {
+		id: starter.id,
+		group: starter.league,
+		realm: starter.league === 'college' ? 'college' : realmOf(starter.league),
+		teams: [first, second],
+		sides: starter.teams,
+		...(sideIndex === undefined ? {} : { sideIndex }),
+		...(stored.names[starter.id] === undefined ? {} : { name: stored.names[starter.id] }),
+		starter,
+		isOn: isRivalryOn(stored, starter.id),
+	};
+};
+
+const customTeam = (teamKey: string, byKey: ReadonlyMap<string, EspnTeamEntry>, directory: ReadonlyMap<string, EspnTeamEntry>): EspnTeamEntry | undefined => {
+	const exact = byKey.get(teamKey);
+	if (exact) return exact;
+	const shared = customTeamKey(teamKey);
+	const found = shared ? directory.get(shared) : undefined;
+	if (found) return found;
+	const parsed = parseFavoriteTeamKey(teamKey);
+	return parsed ? { leagueId: parsed.leagueId, id: parsed.teamId, name: parsed.teamId, abbreviation: parsed.teamId.slice(0, 3).toUpperCase() } : undefined;
+};
+
+export const rivalryRowsFor = (
+	stored: StoredRivalries,
+	trackedTeams: readonly EspnTeamEntry[],
+	allTeams: readonly EspnTeamEntry[],
+): rivalryRow[] => {
+	const trackedDirectory = rivalryTeamDirectory(trackedTeams);
+	const allDirectory = rivalryTeamDirectory(allTeams);
+	const byKey = new Map(allTeams.map(team => [createFavoriteTeamKey(team.leagueId, team.id), team]));
+	const custom = stored.custom.flatMap((rivalry, index): rivalryRow[] => {
+		const first = customTeam(rivalry.teams[0], byKey, allDirectory);
+		const second = customTeam(rivalry.teams[1], byKey, allDirectory);
+		if (!first || !second) return [];
+		const sideIndex = sideIndexOf(rivalry.teams, rivalry.side);
+		return [{
+			id: customRivalryId(index),
+			group: 'custom',
+			realm: realmOf(first.leagueId),
+			teams: [first, second],
+			sides: rivalry.teams,
+			...(sideIndex === undefined ? {} : { sideIndex }),
+			...(rivalry.name ? { name: rivalry.name } : {}),
+			isOn: rivalry.off !== true,
+		}];
+	});
+	const starters = starterRivalries.flatMap(starter => starterRow(starter, stored, trackedDirectory) ?? []);
+	return [...custom, ...starters];
+};
+
+export const groupOrder = (group: rivalryGroup): number => {
+	if (group === 'custom') return -1;
+	return leagueOrder[group === 'college' ? 'ncaaf' : group] ?? 99;
+};
+
+export const pinnedRivalryRows = (rows: readonly rivalryRow[], favoriteTeamIds: Iterable<string>): rivalryRow[] => {
+	const favorites = new Set([...favoriteTeamIds].flatMap(key => customTeamKey(key) ?? []));
+	return rows.filter(row => (
+		row.group === 'custom'
+		|| row.sideIndex !== undefined
+		|| (row.starter !== undefined && row.starter.teams.some(teamId => favorites.has(starterTeamKey(row.starter!, teamId))))
+	));
+};
+
+export const matchesRivalryQuery = (row: rivalryRow, title: string, query: string): boolean => {
+	const words = foldForNameSearch(query).split(/\s+/).filter(Boolean);
+	if (words.length === 0) return true;
+	const text = nameSearchText([title, ...row.teams.flatMap(team => [team.name, team.shortName ?? '', team.abbreviation])].join('\n'));
+	return words.every(word => text.includes(word));
+};
+
+export const rivalryCandidates = (teams: readonly EspnTeamEntry[], first: EspnTeamEntry | undefined): EspnTeamEntry[] => {
+	if (!first) return [...teams];
+	const firstKey = rivalryTeamKey(first.leagueId, first.id);
+	const seen = new Set([firstKey]);
+	return teams.toSorted(byLeagueOrder).filter(team => {
+		if (!canMeetInRivalry(first.leagueId, team.leagueId)) return false;
+		const key = rivalryTeamKey(team.leagueId, team.id);
+		if (seen.has(key)) return false;
+		seen.add(key);
+		return true;
+	});
+};
+
+export const customRivalryTeamKeys = (stored: StoredRivalries): string[] => stored.custom.flatMap(rivalry => rivalry.teams);

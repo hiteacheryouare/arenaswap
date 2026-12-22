@@ -54,6 +54,8 @@ const everySentence: ReasonFragment[] = [
 	...['runnerSecond', 'runnerThird', 'runnersFirstSecond', 'runnersFirstThird', 'runnersSecondThird', 'basesLoaded'].map(key => ({ key })),
 	{ key: 'noHitter', params: { team: 'Yankees', innings: 6 } },
 	{ key: 'doubleNoHitter', params: { innings: 5 } },
+	{ key: 'rivalry', params: { id: 'ironBowl', name: 'Iron Bowl' } },
+	{ key: 'rivalry', params: { id: 'custom:0', name: 'The Rumble' } },
 	{ key: 'redCard', params: { team: 'Portland', players: 10, minute: 21 } },
 	...['fantasyHasBall', 'fantasyRedZone', 'fantasyFieldGoalRange', 'fantasyDefense', 'fantasyAtBat', 'fantasyOnDeck', 'fantasyPitching', 'fantasyInGame'].map(key => ({ key, params: { name: 'Mahomes' } })),
 	{ key: 'run', params: { team: 'Lakers', scoredFor: 12, scoredAgainst: 2 } },
@@ -103,6 +105,13 @@ describe('translateReasonFragments', () => {
 		expect(translateReasonFragments([{ key: 'powerPlay' }, { key: 'customModeThing' }], echo, 'de')).toBeUndefined();
 		expect(translateReasonFragments([{ key: 'state', params: { score: 'tied', when: 'quarterOfAnHour' } }], echo, 'de')).toBeUndefined();
 		expect(translateReasonFragments([], echo, 'de')).toBeUndefined();
+	});
+
+	test('names a starter rivalry in the fan\'s language, and a renamed one as the fan wrote it', () => {
+		const german = (key: string, subs?: unknown) => (key === 'rivalryNames.derKlassiker' ? 'Der Klassiker (de)' : echo(key, subs));
+		expect(translateReasonFragments([{ key: 'rivalry', params: { id: 'derKlassiker', name: 'Der Klassiker' } }], german, 'de')).toBe('powerScore.reasonRivalry(name=Der Klassiker (de))');
+		expect(translateReasonFragments([{ key: 'rivalry', params: { id: 'derKlassiker', name: 'Unser Spiel' } }], german, 'de')).toBe('powerScore.reasonRivalry(name=Unser Spiel)');
+		expect(translateReasonFragments([{ key: 'rivalry', params: { id: 'custom:0' } }], german, 'de')).toBeUndefined();
 	});
 
 	test('the English locale says exactly what the engine says, sentence by sentence', () => {

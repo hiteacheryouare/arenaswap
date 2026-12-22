@@ -111,7 +111,7 @@ export const createFavoriteTeamKey = (leagueId: LeagueId, teamId: string): strin
 	`${leagueId}:${teamId.trim()}`
 );
 
-const europeanClubLeagues: readonly LeagueId[] = ['epl', 'laliga', 'bundesliga', 'seriea', 'ucl', 'uel'];
+export const europeanClubLeagues: readonly LeagueId[] = ['epl', 'laliga', 'bundesliga', 'seriea', 'ucl', 'uel'];
 
 export const teamKeysFor = (leagueId: LeagueId, teamId: string): string[] => (
 	europeanClubLeagues.includes(leagueId)

@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 import { i18n } from '#i18n';
 import { leagueConfigMap, resolveCollegeFilter, teamMarketMap } from '@arenaswap/core/constants';
 import { modesInUse } from '@arenaswap/core';
-import type { FantasyRosterEntry } from '@arenaswap/core';
+import type { FantasyRosterEntry, StoredRivalries } from '@arenaswap/core';
 import type { BuiltInModeId, CollegeFilter, CollegeLeagueId, FinishedTabAction, LeagueId, LeagueLogoMap, LeagueScheduleMap, ScoringModeChoice, SignalName, SportType, TabRegistration, TeamPackList, ThemePreference, UserPreferences } from '@arenaswap/core/types';
 import { fantasySportOf, type FantasySport } from 'powerscore';
 import type { Browser } from 'wxt/browser';
@@ -27,6 +27,9 @@ import CityPages, { allCities } from './cities/cityPages';
 import { cityName } from './cities/cityName';
 import type { teamList } from './teamPickerRow';
 import { leaguesOfMarkets, marketLeagues } from '../../../utils/cityPacks';
+import RivalryPages, { allRivalries, type rivalriesUpdate } from './rivalries/rivalryPages';
+import { leaguesForFavoritePicker } from '../../../utils/favoriteTeams';
+import { customRivalryTeamKeys } from '../../../utils/rivalryRows';
 
 const FantasyRosterPage = lazy(() => import('./fantasy/fantasyRosterPage'));
 const FantasyScoringPage = lazy(() => import('./fantasy/fantasyScoringPage'));
@@ -99,6 +102,9 @@ export interface setupViewProps {
 	onToggleHolidayBunting: () => void;
 	onToggleHolidayFireworks: () => void;
 	onPostseasonBoostChange: (val: number) => void;
+	onRivalryBoostChange: (val: number) => void;
+	rivalries: StoredRivalries;
+	onRivalriesChange: rivalriesUpdate;
 	onToggleSignal: (signal: SignalName) => void;
 	onToggleModeSignal: (mode: BuiltInModeId, signal: string) => void;
 	onScoringModeChange: (mode: ScoringModeChoice) => void;
@@ -139,7 +145,7 @@ const setupView = ({
 	onSetStandbyTab, onStandbyOnboardingDone, multiviewAvailable, multiviewOn, multiviewOnboardingDone, onMultiviewOnboardingDone,
 	onToggleMultiview, onMultiviewThresholdChange,
 	onMultiviewGamesChange, onMultiviewMaxBoxesChange, onToggleBetting, onToggleTemperatureUnit, onUnlockRomer, onToggleOpenReveal,
-	onPostseasonBoostChange,
+	onPostseasonBoostChange, onRivalryBoostChange, rivalries, onRivalriesChange,
 	onToggleHolidayDecorations, onToggleHolidaySnow, onToggleHolidayLights, onToggleHolidayLeaves,
 	onToggleHolidayChristmas, onToggleHolidayBunting, onToggleHolidayFireworks,
 	onToggleSignal, onToggleModeSignal, onScoringModeChange, onLeagueModeChange, onFantasyBlendChange, onFantasyRuleChange,
@@ -150,17 +156,20 @@ const setupView = ({
 	const [scoringPage, setScoringPage] = useState<scoringSubPage | null>(null);
 	const [teamListTab, setTeamListTab] = useState<teamList>('favorites');
 	const [cityStack, setCityStack] = useState<string[]>([]);
+	const [rivalryStack, setRivalryStack] = useState<string[]>([]);
 	const pageRef = useRef<HTMLDivElement>(null);
 	const subPageScrollTop = useRef<number | null>(null);
 	const [query, setQuery] = useState('');
 	const [showStandbyGuide, setShowStandbyGuide] = useState(false);
 	const [showMultiviewGuide, setShowMultiviewGuide] = useState(false);
 	const cityPage = page === 'favorites' ? cityStack.at(-1) : undefined;
+	const rivalryPage = page === 'favorites' ? rivalryStack.at(-1) : undefined;
 	const onSubPage = (page === 'scoring' && scoringPage !== null) || (page === 'leagues' && collegeLeague !== null);
-	const slide = slideClassName(useSlideDirection(cityPage ? 1 + cityStack.length : onSubPage ? 2 : page ? 1 : 0));
+	const slide = slideClassName(useSlideDirection(cityPage ? 1 + cityStack.length : rivalryPage ? 1 + rivalryStack.length : onSubPage ? 2 : page ? 1 : 0));
 	const [teamCache] = useState<teamCache>(() => new Map());
 	const cityMarket = cityPage ? teamMarketMap.get(cityPage) : undefined;
 	const cityDirectory = useTeams(cityMarket ? leaguesOfMarkets([cityMarket]) : cityPage ? marketLeagues : [], teamCache);
+	const rivalryDirectory = useTeams(rivalryPage ? leaguesForFavoritePicker(prefs.enabledLeagues, customRivalryTeamKeys(rivalries)) : [], teamCache);
 
 	const modes = modesInUse(prefs);
 	const fantasyInUse = modes.includes('fantasy');
@@ -189,6 +198,7 @@ const setupView = ({
 		setCollegeLeague(null);
 		setScoringPage(null);
 		setCityStack([]);
+		setRivalryStack([]);
 		setQuery('');
 	};
 
@@ -310,6 +320,7 @@ const setupView = ({
 				onToggleModeSignal={onToggleModeSignal}
 				onPostseasonBoostChange={onPostseasonBoostChange}
 				onFavoriteTeamBonusChange={onFavoriteTeamBonusChange}
+				onRivalryBoostChange={onRivalryBoostChange}
 				fantasyInUse={fantasyInUse}
 				openScoringPage={openScoringPage}
 			/>
@@ -325,6 +336,10 @@ const setupView = ({
 				onListChange={setTeamListTab}
 				onOpenCities={() => setCityStack([allCities])}
 				onOpenCity={marketId => setCityStack([marketId])}
+				rivalries={rivalries}
+				onRivalriesChange={onRivalriesChange}
+				onOpenRivalries={() => setRivalryStack([allRivalries])}
+				onOpenRivalry={id => setRivalryStack([id])}
 				teamCache={teamCache}
 			/>
 		),
@@ -443,6 +458,21 @@ const setupView = ({
 					onUnfollowCity={onUnfollowCity}
 					onToggleFavoriteTeam={onToggleFavoriteTeam}
 					onToggleRivalTeam={onToggleRivalTeam}
+				/>
+			</div>
+		);
+	}
+
+	if (rivalryPage) {
+		return (
+			<div key={`rivalry-${rivalryStack.join('/')}`} className={`popup-container settings-view d-flex flex-column${slide}`}>
+				<RivalryPages
+					stack={rivalryStack}
+					enabledLeagues={prefs.enabledLeagues}
+					rivalries={rivalries}
+					directory={rivalryDirectory}
+					onStackChange={setRivalryStack}
+					onRivalriesChange={onRivalriesChange}
 				/>
 			</div>
 		);

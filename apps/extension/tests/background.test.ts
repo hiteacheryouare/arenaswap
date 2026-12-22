@@ -71,6 +71,7 @@ let onMessageHandler!: (msg: unknown) => unknown;
 let onActivatedHandler: ((info: { tabId: number }) => unknown) | undefined;
 let onRemovedHandler: ((tabId: number) => unknown) | undefined;
 let onSyncChangedHandlers: ((changes: Record<string, unknown>) => unknown)[] = [];
+let onStorageChangedHandlers: ((changes: Record<string, unknown>) => unknown)[] = [];
 
 const mutedByTab = new Map<number, boolean>();
 
@@ -120,6 +121,7 @@ interface LoadOptions {
 	activeTabId?: number;
 	windowIds?: Record<number, number>;
 	storedSession?: Record<string, unknown>;
+	storedSync?: Record<string, unknown>;
 }
 
 const loadBackground = async (options: LoadOptions = {}) => {
@@ -132,7 +134,7 @@ const loadBackground = async (options: LoadOptions = {}) => {
 		...options.prefs,
 	});
 
-	storageSyncGet = jest.fn().mockResolvedValue({ prefs });
+	storageSyncGet = jest.fn().mockResolvedValue({ prefs, ...options.storedSync });
 	storageSyncSet = jest.fn().mockResolvedValue(undefined);
 	storageLocalGet = jest.fn().mockResolvedValue({ demoMode: false, reviewPromptState: null, ...options.storedLocal });
 	storageLocalSet = jest.fn().mockResolvedValue(undefined);
@@ -152,12 +154,13 @@ const loadBackground = async (options: LoadOptions = {}) => {
 	onActivatedHandler = undefined;
 	onRemovedHandler = undefined;
 	onSyncChangedHandlers = [];
+	onStorageChangedHandlers = [];
 	if (options.openTabIds) mockOpenTabIds(options.openTabIds, options.activeTabId ?? options.openTabIds[0]!, options.windowIds);
 
 	(globalThis as { defineBackground?: unknown }).defineBackground = (fn: () => void) => fn();
 	(globalThis as { browser?: unknown }).browser = {
 		storage: {
-			onChanged: { addListener: () => {} },
+			onChanged: { addListener: (h: (changes: Record<string, unknown>) => unknown) => { onStorageChangedHandlers.push(h); } },
 			sync: {
 				get: storageSyncGet,
 				set: storageSyncSet,
@@ -3359,5 +3362,57 @@ describe('a worker that stays up past midnight', () => {
 		await sendMessage({ type: 'GET_STATE', forceRefresh: true });
 		await sendMessage({ type: 'GET_STATE', forceRefresh: true });
 		expect(wideFetches()).toBe(1);
+	});
+});
+
+describe('rivalries', () => {
+	const cowboysEagles: Game = {
+		id: 'dal-phi',
+		league: 'nfl' as LeagueId,
+		sportType: 'football',
+		status: 'in',
+		homeTeam: { id: '6', name: 'Dallas Cowboys', abbreviation: 'DAL', score: 17 },
+		awayTeam: { id: '21', name: 'Philadelphia Eagles', abbreviation: 'PHI', score: 14 },
+		period: 3,
+		clockSeconds: 400,
+	};
+
+	interface scoredState {
+		scores: { gameId: string; favoriteTeamCount: number; breakdown?: { boosts: { id: string; points: number }[] } }[];
+	}
+
+	const scoreOf = async () => {
+		jest.advanceTimersByTime(pollMaxEagerMs + 2000);
+		await drain(12);
+		const state = await sendMessage({ type: 'GET_STATE' }) as scoredState;
+		return state.scores.find(score => score.gameId === 'dal-phi');
+	};
+
+	test('a worker that starts with a rooted side scores it as a favorite and pays the rivalry boost', async () => {
+		await loadBackground({
+			prefs: { enabledLeagues: ['nfl' as LeagueId], rivalryBoostPoints: 8 },
+			storedSync: { rivalries: { off: [], names: {}, sides: { cowboysEagles: '21' }, custom: [] }, rivalriesUpdatedAt: 5 },
+			fetchReturnValue: { games: [cowboysEagles], leagueLogos: {}, shedLeagues: [] },
+		});
+		const score = await scoreOf();
+		expect(score?.favoriteTeamCount).toBe(1);
+		expect(score?.breakdown?.boosts.find(boost => boost.id === 'rivalryBoost')?.points).toBeGreaterThan(0);
+	});
+
+	test('rebuilds the pair map when the rivalries change, without waiting for a settings save', async () => {
+		await loadBackground({
+			prefs: { enabledLeagues: ['nfl' as LeagueId] },
+			fetchReturnValue: { games: [cowboysEagles], leagueLogos: {}, shedLeagues: [] },
+		});
+		expect((await scoreOf())?.breakdown?.boosts.some(boost => boost.id === 'rivalryBoost')).toBe(true);
+
+		storageSyncGet.mockResolvedValue({
+			prefs: normalizeUserPreferences({ ...createDefaultUserPreferences(), enabledLeagues: ['nfl'] }),
+			rivalries: { off: ['cowboysEagles'], names: {}, sides: {}, custom: [] },
+			rivalriesUpdatedAt: 9,
+		});
+		for (const handler of onStorageChangedHandlers) handler({ rivalries: { newValue: {} } });
+		await drain();
+		expect((await scoreOf())?.breakdown?.boosts.some(boost => boost.id === 'rivalryBoost')).toBe(false);
 	});
 });

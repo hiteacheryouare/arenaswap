@@ -1,3 +1,4 @@
+import { favoriteVsRivalId } from '@arenaswap/core';
 import type { ReasonFragment } from '@arenaswap/core/types';
 import { capitalizeReason, ordinalFor } from './powerScoreReason';
 
@@ -25,6 +26,7 @@ export const boostDetailKeys: ReadonlySet<string> = new Set([
 	'underdogLeading', 'underdogLevel', 'underdogClose',
 	'tableUnderdogLeading', 'tableUnderdogLevel', 'tableUnderdogClose',
 	'regularSeason', 'postseasonBoostOff',
+	'rivalrySide', 'rivalryClose', 'rivalryMargin',
 ]);
 
 const tableUnderdogKeys: ReadonlySet<string> = new Set(['tableUnderdogLeading', 'tableUnderdogLevel', 'tableUnderdogClose']);
@@ -75,7 +77,10 @@ export const boostReason = ({ id, details, favoriteTeams, locale = 'en' }: boost
 	if (id === 'favoriteBoost') return favoriteSentence(favoriteTeams, t);
 	if (id === 'gameBoost') return t('boostDetail.gameBoostSet');
 	if (!details?.length) return undefined;
-	const sentences = details.map(detail => translateDetail(detail, t, locale));
+	const sentences = details.flatMap(detail => {
+		if (detail.key !== 'rivalry') return [translateDetail(detail, t, locale)];
+		return detail.params?.id === favoriteVsRivalId ? [t('boostDetail.rivalryFavoriteVsRival')] : [];
+	});
 	if (sentences.some(sentence => sentence === undefined)) return undefined;
 	return sentences.join(t('boostDetail.joiner'));
 };

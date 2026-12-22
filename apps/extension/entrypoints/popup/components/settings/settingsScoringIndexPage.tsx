@@ -3,18 +3,19 @@ import FavoriteTeamBonusInput from '../favoriteTeamBonusInput';
 import FantasySettingsSection from '../fantasy/fantasySettingsSection';
 import ModeSignalSwitches from '../modeSignalSwitches';
 import PostseasonBoostInput from '../postseasonBoostInput';
+import RivalryBoostInput from '../rivalryBoostInput';
 import ScoringModeSection from '../scoringModeSection';
 import { changedFantasyRuleCount } from '../../../../utils/scoringPrefs';
 import type { setupViewProps, scoringSubPage } from '../setupView';
 
-interface settingsScoringIndexPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'leagueLogos' | 'fantasyRoster' | 'onScoringModeChange' | 'onLeagueModeChange' | 'onFantasyBlendChange' | 'onToggleSignal' | 'onToggleModeSignal' | 'onPostseasonBoostChange' | 'onFavoriteTeamBonusChange'> {
+interface settingsScoringIndexPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'leagueLogos' | 'fantasyRoster' | 'onScoringModeChange' | 'onLeagueModeChange' | 'onFantasyBlendChange' | 'onToggleSignal' | 'onToggleModeSignal' | 'onPostseasonBoostChange' | 'onFavoriteTeamBonusChange' | 'onRivalryBoostChange'> {
 	fantasyInUse: boolean;
 	openScoringPage: (subPage: scoringSubPage) => void;
 }
 
 const settingsScoringIndexPage = ({
 	prefs, prefsLoaded, leagueLogos, fantasyRoster, onScoringModeChange, onLeagueModeChange,
-	onFantasyBlendChange, onToggleSignal, onToggleModeSignal, onPostseasonBoostChange, onFavoriteTeamBonusChange, fantasyInUse,
+	onFantasyBlendChange, onToggleSignal, onToggleModeSignal, onPostseasonBoostChange, onFavoriteTeamBonusChange, onRivalryBoostChange, fantasyInUse,
 	openScoringPage,
 }: settingsScoringIndexPageProps) => (
 	<>
@@ -49,6 +50,7 @@ const settingsScoringIndexPage = ({
 		<div className='settings-stack'>
 			<PostseasonBoostInput value={prefs.postseasonBoostPoints} onChange={onPostseasonBoostChange} />
 			<FavoriteTeamBonusInput value={prefs.favoriteTeamBonusPoints} onChange={onFavoriteTeamBonusChange} />
+			<RivalryBoostInput value={prefs.rivalryBoostPoints} onChange={onRivalryBoostChange} />
 		</div>
 	</>
 );

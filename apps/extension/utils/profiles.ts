@@ -1,10 +1,11 @@
 import { normalizeUserPreferences } from '@arenaswap/core/constants';
-import { fantasyRosterStorageKey, isPlainRecord, logWarn, normalizeFantasyRoster } from '@arenaswap/core';
-import type { FantasyRosterEntry } from '@arenaswap/core';
+import { createEmptyRivalries, fantasyRosterStorageKey, isPlainRecord, logWarn, normalizeFantasyRoster, normalizeRivalries, rivalriesStorageKey } from '@arenaswap/core';
+import type { FantasyRosterEntry, StoredRivalries } from '@arenaswap/core';
 import type { ExtensionMessage, UserPreferences } from '@arenaswap/core/types';
 import { writeOpenRevealEnabled } from './openReveal';
 import { fantasyRosterUpdatedAtKey, loadFantasyRoster, rosterPayload } from './fantasyRosterStorage';
 import { loadStoredUserPreferences, normalizeTimestamp, prefsPayload, prefsStorageUpdatedAtKey } from './prefsStorage';
+import { loadRivalries, rivalriesPayload, rivalriesUpdatedAtKey } from './rivalriesStorage';
 import { themeStorageKey } from './theme';
 import { uiLanguage } from './uiLanguage';
 
@@ -26,6 +27,7 @@ export interface profileEntry {
 export interface profileSetup {
 	prefs: UserPreferences;
 	fantasyRoster: FantasyRosterEntry[];
+	rivalries: StoredRivalries;
 }
 
 export interface profileList {
@@ -40,7 +42,7 @@ interface storedSetup extends profileSetup {
 interface profilesState extends profileList {
 	setups: Record<string, unknown>;
 	seen: string | null;
-	localLive: { prefs: unknown; fantasyRoster: unknown; updatedAt: number } | null;
+	localLive: { prefs: unknown; fantasyRoster: unknown; rivalries: unknown; updatedAt: number } | null;
 }
 
 export const normalizeProfileName = (value: unknown): string => (
@@ -64,7 +66,11 @@ const normalizeEntries = (value: unknown): profileEntry[] => {
 
 const normalizeSetup = (value: unknown): profileSetup => {
 	const setup = isPlainRecord(value) ? value : {};
-	return { prefs: normalizeUserPreferences(setup.prefs, uiLanguage()), fantasyRoster: normalizeFantasyRoster(setup.fantasyRoster) };
+	return {
+		prefs: normalizeUserPreferences(setup.prefs, uiLanguage()),
+		fantasyRoster: normalizeFantasyRoster(setup.fantasyRoster),
+		rivalries: normalizeRivalries(setup.rivalries),
+	};
 };
 
 const sameName = (a: string, b: string) => a.toLocaleLowerCase() === b.toLocaleLowerCase();
@@ -95,6 +101,8 @@ const readState = async (): Promise<profilesState> => {
 		[prefsStorageUpdatedAtKey]: 0,
 		[fantasyRosterStorageKey]: null,
 		[fantasyRosterUpdatedAtKey]: 0,
+		[rivalriesStorageKey]: null,
+		[rivalriesUpdatedAtKey]: 0,
 	});
 	const stored = normalizeEntries(local[profilesKey]);
 	const fallback = { id: defaultProfileId, name: defaultProfileName };
@@ -107,7 +115,12 @@ const readState = async (): Promise<profilesState> => {
 		localLive: local.prefs === null ? null : {
 			prefs: local.prefs,
 			fantasyRoster: local[fantasyRosterStorageKey] ?? [],
-			updatedAt: Math.max(normalizeTimestamp(local[prefsStorageUpdatedAtKey]), normalizeTimestamp(local[fantasyRosterUpdatedAtKey])),
+			rivalries: local[rivalriesStorageKey],
+			updatedAt: Math.max(
+				normalizeTimestamp(local[prefsStorageUpdatedAtKey]),
+				normalizeTimestamp(local[fantasyRosterUpdatedAtKey]),
+				normalizeTimestamp(local[rivalriesUpdatedAtKey]),
+			),
 		},
 	};
 };
@@ -128,6 +141,7 @@ const readSyncedActive = async (): Promise<profileEntry | null> => {
 const livePayload = (setup: profileSetup, updatedAt: number) => ({
 	...prefsPayload(setup.prefs, updatedAt),
 	...rosterPayload(setup.fantasyRoster, updatedAt),
+	...rivalriesPayload(setup.rivalries, updatedAt),
 });
 
 const syncLive = async (payload: Record<string, unknown>): Promise<boolean> => (
@@ -151,8 +165,19 @@ export const followSyncedProfile = async (): Promise<profileList> => {
 	}
 	if (synced.id === state.seen) return unchanged;
 
-	const remote = await browser.storage.sync.get({ prefs: null, [prefsStorageUpdatedAtKey]: 0, [fantasyRosterStorageKey]: null, [fantasyRosterUpdatedAtKey]: 0 });
-	const remoteAt = Math.max(normalizeTimestamp(remote[prefsStorageUpdatedAtKey]), normalizeTimestamp(remote[fantasyRosterUpdatedAtKey]));
+	const remote = await browser.storage.sync.get({
+		prefs: null,
+		[prefsStorageUpdatedAtKey]: 0,
+		[fantasyRosterStorageKey]: null,
+		[fantasyRosterUpdatedAtKey]: 0,
+		[rivalriesStorageKey]: null,
+		[rivalriesUpdatedAtKey]: 0,
+	});
+	const remoteAt = Math.max(
+		normalizeTimestamp(remote[prefsStorageUpdatedAtKey]),
+		normalizeTimestamp(remote[fantasyRosterUpdatedAtKey]),
+		normalizeTimestamp(remote[rivalriesUpdatedAtKey]),
+	);
 	const { [synced.id]: arriving, ...setups } = state.setups;
 	if (state.localLive) setups[state.activeId] = state.localLive;
 	const profiles = [
@@ -166,6 +191,7 @@ export const followSyncedProfile = async (): Promise<profileList> => {
 		: {
 			...(remote.prefs === null ? {} : { prefs: remote.prefs, [prefsStorageUpdatedAtKey]: remote[prefsStorageUpdatedAtKey] }),
 			...(remote[fantasyRosterStorageKey] === null ? {} : { [fantasyRosterStorageKey]: remote[fantasyRosterStorageKey], [fantasyRosterUpdatedAtKey]: remote[fantasyRosterUpdatedAtKey] }),
+			...(remote[rivalriesStorageKey] === null ? {} : { [rivalriesStorageKey]: remote[rivalriesStorageKey], [rivalriesUpdatedAtKey]: remote[rivalriesUpdatedAtKey] }),
 		};
 	await browser.storage.local.set({ ...live, [profilesKey]: profiles, [activeProfileIdKey]: synced.id, [profileSetupsKey]: setups, [syncedSeenKey]: synced.id });
 	if (keepOwn) await syncLive(live);
@@ -173,15 +199,16 @@ export const followSyncedProfile = async (): Promise<profileList> => {
 };
 
 const loadLiveSetup = async (): Promise<storedSetup> => {
-	const stamps = { [prefsStorageUpdatedAtKey]: 0, [fantasyRosterUpdatedAtKey]: 0 };
-	const [prefs, fantasyRoster, localStamps, syncStamps] = await Promise.all([
+	const stamps = { [prefsStorageUpdatedAtKey]: 0, [fantasyRosterUpdatedAtKey]: 0, [rivalriesUpdatedAtKey]: 0 };
+	const [prefs, fantasyRoster, rivalries, localStamps, syncStamps] = await Promise.all([
 		loadStoredUserPreferences(),
 		loadFantasyRoster().catch(() => []),
+		loadRivalries().catch(() => createEmptyRivalries()),
 		browser.storage.local.get(stamps).catch(() => stamps),
 		browser.storage.sync.get(stamps).catch(() => stamps),
 	]);
 	const updatedAt = Math.max(...[localStamps, syncStamps].flatMap(area => Object.values(area).map(normalizeTimestamp)));
-	return { prefs, fantasyRoster, updatedAt };
+	return { prefs, fantasyRoster, rivalries, updatedAt };
 };
 
 export const loadProfileSetup = async (id: string): Promise<profileSetup> => {

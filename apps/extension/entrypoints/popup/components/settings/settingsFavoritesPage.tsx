@@ -3,16 +3,18 @@ import type { teamList } from '../teamPickerRow';
 import type { teamCache } from '../../useTeams';
 import type { setupViewProps } from '../setupView';
 
-interface settingsFavoritesPageProps extends Pick<setupViewProps, 'prefs' | 'favoriteTeamIds' | 'rivalTeamIds' | 'onToggleFavoriteTeam' | 'onToggleRivalTeam'> {
+interface settingsFavoritesPageProps extends Pick<setupViewProps, 'prefs' | 'favoriteTeamIds' | 'rivalTeamIds' | 'onToggleFavoriteTeam' | 'onToggleRivalTeam' | 'rivalries' | 'onRivalriesChange'> {
 	list: teamList;
 	onListChange: (list: teamList) => void;
 	onOpenCities: () => void;
 	onOpenCity: (marketId: string) => void;
+	onOpenRivalries: () => void;
+	onOpenRivalry: (id: string) => void;
 	teamCache?: teamCache;
 }
 
 const settingsFavoritesPage = ({
-	prefs, favoriteTeamIds, rivalTeamIds, onToggleFavoriteTeam, onToggleRivalTeam, list, onListChange, onOpenCities, onOpenCity, teamCache,
+	prefs, favoriteTeamIds, rivalTeamIds, onToggleFavoriteTeam, onToggleRivalTeam, list, onListChange, onOpenCities, onOpenCity, rivalries, onRivalriesChange, onOpenRivalries, onOpenRivalry, teamCache,
 }: settingsFavoritesPageProps) => (
 	<FavoriteTeamsPage
 		enabledLeagues={prefs.enabledLeagues}
@@ -25,6 +27,10 @@ const settingsFavoritesPage = ({
 		onToggleRivalTeam={onToggleRivalTeam}
 		onOpenCities={onOpenCities}
 		onOpenCity={onOpenCity}
+		rivalries={rivalries}
+		onRivalriesChange={onRivalriesChange}
+		onOpenRivalries={onOpenRivalries}
+		onOpenRivalry={onOpenRivalry}
 		teamCache={teamCache}
 	/>
 );

@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Rivalry games get a boost — 2026-12-21
+
+The Rivals tab now holds rivalries too: 121 researched starters that are on by default, up to 10 a fan adds, and any game between a favorite and a hated team, each with an editable name and an optional side to root for. A live rivalry gets a boost (default 8, 0 turns it off) that drops away as the margin grows, and a side the fan picks is scored as a favorite even at 0. Our sources give college baseball and softball their own school ids, so `packages/core/src/collegeSchools.json` (rebuilt by `npm run core:college-schools`) is what lets a college rivalry count in every sport. Closes #269.
+
 ## Follow every team in a city at once — 2026-12-20
 
 Favorites and Rivals gain a Cities page and city search: following one of 79 TV markets in North America and Europe adds its teams, lets the fan pick where a league has two or more, and brings in teams that join later, up to five cities per list. Teams are still copied into the flat favorite and rival lists, so nothing that reads them changed; `reconcileTeamPacks` in `packages/core/src/teamPacks.ts` works out on every load what each pack still owes, and because a pack's `offered` set only grows, a removed team stays removed and a relocated one stays followed. Closes #262.

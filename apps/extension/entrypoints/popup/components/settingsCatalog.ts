@@ -71,6 +71,7 @@ export const settingsEntries: readonly settingsEntry[] = [
 	{ group: 'scoring', labelKey: 'powerScore.signalExposure', keywordsKey: 'setup.keywordsExposure', controlId: 'signal-fantasy-exposure', requires: 'fantasy' },
 	{ group: 'scoring', labelKey: 'postseasonBoost.label', keywordsKey: 'setup.keywordsPostseasonBoost', controlId: 'postseasonBoostInput' },
 	{ group: 'scoring', labelKey: 'favoriteTeamBonus.label', keywordsKey: 'setup.keywordsFavoriteBonus', controlId: 'favoriteTeamBonusInput' },
+	{ group: 'scoring', labelKey: 'rivalryBoost.label', keywordsKey: 'setup.keywordsRivalryBoost', controlId: 'rivalryBoostInput' },
 	{ group: 'favorites', labelKey: 'setup.followedTeams', keywordsKey: 'setup.keywordsFavoriteTeams' },
 	{ group: 'favorites', labelKey: 'setup.rivalTeams', keywordsKey: 'setup.keywordsRivals' },
 	{ group: 'leagues', labelKey: 'setup.groupLeagues', keywordsKey: 'setup.keywordsLeagues' },

@@ -594,6 +594,43 @@ const rivalryBreakdown = (rivalry?: ScoreBreakdown['rivalry']): ScoreBreakdown =
 	...(rivalry ? { rivalry } : {}),
 });
 
+const rivalryBoostBreakdown = (name: string, details: { key: string; params?: Record<string, string | number> }[]): ScoreBreakdown => ({
+	...classicBreakdown,
+	boosts: [{ id: 'rivalryBoost', points: 6, details: [{ key: 'rivalry', params: { id: 'ironBowl', name } }, ...details] }],
+});
+
+describe('PowerScoreBreakdown rivalry boost', () => {
+	it('names the rivalry beside the label and states the plain facts underneath', () => {
+		atPopupWidth({ breakdown: rivalryBoostBreakdown('Iron Bowl', [{ key: 'rivalrySide', params: { side: 'away', team: 'ALA' } }, { key: 'rivalryClose' }]) });
+		cy.contains('.powerscore-breakdown-row', 'Rivalry boost').as('row');
+		cy.get('@row').find('.powerscore-breakdown-qualifier').should('have.text', '· Iron Bowl');
+		cy.get('@row').find('.bi-fire').should('exist');
+		cy.get('@row').find('.powerscore-breakdown-value').should('have.text', '+6');
+		cy.get('@row').next('.powerscore-breakdown-note').should('have.text', 'You root for ALA. Close game.');
+		cy.get('.powerscore-breakdown').then(([card]: JQuery<HTMLElement>) => {
+			const ground = luminance(getComputedStyle(card).backgroundColor);
+			cy.get('@row').find('.powerscore-breakdown-value').then(([value]: JQuery<HTMLElement>) => {
+				expect((ground + 0.05) / (luminance(getComputedStyle(value).color) + 0.05)).to.be.at.least(4.5);
+			});
+		});
+	});
+
+	it('shows the name the fan gave a starter, and wraps a 32-character name inside the card', () => {
+		atPopupWidth({ breakdown: rivalryBoostBreakdown('Rheinisches Derby am Niederrhein', [{ key: 'rivalryMargin', params: { margin: 11 } }]) });
+		cy.contains('.powerscore-breakdown-row', 'Rivalry boost').as('row');
+		cy.get('@row').find('.powerscore-breakdown-qualifier').should('have.text', '· Rheinisches Derby am Niederrhein');
+		cy.get('@row').next('.powerscore-breakdown-note').should('have.text', 'The margin is 11.');
+		cy.get('.powerscore-breakdown').then(([card]: JQuery<HTMLElement>) => {
+			expect(card.scrollWidth).to.be.at.most(card.clientWidth);
+		});
+		cy.get('@row').then(([row]: JQuery<HTMLElement>) => {
+			const value = row.querySelector('.powerscore-breakdown-value')!.getBoundingClientRect();
+			const label = row.firstElementChild!.getBoundingClientRect();
+			expect(label.right).to.be.at.most(value.left);
+		});
+	});
+});
+
 describe('PowerScoreBreakdown rivals', () => {
 	it('shows the jump a rival getting beaten takes, and says when they blew a lead', () => {
 		cy.mount(<PowerScoreBreakdown {...defaultProps} totalLabel='93 / 100' breakdown={rivalryBreakdown({ kind: 'beatdown', side: 'away', before: 34, after: 93, blownLead: true })} />);

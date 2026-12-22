@@ -1,4 +1,5 @@
 import SetupView from '../../../entrypoints/popup/components/setupView';
+import { createEmptyRivalries } from '@arenaswap/core';
 import { keepCountTogether } from '../../../entrypoints/popup/components/leagueOffseasonLabel';
 import { settingsEntries } from '../../../entrypoints/popup/components/settingsCatalog';
 import type { UserPreferences } from '@arenaswap/core/types';
@@ -54,6 +55,7 @@ const defaultPrefs: UserPreferences = {
 	holidayBuntingEnabled: true,
 	holidayFireworksEnabled: true,
 	postseasonBoostPoints: 0,
+	rivalryBoostPoints: 0,
 	upcomingGamesDays: 7,
 	disabledSignals: [],
 	scoringMode: 'classic',
@@ -128,6 +130,9 @@ const defaultProps = {
 	onToggleHolidayBunting: () => {},
 	onToggleHolidayFireworks: () => {},
 	onPostseasonBoostChange: () => {},
+	onRivalryBoostChange: () => {},
+	rivalries: createEmptyRivalries(),
+	onRivalriesChange: () => {},
 	onToggleSignal: () => {},
 	onToggleModeSignal: () => {},
 	onScoringModeChange: () => {},

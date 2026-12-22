@@ -155,6 +155,21 @@ describe('profiles', () => {
 		expect(await followSyncedProfile()).toEqual(await loadProfiles());
 	});
 
+	test('each profile keeps its own rivalries', async () => {
+		const fake = installBrowser();
+		seedLive(fake, weekdayPrefs);
+		const ironBowlOff = { off: ['ironBowl'], names: {}, sides: {}, custom: [] };
+		fake.areas.sync.set('rivalries', ironBowlOff);
+		fake.areas.local.set('rivalries', ironBowlOff);
+
+		await createProfile('Weekend', { prefs: weekendPrefs, fantasyRoster: [], rivalries: { off: [], names: {}, sides: { theGame: '130' }, custom: [] } });
+		expect(fake.areas.sync.get('rivalries')).toEqual({ off: [], names: {}, sides: { theGame: '130' }, custom: [] });
+		expect((await loadProfileSetup('main')).rivalries).toEqual(ironBowlOff);
+
+		await switchProfile('main');
+		expect(fake.areas.sync.get('rivalries')).toEqual(ironBowlOff);
+	});
+
 	test('a stale copy of a profile loses to the newer one set aside in another browser', async () => {
 		const laptop = installBrowser();
 		seedLive(laptop, weekdayPrefs);
@@ -166,6 +181,7 @@ describe('profiles', () => {
 		laptop.areas.sync.set('prefs', prefsWith({ enabledLeagues: ['mlb'] }));
 		laptop.areas.sync.set('prefsUpdatedAt', 10);
 		laptop.areas.sync.set('fantasyRosterUpdatedAt', 10);
+		laptop.areas.sync.set('rivalriesUpdatedAt', 10);
 		laptop.areas.sync.set('activeProfile', { id: 'main', name: 'main' });
 
 		expect((await followSyncedProfile()).activeId).toBe('main');

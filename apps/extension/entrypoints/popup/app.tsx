@@ -1,7 +1,8 @@
 import { startTransition, useEffect, useMemo, useRef, useState, ViewTransition } from 'react';
 import useSWR from 'swr';
 import { createDefaultUserPreferences, normalizeUserPreferences, withCollegeFilter, withTeamPackFollowed, withTeamPackUnfollowed } from '@arenaswap/core/constants';
-import type { FantasyRosterEntry } from '@arenaswap/core';
+import { createEmptyRivalries, normalizeRivalries, rivalriesFitSync } from '@arenaswap/core';
+import type { FantasyRosterEntry, StoredRivalries } from '@arenaswap/core';
 import type { CollegeFilter, CollegeLeagueId, ExtensionMessage, Game, LeagueId, LeagueLogoMap, PowerScoreSnapshot, ScoreSnapshot, SignalName, SportType, TabRegistration, TeamPack, TeamPackList, UserPreferences } from '@arenaswap/core/types';
 import type { Browser } from 'wxt/browser';
 import { bracketKindOf } from '@arenaswap/sideline';
@@ -43,6 +44,7 @@ import { channelPickDetailKey, readChannelPickDetail } from '../../utils/channel
 import { deviceFlagDefaults } from '../../utils/deviceFlags';
 import { loadStoredUserPreferencesWithPresence, saveUserPrefs } from '../../utils/prefsStorage';
 import { loadFantasyRoster, saveFantasyRoster } from '../../utils/fantasyRosterStorage';
+import { loadRivalries, saveRivalries } from '../../utils/rivalriesStorage';
 import {
 	createProfile,
 	defaultProfileId,
@@ -72,6 +74,7 @@ import {
 
 const noSnapshots: ScoreSnapshot[] = [];
 const noPowerScoreSnapshots: PowerScoreSnapshot[] = [];
+const rivalriesSaveDelayMs = 400;
 
 const onSetGameBoost = (gameId: string, boost: number) => {
 	void browser.runtime.sendMessage({ type: 'SET_GAME_BOOST', gameId, boost } satisfies ExtensionMessage);
@@ -109,6 +112,10 @@ export default () => {
 	const [prefsLoaded, setPrefsLoaded] = useState(false);
 	const [fantasyRoster, setFantasyRoster] = useState<FantasyRosterEntry[]>([]);
 	const fantasyRosterRef = useRef<FantasyRosterEntry[]>([]);
+	const [rivalries, setRivalries] = useState<StoredRivalries>(createEmptyRivalries);
+	const rivalriesRef = useRef<StoredRivalries>(createEmptyRivalries());
+	const rivalriesSaveTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const rivalriesUnsavedRef = useRef(false);
 	const [registry, setRegistry] = useState<TabRegistration[]>([]);
 	const [pendingDetailId, setPendingDetailId] = useState<string | null>(null);
 	const [openTabs, setOpenTabs] = useState<Browser.tabs.Tab[]>([]);
@@ -173,14 +180,17 @@ export default () => {
 	useEffect(() => {
 		const init = async () => {
 			setProfiles(await followSyncedProfile().catch(() => defaultProfiles));
-			const [{ prefs: normalizedPrefs, hasStored: hasStoredPrefs }, localResult, storedRoster] = await Promise.all([
+			const [{ prefs: normalizedPrefs, hasStored: hasStoredPrefs }, localResult, storedRoster, storedRivalries] = await Promise.all([
 				loadStoredUserPreferencesWithPresence(),
 				browser.storage.local.get({ ...deviceFlagDefaults, [reviewPromptStorageKey]: null }),
 				loadFantasyRoster().catch(() => []),
+				loadRivalries().catch(() => createEmptyRivalries()),
 			]);
 			prefsRef.current = normalizedPrefs;
 			fantasyRosterRef.current = storedRoster;
 			setFantasyRoster(storedRoster);
+			rivalriesRef.current = storedRivalries;
+			setRivalries(storedRivalries);
 			setPrefs(normalizedPrefs);
 			setPrefsLoaded(true);
 			setDemoMode(localResult.demoMode as boolean);
@@ -320,15 +330,22 @@ export default () => {
 	};
 
 	const adoptLiveSetup = async () => {
-		const [nextPrefs, nextRoster] = await Promise.all([loadStoredUserPreferencesWithPresence(), loadFantasyRoster().catch(() => [])]);
+		const [nextPrefs, nextRoster, nextRivalries] = await Promise.all([
+			loadStoredUserPreferencesWithPresence(),
+			loadFantasyRoster().catch(() => []),
+			loadRivalries().catch(() => createEmptyRivalries()),
+		]);
 		prefsRef.current = nextPrefs.prefs;
 		fantasyRosterRef.current = nextRoster;
+		rivalriesRef.current = nextRivalries;
 		setPrefs(nextPrefs.prefs);
 		setFantasyRoster(nextRoster);
+		setRivalries(nextRivalries);
 		settingsOnOpenRef.current = settingsSnapshot();
 	};
 
 	const runProfileChange = (change: () => Promise<profileList>, toast?: (list: profileList) => string) => {
+		flushRivalries();
 		setProfilesBusy(true);
 		const done = queueSave(async () => {
 			const list = await change();
@@ -346,7 +363,7 @@ export default () => {
 		},
 		onCreate: (name: string, fresh: boolean) => {
 			const previousId = profiles.activeId;
-			const blank = fresh ? { prefs: { ...createDefaultUserPreferences(uiLanguage()), theme: prefsRef.current.theme }, fantasyRoster: [] } : undefined;
+			const blank = fresh ? { prefs: { ...createDefaultUserPreferences(uiLanguage()), theme: prefsRef.current.theme }, fantasyRoster: [], rivalries: createEmptyRivalries() } : undefined;
 			void runProfileChange(() => createProfile(name, blank), fresh ? undefined : list => i18n.t('profiles.switchedToast', { name: activeProfileName(list) }))
 				.then(() => {
 					if (!fresh) return;
@@ -422,6 +439,37 @@ export default () => {
 		queueSave(() => saveFantasyRoster(next));
 	};
 
+	const flushRivalries = () => {
+		clearTimeout(rivalriesSaveTimerRef.current);
+		if (!rivalriesUnsavedRef.current) return;
+		rivalriesUnsavedRef.current = false;
+		const next = rivalriesRef.current;
+		void queueSave(() => saveRivalries(next))
+			.then(result => { if (!result.ok) showToast(i18n.t('rivalries.tooBig'), 'error'); })
+			.catch(() => {});
+	};
+
+	const onRivalriesChange = (update: (current: StoredRivalries) => StoredRivalries) => {
+		const next = normalizeRivalries(update(rivalriesRef.current));
+		if (!rivalriesFitSync(next)) {
+			showToast(i18n.t('rivalries.tooBig'), 'error');
+			return;
+		}
+		rivalriesRef.current = next;
+		setRivalries(next);
+		rivalriesUnsavedRef.current = true;
+		clearTimeout(rivalriesSaveTimerRef.current);
+		rivalriesSaveTimerRef.current = setTimeout(flushRivalries, rivalriesSaveDelayMs);
+	};
+
+	const flushRivalriesRef = useRef(flushRivalries);
+	flushRivalriesRef.current = flushRivalries;
+	useEffect(() => {
+		const flush = () => flushRivalriesRef.current();
+		window.addEventListener('pagehide', flush);
+		return () => window.removeEventListener('pagehide', flush);
+	}, []);
+
 	const onRegistryChange = (updated: TabRegistration[]) => {
 		setRegistry(updated);
 		void browser.storage.session.set({ tabRegistry: updated });
@@ -477,7 +525,7 @@ export default () => {
 		void browser.storage.local.set({ multiviewOnboardingDone: true });
 	};
 
-	const settingsSnapshot = () => JSON.stringify([prefsRef.current, demoMode, demoSeason, standbyStreamTabId, fantasyRosterRef.current]);
+	const settingsSnapshot = () => JSON.stringify([prefsRef.current, demoMode, demoSeason, standbyStreamTabId, fantasyRosterRef.current, rivalriesRef.current]);
 	const settingsOnOpenRef = useRef('');
 
 	const openSetup = () => {
@@ -486,6 +534,7 @@ export default () => {
 	};
 
 	const closeSetup = () => {
+		flushRivalries();
 		setView('main');
 		if (settingsSnapshot() !== settingsOnOpenRef.current) showToast(i18n.t('app.settingsSavedToast'), 'success');
 		void (async () => {
@@ -684,6 +733,9 @@ export default () => {
 							onToggleHolidayBunting={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayBuntingEnabled: !currentPrefs.holidayBuntingEnabled }))}
 							onToggleHolidayFireworks={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayFireworksEnabled: !currentPrefs.holidayFireworksEnabled }))}
 							onPostseasonBoostChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, postseasonBoostPoints: val }))}
+							onRivalryBoostChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, rivalryBoostPoints: val }))}
+							rivalries={rivalries}
+							onRivalriesChange={onRivalriesChange}
 							onToggleSignal={onToggleSignal}
 							onToggleModeSignal={(mode, signal) => persistPrefs(currentPrefs => toggleModeSignal(currentPrefs, mode, signal))}
 							onScoringModeChange={mode => persistPrefs(currentPrefs => ({ ...currentPrefs, scoringMode: mode }))}

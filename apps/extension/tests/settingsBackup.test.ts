@@ -1,6 +1,7 @@
 import { createDefaultUserPreferences, normalizeUserPreferences } from '@arenaswap/core/constants';
 import type { UserPreferences } from '@arenaswap/core/types';
 import { loadFantasyRoster } from '../utils/fantasyRosterStorage';
+import { loadRivalries } from '../utils/rivalriesStorage';
 import { loadStoredUserPreferences } from '../utils/prefsStorage';
 import { createProfile, loadProfiles, loadProfileSetup } from '../utils/profiles';
 import {
@@ -56,6 +57,13 @@ const tunedPrefs = (): UserPreferences => normalizeUserPreferences({
 	openRevealEnabled: false,
 });
 
+const rivalries = {
+	off: ['theGame'],
+	names: { ironBowl: 'Bama Week' },
+	sides: { ironBowl: '333' },
+	custom: [{ teams: ['nfl:21', 'nfl:12'] as [string, string], name: 'Super Bowl LVII', side: 'nfl:21' }],
+};
+
 const truncated = (profile: Record<string, unknown>) => JSON.stringify({ format: 'arenaswap-settings', version: 1, profile });
 
 const roster = [{ league: 'nfl' as const, athleteId: '3139477', name: 'Patrick Mahomes', teamId: '12', position: 'QB' }];
@@ -71,6 +79,7 @@ describe('settings backup', () => {
 		const prefs = tunedPrefs();
 		laptop.areas.sync.set('prefs', prefs);
 		laptop.areas.sync.set('fantasyRoster', roster);
+		laptop.areas.sync.set('rivalries', rivalries);
 		laptop.areas.local.set('onboardingCompleted', true);
 		laptop.areas.local.set('multiviewOnboardingDone', true);
 		laptop.areas.local.set('demoMode', true);
@@ -87,6 +96,8 @@ describe('settings backup', () => {
 		expect(await loadStoredUserPreferences()).toEqual(prefs);
 		expect(desktop.areas.sync.get('prefs')).toEqual(prefs);
 		expect(await loadFantasyRoster()).toEqual(roster);
+		expect(await loadRivalries()).toEqual(rivalries);
+		expect(desktop.areas.sync.get('rivalries')).toEqual(rivalries);
 		expect(desktop.areas.local.get('onboardingCompleted')).toBe(true);
 		expect(desktop.areas.local.get('multiviewOnboardingDone')).toBe(true);
 		expect(desktop.areas.local.get('demoSeason')).toBe('december');
@@ -166,6 +177,12 @@ describe('settings backup', () => {
 		expect(profile.prefs.theme).toBe(createDefaultUserPreferences().theme);
 		expect(profile.fantasyRoster).toEqual([]);
 		expect(profile.device).toEqual({ onboardingCompleted: false, standbyOnboardingDone: false, multiviewOnboardingDone: false, demoMode: false, demoSeason: 'real', breakdownCollapsed: ['sport'] });
+	});
+
+	test('a file from before rivalries imports with every starter on and nothing custom', () => {
+		const parsed = parseSettingsFile(truncated({ prefs: createDefaultUserPreferences(), fantasyRoster: [] }));
+		if (!parsed.ok) throw new Error(`parse failed: ${parsed.problem}`);
+		expect(parsed.file.profile.rivalries).toEqual({ off: [], names: {}, sides: {}, custom: [] });
 	});
 
 	test('an older file without the Multiview guide flag imports cleanly', () => {

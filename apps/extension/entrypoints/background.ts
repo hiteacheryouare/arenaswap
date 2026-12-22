@@ -1,8 +1,8 @@
 import { i18n } from '#i18n';
 import { randomInRange } from '@porkyproductions/hat';
-import { computeGameProgress, createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, liveScoreFor, toScoreSnapshot, clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId } from '@arenaswap/core';
+import { computeGameProgress, createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, liveScoreFor, compileRivalryIndex, createEmptyRivalries, rivalriesStorageKey, toScoreSnapshot, clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId } from '@arenaswap/core';
 import { fetchGamesWithLeagueLogos, fetchGameDurationMins, fetchTeamMonoLogos, fetchWinProbability, fetchNextScheduledStart, scoreboardRefreshMs, createLiveExtras, fetchCompetitionSituation, fetchLeagueStandings, fetchesLeagueStandings } from '@arenaswap/sideline';
-import type { CommercialBreakEntry, HeldSwitch, PlayBreakSport, WinProbabilityReading } from '@arenaswap/core';
+import type { CommercialBreakEntry, HeldSwitch, PlayBreakSport, StoredRivalries, WinProbabilityReading } from '@arenaswap/core';
 import { describeDelayLeft, findDelayedGameLeft } from '../utils/delayNotice';
 import kickoffDelayMs from '../utils/kickoffPoll';
 import createKeepAwake from '../utils/keepAwake';
@@ -24,6 +24,7 @@ import { createMultiview, isMultiviewBuild, leftMultiviewPage, multiviewFrameScr
 import type { multiviewOutcome } from '../utils/multiview';
 import { loadStoredUserPreferences, persistStoredUserPreferences } from '../utils/prefsStorage';
 import { loadFantasyRoster } from '../utils/fantasyRosterStorage';
+import { loadRivalries } from '../utils/rivalriesStorage';
 import { activeProfileSyncKey, followSyncedProfile } from '../utils/profiles';
 import { capitalizeReason, speakReason } from '../utils/powerScoreReason';
 import { displayLocale } from '../utils/displayLocale';
@@ -295,6 +296,11 @@ export default defineBackground(() => {
 	let demoMode = false;
 	let simulator: MockGameSimulator | null = null;
 	let prefs: UserPreferences = createDefaultUserPreferences();
+	let storedRivalries: StoredRivalries = createEmptyRivalries();
+	let rivalryIndex = compileRivalryIndex(storedRivalries, prefs);
+	const rebuildRivalryIndex = () => {
+		rivalryIndex = compileRivalryIndex(storedRivalries, prefs);
+	};
 	let lastSwitchTime = 0;
 	const setLastSwitchTime = (at: number): void => {
 		lastSwitchTime = at;
@@ -1168,7 +1174,6 @@ export default defineBackground(() => {
 		const liveGames = games.filter(g => g.status === 'in');
 		const freshGames = !observed ? [] : changedLeagueId ? liveGames.filter(g => g.league === changedLeagueId) : liveGames;
 
-		const favoriteTeamIds = new Set(prefs.favoriteTeamIds);
 		const now = Date.now();
 		for (const game of freshGames) {
 			commercialBreaks.set(game.id, nextCommercialBreak(game, commercialBreaks.get(game.id), { now, powerPlay: liveExtras.contextFor(game, now).powerPlay }));
@@ -1189,7 +1194,8 @@ export default defineBackground(() => {
 			},
 			prefs,
 			gameBoosts[g.id] ?? 0,
-			favoriteTeamIds,
+			rivalryIndex.favorites,
+			rivalryIndex,
 		));
 		currentScores = scores;
 		gameProgress = trackProgress(gameProgress, liveGames, now);
@@ -1573,8 +1579,11 @@ export default defineBackground(() => {
 		browser.storage.session.get({ tabRegistry: [], standbyStreamTabId: null, lastSwitchTime: 0, [bossHushedKey]: false, [multiviewStateKey]: null, ...historyStorageDefaults }),
 		browser.storage.local.get({ demoMode: false, [gameEndTimesKey]: {} }),
 		loadFantasyRoster().catch(() => []),
-	])).then(([storedPrefs, sessionResult, demoResult, roster]) => {
+		loadRivalries().catch(() => createEmptyRivalries()),
+	])).then(([storedPrefs, sessionResult, demoResult, roster, rivalries]) => {
 		prefs = storedPrefs;
+		storedRivalries = rivalries;
+		rebuildRivalryIndex();
 		liveExtras.setRoster(roster);
 		tabRegistry = sessionResult.tabRegistry as TabRegistration[];
 		standbyStreamTabId = (sessionResult.standbyStreamTabId as number | null) ?? null;
@@ -1638,6 +1647,7 @@ export default defineBackground(() => {
 		const previous = prefs;
 		const previousCollegeKey = collegeFetchKey();
 		prefs = next;
+		rebuildRivalryIndex();
 		if (!prefs.standbyStreamEnabled) onStandbyStream = false;
 		if (previous.enabled && !prefs.enabled) setLastSwitchTime(0);
 		const previousLeagues = new Set(previous.enabledLeagues);
@@ -1705,6 +1715,14 @@ export default defineBackground(() => {
 			await syncManagedTabMuteState(prefs.enabled);
 			await applyPrefsChange(change);
 		}).catch(err => logWarn('Could not apply the synced settings.', err));
+	});
+
+	browser.storage.onChanged.addListener(changes => {
+		if (!(rivalriesStorageKey in changes)) return;
+		void stateReady.then(async () => {
+			storedRivalries = await loadRivalries();
+			rebuildRivalryIndex();
+		}).catch(err => logWarn('Could not load the rivalries.', err));
 	});
 
 	browser.runtime.onMessage.addListener((msg: ExtensionMessage, sender: { tab?: { id?: number } }) => {

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { createEmptyRivalries } from '@arenaswap/core';
 import type { LeagueId } from '@arenaswap/core/types';
 import { createFavoriteTeamKey } from '@arenaswap/core/constants';
 import FavoriteTeamsPage from '../../../entrypoints/popup/components/favoriteTeamsPage';
@@ -83,6 +84,10 @@ const Harness = ({ enabledLeagues = ['nba'], initialFavorites = [], initialRival
 				onListChange={setList}
 				onOpenCities={() => {}}
 				onOpenCity={() => {}}
+				rivalries={createEmptyRivalries()}
+				onRivalriesChange={() => {}}
+				onOpenRivalries={() => {}}
+				onOpenRivalry={() => {}}
 				onToggleFavoriteTeam={(leagueId, teamId) => {
 					onToggle?.(leagueId, teamId);
 					const key = createFavoriteTeamKey(leagueId, teamId);

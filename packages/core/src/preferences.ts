@@ -16,6 +16,7 @@ export const multiviewMaxBoxesMax = 8;
 export const defaultMultiviewMaxBoxes = 4;
 export const defaultFavoriteTeamBonusPoints = 12;
 export const defaultPostseasonBoostPoints = 8;
+export const defaultRivalryBoostPoints = 8;
 export const defaultFantasyBlend = 60;
 export const defaultUpcomingGamesDays = 7;
 export const upcomingGamesDaysMin = 1;
@@ -138,6 +139,7 @@ export const createDefaultUserPreferences = (locale?: string): UserPreferences =
 	holidayBuntingEnabled: true,
 	holidayFireworksEnabled: true,
 	postseasonBoostPoints: defaultPostseasonBoostPoints,
+	rivalryBoostPoints: defaultRivalryBoostPoints,
 	upcomingGamesDays: defaultUpcomingGamesDays,
 	disabledSignals: [],
 	scoringMode: 'classic' as const,
@@ -254,6 +256,7 @@ export const normalizeUserPreferences = (storedPrefs: unknown, locale?: string):
 		holidayBuntingEnabled: typeof candidate.holidayBuntingEnabled === 'boolean' ? candidate.holidayBuntingEnabled : defaults.holidayBuntingEnabled,
 		holidayFireworksEnabled: typeof candidate.holidayFireworksEnabled === 'boolean' ? candidate.holidayFireworksEnabled : defaults.holidayFireworksEnabled,
 		postseasonBoostPoints: normalizeBoostPreference(candidate.postseasonBoostPoints, defaults.postseasonBoostPoints),
+		rivalryBoostPoints: normalizeBoostPreference(candidate.rivalryBoostPoints, defaults.rivalryBoostPoints),
 		upcomingGamesDays: typeof candidate.upcomingGamesDays === 'number' && Number.isFinite(candidate.upcomingGamesDays)
 			? Math.max(upcomingGamesDaysMin, Math.min(upcomingGamesDaysMax, Math.round(candidate.upcomingGamesDays)))
 			: defaults.upcomingGamesDays,

@@ -1139,6 +1139,17 @@
 		.city-browse:focus-visible .bi-arrow-right { transform: none; }
 	}
 
+	.city-browse:disabled {
+		opacity: 0.35;
+		cursor:  default;
+	}
+
+	// The slot a rivalry's second team will fill, drawn as the crest disc's outline.
+	.team-pick-empty {
+		border:     1.5px dashed var(--as-fg-3);
+		box-shadow: none;
+	}
+
 	.team-pick-row .bi[data-dimmed='true'] { opacity: 0.35; }
 
 	.team-pick-row:disabled { cursor: default; }

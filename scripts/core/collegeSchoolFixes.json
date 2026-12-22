@@ -1,0 +1,296 @@
+{
+	"2": {
+		"name": "Auburn Tigers",
+		"cbase": "55",
+		"csoft": "467"
+	},
+	"9": {
+		"name": "Arizona State Sun Devils",
+		"cbase": "59",
+		"csoft": "471"
+	},
+	"12": {
+		"name": "Arizona Wildcats",
+		"cbase": "60",
+		"csoft": "472"
+	},
+	"24": {
+		"name": "Stanford Cardinal",
+		"cbase": "64",
+		"csoft": "476"
+	},
+	"25": {
+		"name": "California Golden Bears",
+		"cbase": "65",
+		"csoft": "477"
+	},
+	"26": {
+		"name": "UCLA Bruins",
+		"cbase": "66",
+		"csoft": "478"
+	},
+	"30": {
+		"name": "USC Trojans",
+		"cbase": "68",
+		"csoft": "480"
+	},
+	"43": {
+		"name": "Yale Bulldogs",
+		"cbase": "466",
+		"csoft": "820"
+	},
+	"52": {
+		"name": "Florida State Seminoles",
+		"cbase": "72",
+		"csoft": "484"
+	},
+	"57": {
+		"name": "Florida Gators",
+		"cbase": "75",
+		"csoft": "487"
+	},
+	"59": {
+		"name": "Georgia Tech Yellow Jackets",
+		"cbase": "77",
+		"csoft": "489"
+	},
+	"61": {
+		"name": "Georgia Bulldogs",
+		"cbase": "78",
+		"csoft": "490"
+	},
+	"66": {
+		"name": "Iowa State Cyclones",
+		"cbase": "373",
+		"csoft": "727"
+	},
+	"84": {
+		"name": "Indiana Hoosiers",
+		"cbase": "294",
+		"csoft": "648"
+	},
+	"87": {
+		"name": "Notre Dame Fighting Irish",
+		"cbase": "81",
+		"csoft": "493"
+	},
+	"96": {
+		"name": "Kentucky Wildcats",
+		"cbase": "82",
+		"csoft": "494"
+	},
+	"97": {
+		"name": "Louisville Cardinals",
+		"cbase": "83",
+		"csoft": "495"
+	},
+	"103": {
+		"name": "Boston College Eagles",
+		"cbase": "86",
+		"csoft": "498"
+	},
+	"104": {
+		"name": "Boston University Terriers",
+		"cbase": "323",
+		"csoft": "677"
+	},
+	"108": {
+		"name": "Harvard Crimson",
+		"cbase": "363",
+		"csoft": "717"
+	},
+	"127": {
+		"name": "Michigan State Spartans",
+		"cbase": "88",
+		"csoft": "500"
+	},
+	"130": {
+		"name": "Michigan Wolverines",
+		"cbase": "89",
+		"csoft": "501"
+	},
+	"135": {
+		"name": "Minnesota Golden Gophers",
+		"cbase": "90",
+		"csoft": "502"
+	},
+	"142": {
+		"name": "Missouri Tigers",
+		"cbase": "91",
+		"csoft": "503"
+	},
+	"145": {
+		"name": "Ole Miss Rebels",
+		"cbase": "92",
+		"csoft": "504"
+	},
+	"150": {
+		"name": "Duke Blue Devils",
+		"cbase": "93",
+		"csoft": "505"
+	},
+	"153": {
+		"name": "North Carolina Tar Heels",
+		"cbase": "96",
+		"csoft": "508"
+	},
+	"155": {
+		"name": "North Dakota Fighting Hawks",
+		"cbase": "403",
+		"csoft": "757"
+	},
+	"194": {
+		"name": "Ohio State Buckeyes",
+		"cbase": "108",
+		"csoft": "520"
+	},
+	"197": {
+		"name": "Oklahoma State Cowboys",
+		"cbase": "110",
+		"csoft": "522"
+	},
+	"201": {
+		"name": "Oklahoma Sooners",
+		"cbase": "112",
+		"csoft": "524"
+	},
+	"204": {
+		"name": "Oregon State Beavers",
+		"cbase": "113",
+		"csoft": "525"
+	},
+	"221": {
+		"name": "Pittsburgh Panthers",
+		"cbase": "115",
+		"csoft": "527"
+	},
+	"228": {
+		"name": "Clemson Tigers",
+		"cbase": "117",
+		"csoft": [
+			"529",
+			"1140"
+		]
+	},
+	"245": {
+		"name": "Texas A&M Aggies",
+		"cbase": "123",
+		"csoft": "535"
+	},
+	"251": {
+		"name": "Texas Longhorns",
+		"cbase": "126",
+		"csoft": "538"
+	},
+	"252": {
+		"name": "BYU Cougars",
+		"cbase": "127",
+		"csoft": "539"
+	},
+	"254": {
+		"name": "Utah Utes",
+		"cbase": "128",
+		"csoft": "540"
+	},
+	"264": {
+		"name": "Washington Huskies",
+		"cbase": "133",
+		"csoft": "545"
+	},
+	"265": {
+		"name": "Washington State Cougars",
+		"cbase": "134",
+		"csoft": "546"
+	},
+	"275": {
+		"name": "Wisconsin Badgers",
+		"cbase": "464",
+		"csoft": "818"
+	},
+	"277": {
+		"name": "West Virginia Mountaineers",
+		"cbase": "136",
+		"csoft": "548"
+	},
+	"333": {
+		"name": "Alabama Crimson Tide",
+		"cbase": "148",
+		"csoft": "560"
+	},
+	"344": {
+		"name": "Mississippi State Bulldogs",
+		"cbase": "150",
+		"csoft": "562"
+	},
+	"349": {
+		"name": "Army Black Knights",
+		"cbase": "151",
+		"csoft": "563"
+	},
+	"2130": {
+		"name": "Chicago State Cougars",
+		"cbase": "331"
+	},
+	"2132": {
+		"name": "Cincinnati Bearcats",
+		"cbase": "161",
+		"csoft": "573"
+	},
+	"2294": {
+		"name": "Iowa Hawkeyes",
+		"cbase": "167",
+		"csoft": "579"
+	},
+	"2305": {
+		"name": "Kansas Jayhawks",
+		"cbase": "168",
+		"csoft": "580"
+	},
+	"2390": {
+		"name": "Miami Hurricanes",
+		"cbase": "176",
+		"csoft": "588"
+	},
+	"2426": {
+		"name": "Navy Midshipmen",
+		"cbase": "179",
+		"csoft": "591"
+	},
+	"2443": {
+		"name": "New Orleans Privateers",
+		"csoft": "596"
+	},
+	"2483": {
+		"name": "Oregon Ducks",
+		"cbase": "273",
+		"csoft": "636"
+	},
+	"2509": {
+		"name": "Purdue Boilermakers",
+		"cbase": "189",
+		"csoft": "601"
+	},
+	"2579": {
+		"name": "South Carolina Gamecocks",
+		"cbase": "193",
+		"csoft": "605"
+	},
+	"2633": {
+		"name": "Tennessee Volunteers",
+		"cbase": "199",
+		"csoft": "611"
+	},
+	"2670": {
+		"name": "VCU Rams",
+		"csoft": "616"
+	},
+	"2678": {
+		"name": "VMI Keydets",
+		"csoft": "813"
+	},
+	"2752": {
+		"name": "Xavier Musketeers",
+		"cbase": "312",
+		"csoft": "666"
+	}
+}

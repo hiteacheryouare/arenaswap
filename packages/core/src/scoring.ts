@@ -1,6 +1,8 @@
 import { scoreGame, signalPoints, boostPoints, getTimelineProgress, resolveLeagueConfig, resolveSportConfig, sportTypeConfigMap } from 'powerscore';
 import type { Game as ScoringGame, PowerScore, PowerScoreResult, ScoreOptions, ScoringContext, ScoreSnapshot, Side, WinProbabilityReading } from 'powerscore';
-import { isTeamListed } from './constants';
+import { defaultRivalryBoostPoints, isTeamListed } from './constants';
+import { rivalryFor } from './rivalries';
+import type { RivalryIndex } from './rivalries';
 import { getHistoryWindowMsForGame, recentSnapshots } from './snapshotHistory';
 import { resolveModeForGame } from './scoringMode';
 import type { Game, LiveScore, Team, UserPreferences } from './types';
@@ -94,9 +96,12 @@ export const getFavoriteTeamCount = (game: Game, favoriteTeamIds: ReadonlySet<st
 	+ (isTeamListed(favoriteTeamIds, game.league, game.awayTeam.id) ? 1 : 0)
 );
 
-export const rivalSidesOf = (game: Game, rivalTeamIds: readonly string[]): Side[] => {
-	const rivals = new Set(rivalTeamIds);
-	return (['home', 'away'] as const).filter(side => isTeamListed(rivals, game.league, (side === 'home' ? game.homeTeam : game.awayTeam).id));
+const bothSides: readonly Side[] = ['home', 'away'];
+const teamOn = (game: Game, side: Side): Team => (side === 'home' ? game.homeTeam : game.awayTeam);
+
+export const rivalSidesOf = (game: Game, rivalTeamIds: readonly string[] | ReadonlySet<string>): Side[] => {
+	const rivals = rivalTeamIds instanceof Set ? rivalTeamIds : new Set(rivalTeamIds);
+	return bothSides.filter(side => isTeamListed(rivals, game.league, teamOn(game, side).id));
 };
 
 export interface LiveScoringInput {
@@ -116,20 +121,34 @@ export const scoringContextFor = ({ game, history, onBreak, winProbability, now,
 });
 
 export type ScoringPrefs = Pick<UserPreferences, 'favoriteTeamIds' | 'favoriteTeamBonusPoints' | 'postseasonBoostPoints' | 'disabledSignals'>
-	& Partial<Pick<UserPreferences, 'scoringMode' | 'leagueModes' | 'modeDisabledSignals' | 'fantasyBlend' | 'rivalTeamIds'>>;
+	& Partial<Pick<UserPreferences, 'scoringMode' | 'leagueModes' | 'modeDisabledSignals' | 'fantasyBlend' | 'rivalTeamIds' | 'rivalryBoostPoints'>>;
 
-export const scoreOptionsFor = (game: Game, prefs: ScoringPrefs, gameBoost: number, favoriteTeamIds = new Set(prefs.favoriteTeamIds)): ScoreOptions => {
+export const scoreOptionsFor = (
+	game: Game,
+	prefs: ScoringPrefs,
+	gameBoost: number,
+	favoriteTeamIds: ReadonlySet<string> = new Set(prefs.favoriteTeamIds),
+	rivalries?: RivalryIndex,
+): ScoreOptions => {
 	const mode = resolveModeForGame({ scoringMode: prefs.scoringMode ?? 'classic', leagueModes: prefs.leagueModes ?? {} }, game);
+	const rivalry = rivalries ? rivalryFor(game, rivalries) : undefined;
+	const rooted = rivalry?.side;
+	const hated: ReadonlySet<string> = rivalries?.hated ?? new Set(prefs.rivalTeamIds);
+	const rivalSides = rooted
+		? bothSides.filter(side => side !== rooted)
+		: hated.size > 0 ? rivalSidesOf(game, hated) : undefined;
 	return {
 		mode,
 		disabledSignals: mode === 'classic' ? prefs.disabledSignals : (prefs.modeDisabledSignals?.[mode] ?? []),
 		classicDisabledSignals: prefs.disabledSignals,
 		...(mode === 'fantasy' && prefs.fantasyBlend !== undefined ? { classicBlend: { kind: 'boost', weight: prefs.fantasyBlend / 100 } } : {}),
-		favoriteTeamCount: getFavoriteTeamCount(game, favoriteTeamIds),
+		favoriteTeamCount: bothSides.filter(side => side === rooted || isTeamListed(favoriteTeamIds, game.league, teamOn(game, side).id)).length,
 		favoriteBoostPoints: prefs.favoriteTeamBonusPoints,
 		postseasonBoostPoints: prefs.postseasonBoostPoints,
 		gameBoost,
-		...(mode === 'blowouts' && prefs.rivalTeamIds?.length ? { rivalSides: rivalSidesOf(game, prefs.rivalTeamIds) } : {}),
+		...(mode === 'blowouts' && rivalSides ? { rivalSides } : {}),
+		...(rivalries ? { rivalryBoostPoints: prefs.rivalryBoostPoints ?? defaultRivalryBoostPoints } : {}),
+		...(rivalry ? { rivalry } : {}),
 	};
 };
 
@@ -138,17 +157,18 @@ export const timelineProgressOf = (game: Game): number => {
 	return getTimelineProgress(scoring, resolveSportConfig(scoring.sportType), resolveLeagueConfig(scoring));
 };
 
-export const scoreLiveGame = (input: LiveScoringInput, prefs: ScoringPrefs, gameBoost: number, favoriteTeamIds?: Set<string>): PowerScore => (
-	scoreGame(toScoringGame(input.game), scoringContextFor(input), scoreOptionsFor(input.game, prefs, gameBoost, favoriteTeamIds))
+export const scoreLiveGame = (input: LiveScoringInput, prefs: ScoringPrefs, gameBoost: number, favoriteTeamIds?: ReadonlySet<string>, rivalries?: RivalryIndex): PowerScore => (
+	scoreGame(toScoringGame(input.game), scoringContextFor(input), scoreOptionsFor(input.game, prefs, gameBoost, favoriteTeamIds, rivalries))
 );
 
-export const liveScoreFor = (input: LiveScoringInput, prefs: ScoringPrefs, gameBoost: number, favoriteTeamIds?: Set<string>): LiveScore => {
+export const liveScoreFor = (input: LiveScoringInput, prefs: ScoringPrefs, gameBoost: number, favoriteTeamIds?: ReadonlySet<string>, rivalries?: RivalryIndex): LiveScore => {
 	const game = toScoringGame(input.game);
 	const context = scoringContextFor(input);
-	const options = scoreOptionsFor(input.game, prefs, gameBoost, favoriteTeamIds);
+	const options = scoreOptionsFor(input.game, prefs, gameBoost, favoriteTeamIds, rivalries);
 	const score = scoreGame(game, context, options);
-	if (boostPoints(score, 'favoriteBoost') === 0) return toLiveScore(score);
-	return { ...toLiveScore(score), totalWithoutFavorite: scoreGame(game, context, { ...options, favoriteTeamCount: 0 }).total };
+	if (boostPoints(score, 'favoriteBoost') === 0 && boostPoints(score, 'rivalryBoost') === 0) return toLiveScore(score);
+	const { rivalry: _rivalry, ...withoutRivalry } = options;
+	return { ...toLiveScore(score), totalWithoutFavorite: scoreGame(game, context, { ...withoutRivalry, favoriteTeamCount: 0 }).total };
 };
 
 export const toLiveScore = (score: PowerScore): LiveScore => ({

@@ -25,6 +25,8 @@ import SettingTooltipIcon from './settingTooltipIcon';
 import { boostLabel, signalLabel } from './factorLabels';
 import BreakdownSection from './breakdownSection';
 import { boostReason } from '../../../utils/boostReason';
+import { shownRivalryName } from '../../../utils/rivalryName';
+import { translate, type plainMessageKey } from './settingsCatalog';
 import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
 import { sportTypeLabels } from '../popupHelpers';
 
@@ -79,6 +81,10 @@ const sumOf = (rows: readonly boostRow[]): number => rows.reduce((total, row) =>
 const isActive = (boost: boostRow): boolean => boost.points > 0;
 const isSportBoost = (id: string): boolean => isBoostId(id) && boostSports[id] !== undefined;
 const paysInSport = (id: string, sportType: SportType): boolean => isBoostId(id) && (boostSports[id]?.includes(sportType) ?? false);
+const rivalryNameOf = (details: readonly ReasonFragment[] = []): string | undefined => {
+	const named = details.find(detail => detail.key === 'rivalry');
+	return named && shownRivalryName(named.params?.id, named.params?.name, key => translate(key as plainMessageKey));
+};
 
 
 const FactorIcon = ({ icon, color }: { icon: string; color: string }) => (
@@ -152,13 +158,14 @@ const PowerScoreBreakdown = ({
 		const label = boostLabel(boost.id);
 		const tooltip = meta ? i18n.t(meta.tooltipKey) : undefined;
 		const why = boostReason({ ...boost, favoriteTeams, locale }, i18n.t);
+		const qualifier = boost.id === 'postseasonBoost' ? postseasonLabel : boost.id === 'rivalryBoost' ? rivalryNameOf(boost.details) : undefined;
 		return (
 			<Fragment key={boost.id}>
 				<div className='powerscore-breakdown-row'>
 					<span className='d-flex align-items-center gap-1'>
 						<FactorIcon icon={meta?.icon ?? 'plus-circle'} color={meta?.color ?? unknownFactorColor} />
 						{label}
-						{boost.id === 'postseasonBoost' && postseasonLabel && <span className='powerscore-breakdown-qualifier'>· {postseasonLabel}</span>}
+						{qualifier && <span className='powerscore-breakdown-qualifier'>· {qualifier}</span>}
 						{tooltip && <SettingTooltipIcon text={tooltip} label={label} />}
 					</span>
 					<span className='powerscore-breakdown-value' style={{ color: meta?.ink }}>{signed(boost.points)}</span>

@@ -3,6 +3,8 @@ import { i18n } from '#i18n';
 import type { EspnTeamEntry } from '@arenaswap/sideline';
 import { leagueLabels, teamMarketMap } from '@arenaswap/core/constants';
 import type { LeagueId, TeamPack } from '@arenaswap/core/types';
+import type { StoredRivalries } from '@arenaswap/core';
+import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
 import TeamListTabs, { teamListTabId } from './teamListTabs';
 import TeamPickerList from './teamPickerList';
 import TeamPickerRow, { type teamList } from './teamPickerRow';
@@ -10,6 +12,12 @@ import CityMatches, { CitiesButton, CityRows, citiesMatching } from './cities/ci
 import useTeams, { type teamCache } from '../useTeams';
 import { favoriteTeamRows, leaguesForFavoritePicker } from '../../../utils/favoriteTeams';
 import { cityAddedKeys, followedOn, marketLeagues, packListFor, teamsByKey } from '../../../utils/cityPacks';
+import RivalryRowView from './rivalries/rivalryRow';
+import { RivalriesButton, sortedRivalryRows } from './rivalries/rivalriesPage';
+import { rivalryTitle } from './rivalries/rivalryText';
+import type { rivalriesUpdate } from './rivalries/rivalryPages';
+import { customRivalryTeamKeys, matchesRivalryQuery, pinnedRivalryRows, rivalryRowsFor, type rivalryRow } from '../../../utils/rivalryRows';
+import { withRivalryOn } from '../../../utils/rivalryUpdates';
 
 interface favoriteTeamsPageProps {
 	enabledLeagues: readonly LeagueId[];
@@ -22,16 +30,22 @@ interface favoriteTeamsPageProps {
 	onToggleRivalTeam: (leagueId: LeagueId, teamId: string) => void;
 	onOpenCities: () => void;
 	onOpenCity: (marketId: string) => void;
+	rivalries: StoredRivalries;
+	onRivalriesChange: rivalriesUpdate;
+	onOpenRivalries: () => void;
+	onOpenRivalry: (id: string) => void;
 	teamCache?: teamCache;
 }
 
 const panelId = 'teamListPanel';
 
 const favoriteTeamsPage = ({
-	enabledLeagues, favoriteTeamIds, rivalTeamIds, teamPacks, list, onListChange, onToggleFavoriteTeam, onToggleRivalTeam, onOpenCities, onOpenCity, teamCache,
+	enabledLeagues, favoriteTeamIds, rivalTeamIds, teamPacks, list, onListChange, onToggleFavoriteTeam, onToggleRivalTeam, onOpenCities, onOpenCity,
+	rivalries, onRivalriesChange, onOpenRivalries, onOpenRivalry, teamCache,
 }: favoriteTeamsPageProps) => {
 	const [query, setQuery] = useState('');
-	const [leagues] = useState(() => leaguesForFavoritePicker(enabledLeagues, [...favoriteTeamIds, ...rivalTeamIds]));
+	const [leagues] = useState(() => leaguesForFavoritePicker(enabledLeagues, [...favoriteTeamIds, ...rivalTeamIds, ...customRivalryTeamKeys(rivalries)]));
+	const locale = useDisplayLocale();
 	const { teams, isLoading, hasError, retry } = useTeams(leagues, teamCache);
 
 	const isRivals = list === 'rivals';
@@ -47,8 +61,21 @@ const favoriteTeamsPage = ({
 	const cityCrests = useTeams(needsCityCrests ? crestLeagues : [], teamCache);
 	const crestTeams = useMemo(() => teamsByKey([...teams, ...cityCrests.teams]), [teams, cityCrests.teams]);
 
-	const trackedLeagues = new Set(enabledLeagues);
-	const trackedTeams = teams.filter(team => trackedLeagues.has(team.leagueId));
+	const trackedTeams = useMemo(() => {
+		const trackedLeagues = new Set(enabledLeagues);
+		return teams.filter(team => trackedLeagues.has(team.leagueId));
+	}, [teams, enabledLeagues]);
+	const rivalryRows = useMemo(() => (isRivals ? sortedRivalryRows(rivalryRowsFor(rivalries, trackedTeams, teams), locale) : []), [isRivals, rivalries, trackedTeams, teams, locale]);
+	const matchingRivalries = query.trim() ? rivalryRows.filter(row => matchesRivalryQuery(row, rivalryTitle(row), query)) : [];
+	const pinnedRivalries = query.trim() ? [] : pinnedRivalryRows(rivalryRows, favoriteTeamIds);
+	const rivalryRowFor = (row: rivalryRow) => (
+		<RivalryRowView
+			key={row.id}
+			row={row}
+			onOpen={() => onOpenRivalry(row.id)}
+			onToggle={on => onRivalriesChange(current => withRivalryOn(current, row.id, on))}
+		/>
+	);
 
 	const addedByCities = cityAddedKeys(teamPacks, packList);
 	const singleTeams = new Set([...selected].filter(key => !addedByCities.has(key)));
@@ -58,9 +85,19 @@ const favoriteTeamsPage = ({
 	const cityRowProps = { list, listed: selected, teamPacks, teams: crestTeams, onOpenCity };
 	const followedMarkets = followed.flatMap(pack => teamMarketMap.get(pack.market) ?? []);
 
-	const pinned = matchingCities.length > 0 ? (
-		<CityMatches markets={matchingCities} {...cityRowProps} />
-	) : hasPinned ? (
+	const pinned = query.trim() ? (
+		<>
+			{matchingRivalries.length > 0 && (
+				<div>
+					<div className='fw-bold popup-section-label mt-3'>{i18n.t('rivalries.heading')}</div>
+					{matchingRivalries.map(rivalryRowFor)}
+				</div>
+			)}
+			{matchingCities.length > 0 && <CityMatches markets={matchingCities} {...cityRowProps} />}
+		</>
+	) : (
+		<>
+			{hasPinned && (
 		<div>
 			<div className='fw-bold popup-section-label mt-3'>{isRivals ? i18n.t('teamPicker.yourRivals') : i18n.t('teamPicker.yourFavorites')}</div>
 			<CityRows markets={followedMarkets} {...cityRowProps} />
@@ -77,7 +114,15 @@ const favoriteTeamsPage = ({
 				/>
 			))}
 		</div>
-	) : null;
+			)}
+			{pinnedRivalries.length > 0 && (
+				<div>
+					<div className='fw-bold popup-section-label mt-3'>{i18n.t('rivalries.yourRivalries')}</div>
+					{pinnedRivalries.map(rivalryRowFor)}
+				</div>
+			)}
+		</>
+	);
 
 	return (
 		<div className='d-flex flex-column min-h-0 flex-grow-1'>
@@ -96,8 +141,13 @@ const favoriteTeamsPage = ({
 					onToggle={toggle}
 					onRetry={retry}
 					pinned={pinned}
-					belowSearch={<CitiesButton onClick={onOpenCities} />}
-					hasOtherMatches={matchingCities.length > 0}
+					belowSearch={isRivals ? (
+						<div className='d-flex gap-4'>
+							<CitiesButton onClick={onOpenCities} />
+							<RivalriesButton onClick={onOpenRivalries} />
+						</div>
+					) : <CitiesButton onClick={onOpenCities} />}
+					hasOtherMatches={matchingCities.length > 0 || matchingRivalries.length > 0}
 				/>
 			</div>
 		</div>

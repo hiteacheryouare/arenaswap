@@ -28,7 +28,7 @@ const open = (locale: shippedLocale) => {
 	stubCityTeamsFetch();
 	mountPopupView(<SetupView {...settingsProps} prefs={{ ...settingsProps.prefs, enabledLeagues: ['nba'], favoriteTeamIds: [] }} favoriteTeamIds={new Set()} />, locale);
 	cy.get('#settingsGroup-favorites').click();
-	cy.get('.city-browse').click();
+	cy.get('[data-browse=cities]').click();
 };
 
 describe('city pages containment', () => {

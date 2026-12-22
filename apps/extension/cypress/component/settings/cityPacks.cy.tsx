@@ -94,7 +94,7 @@ describe('following a city', () => {
 
 	it('leaves a crowded league for the fan to pick', () => {
 		open();
-		cy.get('.city-browse').click();
+		cy.get('[data-browse=cities]').click();
 		cy.get('.city-row[data-market=newYork]').click();
 		cityTop().click();
 
@@ -108,7 +108,7 @@ describe('following a city', () => {
 
 	it('keeps a removed team out and a team starred first in after unfollowing', () => {
 		open({ favoriteTeamIds: ['mlb:2'] });
-		cy.get('.city-browse').click();
+		cy.get('[data-browse=cities]').click();
 		cy.get('.city-row[data-market=boston]').click();
 		cityTop().click();
 		teamRow('Boston Celtics').click();
@@ -122,7 +122,7 @@ describe('following a city', () => {
 	it('follows a city onto the rivals list from the Rivals tab', () => {
 		open();
 		cy.get('#teamListTab-rivals').click();
-		cy.get('.city-browse').click();
+		cy.get('[data-browse=cities]').click();
 		cy.get('.city-row[data-market=boston]').click();
 		cityTop().click();
 		storedPrefs().then(prefs => {
@@ -135,7 +135,7 @@ describe('following a city', () => {
 	it(`stops at ${maxTeamPacksPerList} cities on a list`, () => {
 		const followed = teamMarkets.filter(market => market.id !== 'boston').slice(0, maxTeamPacksPerList);
 		open({ teamPacks: followed.map(market => ({ list: 'favorite' as const, market: market.id, offered: [], own: [] })) });
-		cy.get('.city-browse').click();
+		cy.get('[data-browse=cities]').click();
 		cy.get('.setting-explainer').first().should('contain.text', String(maxTeamPacksPerList));
 		cy.get('.city-row[data-market=boston] .bi').should('have.attr', 'data-dimmed', 'true');
 		cy.get(`.city-row[data-market=${followed[0]!.id}] .bi`).should('have.attr', 'data-dimmed', 'false');

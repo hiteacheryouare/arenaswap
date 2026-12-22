@@ -40,7 +40,7 @@ export const CityRows = ({ markets, list, listed, teamPacks, teams, onOpenCity }
 };
 
 export const CitiesButton = ({ onClick }: { onClick: () => void }) => (
-	<button type='button' className='align-self-start mb-1 city-browse' onClick={onClick}>
+	<button type='button' className='align-self-start mb-1 city-browse' onClick={onClick} data-browse='cities'>
 		<i className='bi bi-buildings' aria-hidden='true' />
 		{i18n.t('cities.heading')}
 		<i className='bi bi-arrow-right' aria-hidden='true' />

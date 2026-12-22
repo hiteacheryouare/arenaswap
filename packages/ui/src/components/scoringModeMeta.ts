@@ -11,6 +11,7 @@ export type ModeSignalId = (typeof modeSignalIds)[BuiltInModeId][number];
 
 export const boostIds = [
 	'favoriteBoost',
+	'rivalryBoost',
 	'gameBoost',
 	'scoringOpportunity',
 	'goAheadRun',
@@ -55,6 +56,7 @@ export const factorTones = {
 	wine: { color: '#9f1239', ink: '#881337' },
 	brown: { color: '#a16207', ink: '#854d0e' },
 	aqua: { color: '#22d3ee', ink: '#0e7490' },
+	fuchsia: { color: '#b5179e', ink: '#a21caf' },
 } as const satisfies Record<string, FactorTone>;
 
 export interface BoostPresentation extends FactorTone {
@@ -86,6 +88,7 @@ export const signalPresentation = {
 
 export const boostPresentation = {
 	favoriteBoost: { labelKey: 'powerScore.favoriteBoost', tooltipKey: 'powerScore.tooltipFavoriteBoost', icon: 'star-fill', ...factorTones.gold },
+	rivalryBoost: { labelKey: 'powerScore.rivalryBoost', tooltipKey: 'powerScore.tooltipRivalryBoost', icon: 'fire', ...factorTones.fuchsia },
 	gameBoost: { labelKey: 'powerScore.gameBoost', tooltipKey: 'powerScore.tooltipGameBoost', icon: 'lightning-fill', ...factorTones.green },
 	scoringOpportunity: { labelKey: 'powerScore.scoringOpportunity', tooltipKey: 'powerScore.tooltipScoringOpportunity', icon: 'bullseye', ...factorTones.orange },
 	goAheadRun: { labelKey: 'powerScore.goAheadRun', tooltipKey: 'powerScore.tooltipGoAheadRun', icon: 'pentagon-fill', ...factorTones.lime },

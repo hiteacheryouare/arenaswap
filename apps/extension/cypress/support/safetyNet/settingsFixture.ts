@@ -1,4 +1,5 @@
 import { createDefaultUserPreferences, leagueConfigMap } from '@arenaswap/core/constants';
+import { createEmptyRivalries } from '@arenaswap/core';
 import type { LeagueId, UserPreferences } from '@arenaswap/core/types';
 import type { Browser } from 'wxt/browser';
 import { worstUserText } from './worstCase';
@@ -95,6 +96,9 @@ export const settingsProps = {
 	onToggleHolidayBunting: noop,
 	onToggleHolidayFireworks: noop,
 	onPostseasonBoostChange: noop,
+	onRivalryBoostChange: noop,
+	rivalries: createEmptyRivalries(),
+	onRivalriesChange: noop,
 	onToggleSignal: noop,
 	onToggleModeSignal: noop,
 	onScoringModeChange: noop,

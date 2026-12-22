@@ -332,6 +332,12 @@ export interface RivalBand {
 
 export type BuiltInModeId = 'classic' | 'blowouts' | 'fantasy';
 
+export interface RivalryMatchup {
+	id: string;
+	name?: string;
+	side?: Side;
+}
+
 export interface ScoreOptions {
 	mode?: BuiltInModeId | PowerScoreMode;
 	disabledSignals?: readonly string[];
@@ -340,6 +346,8 @@ export interface ScoreOptions {
 	favoriteTeamCount?: number;
 	favoriteBoostPoints?: number;
 	postseasonBoostPoints?: number;
+	rivalry?: RivalryMatchup;
+	rivalryBoostPoints?: number;
 	gameBoost?: number;
 	rivalSides?: readonly Side[];
 	sport?: Partial<SportTypeConfig>;

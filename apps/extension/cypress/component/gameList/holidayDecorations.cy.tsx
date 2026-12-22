@@ -1,4 +1,5 @@
 import GameDetailView from '../../../entrypoints/popup/components/gameDetailView';
+import { createEmptyRivalries } from '@arenaswap/core';
 import HolidayLights, { leadHoldMs, scoreWaveMs, type lightsScoreCue } from '../../../entrypoints/popup/components/holiday/holidayLights';
 import SetupView from '../../../entrypoints/popup/components/setupView';
 import { useState } from 'react';
@@ -244,6 +245,9 @@ const setupProps = {
 	onToggleHolidayBunting: () => {},
 	onToggleHolidayFireworks: () => {},
 	onPostseasonBoostChange: () => {},
+	onRivalryBoostChange: () => {},
+	rivalries: createEmptyRivalries(),
+	onRivalriesChange: () => {},
 	onToggleSignal: () => {},
 	onToggleModeSignal: () => {},
 	onScoringModeChange: () => {},

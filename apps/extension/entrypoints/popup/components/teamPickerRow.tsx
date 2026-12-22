@@ -10,6 +10,7 @@ interface teamPickerRowProps {
 	isSelected: boolean;
 	isOnOtherList?: boolean;
 	sublabel?: string;
+	pickLabel?: string;
 	onToggle: () => void;
 }
 
@@ -23,14 +24,14 @@ const labelFor = (list: teamList, isSelected: boolean, team: string): string => 
 	return isSelected ? i18n.t('teamPicker.removeFavorite', { team }) : i18n.t('teamPicker.addFavorite', { team });
 };
 
-const teamPickerRow = ({ team, list = 'favorites', isSelected, isOnOtherList = false, sublabel, onToggle }: teamPickerRowProps) => {
+const teamPickerRow = ({ team, list = 'favorites', isSelected, isOnOtherList = false, sublabel, pickLabel, onToggle }: teamPickerRowProps) => {
 	const mark = isOnOtherList && !isSelected ? marks[list === 'favorites' ? 'rivals' : 'favorites'] : marks[list];
 	return (
 		<button
 			type='button'
 			className='d-flex align-items-center justify-content-between gap-3 mt-1 py-1 team-pick-row'
 			onClick={onToggle}
-			aria-label={labelFor(list, isSelected, team.name)}
+			aria-label={pickLabel ?? labelFor(list, isSelected, team.name)}
 		>
 			<span className='d-flex align-items-center gap-3 min-w-0'>
 				<CrestDisc
@@ -45,12 +46,14 @@ const teamPickerRow = ({ team, list = 'favorites', isSelected, isOnOtherList = f
 					{sublabel && <span className='d-block setting-explainer lh-xs'>{sublabel}</span>}
 				</span>
 			</span>
-			<i
-				className={`bi ${isSelected || isOnOtherList ? mark.on : mark.off} fs-md flex-shrink-0 ${mark.className}`}
-				data-selected={isSelected}
-				data-other-list={isOnOtherList && !isSelected}
-				aria-hidden='true'
-			/>
+			{pickLabel === undefined && (
+				<i
+					className={`bi ${isSelected || isOnOtherList ? mark.on : mark.off} fs-md flex-shrink-0 ${mark.className}`}
+					data-selected={isSelected}
+					data-other-list={isOnOtherList && !isSelected}
+					aria-hidden='true'
+				/>
+			)}
 		</button>
 	);
 };

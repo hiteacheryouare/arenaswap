@@ -383,6 +383,7 @@ const EspnTeamsRowSchema = z.object({
 	team: z.object({
 		id: z.string(),
 		displayName: z.string(),
+		shortDisplayName: z.optional(z.string()),
 		abbreviation: z.optional(z.string()),
 		// Quirk: `rel` names the variant — `default`, `dark`, `primary_logo_white` and a dozen more.
 		logos: z.optional(z.array(z.object({

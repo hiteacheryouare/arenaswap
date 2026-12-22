@@ -66,6 +66,19 @@ describe('boostReason', () => {
 
 const substitutions = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map(match => match[1]).toSorted();
 
+describe('a rivalry boost reason', () => {
+	test('says only the facts: the side the fan roots for and how close it is, with the name left to the label', () => {
+		const details = [{ key: 'rivalry', params: { id: 'ironBowl', name: 'Iron Bowl' } }, { key: 'rivalrySide', params: { side: 'away', team: 'ALA' } }, { key: 'rivalryClose' }];
+		expect(boostReason({ id: 'rivalryBoost', details, favoriteTeams: [] }, english)).toBe('You root for ALA. Close game.');
+		expect(boostReason({ id: 'rivalryBoost', details: [details[0]!, { key: 'rivalryMargin', params: { margin: 11 } }], favoriteTeams: [] }, english)).toBe('The margin is 11.');
+	});
+
+	test('explains a rivalry that comes from a favorite meeting a hated team', () => {
+		const details = [{ key: 'rivalry', params: { id: 'favoriteVsRival' } }, { key: 'rivalryClose' }];
+		expect(boostReason({ id: 'rivalryBoost', details, favoriteTeams: [] }, english)).toBe('One of your favorites against one of your rivals. Close game.');
+	});
+});
+
 describe('an upset read from the table', () => {
 	const tableReason = (game: Game<string>, context: ScoringContext = {}) => {
 		const boost = scoreGame(game, context, { mode: 'classic' }).boosts.find(entry => entry.id === 'upsetWatch')!;
@@ -184,15 +197,17 @@ const everySituation: [Game<string>, ScoringContext][] = [
 	[pitch({ clockSeconds: 80 * 60, homeTeam: { abbreviation: 'EVE', score: 1 } }), placeTable],
 ];
 
+const ironBowl = { rivalry: { id: 'ironBowl', name: 'Iron Bowl', side: 'home' as const }, rivalryBoostPoints: 8 };
+
 const scoredWithDetails = everySituation.flatMap(([game, context]) => [8, 0].flatMap(postseasonBoostPoints => {
-	const score = scoreGame(game, context, { mode: 'classic', postseasonBoostPoints });
+	const score = scoreGame(game, context, { mode: 'classic', postseasonBoostPoints, ...(postseasonBoostPoints > 0 ? ironBowl : {}) });
 	return score.boosts.filter(boost => boost.details);
 }));
 
 describe('every sentence a boost can say', () => {
 	test('is one the reason knows, and the reason knows nothing the engine never says', () => {
 		const said = new Set(scoredWithDetails.flatMap(boost => boost.details!.map(detail => detail.key)));
-		expect([...said].toSorted()).toEqual([...boostDetailKeys, 'postseasonRound'].toSorted());
+		expect([...said].toSorted()).toEqual([...boostDetailKeys, 'postseasonRound', 'rivalry'].toSorted());
 	});
 
 	test('every locale has every boost string with English\'s substitutions and reads every sentence whole', () => {

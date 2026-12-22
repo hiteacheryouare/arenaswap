@@ -14,7 +14,7 @@ interface Candidate {
 	fragment: ReasonFragment;
 }
 
-const sentenceLimit = 3;
+export const sentenceLimit = 3;
 
 const upsetMentionPoints = 3;
 

@@ -284,6 +284,7 @@ export interface UserPreferences {
 	holidayBuntingEnabled: boolean;
 	holidayFireworksEnabled: boolean;
 	postseasonBoostPoints: number;
+	rivalryBoostPoints: number;
 	upcomingGamesDays: number;
 	disabledSignals: SignalName[];
 	scoringMode: ScoringModeChoice;

@@ -28,6 +28,10 @@ export const ramp = (value: number, from: number, to: number): number => clamp((
 
 export const none = { points: 0 };
 
+export const oneScoreMargin = (game: Game<string>, sport: SportTypeConfig): number => (
+	game.sportType === 'football' ? (game.league === 'ufl' ? 9 : 8) : sport.closenessMargins[0]
+);
+
 export const isDecided = ({ game, sport, league, margin }: Pick<SignalInput, 'game' | 'sport' | 'league' | 'margin'>): boolean => (
 	sport.clockBased && !sport.clockCountsUp && margin > 0 && (game.period ?? 0) >= league.regularPeriods
 	&& secondsLeftInPeriod(game, sport, league) === 0

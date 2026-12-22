@@ -19,6 +19,7 @@ export { scoringOpportunityBoost } from './boosts/scoringOpportunity';
 export { baseMask, runnersOn } from './boosts/shared';
 export { postseasonBoostShare } from './postseason';
 export { rankAgainstRivals } from './rivals';
+export { rivalryBoostShare } from './rivalryBoost';
 export { ordinal, renderReasonEnglish, renderReasonsEnglish } from './reasons';
 export { resolveLeagueConfig, resolveSportConfig } from './config';
 export { getGameProgress, getTimelineProgress, scoreMargin } from './progress';

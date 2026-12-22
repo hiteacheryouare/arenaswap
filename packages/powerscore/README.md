@@ -55,7 +55,7 @@ score.reason; // "Celtics up 2 with 1:14 left"
 |---|---|
 | `game` | The state of the game right now. Required: `id`, `league`, `sportType`, both scores. `period` and `clockSeconds` are how it knows how late it is. |
 | `context` | Everything the game itself doesn't carry: history, win probability, the pregame line, rosters. All optional. |
-| `options` | How to score: which mode, switched-off signals, favorite and postseason boosts, config overrides. All optional. |
+| `options` | How to score: which mode, switched-off signals, favorite, rivalry and postseason boosts, config overrides. All optional. |
 
 That minimum gets you the two score-and-clock signals (Closeness and Late-Game Pressure). Status `'in'` is what the boosts check before they pay anything. Each optional field below switches more on. Leave one out and the part that needs it scores 0. Nothing throws.
 
@@ -299,7 +299,7 @@ interface PowerScore {
 }
 ```
 
-- **`signals` and `boosts` are lists.** Every signal the mode defines is there, with its ceiling, even at 0. So is every boost the mode pays, at 0 when it isn't paying. Boost ids are listed above, plus `favoriteBoost`, `postseasonBoost` and `gameBoost` when you asked for them. Look one up with `signalPoints(score, 'momentum')` or `boostPoints(score, 'noHitter')`.
+- **`signals` and `boosts` are lists.** Every signal the mode defines is there, with its ceiling, even at 0. So is every boost the mode pays, at 0 when it isn't paying. Boost ids are listed above, plus `favoriteBoost`, `rivalryBoost`, `postseasonBoost` and `gameBoost` when you asked for them. Look one up with `signalPoints(score, 'momentum')` or `boostPoints(score, 'noHitter')`.
 - **`reasons` are sentences** (`{ key: 'run', params: { team: 'Lakers', scoredFor: 12, scoredAgainst: 2 } }`) so a UI can translate them. `reason` is the same list in English, joined into sentences, for when you don't have translations. It's display text, not an API. Don't match on it. See [Reasons](#reasons) for what each sentence says.
 - **`frozen`** is true at halftime, in an intermission or in a delay. Everything scores 0 until play resumes, and `reason` is empty.
 - **`onBreak`** is true when a commercial break deduction applied. `breakPenalty` is how many points it took, 15 at most. Both are `false` and `0` on a frozen score.
@@ -367,6 +367,10 @@ interface PowerScore {
 | `postseasonBoost` | `postseasonRound` | `round` | 0 is the final, 1 a semifinal, 2 a quarterfinal, 3 an earlier round |
 | `postseasonBoost` | `regularSeason` | — | Regular season, so nothing extra here. |
 | `postseasonBoost` | `postseasonBoostOff` | — | Your postseason boost is set to 0 in Settings. |
+| `rivalryBoost` | `rivalry` | `id`, `name`? | The rivalry, by its `id` and the name you passed |
+| `rivalryBoost` | `rivalrySide` | `side`, `team` | The side the fan roots for |
+| `rivalryBoost` | `rivalryClose` | — | Within one score |
+| `rivalryBoost` | `rivalryMargin` | `margin` | Past one score, by {margin} |
 
 ### Reasons
 
@@ -416,7 +420,7 @@ The order is fixed:
 3. The win probability modifier is added (Classic only). The result is clamped to 0–100.
 4. The mode's own boosts are added, within their caps, and the total is capped at 100.
 5. If the mode blends with Classic (floor, mix, or boost), that happens here.
-6. The favorite and postseason boosts are added. Capped at 100 again. A mode with `paysPostseason: false` skips the postseason boost.
+6. The favorite, rivalry and postseason boosts are added. Capped at 100 again. A mode with `paysPostseason: false` skips the postseason boost.
 7. `gameBoost`, a manual per-game boost, is added last. **It is the only thing allowed past 100.**
 
 The options that feed steps 6 and 7:
@@ -424,6 +428,7 @@ The options that feed steps 6 and 7:
 | Option | What it does |
 |---|---|
 | `favoriteTeamCount` and `favoriteBoostPoints` | Points per favorite team in the game. |
+| `rivalry` and `rivalryBoostPoints` | Points for a rivalry game (`{ id, name?, side? }`), in full within one score (8 in American football, 9 in the UFL) or in overtime, then in a straight line down to 0 at the rout margin, `closenessMargins[2]`. With a favorite in the game, the two add up as the bigger boost plus half the smaller one, and the `rivalryBoost` row shows the rivalry's share. Leave out `rivalryBoostPoints` and there is no row. |
 | `postseasonBoostPoints` and `game.postseasonRound` | Points for a title-deciding round (`0`), and a share for earlier ones: `1` semifinal 75%, `2` quarterfinal 50%, `3` anything earlier 25%. |
 | `gameBoost` | A flat manual boost. |
 

@@ -23,10 +23,13 @@ interface teamPickerListProps {
 	pinned?: ReactNode;
 	belowSearch?: ReactNode;
 	hasOtherMatches?: boolean;
+	pickLabel?: (team: EspnTeamEntry) => string;
+	searchPlaceholder?: string;
 }
 
 const teamPickerList = ({
-	teams, query, onQueryChange, isLoading, hasError, list = 'favorites', selected, otherListSelected, onToggle, onRetry, pinned, belowSearch, hasOtherMatches = false,
+	teams, query, onQueryChange, isLoading, hasError, list = 'favorites', selected, otherListSelected, onToggle, onRetry, pinned, belowSearch, hasOtherMatches = false, pickLabel,
+	searchPlaceholder = i18n.t('teamPicker.searchPlaceholder'),
 }: teamPickerListProps) => {
 	const locale = useDisplayLocale();
 	const groups = useMemo(() => {
@@ -52,8 +55,8 @@ const teamPickerList = ({
 				<input
 					type='search'
 					className='form-ghost'
-					placeholder={i18n.t('teamPicker.searchPlaceholder')}
-					aria-label={i18n.t('teamPicker.searchPlaceholder')}
+					placeholder={searchPlaceholder}
+					aria-label={searchPlaceholder}
 					value={query}
 					onChange={e => onQueryChange(e.target.value)}
 				/>
@@ -87,6 +90,7 @@ const teamPickerList = ({
 											list={list}
 											isSelected={selected.has(key)}
 											isOnOtherList={otherListSelected?.has(key)}
+											pickLabel={pickLabel?.(team)}
 											onToggle={() => onToggle(team)}
 										/>
 									);
