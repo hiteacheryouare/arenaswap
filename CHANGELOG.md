@@ -13,7 +13,7 @@ After a long address is typed into the Boss Button field, Chrome on Linux someti
 
 ## Multiview boxes stay signed in to Xfinity — 2026-12-21
 
-A box could freeze and then show Xfinity's sign-in page, because frames nested inside an extension page never get a site's `SameSite=Lax` cookies and Xfinity checks the login from one. The Chrome and Edge builds now hold the `cookies` permission, which warns nothing and reads nothing until Multiview's optional site access is granted, and `utils/multiviewCookies.ts` appends the boxed sites' withheld cookies to frame requests inside the Multiview tab only. It appends rather than replaces so cookies the browser does send, including partitioned ones, survive, and every matching append rule applies, so the site-wide and per-host rules never carry the same cookie.
+A box could freeze and then show Xfinity's sign-in page, because frames nested inside an extension page never get a site's `SameSite=Lax` cookies and Xfinity checks the login from one. The Chrome and Edge builds now hold the `cookies` permission, which warns nothing and reads nothing until Multiview's optional site access is granted, and `utils/multiviewCookies.ts` sets the Cookie header on frame requests inside the Multiview tab only, to the boxed sites' own cookies. It replaces the header rather than appending to it: appended cookies reached the box's own frame twice, and Xfinity's sign-in check failed with a security error.
 
 ## The privacy policy says what Multiview does with cookies — 2026-12-21
 

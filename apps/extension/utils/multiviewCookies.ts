@@ -1,7 +1,8 @@
 import type { Browser } from 'wxt/browser';
 
 export const frameCookieRuleIdBase = 2_000_000_000;
-const cookieRulePriority = 2;
+const exactHostPriority = 3;
+const siteWidePriority = 2;
 const resyncDelayMs = 1_000;
 
 export interface frameCookie {
@@ -10,7 +11,6 @@ export interface frameCookie {
 	domain: string;
 	hostOnly: boolean;
 	path: string;
-	sameSite: string;
 }
 
 type sessionRule = Browser.declarativeNetRequest.Rule;
@@ -38,35 +38,30 @@ const cookieHeader = (cookies: frameCookie[]): string => cookies
 	.map(cookie => `${cookie.name}=${cookie.value}`)
 	.join('; ');
 
-// Quirk: the browser already sends SameSite=None cookies to nested frames, so only the rest are
-// appended; a frame the Multiview page embeds directly gets those twice, with the browser's copy first.
-const withheld = (cookie: frameCookie): boolean => cookie.sameSite !== 'no_restriction';
-
-const appendCookieRule = (id: number, tabId: number, value: string, target: Partial<Browser.declarativeNetRequest.RuleCondition>): sessionRule => ({
+// Quirk: the rules replace the Cookie header rather than add to it. Added cookies reach the box's own
+// frame twice, a stale copy beside the browser's, and Xfinity's sign-in check failed with them.
+const setCookieRule = (id: number, priority: number, tabId: number, value: string, target: Partial<Browser.declarativeNetRequest.RuleCondition>): sessionRule => ({
 	id,
-	priority: cookieRulePriority,
+	priority,
 	action: {
 		type: 'modifyHeaders' as Browser.declarativeNetRequest.RuleActionType,
-		requestHeaders: [{ header: 'cookie', operation: 'append' as Browser.declarativeNetRequest.HeaderOperation, value }],
+		requestHeaders: [{ header: 'cookie', operation: 'set' as Browser.declarativeNetRequest.HeaderOperation, value }],
 	},
 	condition: { tabIds: [tabId], resourceTypes: ['sub_frame' as Browser.declarativeNetRequest.ResourceType], ...target },
 });
 
-// Quirk: every matching append rule applies, so the site-wide rule takes the cookies all of the site's
-// hosts get and each host's rule only the rest; the layers never repeat a cookie.
 export const planFrameCookieRules = ({ tabId, boxHosts, cookies }: { tabId: number; boxHosts: string[]; cookies: frameCookie[] }): sessionRule[] => {
 	const rules: sessionRule[] = [];
 	const nextId = () => frameCookieRuleIdBase + rules.length;
 	for (const site of new Set(boxHosts.map(siteOf))) {
-		const siteCookies = cookies.filter(cookie => withheld(cookie) && isWithin(bareDomain(cookie), site));
-		const everywhere = siteCookies.filter(cookie => !cookie.hostOnly && bareDomain(cookie) === site);
-		const siteWide = cookieHeader(everywhere);
-		if (siteWide) rules.push(appendCookieRule(nextId(), tabId, siteWide, { urlFilter: '|https://', requestDomains: [site] }));
+		const siteCookies = cookies.filter(cookie => isWithin(bareDomain(cookie), site));
 		const hosts = new Set([...boxHosts.filter(host => siteOf(host) === site), ...siteCookies.map(bareDomain)]);
 		for (const host of hosts) {
-			const header = cookieHeader(siteCookies.filter(cookie => !everywhere.includes(cookie) && reaches(cookie, host)));
-			if (header) rules.push(appendCookieRule(nextId(), tabId, header, { urlFilter: `|https://${host}/` }));
+			const header = cookieHeader(siteCookies.filter(cookie => reaches(cookie, host)));
+			if (header) rules.push(setCookieRule(nextId(), exactHostPriority, tabId, header, { urlFilter: `|https://${host}/` }));
 		}
+		const siteWide = cookieHeader(siteCookies.filter(cookie => !cookie.hostOnly && reaches(cookie, site)));
+		if (siteWide) rules.push(setCookieRule(nextId(), siteWidePriority, tabId, siteWide, { urlFilter: '|https://', requestDomains: [site] }));
 	}
 	return rules;
 };
