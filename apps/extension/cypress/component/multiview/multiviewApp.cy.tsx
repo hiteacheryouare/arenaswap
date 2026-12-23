@@ -1,4 +1,5 @@
 import type { Game, MultiviewFrameStatusMessage, MultiviewLineup } from '@arenaswap/core/types';
+import en from '../../../locales/en.json';
 import App from '../../../entrypoints/multiview/app';
 import { makeGame } from '../../support/fixtures';
 import '../../../assets/multiview.scss';
@@ -145,6 +146,11 @@ describe('Multiview page', () => {
 		cy.document({ log: false }).then(doc => {
 			delete (doc as { visibilityState?: unknown }).visibilityState;
 		});
+	});
+
+	it('titles its tab with the translated Multiview name', () => {
+		mountMultiview(lineupOf(2));
+		cy.document().its('title').should('equal', `${en.setup.groupMultiview} · ArenaSwap`);
 	});
 
 	it('puts every box in its place at once, each behind its off-air card until its stream plays', () => {

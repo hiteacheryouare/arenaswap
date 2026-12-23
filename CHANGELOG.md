@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The Multiview tab's title follows the language — 2026-12-23
+
+The Multiview tab now takes its title from `setup.groupMultiview`, the way the Guide and Backup tabs do, instead of keeping the English "Multiview · ArenaSwap" from its HTML. Every locale calls it "Multiview" today, so the title only changes on screen once a translation differs. Closes #300.
+
 ## Cities and Rivalries open from settings rows — 2026-12-22
 
 On the Favorites and Rivals tabs, in onboarding's team picker and on the Rivalries page, the Cities, Rivalries and Add rivalry links are now the same chevron rows as the settings index, built from `settingsIndexRow.tsx`. They sit at the top of the scrolling list and hide while the fan searches, since matching cities and rivalries already show up as results; Add rivalry stays put and dims at the cap.

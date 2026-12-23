@@ -23,6 +23,10 @@ const App = () => {
 	const gridRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
+		document.title = `${i18n.t('setup.groupMultiview')} \u00b7 ArenaSwap`;
+	}, []);
+
+	useEffect(() => {
 		const load = async () => {
 			const tab = await browser.tabs.getCurrent();
 			const reply = await browser.runtime.sendMessage({ type: 'GET_MULTIVIEW' } satisfies ExtensionMessage) as MultiviewLineup | null;
