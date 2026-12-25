@@ -1885,14 +1885,18 @@
 
 	// A flex span inside the cell rather than `display: flex` on the cell itself: a table cell that
 	// stops being one drops out of the fixed layout that keeps the innings even.
-	.gd-box-line-id {
-		display:     flex;
-		align-items: center;
-		gap:         0.2rem;
+	.gd-team-id {
+		display:        inline-flex;
+		align-items:    center;
+		gap:            0.2rem;
+		vertical-align: middle;
+
+		&.is-mirrored { flex-direction: row-reverse; }
 	}
 
-	.gd-box-line-crest {
+	.gd-team-id-crest {
 		--as-avatar-size: 13px;
+		flex-shrink:      0;
 	}
 
 	.gd-box-line-abbr {

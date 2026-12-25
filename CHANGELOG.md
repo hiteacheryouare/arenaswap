@@ -55,6 +55,10 @@ Rendering the 492 share cards took about 190 of the docs build's 200 seconds, an
 
 The Multiview tab now takes its title from `setup.groupMultiview`, the way the Guide and Backup tabs do, instead of keeping the English "Multiview · ArenaSwap" from its HTML. Every locale calls it "Multiview" today, so the title only changes on screen once a translation differs. Closes #300.
 
+## Crests beside every team abbreviation in the detail tabs — 2026-12-22
+
+Win Probability, Recent form, Season stats, Injuries, Betting Odds and the box score's Team Stats now put the team's crest beside its abbreviation, built from the box score's line-score pattern, which moved to `teamIdentity.tsx`. On a right-hand column the crest sits on the outside edge.
+
 ## Cities and Rivalries open from settings rows — 2026-12-22
 
 On the Favorites and Rivals tabs, in onboarding's team picker and on the Rivalries page, the Cities, Rivalries and Add rivalry links are now the same chevron rows as the settings index, built from `settingsIndexRow.tsx`. They sit at the top of the scrolling list and hide while the fan searches, since matching cities and rivalries already show up as results; Add rivalry stays put and dims at the cap.

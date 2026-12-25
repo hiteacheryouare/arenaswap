@@ -4,6 +4,7 @@ import type { Game } from '@arenaswap/core/types';
 import { readableTeamInkOnCard } from '@arenaswap/chromatic';
 import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
 import type { Paired } from '@arenaswap/sideline';
+import TeamIdentity from './teamIdentity';
 
 interface winChanceProps {
 	game: Game;
@@ -31,7 +32,14 @@ const winChance = ({ game, chance, awayColor, homeColor }: winChanceProps) => {
 				<div className='gd-win-chance-labels'>
 					{[left, right].map(side => (
 						<span key={side.team.id} className='gd-win-chance-side'>
-							<span className='gd-win-chance-team' style={{ color: readableTeamInkOnCard(side.color) }}>{side.team.abbreviation}</span>
+							<TeamIdentity
+								abbreviation={side.team.abbreviation}
+								logo={side.team.logo}
+								color={side.color}
+								ink={readableTeamInkOnCard(side.color)}
+								abbreviationClassName='gd-win-chance-team'
+								mirrored={side === right}
+							/>
 							<span className='gd-win-chance-value'>{percent(side.value)}</span>
 						</span>
 					))}

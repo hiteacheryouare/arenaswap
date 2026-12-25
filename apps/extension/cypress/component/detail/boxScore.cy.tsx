@@ -227,7 +227,7 @@ describe('box score', () => {
 		it('fits a full nine innings plus R-H-E inside the card without scrolling, and scrolls thirteen sideways rather than crushing the ones that fit', () => {
 			mountInnings(9);
 			cy.get('.gd-box-line-table thead th, .gd-box-line-table thead td').should('have.length', 13);
-			cy.get('.gd-box-line-crest').should('have.length', 2);
+			cy.get('.gd-box-line-table .gd-team-id-crest').should('have.length', 2);
 			cy.get('.gd-box-line .table-responsive').then($wrap => {
 				const el = $wrap[0];
 				expect(el.scrollWidth, 'twelve numeric columns fit in the card')
@@ -328,7 +328,7 @@ describe('box score', () => {
 			cy.get('.gd-box-players .gd-box-line-abbr')
 				.should('have.length', 1)
 				.and('have.text', games.football.homeTeam.abbreviation);
-			cy.get('.gd-box-players .gd-box-line-crest').should('have.length', 1);
+			cy.get('.gd-box-players .gd-team-id-crest').should('have.length', 1);
 		});
 
 		it('says DNP for a player ESPN flagged without giving a reason', () => {
@@ -543,11 +543,11 @@ describe('box score', () => {
 				.should('have.css', 'color', 'rgb(0, 45, 114)');
 
 			cy.get('.gd-box-line-table tbody tr').should('have.length', 2);
-			cy.get('.gd-box-line-crest').should('have.length', 2);
+			cy.get('.gd-box-line-table .gd-team-id-crest').should('have.length', 2);
 			cy.get('.gd-box-line-table tbody tr').eq(0).find('.gd-box-line-abbr').should('have.text', 'NYM');
 			cy.get('.gd-box-line-table tbody tr').eq(1).find('.gd-box-line-abbr').should('have.text', 'PHI');
 			cy.get('.gd-box-line-table tbody tr').eq(0).then($row => {
-				const crest = $row.find('.gd-box-line-crest')[0].getBoundingClientRect();
+				const crest = $row.find('.gd-team-id-crest')[0].getBoundingClientRect();
 				const abbr = $row.find('.gd-box-line-abbr')[0].getBoundingClientRect();
 				expect(crest.right).to.be.at.most(abbr.left + 1);
 			});
@@ -564,9 +564,10 @@ describe('box score', () => {
 			cy.get('.gd-box-line-table tbody tr').eq(0).find('.gd-box-line-abbr').then($abbr => {
 				const lineColor = getComputedStyle($abbr[0]).color;
 				expect(lineColor).to.not.equal(inheritedCardInk);
-				cy.get('.gd-box-compare-team').eq(0)
+				cy.get('.gd-box-compare-abbr').eq(0)
 					.should('have.css', 'color', lineColor)
 					.and('have.text', 'PIT');
+				cy.get('.gd-box-compare-team .gd-team-id-crest').should('have.length', 2);
 			});
 		});
 
@@ -586,7 +587,7 @@ describe('box score', () => {
 		it('clears 4.5:1 for every team abbreviation in every sport', () => {
 			for (const sport of Object.keys(games) as (keyof typeof games)[]) {
 				mount(games[sport]);
-				cy.get('.gd-box-line-abbr, .gd-box-compare-team').each($el => {
+				cy.get('.gd-box-line-abbr, .gd-box-compare-abbr').each($el => {
 					const color = getComputedStyle($el[0]).color;
 					expect(color, `${sport} ${$el.text()} carries a team colour`).to.not.equal(inheritedCardInk);
 					expect(contrastRatio(color, setupCardColor), `${sport} ${$el.text()}`).to.be.at.least(bodyTextContrast);

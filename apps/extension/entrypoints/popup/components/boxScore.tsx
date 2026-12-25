@@ -4,6 +4,7 @@ import type { CSSProperties, KeyboardEvent } from 'react';
 import { leagueConfigMap } from '@arenaswap/core/constants';
 import type { Game, LeagueId } from '@arenaswap/core/types';
 import Crest from '@arenaswap/ui/src/components/crest';
+import TeamIdentity from './teamIdentity';
 import { readableTeamInkOnCard, resolveTeamColorPair, teamRowWash } from '@arenaswap/chromatic';
 import type { BoxScore, BoxScoreAthlete, LineScoreRow } from '@arenaswap/sideline';
 import {
@@ -32,25 +33,6 @@ const periodHeading = (label: PeriodLabel): string => {
 		: i18n.t('box.overtimeNumbered', { count: String(label.index) });
 };
 
-const TeamIdentity = ({ abbreviation, ink, color, logo }: {
-	abbreviation: string;
-	ink: string;
-	color: string;
-	logo?: string;
-}) => (
-	<span className='gd-box-line-id'>
-		<Crest
-			logo={logo}
-			abbreviation={abbreviation}
-			className='gd-box-line-crest'
-			fallback='blank'
-			teamColor={color}
-			loading='lazy'
-		/>
-		<span className='gd-box-line-abbr' style={{ color: ink }}>{abbreviation}</span>
-	</span>
-);
-
 const LineRow = ({ row, periodCount, showHitsErrors, color, ink, logo }: {
 	row: LineScoreRow;
 	periodCount: number;
@@ -61,7 +43,7 @@ const LineRow = ({ row, periodCount, showHitsErrors, color, ink, logo }: {
 }) => (
 	<tr style={{ backgroundImage: teamRowWash(color) }}>
 		<th scope='row' className='gd-box-line-team'>
-			<TeamIdentity abbreviation={row.abbreviation} ink={ink} color={color} logo={logo} />
+			<TeamIdentity abbreviation={row.abbreviation} ink={ink} color={color} logo={logo} abbreviationClassName='gd-box-line-abbr' />
 		</th>
 		{Array.from({ length: periodCount }, (_, index) => (
 			<td key={index}>{row.periods[index]}</td>
@@ -253,13 +235,13 @@ const boxScore = ({ game, boxScore: box }: boxScoreProps) => {
 					<table className='table table-sm gd-box-table gd-box-compare-table'>
 						<thead>
 							<tr>
-								<th scope='col' className='gd-box-compare-team' style={{ color: awayInk }}>
-									{game.awayTeam.abbreviation}
+								<th scope='col' className='gd-box-compare-team'>
+									<TeamIdentity abbreviation={game.awayTeam.abbreviation} logo={game.awayTeam.logo} color={awayColor} ink={awayInk} abbreviationClassName='gd-box-compare-abbr' />
 								</th>
 								{/* oxlint-disable-next-line jsx-a11y/control-has-associated-label */}
 								<td className='gd-box-compare-label' />
-								<th scope='col' className='gd-box-compare-team' style={{ color: homeInk }}>
-									{game.homeTeam.abbreviation}
+								<th scope='col' className='gd-box-compare-team'>
+									<TeamIdentity abbreviation={game.homeTeam.abbreviation} logo={game.homeTeam.logo} color={homeColor} ink={homeInk} abbreviationClassName='gd-box-compare-abbr' mirrored />
 								</th>
 							</tr>
 						</thead>
@@ -318,6 +300,7 @@ const boxScore = ({ game, boxScore: box }: boxScoreProps) => {
 								ink={activeInk}
 								color={activeColor}
 								logo={activeTeam.logo}
+								abbreviationClassName='gd-box-line-abbr'
 							/>
 						</div>
 					)}

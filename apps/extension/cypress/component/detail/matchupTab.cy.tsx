@@ -181,10 +181,24 @@ describe('Matchup tab', () => {
 
 	});
 
+	it('puts each team\'s crest beside its abbreviation, on the outside edge for the right-hand team', () => {
+		openMatchup(baseball);
+		pane(baseball).find('.gd-form-team .gd-team-id-crest').should('have.length', 2);
+		pane(baseball).find('.gd-injury-team .gd-team-id-crest').should('have.length', 2);
+		pane(baseball).find('.gd-compare-heading .gd-team-id').should('have.length', 2).then($ids => {
+			const [left, right] = [...$ids].map(id => ({
+				crest: id.querySelector('.gd-team-id-crest')!.getBoundingClientRect(),
+				abbreviation: id.lastElementChild!.getBoundingClientRect(),
+			}));
+			expect(left!.crest.right, 'left crest leads its abbreviation').to.be.at.most(left!.abbreviation.left + 1);
+			expect(right!.crest.left, 'right crest trails its abbreviation').to.be.at.least(right!.abbreviation.right - 1);
+		});
+	});
+
 	it('never pushes anything past the popup edge, in any sport', () => {
 		for (const game of [baseball, hockey, football]) {
 			openMatchup(game);
-			pane(game).find('.gd-form-cell, .gd-compare-row > *, .gd-injury-row > *').each($element => {
+			pane(game).find('.gd-form-cell, .gd-compare-row > *, .gd-injury-row > *, .gd-team-id').each($element => {
 				expect($element[0]!.getBoundingClientRect().right, `${game.id} within 320px`).to.be.at.most(320);
 			});
 		}
