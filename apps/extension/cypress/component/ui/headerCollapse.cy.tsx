@@ -110,8 +110,7 @@ describe('the popup header', () => {
 			};
 			requestAnimationFrame(tick);
 		});
-		cy.wait(700).then(() => {
-			expect(seen.length).to.be.greaterThan(10);
+		cy.wrap(seen, { log: false }).should('have.length', 30).then(() => {
 			expect(Math.min(...seen)).to.be.greaterThan(0);
 		});
 	});

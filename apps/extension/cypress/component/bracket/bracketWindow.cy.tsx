@@ -1,5 +1,5 @@
 import { cfpBracket, cfpFiestaId, fiestaPreGame } from '../../fixtures/brackets';
-import { mountBracket, trackCell } from '../../fixtures/mountBracket';
+import { mountBracket, pressOnWindow, trackCell } from '../../fixtures/mountBracket';
 
 const expectShown = (labels: string[]) => cy.get('.bk-label.is-in').should($labels => {
 	expect([...$labels].map(label => label.textContent)).to.deep.equal(labels);
@@ -95,19 +95,19 @@ describe('the round window from the keyboard', () => {
 	});
 
 	it('moves with the arrow keys and resizes with Shift', () => {
-		cy.get('.bk-window').trigger('keydown', { key: 'ArrowRight' });
+		pressOnWindow({ key: 'ArrowRight' });
 		expectShown(['SF', 'F']);
-		cy.get('.bk-window').trigger('keydown', { key: 'ArrowRight' });
+		pressOnWindow({ key: 'ArrowRight' });
 		expectShown(['SF', 'F']);
-		cy.get('.bk-window').trigger('keydown', { key: 'ArrowLeft', shiftKey: true });
+		pressOnWindow({ key: 'ArrowLeft', shiftKey: true });
 		expectShown(['SF']);
 		cy.get('.bk-window').should('have.attr', 'aria-valuetext', 'Semifinals');
-		cy.get('.bk-window').trigger('keydown', { key: 'ArrowRight', shiftKey: true });
-		cy.get('.bk-window').trigger('keydown', { key: 'ArrowRight', shiftKey: true });
+		pressOnWindow({ key: 'ArrowRight', shiftKey: true });
+		pressOnWindow({ key: 'ArrowRight', shiftKey: true });
 		expectShown(['QF', 'SF', 'F']);
-		cy.get('.bk-window').trigger('keydown', { key: 'Home' });
+		pressOnWindow({ key: 'Home' });
 		expectShown(['Rd 1', 'QF', 'SF']);
-		cy.get('.bk-window').trigger('keydown', { key: 'End' });
+		pressOnWindow({ key: 'End' });
 		expectShown(['QF', 'SF', 'F']);
 	});
 
@@ -120,7 +120,7 @@ describe('the round window from the keyboard', () => {
 	});
 
 	it('settles with the shared motion', () => {
-		cy.get('.bk-window').trigger('keydown', { key: 'ArrowRight' });
+		pressOnWindow({ key: 'ArrowRight' });
 		cy.get('.bk-field').should('have.class', 'is-settling');
 		cy.get('.bk-field .bk-card').first().should($card => {
 			expect(getComputedStyle($card[0]!).transitionDuration).to.contain('0.24s');
@@ -142,7 +142,7 @@ describe('the round window under reduced motion', () => {
 			params: { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] },
 		}));
 		mountBracket({ bracket: cfpBracket, origin: fiestaPreGame, focusGameId: cfpFiestaId });
-		cy.get('.bk-window').trigger('keydown', { key: 'ArrowRight' });
+		pressOnWindow({ key: 'ArrowRight' });
 		cy.get('.bk-field').should('have.class', 'is-settling');
 		cy.get('.bk-field .bk-card').first().should($card => {
 			expect(getComputedStyle($card[0]!).transitionProperty).to.equal('none');

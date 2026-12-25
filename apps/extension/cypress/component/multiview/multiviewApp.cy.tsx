@@ -140,6 +140,10 @@ const heard = (gameId: string) => {
 	cy.get('.multiview-box-audible [aria-label="Sound on"]').should('have.length', 1);
 };
 
+const twoFrames = (win: Window) => new Cypress.Promise<void>(resolve => {
+	win.requestAnimationFrame(() => win.requestAnimationFrame(() => resolve()));
+});
+
 describe('Multiview page', () => {
 	afterEach(() => {
 		cy.wrap(emulateReducedMotion(false));
@@ -194,7 +198,7 @@ describe('Multiview page', () => {
 		mountMultiview(lineupOf(2));
 		cy.get<multiviewHandle>('@multiview').then(handle => handle.report('g2', 12, 0, false));
 		cy.get('.multiview-stream').should('have.length', 2);
-		cy.wait(50);
+		cy.window().then(twoFrames);
 		cy.tick(29_000);
 		offAir('g2');
 		cy.tick(2000);
@@ -214,9 +218,9 @@ describe('Multiview page', () => {
 			visibility = 'visible';
 			doc.dispatchEvent(new Event('visibilitychange'));
 		});
-		// Quirk: being shown changes nothing on screen to retry on, so React gets a real moment to commit
+		// Quirk: being shown changes nothing on screen to retry on, so React gets two painted frames to commit
 		// the effect that starts the half minute.
-		cy.wait(50);
+		cy.window().then(twoFrames);
 		cy.tick(29_000);
 		offAir('g1');
 		cy.tick(2000);
@@ -236,6 +240,7 @@ describe('Multiview page', () => {
 	it('starts the next box on a site anyway once the one ahead of it has had 15 seconds', () => {
 		cy.clock(0, ['Date', 'setInterval', 'clearInterval']);
 		mountMultiview(lineupOnSites(['https://stream.test/live/mia', 'https://stream.test/live/nyj']));
+		cy.window().then(twoFrames);
 		cy.tick(14_000);
 		cy.get('[data-game-id="g2"] iframe').should('not.exist');
 		cy.tick(1000);

@@ -170,7 +170,7 @@ describe('the open reveal for a club with no crest', () => {
 			const [crest] = $name.closest('.game-card-reveal-crest')[0].getAnimations();
 			const [name] = $name[0].getAnimations();
 			expect(name.startTime, 'started').to.be.a('number');
-			expect(begins(name), 'name').to.be.closeTo(begins(crest!), 20);
+			expect(begins(name), 'name').to.be.closeTo(begins(crest!), 250);
 		});
 		cy.get(awayCrest).should($crest => {
 			expect(parseFloat($crest[0].style.getPropertyValue('--reveal-late')), 'late by').to.be.greaterThan(500);

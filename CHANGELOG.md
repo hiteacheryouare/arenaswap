@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Timing specs hold up on a busy machine — 2026-12-25
+
+Five component specs measured against the wall clock and failed whenever the machine was loaded, which made agents rerun whole groups: the crestless reveal now allows 250 ms between start times (a stand-in that missed the clock is 600 ms off), the header and score-count samplers count frames instead of 700 ms, the PowerScore walkthrough records every ray change with a `MutationObserver` instead of polling every 16 ms, and Multiview waits two painted frames instead of 50 ms. All five passed with every core busy. Two more failed in CI and got the same treatment: Multiview's 15-second queue spec ticked the clock before React had started its timer, and the bracket's key presses waited for the round window to stop sliding.
+
 ## Component tests stop waiting in real time — 2026-12-25
 
 Component tests now stub the request throttle (16 at once, then 10 a second) that the favorite-team and roster sweeps used to wait out in every locale, the walkthrough containment sweep waits for each step to change instead of sleeping 150 ms per press, and the auto-switch walkthrough spec ticks its 7 s replay on `cy.clock`. settingsSubpages fell from 86 s to 49 s, each walkthrough half from about 31 s to 14 s, and onboarding from 73 s to 64 s.
