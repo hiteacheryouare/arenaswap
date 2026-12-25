@@ -19,6 +19,7 @@
 		"test:oxlint": "node --test scripts/oxlint",
 		"test:e2e": "turbo run test:e2e",
 		"typecheck": "turbo run typecheck",
+		"verify:affected": "npm run lint typecheck test test:e2e build build:edge build:firefox -- --filter=...[origin/dev]",
 		"lint": "node scripts/agentsSync.mjs --check && node scripts/licenseSync.mjs --check && turbo run lint",
 		"agents:sync": "node scripts/agentsSync.mjs",
 		"license:sync": "node scripts/licenseSync.mjs",

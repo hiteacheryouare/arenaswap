@@ -52,11 +52,19 @@ Load `apps/extension/.output/chrome-mv3-dev/` as an unpacked extension.
 
 ## 5. Verification
 
-Every pull request shall pass the full verification command, run from the repository root:
+Every pull request shall pass the full verification command, which CI runs on every pull request:
 
 ```bash
 npm run lint typecheck test test:e2e build build:edge build:firefox zip zip:edge zip:firefox
 ```
+
+Before opening a pull request, contributors shall run its affected subset from the repository root:
+
+```bash
+npm run verify:affected
+```
+
+It runs the same tasks for every package changed since `origin/dev`, committed or not, and for every package that depends on one. It leaves out the zips, which rebuild what the builds already built; CI zips every browser. Fetch `dev` first, or an old `origin/dev` selects more packages than the change needs.
 
 During development, contributors may run only the tasks their change affects.
 
@@ -103,7 +111,7 @@ Behavior that depends on live games shall also be tested by hand against live ga
 Every pull request shall:
 
 - target `dev`
-- pass the full verification command
+- pass the full verification command in CI, and `npm run verify:affected` before it is opened
 - add an entry to `CHANGELOG.md`, following the rule at the top of that file
 - update all 12 locales for any user-facing string
 - include screenshots of any visible change, uploaded with `scripts/prAssets.sh` and never committed to the branch

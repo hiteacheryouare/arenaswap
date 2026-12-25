@@ -15,7 +15,7 @@ Stop and ask before you make a product decision:
 - a new dependency
 - anything that leaves the repository: a store submission, an npm publish, a push to `mega`
 
-While you work, run only the tasks your change affects. Before you open a pull request, run the full verification command in `.github/CONTRIBUTING.md`.
+While you work, run only the tasks your change affects. Before you open a pull request, run `npm run verify:affected`, the verification command for every package your branch changes and every package that depends on one. CI runs the full command on every pull request.
 
 ## Rules
 

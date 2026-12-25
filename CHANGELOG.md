@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Pull requests verify only what they change, locally — 2026-12-25
+
+`npm run verify:affected` runs the verification command for every package changed since `origin/dev`, committed or not, and every package that depends on one, and it is now what contributors and agents run before opening a pull request. CI still runs the full command on every pull request, so the zips, which only rebuild what the builds already built, are left to it.
+
 ## Settings pages mount once for both scrollbars — 2026-12-25
 
 The settings pages containment sweep used to mount every page twice in every locale, once per scrollbar; it now mounts once, checks the overlay bar, then adds the 15px bar to the mounted page and checks again. settingsPages fell from 51 s to 29 s, and the classic bar still takes its full 15px after the mount.
