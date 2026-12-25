@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## CI fits under GitHub's 20-job limit — 2026-12-24
+
+A personal account's public repo runs at most 20 jobs at once, and CI asked for 22, so every run queued and two overlapping runs queued for minutes. The three browser builds now share one job that builds the extension alone, since the checks and site jobs already build the docs, and the unit tests run in the renamed Lint, typecheck & unit tests job: 19 jobs, 2 fewer setups' worth of minutes per run, and no copy of the 3-minute docs build in the build job.
+
 ## CI keeps the docs share cards between runs — 2026-12-24
 
 Rendering the 492 share cards took about 190 of the docs build's 200 seconds, and CI started from an empty card cache every time. Lint & typecheck, the site e2e job and the docs deploy now restore `apps/docs/node_modules/.astro/share-cards`, and only the site job saves it; the cache is named by title and renderer, so a restored card is never stale.
