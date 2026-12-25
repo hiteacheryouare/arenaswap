@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   checks:
-    name: Lint & typecheck
+    name: Lint, typecheck & unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,18 +31,7 @@ jobs:
           key: share-cards-${{ hashFiles('apps/docs/src/**', 'apps/docs/fonts/**', 'apps/docs/assets/**', 'package-lock.json') }}
           restore-keys: share-cards-
       - run: node scripts/agentsSync.mjs --check
-      - run: npx turbo run lint typecheck --continue
-
-  unit:
-    name: Unit tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-        with:
-          turbo-cache-key: unit
-      - run: npx turbo run test:unit test:specGroups //#test:oxlint
+      - run: npx turbo run lint typecheck test:unit test:specGroups //#test:oxlint --continue
 
   # One job per Cypress group (apps/extension/turbo.json). test:specGroups fails if a group is
   # missing here, so a new group cannot be skipped by CI.
@@ -132,23 +121,14 @@ jobs:
           path: apps/extension/cypress/screenshots
           if-no-files-found: ignore
 
+  # Only the extension: the docs site builds in the checks job and in the site e2e job already.
   build:
-    name: Build & zip (${{ matrix.browser }})
+    name: Build & zip
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - browser: chrome
-            tasks: build zip
-          - browser: edge
-            tasks: build:edge zip:edge
-          - browser: firefox
-            tasks: build:firefox zip:firefox
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
-          turbo-cache-key: build-${{ matrix.browser }}
-      - run: npx turbo run ${{ matrix.tasks }}
+          turbo-cache-key: build
+      - run: npx turbo run build zip build:edge zip:edge build:firefox zip:firefox --filter=@arenaswap/extension
