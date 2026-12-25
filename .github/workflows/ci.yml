@@ -23,6 +23,13 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           turbo-cache-key: checks
+      # The docs build renders a share card per page (about 3 minutes from cold) into a cache named
+      # by each card's title and renderer, so a restored card can never be a stale one.
+      - uses: actions/cache/restore@v6
+        with:
+          path: apps/docs/node_modules/.astro/share-cards
+          key: share-cards-${{ hashFiles('apps/docs/src/**', 'apps/docs/fonts/**', 'apps/docs/assets/**', 'package-lock.json') }}
+          restore-keys: share-cards-
       - run: node scripts/agentsSync.mjs --check
       - run: npx turbo run lint typecheck --continue
 
@@ -109,6 +116,13 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           turbo-cache-key: e2e-${{ matrix.group }}
+      # Only this job saves the share cards, since every run of it builds the docs.
+      - if: matrix.group == 'site'
+        uses: actions/cache@v6
+        with:
+          path: apps/docs/node_modules/.astro/share-cards
+          key: share-cards-${{ hashFiles('apps/docs/src/**', 'apps/docs/fonts/**', 'apps/docs/assets/**', 'package-lock.json') }}
+          restore-keys: share-cards-
       - run: npx turbo run ${{ matrix.tasks }}
       - name: Upload Cypress screenshots
         if: failure()
