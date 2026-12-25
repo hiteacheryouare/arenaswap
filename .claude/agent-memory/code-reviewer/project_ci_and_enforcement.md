@@ -7,7 +7,7 @@ metadata:
 
 Rewritten 2026-12-06 after verifying `.github/workflows/ci.yml`, `.oxlintrc.json` and `turbo.json`.
 
-**CI (`ci.yml`, on PRs and push to `mega`):** `Lint & typecheck` (`turbo run lint typecheck --continue`), `Unit tests` (`test:unit test:specGroups`), one `Component tests (<group>)` job per Cypress group (12 groups), `E2E tests` (popup, settings, tabs, site), `Build & zip` per browser (chrome, edge, firefox). `docs.yml` deploys the docs site as a Pages artifact on push to `mega` and never commits; `docs/` is gone from the tree, so a branch cut earlier can hit modify/delete conflicts on `docs/**` (resolve with `git rm -r docs`, never semantically). Whether checks are REQUIRED for merge is unknown.
+**CI (`ci.yml`, on PRs and push to `mega`):** `Lint, typecheck & unit tests` (`turbo run lint typecheck test:unit test:specGroups //#test:oxlint --continue`), one `Component tests (<group>)` job per Cypress group, `E2E tests` (popup, settings, tabs, site), one `Build & zip` job for all three browsers (extension only). 20 jobs is GitHub's concurrency cap for this repo. `docs.yml` deploys the docs site as a Pages artifact on push to `mega` and never commits; `docs/` is gone from the tree, so a branch cut earlier can hit modify/delete conflicts on `docs/**` (resolve with `git rm -r docs`, never semantically). Whether checks are REQUIRED for merge is unknown.
 
 **Why this matters:** `test:specGroups` (`apps/extension/tests/specGroups/specGroups.test.ts`) fails when a Cypress spec imports a file outside its turbo group's `inputs` (`apps/extension/turbo.json`) or a group is missing from CI. A new `cypress/support/*.ts` must be listed per group. The `ui` group deliberately has no extension source: don't let ui specs import `utils/*`.
 

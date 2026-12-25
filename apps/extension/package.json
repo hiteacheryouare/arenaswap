@@ -20,6 +20,7 @@
 		"test:component:bracket": "ARENASWAP_SPEC_GROUP=bracket cypress run --component",
 		"test:component:detail": "ARENASWAP_SPEC_GROUP=detail cypress run --component",
 		"test:component:gameList": "ARENASWAP_SPEC_GROUP=gameList cypress run --component",
+		"test:component:gameListContainment": "ARENASWAP_SPEC_GROUP=gameListContainment cypress run --component",
 		"test:component:guide": "ARENASWAP_SPEC_GROUP=guide cypress run --component",
 		"test:component:multiview": "ARENASWAP_SPEC_GROUP=multiview cypress run --component",
 		"test:component:onboarding": "ARENASWAP_SPEC_GROUP=onboarding cypress run --component",
