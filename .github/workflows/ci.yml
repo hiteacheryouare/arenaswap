@@ -23,6 +23,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           turbo-cache-key: checks
+          save-dependencies: true
       # The docs build renders a share card per page (about 3 minutes from cold) into a cache named
       # by each card's title and renderer, so a restored card can never be a stale one.
       - uses: actions/cache/restore@v6

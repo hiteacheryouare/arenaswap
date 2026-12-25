@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## CI restores node_modules instead of running npm ci — 2026-12-24
+
+Every CI job spent about 25 seconds in `npm ci`; the setup action now restores every workspace's `node_modules` keyed on the exact lockfile and installs only on a miss, saving from the checks job alone right after install so build caches never end up in it. The Cypress binary cache is now saved only after `cypress verify`, because a cache saved by a job that never ran Cypress made every Cypress job repeat the smoke test.
+
 ## The game list's containment specs get their own CI job — 2026-12-24
 
 gameList was the slowest Cypress job in CI (186 s median), and two of its specs, `ludicrousContainment` and `listCardsContainment`, took 69 of its 114 seconds of tests. The four `*Containment` specs now run as the `gameListContainment` group in `cypress/component/gameListContainment/`, which brings CI to 20 jobs, GitHub's concurrency limit for this repo.

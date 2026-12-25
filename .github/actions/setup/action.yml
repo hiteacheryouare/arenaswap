@@ -1,34 +1,82 @@
 name: Setup
-description: Node, the npm version package.json pins, dependencies, and a restored turbo cache.
+description: Node, the dependencies package-lock.json pins, a verified Cypress binary, and a restored turbo cache.
 
 inputs:
   turbo-cache-key:
     description: Separates each job's turbo cache so parallel jobs never race to save the same key.
     required: true
+  save-dependencies:
+    description: Set to "true" in one job per run. Parallel jobs that all miss would otherwise compress the same 850 MB for one winner.
+    required: false
+    default: "false"
 
 runs:
   using: composite
   steps:
+    # Every workspace's node_modules, keyed on the exact lockfile. No install script writes
+    # outside node_modules except Cypress's, whose binary has its own cache below.
+    - name: Restore dependencies
+      id: dependencies
+      uses: actions/cache/restore@v6
+      with:
+        path: |
+          node_modules
+          apps/*/node_modules
+          packages/*/node_modules
+        key: dependencies-${{ runner.os }}-node26-${{ hashFiles('package-lock.json') }}
+
+    - name: Restore Cypress binary
+      id: cypress
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.cache/Cypress
+        key: cypress-verified-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
     - name: Setup Node
       uses: actions/setup-node@v7
       with:
         node-version: 26
-        cache: npm
+        cache: ${{ steps.dependencies.outputs.cache-hit != 'true' && 'npm' || '' }}
 
     # Node 26 bundles npm 11, which ignores the allowScripts block in package.json.
     - name: Install pinned npm
+      if: steps.dependencies.outputs.cache-hit != 'true'
       shell: bash
       run: npm install --global "$(node -p "require('./package.json').packageManager")"
 
-    - name: Cache Cypress binary
-      uses: actions/cache@v6
-      with:
-        path: ~/.cache/Cypress
-        key: cypress-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-
     - name: Install dependencies
+      if: steps.dependencies.outputs.cache-hit != 'true'
       shell: bash
       run: npm ci
+
+    # Saved before any task runs, so Astro's and Vite's caches inside node_modules stay out of it.
+    - name: Save dependencies
+      if: inputs.save-dependencies == 'true' && steps.dependencies.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: |
+          node_modules
+          apps/*/node_modules
+          packages/*/node_modules
+        key: ${{ steps.dependencies.outputs.cache-primary-key }}
+
+    - name: Install Cypress binary
+      if: steps.dependencies.outputs.cache-hit == 'true' && steps.cypress.outputs.cache-hit != 'true'
+      shell: bash
+      run: npx cypress install
+
+    # An unverified binary makes every Cypress job run the smoke test again before its first spec.
+    - name: Verify Cypress binary
+      if: steps.cypress.outputs.cache-hit != 'true'
+      shell: bash
+      run: npx cypress verify
+
+    - name: Save Cypress binary
+      if: inputs.save-dependencies == 'true' && steps.cypress.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ~/.cache/Cypress
+        key: ${{ steps.cypress.outputs.cache-primary-key }}
 
     - name: Restore turbo cache
       uses: actions/cache@v6
