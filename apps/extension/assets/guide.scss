@@ -504,9 +504,18 @@
 	}
 
 	.guide-bar-network {
+		display: inline-flex;
+		align-items: center;
 		margin-left: bar-scaled(0.15rem);
 		color: $guide-ink-dim;
 		font-size: bar-scaled(0.66rem);
+
+		.network-logo {
+			width: auto;
+			height: bar-scaled(0.7rem);
+			max-width: bar-scaled(3.5rem);
+			object-fit: contain;
+		}
 	}
 
 	.guide-crest-disc {

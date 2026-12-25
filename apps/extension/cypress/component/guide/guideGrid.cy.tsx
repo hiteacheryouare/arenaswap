@@ -169,6 +169,23 @@ describe('the guide grid', () => {
 		cy.get("[data-selected='true']").should('have.length', 1).and('have.attr', 'data-game-id', 'b');
 	});
 
+	it('shows the first network\'s logo on a scheduled bar, sized to the bar, and its name when the logo will not load', () => {
+		const svgLogo = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="80"><rect width="300" height="80" fill="#fff"/></svg>')}`;
+		mountGrid([bar('net', 'nfl', '2026-09-14T00:20:00Z', { broadcasts: ['NBC', 'Peacock'], broadcastLogos: { NBC: { darkLogo: svgLogo } } })]);
+		cy.get("[data-game-id='net'] .guide-bar-network img.network-logo")
+			.should('have.attr', 'alt', 'NBC')
+			.and('have.attr', 'src', svgLogo)
+			.and($logo => {
+				const logo = $logo[0]!.getBoundingClientRect();
+				const content = $logo[0]!.closest('.guide-bar-content')!.getBoundingClientRect();
+				expect(logo.height, 'logo height').to.be.greaterThan(6);
+				expect(logo.height, 'fits inside the bar').to.be.at.most(content.height);
+			});
+
+		mountGrid([bar('net', 'nfl', '2026-09-14T00:20:00Z', { broadcasts: ['NBC'], broadcastLogos: { NBC: { darkLogo: 'data:image/png;base64,AAAA' } } })]);
+		cy.get("[data-game-id='net'] .guide-bar-network").should('have.text', 'NBC').find('img').should('not.exist');
+	});
+
 	it('draws each edge in the team colour, visitor on the left and host on the left for soccer', () => {
 		const orange = { id: 'a-a', name: 'Away', abbreviation: 'AWY', score: 0, color: '#FB4F14' };
 		mountGrid([bar('a', 'nfl', '2026-09-13T17:00:00Z', { awayTeam: orange })]);

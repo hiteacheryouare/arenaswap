@@ -10,29 +10,26 @@ const logoFor = (logos: BroadcastLogo | undefined, surface: NetworkSurface): str
 	return logos.darkLogo ?? logos.logo;
 };
 
-const NetworkList = ({ game, surface }: { game: Game; surface: NetworkSurface }) => {
+export const NetworkLogo = ({ name, logos, surface }: { name: string; logos?: BroadcastLogo; surface: NetworkSurface }) => {
 	const [failed, setFailed] = useState<ReadonlySet<string>>(() => new Set());
-	const names = game.broadcasts ?? [];
-
-	return names.map((name, index) => {
-		const src = logoFor(game.broadcastLogos?.[name], surface);
-		return (
-			<Fragment key={name}>
-				{index > 0 && ' • '}
-				{src && !failed.has(src)
-					? (
-						<img
-							className='network-logo'
-							src={src}
-							alt={name}
-							title={name}
-							onError={() => setFailed(previous => new Set(previous).add(src))}
-						/>
-					)
-					: name}
-			</Fragment>
-		);
-	});
+	const src = logoFor(logos, surface);
+	if (!src || failed.has(src)) return name;
+	return (
+		<img
+			className='network-logo'
+			src={src}
+			alt={name}
+			title={name}
+			onError={() => setFailed(previous => new Set(previous).add(src))}
+		/>
+	);
 };
+
+const NetworkList = ({ game, surface }: { game: Game; surface: NetworkSurface }) => (game.broadcasts ?? []).map((name, index) => (
+	<Fragment key={name}>
+		{index > 0 && ' • '}
+		<NetworkLogo name={name} logos={game.broadcastLogos?.[name]} surface={surface} />
+	</Fragment>
+));
 
 export default NetworkList;

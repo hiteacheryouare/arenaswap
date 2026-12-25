@@ -5,6 +5,7 @@ import { resolveTeamColorPair } from '@arenaswap/chromatic';
 import CrestDisc from '@arenaswap/ui/src/components/crestDisc';
 import { formatDisruption, wasNotPlayed } from '@arenaswap/ui/src/components/gameFormat';
 import InningHalfIcon from '@arenaswap/ui/src/components/inningHalfIcon';
+import { NetworkLogo } from '@arenaswap/ui/src/components/networkList';
 import TeamCrest from '@arenaswap/ui/src/components/teamCrest';
 import { leagueLabels } from '@arenaswap/ui/src/components/popupChrome';
 import { useRef, type CSSProperties } from 'react';
@@ -117,7 +118,11 @@ const GuideBar = ({ bar, toPx, top, height, selected, onOpen, mono, theme }: gui
 				{homeFirst ? awayTeam : homeTeam}
 				{bar.isFavorite && <i className='bi bi-star-fill guide-bar-star' aria-label={i18n.t('guide.favoriteGame')} role='img' />}
 				{scored && <BarStatus game={game} startMs={bar.startMs} />}
-				{network && <span className='guide-bar-network'>{network}</span>}
+				{network && (
+					<span className='guide-bar-network'>
+						<NetworkLogo name={network} logos={game.broadcastLogos?.[network]} surface={theme} />
+					</span>
+				)}
 			</span>
 		</button>
 	);
