@@ -1,6 +1,9 @@
 {
 	"extends": ["//"],
 	"tasks": {
+		"typecheck": {
+			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/extension/cypress/support/fakeBrowser.ts"]
+		},
 		// Bundles the stage, the render and extract CLIs and the popup shim. It reads the popup the
 		// extension's own build:film writes to apps/extension/.output/film, and the docs site's
 		// legal strings and browser frame styles, which live outside this package.
