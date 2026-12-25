@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Pushes to dev warm the caches pull requests read — 2026-12-24
+
+A pull request can only read caches from its own branch, its base branch and `mega`, and CI never runs on `dev`, so the first run of every pull request into `dev` borrowed `mega`'s dependencies and share cards. `caches.yml` now saves `dev`'s `node_modules`, verified Cypress binary and share cards on each push, in one job that does nothing beyond setup when they're already current.
+
 ## CI restores node_modules instead of running npm ci — 2026-12-24
 
 Every CI job spent about 25 seconds in `npm ci`; the setup action now restores every workspace's `node_modules` keyed on the exact lockfile and installs only on a miss, saving from the checks job alone right after install so build caches never end up in it. The Cypress binary cache is now saved only after `cypress verify`, because a cache saved by a job that never ran Cypress made every Cypress job repeat the smoke test.
