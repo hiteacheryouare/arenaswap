@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Component tests stop waiting in real time — 2026-12-25
+
+Component tests now stub the request throttle (16 at once, then 10 a second) that the favorite-team and roster sweeps used to wait out in every locale, the walkthrough containment sweep waits for each step to change instead of sleeping 150 ms per press, and the auto-switch walkthrough spec ticks its 7 s replay on `cy.clock`. settingsSubpages fell from 86 s to 49 s, each walkthrough half from about 31 s to 14 s, and onboarding from 73 s to 64 s.
+
 ## Cypress stops echoing the app's console to agents — 2026-12-25
 
 Vite 8 forwards every browser `console` call, stack and all, into the terminal whenever it detects an AI coding agent, so an agent's component run printed two to five times what a person's did (settingsSubpages 48 KB instead of 9 KB). The component dev server now leaves it off; `ARENASWAP_FORWARD_CONSOLE=1` turns it back on for a debugging run.
