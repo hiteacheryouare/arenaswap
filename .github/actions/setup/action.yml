@@ -36,7 +36,8 @@ runs:
       uses: actions/setup-node@v7
       with:
         node-version: 26
-        cache: ${{ steps.dependencies.outputs.cache-hit != 'true' && 'npm' || '' }}
+        # setup-node turns npm caching on by itself when package.json has a packageManager field.
+        package-manager-cache: ${{ steps.dependencies.outputs.cache-hit != 'true' }}
 
     # Node 26 bundles npm 11, which ignores the allowScripts block in package.json.
     - name: Install pinned npm
