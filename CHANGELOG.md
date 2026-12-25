@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Cypress stops echoing the app's console to agents — 2026-12-25
+
+Vite 8 forwards every browser `console` call, stack and all, into the terminal whenever it detects an AI coding agent, so an agent's component run printed two to five times what a person's did (settingsSubpages 48 KB instead of 9 KB). The component dev server now leaves it off; `ARENASWAP_FORWARD_CONSOLE=1` turns it back on for a debugging run.
+
 ## Turbo reruns only what an edit can reach — 2026-12-24
 
 Editing `.oxlintrc.json` or the oxlint plugin now reruns lint alone (18 tasks instead of all 108, every build and Cypress group included), and the extension's `marketing/` folder no longer rebuilds the browser targets. The docs build now hashes the extension locales, utils and demo screenshots it reads, film's typecheck hashes `fakeBrowser.ts`, the extension's unit tests hash `cypress/support/`, and `test:specGroups` hashes the root `turbo.json`, so none of them can replay a stale pass.
