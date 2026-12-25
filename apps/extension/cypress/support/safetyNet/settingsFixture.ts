@@ -122,10 +122,9 @@ export const withAboutBrowser = (uiLanguage = 'en-US', version = '4.0.0') => {
 };
 
 // Quirk: headless Chrome paints overlay bars that take no room.
-export const withClassicScrollbar = () => {
-	cy.document().then(doc => {
-		const style = doc.createElement('style');
-		style.textContent = '.popup-container { overflow-y: scroll !important; } .popup-container::-webkit-scrollbar { width: 15px; }';
-		doc.head.appendChild(style);
-	});
-};
+export const withClassicScrollbar = () => cy.document().then(doc => {
+	const style = doc.createElement('style');
+	style.textContent = '.popup-container { overflow-y: scroll !important; } .popup-container::-webkit-scrollbar { width: 15px; }';
+	doc.head.appendChild(style);
+	return style;
+});
