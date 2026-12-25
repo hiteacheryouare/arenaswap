@@ -39,6 +39,9 @@ export const mountBracket = ({ bracket, load, origin, focusGameId = origin.id, g
 	return cy.document().then(doc => doc.fonts.load('600 0.68rem "DM Sans"'));
 };
 
+// Quirk: without its wait for animations, Cypress can fire two presses before React renders the first; a 0 ms wait lets it.
+export const pressOnWindow = (keys: { key: string; shiftKey?: boolean }) => cy.get('.bk-window').trigger('keydown', { ...keys, waitForAnimations: false }).wait(0);
+
 export const trackCell = (index: number) => cy.get('.bk-track').then($track => {
 	const box = $track[0]!.getBoundingClientRect();
 	const count = $track.find('.bk-cell').length;

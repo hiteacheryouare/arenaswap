@@ -10,16 +10,16 @@ import {
 	nuggetsWolvesGame,
 	stJohnsKansasGame,
 } from '../../fixtures/brackets';
-import { mountBracket } from '../../fixtures/mountBracket';
+import { mountBracket, pressOnWindow } from '../../fixtures/mountBracket';
 
 const card = (matchupId: string) => cy.get(`[data-matchup="${matchupId}"]`);
 const rect = (el: Element) => el.getBoundingClientRect();
 const centerY = (el: Element) => rect(el).top + rect(el).height / 2;
 
 const showAllRounds = () => {
-	cy.get('.bk-window').trigger('keydown', { key: 'Home' });
-	cy.get('.bk-window').trigger('keydown', { key: 'ArrowRight', shiftKey: true });
-	cy.get('.bk-window').trigger('keydown', { key: 'ArrowRight', shiftKey: true });
+	pressOnWindow({ key: 'Home' });
+	pressOnWindow({ key: 'ArrowRight', shiftKey: true });
+	pressOnWindow({ key: 'ArrowRight', shiftKey: true });
 };
 
 describe('label tiers', () => {
@@ -36,34 +36,34 @@ describe('label tiers', () => {
 			cy.get('.bk-name').then($names => expect([...$names].map(n => n.textContent)).to.deep.equal(['Miami', 'Utah']));
 			cy.get('.bk-seed').then($seeds => expect([...$seeds].map(n => n.textContent)).to.deep.equal(['7', '2']));
 		});
-		cy.get('.bk-window').trigger('keydown', { key: 'Home' });
+		pressOnWindow({ key: 'Home' });
 		card('cfp-r1-0').find('.bk-score').then($scores => expect([...$scores].map(n => n.textContent)).to.deep.equal(['38', '24']));
 	});
 
 	it('puts the bowl beside the date at one round wide', () => {
-		cy.get('.bk-window').trigger('keydown', { key: 'ArrowLeft', shiftKey: true });
+		pressOnWindow({ key: 'ArrowLeft', shiftKey: true });
 		cy.get('.bk-field').should('have.class', 'is-full');
 		card(cfpFiestaId).find('.bk-head').should('not.have.class', 'is-stacked');
 	});
 
 	it('switches to abbreviations at three rounds, and drops scores at every round', () => {
-		cy.get('.bk-window').trigger('keydown', { key: 'Home' });
-		cy.get('.bk-window').trigger('keydown', { key: 'ArrowRight', shiftKey: true });
+		pressOnWindow({ key: 'Home' });
+		pressOnWindow({ key: 'ArrowRight', shiftKey: true });
 		cy.get('.bk-field').should('have.class', 'is-short');
 		card('cfp-r1-0').within(() => {
 			cy.get('.bk-head').should('not.exist');
 			cy.get('.bk-name').first().should('have.text', 'TEX');
 			cy.get('.bk-score').should('have.length', 2);
 		});
-		cy.get('.bk-window').trigger('keydown', { key: 'ArrowRight', shiftKey: true });
+		pressOnWindow({ key: 'ArrowRight', shiftKey: true });
 		cy.get('.bk-field').should('have.class', 'is-tiny');
 		card('cfp-r1-0').find('.bk-score').should('not.exist');
 	});
 
 	it('keeps every name inside its card at every width', () => {
 		for (const presses of [0, 1, 2]) {
-			if (presses > 0) cy.get('.bk-window').trigger('keydown', { key: 'ArrowRight', shiftKey: true });
-			cy.get('.bk-window').trigger('keydown', { key: 'Home' });
+			if (presses > 0) pressOnWindow({ key: 'ArrowRight', shiftKey: true });
+			pressOnWindow({ key: 'Home' });
 			cy.get('.bk-field').should('not.have.class', 'is-settling');
 			cy.get('.bk-card:not([inert]) .bk-row').each($row => {
 				const row = rect($row[0]!);

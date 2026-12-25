@@ -240,6 +240,7 @@ describe('Multiview page', () => {
 	it('starts the next box on a site anyway once the one ahead of it has had 15 seconds', () => {
 		cy.clock(0, ['Date', 'setInterval', 'clearInterval']);
 		mountMultiview(lineupOnSites(['https://stream.test/live/mia', 'https://stream.test/live/nyj']));
+		cy.window().then(twoFrames);
 		cy.tick(14_000);
 		cy.get('[data-game-id="g2"] iframe').should('not.exist');
 		cy.tick(1000);
