@@ -3,8 +3,9 @@ description: Node, the dependencies package-lock.json pins, a verified Cypress b
 
 inputs:
   turbo-cache-key:
-    description: Separates each job's turbo cache so parallel jobs never race to save the same key.
-    required: true
+    description: Separates each job's turbo cache so parallel jobs never race to save the same key. Leave it out to skip the turbo cache.
+    required: false
+    default: ""
   save-dependencies:
     description: Set to "true" in one job per run. Parallel jobs that all miss would otherwise compress the same 850 MB for one winner.
     required: false
@@ -80,6 +81,7 @@ runs:
         key: ${{ steps.cypress.outputs.cache-primary-key }}
 
     - name: Restore turbo cache
+      if: inputs.turbo-cache-key != ''
       uses: actions/cache@v6
       with:
         path: .turbo/cache
@@ -88,5 +90,6 @@ runs:
 
     # Every run restores the previous cache and adds to it, so without this it only ever grows.
     - name: Prune turbo cache entries older than a week
+      if: inputs.turbo-cache-key != ''
       shell: bash
       run: '[ -d .turbo/cache ] && find .turbo/cache -type f -mtime +7 -delete || true'

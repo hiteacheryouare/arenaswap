@@ -1,0 +1,53 @@
+name: Warm caches
+
+# A pull request can read caches from its own branch, its base branch and mega. CI runs on pull
+# requests and mega only, so without this a new pull request into dev found nothing from dev.
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: warm-caches
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  warm:
+    name: Warm dev's caches
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          save-dependencies: true
+
+      - name: Look up share cards
+        id: cards
+        uses: actions/cache/restore@v6
+        with:
+          path: apps/docs/node_modules/.astro/share-cards
+          key: share-cards-${{ hashFiles('apps/docs/src/**', 'apps/docs/fonts/**', 'apps/docs/assets/**', 'package-lock.json') }}
+          lookup-only: true
+
+      - name: Restore share cards
+        if: steps.cards.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: apps/docs/node_modules/.astro/share-cards
+          key: ${{ steps.cards.outputs.cache-primary-key }}
+          restore-keys: share-cards-
+
+      - name: Render new share cards
+        if: steps.cards.outputs.cache-hit != 'true'
+        run: npx turbo run build --filter=@arenaswap/docs
+
+      - name: Save share cards
+        if: steps.cards.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: apps/docs/node_modules/.astro/share-cards
+          key: ${{ steps.cards.outputs.cache-primary-key }}
