@@ -43,11 +43,14 @@
 		// package's own build, not just its dependencies'. It depends on the e2e build specifically:
 		// `zip` rebuilds .output/chrome-mv3 underneath a running server.
 		"test:unit": {
-			"inputs": ["$TURBO_DEFAULT$", "!cypress/**", "!cypress.config.ts", "!tests/specGroups/**", "!marketing/**", "!*.md", "$TURBO_ROOT$/apps/docs/src/i18n/strings/**"]
+			"inputs": ["$TURBO_DEFAULT$", "!cypress/component/**", "!cypress/e2e/**", "!cypress/stubs/**", "!cypress.config.ts", "!tests/specGroups/**", "!marketing/**", "!*.md", "$TURBO_ROOT$/apps/docs/src/i18n/strings/**"]
+		},
+		"typecheck": {
+			"inputs": ["$TURBO_DEFAULT$", "!marketing/**"]
 		},
 		"test:specGroups": {
 			"dependsOn": ["^build"],
-			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.github/workflows/ci.yml"]
+			"inputs": ["$TURBO_DEFAULT$", "!marketing/**", "$TURBO_ROOT$/.github/workflows/ci.yml", "$TURBO_ROOT$/turbo.json"]
 		},
 		"test:component": {
 			"dependsOn": [

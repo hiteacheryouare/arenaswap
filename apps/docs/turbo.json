@@ -3,7 +3,7 @@
 	"tasks": {
 		// The licences page reads every workspace's manifest, and none of them are this package's files.
 		"build": {
-			"inputs": ["$TURBO_DEFAULT$", "!cypress/**", "!cypress.config.ts", "$TURBO_ROOT$/package.json", "$TURBO_ROOT$/apps/*/package.json", "$TURBO_ROOT$/packages/*/package.json"],
+			"inputs": ["$TURBO_DEFAULT$", "!cypress/**", "!cypress.config.ts", "$TURBO_ROOT$/package.json", "$TURBO_ROOT$/apps/*/package.json", "$TURBO_ROOT$/packages/*/package.json", "$TURBO_ROOT$/apps/extension/locales/*.json", "$TURBO_ROOT$/apps/extension/utils/bossMode.ts", "$TURBO_ROOT$/apps/extension/utils/powerScoreReason.ts", "$TURBO_ROOT$/apps/extension/utils/rivalryName.ts", "$TURBO_ROOT$/apps/extension/marketing/img/demo-*.png"],
 			"outputs": ["dist/**"]
 		},
 		"typecheck": {

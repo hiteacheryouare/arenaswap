@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Turbo reruns only what an edit can reach — 2026-12-24
+
+Editing `.oxlintrc.json` or the oxlint plugin now reruns lint alone (18 tasks instead of all 108, every build and Cypress group included), and the extension's `marketing/` folder no longer rebuilds the browser targets. The docs build now hashes the extension locales, utils and demo screenshots it reads, film's typecheck hashes `fakeBrowser.ts`, the extension's unit tests hash `cypress/support/`, and `test:specGroups` hashes the root `turbo.json`, so none of them can replay a stale pass.
+
 ## Pushes to dev warm the caches pull requests read — 2026-12-24
 
 A pull request can only read caches from its own branch, its base branch and `mega`, and CI never runs on `dev`, so the first run of every pull request into `dev` borrowed `mega`'s dependencies and share cards. `caches.yml` now saves `dev`'s `node_modules`, verified Cypress binary and share cards on each push, in one job that does nothing beyond setup when they're already current.
