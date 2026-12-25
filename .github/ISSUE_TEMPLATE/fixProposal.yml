@@ -51,7 +51,7 @@ body:
     attributes:
       label: Validation plan
       options:
-        - label: 'The everything command passes from the repository root: `npm run lint typecheck test test:e2e build build:edge build:firefox zip zip:edge zip:firefox`'
+        - label: '`npm run verify:affected` passes from the repository root'
         - label: New or changed user-facing strings are updated in all 12 locales
         - label: Hand-tested in the browser against a live or demo game
   - type: textarea

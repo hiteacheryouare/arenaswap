@@ -11,7 +11,7 @@ Closes #
 ## Checklist
 
 - [ ] Targets `dev`
-- [ ] The full verification command passes from the repository root: `npm run lint typecheck test test:e2e build build:edge build:firefox zip zip:edge zip:firefox`
+- [ ] `npm run verify:affected` passes from the repository root (CI runs the full verification command)
 - [ ] `CHANGELOG.md` has an entry
 - [ ] New or changed user-facing strings are updated in all 12 locales
 - [ ] Screenshots of any visible change are attached, uploaded with `scripts/prAssets.sh`
