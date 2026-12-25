@@ -49,6 +49,8 @@ jobs:
             tasks: test:component:detail
           - group: gameList
             tasks: test:component:gameList
+          - group: gameListContainment
+            tasks: test:component:gameListContainment
           - group: guide
             tasks: test:component:guide
           - group: multiview

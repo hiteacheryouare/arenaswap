@@ -228,6 +228,7 @@
 						"test:component:bracket",
 						"test:component:detail",
 						"test:component:gameList",
+						"test:component:gameListContainment",
 						"test:component:guide",
 						"test:component:multiview",
 						"test:component:onboarding",
@@ -257,6 +258,13 @@
 				},
 				"test:component:gameList": {
 					"run": "turbo run test:component:gameList --only",
+					"cache": false,
+					"dependsOn": [
+						"^build"
+					]
+				},
+				"test:component:gameListContainment": {
+					"run": "turbo run test:component:gameListContainment --only",
 					"cache": false,
 					"dependsOn": [
 						"^build"

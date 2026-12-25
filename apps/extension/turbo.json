@@ -55,6 +55,7 @@
 				"test:component:bracket",
 				"test:component:detail",
 				"test:component:gameList",
+				"test:component:gameListContainment",
 				"test:component:guide",
 				"test:component:multiview",
 				"test:component:onboarding",
@@ -78,6 +79,10 @@
 		"test:component:gameList": {
 			"dependsOn": ["^build"],
 			"inputs": ["package.json", "tsconfig.json", "cypress.config.ts", "cypress/componentResolve.ts", "cypress/staticServer.ts", "cypress/support/component.ts", "cypress/support/component-index.html", "cypress/support/commands.ts", "cypress/support/fixtures.ts", "cypress/support/safetyNet/**", "cypress/stubs/**", "tests/stubs/**", "assets/**", "public/**", "cypress/component/gameList/**", "entrypoints/popup/**", "utils/**", "locales/**", "cypress/support/contrast.ts"]
+		},
+		"test:component:gameListContainment": {
+			"dependsOn": ["^build"],
+			"inputs": ["package.json", "tsconfig.json", "cypress.config.ts", "cypress/componentResolve.ts", "cypress/staticServer.ts", "cypress/support/component.ts", "cypress/support/component-index.html", "cypress/support/commands.ts", "cypress/support/fixtures.ts", "cypress/support/safetyNet/**", "cypress/stubs/**", "tests/stubs/**", "assets/**", "public/**", "cypress/component/gameListContainment/**", "entrypoints/popup/**", "utils/**", "locales/**", "cypress/support/contrast.ts"]
 		},
 		"test:component:guide": {
 			"dependsOn": ["^build"],

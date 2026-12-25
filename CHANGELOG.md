@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The game list's containment specs get their own CI job — 2026-12-24
+
+gameList was the slowest Cypress job in CI (186 s median), and two of its specs, `ludicrousContainment` and `listCardsContainment`, took 69 of its 114 seconds of tests. The four `*Containment` specs now run as the `gameListContainment` group in `cypress/component/gameListContainment/`, which brings CI to 20 jobs, GitHub's concurrency limit for this repo.
+
 ## CI fits under GitHub's 20-job limit — 2026-12-24
 
 A personal account's public repo runs at most 20 jobs at once, and CI asked for 22, so every run queued and two overlapping runs queued for minutes. The three browser builds now share one job that builds the extension alone, since the checks and site jobs already build the docs, and the unit tests run in the renamed Lint, typecheck & unit tests job: 19 jobs, 2 fewer setups' worth of minutes per run, and no copy of the 3-minute docs build in the build job.

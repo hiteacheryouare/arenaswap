@@ -8,7 +8,7 @@ metadata:
 Commit 49c2573c7 (2026-11-03) split the suites. `test`, `test:component` and the extension's `test:e2e` are script-less umbrellas that only gather suites; `test:e2e` stays out of `test`.
 
 - **Jest:** `test:unit` in every package. `packages/sideline` also has an offline Jest `test:e2e` project.
-- **Extension Cypress:** one folder per group. Component: `detail, gameList, guide, multiview, onboarding, settings, settingsControls, settingsPages, settingsSubpages, ui, walkthroughFirstHalf, walkthroughSecondHalf` (12). E2E: `popup, settings, tabs` (3). Script shape: `ARENASWAP_SPEC_GROUP=<g> cypress run --<type>`. `apps/extension/cypress.config.ts` turns the env var into the spec folder, a per-group screenshots folder and a per-group Vite `cacheDir`.
+- **Extension Cypress:** one folder per group. Component: `detail, gameList, gameListContainment, guide, multiview, onboarding, settings, settingsControls, settingsPages, settingsSubpages, ui, walkthroughFirstHalf, walkthroughSecondHalf` (12). E2E: `popup, settings, tabs` (3). Script shape: `ARENASWAP_SPEC_GROUP=<g> cypress run --<type>`. `apps/extension/cypress.config.ts` turns the env var into the spec folder, a per-group screenshots folder and a per-group Vite `cacheDir`.
 - **`test:specGroups`** (Jest project in `apps/extension/tests/specGroups/specGroups.test.ts`) traces each spec's imports and fails when a group loads a file its turbo inputs omit, a spec sits outside a folder, a script has the wrong shape, or a group is missing from its umbrella or from `.github/workflows/ci.yml`. It caught real holes on day one.
 - Builds exclude test files and package-root `*.md` from inputs, so a test edit reruns only that test.
 
