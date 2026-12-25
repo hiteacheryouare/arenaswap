@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## CI keeps the docs share cards between runs — 2026-12-24
+
+Rendering the 492 share cards took about 190 of the docs build's 200 seconds, and CI started from an empty card cache every time. Lint & typecheck, the site e2e job and the docs deploy now restore `apps/docs/node_modules/.astro/share-cards`, and only the site job saves it; the cache is named by title and renderer, so a restored card is never stale.
+
 ## Cities and Rivalries open from settings rows — 2026-12-22
 
 On the Favorites and Rivals tabs, in onboarding's team picker and on the Rivalries page, the Cities, Rivalries and Add rivalry links are now the same chevron rows as the settings index, built from `settingsIndexRow.tsx`. They sit at the top of the scrolling list and hide while the fan searches, since matching cities and rivalries already show up as results; Add rivalry stays put and dims at the cap.
