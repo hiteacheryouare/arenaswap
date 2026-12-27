@@ -1248,7 +1248,6 @@
 	"leaguePicker": {
 		"back": "뒤로",
 		"title": "어떤 스포츠를 보시나요?",
-		"all": "전체",
 		"next": "다음"
 	},
 	"teamPicker": {
@@ -1257,7 +1256,7 @@
 		"explainer": "ArenaSwap은 응원팀 경기를 조금 더 흥미진진하다고 보고, 그 경기로 더 자주 전환해요.",
 		"yourFavorites": "내 응원팀",
 		"leagueNotTracked": "{league} · 추적 안 함",
-		"searchPlaceholder": "도시 검색…",
+		"searchPlaceholder": "팀 또는 도시 검색…",
 		"loading": "팀 불러오는 중…",
 		"loadError": "스카우트가 로스터를 구해 오지 못했어요.",
 		"retry": "재시도",

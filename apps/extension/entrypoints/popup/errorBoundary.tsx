@@ -36,7 +36,7 @@ class ErrorBoundary extends Component<errorBoundaryProps, errorBoundaryState> {
 						className='btn btn-solid theme-danger btn-sm'
 						onClick={() => this.setState({ error: null })}
 					>
-						<i className='bi bi-arrow-clockwise me-1' />
+						<i className='bi bi-arrow-clockwise' />
 						{i18n.t('errorBoundary.tryAgain')}
 					</button>
 				</div>

@@ -1248,7 +1248,6 @@
 	"leaguePicker": {
 		"back": "Retour",
 		"title": "Quels sports tu regardes ?",
-		"all": "Toutes",
 		"next": "Suivant"
 	},
 	"teamPicker": {
@@ -1257,7 +1256,7 @@
 		"explainer": "ArenaSwap considère les matchs de tes équipes favorites un peu plus palpitants et y change plus souvent.",
 		"yourFavorites": "Tes favoris",
 		"leagueNotTracked": "{league} · non suivie",
-		"searchPlaceholder": "Rechercher des villes…",
+		"searchPlaceholder": "Rechercher équipes ou villes…",
 		"loading": "Chargement des équipes…",
 		"loadError": "Nos éclaireurs n'ont pas pu récupérer les effectifs.",
 		"retry": "Réessayer",

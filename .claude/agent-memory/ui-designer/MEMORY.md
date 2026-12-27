@@ -3,3 +3,5 @@
 - [PNG mockup pipeline](reference_png_mockup_pipeline.md) — SSR real components → headless-shell PNGs at 320x560 both themes; --dump-dom probe to measure
 - [Rivalries UI #269](project_rivalries_ui_269.md) — Ryan ruled 2026-12-21: layout B, side dropdown, 4 approved pieces, facts-only copy
 - [Popup banner slots](project_popup_banner_slots.md) — 2 optional slots: suggestions → release notes → review → pro tip; errors/status lines outside; no refill after ✕
+- [Setup rulings #278](project_setup_rulings_278.md) — tour layout, Settings league cards, smart Skip/Done, All set crests + confetti, logo rise untouched
+- [Cypress review harness](reference_cypress_review_harness.md) — 2x screenshots of real components via an out-of-repo config; logo redirect, screenshot resets animations

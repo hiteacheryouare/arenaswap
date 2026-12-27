@@ -1248,7 +1248,6 @@
 	"leaguePicker": {
 		"back": "Atrás",
 		"title": "¿Qué deportes ves?",
-		"all": "Todas",
 		"next": "Siguiente"
 	},
 	"teamPicker": {
@@ -1257,7 +1256,7 @@
 		"explainer": "ArenaSwap considera un poco más emocionantes los partidos de tus favoritos, así que cambia a ellos más seguido.",
 		"yourFavorites": "Tus favoritos",
 		"leagueNotTracked": "{league} · no seguida",
-		"searchPlaceholder": "Buscar ciudades…",
+		"searchPlaceholder": "Buscar equipos o ciudades…",
 		"loading": "Cargando equipos…",
 		"loadError": "Nuestros ojeadores no consiguieron las plantillas.",
 		"retry": "Reintentar",

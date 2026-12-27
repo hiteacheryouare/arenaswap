@@ -1020,11 +1020,8 @@
 		color: var(--as-secondary-fg);
 	}
 
-	.onb-league-logo {
-		--as-avatar-size:          28px;
-		--crest-logo-radius:       50%;
-		--as-avatar-bg:            var(--as-border-color);
-		--as-avatar-color:         var(--as-fg-body);
+	.onb-import-link {
+		font-size: 0.65rem;
 	}
 
 	.team-pick-row {
@@ -1037,7 +1034,7 @@
 
 		&:focus-visible {
 			outline:        1px solid bs.$primary;
-			outline-offset: 2px;
+			outline-offset: -1px;
 			border-radius:  0.25rem;
 		}
 	}

@@ -1248,7 +1248,6 @@
 	"leaguePicker": {
 		"back": "Bumalik",
 		"title": "Anong mga sports ang pinapanood mo?",
-		"all": "Lahat",
 		"next": "Susunod"
 	},
 	"teamPicker": {
@@ -1257,7 +1256,7 @@
 		"explainer": "Medyo mas exciting ang tingin ng ArenaSwap sa mga laro ng paborito mong team, kaya mas madalas itong lumilipat doon.",
 		"yourFavorites": "Mga Paborito Mo",
 		"leagueNotTracked": "{league} · hindi tine-track",
-		"searchPlaceholder": "Maghanap ng city…",
+		"searchPlaceholder": "Maghanap ng team o city…",
 		"loading": "Nilo-load ang mga team…",
 		"loadError": "Hindi nakuha ng mga scout namin ang mga roster.",
 		"retry": "Ulitin",

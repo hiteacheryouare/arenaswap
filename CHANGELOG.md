@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## First-open setup catches up with the rest of the popup — 2026-12-26
+
+Setup now uses the tour's layout on every step: step dots at the top, buttons pinned to the bottom, a slide between steps, and the same league cards and switches as Settings → Leagues, which also fixes league crests that vanished in light mode. The team step's right-hand button reads Skip until a team is starred and Done after, and both keep what was picked; All set shows the picked crests and throws the tour's confetti. Every button now has a 4px gap between its label and its icon, set once in `packages/ui`.
+
 ## Dependencies move to their latest releases — 2026-12-26
 
 Every dependency is on its latest release except `satteri`, which stays on 0.11 because `@astrojs/markdown-satteri` still requires it and the docs' Markdown plugins must share its types. Fontsource 6 dropped the `metadata.json` and `unicode.json` files the share cards read their CJK font chunks from, so the cards now read each chunk's file and Unicode range from the package's `700.css`; the rendered cards are byte-identical.

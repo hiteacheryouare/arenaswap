@@ -77,7 +77,7 @@ const fantasyScoringPage = ({ scoring, initialSport, disabled, onRuleChange, onR
 				onClick={() => onResetSport(sport)}
 				disabled={disabled || !changed}
 			>
-				<i className='bi bi-arrow-counterclockwise me-1' aria-hidden='true' />
+				<i className='bi bi-arrow-counterclockwise' aria-hidden='true' />
 				{i18n.t('fantasy.resetSport', { sport: i18n.t(fantasySportLabelKeys[sport]) })}
 			</button>
 		</>

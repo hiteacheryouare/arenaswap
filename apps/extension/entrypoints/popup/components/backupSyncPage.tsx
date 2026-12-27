@@ -51,7 +51,7 @@ const backupSyncPage = ({ prefs, fantasyRoster, profiles, profilesBusy, profileA
 				))}
 			</div>
 			<button type='button' id='profileNew' className='btn btn-outline theme-accent w-100 mt-2' disabled={profilesBusy} onClick={() => setDialog({ kind: 'new' })}>
-				<i className='bi bi-plus-lg me-2' aria-hidden='true' />
+				<i className='bi bi-plus-lg' aria-hidden='true' />
 				{i18n.t('profiles.new')}
 			</button>
 

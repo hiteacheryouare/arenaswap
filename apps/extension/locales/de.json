@@ -1248,7 +1248,6 @@
 	"leaguePicker": {
 		"back": "Zurück",
 		"title": "Welche Sportarten schaust du?",
-		"all": "Alle",
 		"next": "Weiter"
 	},
 	"teamPicker": {
@@ -1257,7 +1256,7 @@
 		"explainer": "ArenaSwap wertet Spiele deiner Lieblingsteams als etwas spannender und wechselt deshalb öfter zu ihnen.",
 		"yourFavorites": "Deine Favoriten",
 		"leagueNotTracked": "{league} · nicht verfolgt",
-		"searchPlaceholder": "Städte suchen…",
+		"searchPlaceholder": "Teams oder Städte suchen…",
 		"loading": "Teams werden geladen…",
 		"loadError": "Unsere Scouts kamen ohne Kader zurück.",
 		"retry": "Erneut versuchen",

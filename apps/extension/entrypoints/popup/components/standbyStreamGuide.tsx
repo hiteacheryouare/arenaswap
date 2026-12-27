@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { i18n } from '#i18n';
+import FeatureRow from './featureRow';
 import FlowStepper from './flowStepper';
 import focusStepTitle from './stepTitleFocus';
 
@@ -23,35 +24,9 @@ const standbyStreamGuide = ({ onDone }: standbyStreamGuideProps) => {
 						</div>
 
 						<div className='d-flex flex-column gap-5 mb-7'>
-							<div className='d-flex gap-5 align-items-start'>
-								<i className='bi bi-volume-mute fs-lg fg-primary flex-shrink-0 mt-1' />
-								<div>
-									<div className='fw-semibold fg-body lh-xs small'>{i18n.t('standbyGuide.quietTitle')}</div>
-									<div className='setting-explainer mt-1'>
-										{i18n.t('standbyGuide.quietBody')}
-									</div>
-								</div>
-							</div>
-
-							<div className='d-flex gap-5 align-items-start'>
-								<i className='bi bi-arrow-repeat fs-lg fg-primary flex-shrink-0 mt-1' />
-								<div>
-									<div className='fw-semibold fg-body lh-xs small'>{i18n.t('standbyGuide.returnTitle')}</div>
-									<div className='setting-explainer mt-1'>
-										{i18n.t('standbyGuide.returnBody')}
-									</div>
-								</div>
-							</div>
-
-							<div className='d-flex gap-5 align-items-start'>
-								<i className='bi bi-window-stack fs-lg fg-primary flex-shrink-0 mt-1' />
-								<div>
-									<div className='fw-semibold fg-body lh-xs small'>{i18n.t('standbyGuide.chooseTitle')}</div>
-									<div className='setting-explainer mt-1'>
-										{i18n.t('standbyGuide.chooseBody')}
-									</div>
-								</div>
-							</div>
+							<FeatureRow icon='bi-volume-mute' title={i18n.t('standbyGuide.quietTitle')} body={i18n.t('standbyGuide.quietBody')} />
+							<FeatureRow icon='bi-arrow-repeat' title={i18n.t('standbyGuide.returnTitle')} body={i18n.t('standbyGuide.returnBody')} />
+							<FeatureRow icon='bi-window-stack' title={i18n.t('standbyGuide.chooseTitle')} body={i18n.t('standbyGuide.chooseBody')} />
 						</div>
 
 						<button type='button' className='btn btn-solid theme-primary w-100 mt-auto' onClick={() => setStep(2)}>
@@ -65,25 +40,8 @@ const standbyStreamGuide = ({ onDone }: standbyStreamGuideProps) => {
 						<div className='fw-bold lh-xs mb-7 fs-lg text-center popup-step-title' role='heading' aria-level={1} tabIndex={-1} ref={focusStepTitle} data-step-title>{i18n.t('standbyGuide.setupTitle')}</div>
 
 						<div className='d-flex flex-column gap-5 mb-7'>
-							<div className='d-flex gap-5 align-items-start'>
-								<i className='bi bi-thermometer-half fs-lg fg-primary flex-shrink-0 mt-1' />
-								<div>
-									<div className='fw-semibold fg-body lh-xs small'>{i18n.t('standbyGuide.thresholdTitle')}</div>
-									<div className='setting-explainer mt-1'>
-										{i18n.t('standbyGuide.thresholdBody')}
-									</div>
-								</div>
-							</div>
-
-							<div className='d-flex gap-5 align-items-start'>
-								<i className='bi bi-window-stack fs-lg fg-primary flex-shrink-0 mt-1' />
-								<div>
-									<div className='fw-semibold fg-body lh-xs small'>{i18n.t('standbyGuide.designateTitle')}</div>
-									<div className='setting-explainer mt-1'>
-										{i18n.t('standbyGuide.designateBody')}
-									</div>
-								</div>
-							</div>
+							<FeatureRow icon='bi-thermometer-half' title={i18n.t('standbyGuide.thresholdTitle')} body={i18n.t('standbyGuide.thresholdBody')} />
+							<FeatureRow icon='bi-window-stack' title={i18n.t('standbyGuide.designateTitle')} body={i18n.t('standbyGuide.designateBody')} />
 						</div>
 
 						<div className='d-flex gap-3 mt-auto'>

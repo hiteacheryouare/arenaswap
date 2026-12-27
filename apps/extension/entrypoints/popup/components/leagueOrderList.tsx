@@ -131,7 +131,7 @@ const LeagueOrderList = ({ order, leagueLogos, disabled, onReorder, onReset }: l
 					onClick={reset}
 					disabled={disabled}
 				>
-					<i className='bi bi-arrow-counterclockwise me-1' aria-hidden='true' />
+					<i className='bi bi-arrow-counterclockwise' aria-hidden='true' />
 					{i18n.t('setup.leagueOrderReset')}
 				</button>
 			)}

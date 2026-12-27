@@ -1,16 +1,15 @@
 import { useRef, useState } from 'react';
-import { i18n } from '#i18n';
 import { fetchTeamsWithFailures } from '@arenaswap/sideline';
 import type { EspnTeamEntry } from '@arenaswap/sideline';
 import { parseFavoriteTeamKey, withTeamPackFollowed, withTeamPackUnfollowed } from '@arenaswap/core/constants';
 import type { LeagueId, LeagueLogoMap, SportType, TeamPack } from '@arenaswap/core/types';
-import useDocumentTheme from '@arenaswap/ui/src/components/useDocumentTheme';
 import { leagueOrder, leaguesBySportType } from '../../../../utils/leagueOrder';
-import { fullLogoSrc } from '../../../../utils/theme';
+import useSlideDirection, { slideClassName } from '../../useSlideDirection';
+import celebrate from '../../celebrate';
 import OnboardingTabControl from './onboardingTabControl';
 import OnboardingLeaguePicker from './onboardingLeaguePicker';
 import OnboardingTeamPicker from './onboardingTeamPicker';
-import focusStepTitle from '../stepTitleFocus';
+import OnboardingAllSet from './onboardingAllSet';
 
 interface onboardingViewProps {
 	leagueLogos: LeagueLogoMap;
@@ -25,7 +24,7 @@ const defaultLeagues: LeagueId[] = ['nba', 'nfl', 'nhl', 'mlb'];
 
 const onboardingView = ({ leagueLogos, onComplete, onSave, onStartWalkthrough, startStep = 1, onLeave }: onboardingViewProps) => {
 	const [step, setStep] = useState<1 | 2 | 3 | 4>(startStep);
-	const theme = useDocumentTheme();
+	const slide = slideClassName(useSlideDirection(step));
 	const [selectedLeagues, setSelectedLeagues] = useState<Set<LeagueId>>(() => new Set(defaultLeagues));
 	const [selectedFavorites, setSelectedFavorites] = useState<Set<string>>(new Set());
 	const [teamPacks, setTeamPacks] = useState<TeamPack[]>([]);
@@ -96,25 +95,23 @@ const onboardingView = ({ leagueLogos, onComplete, onSave, onStartWalkthrough, s
 	const onFollowCity = (marketId: string) => applyCities(lists => withTeamPackFollowed(lists, 'favorite', marketId));
 	const onUnfollowCity = (marketId: string) => applyCities(lists => withTeamPackUnfollowed(lists, marketId));
 
-	const finish = (withFavorites: boolean) => {
+	const finish = () => {
 		const leagues = [...selectedLeagues].toSorted((a, b) => leagueOrder[a] - leagueOrder[b]);
 		const fromCities = new Set(teamPacks.flatMap(pack => pack.offered));
-		const favorites = withFavorites
-			? [...selectedFavorites].filter(key => {
-				const leagueId = parseFavoriteTeamKey(key)?.leagueId;
-				return fromCities.has(key) || (leagueId !== undefined && selectedLeagues.has(leagueId));
-			})
-			: [];
-		const packs = withFavorites ? teamPacks : [];
+		const favorites = [...selectedFavorites].filter(key => {
+			const leagueId = parseFavoriteTeamKey(key)?.leagueId;
+			return fromCities.has(key) || (leagueId !== undefined && selectedLeagues.has(leagueId));
+		});
 		if (startStep !== 1) {
-			onComplete(leagues, favorites, packs);
+			onComplete(leagues, favorites, teamPacks);
 			return;
 		}
-		onSave?.(leagues, favorites, packs);
+		onSave?.(leagues, favorites, teamPacks);
 		setPendingLeagues(leagues);
 		setPendingFavorites(favorites);
-		setPendingTeamPacks(packs);
+		setPendingTeamPacks(teamPacks);
 		setStep(4);
+		void celebrate();
 	};
 
 	return (
@@ -133,6 +130,7 @@ const onboardingView = ({ leagueLogos, onComplete, onSave, onStartWalkthrough, s
 						step={step - startStep + 1}
 						totalSteps={4 - startStep}
 						onNext={() => { void onNext(); }}
+						className={slide}
 					/>
 				)}
 				{step === 3 && (
@@ -150,43 +148,19 @@ const onboardingView = ({ leagueLogos, onComplete, onSave, onStartWalkthrough, s
 						onRetry={() => { void onNext(); }}
 						step={step - startStep + 1}
 						totalSteps={4 - startStep}
-						onSkip={() => finish(false)}
-						onDone={() => finish(true)}
+						onDone={finish}
+						className={slide}
 					/>
 				)}
 				{step === 4 && (
-					<div className='popup-container d-flex flex-column'>
-						<div className='onb-logo-wrap d-flex justify-content-center pt-7 pb-5'>
-							<img
-								src={fullLogoSrc(theme)}
-								alt='ArenaSwap'
-								className='arenaswap-logo'
-							/>
-						</div>
-						<div className='onb-content-wrap d-flex flex-column'>
-							<div className='fw-bold lh-xs mb-3 fs-xl text-center popup-step-title' role='heading' aria-level={1} tabIndex={-1} ref={focusStepTitle} data-step-title>{i18n.t('onboarding.allSetTitle')}</div>
-							<div className='fg-secondary fs-md text-center mb-7 lh-md'>
-								{i18n.t('onboarding.allSetSubtitle')}
-							</div>
-							<div className='d-flex flex-column gap-5 mt-auto'>
-								<button
-									type='button'
-									className='btn btn-solid theme-primary w-100'
-									onClick={() => onStartWalkthrough?.(pendingLeagues, pendingFavorites, pendingTeamPacks)}
-								>
-									<i className='bi bi-play-fill me-1' />
-									{i18n.t('onboarding.takeTour')}
-								</button>
-								<button
-									type='button'
-									className='btn btn-outline theme-accent w-100'
-									onClick={() => onComplete(pendingLeagues, pendingFavorites, pendingTeamPacks)}
-								>
-									{i18n.t('onboarding.jumpIn')}
-								</button>
-							</div>
-						</div>
-					</div>
+					<OnboardingAllSet
+						leagues={pendingLeagues}
+						favorites={pendingFavorites}
+						teams={teams}
+						leagueLogos={leagueLogos}
+						onTakeTour={() => onStartWalkthrough?.(pendingLeagues, pendingFavorites, pendingTeamPacks)}
+						onJumpIn={() => onComplete(pendingLeagues, pendingFavorites, pendingTeamPacks)}
+					/>
 				)}
 			</div>
 		</div>

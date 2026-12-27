@@ -16,16 +16,16 @@ const defaultProps = {
 	onToggleFavorite: () => {},
 	onBack: () => {},
 	onRetry: () => {},
-	onSkip: () => {},
 	onDone: () => {},
 };
 
-const StatefulPicker = () => {
+const StatefulPicker = ({ onDone = () => {} }: { onDone?: () => void }) => {
 	const [selectedFavorites, setSelectedFavorites] = useState<Set<string>>(new Set());
 
 	return (
 		<OnboardingTeamPicker
 			{...defaultProps}
+			onDone={onDone}
 			selectedFavorites={selectedFavorites}
 			onToggleFavorite={key => setSelectedFavorites(previous => {
 				const next = new Set(previous);
@@ -76,7 +76,7 @@ describe('onboardingTeamPicker', () => {
 				teams={[]}
 				hasError
 				onRetry={cy.spy().as('onRetry')}
-				onSkip={cy.spy().as('onSkip')}
+				onDone={cy.spy().as('onDone')}
 			/>
 		);
 
@@ -85,6 +85,21 @@ describe('onboardingTeamPicker', () => {
 
 		cy.contains('button', 'Skip for now').should('not.exist');
 		cy.get('button').filter(':contains("Skip")').should('have.length', 1).click();
-		cy.get('@onSkip').should('have.been.calledOnce');
+		cy.get('@onDone').should('have.been.calledOnce');
+	});
+
+	it('reads Skip until a team is starred, then Done, and both finish the step', () => {
+		cy.mount(<StatefulPicker onDone={cy.spy().as('onDone')} />);
+
+		cy.contains('button', 'Skip').should('have.class', 'theme-accent');
+		cy.contains('button', 'Done').should('not.exist');
+
+		cy.get('[aria-label="Add Chicago Bulls to favorites"]').click();
+		cy.contains('button', 'Skip').should('not.exist');
+		cy.contains('button', 'Done').should('have.class', 'theme-primary').click();
+		cy.get('@onDone').should('have.been.calledOnce');
+
+		cy.get('[aria-label="Remove Chicago Bulls from favorites"]').click();
+		cy.contains('button', 'Skip').should('exist');
 	});
 });

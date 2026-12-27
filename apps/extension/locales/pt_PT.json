@@ -1248,7 +1248,6 @@
 	"leaguePicker": {
 		"back": "Voltar",
 		"title": "Que desportos segues?",
-		"all": "Todas",
 		"next": "Seguinte"
 	},
 	"teamPicker": {
@@ -1257,7 +1256,7 @@
 		"explainer": "ArenaSwap considera os jogos das tuas equipas favoritas um pouco mais emocionantes, por isso muda mais para eles.",
 		"yourFavorites": "Os teus favoritos",
 		"leagueNotTracked": "{league} · não monitorizada",
-		"searchPlaceholder": "Pesquisar cidades…",
+		"searchPlaceholder": "Pesquisar equipas ou cidades…",
 		"loading": "A carregar equipas…",
 		"loadError": "Os nossos olheiros não conseguiram os plantéis.",
 		"retry": "Tentar novamente",

@@ -1,12 +1,10 @@
 import { i18n } from '#i18n';
 import type { EspnTeamEntry } from '@arenaswap/sideline';
 import type { TeamMarket } from '@arenaswap/core/constants';
-import CrestDisc from '@arenaswap/ui/src/components/crestDisc';
 import { marks, type teamList } from '../teamPickerRow';
+import CrestStack from '../crestStack';
 import { crestOrder } from '../../../../utils/cityPacks';
 import { cityName } from './cityName';
-
-const shownCrests = 5;
 
 interface cityRowProps {
 	market: TeamMarket;
@@ -22,9 +20,10 @@ interface cityRowProps {
 }
 
 const cityRow = ({ market, teams, list, listed, isFollowed, isOnOtherList = false, isDisabled = false, isMarkDimmed = false, label, onClick }: cityRowProps) => {
-	const order = crestOrder(market, listed);
-	const hidden = order.length - shownCrests > 1 ? order.length - shownCrests : 0;
-	const shown = hidden > 0 ? order.slice(0, shownCrests) : order;
+	const crests = crestOrder(market, listed).map(key => {
+		const team = teams.get(key);
+		return { key, logo: team?.logo, abbreviation: team?.abbreviation ?? '' };
+	});
 	const mark = isOnOtherList && !isFollowed ? marks[list === 'favorites' ? 'rivals' : 'favorites'] : marks[list];
 	const name = cityName(market.id);
 
@@ -41,23 +40,7 @@ const cityRow = ({ market, teams, list, listed, isFollowed, isOnOtherList = fals
 				{name}
 				{isFollowed && !label && <span className='visually-hidden'>, {i18n.t('cities.following')}</span>}
 			</span>
-			<span className='avatar-stack city-crests flex-shrink-0' aria-hidden='true'>
-				{hidden > 0 && <span className='avatar city-crests-more'>+{hidden}</span>}
-				{shown.toReversed().map(key => {
-					const team = teams.get(key);
-					return (
-						<CrestDisc
-							key={key}
-							logo={team?.logo}
-							abbreviation={(team?.abbreviation ?? '').slice(0, 3)}
-							discClassName='avatar team-pick-crest'
-							crestClassName='team-pick-crest-logo'
-							fallback='blank'
-							loading='lazy'
-						/>
-					);
-				})}
-			</span>
+			<CrestStack crests={crests} className='flex-shrink-0' />
 			<i
 				className={`bi ${isFollowed || isOnOtherList ? mark.on : mark.off} fs-md flex-shrink-0 ${mark.className}`}
 				data-selected={isFollowed}

@@ -1248,7 +1248,6 @@
 	"leaguePicker": {
 		"back": "Indietro",
 		"title": "Quali sport segui?",
-		"all": "Tutti",
 		"next": "Avanti"
 	},
 	"teamPicker": {
@@ -1257,7 +1256,7 @@
 		"explainer": "ArenaSwap valuta un po' più emozionanti le partite delle tue squadre preferite, così cambia più spesso su di esse.",
 		"yourFavorites": "I tuoi preferiti",
 		"leagueNotTracked": "{league} · non monitorata",
-		"searchPlaceholder": "Cerca città…",
+		"searchPlaceholder": "Cerca squadre o città…",
 		"loading": "Caricamento squadre…",
 		"loadError": "I nostri osservatori non sono riusciti a recuperare le rose.",
 		"retry": "Riprova",

@@ -1248,7 +1248,6 @@
 	"leaguePicker": {
 		"back": "返回",
 		"title": "您喜欢看哪些运动？",
-		"all": "全部",
 		"next": "下一步"
 	},
 	"teamPicker": {
@@ -1257,7 +1256,7 @@
 		"explainer": "ArenaSwap 会把您收藏球队的比赛评得略微精彩一些，所以会更常切换到这些比赛。",
 		"yourFavorites": "您的收藏",
 		"leagueNotTracked": "{league} · 未追踪",
-		"searchPlaceholder": "搜索城市……",
+		"searchPlaceholder": "搜索球队或城市……",
 		"loading": "加载球队中……",
 		"loadError": "我们的球探没能拿到阵容名单。",
 		"retry": "重试",

@@ -57,10 +57,12 @@ describe('onboardingView', () => {
 		cy.get('#onb-league-wnba').should('not.be.checked');
 		cy.get('#onb-league-nba').click().should('not.be.checked');
 		cy.get('#onb-league-wnba').click().should('be.checked');
+		cy.get('.popup-container').should('have.class', 'popup-slide-in').and('not.have.class', 'is-returning');
 
 		goToTeamPicker();
 		cy.contains('button', 'Back').click();
 
+		cy.get('.popup-container').should('have.class', 'popup-slide-in').and('have.class', 'is-returning');
 		cy.get('#onb-league-nba').should('not.be.checked');
 		cy.get('#onb-league-wnba').should('be.checked');
 	});
@@ -124,12 +126,13 @@ describe('onboardingView', () => {
 		cy.contains('button', 'Done').click();
 
 		cy.contains("You're all set!").should('exist');
+		cy.get('.city-crests .team-pick-crest').should('have.length', 1);
 		cy.contains('button', 'Jump right in').click();
 
 		cy.get('@onComplete').should('have.been.calledOnceWith', ['nba', 'nhl', 'nfl'], ['nba:20']);
 	});
 
-	it('drops the favorites that were starred before Skip and saves the leagues in the default order', () => {
+	it('skips with no favorites once every star is cleared, and saves the leagues in the default order', () => {
 		cy.mount(<OnboardingView {...defaultProps} onComplete={cy.spy().as('onComplete')} />);
 
 		goToLeaguePicker();
@@ -138,6 +141,7 @@ describe('onboardingView', () => {
 		goToTeamPicker();
 
 		cy.get('[aria-label="Add Philadelphia 76ers to favorites"]').first().click();
+		cy.get('[aria-label="Remove Philadelphia 76ers from favorites"]').first().click();
 		cy.contains('button', 'Skip').click();
 
 		cy.contains("You're all set!").should('exist');
@@ -172,7 +176,8 @@ describe('onboardingView', () => {
 
 		goToLeaguePicker();
 		goToTeamPicker();
-		cy.contains('button', 'Done').click();
+		cy.contains('button', 'Skip').click();
+		cy.get('.city-crests .team-pick-crest').should('have.length', 4);
 		cy.contains('button', 'Take the tour').click();
 
 		cy.get('@onStartWalkthrough').should('have.been.calledOnceWith', ['nba', 'nhl', 'mlb', 'nfl'], []);

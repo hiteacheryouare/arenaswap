@@ -194,7 +194,7 @@ const App = () => {
 								</div>
 							)}
 							<button type='button' id='backupDownload' className='btn btn-solid theme-primary w-100 mt-3' onClick={exportSettings}>
-								<i className='bi bi-download me-2' aria-hidden='true' />
+								<i className='bi bi-download' aria-hidden='true' />
 								{i18n.t('backup.exportButton')}
 							</button>
 							<p className='backup-hint mt-2 mb-0'>{i18n.t('backup.exportFileHint', { fileName: settingsFileName(exportName, today) })}</p>

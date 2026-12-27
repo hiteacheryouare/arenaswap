@@ -1248,7 +1248,6 @@
 	"leaguePicker": {
 		"back": "戻る",
 		"title": "どのスポーツを観ますか？",
-		"all": "すべて",
 		"next": "次へ"
 	},
 	"teamPicker": {
@@ -1257,7 +1256,7 @@
 		"explainer": "お気に入りチームの試合は、ArenaSwapが少し盛り上がっていると判断します。そのぶん、切り替わる回数が増えます。",
 		"yourFavorites": "あなたのお気に入り",
 		"leagueNotTracked": "{league} · 未追跡",
-		"searchPlaceholder": "都市を検索…",
+		"searchPlaceholder": "チームや都市を検索…",
 		"loading": "チームを読み込み中…",
 		"loadError": "スカウトがロースターを入手できませんでした。",
 		"retry": "再試行",
