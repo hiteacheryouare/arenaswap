@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Dependencies move to their latest releases — 2026-12-26
+
+Every dependency is on its latest release except `satteri`, which stays on 0.11 because `@astrojs/markdown-satteri` still requires it and the docs' Markdown plugins must share its types. Fontsource 6 dropped the `metadata.json` and `unicode.json` files the share cards read their CJK font chunks from, so the cards now read each chunk's file and Unicode range from the package's `700.css`; the rendered cards are byte-identical.
+
 ## Pull requests verify only what they change, locally — 2026-12-25
 
 `npm run verify:affected` runs the verification command for every package changed since `origin/dev`, committed or not, and every package that depends on one, and it is now what contributors and agents run before opening a pull request. CI still runs the full command on every pull request, so the zips, which only rebuild what the builds already built, are left to it.

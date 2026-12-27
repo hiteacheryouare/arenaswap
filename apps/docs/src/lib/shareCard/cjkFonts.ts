@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { dirname, resolve } from 'node:path';
 import type { Font } from 'satori';
 
 const require = createRequire(import.meta.url);
@@ -30,13 +31,20 @@ const loadChunks = (pkg: string) => {
 	const cached = chunkCache.get(pkg);
 	if (cached) return cached;
 	const loading = (async () => {
-		const metadata = JSON.parse(await readFile(require.resolve(`@fontsource/${pkg}/metadata.json`), 'utf8')) as { family: string };
-		const unicode = JSON.parse(await readFile(require.resolve(`@fontsource/${pkg}/unicode.json`), 'utf8')) as Record<string, string>;
-		const chunks = Object.entries(unicode).map(([key, range]) => ({
-			file: require.resolve(`@fontsource/${pkg}/files/${pkg}-${key.replace(/^\[(\d+)\]$/, '$1')}-700-normal.woff2`),
-			ranges: parseRanges(range),
-		}));
-		return { family: metadata.family, chunks };
+		const stylesheet = require.resolve(`@fontsource/${pkg}/700.css`);
+		const faces = [...(await readFile(stylesheet, 'utf8')).matchAll(/@font-face\s*{([^}]*)}/g)].map(([, face = '']) => {
+			const property = (pattern: RegExp) => {
+				const value = face.match(pattern)?.[1];
+				if (!value) throw new Error(`${stylesheet} has an @font-face without ${pattern}`);
+				return value;
+			};
+			return {
+				family: property(/font-family:\s*'([^']+)'/),
+				file: resolve(dirname(stylesheet), property(/url\(([^)]+)\)/)),
+				ranges: parseRanges(property(/unicode-range:\s*([^;]+);/)),
+			};
+		});
+		return { family: faces[0]!.family, chunks: faces.map(({ file, ranges }) => ({ file, ranges })) };
 	})();
 	chunkCache.set(pkg, loading);
 	return loading;
