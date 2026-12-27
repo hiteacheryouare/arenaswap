@@ -25,10 +25,6 @@
 			"dependsOn": ["^build"],
 			"inputs": ["$TURBO_DEFAULT$", "!tests/**/*.test.ts", "!tests/**/*.spec.ts", "!cypress/**", "!cypress.config.ts", "!jest.config.cjs", "!jestSetup.ts", "!*.md", "!marketing/**"]
 		},
-		"build:film": {
-			"dependsOn": ["^build"],
-			"inputs": ["$TURBO_DEFAULT$", "!tests/**/*.test.ts", "!tests/**/*.spec.ts", "!cypress/**", "!cypress.config.ts", "!jest.config.cjs", "!jestSetup.ts", "!*.md", "!marketing/**"]
-		},
 		"zip": {
 			"dependsOn": ["^build", "build"],
 			"cache": false

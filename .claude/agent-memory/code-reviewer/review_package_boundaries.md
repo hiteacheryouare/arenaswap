@@ -10,10 +10,9 @@ summary/standings/box-score parser. It is a **source** package (exports point at
 imports core only through `@arenaswap/core` root. Core never imports sideline.
 
 **Resolution per environment:** `wxt build` resolves `@arenaswap/core` to core's `dist` (stale-dist trap still
-applies to core) but sideline to source. Jest, Cypress component, tsconfig `paths`, powerscore-tools and
-`scripts/film/rolldown.config.ts` all alias core to `src`; sideline always resolves via its `exports`. Because
+applies to core) but sideline to source. Jest, Cypress component, tsconfig `paths`, and powerscore-tools all alias core to `src`; sideline always resolves via its `exports`. Because
 sideline's own `@arenaswap/core` import goes through the same alias/resolution as the app's, each JS context
-gets one copy of core (logger, `leagueConfigMap`) — verified in the popup, background and film bundles.
+gets one copy of core (logger, `leagueConfigMap`) — verified in the popup and background bundles.
 
 **Turbo:** a package with no `build` script still appears as `<pkg>#build` with command `<NONEXISTENT>` and a
 hash of its files, so editing sideline source changes the extension's build/test hash (verified by dry run).

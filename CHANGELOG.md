@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The ad films are gone — 2026-12-27
+
+`apps/film` was an experiment and is removed, along with the `npm run film*` scripts, the extension's `build:film` task and its turbo and Lattice wiring. `@arenaswap/powerscore-tools` loses its `./recording` export, which only the films imported. Renders and soundtracks left in an old `apps/film` or `scripts/film` folder are no longer gitignored, so delete them by hand.
+
 ## First-open setup catches up with the rest of the popup — 2026-12-26
 
 Setup now uses the tour's layout on every step: step dots at the top, buttons pinned to the bottom, a slide between steps, and the same league cards and switches as Settings → Leagues, which also fixes league crests that vanished in light mode. The team step's right-hand button reads Skip until a team is starred and Done after, and both keep what was picked; All set shows the picked crests and throws the tour's confetti. Every button now has a 4px gap between its label and its icon, set once in `packages/ui`.

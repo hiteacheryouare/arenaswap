@@ -31,11 +31,6 @@
 		"powerscore:breaks": "npm run breaks -w @arenaswap/powerscore-tools --",
 		"ui:wordmark-shapes": "node scripts/ui/buildWordmarkShapes.mjs",
 		"core:college-schools": "node scripts/core/buildCollegeSchools.mjs",
-		"film": "npm run film:build && npm run film:render --",
-		"film:build": "turbo run build:film --filter=@arenaswap/film",
-		"film:render": "npm run render -w @arenaswap/film --",
-		"film:extract": "npm run extract -w @arenaswap/film --",
-		"film:pregame": "npm run pregame -w @arenaswap/film --",
 		"docs:validate-hero": "rolldown scripts/docs/validateHeroTimeline.ts --platform=node --file=scripts/docs/validateHeroTimeline.cjs --format=cjs --log-level=silent && node scripts/docs/validateHeroTimeline.cjs",
 		"docs:validate-standby": "rolldown scripts/docs/validateStandbyTimeline.ts --platform=node --file=scripts/docs/validateStandbyTimeline.cjs --format=cjs --log-level=silent && node scripts/docs/validateStandbyTimeline.cjs"
 	},

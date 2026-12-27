@@ -32,7 +32,6 @@ body:
       options:
         - apps/extension
         - apps/docs
-        - apps/film
         - packages/chromatic
         - packages/core
         - packages/powerscore

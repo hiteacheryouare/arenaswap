@@ -93,14 +93,11 @@ npm run powerscore:breaks -- [options]
 
 ## Where recordings live
 
-`packages/powerscore-tools/recordings/<YYYY-MM-DD>/<HH>-<process start>.jsonl.gz`, one file per hour and a new file for every run. The folder is gitignored, and a full day is large. The film for the October 3, 2026 slate was cut from 180 MB.
+`packages/powerscore-tools/recordings/<YYYY-MM-DD>/<HH>-<process start>.jsonl.gz`, one file per hour and a new file for every run. The folder is gitignored, and a full day is large: the October 3, 2026 slate came to 180 MB.
 
 Every file opens with each live game in full, so any single hour replays on its own.
-
-`apps/film` reads the same folder. `npm run film:extract` turns a night of recordings into the data file the ads are rendered from.
 
 ## Other files
 
 - `fixtures/labels/` holds the labelled moments `replay` scores against.
 - `fixtures/playByPlay/` holds cached play-by-play for the break detector's tests.
-- `./recording` is the one export. `apps/film` imports it to read recordings.
