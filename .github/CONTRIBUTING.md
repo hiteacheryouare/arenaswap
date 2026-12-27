@@ -8,7 +8,6 @@ The repository is a monorepo containing:
 
 - `apps/extension`: the ArenaSwap browser extension for Chrome, Firefox and Edge
 - `apps/docs`: the ArenaSwap website, in 12 locales
-- `apps/film`: the advertising films, rendered from the shipped popup
 - `packages/core`: the extension engine
 - `packages/sideline`: the data layer
 - `packages/ui`: components and styles shared by the extension and the website

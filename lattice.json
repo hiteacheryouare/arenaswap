@@ -56,20 +56,6 @@
 				"*.md"
 			]
 		},
-		"build:film": {
-			"dependsOn": [
-				"^build"
-			],
-			"ignore": [
-				"tests/**/*.test.ts",
-				"tests/**/*.spec.ts",
-				"cypress/**",
-				"cypress.config.ts",
-				"jest.config.cjs",
-				"jestSetup.ts",
-				"*.md"
-			]
-		},
 		"build:firefox": {
 			"dependsOn": [
 				"^build"
@@ -195,10 +181,6 @@
 				},
 				"build:e2e": {
 					"run": "turbo run build:e2e --only",
-					"cache": false
-				},
-				"build:film": {
-					"run": "turbo run build:film --only",
 					"cache": false
 				},
 				"zip": {
@@ -380,29 +362,6 @@
 				},
 				"dev": {
 					"run": "npm run dev"
-				}
-			}
-		},
-		"@arenaswap/film": {
-			"dependsOn": [
-				"@arenaswap/extension"
-			],
-			"tasks": {
-				"build:film": {
-					"run": "turbo run build:film --only",
-					"cache": false,
-					"dependsOn": [
-						"^build",
-						"^build:film"
-					]
-				},
-				"typecheck": {
-					"run": "turbo run typecheck --only",
-					"cache": false
-				},
-				"lint": {
-					"run": "turbo run lint --only",
-					"cache": false
 				}
 			}
 		},

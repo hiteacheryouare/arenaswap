@@ -38,7 +38,6 @@ export default defineConfig({
 			'packages/chromatic/**',
 			'packages/powerscore/**',
 			'apps/docs/package.json',
-			'apps/film/package.json',
 			'packages/powerscore-tools/package.json',
 		],
 		excludeSources: [
