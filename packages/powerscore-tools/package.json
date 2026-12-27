@@ -3,9 +3,6 @@
 	"version": "3.0.0",
 	"description": "PowerScore calibration harness: slate recorder, replay, distribution simulator and live validator",
 	"private": true,
-	"exports": {
-		"./recording": "./src/replay/recording.ts"
-	},
 	"scripts": {
 		"build": "rolldown -c",
 		"record": "rolldown -c && node dist/recordSlate.cjs",
