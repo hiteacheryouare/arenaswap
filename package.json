@@ -41,19 +41,19 @@
 	},
 	"devDependencies": {
 		"@latticeandcompany/lattice": "2.0.0",
-		"@swc/core": "^1.16.31",
+		"@swc/core": "^1.16.32",
 		"@swc/jest": "^0.2.39",
-		"oxlint": "^1.98.0",
-		"rolldown": "^1.5.1",
-		"skills": "^1.11.0",
+		"oxlint": "^1.99.0",
+		"rolldown": "^1.6.0",
+		"skills": "^1.12.2",
 		"turbo": "^2.11.17",
 		"typescript": "^7.1.2",
 		"yaml": "^2.9.1"
 	},
 	"overrides": {
-		"glob": "^15.0.9",
-		"minimatch": "^11.0.19",
-		"tar": "^8.1.10"
+		"glob": "^15.0.16",
+		"minimatch": "^11.0.28",
+		"tar": "^8.2.2"
 	},
 	"engines": {
 		"node": "^22.9.0 || ^24.0.0 || >=26.0.0",
