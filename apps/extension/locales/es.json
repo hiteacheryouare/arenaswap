@@ -442,7 +442,7 @@
 		"rivalTeams": "Rivales",
 		"keywordsRivals": "rival, rivales, odio, enemigo, archienemigo, rencor, perder, derrota, paliza, hate-watch",
 		"keywordsPostseasonBoost": "playoff, playoffs, eliminatoria, torneo, llave, bonificacion, impulso, puntos",
-		"keywordsRivalryBoost": "rivalidad, rivalidades, clásico, derbi, enemistad, bono, impulso, puntos",
+		"keywordsRivalryBoost": "rivalidad, rivalidades, clásico, derbi, enemistad, bono, impulso, puntos, partido de rivalidad, partidos de rivalidad",
 		"keywordsLeagues": "deporte, deportes, seguidas, nba, nfl, nhl, mlb, futbol",
 		"keywordsLeagueOrder": "ordenar, orden, reorganizar, arrastrar, secuencia",
 		"keywordsGroupByLeague": "secciones, encabezados, dividir, separar, mezclar, mezclado, combinar, una lista, ordenar, agrupar",
@@ -1019,7 +1019,7 @@
 		"tooltipGameBoost": "Se aplica cuando le has sumado puntos a este partido con el control de impulso del partido.",
 		"tooltipScoringOpportunity": "Se aplica cuando un equipo amenaza con anotar: en la zona roja, con corredores en base, en power play o con el portero retirado.",
 		"tooltipPostseasonBoost": "Se aplica a los partidos de playoffs y crece con cada ronda.",
-		"tooltipRivalryBoost": "Se aplica a los partidos cerrados de tus rivalidades.",
+		"tooltipRivalryBoost": "Se aplica a los partidos de rivalidad cerrados.",
 		"reasonSentenceJoiner": ". ",
 		"reasonJoinWhen": "{sentence} {when}",
 		"reasonScoreTied": "Empate",
@@ -1273,7 +1273,7 @@
 		"favoritesTab": "Favoritos",
 		"rivalsTab": "Rivales",
 		"yourRivals": "Tus rivales",
-		"rivalsExplainer": "En Palizas, ArenaSwap va directo al partido donde un rival se lleva una paliza. Un rival que gana se hunde hasta el final.",
+		"rivalsExplainer": "Tus rivales son los equipos a los que les vas en contra, y en Palizas ArenaSwap va directo al que está recibiendo una. Si uno juega contra tu favorito, cuenta como partido de rivalidad.",
 		"noMatch": "Ningún equipo coincide con \"{query}\"",
 		"skip": "Omitir",
 		"done": "Listo"
@@ -1368,14 +1368,14 @@
 		"rhineMain": "Rin-Meno"
 	},
 	"rivalries": {
-		"heading": "Rivalidades",
-		"yourRivalries": "Tus rivalidades",
+		"heading": "Partidos de rivalidad",
+		"yourRivalries": "Tus partidos de rivalidad",
 		"explainer": "Los partidos cerrados de estos duelos suben en la lista. Desmarca los que no te importen.",
-		"atLimit": "Ya agregaste {count} rivalidades, el máximo. Quita una para agregar otra.",
-		"searchPlaceholder": "Buscar rivalidades…",
-		"noMatch": "Ninguna rivalidad coincide con \"{query}\"",
-		"add": "Agregar rivalidad",
-		"addedByYou": "Agregada por ti",
+		"atLimit": "Ya agregaste {count} partidos de rivalidad, el máximo. Quita uno para agregar otro.",
+		"searchPlaceholder": "Buscar partidos de rivalidad…",
+		"noMatch": "Ningún partido de rivalidad coincide con \"{query}\"",
+		"add": "Agregar partido de rivalidad",
+		"addedByYou": "Agregado por ti",
 		"college": "Universitario",
 		"versus": "{team} vs. {other}",
 		"yourSide": "tu lado",
@@ -1386,13 +1386,13 @@
 		"sideLabel": "Tu lado",
 		"sideNeither": "Ninguno",
 		"sideExplainer": "En este duelo, el equipo que elijas cuenta como uno de tus favoritos y el otro como uno de tus rivales.",
-		"remove": "Quitar rivalidad",
-		"newHeading": "Nueva rivalidad",
+		"remove": "Quitar partido de rivalidad",
+		"newHeading": "Nuevo partido de rivalidad",
 		"pickTeam": "Elige un equipo",
 		"pickOtherTeam": "Elige el otro equipo",
 		"searchTeams": "Buscar equipos…",
 		"changeTeam": "Cambiar {team}",
-		"tooBig": "Esto ya no cabe con tus demás rivalidades. Quita una o acorta un nombre primero."
+		"tooBig": "Esto ya no cabe con tus demás partidos de rivalidad. Quita uno o acorta un nombre primero."
 	},
 	"rivalryNames": {
 		"derKlassiker": "Der Klassiker",
@@ -1728,7 +1728,7 @@
 	"rivalryBoost": {
 		"label": "Impulso de rivalidad",
 		"unit": "pts máx.",
-		"explainer": "Lo máximo que puede sumar un partido cerrado de una de tus rivalidades. Ponlo en 0 para desactivarlo."
+		"explainer": "Lo máximo que puede sumar un partido de rivalidad cerrado. Ponlo en 0 para desactivarlo."
 	},
 	"proTip": {
 		"label": "Consejo:",

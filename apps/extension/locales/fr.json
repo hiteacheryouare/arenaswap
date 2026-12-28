@@ -442,7 +442,7 @@
 		"rivalTeams": "Rivaux",
 		"keywordsRivals": "rival, rivaux, deteste, ennemi, nemesis, rancune, perdre, defaite, raclee, hate-watch",
 		"keywordsPostseasonBoost": "playoff, playoffs, elimination, tournoi, tableau, bonus, points",
-		"keywordsRivalryBoost": "rivalité, rivalités, derby, classique, clasico, bonus, boost, points",
+		"keywordsRivalryBoost": "rivalité, rivalités, derby, classique, clasico, bonus, boost, points, match de rivalite, matchs de rivalite",
 		"keywordsLeagues": "sport, sports, suivies, nba, nfl, nhl, mlb, football",
 		"keywordsLeagueOrder": "trier, ordre, reorganiser, glisser, sequence",
 		"keywordsGroupByLeague": "sections, en-tetes, separer, melanger, mixte, combiner, une liste, trier, grouper",
@@ -1019,7 +1019,7 @@
 		"tooltipGameBoost": "S'applique quand tu as ajouté des points à ce match avec le contrôle de coup de boost.",
 		"tooltipScoringOpportunity": "S'applique quand une équipe menace de marquer : en zone rouge, avec des coureurs sur les bases, en avantage numérique ou avec le gardien retiré.",
 		"tooltipPostseasonBoost": "S'applique aux matchs de playoffs et grimpe à chaque tour.",
-		"tooltipRivalryBoost": "S'applique aux matchs serrés de tes rivalités.",
+		"tooltipRivalryBoost": "S'applique aux matchs de rivalité serrés.",
 		"reasonSentenceJoiner": ". ",
 		"reasonJoinWhen": "{sentence} {when}",
 		"reasonScoreTied": "Égalité",
@@ -1273,7 +1273,7 @@
 		"favoritesTab": "Favoris",
 		"rivalsTab": "Rivaux",
 		"yourRivals": "Tes rivaux",
-		"rivalsExplainer": "Dans Raclées, ArenaSwap file droit vers un rival qui se fait corriger. Un rival qui gagne coule tout en bas.",
+		"rivalsExplainer": "Les rivaux sont les équipes que tu veux voir perdre, et dans Raclées, ArenaSwap file droit vers celui qui se fait corriger. Quand l'un d'eux affronte ta favorite, c'est un match de rivalité.",
 		"noMatch": "Aucune équipe ne correspond à « {query} »",
 		"skip": "Passer",
 		"done": "Terminé"
@@ -1368,14 +1368,14 @@
 		"rhineMain": "Rhin-Main"
 	},
 	"rivalries": {
-		"heading": "Rivalités",
-		"yourRivalries": "Tes rivalités",
+		"heading": "Matchs de rivalité",
+		"yourRivalries": "Tes matchs de rivalité",
 		"explainer": "Les matchs serrés de ces duels remontent dans la liste. Décoche ceux qui ne t'intéressent pas.",
-		"atLimit": "Tu as ajouté {count} rivalités, le maximum. Retires-en une pour en ajouter une autre.",
-		"searchPlaceholder": "Rechercher des rivalités…",
-		"noMatch": "Aucune rivalité ne correspond à « {query} »",
-		"add": "Ajouter une rivalité",
-		"addedByYou": "Ajoutée par toi",
+		"atLimit": "Tu as ajouté {count} matchs de rivalité, le maximum. Retires-en un pour en ajouter un autre.",
+		"searchPlaceholder": "Rechercher des matchs de rivalité…",
+		"noMatch": "Aucun match de rivalité ne correspond à « {query} »",
+		"add": "Ajouter un match de rivalité",
+		"addedByYou": "Ajouté par toi",
 		"college": "Universitaire",
 		"versus": "{team} contre {other}",
 		"yourSide": "ton camp",
@@ -1386,13 +1386,13 @@
 		"sideLabel": "Ton camp",
 		"sideNeither": "Aucun",
 		"sideExplainer": "Dans ce duel, l'équipe que tu choisis compte comme l'une de tes favorites et l'autre comme l'un de tes rivaux.",
-		"remove": "Supprimer la rivalité",
-		"newHeading": "Nouvelle rivalité",
+		"remove": "Supprimer le match de rivalité",
+		"newHeading": "Nouveau match de rivalité",
 		"pickTeam": "Choisis une équipe",
 		"pickOtherTeam": "Choisis l'autre équipe",
 		"searchTeams": "Rechercher des équipes…",
 		"changeTeam": "Changer {team}",
-		"tooBig": "Ça ne rentre plus avec tes autres rivalités. Supprimes-en une ou raccourcis un nom d'abord."
+		"tooBig": "Ça ne rentre plus avec tes autres matchs de rivalité. Supprimes-en un ou raccourcis un nom d'abord."
 	},
 	"rivalryNames": {
 		"derKlassiker": "Der Klassiker",
@@ -1728,7 +1728,7 @@
 	"rivalryBoost": {
 		"label": "Bonus de rivalité",
 		"unit": "pts max",
-		"explainer": "Le maximum qu'un match serré d'une de tes rivalités peut ajouter. Mets 0 pour le désactiver."
+		"explainer": "Le maximum qu'un match de rivalité serré peut ajouter. Mets 0 pour le désactiver."
 	},
 	"proTip": {
 		"label": "Conseil :",

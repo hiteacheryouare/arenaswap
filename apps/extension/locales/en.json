@@ -442,7 +442,7 @@
 		"rivalTeams": "Rivals",
 		"keywordsRivals": "rival, rivals, hate, enemy, nemesis, grudge, lose, losing, beaten, hate-watch",
 		"keywordsPostseasonBoost": "playoff, playoffs, knockout, tournament, bracket, bonus, boost, points",
-		"keywordsRivalryBoost": "rivalry, rivalries, derby, clasico, grudge match, bonus, boost, points",
+		"keywordsRivalryBoost": "rivalry, rivalries, rivalry game, rivalry games, derby, clasico, grudge match, bonus, boost, points",
 		"keywordsLeagues": "sport, sports, tracked, nba, nfl, nhl, mlb, soccer",
 		"keywordsLeagueOrder": "sort, reorder, rearrange, drag, sequence",
 		"keywordsGroupByLeague": "sections, headers, split, separate, mix, mixed, combine, one list, sort",
@@ -1019,7 +1019,7 @@
 		"tooltipGameBoost": "Applies when you've added points to this game with the game boost control.",
 		"tooltipScoringOpportunity": "Applies when a team is threatening to score: in the red zone, with runners on base, on a power play, or with the goalie pulled.",
 		"tooltipPostseasonBoost": "Applies to playoff games, and grows with each round.",
-		"tooltipRivalryBoost": "Applies to close games in your rivalries.",
+		"tooltipRivalryBoost": "Applies to close rivalry games.",
 		"reasonSentenceJoiner": ". ",
 		"reasonJoinWhen": "{sentence} {when}",
 		"reasonScoreTied": "Tied",
@@ -1273,7 +1273,7 @@
 		"favoritesTab": "Favorites",
 		"rivalsTab": "Rivals",
 		"yourRivals": "Your Rivals",
-		"rivalsExplainer": "In Blowouts, ArenaSwap goes straight to a rival getting blown out. A rival winning sinks to the bottom.",
+		"rivalsExplainer": "Rivals are teams you root against, and in Blowouts ArenaSwap goes straight to one getting blown out. When one plays your favorite, it counts as a rivalry game.",
 		"noMatch": "No teams match \"{query}\"",
 		"skip": "Skip",
 		"done": "Done"
@@ -1368,13 +1368,13 @@
 		"rhineMain": "Rhine-Main"
 	},
 	"rivalries": {
-		"heading": "Rivalries",
-		"yourRivalries": "Your Rivalries",
+		"heading": "Rivalry Games",
+		"yourRivalries": "Your Rivalry Games",
 		"explainer": "Close games in these matchups rank higher. Uncheck any you don't care about.",
-		"atLimit": "You've added {count} rivalries, the most you can add. Remove one to add another.",
-		"searchPlaceholder": "Search rivalries…",
-		"noMatch": "No rivalries match \"{query}\"",
-		"add": "Add rivalry",
+		"atLimit": "You've added {count} rivalry games, the most you can add. Remove one to add another.",
+		"searchPlaceholder": "Search rivalry games…",
+		"noMatch": "No rivalry games match \"{query}\"",
+		"add": "Add rivalry game",
 		"addedByYou": "Added by you",
 		"college": "College",
 		"versus": "{team} vs {other}",
@@ -1386,13 +1386,13 @@
 		"sideLabel": "Your side",
 		"sideNeither": "Neither",
 		"sideExplainer": "In this game, the team you pick is treated like one of your favorites and the other team like one of your rivals.",
-		"remove": "Remove rivalry",
-		"newHeading": "New rivalry",
+		"remove": "Remove rivalry game",
+		"newHeading": "New rivalry game",
 		"pickTeam": "Pick a team",
 		"pickOtherTeam": "Pick the other team",
 		"searchTeams": "Search teams…",
 		"changeTeam": "Change {team}",
-		"tooBig": "That won't fit with the rest of your rivalries. Remove one or shorten a name first."
+		"tooBig": "That won't fit with the rest of your rivalry games. Remove one or shorten a name first."
 	},
 	"rivalryNames": {
 		"derKlassiker": "Der Klassiker",
@@ -1728,7 +1728,7 @@
 	"rivalryBoost": {
 		"label": "Rivalry boost",
 		"unit": "pts max",
-		"explainer": "The most a close game in one of your rivalries can add. Set it to 0 to turn it off."
+		"explainer": "The most a close rivalry game can add. Set it to 0 to turn it off."
 	},
 	"proTip": {
 		"label": "Pro tip:",

@@ -1,7 +1,7 @@
 import { createEmptyRivalries } from '@arenaswap/core';
 import type { LeagueId, StoredRivalries } from '@arenaswap/core';
 import type { EspnTeamEntry } from '@arenaswap/sideline';
-import { pinnedRivalryRows, rivalryCandidates, rivalryRowsFor } from '../utils/rivalryRows';
+import { pinnedRivalryRows, rivalryCandidates, rivalryRowsFor, storedSideFor } from '../utils/rivalryRows';
 
 const team = (leagueId: LeagueId, id: string, name: string, shortName?: string): EspnTeamEntry => (
 	{ leagueId, id, name, abbreviation: name.slice(0, 3).toUpperCase(), ...(shortName ? { shortName } : {}) }
@@ -48,6 +48,32 @@ describe('rivalryRowsFor', () => {
 			{ id: 'custom:0', isOn: true, sideIndex: 1, name: 'Ours' },
 			{ id: 'yankeesRedSox', isOn: false, sideIndex: 1, name: undefined },
 		]);
+	});
+});
+
+describe('the side a favorite fills in', () => {
+	const teams = [yankees, redSox, cubs, alabamaHoops, auburnHoops];
+	const sideOf = (change: Partial<StoredRivalries>, favoriteTeamIds: string[], id: string) => {
+		const row = rivalryRowsFor(stored(change), teams, teams, { favoriteTeamIds, rivalTeamIds: [] }).find(candidate => candidate.id === id);
+		return { sideIndex: row?.sideIndex, defaultSideIndex: row?.defaultSideIndex };
+	};
+
+	test('shows the favorite as the side until the fan picks something else', () => {
+		expect(sideOf({}, ['mlb:2'], 'yankeesRedSox')).toEqual({ sideIndex: 1, defaultSideIndex: 1 });
+		expect(sideOf({}, ['ncaaf:333'], 'ironBowl')).toEqual({ sideIndex: 0, defaultSideIndex: 0 });
+		expect(sideOf({ sides: { yankeesRedSox: 'none' } }, ['mlb:2'], 'yankeesRedSox')).toEqual({ sideIndex: undefined, defaultSideIndex: 1 });
+		expect(sideOf({ sides: { yankeesRedSox: '10' } }, ['mlb:2'], 'yankeesRedSox')).toEqual({ sideIndex: 0, defaultSideIndex: 1 });
+		expect(sideOf({}, ['mlb:2', 'mlb:10'], 'yankeesRedSox')).toEqual({ sideIndex: undefined, defaultSideIndex: undefined });
+		expect(sideOf({ custom: [{ teams: ['mlb:16', 'mlb:10'] }] }, ['mlb:16'], 'custom:0')).toEqual({ sideIndex: 0, defaultSideIndex: 0 });
+	});
+
+	test('saves only a pick that differs from the favorite, and Neither as its own value', () => {
+		const withFavorite = { sides: ['10', '2'] as const, defaultSideIndex: 1 as const };
+		expect(storedSideFor(withFavorite, 1)).toBeUndefined();
+		expect(storedSideFor(withFavorite, 0)).toBe('10');
+		expect(storedSideFor(withFavorite, undefined)).toBe('none');
+		expect(storedSideFor({ sides: ['10', '2'] }, undefined)).toBeUndefined();
+		expect(storedSideFor({ sides: ['10', '2'] }, 1)).toBe('2');
 	});
 });
 

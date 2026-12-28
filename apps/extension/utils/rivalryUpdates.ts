@@ -5,6 +5,7 @@ import {
 	customRivalryPairKey,
 	normalizeRivalries,
 	normalizeRivalryName,
+	noRivalrySide,
 	starterRivalries,
 	starterRivalryMap,
 	starterRivalryPairKey,
@@ -70,12 +71,12 @@ export const withRivalrySide = (rivalries: StoredRivalries, id: string, team: st
 	const customIndex = customIndexOf(id);
 	if (customIndex !== undefined) {
 		return withCustomAt(rivalries, customIndex, ({ side: _old, ...rivalry }) => (
-			team !== undefined && rivalry.teams.includes(team) ? { ...rivalry, side: team } : rivalry
+			team !== undefined && (team === noRivalrySide || rivalry.teams.includes(team)) ? { ...rivalry, side: team } : rivalry
 		));
 	}
 	const starter = starterRivalryMap.get(id);
 	if (!starter) return rivalries;
-	const sides = team !== undefined && starter.teams.includes(team) ? { ...rivalries.sides, [id]: team } : without(rivalries.sides, id);
+	const sides = team !== undefined && (team === noRivalrySide || starter.teams.includes(team)) ? { ...rivalries.sides, [id]: team } : without(rivalries.sides, id);
 	return { ...rivalries, sides };
 };
 

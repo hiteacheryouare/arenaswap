@@ -442,7 +442,7 @@
 		"rivalTeams": "Rivalen",
 		"keywordsRivals": "rivale, rivalen, hass, feind, erzfeind, groll, verlieren, niederlage, klatsche, hate-watch",
 		"keywordsPostseasonBoost": "playoff, playoffs, ko runde, turnier, finalrunde, bonus, boost, punkte",
-		"keywordsRivalryBoost": "rivalität, rivalitäten, derby, klassiker, erzrivale, bonus, boost, punkte",
+		"keywordsRivalryBoost": "rivalität, rivalitäten, derby, klassiker, erzrivale, bonus, boost, punkte, rivalitätsspiel, rivalitätsspiele",
 		"keywordsLeagues": "sport, sportarten, verfolgt, nba, nfl, nhl, mlb, fussball, fußball",
 		"keywordsLeagueOrder": "sortieren, reihenfolge, umordnen, ziehen, anordnung",
 		"keywordsGroupByLeague": "abschnitte, überschriften, trennen, mischen, gemischt, zusammenführen, eine liste, sortieren, gruppieren",
@@ -1019,7 +1019,7 @@
 		"tooltipGameBoost": "Gilt, wenn du diesem Spiel mit dem Spielboost Punkte hinzugefügt hast.",
 		"tooltipScoringOpportunity": "Gilt, wenn ein Team kurz vor dem Punkten steht: in der Red Zone, mit Läufern auf Base, im Powerplay oder mit vom Eis genommenem Torwart.",
 		"tooltipPostseasonBoost": "Gilt für Playoff-Spiele und wächst mit jeder Runde.",
-		"tooltipRivalryBoost": "Gilt für enge Spiele in deinen Rivalitäten.",
+		"tooltipRivalryBoost": "Gilt für enge Rivalitätsspiele.",
 		"reasonSentenceJoiner": ". ",
 		"reasonJoinWhen": "{sentence} {when}",
 		"reasonScoreTied": "Gleichstand",
@@ -1273,7 +1273,7 @@
 		"favoritesTab": "Favoriten",
 		"rivalsTab": "Rivalen",
 		"yourRivals": "Deine Rivalen",
-		"rivalsExplainer": "In Kantersiege geht ArenaSwap direkt zu einem Rivalen, der eine Klatsche kassiert. Ein Rivale, der gewinnt, rutscht ans Ende.",
+		"rivalsExplainer": "Rivalen sind Teams, gegen die du bist. In Kantersiege geht ArenaSwap direkt zu einem, der eine Klatsche kassiert. Spielt einer gegen deinen Favoriten, zählt das als Rivalitätsspiel.",
 		"noMatch": "Keine Teams passen zu \"{query}\"",
 		"skip": "Überspringen",
 		"done": "Fertig"
@@ -1368,13 +1368,13 @@
 		"rhineMain": "Rhein-Main"
 	},
 	"rivalries": {
-		"heading": "Rivalitäten",
-		"yourRivalries": "Deine Rivalitäten",
+		"heading": "Rivalitätsspiele",
+		"yourRivalries": "Deine Rivalitätsspiele",
 		"explainer": "Enge Spiele in diesen Duellen landen weiter oben. Entferne den Haken bei allen, die dir egal sind.",
-		"atLimit": "Du hast {count} Rivalitäten hinzugefügt, mehr geht nicht. Entferne eine, um eine neue hinzuzufügen.",
-		"searchPlaceholder": "Rivalitäten suchen…",
-		"noMatch": "Keine Rivalitäten passen zu \"{query}\"",
-		"add": "Rivalität hinzufügen",
+		"atLimit": "Du hast {count} Rivalitätsspiele hinzugefügt, mehr geht nicht. Entferne eins, um ein neues hinzuzufügen.",
+		"searchPlaceholder": "Rivalitätsspiele suchen…",
+		"noMatch": "Keine Rivalitätsspiele passen zu \"{query}\"",
+		"add": "Rivalitätsspiel hinzufügen",
 		"addedByYou": "Von dir hinzugefügt",
 		"college": "College",
 		"versus": "{team} gegen {other}",
@@ -1386,13 +1386,13 @@
 		"sideLabel": "Deine Seite",
 		"sideNeither": "Keine",
 		"sideExplainer": "In diesem Duell zählt das Team, das du wählst, wie einer deiner Favoriten und das andere wie einer deiner Rivalen.",
-		"remove": "Rivalität entfernen",
-		"newHeading": "Neue Rivalität",
+		"remove": "Rivalitätsspiel entfernen",
+		"newHeading": "Neues Rivalitätsspiel",
 		"pickTeam": "Team wählen",
 		"pickOtherTeam": "Anderes Team wählen",
 		"searchTeams": "Teams suchen…",
 		"changeTeam": "{team} ändern",
-		"tooBig": "Das passt nicht mehr zu deinen übrigen Rivalitäten. Entferne zuerst eine oder kürze einen Namen."
+		"tooBig": "Das passt nicht mehr zu deinen übrigen Rivalitätsspielen. Entferne zuerst eins oder kürze einen Namen."
 	},
 	"rivalryNames": {
 		"derKlassiker": "Der Klassiker",
@@ -1728,7 +1728,7 @@
 	"rivalryBoost": {
 		"label": "Rivalitäts-Boost",
 		"unit": "Pkt. max.",
-		"explainer": "Das Meiste, was ein enges Spiel in einer deiner Rivalitäten bringen kann. Auf 0 gestellt ist der Boost aus."
+		"explainer": "Das Meiste, was ein enges Rivalitätsspiel bringen kann. Auf 0 gestellt ist der Boost aus."
 	},
 	"proTip": {
 		"label": "Profi-Tipp:",

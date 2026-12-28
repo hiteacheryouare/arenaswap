@@ -1,0 +1,1 @@
+- [Rivals vs Rivalry Games](rivals_vs_rivalry_games.md) — per-locale terms for the matchup list vs the hated-teams list

@@ -1019,7 +1019,7 @@
 		"tooltipGameBoost": "게임 부스트 컨트롤로 이 경기에 점수를 추가했을 때 적용돼요.",
 		"tooltipScoringOpportunity": "한 팀이 득점을 노리고 있을 때 적용돼요. 레드존, 주자 출루, 파워플레이, 골리를 뺀 상황이 해당돼요.",
 		"tooltipPostseasonBoost": "플레이오프 경기에 적용되고, 라운드가 올라갈수록 커져요.",
-		"tooltipRivalryBoost": "내 라이벌전의 접전 경기에 적용돼요.",
+		"tooltipRivalryBoost": "접전인 라이벌전에 적용돼요.",
 		"reasonSentenceJoiner": ". ",
 		"reasonJoinWhen": "{when} {sentence}",
 		"reasonScoreTied": "동점",
@@ -1273,7 +1273,7 @@
 		"favoritesTab": "응원팀",
 		"rivalsTab": "라이벌",
 		"yourRivals": "내 라이벌",
-		"rivalsExplainer": "압승 모드에서는 라이벌이 대패하는 경기로 ArenaSwap이 바로 이동해요. 라이벌이 이기는 경기는 맨 아래로 내려가요.",
+		"rivalsExplainer": "라이벌은 지길 바라는 팀이에요. 압승 모드에서는 라이벌이 대패하는 경기로 ArenaSwap이 바로 이동해요. 라이벌이 내 응원팀과 맞붙으면 라이벌전이 돼요.",
 		"noMatch": "\"{query}\"에 맞는 팀이 없어요",
 		"skip": "건너뛰기",
 		"done": "완료"
@@ -1728,7 +1728,7 @@
 	"rivalryBoost": {
 		"label": "라이벌전 부스트",
 		"unit": "점 (최대)",
-		"explainer": "내 라이벌전의 접전이 더할 수 있는 최대값이에요. 0으로 설정하면 꺼져요."
+		"explainer": "접전인 라이벌전이 더할 수 있는 최대값이에요. 0으로 설정하면 꺼져요."
 	},
 	"proTip": {
 		"label": "꿀팁:",

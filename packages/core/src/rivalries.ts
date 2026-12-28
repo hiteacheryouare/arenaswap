@@ -42,6 +42,7 @@ export const syncItemByteLimit = 8192;
 export const favoriteVsRivalId = 'favoriteVsRival';
 export const customRivalryIdPrefix = 'custom:';
 export const automaticRivalryIdPrefix = 'auto:';
+export const noRivalrySide = 'none';
 
 const storedIdLimit = 64;
 
@@ -96,6 +97,7 @@ const isStoredId = (value: unknown): value is string => typeof value === 'string
 const isKeptStarterId = (id: unknown): id is string => isStoredId(id) && !retiredRivalryIds.has(id);
 
 const isStarterSide = (id: string, team: unknown): team is string => {
+	if (team === noRivalrySide) return true;
 	const starter = starterRivalryMap.get(id);
 	return starter ? starter.teams.includes(team as string) : isStoredId(team);
 };
@@ -108,7 +110,7 @@ const normalizeCustomRivalry = (value: unknown): CustomRivalry | undefined => {
 	const teams: [string, string] = [createFavoriteTeamKey(first.leagueId, first.teamId), createFavoriteTeamKey(second.leagueId, second.teamId)];
 	if (customTeamKey(teams[0]) === customTeamKey(teams[1])) return undefined;
 	const name = normalizeRivalryName(value.name);
-	const side = teams.find(team => team === value.side);
+	const side = value.side === noRivalrySide ? noRivalrySide : teams.find(team => team === value.side);
 	return { teams, ...(name ? { name } : {}), ...(side ? { side } : {}), ...(value.off === true ? { off: true as const } : {}) };
 };
 
@@ -158,6 +160,23 @@ export const starterRivalryName = (starter: StarterRivalry, stored: Pick<StoredR
 	(stored.names[starter.id] ?? starter.name) || undefined
 );
 
+export const favoriteRivalryKeys = (favoriteTeamIds: Iterable<string>): Set<string> => (
+	new Set([...favoriteTeamIds].flatMap(key => customTeamKey(key) ?? []))
+);
+
+export const defaultSideIndex = (teamKeys: readonly [string, string], favoriteKeys: ReadonlySet<string>): 0 | 1 | undefined => {
+	const first = favoriteKeys.has(teamKeys[0]);
+	if (first === favoriteKeys.has(teamKeys[1])) return undefined;
+	return first ? 0 : 1;
+};
+
+const rootedKey = (teamKeys: readonly [string, string], stored: string | undefined, favoriteKeys: ReadonlySet<string>): string | undefined => {
+	if (stored === noRivalrySide) return undefined;
+	if (stored !== undefined) return teamKeys.find(key => key === stored);
+	const index = defaultSideIndex(teamKeys, favoriteKeys);
+	return index === undefined ? undefined : teamKeys[index];
+};
+
 interface IndexedRivalry {
 	id: string;
 	name?: string;
@@ -182,13 +201,15 @@ export const compileRivalryIndex = (stored: StoredRivalries, prefs: Pick<UserPre
 	const pairs = new Map<string, IndexedRivalry>();
 	const switchedOff = new Set<string>();
 	const off = new Set(stored.off);
+	const favoriteKeys = favoriteRivalryKeys(prefs.favoriteTeamIds);
 	for (const starter of starterRivalries) {
 		if (off.has(starter.id)) {
 			switchedOff.add(starterRivalryPairKey(starter));
 			continue;
 		}
+		const teamKeys = [starterTeamKey(starter, starter.teams[0]), starterTeamKey(starter, starter.teams[1])] as const;
 		const side = stored.sides[starter.id];
-		const sideKey = side !== undefined && starter.teams.includes(side) ? starterTeamKey(starter, side) : undefined;
+		const sideKey = rootedKey(teamKeys, side === undefined || side === noRivalrySide ? side : starterTeamKey(starter, side), favoriteKeys);
 		pairs.set(starterRivalryPairKey(starter), indexed(starter.id, starterRivalryName(starter, stored), sideKey));
 	}
 	stored.custom.forEach((custom, index) => {
@@ -196,7 +217,9 @@ export const compileRivalryIndex = (stored: StoredRivalries, prefs: Pick<UserPre
 			switchedOff.add(customRivalryPairKey(custom));
 			return;
 		}
-		pairs.set(customRivalryPairKey(custom), indexed(`${customRivalryIdPrefix}${index}`, custom.name, custom.side ? customTeamKey(custom.side) : undefined));
+		const teamKeys = [customTeamKey(custom.teams[0]) ?? custom.teams[0], customTeamKey(custom.teams[1]) ?? custom.teams[1]] as const;
+		const side = custom.side === undefined || custom.side === noRivalrySide ? custom.side : customTeamKey(custom.side);
+		pairs.set(customRivalryPairKey(custom), indexed(`${customRivalryIdPrefix}${index}`, custom.name, rootedKey(teamKeys, side, favoriteKeys)));
 	});
 	const automaticNames = new Map<string, string>();
 	for (const id of stored.off) if (id.startsWith(automaticRivalryIdPrefix)) switchedOff.add(id.slice(automaticRivalryIdPrefix.length));

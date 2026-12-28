@@ -22,6 +22,7 @@ interface newRivalryPageProps {
 	isLoading: boolean;
 	hasError: boolean;
 	onRetry: () => void;
+	favoriteSideOf: (teams: readonly [string, string]) => 0 | 1 | undefined;
 	onAdd: (rivalry: newRivalry) => void;
 }
 
@@ -53,12 +54,14 @@ const EmptySlot = ({ label }: { label: string }) => (
 	</div>
 );
 
-const newRivalryPage = ({ teams, isLoading, hasError, onRetry, onAdd }: newRivalryPageProps) => {
+const newRivalryPage = ({ teams, isLoading, hasError, onRetry, favoriteSideOf, onAdd }: newRivalryPageProps) => {
 	const [picked, setPicked] = useState<EspnTeamEntry[]>([]);
 	const [query, setQuery] = useState('');
 	const [name, setName] = useState('');
-	const [sideIndex, setSideIndex] = useState<0 | 1 | undefined>(undefined);
+	const [chosenSide, setChosenSide] = useState<{ index: 0 | 1 | undefined }>();
 	const [first, second] = picked;
+	const pickedKeys = first && second ? [createFavoriteTeamKey(first.leagueId, first.id), createFavoriteTeamKey(second.leagueId, second.id)] as [string, string] : undefined;
+	const sideIndex = chosenSide ? chosenSide.index : pickedKeys && favoriteSideOf(pickedKeys);
 
 	const pick = (team: EspnTeamEntry) => {
 		setPicked(current => [...current, team].slice(0, 2));
@@ -66,7 +69,7 @@ const newRivalryPage = ({ teams, isLoading, hasError, onRetry, onAdd }: newRival
 	};
 	const clear = (index: number) => {
 		setPicked(current => current.filter((_team, at) => at !== index));
-		setSideIndex(undefined);
+		setChosenSide(undefined);
 	};
 
 	return (
@@ -80,13 +83,13 @@ const newRivalryPage = ({ teams, isLoading, hasError, onRetry, onAdd }: newRival
 						placeholder={i18n.t('rivalries.versus', { team: teamShortName(first), other: teamShortName(second) })}
 						onCommit={setName}
 					/>
-					<RivalrySideSelect teams={[first, second]} sideIndex={sideIndex} onChange={setSideIndex} />
+					<RivalrySideSelect teams={[first, second]} sideIndex={sideIndex} onChange={index => setChosenSide({ index })} />
 					<div className='mt-auto pt-5'>
 						<button
 							type='button'
 							className='btn btn-sm btn-solid theme-primary w-100'
 							onClick={() => onAdd({
-								teams: [createFavoriteTeamKey(first.leagueId, first.id), createFavoriteTeamKey(second.leagueId, second.id)],
+								teams: pickedKeys!,
 								name,
 								...(sideIndex === undefined ? {} : { sideIndex }),
 							})}

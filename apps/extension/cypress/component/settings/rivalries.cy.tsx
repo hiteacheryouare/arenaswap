@@ -73,7 +73,7 @@ const row = (id: string) => cy.get(`.rivalry-row[data-rivalry="${id}"]`);
 describe('rivalries on the Rivals tab', () => {
 	it('pins the starters a favorite plays in, and unchecking one turns it off in place', () => {
 		openRivalsTab({ favoriteTeamIds: ['ncaab:333'] });
-		cy.contains('.popup-section-label', 'Your Rivalries').should('exist');
+		cy.contains('.popup-section-label', 'Your Rivalry Games').should('exist');
 		row('ironBowl').should('contain.text', 'Iron Bowl').and('contain.text', 'Alabama vs Auburn');
 		row('yankeesRedSox').should('not.exist');
 
@@ -85,7 +85,7 @@ describe('rivalries on the Rivals tab', () => {
 	it('puts matching rivalries first when searching', () => {
 		openRivalsTab();
 		cy.get('input[type=search]').type('auburn', { delay: 0 });
-		cy.get('.popup-section-label').first().should('have.text', 'Rivalries');
+		cy.get('.popup-section-label').first().should('have.text', 'Rivalry Games');
 		row('ironBowl').should('exist');
 		cy.contains('.team-pick-row', 'Auburn Tigers').should('exist');
 	});
@@ -111,7 +111,7 @@ describe('the Rivalries page', () => {
 	it('groups the tracked leagues\' starters, with every college pair under College, and searches names and teams', () => {
 		openRivalsTab();
 		cy.get('[data-browse=rivalries]').click();
-		cy.get('.setup-header').should('contain.text', 'Rivalries');
+		cy.get('.setup-header').should('contain.text', 'Rivalry Games');
 		cy.get('.popup-section-label').then(labels => expect([...labels].map(label => label.textContent)).to.deep.equal(['MLB', 'College']));
 		row('dukeNorthCarolina').should('contain.text', 'Duke vs North Carolina');
 		cy.get('input[type=search]').type('red sox', { delay: 0 });
@@ -136,11 +136,38 @@ describe('the Rivalries page', () => {
 		row('ironBowl').should('contain.text', 'Auburn vs Alabama');
 	});
 
+	it('fills in a favorite as the side, and saves Neither only when the fan picks it', () => {
+		openRivalsTab({ favoriteTeamIds: ['ncaab:333'] });
+		row('ironBowl').find('button').click();
+		cy.get('#rivalrySide').should('contain.text', 'Alabama Crimson Tide');
+		stored().its('sides').should('deep.equal', {});
+
+		cy.get('#rivalrySide').click();
+		cy.contains('.menu-item', 'Neither').click();
+		stored().its('sides').should('deep.equal', { ironBowl: 'none' });
+		cy.get('#rivalrySide').should('contain.text', 'Neither');
+
+		cy.get('#rivalrySide').click();
+		cy.contains('.menu-item', 'Alabama Crimson Tide').click();
+		stored().its('sides').should('deep.equal', {});
+	});
+
+	it('fills in a favorite as the side of a new rivalry, and saves nothing extra for it', () => {
+		openRivalsTab({ favoriteTeamIds: ['mlb:16'] });
+		cy.get('[data-browse=rivalries]').click();
+		cy.get('[data-browse=addRivalry]').click();
+		cy.get('.team-pick-row[aria-label="New York Yankees"]').click();
+		cy.get('.team-pick-row[aria-label="Chicago Cubs"]').click();
+		cy.get('#rivalrySide').should('contain.text', 'Chicago Cubs');
+		cy.contains('button', 'Add rivalry game').click();
+		stored().its('custom').should('deep.equal', [{ teams: ['mlb:10', 'mlb:16'] }]);
+	});
+
 	it('adds a rivalry from two teams of one league, with a name and a side', () => {
 		openRivalsTab();
 		cy.get('[data-browse=rivalries]').click();
 		cy.get('[data-browse=addRivalry]').click();
-		cy.get('.setup-header').should('contain.text', 'New rivalry');
+		cy.get('.setup-header').should('contain.text', 'New rivalry game');
 		cy.get('[data-empty-slot]').should('have.length', 2);
 		cy.get('.team-pick-row[aria-label="Chicago Cubs"]').click();
 		cy.get('.team-pick-row[aria-label="Alabama Crimson Tide"]').should('not.exist');
@@ -149,7 +176,7 @@ describe('the Rivalries page', () => {
 		cy.get('#rivalryName').should('have.attr', 'placeholder', 'Cubs vs Yankees').type('Old Grudge').blur();
 		cy.get('#rivalrySide').click();
 		cy.contains('.menu-item', 'Chicago Cubs').click();
-		cy.contains('button', 'Add rivalry').click();
+		cy.contains('button', 'Add rivalry game').click();
 
 		stored().its('custom').should('deep.equal', [{ teams: ['mlb:16', 'mlb:10'], name: 'Old Grudge', side: 'mlb:16' }]);
 		cy.contains('.popup-section-label', 'Added by you').should('exist');
@@ -168,7 +195,7 @@ describe('the Rivalries page', () => {
 		cy.get('.team-pick-row[aria-label="Boston University Terriers"]').should('have.length', 1);
 		cy.get('.popup-section-label').should('have.length', 1).and('have.text', 'College');
 		cy.get('.team-pick-row[aria-label="Boston University Terriers"]').click();
-		cy.contains('button', 'Add rivalry').click();
+		cy.contains('button', 'Add rivalry game').click();
 		stored().its('custom').should('deep.equal', []);
 		cy.get('.setup-header').should('contain.text', 'Northeastern vs Boston University');
 	});
@@ -183,7 +210,7 @@ describe('the Rivalries page', () => {
 		row(id).find('button').click();
 		cy.contains('.setting-explainer', 'Added automatically because Cubs is one of your favorites and Yankees is one of your rivals.').should('exist');
 		cy.get('#rivalrySide').should('not.exist');
-		cy.contains('button', 'Remove rivalry').should('not.exist');
+		cy.contains('button', 'Remove rivalry game').should('not.exist');
 		cy.get('#rivalryName').type('Old Grudge').blur();
 		stored().its('names').should('deep.equal', { [id]: 'Old Grudge' });
 		cy.get('.rivalry-row input[type=checkbox]').uncheck();
@@ -194,7 +221,7 @@ describe('the Rivalries page', () => {
 		openRivalsTab({}, { custom: [{ teams: ['mlb:16', 'mlb:24'] }] });
 		cy.get('[data-browse=rivalries]').click();
 		row('custom:0').find('button').click();
-		cy.contains('button', 'Remove rivalry').click();
+		cy.contains('button', 'Remove rivalry game').click();
 		stored().its('custom').should('deep.equal', []);
 		row('custom:0').should('not.exist');
 	});
@@ -203,7 +230,7 @@ describe('the Rivalries page', () => {
 		const custom = Array.from({ length: customRivalryLimit }, (_unused, index) => ({ teams: [`mlb:${100 + index}`, `mlb:${200 + index}`] as [string, string] }));
 		openRivalsTab({}, { custom });
 		cy.get('[data-browse=rivalries]').click();
-		cy.contains('.setting-explainer', `You've added ${customRivalryLimit} rivalries`).should('exist');
+		cy.contains('.setting-explainer', `You've added ${customRivalryLimit} rivalry games`).should('exist');
 		cy.get('[data-browse=addRivalry]').should('be.disabled');
 	});
 });

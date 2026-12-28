@@ -1019,7 +1019,7 @@
 		"tooltipGameBoost": "当您通过比赛加成控件为本场比赛添加了分数时适用。",
 		"tooltipScoringOpportunity": "当一支球队即将得分时适用：红区、垒上有跑者、多打少，或撤下门将。",
 		"tooltipPostseasonBoost": "适用于季后赛，并随轮次递增。",
-		"tooltipRivalryBoost": "适用于您的宿命对决中的胶着比赛。",
+		"tooltipRivalryBoost": "适用于胶着的宿命对决。",
 		"reasonSentenceJoiner": "。",
 		"reasonJoinWhen": "{when}，{sentence}",
 		"reasonScoreTied": "比分持平",
@@ -1273,7 +1273,7 @@
 		"favoritesTab": "收藏",
 		"rivalsTab": "宿敌",
 		"yourRivals": "您的宿敌",
-		"rivalsExplainer": "在“一边倒”模式下，ArenaSwap 会直奔宿敌惨败的比赛，宿敌领先的比赛则沉到最底部。",
+		"rivalsExplainer": "宿敌是您盼着输球的球队。在“一边倒”模式下，ArenaSwap 会直奔宿敌惨败的比赛。宿敌对上您收藏的球队时，就算宿命对决。",
 		"noMatch": "没有与「{query}」匹配的球队",
 		"skip": "跳过",
 		"done": "完成"
@@ -1728,7 +1728,7 @@
 	"rivalryBoost": {
 		"label": "宿命对决加成",
 		"unit": "分（上限）",
-		"explainer": "您的宿命对决中，一场胶着比赛最多能加的分数。设为 0 即可关闭。"
+		"explainer": "一场胶着的宿命对决最多能加的分数。设为 0 即可关闭。"
 	},
 	"proTip": {
 		"label": "达人技巧：",

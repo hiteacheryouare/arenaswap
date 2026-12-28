@@ -442,7 +442,7 @@
 		"rivalTeams": "Rivais",
 		"keywordsRivals": "rival, rivais, odio, inimigo, nemesis, rivalidade, perder, derrota, atropelo, hate-watch",
 		"keywordsPostseasonBoost": "playoff, playoffs, mata mata, torneio, chave, bonus, impulso, pontos",
-		"keywordsRivalryBoost": "rivalidade, rivalidades, clássico, derby, bônus, impulso, pontos",
+		"keywordsRivalryBoost": "rivalidade, rivalidades, clássico, derby, bônus, impulso, pontos, jogo de rivalidade, jogos de rivalidade",
 		"keywordsLeagues": "esporte, esportes, monitoradas, nba, nfl, nhl, mlb, futebol",
 		"keywordsLeagueOrder": "ordenar, ordem, reorganizar, arrastar, sequencia",
 		"keywordsGroupByLeague": "secoes, cabecalhos, titulos, dividir, separar, misturar, misto, combinar, lista unica, ordenar, agrupar",
@@ -1019,7 +1019,7 @@
 		"tooltipGameBoost": "Vale quando você adicionou pontos a este jogo com o controle de impulso do jogo.",
 		"tooltipScoringOpportunity": "Vale quando um time ameaça pontuar: na red zone, com corredores nas bases, em power play ou com o goleiro retirado.",
 		"tooltipPostseasonBoost": "Vale para jogos de playoffs e cresce a cada fase.",
-		"tooltipRivalryBoost": "Vale para jogos parelhos das suas rivalidades.",
+		"tooltipRivalryBoost": "Vale para jogos de rivalidade parelhos.",
 		"reasonSentenceJoiner": ". ",
 		"reasonJoinWhen": "{sentence} {when}",
 		"reasonScoreTied": "Empate",
@@ -1273,7 +1273,7 @@
 		"favoritesTab": "Favoritos",
 		"rivalsTab": "Rivais",
 		"yourRivals": "Seus rivais",
-		"rivalsExplainer": "Em Atropelos, o ArenaSwap vai direto para o jogo em que um rival está tomando um atropelo. Rival vencendo afunda para o fim da lista.",
+		"rivalsExplainer": "Rivais são os times que você seca, e em Atropelos o ArenaSwap vai direto para o que está sendo atropelado. Quando um deles pega o seu favorito, é jogo de rivalidade.",
 		"noMatch": "Nenhum time corresponde a \"{query}\"",
 		"skip": "Pular",
 		"done": "Pronto"
@@ -1368,14 +1368,14 @@
 		"rhineMain": "Reno-Meno"
 	},
 	"rivalries": {
-		"heading": "Rivalidades",
-		"yourRivalries": "Suas rivalidades",
+		"heading": "Jogos de rivalidade",
+		"yourRivalries": "Seus jogos de rivalidade",
 		"explainer": "Jogos parelhos desses confrontos sobem na lista. Desmarque os que não interessam.",
-		"atLimit": "Você adicionou {count} rivalidades, o máximo permitido. Remova uma para adicionar outra.",
-		"searchPlaceholder": "Buscar rivalidades…",
-		"noMatch": "Nenhuma rivalidade corresponde a \"{query}\"",
-		"add": "Adicionar rivalidade",
-		"addedByYou": "Adicionada por você",
+		"atLimit": "Você adicionou {count} jogos de rivalidade, o máximo permitido. Remova um para adicionar outro.",
+		"searchPlaceholder": "Buscar jogos de rivalidade…",
+		"noMatch": "Nenhum jogo de rivalidade corresponde a \"{query}\"",
+		"add": "Adicionar jogo de rivalidade",
+		"addedByYou": "Adicionado por você",
 		"college": "Universitário",
 		"versus": "{team} x {other}",
 		"yourSide": "seu lado",
@@ -1386,13 +1386,13 @@
 		"sideLabel": "Seu lado",
 		"sideNeither": "Nenhum",
 		"sideExplainer": "Neste confronto, o time que você escolher conta como um dos seus favoritos e o outro como um dos seus rivais.",
-		"remove": "Remover rivalidade",
-		"newHeading": "Nova rivalidade",
+		"remove": "Remover jogo de rivalidade",
+		"newHeading": "Novo jogo de rivalidade",
 		"pickTeam": "Escolha um time",
 		"pickOtherTeam": "Escolha o outro time",
 		"searchTeams": "Buscar times…",
 		"changeTeam": "Trocar {team}",
-		"tooBig": "Isso não cabe junto com as outras rivalidades. Remova uma ou encurte um nome antes."
+		"tooBig": "Isso não cabe junto com os outros jogos de rivalidade. Remova um ou encurte um nome antes."
 	},
 	"rivalryNames": {
 		"derKlassiker": "Der Klassiker",
@@ -1728,7 +1728,7 @@
 	"rivalryBoost": {
 		"label": "Impulso de rivalidade",
 		"unit": "pts máx.",
-		"explainer": "O máximo que um jogo parelho de uma das suas rivalidades pode adicionar. Coloque 0 para desativar."
+		"explainer": "O máximo que um jogo de rivalidade parelho pode adicionar. Coloque 0 para desativar."
 	},
 	"proTip": {
 		"label": "Dica:",

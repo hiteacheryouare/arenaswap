@@ -181,6 +181,28 @@ describe('rivalryFor', () => {
 		expect(rivalryFor(game('csoft', '560', '467'), rooted)?.side).toBe('home');
 	});
 
+	test('roots for the fan\'s favorite when no side was picked, in every college sport', () => {
+		const alabamaFan = indexOf({}, teamLists(['ncaaf:333']));
+		expect(rivalryFor(game('ncaaf', '2', '333'), alabamaFan)?.side).toBe('away');
+		expect(rivalryFor(game('cbase', '55', '148'), alabamaFan)?.side).toBe('away');
+		expect(rivalryFor(game('ncaaf', '333', '2'), indexOf({}, teamLists(['ncaaf:333', 'ncaaf:2'])))).toEqual({ id: 'ironBowl', name: 'Iron Bowl' });
+		expect(rivalryFor(game('mlb', '16', '10'), indexOf({ custom: [{ teams: ['mlb:16', 'mlb:10'] }] }, teamLists(['mlb:10'])))?.side).toBe('away');
+	});
+
+	test('a saved Neither or a picked side wins over the favorite', () => {
+		const alabamaFan = teamLists(['ncaaf:333']);
+		expect(rivalryFor(game('ncaaf', '333', '2'), indexOf({ sides: { ironBowl: 'none' } }, alabamaFan))).toEqual({ id: 'ironBowl', name: 'Iron Bowl' });
+		expect(rivalryFor(game('ncaaf', '333', '2'), indexOf({ sides: { ironBowl: '2' } }, alabamaFan))?.side).toBe('away');
+		const neither = indexOf({ custom: [{ teams: ['mlb:16', 'mlb:10'], side: 'none' }] }, teamLists(['mlb:16']));
+		expect(rivalryFor(game('mlb', '16', '10'), neither)).toEqual({ id: 'custom:0' });
+	});
+
+	test('keeps a saved Neither through normalizing', () => {
+		const stored = normalizeRivalries({ sides: { ironBowl: 'none' }, custom: [{ teams: ['mlb:16', 'mlb:10'], side: 'none' }] });
+		expect(stored.sides).toEqual({ ironBowl: 'none' });
+		expect(stored.custom[0]?.side).toBe('none');
+	});
+
 	test('matches a custom rivalry added in baseball in every college sport', () => {
 		const custom = indexOf({ custom: [{ teams: ['cbase:93', 'cbase:117'], name: 'Tobacco Road West', side: 'cbase:117' }] });
 		expect(rivalryFor(game('ncaab', '150', '228'), custom)).toEqual({ id: 'custom:0', name: 'Tobacco Road West', side: 'away' });
@@ -268,6 +290,15 @@ describe('score options with rivalries', () => {
 		expect(options.rivalry).toEqual({ id: 'ironBowl', name: 'Iron Bowl', side: 'home' });
 		expect(scoreOptionsFor(ironBowl, blowouts, 0, new Set(['ncaaf:333']), rooted).favoriteTeamCount).toBe(1);
 		expect(scoreOptionsFor(ironBowl, { ...blowouts, scoringMode: 'classic' }, 0, new Set(), rooted).rivalSides).toBeUndefined();
+	});
+
+	test('makes the other side a rival in Blowouts when the fan\'s favorite is in the rivalry', () => {
+		const lists = teamLists(['ncaaf:333']);
+		const blowouts = prefsWith({ scoringMode: 'blowouts', ...lists });
+		const options = scoreOptionsFor(ironBowl, blowouts, 0, new Set(lists.favoriteTeamIds), indexOf({}, lists));
+		expect(options.favoriteTeamCount).toBe(1);
+		expect(options.rivalSides).toEqual(['away']);
+		expect(scoreOptionsFor(ironBowl, blowouts, 0, new Set(lists.favoriteTeamIds), indexOf({ sides: { ironBowl: 'none' } }, lists)).rivalSides).toBeUndefined();
 	});
 
 	test('never treats the rooted side as a rival, even when it is on the hated list', () => {

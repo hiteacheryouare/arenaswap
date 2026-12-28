@@ -442,7 +442,7 @@
 		"rivalTeams": "Mga Rival",
 		"keywordsRivals": "rival, mga rival, kaaway, galit, inis, talo, matalo, bugbog, hate-watch",
 		"keywordsPostseasonBoost": "playoff, playoffs, knockout, tournament, bracket, bonus, boost, points, torneo, eliminasyon, kampeonato, dagdag, puntos",
-		"keywordsRivalryBoost": "rivalry, mga rivalry, derby, clasico, alitan, bonus, boost, puntos",
+		"keywordsRivalryBoost": "rivalry, mga rivalry, derby, clasico, alitan, bonus, boost, puntos, rivalry game, rivalry games, rivalry na laro",
 		"keywordsLeagues": "sport, sports, liga, nba, nfl, nhl, mlb, soccer",
 		"keywordsLeagueOrder": "sort, ayos, drag, pagkakasunod-sunod",
 		"keywordsGroupByLeague": "seksyon, header, hiwalay, paghiwalayin, halo, pagsamahin, isang listahan, sort, group",
@@ -1019,7 +1019,7 @@
 		"tooltipGameBoost": "Inilalapat kapag nagdagdag ka ng points sa larong ito gamit ang game boost control.",
 		"tooltipScoringOpportunity": "Inilalapat kapag nagbabanta ang isang team na mag-score: nasa red zone, may runners sa base, naka-power play, o hinugot ang goalie.",
 		"tooltipPostseasonBoost": "Inilalapat sa mga playoff na laro, at lumalaki sa bawat round.",
-		"tooltipRivalryBoost": "Inilalapat sa mga dikit na laro sa mga rivalry mo.",
+		"tooltipRivalryBoost": "Inilalapat sa mga dikit na rivalry na laro.",
 		"reasonSentenceJoiner": ". ",
 		"reasonJoinWhen": "{sentence}, {when}",
 		"reasonScoreTied": "Tabla",
@@ -1273,7 +1273,7 @@
 		"favoritesTab": "Paborito",
 		"rivalsTab": "Rival",
 		"yourRivals": "Mga Rival Mo",
-		"rivalsExplainer": "Sa Blowouts, diretso ang ArenaSwap sa larong binubugbog ang isang rival. Kapag nanalo ang rival, napupunta siya sa ilalim.",
+		"rivalsExplainer": "Ang mga rival ay mga team na ayaw mong manalo, at sa Blowouts, diretso ang ArenaSwap sa rival na binubugbog. Kapag nakalaban ng rival ang paborito mo, rivalry na laro iyon.",
 		"noMatch": "Walang team na tumutugma sa \"{query}\"",
 		"skip": "Laktawan",
 		"done": "Tapos na"
@@ -1368,13 +1368,13 @@
 		"rhineMain": "Rhine-Main"
 	},
 	"rivalries": {
-		"heading": "Mga Rivalry",
-		"yourRivalries": "Mga Rivalry Mo",
+		"heading": "Mga Rivalry na Laro",
+		"yourRivalries": "Mga Rivalry na Laro Mo",
 		"explainer": "Mas mataas ang ranggo ng mga dikit na laro sa mga matchup na ito. I-uncheck ang mga hindi mo pinapansin.",
-		"atLimit": "Nakapagdagdag ka na ng {count} rivalry, ang pinakamarami. Mag-alis ng isa para makapagdagdag ng bago.",
-		"searchPlaceholder": "Maghanap ng rivalry…",
-		"noMatch": "Walang rivalry na tumutugma sa \"{query}\"",
-		"add": "Magdagdag ng rivalry",
+		"atLimit": "Nakapagdagdag ka na ng {count} rivalry na laro, ang pinakamarami. Mag-alis ng isa para makapagdagdag ng bago.",
+		"searchPlaceholder": "Maghanap ng rivalry na laro…",
+		"noMatch": "Walang rivalry na laro na tumutugma sa \"{query}\"",
+		"add": "Magdagdag ng rivalry na laro",
 		"addedByYou": "Idinagdag mo",
 		"college": "College",
 		"versus": "{team} vs. {other}",
@@ -1386,13 +1386,13 @@
 		"sideLabel": "Panig mo",
 		"sideNeither": "Wala",
 		"sideExplainer": "Sa laban na ito, ituturing na isa sa mga paborito mo ang team na pipiliin mo, at isa sa mga rival mo ang kabila.",
-		"remove": "Alisin ang rivalry",
-		"newHeading": "Bagong rivalry",
+		"remove": "Alisin ang rivalry na laro",
+		"newHeading": "Bagong rivalry na laro",
 		"pickTeam": "Pumili ng team",
 		"pickOtherTeam": "Piliin ang isa pang team",
 		"searchTeams": "Maghanap ng team…",
 		"changeTeam": "Palitan ang {team}",
-		"tooBig": "Hindi na ito kasya sa iba mong rivalry. Mag-alis muna ng isa o paikliin ang isang pangalan."
+		"tooBig": "Hindi na ito kasya sa iba mong rivalry na laro. Mag-alis muna ng isa o paikliin ang isang pangalan."
 	},
 	"rivalryNames": {
 		"derKlassiker": "Der Klassiker",
@@ -1728,7 +1728,7 @@
 	"rivalryBoost": {
 		"label": "Boost sa Rivalry",
 		"unit": "pts max",
-		"explainer": "Ito ang pinakamataas na maidaragdag ng isang dikit na laro sa isa sa mga rivalry mo. Gawing 0 para patayin."
+		"explainer": "Ito ang pinakamataas na maidaragdag ng isang dikit na rivalry na laro. Gawing 0 para patayin."
 	},
 	"proTip": {
 		"label": "Pro Tip:",

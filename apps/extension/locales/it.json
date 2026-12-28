@@ -442,7 +442,7 @@
 		"rivalTeams": "Rivali",
 		"keywordsRivals": "rivale, rivali, odio, nemico, nemesi, rivalita, perdere, sconfitta, goleada, hate-watch",
 		"keywordsPostseasonBoost": "playoff, eliminazione diretta, torneo, tabellone, bonus, boost, punti",
-		"keywordsRivalryBoost": "rivalità, derby, classico, clasico, sfida storica, bonus, boost, punti",
+		"keywordsRivalryBoost": "rivalità, derby, classico, clasico, sfida storica, bonus, boost, punti, partita di rivalita, partite di rivalita",
 		"keywordsLeagues": "sport, monitorate, nba, nfl, nhl, mlb, calcio",
 		"keywordsLeagueOrder": "ordina, riordina, trascina, sequenza",
 		"keywordsGroupByLeague": "sezioni, intestazioni, dividi, separa, mescola, miste, unisci, unica lista, ordina, raggruppa",
@@ -1019,7 +1019,7 @@
 		"tooltipGameBoost": "Si applica quando hai aggiunto punti a questa partita con il controllo boost partita.",
 		"tooltipScoringOpportunity": "Si applica quando una squadra minaccia di segnare: in zona rossa, con corridori in base, in power play o con il portiere tolto.",
 		"tooltipPostseasonBoost": "Si applica alle partite di playoff e cresce a ogni turno.",
-		"tooltipRivalryBoost": "Si applica alle partite equilibrate delle tue rivalità.",
+		"tooltipRivalryBoost": "Si applica alle partite di rivalità equilibrate.",
 		"reasonSentenceJoiner": ". ",
 		"reasonJoinWhen": "{sentence} {when}",
 		"reasonScoreTied": "Parità",
@@ -1273,7 +1273,7 @@
 		"favoritesTab": "Preferiti",
 		"rivalsTab": "Rivali",
 		"yourRivals": "I tuoi rivali",
-		"rivalsExplainer": "In Senso unico, ArenaSwap va dritto sulla partita in cui un rivale le sta prendendo. Un rivale che vince finisce in fondo.",
+		"rivalsExplainer": "I rivali sono le squadre contro cui tifi, e in Senso unico ArenaSwap va dritto su quella che le sta prendendo. Se una affronta la tua preferita, è una partita di rivalità.",
 		"noMatch": "Nessuna squadra corrisponde a \"{query}\"",
 		"skip": "Salta",
 		"done": "Fatto"
@@ -1368,13 +1368,13 @@
 		"rhineMain": "Reno-Meno"
 	},
 	"rivalries": {
-		"heading": "Rivalità",
-		"yourRivalries": "Le tue rivalità",
+		"heading": "Partite di rivalità",
+		"yourRivalries": "Le tue partite di rivalità",
 		"explainer": "Le partite equilibrate di questi scontri salgono in classifica. Togli la spunta a quelli che non ti interessano.",
-		"atLimit": "Hai aggiunto {count} rivalità, il massimo consentito. Rimuovine una per aggiungerne un'altra.",
-		"searchPlaceholder": "Cerca rivalità…",
-		"noMatch": "Nessuna rivalità corrisponde a \"{query}\"",
-		"add": "Aggiungi rivalità",
+		"atLimit": "Hai aggiunto {count} partite di rivalità, il massimo consentito. Rimuovine una per aggiungerne un'altra.",
+		"searchPlaceholder": "Cerca partite di rivalità…",
+		"noMatch": "Nessuna partita di rivalità corrisponde a \"{query}\"",
+		"add": "Aggiungi partita di rivalità",
 		"addedByYou": "Aggiunta da te",
 		"college": "College",
 		"versus": "{team} contro {other}",
@@ -1386,13 +1386,13 @@
 		"sideLabel": "La tua parte",
 		"sideNeither": "Nessuna",
 		"sideExplainer": "In questo scontro, la squadra che scegli conta come una delle tue preferite e l'altra come una delle tue rivali.",
-		"remove": "Rimuovi rivalità",
-		"newHeading": "Nuova rivalità",
+		"remove": "Rimuovi partita di rivalità",
+		"newHeading": "Nuova partita di rivalità",
 		"pickTeam": "Scegli una squadra",
 		"pickOtherTeam": "Scegli l'altra squadra",
 		"searchTeams": "Cerca squadre…",
 		"changeTeam": "Cambia {team}",
-		"tooBig": "Non c'è più spazio con le altre rivalità. Rimuovine una o accorcia un nome prima."
+		"tooBig": "Non c'è più spazio con le altre partite di rivalità. Rimuovine una o accorcia un nome prima."
 	},
 	"rivalryNames": {
 		"derKlassiker": "Der Klassiker",
@@ -1728,7 +1728,7 @@
 	"rivalryBoost": {
 		"label": "Boost rivalità",
 		"unit": "pts max",
-		"explainer": "Il massimo che una partita equilibrata di una delle tue rivalità può aggiungere. Imposta 0 per disattivarlo."
+		"explainer": "Il massimo che una partita di rivalità equilibrata può aggiungere. Imposta 0 per disattivarlo."
 	},
 	"proTip": {
 		"label": "Consiglio:",

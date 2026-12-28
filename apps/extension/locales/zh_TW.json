@@ -1019,7 +1019,7 @@
 		"tooltipGameBoost": "當你透過比賽加成控制項為這場比賽加了分數時適用。",
 		"tooltipScoringOpportunity": "當一支球隊即將得分時適用：紅區、壘上有跑者、多打少，或撤下守門員。",
 		"tooltipPostseasonBoost": "適用於季後賽，並隨輪次遞增。",
-		"tooltipRivalryBoost": "適用於你的宿命對決中的膠著比賽。",
+		"tooltipRivalryBoost": "適用於膠著的宿命對決。",
 		"reasonSentenceJoiner": "。",
 		"reasonJoinWhen": "{when}，{sentence}",
 		"reasonScoreTied": "比分平手",
@@ -1273,7 +1273,7 @@
 		"favoritesTab": "收藏",
 		"rivalsTab": "宿敵",
 		"yourRivals": "你的宿敵",
-		"rivalsExplainer": "在「一面倒」模式下，ArenaSwap 會直奔宿敵慘敗的比賽，宿敵領先的比賽則沉到最底部。",
+		"rivalsExplainer": "宿敵是你希望輸球的球隊。在「一面倒」模式下，ArenaSwap 會直奔宿敵慘敗的比賽。宿敵對上你收藏的球隊時，就算宿命對決。",
 		"noMatch": "沒有與「{query}」相符的球隊",
 		"skip": "跳過",
 		"done": "完成"
@@ -1728,7 +1728,7 @@
 	"rivalryBoost": {
 		"label": "宿命對決加成",
 		"unit": "分（上限）",
-		"explainer": "你的宿命對決中，一場膠著比賽最多能加的分數。設為 0 即可關閉。"
+		"explainer": "一場膠著的宿命對決最多能加的分數。設為 0 即可關閉。"
 	},
 	"proTip": {
 		"label": "達人技巧：",

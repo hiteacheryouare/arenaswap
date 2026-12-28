@@ -186,7 +186,7 @@ describe('favoriteTeamsPage', () => {
 		cy.contains('In Blowouts').should('not.exist');
 
 		cy.contains('[role=tab]', 'Rivals').click();
-		cy.contains('In Blowouts, ArenaSwap goes straight to a rival getting blown out.').should('exist');
+		cy.contains('Rivals are teams you root against').should('exist');
 		cy.get('[aria-label="Add Chicago Bulls to rivals"]').click();
 
 		cy.get('@onToggleRival').should('have.been.calledOnceWith', 'nba', '4');

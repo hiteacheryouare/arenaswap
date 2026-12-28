@@ -4,8 +4,11 @@ import {
 	canMeetInRivalry,
 	createFavoriteTeamKey,
 	customTeamKey,
+	defaultSideIndex,
 	europeanClubLeagues,
+	favoriteRivalryKeys,
 	isCollegeLeagueId,
+	noRivalrySide,
 	parseFavoriteTeamKey,
 	rivalryTeamKey,
 	starterRivalries,
@@ -26,6 +29,7 @@ export interface rivalryRow {
 	teams: readonly [EspnTeamEntry, EspnTeamEntry];
 	sides: readonly [string, string];
 	sideIndex?: 0 | 1;
+	defaultSideIndex?: 0 | 1;
 	name?: string;
 	starter?: StarterRivalry;
 	automatic?: true;
@@ -55,24 +59,26 @@ const realmOf = (leagueId: LeagueId): rivalryRealm => {
 	return isCollegeLeagueId(leagueId) ? 'college' : 'other';
 };
 
-const sideIndexOf = (sides: readonly [string, string], side: string | undefined): 0 | 1 | undefined => {
-	if (side === undefined) return undefined;
-	const index = sides.indexOf(side);
-	return index === 0 || index === 1 ? index : undefined;
+const sideIndices = (sides: readonly [string, string], side: string | undefined, fallback: 0 | 1 | undefined) => {
+	const index = side === undefined ? fallback : sides.indexOf(side);
+	return {
+		...(index === 0 || index === 1 ? { sideIndex: index } : {}),
+		...(fallback === undefined ? {} : { defaultSideIndex: fallback }),
+	};
 };
 
-const starterRow = (starter: StarterRivalry, stored: StoredRivalries, directory: ReadonlyMap<string, EspnTeamEntry>): rivalryRow | undefined => {
+const starterRow = (starter: StarterRivalry, stored: StoredRivalries, directory: ReadonlyMap<string, EspnTeamEntry>, favoriteKeys: ReadonlySet<string>): rivalryRow | undefined => {
 	const first = directory.get(starterTeamKey(starter, starter.teams[0]));
 	const second = directory.get(starterTeamKey(starter, starter.teams[1]));
 	if (!first || !second) return undefined;
-	const sideIndex = sideIndexOf(starter.teams, stored.sides[starter.id]);
+	const fallback = defaultSideIndex([starterTeamKey(starter, starter.teams[0]), starterTeamKey(starter, starter.teams[1])], favoriteKeys);
 	return {
 		id: starter.id,
 		group: starter.league,
 		realm: starter.league === 'college' ? 'college' : realmOf(starter.league),
 		teams: [first, second],
 		sides: starter.teams,
-		...(sideIndex === undefined ? {} : { sideIndex }),
+		...sideIndices(starter.teams, stored.sides[starter.id], fallback),
 		...(stored.names[starter.id] === undefined ? {} : { name: stored.names[starter.id] }),
 		starter,
 		isOn: isRivalryOn(stored, starter.id),
@@ -98,23 +104,24 @@ export const rivalryRowsFor = (
 	const trackedDirectory = rivalryTeamDirectory(trackedTeams);
 	const allDirectory = rivalryTeamDirectory(allTeams);
 	const byKey = new Map(allTeams.map(team => [createFavoriteTeamKey(team.leagueId, team.id), team]));
+	const favoriteKeys = favoriteRivalryKeys(teamLists.favoriteTeamIds);
 	const custom = stored.custom.flatMap((rivalry, index): rivalryRow[] => {
 		const first = customTeam(rivalry.teams[0], byKey, allDirectory);
 		const second = customTeam(rivalry.teams[1], byKey, allDirectory);
 		if (!first || !second) return [];
-		const sideIndex = sideIndexOf(rivalry.teams, rivalry.side);
+		const fallback = defaultSideIndex([rivalryTeamKey(first.leagueId, first.id), rivalryTeamKey(second.leagueId, second.id)], favoriteKeys);
 		return [{
 			id: customRivalryId(index),
 			group: 'custom',
 			realm: realmOf(first.leagueId),
 			teams: [first, second],
 			sides: rivalry.teams,
-			...(sideIndex === undefined ? {} : { sideIndex }),
+			...sideIndices(rivalry.teams, rivalry.side, fallback),
 			...(rivalry.name ? { name: rivalry.name } : {}),
 			isOn: rivalry.off !== true,
 		}];
 	});
-	const starters = starterRivalries.flatMap(starter => starterRow(starter, stored, trackedDirectory) ?? []);
+	const starters = starterRivalries.flatMap(starter => starterRow(starter, stored, trackedDirectory, favoriteKeys) ?? []);
 	const trackedLeagues = new Set(trackedTeams.map(team => team.leagueId));
 	const automatic = automaticRivalries(stored, teamLists).flatMap(({ id, favorite, rival }): rivalryRow[] => {
 		const first = customTeam(favorite, byKey, allDirectory);
@@ -143,7 +150,7 @@ export const groupOrder = (group: rivalryGroup): number => {
 };
 
 export const pinnedRivalryRows = (rows: readonly rivalryRow[], favoriteTeamIds: Iterable<string>): rivalryRow[] => {
-	const favorites = new Set([...favoriteTeamIds].flatMap(key => customTeamKey(key) ?? []));
+	const favorites = favoriteRivalryKeys(favoriteTeamIds);
 	return rows.filter(row => (
 		row.group === 'custom'
 		|| row.automatic === true
@@ -168,6 +175,11 @@ export const rivalryCandidates = (teams: readonly EspnTeamEntry[], first: EspnTe
 		seen.add(key);
 		return true;
 	});
+};
+
+export const storedSideFor = (row: Pick<rivalryRow, 'sides' | 'defaultSideIndex'>, picked: 0 | 1 | undefined): string | undefined => {
+	if (picked === row.defaultSideIndex) return undefined;
+	return picked === undefined ? noRivalrySide : row.sides[picked];
 };
 
 export const customRivalryTeamKeys = (stored: StoredRivalries): string[] => stored.custom.flatMap(rivalry => rivalry.teams);

@@ -102,6 +102,7 @@ describe('rivalry updates', () => {
 		expect(rooted.sides).toEqual({ ironBowl: '333' });
 		expect(withRivalrySide(rooted, 'ironBowl', '999').sides).toEqual({});
 		expect(withRivalrySide(rooted, 'ironBowl', undefined).sides).toEqual({});
+		expect(withRivalrySide(rooted, 'ironBowl', 'none').sides).toEqual({ ironBowl: 'none' });
 	});
 
 	test('adds a custom rivalry, then renames, roots in and removes it', () => {

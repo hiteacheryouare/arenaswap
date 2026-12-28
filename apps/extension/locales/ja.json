@@ -442,7 +442,7 @@
 		"rivalTeams": "ライバル",
 		"keywordsRivals": "ライバル, 宿敵, 天敵, 嫌い, 負け, 敗北, 大敗, rival, hate",
 		"keywordsPostseasonBoost": "プレーオフ, ポストシーズン, トーナメント, 決勝, ボーナス, ブースト, ポイント",
-		"keywordsRivalryBoost": "因縁, 宿命, ダービー, クラシコ, ライバル対決, ボーナス, ブースト, ポイント",
+		"keywordsRivalryBoost": "因縁, 宿命, ダービー, クラシコ, ライバル対決, ボーナス, ブースト, ポイント, 因縁の対決",
 		"keywordsLeagues": "スポーツ, 競技, 追跡, nba, nfl, nhl, mlb, サッカー",
 		"keywordsLeagueOrder": "並び替え, 順序, 並べ替え, ドラッグ, 順番",
 		"keywordsGroupByLeague": "セクション, ヘッダー, 分割, 分ける, 混在, 混ぜる, まとめる, 1つのリスト, 並び替え, グループ",
@@ -1273,7 +1273,7 @@
 		"favoritesTab": "お気に入り",
 		"rivalsTab": "ライバル",
 		"yourRivals": "あなたのライバル",
-		"rivalsExplainer": "大差モードでは、ライバルが大敗している試合へ ArenaSwap が直行します。ライバルが勝っている試合は一番下へ沈みます。",
+		"rivalsExplainer": "ライバルは負けてほしいチームです。大差モードでは、大敗しているライバルの試合へ ArenaSwap が直行します。ライバルがお気に入りと当たれば、因縁の対決になります。",
 		"noMatch": "「{query}」に一致するチームはありません",
 		"skip": "スキップ",
 		"done": "完了"

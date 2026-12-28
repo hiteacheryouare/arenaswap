@@ -442,7 +442,7 @@
 		"rivalTeams": "Rivais",
 		"keywordsRivals": "rival, rivais, ódio, inimigo, nêmesis, rivalidade, perder, derrota, goleada, hate-watch",
 		"keywordsPostseasonBoost": "playoff, playoffs, eliminatoria, torneio, quadro, bonus, impulso, pontos",
-		"keywordsRivalryBoost": "rivalidade, rivalidades, clássico, dérbi, bónus, impulso, pontos",
+		"keywordsRivalryBoost": "rivalidade, rivalidades, clássico, dérbi, bónus, impulso, pontos, jogo de rivalidade, jogos de rivalidade",
 		"keywordsLeagues": "desporto, desportos, monitorizadas, nba, nfl, nhl, mlb, futebol",
 		"keywordsLeagueOrder": "ordenar, ordem, reorganizar, arrastar, sequencia",
 		"keywordsGroupByLeague": "secoes, cabecalhos, titulos, separar, misturar, misto, combinar, lista unica, ordenar, agrupar",
@@ -1019,7 +1019,7 @@
 		"tooltipGameBoost": "Aplica-se quando adicionaste pontos a este jogo com o controlo de impulso do jogo.",
 		"tooltipScoringOpportunity": "Aplica-se quando uma equipa ameaça marcar: na red zone, com corredores nas bases, em superioridade numérica ou com o guarda-redes retirado.",
 		"tooltipPostseasonBoost": "Aplica-se a jogos de playoffs e cresce a cada ronda.",
-		"tooltipRivalryBoost": "Aplica-se a jogos equilibrados das tuas rivalidades.",
+		"tooltipRivalryBoost": "Aplica-se a jogos de rivalidade equilibrados.",
 		"reasonSentenceJoiner": ". ",
 		"reasonJoinWhen": "{sentence} {when}",
 		"reasonScoreTied": "Empate",
@@ -1273,7 +1273,7 @@
 		"favoritesTab": "Favoritos",
 		"rivalsTab": "Rivais",
 		"yourRivals": "Os teus rivais",
-		"rivalsExplainer": "Em Goleadas, o ArenaSwap salta logo para o jogo em que um rival leva uma goleada. Um rival a ganhar afunda para o fim da lista.",
+		"rivalsExplainer": "Os rivais são as equipas contra quem torces, e em Goleadas o ArenaSwap salta logo para a que está a ser goleada. Quando uma defronta a tua favorita, é um jogo de rivalidade.",
 		"noMatch": "Nenhuma equipa corresponde a \"{query}\"",
 		"skip": "Saltar",
 		"done": "Concluído"
@@ -1368,14 +1368,14 @@
 		"rhineMain": "Reno-Meno"
 	},
 	"rivalries": {
-		"heading": "Rivalidades",
-		"yourRivalries": "As tuas rivalidades",
+		"heading": "Jogos de rivalidade",
+		"yourRivalries": "Os teus jogos de rivalidade",
 		"explainer": "Os jogos equilibrados destes confrontos sobem na lista. Desmarca os que não te interessam.",
-		"atLimit": "Já adicionaste {count} rivalidades, o máximo. Remove uma para adicionar outra.",
-		"searchPlaceholder": "Pesquisar rivalidades…",
-		"noMatch": "Nenhuma rivalidade corresponde a \"{query}\"",
-		"add": "Adicionar rivalidade",
-		"addedByYou": "Adicionada por ti",
+		"atLimit": "Já adicionaste {count} jogos de rivalidade, o máximo. Remove um para adicionar outro.",
+		"searchPlaceholder": "Pesquisar jogos de rivalidade…",
+		"noMatch": "Nenhum jogo de rivalidade corresponde a \"{query}\"",
+		"add": "Adicionar jogo de rivalidade",
+		"addedByYou": "Adicionado por ti",
 		"college": "Universitário",
 		"versus": "{team} contra {other}",
 		"yourSide": "o teu lado",
@@ -1386,13 +1386,13 @@
 		"sideLabel": "O teu lado",
 		"sideNeither": "Nenhum",
 		"sideExplainer": "Neste confronto, a equipa que escolheres conta como uma das tuas favoritas e a outra como uma das tuas rivais.",
-		"remove": "Remover rivalidade",
-		"newHeading": "Nova rivalidade",
+		"remove": "Remover jogo de rivalidade",
+		"newHeading": "Novo jogo de rivalidade",
 		"pickTeam": "Escolhe uma equipa",
 		"pickOtherTeam": "Escolhe a outra equipa",
 		"searchTeams": "Pesquisar equipas…",
 		"changeTeam": "Mudar {team}",
-		"tooBig": "Isto já não cabe com as tuas outras rivalidades. Remove uma ou encurta um nome primeiro."
+		"tooBig": "Isto já não cabe com os teus outros jogos de rivalidade. Remove um ou encurta um nome primeiro."
 	},
 	"rivalryNames": {
 		"derKlassiker": "Der Klassiker",
@@ -1728,7 +1728,7 @@
 	"rivalryBoost": {
 		"label": "Impulso de rivalidade",
 		"unit": "pts máx.",
-		"explainer": "O máximo que um jogo equilibrado de uma das tuas rivalidades pode adicionar. Põe 0 para desativar."
+		"explainer": "O máximo que um jogo de rivalidade equilibrado pode adicionar. Põe 0 para desativar."
 	},
 	"proTip": {
 		"label": "Dica:",
