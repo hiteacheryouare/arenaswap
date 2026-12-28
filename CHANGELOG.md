@@ -43,6 +43,10 @@ The Tickets row in game detail now opens a dialog every time, naming the seller 
 
 The worker now mirrors every managed tab's address into `storage.local` (`tabMemory`), and when it wakes to a wiped `storage.session` (a restart, update or reload) it hands restored tabs their games, the Standby Stream, Multiview and its mute bookkeeping back, rolls a TV channel tab on to what the channel shows now, drops games that ended, and offers to reopen whatever didn't come back. Firefox only starts the event page at browser startup when it has a `runtime.onStartup` listener, so the worker now registers an empty one.
 
+## Search, local day and rivalry name helpers get direct tests — 2026-12-27
+
+The search folding, local-day and rivalry-name helpers now have direct unit tests, covering accented and Saint/St. name matching, either side of midnight, and a starter rivalry keeping its translated name until a custom name replaces it. The tests follow the existing game-search test style and change no runtime behavior.
+
 ## The ad films are gone — 2026-12-27
 
 `apps/film` was an experiment and is removed, along with the `npm run film*` scripts, the extension's `build:film` task and its turbo and Lattice wiring. `@arenaswap/powerscore-tools` loses its `./recording` export, which only the films imported. Renders and soundtracks left in an old `apps/film` or `scripts/film` folder are no longer gitignored, so delete them by hand.
