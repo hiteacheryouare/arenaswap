@@ -430,7 +430,7 @@
 		"searchNoResults": "Nenhuma configuração corresponde a \"{query}\"",
 		"keywordsSensitivity": "diferenca, limite, ansioso, agressivo, gatilho, ludicrous",
 		"keywordsCooldown": "espera, spam, pular, vai e volta, frequencia, limitar",
-		"keywordsSwitchDelay": "atraso, lag, buffer, atrasado, adiar",
+		"keywordsStreamDelay": "atraso, lag, buffer, atrasado, adiar, atraso de troca, spoiler, placar",
 		"keywordsContentAwareSwitching": "pausa, apito, paralisacao, bola morta, no meio da jogada, interromper, turno ao bastao, esperar",
 		"keywordsCloseness": "equilibrado, diferenca, apertado, emocao, sinal",
 		"keywordsLateGame": "reta final, fim de jogo, pressao, decisivo, sinal",
@@ -1777,7 +1777,7 @@
 			"t5": "O Standby Stream troca para a sua transmissão reserva quando nenhum jogo está emocionante. Ative nas Configurações.",
 			"t6": "Reduza o cooldown entre trocas nas Configurações pra trocar mais rápido num final caótico.",
 			"t7": "Aumente o impulso de time favorito nas Configurações e os jogos do seu time vão ganhar mais trocas.",
-			"t8": "Aumente o atraso de troca nas Configurações pra ter um instante antes da aba mudar de verdade.",
+			"t8": "Stream atrasado? Ajuste o Atraso do stream nas Configurações pra placares e trocas esperarem por ele.",
 			"t9": "A sensibilidade de troca, nas Configurações, define quanta vantagem de PowerScore é preciso antes de ArenaSwap trocar.",
 			"t10": "O impulso de pós-temporada, nas Configurações, dá mais peso a playoffs e finais, pra que os grandes momentos ganhem mais trocas.",
 			"t11": "Use a seção \"Sinais do PowerScore\" nas Configurações pra desligar os que não te interessam.",
@@ -1819,14 +1819,14 @@
 		"explainer": "O menor tempo de espera entre duas trocas automáticas.",
 		"off": "Desativado"
 	},
-	"switchDelay": {
-		"label": "Atraso de troca",
-		"explainer": "Aguarda esse tempo antes de trocar. Aumente se o seu stream estiver atrás do placar.",
+	"streamDelay": {
+		"label": "Atraso do stream",
+		"explainer": "Informe quanto seu stream está atrasado, e as trocas, os placares e as notificações esperam esse tempo. Comece com pouco e aumente se o placar ainda chegar antes do lance.",
 		"off": "Desativado"
 	},
 	"contentAwareSwitching": {
 		"label": "Troca nas pausas",
-		"explainer": "Segura uma troca até o jogo que você está assistindo chegar a uma pausa, como o fim de um turno ao bastão, um apito ou o fim de uma jogada. Enquanto espera, você pode perder um momento importante do jogo para o qual vai trocar. A opção Atraso de troca continua contando depois da pausa."
+		"explainer": "Segura uma troca até o jogo que você está assistindo chegar a uma pausa, como o fim de um turno ao bastão, um apito ou o fim de uma jogada. Enquanto espera, você pode perder um momento importante do jogo para o qual vai trocar. A opção Atraso do stream continua contando depois da pausa."
 	},
 	"sensitivity": {
 		"label": "Sensibilidade de troca",

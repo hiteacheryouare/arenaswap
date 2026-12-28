@@ -430,7 +430,7 @@
 		"searchNoResults": "Keine Einstellungen passen zu \"{query}\"",
 		"keywordsSensitivity": "abstand, schwelle, aggressiv, ungeduldig, ausloser, ludicrous",
 		"keywordsCooldown": "warten, spam, springen, hin und her, haufig, drosseln",
-		"keywordsSwitchDelay": "verzogerung, lag, puffer, hinterher, aufschieben",
+		"keywordsStreamDelay": "verzogerung, lag, puffer, hinterher, aufschieben, wechselverzogerung, spoiler, spielstand",
 		"keywordsContentAwareSwitching": "spielpause, pause, pfiff, abpfiff, unterbrechung, spielunterbrechung, toter ball, mitten im spielzug, at-bat, abwarten, warten",
 		"keywordsCloseness": "knapp, abstand, eng, krimi, signal",
 		"keywordsLateGame": "schlussphase, ende, druck, entscheidung, signal",
@@ -1777,7 +1777,7 @@
 			"t5": "Standby Stream wechselt auf deinen Reserve-Stream, wenn kein Spiel spannend ist. Aktivieren kannst du ihn in den Einstellungen.",
 			"t6": "Den Wechsel-Cooldown in den Einstellungen senken, um bei einem chaotischen Finish schneller zu wechseln.",
 			"t7": "Den Lieblingsteam-Boost in den Einstellungen erhöhen, und die Spiele deines Teams gewinnen mehr Wechsel.",
-			"t8": "Die Wechselverzögerung in den Einstellungen erhöhen, um einen Moment zu haben, bevor der Tab wirklich wechselt.",
+			"t8": "Dein Stream hinkt hinterher? Stell in den Einstellungen die Stream-Verzögerung ein, damit Spielstände und Wechsel auf ihn warten.",
 			"t9": "Die Wechselempfindlichkeit in den Einstellungen legt fest, wie groß der PowerScore-Vorsprung sein muss, bevor ArenaSwap wechselt.",
 			"t10": "Der Postseason-Boost in den Einstellungen gibt Playoff- und Meisterschaftsspielen mehr Gewicht, damit die größten Momente öfter den Wechsel gewinnen.",
 			"t11": "Im Abschnitt \"PowerScore-Signale\" der Einstellungen lassen sich Signale ausschalten, die dich nicht interessieren.",
@@ -1819,14 +1819,14 @@
 		"explainer": "Die kürzeste Wartezeit zwischen zwei automatischen Wechseln.",
 		"off": "Aus"
 	},
-	"switchDelay": {
-		"label": "Wechselverzögerung",
-		"explainer": "Wartet so lange, bevor gewechselt wird. Dreh es hoch, wenn dein Stream dem Spielstand hinterherhinkt.",
+	"streamDelay": {
+		"label": "Stream-Verzögerung",
+		"explainer": "Stell ein, wie weit dein Stream hinterherhinkt, und Wechsel, Spielstände und Benachrichtigungen warten genauso lange. Fang niedrig an und dreh höher, wenn der Spielstand immer noch vor dem Spielzug da ist.",
 		"off": "Aus"
 	},
 	"contentAwareSwitching": {
 		"label": "Wechsel bei Spielpause",
-		"explainer": "Hält einen Wechsel zurück, bis im Spiel, das du schaust, eine Spielpause eintritt, zum Beispiel das Ende eines At-Bats, ein Pfiff oder das Ende eines Spielzugs. Beim Warten kann dir ein wichtiger Moment im Spiel entgehen, zu dem gleich gewechselt wird. Die Wechselverzögerung läuft nach der Pause trotzdem noch herunter."
+		"explainer": "Hält einen Wechsel zurück, bis im Spiel, das du schaust, eine Spielpause eintritt, zum Beispiel das Ende eines At-Bats, ein Pfiff oder das Ende eines Spielzugs. Beim Warten kann dir ein wichtiger Moment im Spiel entgehen, zu dem gleich gewechselt wird. Die Stream-Verzögerung läuft nach der Pause trotzdem noch herunter."
 	},
 	"sensitivity": {
 		"label": "Wechselempfindlichkeit",

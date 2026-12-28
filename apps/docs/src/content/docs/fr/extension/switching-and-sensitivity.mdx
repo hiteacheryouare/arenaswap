@@ -1,5 +1,5 @@
 ---
-sourceHash: '2c42fd0784d1'
+sourceHash: 'edc6c18d0298'
 title: Contrôler quand ArenaSwap change d'onglet
 description: Fais changer ArenaSwap plus ou moins souvent, fais-le patienter pendant que ton flux rattrape son retard, et reste sur un match jusqu'à la fin de l'action en cours.
 section: extension
@@ -9,7 +9,7 @@ faq:
   - q: Comment empêcher ArenaSwap de changer d'onglet si souvent ?
     a: Baisse la Sensibilité de changement, augmente le Délai entre les changements, ou dissocie l'onglet que tu ne veux pas qu'il touche. Désactiver Activer le changement automatique l'arrête complètement.
   - q: Pourquoi ArenaSwap n'arrête-t-il pas de rebondir entre deux matchs ?
-    a: Deux de tes matchs se disputent la place du plus palpitant. Augmente le Délai entre les changements pour qu'ArenaSwap reste plus longtemps sur un match avant de bouger à nouveau.
+    a: Ton flux est en retard sur le match en direct. Règle le Décalage du flux à peu près sur ce retard, pour que les changements et les scores attendent ton image.
   - q: Pourquoi ArenaSwap change-t-il avant que je voie la grosse action ?
     a: Ton flux a du retard sur le match en direct. Ajoute un Délai de changement pour que ton flux rattrape avant le changement d'onglet.
 ---
@@ -36,7 +36,9 @@ Cliquer toi-même sur l'un de tes onglets de match lance aussi le délai, donc A
 
 ## Laisser ton flux rattraper son retard
 
-Les flux ont du retard sur le vrai match. **Délai de changement** fait attendre ArenaSwap avant de changer d'onglet, de **Désactivé** jusqu'à 3 minutes. Si tu arrives toujours sur un match juste avant que la grosse action n'apparaisse à ton écran, ajoute 15 ou 30 secondes. ArenaSwap vérifie à nouveau le match avant de changer, donc tu ne seras pas envoyé vers un match qui s'est calmé pendant l'attente.
+Beaucoup de flux ont 30 à 60 secondes de retard sur le vrai match. Règle **Décalage du flux** sur le retard du tien, de **Désactivé** jusqu'à 3 minutes, et ArenaSwap attend d'autant avant de changer. Les scores, les chronos et les PowerScores du popup et du Guide attendent aussi, tout comme les flashs de score et les notifications. L'action par action, le boxscore, les leaders et le graphique de probabilité de victoire sur l'écran de détail d'un match n'attendent pas, alors évite-les si tu fuis les spoilers.
+
+Commence bas, car nos sources aussi sont en retard sur le jeu réel et le bon chiffre est souvent plus petit que tu ne le penses. Si les scores arrivent encore avant l'action, augmente-le. ArenaSwap vérifie à nouveau le match avant de changer, donc tu ne seras pas envoyé vers un match qui s'est calmé pendant l'attente.
 
 ## Ne pas être coupé en pleine action
 

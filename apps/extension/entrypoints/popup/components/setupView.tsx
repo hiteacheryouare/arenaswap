@@ -56,7 +56,7 @@ export interface setupViewProps {
 	onClose: () => void;
 	onSensitivityChange: (val: number) => void;
 	onCooldownChange: (val: number) => void;
-	onSwitchDelayChange: (val: number) => void;
+	onStreamDelayChange: (val: number) => void;
 	onToggleContentAwareSwitching: () => void;
 	onFavoriteTeamBonusChange: (val: number) => void;
 	onToggleFavoriteTeam: (leagueId: LeagueId, teamId: string) => void;
@@ -146,7 +146,7 @@ const pageFallback = (
 
 const setupView = ({
 	prefs, prefsLoaded, demoMode, demoSeason, leagueLogos, leagueSchedules, favoriteTeamIds, rivalTeamIds, standbyStreamTabId, standbyTabElsewhere = null, standbyOnboardingDone,
-	openTabs, registry = [], formatTabLabel, onClose, onSensitivityChange, onCooldownChange, onSwitchDelayChange, onToggleContentAwareSwitching,
+	openTabs, registry = [], formatTabLabel, onClose, onSensitivityChange, onCooldownChange, onStreamDelayChange, onToggleContentAwareSwitching,
 	onFavoriteTeamBonusChange, onToggleFavoriteTeam, onToggleRivalTeam, onFollowCity, onUnfollowCity, onToggleLeague, onToggleSport, onReorderLeague, onResetLeagueOrder, onCollegeFilterChange,
 	onToggleGroupByLeague, onToggleShowUpcoming, onToggleKeepFinalGames, onFinishedTabActionChange, onThemeChange, onUpcomingGamesDaysChange,
 	onToggleProTips, onToggleNotifications, bossShortcut, onBossDecoyChange, onToggleDemo, onDemoSeasonChange, onToggleStandbyStream, onStandbyThresholdChange,
@@ -318,7 +318,7 @@ const setupView = ({
 				bossShortcut={bossShortcut}
 				onSensitivityChange={onSensitivityChange}
 				onCooldownChange={onCooldownChange}
-				onSwitchDelayChange={onSwitchDelayChange}
+				onStreamDelayChange={onStreamDelayChange}
 				onToggleContentAwareSwitching={onToggleContentAwareSwitching}
 				onToggleNotifications={onToggleNotifications}
 				onFinishedTabActionChange={onFinishedTabActionChange}

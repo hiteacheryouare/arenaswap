@@ -430,7 +430,7 @@
 		"searchNoResults": "Nessuna impostazione corrisponde a \"{query}\"",
 		"keywordsSensitivity": "scarto, soglia, ansioso, aggressivo, grilletto, ludicrous",
 		"keywordsCooldown": "attesa, spam, cambio, continuo, rapido, limitare, frequenza",
-		"keywordsSwitchDelay": "lag, buffer, ritardo, rinviare, ritardo diretta",
+		"keywordsStreamDelay": "lag, buffer, ritardo, rinviare, ritardo diretta, ritardo di cambio, spoiler, punteggio",
 		"keywordsContentAwareSwitching": "pausa, fischio, interruzione, palla morta, durante l'azione, turno di battuta, at-bat, attesa, aspettare",
 		"keywordsCloseness": "equilibrio, margine, punteggio, tirato, segnale",
 		"keywordsLateGame": "clutch, finale, pressione, decisivo, segnale",
@@ -1777,7 +1777,7 @@
 			"t5": "Standby Stream passa al tuo stream di riserva quando nessuna partita è emozionante. Attivalo nelle Impostazioni.",
 			"t6": "Abbassa il tempo di attesa tra i cambi nelle Impostazioni per cambiare più in fretta in un finale caotico.",
 			"t7": "Alza il boost squadra preferita nelle Impostazioni e le partite della tua squadra vincono più cambi.",
-			"t8": "Alza il ritardo di cambio nelle Impostazioni per avere un attimo prima che la scheda cambi davvero.",
+			"t8": "La tua diretta è in ritardo? Imposta il Ritardo della diretta nelle Impostazioni così punteggi e cambi la aspettano.",
 			"t9": "La sensibilità di cambio, nelle Impostazioni, stabilisce quanto vantaggio di PowerScore serve prima che ArenaSwap cambi.",
 			"t10": "Il boost postseason, nelle Impostazioni, dà più peso alle partite di playoff e di campionato, così i momenti più grandi vincono più cambi.",
 			"t11": "Usa la sezione \"Segnali PowerScore\" nelle Impostazioni per spegnere i segnali che non ti interessano.",
@@ -1819,14 +1819,14 @@
 		"explainer": "L'attesa minima tra due cambi automatici.",
 		"off": "Off"
 	},
-	"switchDelay": {
-		"label": "Ritardo di cambio",
-		"explainer": "Attende questo tempo prima di cambiare. Aumentalo se la tua diretta è in ritardo rispetto al punteggio.",
+	"streamDelay": {
+		"label": "Ritardo della diretta",
+		"explainer": "Imposta di quanto è indietro la tua diretta: cambi, punteggi e notifiche aspetteranno altrettanto. Parti basso e alza se il punteggio arriva ancora prima dell'azione.",
 		"off": "Off"
 	},
 	"contentAwareSwitching": {
 		"label": "Cambio nelle pause",
-		"explainer": "Trattiene un cambio finché la partita che stai guardando non arriva a una pausa, come la fine di un turno di battuta, un fischio o la fine di un'azione. Durante l'attesa potresti perderti un momento chiave della partita a cui stai per passare. L'opzione Ritardo di cambio continua il conto alla rovescia dopo la pausa."
+		"explainer": "Trattiene un cambio finché la partita che stai guardando non arriva a una pausa, come la fine di un turno di battuta, un fischio o la fine di un'azione. Durante l'attesa potresti perderti un momento chiave della partita a cui stai per passare. L'opzione Ritardo della diretta continua il conto alla rovescia dopo la pausa."
 	},
 	"sensitivity": {
 		"label": "Sensibilità di cambio",

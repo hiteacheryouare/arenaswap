@@ -41,16 +41,17 @@ const isSensitivityValue = (value: unknown): value is UserPreferences['sensitivi
 );
 
 export const secondsSliderSteps: readonly number[] = [0, 15, 30, 45, 60, 90, 120, 180];
+export const streamDelaySliderSteps: readonly number[] = [0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180];
 
-const snapToSliderStep = (value: number): number => (
-	secondsSliderSteps.reduce((nearest, step) => (
+const snapToSliderStep = (value: number, steps: readonly number[]): number => (
+	steps.reduce((nearest, step) => (
 		Math.abs(step - value) < Math.abs(nearest - value) ? step : nearest
 	))
 );
 
-const normalizeSecondsPreference = (value: unknown, fallback: number): number => (
+const normalizeSecondsPreference = (value: unknown, fallback: number, steps = secondsSliderSteps): number => (
 	typeof value === 'number' && Number.isFinite(value)
-		? snapToSliderStep(value)
+		? snapToSliderStep(value, steps)
 		: fallback
 );
 
@@ -221,7 +222,7 @@ export const normalizeUserPreferences = (storedPrefs: unknown, locale?: string):
 	return reconcileTeamPacks({
 		sensitivity: isSensitivityValue(candidate.sensitivity) ? candidate.sensitivity : defaults.sensitivity,
 		cooldownSeconds: normalizeSecondsPreference(candidate.cooldownSeconds, defaults.cooldownSeconds),
-		switchDelaySeconds: normalizeSecondsPreference(candidate.switchDelaySeconds, defaults.switchDelaySeconds),
+		switchDelaySeconds: normalizeSecondsPreference(candidate.switchDelaySeconds, defaults.switchDelaySeconds, streamDelaySliderSteps),
 		contentAwareSwitching: typeof candidate.contentAwareSwitching === 'boolean' ? candidate.contentAwareSwitching : defaults.contentAwareSwitching,
 		enabled: typeof candidate.enabled === 'boolean' ? candidate.enabled : defaults.enabled,
 		enabledLeagues: Array.isArray(candidate.enabledLeagues) ? parsedEnabledLeagues : allLeagueIds,

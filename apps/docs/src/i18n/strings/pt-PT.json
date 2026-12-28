@@ -183,8 +183,8 @@
 					"copy": "O tempo mínimo entre mudanças, para nunca seres mudado a meio de uma jogada."
 				},
 				{
-					"name": "Atraso de mudança",
-					"copy": "Espera antes de mudar quando o teu stream está atrasado em relação ao resultado em direto."
+					"name": "Atraso da transmissão",
+					"copy": "Retém resultados e mudanças quando a tua transmissão está atrasada."
 				},
 				{
 					"name": "Impulso de equipa favorita",
@@ -830,8 +830,8 @@
 		"cooldown": {
 			"label": "Tempo de espera entre mudanças"
 		},
-		"switchDelay": {
-			"label": "Atraso de mudança",
+		"streamDelay": {
+			"label": "Atraso da transmissão",
 			"off": "Desativado"
 		},
 		"favoriteTeamBonus": {

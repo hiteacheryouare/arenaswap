@@ -48,7 +48,7 @@ export const settingsProps = {
 	onClose: noop,
 	onSensitivityChange: noop,
 	onCooldownChange: noop,
-	onSwitchDelayChange: noop,
+	onStreamDelayChange: noop,
 	onToggleContentAwareSwitching: noop,
 	onFavoriteTeamBonusChange: noop,
 	onToggleFavoriteTeam: noop,

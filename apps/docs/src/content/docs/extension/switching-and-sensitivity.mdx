@@ -10,7 +10,7 @@ faq:
   - q: Why does ArenaSwap keep bouncing between two games?
     a: Two of your games are trading the lead as the more exciting one. Raise Switch cooldown so ArenaSwap stays on a game longer before it moves again.
   - q: Why does ArenaSwap switch before I see the big play?
-    a: Your stream is running behind the live game. Add a Switch delay so your feed can catch up before the tab changes.
+    a: Your stream is running behind the live game. Set Stream delay to about how far behind it runs, so switches and scores wait for your picture.
 ---
 
 import Demo from '../../../components/docs/demo.astro';
@@ -35,7 +35,9 @@ Clicking over to one of your game tabs yourself starts the cooldown too, so Aren
 
 ## Give your stream time to catch up
 
-Streams run behind the real game. **Switch delay** makes ArenaSwap wait before it changes tabs, from **Off** up to 3 minutes. If you keep landing on a game just before the big play shows up on your screen, add 15 or 30 seconds. ArenaSwap checks the game again before it switches, so you won't be sent to one that went quiet while it waited.
+Many streams run 30 to 60 seconds behind the real game. Set **Stream delay** to how far behind yours runs, from **Off** up to 3 minutes, and ArenaSwap waits that long to switch. Scores, clocks and PowerScores in the popup and the Guide wait too, and so do score flashes and notifications. The play-by-play, box score, leaders and win probability chart on a game's detail screen don't, so steer clear of those if you're avoiding spoilers.
+
+Start low, because our sources run behind real play too and the right number is often smaller than you'd guess. If scores still show up before the play does, turn it up. ArenaSwap checks the game again before it switches, so you won't be sent to one that went quiet while it waited.
 
 ## Don't get cut off mid-play
 

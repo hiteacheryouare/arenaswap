@@ -430,7 +430,7 @@
 		"searchNoResults": "Ningún ajuste coincide con \"{query}\"",
 		"keywordsSensitivity": "diferencia, umbral, ansioso, agresivo, disparador, ludicrous",
 		"keywordsCooldown": "esperar, spam, saltar, ida y vuelta, frecuencia, limitar",
-		"keywordsSwitchDelay": "retardo, retraso, lag, buffer, atrasado, posponer",
+		"keywordsStreamDelay": "retardo, retraso, lag, buffer, atrasado, posponer, retardo de cambio, spoiler, marcador",
 		"keywordsContentAwareSwitching": "pausa, silbato, silbatazo, pitazo, interrupcion, balon muerto, a mitad de jugada, turno al bate, bateo, esperar",
 		"keywordsCloseness": "ajustado, margen, renido, emocion, senal",
 		"keywordsLateGame": "final, recta final, presion, decisivo, senal",
@@ -1777,7 +1777,7 @@
 			"t5": "Standby Stream cambia a tu transmisión de respaldo cuando ningún partido está emocionante. Actívalo en Ajustes.",
 			"t6": "Baja el tiempo de espera entre cambios en Ajustes para cambiar más rápido en un final caótico.",
 			"t7": "Sube el impulso de equipo favorito en Ajustes y los partidos de tu equipo ganan más cambios.",
-			"t8": "Sube el retardo de cambio en Ajustes para tener un instante antes de que la pestaña cambie de verdad.",
+			"t8": "¿Tu transmisión va atrasada? Ajusta el Retraso de transmisión en Ajustes para que los marcadores y cambios la esperen.",
 			"t9": "La sensibilidad de cambio, en Ajustes, define cuánta ventaja de PowerScore hace falta antes de que ArenaSwap cambie.",
 			"t10": "El impulso de postemporada, en Ajustes, da más peso a los playoffs y campeonatos, para que los grandes momentos ganen más cambios.",
 			"t11": "Usa la sección \"Señales del PowerScore\" en Ajustes para apagar las que no te interesen.",
@@ -1819,14 +1819,14 @@
 		"explainer": "La espera mínima entre dos cambios automáticos.",
 		"off": "Desactivado"
 	},
-	"switchDelay": {
-		"label": "Retardo de cambio",
-		"explainer": "Espera este tiempo antes de cambiar. Súbelo si tu transmisión va por detrás del marcador.",
+	"streamDelay": {
+		"label": "Retraso de transmisión",
+		"explainer": "Indica cuánto se atrasa tu transmisión, y los cambios, marcadores y notificaciones esperarán ese tiempo. Empieza con poco y súbelo si el marcador todavía se adelanta a la jugada.",
 		"off": "Desactivado"
 	},
 	"contentAwareSwitching": {
 		"label": "Cambio en pausas del juego",
-		"explainer": "Retiene un cambio hasta que el juego que estás viendo llegue a una pausa, como el final de un turno al bate, un silbatazo o el final de una jugada. Mientras espera, podrías perderte un momento clave del juego al que vas a cambiar. El ajuste Retardo de cambio sigue contando después de la pausa."
+		"explainer": "Retiene un cambio hasta que el juego que estás viendo llegue a una pausa, como el final de un turno al bate, un silbatazo o el final de una jugada. Mientras espera, podrías perderte un momento clave del juego al que vas a cambiar. El Retraso de transmisión sigue contando después de la pausa."
 	},
 	"sensitivity": {
 		"label": "Sensibilidad de cambio",

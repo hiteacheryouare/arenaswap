@@ -1,5 +1,5 @@
 import CooldownSlider from '../../../entrypoints/popup/components/cooldownSlider';
-import SwitchDelaySlider from '../../../entrypoints/popup/components/switchDelaySlider';
+import StreamDelaySlider from '../../../entrypoints/popup/components/streamDelaySlider';
 
 const figuresLoaded = () => cy.document().then(doc => doc.fonts.load('600 10px "Geist Figures"', '0123456789'));
 const labelGroupOf = (id: string) => cy.get(`label[for="${id}"]`).parent();
@@ -21,15 +21,15 @@ describe('the seconds sliders', () => {
 	it('tells a screen reader the time rather than the step number', () => {
 		cy.mount(<CooldownSlider value={90} onChange={() => {}} />);
 		cy.get('#cooldown-range').should('have.attr', 'aria-valuetext', '1m 30s');
-		cy.mount(<SwitchDelaySlider value={0} onChange={() => {}} />);
-		cy.get('#switch-delay-range').should('have.attr', 'aria-valuetext', 'Off');
+		cy.mount(<StreamDelaySlider value={0} onChange={() => {}} />);
+		cy.get('#stream-delay-range').should('have.attr', 'aria-valuetext', 'Off');
 	});
 
 	it('keeps a long label clear of its value at 320px', () => {
 		cy.viewport(320, 560);
 		const cases = [
 			{ id: 'cooldown-range', mount: <CooldownSlider value={90} onChange={() => {}} /> },
-			{ id: 'switch-delay-range', mount: <SwitchDelaySlider value={30} onChange={() => {}} /> },
+			{ id: 'stream-delay-range', mount: <StreamDelaySlider value={30} onChange={() => {}} /> },
 		];
 		cases.forEach(({ id, mount }) => {
 			cy.mount(mount);

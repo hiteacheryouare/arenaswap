@@ -1,5 +1,5 @@
 ---
-sourceHash: 'a4bf4796d123'
+sourceHash: '73e8df6fe6da'
 title: ArenaSwap 疑難排解
 description: 快速解決比賽列表是空的、切換從不發生、下拉選單裡找不到分頁，以及收不到通知的問題。
 section: extension
@@ -30,7 +30,7 @@ faq:
 2. 至少有一場進行中的比賽已指派分頁。用它卡片上的 **指派分頁** 下拉選單。
 3. 你有指派第二場比賽。只有一場的話，ArenaSwap 可以從不是比賽的分頁把你帶到它，但沒有可以切換的對象。
 
-還是沒動靜？可能是 **切換靈敏度** 設得太低，或 **切換冷卻** 或 **切換延遲** 設得太長。要改什麼，請見[控制 ArenaSwap 切換的時機](/arenaswap/docs/extension/switching-and-sensitivity/)。
+還是沒動靜？可能是 **切換靈敏度** 設得太低，或 **切換冷卻** 或 **直播延遲** 設得太長。要改什麼，請見[控制 ArenaSwap 切換的時機](/arenaswap/docs/extension/switching-and-sensitivity/)。
 
 ## ArenaSwap 把我從正在做的事情拉走了
 

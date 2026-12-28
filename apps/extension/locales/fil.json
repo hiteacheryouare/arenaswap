@@ -430,7 +430,7 @@
 		"searchNoResults": "Walang setting na tumutugma sa \"{query}\"",
 		"keywordsSensitivity": "gap, threshold, sabik, aggressive, trigger, ludicrous, sensitivity",
 		"keywordsCooldown": "hintay, wait, spam, flip, mabilis, throttle, frequency, cooldown",
-		"keywordsSwitchDelay": "lag, buffer, huli, delay, stream delay, antala",
+		"keywordsStreamDelay": "lag, buffer, huli, delay, stream delay, antala, delay ng paglipat, spoiler, score",
 		"keywordsContentAwareSwitching": "break sa laro, pito, whistle, tigil, stoppage, dead ball, gitna ng play, at-bat, hintay, wait, interrupt",
 		"keywordsCloseness": "close, malapit, margin, tight, kaba, signal",
 		"keywordsLateGame": "clutch, final, endgame, pressure, signal, huling saglit",
@@ -1777,7 +1777,7 @@
 			"t5": "Lumilipat ang Standby Stream sa backup stream mo kapag walang exciting na laro. I-enable ito sa Mga Setting.",
 			"t6": "Babaan ang Cooldown ng Paglipat sa Mga Setting para mas mabilis lumipat sa magulong finish.",
 			"t7": "Itaas ang Boost ng Paboritong Team sa Mga Setting at mas madalas manalo sa swap ang mga laro ng team mo.",
-			"t8": "Taasan ang Delay ng Paglipat sa Mga Setting para may saglit ka bago talaga magbago ang tab.",
+			"t8": "Atrasado ang stream mo? Itakda ang Delay ng Stream sa Mga Setting para hintayin ito ng mga score at paglipat.",
 			"t9": "Itinatakda ng Sensitivity ng Paglipat sa Mga Setting kung gaano kalaking PowerScore lead ang kailangan bago lumipat ang ArenaSwap.",
 			"t10": "Binibigyan ng Boost sa Postseason sa Mga Setting ng extra weight ang mga playoff at championship game, kaya mas maraming switch ang napapanalunan ng pinakamalalaking sandali.",
 			"t11": "Gamitin ang seksyon ng \"PowerScore Signals\" sa Mga Setting para i-off ang kahit anong signal na hindi mahalaga sa'yo.",
@@ -1819,14 +1819,14 @@
 		"explainer": "Pinakamaikling paghihintay sa pagitan ng dalawang awtomatikong paglipat.",
 		"off": "Off"
 	},
-	"switchDelay": {
-		"label": "Delay ng Paglipat",
-		"explainer": "Naghihintay ng ganitong katagal bago lumipat. Taasan ito kung naiiwan ang stream mo sa score.",
+	"streamDelay": {
+		"label": "Delay ng Stream",
+		"explainer": "Itakda kung gaano kahuli ang stream mo, at ganoon din katagal maghihintay ang mga paglipat, score, at notification. Magsimula sa mababa at taasan kung nauuna pa rin ang score sa play.",
 		"off": "Off"
 	},
 	"contentAwareSwitching": {
 		"label": "Paglipat sa Break ng Laro",
-		"explainer": "Pinipigilan ang paglipat hanggang magkaroon ng break sa larong pinapanood mo, gaya ng dulo ng at-bat, pito, o dulo ng play. Habang naghihintay, baka ma-miss mo ang isang mahalagang sandali sa larong lilipatan mo. Bumibilang pa rin ang Delay ng Paglipat pagkatapos ng break."
+		"explainer": "Pinipigilan ang paglipat hanggang magkaroon ng break sa larong pinapanood mo, gaya ng dulo ng at-bat, pito, o dulo ng play. Habang naghihintay, baka ma-miss mo ang isang mahalagang sandali sa larong lilipatan mo. Bumibilang pa rin ang Delay ng Stream pagkatapos ng break."
 	},
 	"sensitivity": {
 		"label": "Sensitivity ng Paglipat",

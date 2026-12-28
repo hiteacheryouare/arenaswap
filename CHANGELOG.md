@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Switch delay is Stream delay, and scores wait for your stream too — 2026-12-28
+
+At N seconds, the popup, the Guide, the score flash and switch notifications show each game as it stood N seconds ago, with clock, status, PowerScore and charts included, from per-poll frames that `createStreamDelay` keeps for up to 3 minutes. The stored key is still `switchDelaySeconds`, so no one's setting resets, and the slider gains 5, 10 and 20 s steps that Switch cooldown doesn't share. Play-by-play, box score and the win probability chart come from the summary fetch and stay live (#324).
+
 ## The six big bowl games dress up — 2026-12-27
 
 On game detail, long-stemmed roses, peaches, cotton bolls and oranges fall and pile up at their bowls, papel picado hangs over the Fiesta Bowl, and Mardi Gras beads hang under the Sugar Bowl. The bowl is read from `postseasonLabel`, so it follows whatever round the bowl hosts that year. Papel picado takes the December lights' place for that game, and one Bowl games switch covers all six.

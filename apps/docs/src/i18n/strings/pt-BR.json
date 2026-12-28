@@ -183,8 +183,8 @@
 					"copy": "O tempo mínimo entre trocas, para você nunca ser trocado no meio de uma jogada."
 				},
 				{
-					"name": "Atraso de troca",
-					"copy": "Espera antes de trocar quando seu stream está atrasado em relação ao placar ao vivo."
+					"name": "Atraso do stream",
+					"copy": "Segura placares e trocas quando seu stream está atrasado."
 				},
 				{
 					"name": "Impulso de time favorito",
@@ -830,8 +830,8 @@
 		"cooldown": {
 			"label": "Cooldown entre trocas"
 		},
-		"switchDelay": {
-			"label": "Atraso de troca",
+		"streamDelay": {
+			"label": "Atraso do stream",
 			"off": "Desativado"
 		},
 		"favoriteTeamBonus": {

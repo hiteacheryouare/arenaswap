@@ -430,7 +430,7 @@
 		"searchNoResults": "Aucun paramètre ne correspond à « {query} »",
 		"keywordsSensitivity": "ecart, seuil, impatient, agressif, declencheur, ludicrous",
 		"keywordsCooldown": "attente, spam, sauter, va et vient, frequence, limiter",
-		"keywordsSwitchDelay": "delai, retard, lag, tampon, en retard, reporter",
+		"keywordsStreamDelay": "delai, retard, lag, tampon, en retard, reporter, delai de changement, spoiler, score",
 		"keywordsContentAwareSwitching": "pause, arret de jeu, coup de sifflet, sifflet, balle morte, ballon mort, interruption, passage au baton, au bat, attendre",
 		"keywordsCloseness": "serre, ecart, tendu, suspense, signal",
 		"keywordsLateGame": "fin de match, derniere minute, pression, decisif, signal",
@@ -1777,7 +1777,7 @@
 			"t5": "Standby Stream bascule sur ton flux de secours quand aucun match n'est palpitant. Active-le dans Paramètres.",
 			"t6": "Baisse le délai entre les changements dans Paramètres pour basculer plus vite dans une fin de match folle.",
 			"t7": "Monte le bonus d'équipe favorite dans Paramètres et les matchs de ton équipe décrochent plus de changements.",
-			"t8": "Augmente le délai de changement dans Paramètres pour avoir un instant avant que l'onglet bascule vraiment.",
+			"t8": "Ton flux est en retard ? Règle le Décalage du flux dans Paramètres pour que les scores et les changements l’attendent.",
 			"t9": "La sensibilité de changement, dans Paramètres, fixe l'avance de PowerScore nécessaire avant qu'ArenaSwap bascule.",
 			"t10": "Le bonus de playoffs, dans Paramètres, donne plus de poids aux playoffs et aux finales, pour que les grands moments remportent plus de changements.",
 			"t11": "Utilise la section « Signaux PowerScore » dans Paramètres pour couper ceux qui ne t'intéressent pas.",
@@ -1819,14 +1819,14 @@
 		"explainer": "Le temps d'attente minimum entre deux changements automatiques.",
 		"off": "Désactivé"
 	},
-	"switchDelay": {
-		"label": "Délai de changement",
-		"explainer": "Attend ce temps avant de changer. Augmente-le si ton flux est en retard sur le score.",
+	"streamDelay": {
+		"label": "Décalage du flux",
+		"explainer": "Indique le retard de ton flux, et les changements, les scores et les notifications attendront d’autant. Commence bas et augmente si le score arrive encore avant l’action.",
 		"off": "Désactivé"
 	},
 	"contentAwareSwitching": {
 		"label": "Changement aux pauses",
-		"explainer": "Retient un changement jusqu’à ce que le match que tu regardes atteigne une pause, comme la fin d’un passage au bâton, un coup de sifflet ou la fin d’une action. Pendant l’attente, tu risques de rater un moment clé du match vers lequel tu vas changer. Le réglage Délai de changement continue de décompter après la pause."
+		"explainer": "Retient un changement jusqu’à ce que le match que tu regardes atteigne une pause, comme la fin d’un passage au bâton, un coup de sifflet ou la fin d’une action. Pendant l’attente, tu risques de rater un moment clé du match vers lequel tu vas changer. Le réglage Décalage du flux continue de décompter après la pause."
 	},
 	"sensitivity": {
 		"label": "Sensibilité de changement",

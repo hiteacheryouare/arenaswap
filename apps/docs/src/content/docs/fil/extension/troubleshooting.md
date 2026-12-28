@@ -1,5 +1,5 @@
 ---
-sourceHash: 'a4bf4796d123'
+sourceHash: '73e8df6fe6da'
 title: Ayusin ang problema sa ArenaSwap
 description: Mabilis na lunas para sa walang laman na listahan ng laro, mga paglipat na hindi nangyayari, mga tab na nawawala sa dropdown, at mga abisong hindi dumarating.
 section: extension
@@ -30,7 +30,7 @@ Suriin ang mga ito nang paisa-isa:
 2. May kahit isang live na laro na may naka-assign na tab. Gamitin ang **Mag-assign ng tab** na dropdown sa card nito.
 3. May pangalawa kang laro na naka-assign. Kung isa lang, madadala ka ng ArenaSwap dito mula sa tab na hindi laro, pero wala itong mapaglilipatan.
 
-Wala pa rin? Baka mababa ang **Sensitivity ng Paglipat**, o mahaba ang **Cooldown ng Paglipat** o **Delay ng Paglipat**. Ipinapakita ng [Pagkontrol kung kailan lumilipat ang ArenaSwap](/arenaswap/docs/extension/switching-and-sensitivity/) kung ano ang babaguhin.
+Wala pa rin? Baka mababa ang **Sensitivity ng Paglipat**, o mahaba ang **Cooldown ng Paglipat** o **Delay ng Stream**. Ipinapakita ng [Pagkontrol kung kailan lumilipat ang ArenaSwap](/arenaswap/docs/extension/switching-and-sensitivity/) kung ano ang babaguhin.
 
 ## Hinila ako ng ArenaSwap palayo sa ginagawa ko
 

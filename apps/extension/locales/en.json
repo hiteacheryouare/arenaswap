@@ -430,7 +430,7 @@
 		"searchNoResults": "No settings match \"{query}\"",
 		"keywordsSensitivity": "gap, threshold, eager, aggressive, trigger, ludicrous",
 		"keywordsCooldown": "wait, spam, flip, flipping, rapid, throttle, frequency",
-		"keywordsSwitchDelay": "lag, buffer, behind, postpone, stream delay",
+		"keywordsStreamDelay": "lag, buffer, behind, postpone, switch delay, spoiler, score",
 		"keywordsContentAwareSwitching": "break in play, whistle, stoppage, dead ball, mid-play, interrupt, at-bat, wait",
 		"keywordsCloseness": "close, margin, tight, nail biter, signal",
 		"keywordsLateGame": "clutch, final, endgame, pressure, signal",
@@ -1777,7 +1777,7 @@
 			"t5": "Standby Stream switches to your backup stream when no game is exciting. Turn it on in Settings.",
 			"t6": "Lower the switch cooldown in Settings to swap faster through a chaotic finish.",
 			"t7": "Bump the favorite team boost in Settings and your team's games win more switches.",
-			"t8": "Raise the switch delay in Settings to get a beat before the tab actually changes.",
+			"t8": "Stream running behind? Set Stream delay in Settings so scores and switches wait for it.",
 			"t9": "Switch sensitivity in Settings sets how big a PowerScore lead it takes before ArenaSwap swaps.",
 			"t10": "The postseason boost in Settings gives playoff and championship games extra weight, so the biggest moments win more switches.",
 			"t11": "Use the PowerScore Signals section in Settings to turn off any signal you don't care about.",
@@ -1819,14 +1819,14 @@
 		"explainer": "The shortest wait between two automatic switches.",
 		"off": "Off"
 	},
-	"switchDelay": {
-		"label": "Switch delay",
-		"explainer": "Waits this long before switching. Turn it up if your stream runs behind the score.",
+	"streamDelay": {
+		"label": "Stream delay",
+		"explainer": "Set how far behind your stream runs, and switches, scores and notifications wait that long. Start low and turn it up if scores still beat the play.",
 		"off": "Off"
 	},
 	"contentAwareSwitching": {
 		"label": "Content-aware switching",
-		"explainer": "Holds a switch until the game you're watching hits a break in play, like the end of an at-bat, a whistle or the end of a play. While it waits, you may miss a key moment in the game it's switching to. Switch delay still counts down after the break."
+		"explainer": "Holds a switch until the game you're watching hits a break in play, like the end of an at-bat, a whistle or the end of a play. While it waits, you may miss a key moment in the game it's switching to. Stream delay still counts down after the break."
 	},
 	"sensitivity": {
 		"label": "Switch sensitivity",

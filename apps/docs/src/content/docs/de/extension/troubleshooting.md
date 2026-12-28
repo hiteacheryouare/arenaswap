@@ -1,5 +1,5 @@
 ---
-sourceHash: 'a4bf4796d123'
+sourceHash: '73e8df6fe6da'
 title: ArenaSwap-Fehlerbehebung
 description: Schnelle Hilfe bei leerer Spieleliste, Wechseln, die nie passieren, Tabs, die im Dropdown fehlen, und ausbleibenden Benachrichtigungen.
 section: extension
@@ -30,7 +30,7 @@ Prüf der Reihe nach:
 2. Mindestens einem Live-Spiel ist ein Tab zugewiesen. Nutz dafür das Dropdown **Tab zuweisen** auf seiner Karte.
 3. Du hast ein zweites Spiel zugewiesen. Mit nur einem kann ArenaSwap dich von einem Tab, der kein Spiel ist, zu ihm bringen, hat aber nichts, zwischen dem es wechseln könnte.
 
-Immer noch nichts? Vielleicht ist die **Wechselempfindlichkeit** niedrig eingestellt oder der **Wechsel-Cooldown** oder die **Wechselverzögerung** lang. [So steuerst du, wann ArenaSwap wechselt](/arenaswap/docs/extension/switching-and-sensitivity/) zeigt, was du ändern kannst.
+Immer noch nichts? Vielleicht ist die **Wechselempfindlichkeit** niedrig eingestellt oder der **Wechsel-Cooldown** oder die **Stream-Verzögerung** lang. [So steuerst du, wann ArenaSwap wechselt](/arenaswap/docs/extension/switching-and-sensitivity/) zeigt, was du ändern kannst.
 
 ## ArenaSwap hat mich von dem weggeholt, was ich gerade gemacht habe
 

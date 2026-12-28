@@ -183,8 +183,8 @@
 					"copy": "The least time between switches, so you never get flipped mid-possession."
 				},
 				{
-					"name": "Switch delay",
-					"copy": "Waits before switching when your stream runs behind the live score."
+					"name": "Stream delay",
+					"copy": "Holds back scores and switches when your stream runs behind."
 				},
 				{
 					"name": "Favorite team boost",
@@ -830,8 +830,8 @@
 		"cooldown": {
 			"label": "Switch cooldown"
 		},
-		"switchDelay": {
-			"label": "Switch delay",
+		"streamDelay": {
+			"label": "Stream delay",
 			"off": "Off"
 		},
 		"favoriteTeamBonus": {

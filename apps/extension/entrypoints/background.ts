@@ -1,6 +1,6 @@
 import { i18n } from '#i18n';
 import { randomInRange } from '@porkyproductions/hat';
-import { computeGameProgress, createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, normalizeMissingTabs, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, liveScoreFor, compileRivalryIndex, createEmptyRivalries, rivalriesStorageKey, toScoreSnapshot, clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId } from '@arenaswap/core';
+import { computeGameProgress, createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, normalizeMissingTabs, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, liveScoreFor, compileRivalryIndex, createEmptyRivalries, rivalriesStorageKey, toScoreSnapshot, clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId, createStreamDelay, historyUpTo } from '@arenaswap/core';
 import { fetchGamesWithLeagueLogos, fetchGameDurationMins, fetchTeamMonoLogos, fetchWinProbability, fetchNextScheduledStart, scoreboardRefreshMs, createLiveExtras, fetchCompetitionSituation, fetchLeagueStandings, fetchesLeagueStandings } from '@arenaswap/sideline';
 import type { CommercialBreakEntry, HeldSwitch, PlayBreakSport, StoredRivalries, WinProbabilityReading } from '@arenaswap/core';
 import { describeDelayLeft, findDelayedGameLeft } from '../utils/delayNotice';
@@ -307,6 +307,7 @@ export default defineBackground(() => {
 
 	const history = new Map<string, ScoreSnapshot[]>();
 	const powerScoreHistory = new Map<string, PowerScoreSnapshot[]>();
+	const streamDelay = createStreamDelay();
 	const commercialBreaks = new Map<string, CommercialBreakEntry>();
 	let tabRegistry: TabRegistration[] = [];
 	let gameBoosts: Record<string, number> = {};
@@ -474,12 +475,18 @@ export default defineBackground(() => {
 		});
 	};
 
+	const streamCutoff = (): number | null => (prefs.switchDelaySeconds > 0 ? Date.now() - (prefs.switchDelaySeconds * 1000) : null);
+
+	const shownOnStream = () => {
+		const withTimeouts = games.map(liveExtras.withTimeouts);
+		const cutoff = streamCutoff();
+		if (cutoff === null) return { games: withTimeouts, scores: currentScores, scoreHistory: serializeScoreHistory(), powerScoreHistory: serializePowerScoreHistory() };
+		return { ...streamDelay.slateAt(withTimeouts, cutoff), scoreHistory: historyUpTo(history, cutoff), powerScoreHistory: historyUpTo(powerScoreHistory, cutoff) };
+	};
+
 	const buildBackgroundState = () => ({
-		games: games.map(liveExtras.withTimeouts),
-		scores: currentScores,
+		...shownOnStream(),
 		leagueLogos,
-		scoreHistory: serializeScoreHistory(),
-		powerScoreHistory: serializePowerScoreHistory(),
 		gameBoosts,
 		onStandbyStream,
 		standbyStreamTabId,
@@ -662,14 +669,21 @@ export default defineBackground(() => {
 		}
 	};
 
-	const describeSwitchTarget = (gameId: string, reason?: string) => {
-		const game = games.find(g => g.id === gameId);
+	const shownTarget = (gameId: string, reason?: string) => {
+		const cutoff = streamCutoff();
+		const liveGame = games.find(g => g.id === gameId);
+		if (cutoff === null) return { game: liveGame, reason, current: currentScores.find(live => live.gameId === gameId && live.reason === reason) };
+		const frame = streamDelay.frameFor(gameId, cutoff);
+		return { game: frame?.game ?? liveGame, reason: frame?.score?.reason, current: frame?.score };
+	};
+
+	const describeSwitchTarget = (gameId: string, switchReason?: string) => {
+		const { game, reason, current } = shownTarget(gameId, switchReason);
 		const [first, second] = game ? teamsInOrder(game) : [];
 		const score = first && second
 			? `${first.abbreviation} ${first.score}–${second.score} ${second.abbreviation}`
 			: getGameLabel(gameId);
 		const locale = displayLocale();
-		const current = currentScores.find(live => live.gameId === gameId && live.reason === reason);
 		const spoken = reason ? speakReason({ reason, breakdown: current?.breakdown }, i18n.t, locale) : undefined;
 		return { score, venue: game?.venueName, said: spoken ? capitalizeReason(spoken, locale) : undefined };
 	};
@@ -1358,6 +1372,7 @@ export default defineBackground(() => {
 			rivalryIndex,
 		));
 		currentScores = scores;
+		streamDelay.record(games.map(liveExtras.withTimeouts), scores, now);
 		gameProgress = trackProgress(gameProgress, liveGames, now);
 		stuckSince = stuckSinceOf(liveGames, gameProgress, now);
 		updateHistory(freshGames);
