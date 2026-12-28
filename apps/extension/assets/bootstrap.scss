@@ -1544,22 +1544,26 @@
 		color:          #6b7280;
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
-		margin:         0.24rem 0 0.1rem;
+		margin:         0.5rem 0 0.2rem;
 
 		&:first-child { margin-top: 0; }
 	}
 
-	// `1fr` on the name and `auto` on the value, deliberately: a truncated name is still readable and
-	// a truncated stat is not, so the name is what gives way when a row runs out of room.
 	.gd-pregame-leader-row {
-		display:               grid;
-		grid-template-columns: 20px minmax(2.1rem, auto) minmax(0, 1fr) auto;
-		align-items:           center;
-		column-gap:            0.3rem;
-		padding:               0.11rem 0.24rem 0.11rem 0.14rem;
-		border-radius:         0.2rem;
+		display:       grid;
+		grid-template: 'shot team player' auto 'shot value value' auto / 28px minmax(2.1rem, auto) minmax(0, 1fr);
+		align-items:   center;
+		column-gap:    0.4rem;
+		padding:       0.2rem 0.24rem 0.2rem 0.14rem;
+		border-radius: 0.2rem;
 
-		& + & { margin-top: 0.08rem; }
+		& + & { margin-top: 0.125rem; }
+
+		.gd-pregame-leader-shot {
+			grid-area: shot;
+			width:     28px;
+			height:    28px;
+		}
 	}
 
 	.gd-pregame-leader-shot {
@@ -1568,6 +1572,7 @@
 	}
 
 	.gd-pregame-leader-team {
+		grid-area:      team;
 		white-space:    nowrap;
 		font-size:      0.56rem;
 		font-weight:    700;
@@ -1575,17 +1580,19 @@
 	}
 
 	.gd-pregame-leader-player {
+		grid-area:     player;
 		font-size:     0.62rem;
-		color:         #374151;
+		font-weight:   600;
+		color:         #111827;
 		overflow:      hidden;
 		text-overflow: ellipsis;
 		white-space:   nowrap;
 	}
 
 	.gd-pregame-leader-value {
+		grid-area:   value;
 		font-size:   0.62rem;
-		font-weight: 600;
-		text-align:  right;
+		color:       #374151;
 		white-space: nowrap;
 	}
 
