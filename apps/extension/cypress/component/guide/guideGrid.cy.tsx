@@ -271,6 +271,35 @@ describe('the guide grid', () => {
 		});
 	});
 
+	it('keeps the background on a bar too short for its network name and truncates the name', () => {
+		mountGrid([bar('long', 'nba', '2026-09-14T00:00:00Z', { broadcasts: ['NBA League Pass International Extra'] })]);
+		cy.get('.guide-bar').should('not.have.attr', 'data-cut');
+		cy.get('.guide-bar-shape').should('have.css', 'opacity', '1');
+		cy.get('.guide-bar').then(([element]: JQuery<HTMLElement>) => {
+			const shape = element!.querySelector('.guide-bar-shape')!.getBoundingClientRect();
+			const content = element!.querySelector('.guide-bar-content')!.getBoundingClientRect();
+			expect(content.right).to.be.at.most(shape.right + 0.5);
+		});
+		cy.get('.guide-bar-network-name').should(([network]: JQuery<HTMLElement>) => {
+			expect(network!.scrollWidth).to.be.greaterThan(network!.clientWidth);
+			expect(getComputedStyle(network!).textOverflow).to.equal('ellipsis');
+		});
+	});
+
+	it('drops the team logos, not the clock or the background, on a bar with no room for them', () => {
+		const team = (side: string, score: number) => ({ id: side, name: side, abbreviation: 'STONE', score, color: '#002244' });
+		mountGrid([bar('tight', 'nba', '2026-09-13T18:00:00Z', { status: 'in', period: 4, clockSeconds: 0, homeTeam: team('h', 144), awayTeam: team('a', 106) }, true)]);
+		cy.get('.guide-bar').should('have.attr', 'data-tight');
+		cy.get('.guide-bar').should('not.have.attr', 'data-cut');
+		cy.get('.guide-crest-disc').should('not.be.visible');
+		cy.get('.guide-bar-shape').should('have.css', 'opacity', '1');
+		cy.get('.guide-bar').then(([element]: JQuery<HTMLElement>) => {
+			const shape = element!.querySelector('.guide-bar-shape')!.getBoundingClientRect();
+			const content = element!.querySelector('.guide-bar-content')!.getBoundingClientRect();
+			expect(content.right).to.be.at.most(shape.right + 0.5);
+		});
+	});
+
 	it('draws the keyboard focus ring on the text of a bar that is cut down to text', () => {
 		mountGrid([bar('early', 'nfl', '2026-09-13T17:00:00Z'), bar('late', 'nfl', '2026-09-14T02:00:00Z')], true, 600);
 		cy.get('.guide-scroller').scrollTo('right');

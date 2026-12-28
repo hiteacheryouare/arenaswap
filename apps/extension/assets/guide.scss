@@ -444,7 +444,8 @@
 		align-items: center;
 		gap: bar-scaled(0.4rem);
 		width: max-content;
-		max-width: 100%;
+		max-width: min(100%, var(--guide-bar-width));
+		min-width: min-content;
 		height: 100%;
 		padding: 0 bar-scaled(0.65rem);
 		overflow: clip;
@@ -504,18 +505,29 @@
 	}
 
 	.guide-bar-network {
-		display: inline-flex;
-		align-items: center;
+		display: grid;
+		grid-template-columns: minmax(0, max-content);
+		min-width: 0;
 		margin-left: bar-scaled(0.15rem);
 		color: $guide-ink-dim;
 		font-size: bar-scaled(0.66rem);
 
 		.network-logo {
+			display: block;
 			width: auto;
 			height: bar-scaled(0.7rem);
 			max-width: bar-scaled(3.5rem);
 			object-fit: contain;
 		}
+	}
+
+	.guide-bar-network-name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.guide-bar[data-tight] .guide-crest-disc {
+		display: none;
 	}
 
 	.guide-crest-disc {

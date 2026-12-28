@@ -119,8 +119,10 @@ const GuideBar = ({ bar, toPx, top, height, selected, onOpen, mono, theme }: gui
 				{bar.isFavorite && <i className='bi bi-star-fill guide-bar-star' aria-label={i18n.t('guide.favoriteGame')} role='img' />}
 				{scored && <BarStatus game={game} startMs={bar.startMs} />}
 				{network && (
-					<span className='guide-bar-network'>
-						<NetworkLogo name={network} logos={game.broadcastLogos?.[network]} surface={theme} />
+					<span className='guide-bar-network' title={network}>
+						<span className='guide-bar-network-name'>
+							<NetworkLogo name={network} logos={game.broadcastLogos?.[network]} surface={theme} />
+						</span>
 					</span>
 				)}
 			</span>

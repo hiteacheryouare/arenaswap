@@ -1,7 +1,18 @@
 import { useEffect, useLayoutEffect, type RefObject } from 'react';
 import { gutterPx } from './guideLayout';
 
-const sync = (canvas: HTMLElement) => {
+const fitBars = (canvas: HTMLElement) => {
+	const bars = [...canvas.querySelectorAll<HTMLElement>('.guide-bar')];
+	bars.forEach(bar => bar.removeAttribute('data-tight'));
+	const tight = bars.map(bar => {
+		const shape = bar.querySelector('.guide-bar-shape')?.getBoundingClientRect();
+		const content = bar.querySelector('.guide-bar-content')?.getBoundingClientRect();
+		return shape !== undefined && content !== undefined && content.width > shape.width + 0.5;
+	});
+	bars.forEach((bar, index) => bar.toggleAttribute('data-tight', tight[index]));
+};
+
+const clipEdges = (canvas: HTMLElement) => {
 	const scroller = canvas.parentElement;
 	if (!scroller) return;
 	const view = scroller.getBoundingClientRect();
@@ -17,11 +28,18 @@ const sync = (canvas: HTMLElement) => {
 	const cut = bars.map(bar => {
 		const shape = bar.querySelector('.guide-bar-shape')?.getBoundingClientRect();
 		const content = bar.querySelector('.guide-bar-content')?.getBoundingClientRect();
-		return shape !== undefined && content !== undefined && content.right > shape.right + 0.5;
+		if (shape === undefined || content === undefined) return false;
+		const pinned = content.left > shape.left + 0.5;
+		return pinned && content.right > shape.right + 0.5;
 	});
 
 	labels.forEach((label, index) => label.toggleAttribute('data-clipped', clipped[index]));
 	bars.forEach((bar, index) => bar.toggleAttribute('data-cut', cut[index]));
+};
+
+const sync = (canvas: HTMLElement) => {
+	fitBars(canvas);
+	clipEdges(canvas);
 };
 
 const useEdgeClipping = (canvasRef: RefObject<HTMLElement | null>) => {
@@ -34,19 +52,27 @@ const useEdgeClipping = (canvasRef: RefObject<HTMLElement | null>) => {
 		const scroller = canvas?.parentElement;
 		if (!canvas || !scroller) return;
 		let frame = 0;
+		let refit = false;
 		const schedule = () => {
 			if (frame) return;
 			frame = requestAnimationFrame(() => {
 				frame = 0;
-				sync(canvas);
+				(refit ? sync : clipEdges)(canvas);
+				refit = false;
 			});
 		};
+		const scheduleRefit = () => {
+			refit = true;
+			schedule();
+		};
 		scroller.addEventListener('scroll', schedule, { passive: true });
-		const observer = new ResizeObserver(schedule);
+		scroller.addEventListener('load', scheduleRefit, true);
+		const observer = new ResizeObserver(scheduleRefit);
 		observer.observe(scroller);
-		void document.fonts?.ready.then(schedule);
+		void document.fonts?.ready.then(scheduleRefit);
 		return () => {
 			scroller.removeEventListener('scroll', schedule);
+			scroller.removeEventListener('load', scheduleRefit, true);
 			observer.disconnect();
 			cancelAnimationFrame(frame);
 		};
