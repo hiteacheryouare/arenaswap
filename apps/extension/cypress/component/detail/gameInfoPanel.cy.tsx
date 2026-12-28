@@ -363,11 +363,12 @@ describe('gameInfoPanel ticket dialog', () => {
 	it('has every dialog string in every locale', () => {
 		const keys = ['ticketsDialogTitle', 'ticketsDialogSeller', 'ticketsDialogNoEndorsement', 'ticketsDialogContinue', 'ticketsDialogCancel'] as const;
 		for (const [code, messages] of Object.entries(locales)) {
+			const detail = messages.detail as unknown as Record<string, string>;
 			for (const key of keys) {
-				expect((messages.detail as Record<string, string>)[key], `${code} ${key}`).to.be.a('string').and.have.length.greaterThan(0);
+				expect(detail[key], `${code} ${key}`).to.be.a('string').and.have.length.greaterThan(0);
 			}
 			for (const key of ['ticketsDialogSeller', 'ticketsDialogNoEndorsement', 'ticketsDialogContinue'] as const) {
-				expect((messages.detail as Record<string, string>)[key], `${code} ${key}`).to.contain('{site}');
+				expect(detail[key], `${code} ${key}`).to.contain('{site}');
 			}
 		}
 	});
