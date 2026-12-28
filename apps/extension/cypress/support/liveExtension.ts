@@ -293,6 +293,7 @@ const createWorld = (options: liveExtensionOptions, manifest: unknown, messages:
 				return Promise.resolve(undefined);
 			},
 			onActivated: event(ctx.listeners.tabsActivated),
+			onCreated: inert,
 			onRemoved: event(ctx.listeners.tabsRemoved),
 			onUpdated: inert,
 		},

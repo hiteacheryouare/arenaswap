@@ -1677,6 +1677,30 @@
 		"standby": "（待机）",
 		"hasGame": "（已分配比赛）"
 	},
+	"restore": {
+		"toast": {
+			"1": "已接上您上次的进度，找回 1 个标签页。",
+			"n": "已接上您上次的进度，找回 $1 个标签页。"
+		},
+		"bannerTitle": {
+			"1": "有 1 个标签页没回来",
+			"n": "有 $1 个标签页没回来"
+		},
+		"bannerCopyStandby": "您的 Standby Stream 还没打开。",
+		"bannerCopyGames": {
+			"1": "今天的比赛标签页还有 1 个没打开。",
+			"n": "今天的比赛标签页还有 $1 个没打开。"
+		},
+		"bannerCopyBoth": {
+			"1": "您的 Standby Stream 和 1 个比赛标签页还没打开。",
+			"n": "您的 Standby Stream 和 $1 个比赛标签页还没打开。"
+		},
+		"bannerAction": {
+			"1": "重新打开",
+			"n": "全部重新打开"
+		},
+		"bannerDismiss": "忽略未打开的标签页"
+	},
 	"suggest": {
 		"bannerTitle": "这些标签页看起来像比赛",
 		"bannerCopy": {

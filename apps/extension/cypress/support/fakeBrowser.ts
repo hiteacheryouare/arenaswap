@@ -40,6 +40,7 @@ const emptyState = (): BackgroundState => ({
 	leagueLastGoodAt: {},
 	stuckSince: {},
 	heldSwitch: null,
+	missingTabs: [],
 });
 
 // Quirk: browser.storage.*.get takes either null (everything) or a defaults object, and resolves the
@@ -114,6 +115,15 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 
 			case 'SET_STANDBY_STREAM_TAB':
 				background.standbyStreamTabId = message.tabId;
+				return undefined;
+
+			case 'REOPEN_MISSING_TABS':
+				background.openedUrls.push(...background.state.missingTabs.map(tab => tab.url));
+				background.pushScores({ missingTabs: [] });
+				return undefined;
+
+			case 'DISMISS_MISSING_TABS':
+				background.pushScores({ missingTabs: [] });
 				return undefined;
 
 			case 'GET_GUIDE_SLATE':

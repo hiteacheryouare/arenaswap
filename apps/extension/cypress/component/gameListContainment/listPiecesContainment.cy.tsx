@@ -6,6 +6,7 @@ import NoGamesMessage from '@arenaswap/ui/src/components/noGamesMessage';
 import ProTip from '../../../entrypoints/popup/components/proTip';
 import ReleaseNotesBanner from '../../../entrypoints/popup/components/releaseNotesBanner';
 import ReviewPromptBanner from '../../../entrypoints/popup/components/reviewPromptBanner';
+import MissingTabsBanner from '../../../entrypoints/popup/components/missingTabsBanner';
 import SuggestBanner from '../../../entrypoints/popup/components/suggestBanner';
 import SuggestView from '../../../entrypoints/popup/components/suggestView';
 import UpcomingDayPager from '../../../entrypoints/popup/components/upcomingDayPager';
@@ -45,6 +46,12 @@ const longestDayLabel = (locale: shippedLocale) => {
 describe('notices and headers containment', () => {
 	inEveryLocale('keeps the suggest banner inside the popup with a four-digit count', locale => {
 		mountInPopup(<SuggestBanner count={1000} onReview={() => {}} onDismiss={() => {}} />, locale);
+		cy.get(popupSurface).assertContained();
+	});
+
+	inEveryLocale('keeps the reopen banner inside the popup for the Standby Stream and a four-digit count of games', locale => {
+		const games = Array.from({ length: 1000 }, (_, index) => ({ url: `https://stream.example/${index}`, gameId: `g${index}` }));
+		mountInPopup(<MissingTabsBanner missingTabs={[{ url: 'https://standby.example/' }, ...games]} onReopen={() => {}} onDismiss={() => {}} />, locale);
 		cy.get(popupSurface).assertContained();
 	});
 

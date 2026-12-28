@@ -1677,6 +1677,30 @@
 		"standby": " (en veille)",
 		"hasGame": " (a un match)"
 	},
+	"restore": {
+		"toast": {
+			"1": "1 onglet reprend là où tu l'avais laissé.",
+			"n": "$1 onglets reprennent là où tu les avais laissés."
+		},
+		"bannerTitle": {
+			"1": "Un onglet n'est pas revenu",
+			"n": "$1 onglets ne sont pas revenus"
+		},
+		"bannerCopyStandby": "Ton Standby Stream est toujours fermé.",
+		"bannerCopyGames": {
+			"1": "Un onglet d'un match du jour est toujours fermé.",
+			"n": "$1 onglets de matchs du jour sont toujours fermés."
+		},
+		"bannerCopyBoth": {
+			"1": "Ton Standby Stream et un onglet de match sont toujours fermés.",
+			"n": "Ton Standby Stream et $1 onglets de match sont toujours fermés."
+		},
+		"bannerAction": {
+			"1": "Le rouvrir",
+			"n": "Les rouvrir"
+		},
+		"bannerDismiss": "Ignorer les onglets fermés"
+	},
 	"suggest": {
 		"bannerTitle": "Ces onglets ressemblent à des matchs",
 		"bannerCopy": {

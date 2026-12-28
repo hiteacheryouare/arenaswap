@@ -8,6 +8,7 @@ import type {
 	LeagueId,
 	LeagueLogoMap,
 	LeagueScheduleMap,
+	MissingTab,
 	PowerScoreResult,
 	TabRegistration,
 	UserPreferences,
@@ -26,6 +27,7 @@ import NoticeReveal from './noticeReveal';
 import ReleaseNotesBanner from './releaseNotesBanner';
 import ReviewPromptBanner from './reviewPromptBanner';
 import SuggestBanner from './suggestBanner';
+import MissingTabsBanner from './missingTabsBanner';
 import UpcomingDayPager from './upcomingDayPager';
 import GameSearchTitle from './gameSearchTitle';
 import { offseasonReturnLine } from './leagueOffseasonLabel';
@@ -117,6 +119,9 @@ interface mainViewProps {
 	onBossButton?: () => void;
 	bossShortcut?: string;
 	onDismissReviewPrompt: () => void;
+	missingTabs: MissingTab[];
+	onReopenMissingTabs: () => void;
+	onDismissMissingTabs: () => void;
 	onLeaveReview: () => void;
 	releaseNotesVersion: string | null;
 	onDismissReleaseNotes: () => void;
@@ -254,6 +259,9 @@ const mainView = ({
 	showReviewPrompt,
 	onToggleEnabled,
 	onDismissReviewPrompt,
+	missingTabs,
+	onReopenMissingTabs,
+	onDismissMissingTabs,
 	onLeaveReview,
 	releaseNotesVersion,
 	onDismissReleaseNotes,
@@ -320,6 +328,7 @@ const mainView = ({
 	}, [isLoading]);
 	const proTipRolled = useProTipRoll();
 	const hasSlot = useBannerSlots({
+		missingTabs: missingTabs.length > 0,
 		suggestions: suggestionCount > 0,
 		releaseNotes: !isLoading && !hasError && releaseNotesVersion !== null,
 		reviewPrompt: !isLoading && !hasError && showReviewPrompt,
@@ -492,6 +501,9 @@ const mainView = ({
 
 			<GameListHeader isLoading={isLoading} hasError={hasError} loadingMessage={loadingMessage} onRefresh={onRefresh} />
 
+			<NoticeReveal show={hasSlot('missingTabs')} animate={listShown}>
+				<MissingTabsBanner missingTabs={missingTabs} onReopen={onReopenMissingTabs} onDismiss={onDismissMissingTabs} />
+			</NoticeReveal>
 			<NoticeReveal show={hasSlot('suggestions')} animate={listShown}>
 				<SuggestBanner
 					count={suggestionCount}

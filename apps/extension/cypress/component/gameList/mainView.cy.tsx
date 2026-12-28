@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import MainView from '../../../entrypoints/popup/components/mainView';
 import { revealCutTotalMs } from '../../../entrypoints/popup/cardReveal';
-import type { UserPreferences } from '@arenaswap/core/types';
+import type { MissingTab, UserPreferences } from '@arenaswap/core/types';
 
 const defaultPrefs: UserPreferences = {
 	enabled: true,
@@ -88,6 +88,9 @@ const defaultProps = {
 	showReviewPrompt: false,
 	onToggleEnabled: () => {},
 	onDismissReviewPrompt: () => {},
+	missingTabs: [] as MissingTab[],
+	onReopenMissingTabs: () => {},
+	onDismissMissingTabs: () => {},
 	onLeaveReview: () => {},
 	releaseNotesVersion: null,
 	onDismissReleaseNotes: () => {},

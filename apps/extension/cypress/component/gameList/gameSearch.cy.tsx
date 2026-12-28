@@ -80,6 +80,9 @@ const Harness = ({ games = slate, userPrefs = prefs }: { games?: Game[]; userPre
 				showReviewPrompt={false}
 				onToggleEnabled={() => {}}
 				onDismissReviewPrompt={() => {}}
+				missingTabs={[]}
+				onReopenMissingTabs={() => {}}
+				onDismissMissingTabs={() => {}}
 				onLeaveReview={() => {}}
 				releaseNotesVersion={null}
 				onDismissReleaseNotes={() => {}}

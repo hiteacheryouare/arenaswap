@@ -185,6 +185,7 @@ const loadBackground = async (options: LoadOptions = {}) => {
 		runtime: {
 			getPlatformInfo: jest.fn().mockResolvedValue({}),
 			sendMessage: jest.fn().mockResolvedValue(undefined),
+			onStartup: { addListener: () => {} },
 			onMessage: {
 				addListener: (h: (msg: unknown) => unknown) => { onMessageHandler = h; },
 			},
@@ -196,6 +197,7 @@ const loadBackground = async (options: LoadOptions = {}) => {
 			onActivated: {
 				addListener: (h: (info: { tabId: number }) => unknown) => { onActivatedHandler = h; },
 			},
+			onCreated: { addListener: () => {} },
 			onRemoved: {
 				addListener: (h: (tabId: number) => unknown) => { onRemovedHandler = h; },
 			},

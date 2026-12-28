@@ -92,6 +92,7 @@ const startWorker = async ({ games, openTabIds, activeTabId, atMs }: StartOption
 		runtime: {
 			getPlatformInfo: jest.fn().mockResolvedValue({}),
 			sendMessage: jest.fn().mockResolvedValue(undefined),
+			onStartup: { addListener: () => {} },
 			onMessage: { addListener: (h: (msg: unknown) => unknown) => { onMessageHandler = h; } },
 		},
 		tabs: {
@@ -100,6 +101,7 @@ const startWorker = async ({ games, openTabIds, activeTabId, atMs }: StartOption
 			create: jest.fn().mockResolvedValue(undefined),
 			remove: jest.fn().mockResolvedValue(undefined),
 			onActivated: { addListener: (h: (info: { tabId: number }) => unknown) => { onActivatedHandler = h; } },
+			onCreated: { addListener: () => {} },
 			onRemoved: { addListener: () => {} },
 			onUpdated: { addListener: () => {} },
 		},

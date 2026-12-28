@@ -209,6 +209,9 @@ const StatefulMainView = ({ games, prefs, favoriteTeamIds = new Set<string>() }:
 			showReviewPrompt={false}
 			onToggleEnabled={() => {}}
 			onDismissReviewPrompt={() => {}}
+			missingTabs={[]}
+			onReopenMissingTabs={() => {}}
+			onDismissMissingTabs={() => {}}
 			onLeaveReview={() => {}}
 			releaseNotesVersion={null}
 			onDismissReleaseNotes={() => {}}

@@ -1677,6 +1677,30 @@
 		"standby": " (Standby)",
 		"hasGame": " (hat ein Spiel)"
 	},
+	"restore": {
+		"toast": {
+			"1": "1 Tab läuft wieder da weiter, wo du warst.",
+			"n": "$1 Tabs laufen wieder da weiter, wo du warst."
+		},
+		"bannerTitle": {
+			"1": "Ein Tab ist nicht zurückgekommen",
+			"n": "$1 Tabs sind nicht zurückgekommen"
+		},
+		"bannerCopyStandby": "Dein Standby Stream ist noch zu.",
+		"bannerCopyGames": {
+			"1": "Ein Tab zu einem heutigen Spiel ist noch zu.",
+			"n": "$1 Tabs zu heutigen Spielen sind noch zu."
+		},
+		"bannerCopyBoth": {
+			"1": "Dein Standby Stream und ein Spiel-Tab sind noch zu.",
+			"n": "Dein Standby Stream und $1 Spiel-Tabs sind noch zu."
+		},
+		"bannerAction": {
+			"1": "Wieder öffnen",
+			"n": "Alle wieder öffnen"
+		},
+		"bannerDismiss": "Geschlossene Tabs ausblenden"
+	},
 	"suggest": {
 		"bannerTitle": "Diese Tabs sehen nach Spielen aus",
 		"bannerCopy": {

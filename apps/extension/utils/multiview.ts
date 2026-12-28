@@ -311,6 +311,21 @@ export const createMultiview = (deps: multiviewDeps) => {
 			return forget(tabId, now);
 		}),
 		stop: inTurn(end),
+		resume: inTurn(async (stored: unknown, tabId: number, now: number) => {
+			const resumed = readSession(stored);
+			if (!resumed || session) return false;
+			try {
+				await deps.allowFrames(tabId);
+			} catch {
+				return false;
+			}
+			hijackHolds = readHolds(stored);
+			session = { ...resumed, tabId, readyGameIds: [], startedAt: now, revealedAt: resumed.revealedAt === null ? null : now, featuredAt: now, soloSince: null };
+			await persist();
+			deps.broadcast(lineup());
+			return true;
+		}),
+		snapshot: (): unknown => ({ session, holds: hijackHolds }),
 		tabId: (): number | null => session?.tabId ?? null,
 		restore: (stored: unknown) => {
 			session = readSession(stored);

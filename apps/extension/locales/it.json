@@ -1677,6 +1677,30 @@
 		"standby": " (standby)",
 		"hasGame": " (ha una partita)"
 	},
+	"restore": {
+		"toast": {
+			"1": "Ripresa 1 scheda da dove l'avevi lasciata.",
+			"n": "Riprese $1 schede da dove le avevi lasciate."
+		},
+		"bannerTitle": {
+			"1": "Una scheda non è tornata",
+			"n": "$1 schede non sono tornate"
+		},
+		"bannerCopyStandby": "Il tuo Standby Stream è ancora chiuso.",
+		"bannerCopyGames": {
+			"1": "Una scheda di una partita di oggi è ancora chiusa.",
+			"n": "$1 schede di partite di oggi sono ancora chiuse."
+		},
+		"bannerCopyBoth": {
+			"1": "Il tuo Standby Stream e una scheda di una partita sono ancora chiusi.",
+			"n": "Il tuo Standby Stream e $1 schede di partite sono ancora chiusi."
+		},
+		"bannerAction": {
+			"1": "Riaprila",
+			"n": "Riaprile"
+		},
+		"bannerDismiss": "Ignora le schede chiuse"
+	},
 	"suggest": {
 		"bannerTitle": "Queste schede sembrano partite",
 		"bannerCopy": {

@@ -1677,6 +1677,30 @@
 		"standby": " (em espera)",
 		"hasGame": " (tem um jogo)"
 	},
+	"restore": {
+		"toast": {
+			"1": "Retomamos 1 aba de onde você parou.",
+			"n": "Retomamos $1 abas de onde você parou."
+		},
+		"bannerTitle": {
+			"1": "Uma aba não voltou",
+			"n": "$1 abas não voltaram"
+		},
+		"bannerCopyStandby": "Seu Standby Stream continua fechado.",
+		"bannerCopyGames": {
+			"1": "Uma aba de um jogo de hoje continua fechada.",
+			"n": "$1 abas de jogos de hoje continuam fechadas."
+		},
+		"bannerCopyBoth": {
+			"1": "Seu Standby Stream e uma aba de jogo continuam fechados.",
+			"n": "Seu Standby Stream e $1 abas de jogos continuam fechados."
+		},
+		"bannerAction": {
+			"1": "Abrir de novo",
+			"n": "Abrir todas de novo"
+		},
+		"bannerDismiss": "Dispensar abas fechadas"
+	},
 	"suggest": {
 		"bannerTitle": "Essas abas parecem jogos",
 		"bannerCopy": {

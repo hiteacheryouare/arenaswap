@@ -1677,6 +1677,30 @@
 		"standby": " (em espera)",
 		"hasGame": " (tem um jogo)"
 	},
+	"restore": {
+		"toast": {
+			"1": "Retomámos 1 separador onde ficaste.",
+			"n": "Retomámos $1 separadores onde ficaste."
+		},
+		"bannerTitle": {
+			"1": "Um separador não voltou",
+			"n": "$1 separadores não voltaram"
+		},
+		"bannerCopyStandby": "O teu Standby Stream continua fechado.",
+		"bannerCopyGames": {
+			"1": "Um separador de um jogo de hoje continua fechado.",
+			"n": "$1 separadores de jogos de hoje continuam fechados."
+		},
+		"bannerCopyBoth": {
+			"1": "O teu Standby Stream e um separador de jogo continuam fechados.",
+			"n": "O teu Standby Stream e $1 separadores de jogos continuam fechados."
+		},
+		"bannerAction": {
+			"1": "Voltar a abrir",
+			"n": "Voltar a abrir todos"
+		},
+		"bannerDismiss": "Dispensar separadores fechados"
+	},
 	"suggest": {
 		"bannerTitle": "Estes separadores parecem jogos",
 		"bannerCopy": {

@@ -1677,6 +1677,30 @@
 		"standby": " (standby)",
 		"hasGame": " (may laro)"
 	},
+	"restore": {
+		"toast": {
+			"1": "Itinuloy ang 1 tab kung saan ka huminto.",
+			"n": "Itinuloy ang $1 na tab kung saan ka huminto."
+		},
+		"bannerTitle": {
+			"1": "Isang Tab ang Hindi Bumalik",
+			"n": "$1 na Tab ang Hindi Bumalik"
+		},
+		"bannerCopyStandby": "Sarado pa rin ang Standby Stream mo.",
+		"bannerCopyGames": {
+			"1": "Sarado pa rin ang isa sa mga tab ng laro ngayong araw.",
+			"n": "Sarado pa rin ang $1 sa mga tab ng laro ngayong araw."
+		},
+		"bannerCopyBoth": {
+			"1": "Sarado pa rin ang Standby Stream mo at isang tab ng laro.",
+			"n": "Sarado pa rin ang Standby Stream mo at $1 na tab ng laro."
+		},
+		"bannerAction": {
+			"1": "Buksan ulit",
+			"n": "Buksan ulit ang mga ito"
+		},
+		"bannerDismiss": "I-dismiss ang mga saradong tab"
+	},
 	"suggest": {
 		"bannerTitle": "Mukhang mga laro ang mga tab na ito",
 		"bannerCopy": {

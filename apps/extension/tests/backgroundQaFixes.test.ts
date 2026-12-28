@@ -77,6 +77,7 @@ const startWorker = async (atMs: number) => {
 		runtime: {
 			getPlatformInfo: jest.fn().mockResolvedValue({}),
 			sendMessage: jest.fn().mockResolvedValue(undefined),
+			onStartup: { addListener: () => {} },
 			onMessage: { addListener: (handler: (msg: unknown) => unknown) => { onMessageHandler = handler; } },
 		},
 		tabs: {
@@ -87,6 +88,7 @@ const startWorker = async (atMs: number) => {
 			create: jest.fn().mockResolvedValue(undefined),
 			remove: jest.fn().mockResolvedValue(undefined),
 			onActivated: { addListener: () => {} },
+			onCreated: { addListener: () => {} },
 			onRemoved: { addListener: () => {} },
 			onUpdated: { addListener: () => {} },
 		},

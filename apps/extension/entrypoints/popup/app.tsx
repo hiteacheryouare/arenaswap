@@ -3,7 +3,7 @@ import useSWR from 'swr';
 import { createDefaultUserPreferences, createFavoriteTeamKey, isTeamListed, normalizeUserPreferences, withCollegeFilter, withTeamPackFollowed, withTeamPackUnfollowed } from '@arenaswap/core/constants';
 import { createEmptyRivalries, normalizeRivalries, rivalriesFitSync } from '@arenaswap/core';
 import type { FantasyRosterEntry, StoredRivalries } from '@arenaswap/core';
-import type { CollegeFilter, CollegeLeagueId, ExtensionMessage, Game, LeagueId, LeagueLogoMap, PowerScoreSnapshot, ScoreSnapshot, SignalName, SportType, TabRegistration, TeamPack, TeamPackList, UserPreferences } from '@arenaswap/core/types';
+import type { CollegeFilter, CollegeLeagueId, ExtensionMessage, Game, LeagueId, LeagueLogoMap, MissingTab, PowerScoreSnapshot, ScoreSnapshot, SignalName, SportType, TabRegistration, TeamPack, TeamPackList, UserPreferences } from '@arenaswap/core/types';
 import type { Browser } from 'wxt/browser';
 import { bracketKindOf } from '@arenaswap/sideline';
 import GameDetailView from './components/gameDetailView';
@@ -41,6 +41,7 @@ import {
 	type TabSuggestion,
 } from '../../utils/tabSuggestions';
 import { finishedTabNoticeKey, normalizeFinishedTabNotice } from '../../utils/finishedTabs';
+import { restoredTabsNoticeKey } from '../../utils/tabMemory';
 import { channelPickDetailKey, readChannelPickDetail } from '../../utils/channelRollover';
 import { deviceFlagDefaults } from '../../utils/deviceFlags';
 import { loadStoredUserPreferencesWithPresence, saveUserPrefs } from '../../utils/prefsStorage';
@@ -77,6 +78,10 @@ import { websitePage } from '../../utils/aboutLinks';
 
 const noSnapshots: ScoreSnapshot[] = [];
 const noPowerScoreSnapshots: PowerScoreSnapshot[] = [];
+const noMissingTabs: MissingTab[] = [];
+
+const sendMissingTabs = (type: 'REOPEN_MISSING_TABS' | 'DISMISS_MISSING_TABS') => browser.runtime.sendMessage({ type } satisfies ExtensionMessage)
+	.catch(() => {});
 const rivalriesSaveDelayMs = 400;
 const currentVersion = browser.runtime.getManifest().version;
 
@@ -224,12 +229,19 @@ export default () => {
 			standbyStreamTabId: null,
 			[tabSuggestionDismissalsKey]: [],
 			[finishedTabNoticeKey]: null,
+			[restoredTabsNoticeKey]: null,
 			[channelPickDetailKey]: null,
 		}).then(result => {
 			setRegistry(result.tabRegistry as TabRegistration[]);
 			setPendingDetailId(readChannelPickDetail(result[channelPickDetailKey], Date.now()));
 			setStandbyStreamTabId((result.standbyStreamTabId as number | null) ?? null);
 			setDismissedSuggestions(normalizeDismissedSuggestions(result[tabSuggestionDismissalsKey]));
+
+			const restored = result[restoredTabsNoticeKey];
+			if (typeof restored === 'number' && restored > 0) {
+				showToast(i18n.t('restore.toast', restored), 'info');
+				void browser.storage.session.remove(restoredTabsNoticeKey);
+			}
 
 			const finishedTabs = normalizeFinishedTabNotice(result[finishedTabNoticeKey]);
 			if (!finishedTabs) return;
@@ -262,6 +274,7 @@ export default () => {
 		browser.runtime.onMessage.addListener(handleMessage);
 		const handleSessionChange = (changes: Record<string, { newValue?: unknown }>) => {
 			if (changes.tabRegistry) setRegistry((changes.tabRegistry.newValue as TabRegistration[] | undefined) ?? []);
+			if (changes.standbyStreamTabId) setStandbyStreamTabId((changes.standbyStreamTabId.newValue as number | null | undefined) ?? null);
 			if (changes[channelPickDetailKey]?.newValue) setPendingDetailId(readChannelPickDetail(changes[channelPickDetailKey].newValue, Date.now()));
 		};
 		browser.storage.session.onChanged.addListener(handleSessionChange);
@@ -805,6 +818,9 @@ export default () => {
 							onBossButton={pressBossButton}
 							bossShortcut={bossShortcut}
 							onDismissReviewPrompt={dismissReviewPrompt}
+							missingTabs={data?.missingTabs ?? noMissingTabs}
+							onReopenMissingTabs={() => void sendMissingTabs('REOPEN_MISSING_TABS')}
+							onDismissMissingTabs={() => void sendMissingTabs('DISMISS_MISSING_TABS')}
 							onLeaveReview={leaveReview}
 							releaseNotesVersion={showReleaseNotes ? releaseLineLabel(currentVersion) : null}
 							onDismissReleaseNotes={retireReleaseNotes}

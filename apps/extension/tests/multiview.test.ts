@@ -367,6 +367,36 @@ describe('multiview', () => {
 		expect(restartedDeps.moveTab).toHaveBeenCalledWith(multiviewTabId, { windowId: 7, index: 3 });
 	});
 
+	test('picks itself back up on the page a browser restart brought back, and waits for the streams again', async () => {
+		const deps = createDeps();
+		const before = await openMultiview(deps);
+		await before.markReady(multiviewTabId, ['a', 'b']);
+
+		const restartedDeps = createDeps();
+		const restarted = createMultiview(restartedDeps);
+		expect(await restarted.resume(before.snapshot(), 77, 500_000)).toBe(true);
+		expect(restartedDeps.allowFrames).toHaveBeenCalledWith(77);
+		expect(restarted.tabId()).toBe(77);
+		expect(restartedDeps.broadcast).toHaveBeenCalledWith(expect.objectContaining({ boxes: [expect.objectContaining({ gameId: 'a' }), expect.objectContaining({ gameId: 'b' })] }));
+
+		expect(await restarted.update(pass({ activeTabId: 77, now: 500_000 + multiviewReadyTimeoutMs / 2 }))).toEqual({ active: true, settled: false });
+		expect(restartedDeps.removeTab).not.toHaveBeenCalled();
+	});
+
+	test('does not pick up a restored page it cannot frame, or over a session it already has', async () => {
+		const deps = createDeps();
+		const before = await openMultiview(deps);
+
+		const refused = createDeps();
+		refused.allowFrames.mockRejectedValueOnce(new Error('denied'));
+		const restarted = createMultiview(refused);
+		expect(await restarted.resume(before.snapshot(), 77, 500_000)).toBe(false);
+		expect(restarted.tabId()).toBeNull();
+
+		expect(await before.resume(before.snapshot(), 77, 500_000)).toBe(false);
+		expect(before.tabId()).toBe(multiviewTabId);
+	});
+
 	test('treats a session saved before warm-ups existed as already on show', async () => {
 		const deps = createDeps();
 		const restarted = createMultiview(deps);

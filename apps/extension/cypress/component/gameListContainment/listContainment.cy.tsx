@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { createDefaultUserPreferences, leagueConfigs } from '@arenaswap/core/constants';
-import type { Game, UserPreferences } from '@arenaswap/core/types';
+import type { Game, MissingTab, UserPreferences } from '@arenaswap/core/types';
 import MainView from '../../../entrypoints/popup/components/mainView';
 import { inEveryLocale } from '../../support/safetyNet/locales';
 import { mountPopupView, popupSurface } from '../../support/safetyNet/mountInPopup';
@@ -45,6 +45,9 @@ const viewProps = {
 	showReviewPrompt: false,
 	onToggleEnabled: () => {},
 	onDismissReviewPrompt: () => {},
+	missingTabs: [] as MissingTab[],
+	onReopenMissingTabs: () => {},
+	onDismissMissingTabs: () => {},
 	onLeaveReview: () => {},
 	releaseNotesVersion: null,
 	onDismissReleaseNotes: () => {},

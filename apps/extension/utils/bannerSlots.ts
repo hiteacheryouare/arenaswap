@@ -1,6 +1,6 @@
-export type optionalBanner = 'suggestions' | 'releaseNotes' | 'reviewPrompt' | 'proTip';
+export type optionalBanner = 'missingTabs' | 'suggestions' | 'releaseNotes' | 'reviewPrompt' | 'proTip';
 
-export const optionalBannerPrecedence: readonly optionalBanner[] = ['suggestions', 'releaseNotes', 'reviewPrompt', 'proTip'];
+export const optionalBannerPrecedence: readonly optionalBanner[] = ['missingTabs', 'suggestions', 'releaseNotes', 'reviewPrompt', 'proTip'];
 
 export const maxOptionalBanners = 2;
 

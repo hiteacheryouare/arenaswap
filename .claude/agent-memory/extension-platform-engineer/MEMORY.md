@@ -3,3 +3,4 @@
 - [Sync prefs budget](sync_prefs_budget.md) — prefs is one 8 KB sync item; 1.0 KB default, ~4.2 KB worst; quota failure is silent; rivalries own item
 - [College team ids](college_team_ids.md) — ncaaf/ncaab/ncaaw/ncaamh share ids; cbase/csoft don't; core bundles a generated school map
 - [Worker test poll advance](background_test_poll_advance.md) — advance pollMaxEagerMs, not pollIntervalMs, to reach the next rescore
+- [Browser restart traps](browser_restart_traps.md) — FF event page needs onStartup to start; Chrome worker beats restore; ids recycle; FF restores mute

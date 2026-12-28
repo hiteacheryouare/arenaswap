@@ -1677,6 +1677,30 @@
 		"standby": " (en espera)",
 		"hasGame": " (tiene un partido)"
 	},
+	"restore": {
+		"toast": {
+			"1": "Retomamos 1 pestaña donde la dejaste.",
+			"n": "Retomamos $1 pestañas donde las dejaste."
+		},
+		"bannerTitle": {
+			"1": "Una pestaña no regresó",
+			"n": "$1 pestañas no regresaron"
+		},
+		"bannerCopyStandby": "Tu Standby Stream sigue cerrado.",
+		"bannerCopyGames": {
+			"1": "Una pestaña de un partido de hoy sigue cerrada.",
+			"n": "$1 pestañas de partidos de hoy siguen cerradas."
+		},
+		"bannerCopyBoth": {
+			"1": "Tu Standby Stream y una pestaña de partido siguen cerrados.",
+			"n": "Tu Standby Stream y $1 pestañas de partidos siguen cerrados."
+		},
+		"bannerAction": {
+			"1": "Abrirla de nuevo",
+			"n": "Abrirlas de nuevo"
+		},
+		"bannerDismiss": "Descartar pestañas cerradas"
+	},
 	"suggest": {
 		"bannerTitle": "Estas pestañas parecen partidos",
 		"bannerCopy": {

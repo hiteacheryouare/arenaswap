@@ -330,6 +330,12 @@ export interface TabRegistration {
 	channelPicks?: string[];
 }
 
+export interface MissingTab {
+	url: string;
+	gameId?: string;
+	channelPicks?: string[];
+}
+
 export type LeagueLogoMap = Partial<Record<LeagueId, string>>;
 
 export interface LeagueSchedule {
@@ -413,6 +419,7 @@ export interface BackgroundState {
 	leagueLastGoodAt: LeagueLastGoodAt;
 	stuckSince: Record<string, number>;
 	heldSwitch: { gameId: string; sport: PlayBreakSport } | null;
+	missingTabs: MissingTab[];
 }
 
 export interface ScoresUpdatedMessage extends BackgroundState {
@@ -448,6 +455,14 @@ export interface SetDemoModeMessage {
 export interface SetStandbyStreamTabMessage {
 	type: 'SET_STANDBY_STREAM_TAB';
 	tabId: number | null;
+}
+
+export interface ReopenMissingTabsMessage {
+	type: 'REOPEN_MISSING_TABS';
+}
+
+export interface DismissMissingTabsMessage {
+	type: 'DISMISS_MISSING_TABS';
 }
 
 export interface MultiviewBox {
@@ -555,6 +570,8 @@ export type ExtensionMessage =
 	| GetStateMessage
 	| SetDemoModeMessage
 	| SetStandbyStreamTabMessage
+	| ReopenMissingTabsMessage
+	| DismissMissingTabsMessage
 	| BossButtonMessage
 	| GetDebugStateMessage
 	| RefreshScoreboardsMessage

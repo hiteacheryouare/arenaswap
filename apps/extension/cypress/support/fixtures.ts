@@ -64,6 +64,7 @@ export const liveState = (): BackgroundState => ({
 	leagueLastGoodAt: {},
 	stuckSince: {},
 	heldSwitch: null,
+	missingTabs: [],
 });
 
 export const openTabs: fakeTab[] = [

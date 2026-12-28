@@ -1677,6 +1677,30 @@
 		"standby": " (대기 중)",
 		"hasGame": " (경기 배정됨)"
 	},
+	"restore": {
+		"toast": {
+			"1": "탭 1개를 지난번에 보던 그대로 이어받았어요.",
+			"n": "탭 $1개를 지난번에 보던 그대로 이어받았어요."
+		},
+		"bannerTitle": {
+			"1": "탭 1개가 돌아오지 않았어요",
+			"n": "탭 $1개가 돌아오지 않았어요"
+		},
+		"bannerCopyStandby": "Standby Stream이 아직 닫혀 있어요.",
+		"bannerCopyGames": {
+			"1": "오늘 경기 탭 1개가 아직 닫혀 있어요.",
+			"n": "오늘 경기 탭 $1개가 아직 닫혀 있어요."
+		},
+		"bannerCopyBoth": {
+			"1": "Standby Stream과 경기 탭 1개가 아직 닫혀 있어요.",
+			"n": "Standby Stream과 경기 탭 $1개가 아직 닫혀 있어요."
+		},
+		"bannerAction": {
+			"1": "다시 열기",
+			"n": "모두 다시 열기"
+		},
+		"bannerDismiss": "닫힌 탭 알림 닫기"
+	},
 	"suggest": {
 		"bannerTitle": "이 탭들, 경기 같아 보여요",
 		"bannerCopy": {

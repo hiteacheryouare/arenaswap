@@ -1677,6 +1677,30 @@
 		"standby": "（スタンバイ）",
 		"hasGame": "（試合に割り当て済み）"
 	},
+	"restore": {
+		"toast": {
+			"1": "タブ1件を前回の続きから引き継ぎました。",
+			"n": "タブ$1件を前回の続きから引き継ぎました。"
+		},
+		"bannerTitle": {
+			"1": "タブが1件戻っていません",
+			"n": "タブが$1件戻っていません"
+		},
+		"bannerCopyStandby": "Standby Streamは閉じたままです。",
+		"bannerCopyGames": {
+			"1": "今日の試合のタブが1件、閉じたままです。",
+			"n": "今日の試合のタブが$1件、閉じたままです。"
+		},
+		"bannerCopyBoth": {
+			"1": "Standby Streamと試合のタブ1件が閉じたままです。",
+			"n": "Standby Streamと試合のタブ$1件が閉じたままです。"
+		},
+		"bannerAction": {
+			"1": "もう一度開く",
+			"n": "まとめて開き直す"
+		},
+		"bannerDismiss": "閉じたタブのお知らせを閉じる"
+	},
 	"suggest": {
 		"bannerTitle": "これらのタブ、試合っぽいです",
 		"bannerCopy": {

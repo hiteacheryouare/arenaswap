@@ -1677,6 +1677,30 @@
 		"standby": " (standby)",
 		"hasGame": " (has a game)"
 	},
+	"restore": {
+		"toast": {
+			"1": "Picked up 1 tab where you left off.",
+			"n": "Picked up $1 tabs where you left off."
+		},
+		"bannerTitle": {
+			"1": "One Tab Didn't Come Back",
+			"n": "$1 Tabs Didn't Come Back"
+		},
+		"bannerCopyStandby": "Your Standby Stream is still closed.",
+		"bannerCopyGames": {
+			"1": "One of today's game tabs is still closed.",
+			"n": "$1 of today's game tabs are still closed."
+		},
+		"bannerCopyBoth": {
+			"1": "Your Standby Stream and one game tab are still closed.",
+			"n": "Your Standby Stream and $1 game tabs are still closed."
+		},
+		"bannerAction": {
+			"1": "Open it again",
+			"n": "Open them again"
+		},
+		"bannerDismiss": "Dismiss closed tabs"
+	},
 	"suggest": {
 		"bannerTitle": "These Tabs Look Like Games",
 		"bannerCopy": {

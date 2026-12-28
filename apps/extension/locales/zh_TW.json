@@ -1677,6 +1677,30 @@
 		"standby": "（待機）",
 		"hasGame": "（已指派比賽）"
 	},
+	"restore": {
+		"toast": {
+			"1": "已幫你接回上次的 1 個分頁。",
+			"n": "已幫你接回上次的 $1 個分頁。"
+		},
+		"bannerTitle": {
+			"1": "有 1 個分頁沒回來",
+			"n": "有 $1 個分頁沒回來"
+		},
+		"bannerCopyStandby": "你的 Standby Stream 還沒打開。",
+		"bannerCopyGames": {
+			"1": "今天的比賽分頁還有 1 個沒打開。",
+			"n": "今天的比賽分頁還有 $1 個沒打開。"
+		},
+		"bannerCopyBoth": {
+			"1": "你的 Standby Stream 和 1 個比賽分頁還沒打開。",
+			"n": "你的 Standby Stream 和 $1 個比賽分頁還沒打開。"
+		},
+		"bannerAction": {
+			"1": "重新打開",
+			"n": "全部重新打開"
+		},
+		"bannerDismiss": "忽略未打開的分頁"
+	},
 	"suggest": {
 		"bannerTitle": "這些分頁看起來像比賽",
 		"bannerCopy": {
