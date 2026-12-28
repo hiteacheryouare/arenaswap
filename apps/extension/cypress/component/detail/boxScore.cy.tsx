@@ -258,6 +258,30 @@ describe('box score', () => {
 			cy.get('.gd-box-line-table tbody td').first().should('have.css', 'text-align', 'center');
 		});
 
+		it('keeps an unselected team tab readable under the pointer', () => {
+			mount(games.basketball);
+			// Quirk: only a real pointer turns on :hover, so the move goes through CDP in runner coordinates.
+			cy.get('.gd-box-tabs .nav-link').eq(1).scrollIntoView().then(([tab]) => {
+				const view = tab!.ownerDocument.defaultView!;
+				const frame = view.parent.document.querySelector('iframe.aut-iframe')!.getBoundingClientRect();
+				const scale = frame.width / view.innerWidth;
+				const box = tab!.getBoundingClientRect();
+				return Cypress.automation('remote:debugger:protocol', {
+					command: 'Input.dispatchMouseEvent',
+					params: {
+						type: 'mouseMoved',
+						x: frame.x + (box.x + box.width / 2) * scale,
+						y: frame.y + (box.y + box.height / 2) * scale,
+					},
+				});
+			});
+			cy.get('.gd-box-tabs .nav-link').eq(1).should(([tab]: JQuery<HTMLElement>) => {
+				expect(tab!.matches(':hover'), 'the pointer is on the tab').to.equal(true);
+				tab!.getAnimations().forEach(animation => animation.finish());
+				expect(getComputedStyle(tab!).backgroundColor).to.equal('rgba(0, 0, 0, 0)');
+			});
+		});
+
 		it('opens on the away team and switches to the home team', () => {
 			mount(games.basketball);
 			cy.get('.gd-box-tabs .nav-link').should('have.length', 2);
