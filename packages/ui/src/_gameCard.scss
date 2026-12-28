@@ -168,6 +168,14 @@ $crest-plate-share: 75%;
 	.game-card-status-row {
 		gap: 0.25rem;
 		justify-content: space-between;
+
+		// The lopsided grow keeps the title at the right edge while it fits, and centers it once it wraps.
+		> :first-child:not(:only-child) { flex-grow: 9999; }
+
+		> .game-postseason-label:not(:only-child) {
+			flex-grow:  1;
+			text-align: center;
+		}
 	}
 
 	.game-card-league {
