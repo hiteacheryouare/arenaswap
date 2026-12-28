@@ -5,3 +5,4 @@
 - [Popup banner slots](project_popup_banner_slots.md) — 2 optional slots: suggestions → release notes → review → pro tip; errors/status lines outside; no refill after ✕
 - [Setup rulings #278](project_setup_rulings_278.md) — tour layout, Settings league cards, smart Skip/Done, All set crests + confetti, logo rise untouched
 - [Cypress review harness](reference_cypress_review_harness.md) — 2x screenshots of real components via an out-of-repo config; logo redirect, screenshot resets animations
+- [Card breathing room](project_card_breathing_room.md) — built 2026-12-28: 3+ extras → roomy layout, `planCard` picks the top three
