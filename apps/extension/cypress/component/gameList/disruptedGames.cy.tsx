@@ -80,7 +80,7 @@ describe('games that are over for today without an ordinary result', () => {
 				gameBoosts={{}}
 				bettingPrefs={{ bettingEnabled: false }}
 				weatherPrefs={{ temperatureUnit: 'F' }}
-				decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false }}
+				decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false, holidayBowlsEnabled: false }}
 				onSetGameBoost={() => {}}
 				onBack={() => {}}
 			/>,

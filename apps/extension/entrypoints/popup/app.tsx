@@ -755,6 +755,7 @@ export default () => {
 							onToggleHolidayChristmas={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayChristmasEnabled: !currentPrefs.holidayChristmasEnabled }))}
 							onToggleHolidayBunting={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayBuntingEnabled: !currentPrefs.holidayBuntingEnabled }))}
 							onToggleHolidayFireworks={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayFireworksEnabled: !currentPrefs.holidayFireworksEnabled }))}
+							onToggleHolidayBowls={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayBowlsEnabled: !currentPrefs.holidayBowlsEnabled }))}
 							onPostseasonBoostChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, postseasonBoostPoints: val }))}
 							onRivalryBoostChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, rivalryBoostPoints: val }))}
 							rivalries={rivalries}
@@ -853,6 +854,7 @@ export default () => {
 								holidayChristmasEnabled: prefs.holidayChristmasEnabled,
 								holidayBuntingEnabled: prefs.holidayBuntingEnabled,
 								holidayFireworksEnabled: prefs.holidayFireworksEnabled,
+								holidayBowlsEnabled: prefs.holidayBowlsEnabled,
 							}}
 							decorationDate={resolveDecorationDate(new Date(), demoMode ? demoSeason : 'real')}
 							lastUpdatedAt={data?.leagueLastGoodAt[selectedGame.league]}

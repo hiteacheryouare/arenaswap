@@ -9,14 +9,14 @@ import TemperatureUnitToggle from '../temperatureUnitToggle';
 import SelectDropdown from '../selectDropdown';
 import type { setupViewProps } from '../setupView';
 
-interface settingsDisplayPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'leagueLogos' | 'onToggleShowUpcoming' | 'onUpcomingGamesDaysChange' | 'onToggleKeepFinalGames' | 'onToggleBetting' | 'onToggleProTips' | 'onToggleGroupByLeague' | 'onReorderLeague' | 'onResetLeagueOrder' | 'onThemeChange' | 'onToggleTemperatureUnit' | 'onUnlockRomer' | 'onToggleOpenReveal' | 'onToggleHolidayDecorations' | 'onToggleHolidaySnow' | 'onToggleHolidayLights' | 'onToggleHolidayLeaves' | 'onToggleHolidayChristmas' | 'onToggleHolidayBunting' | 'onToggleHolidayFireworks'> {
+interface settingsDisplayPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'leagueLogos' | 'onToggleShowUpcoming' | 'onUpcomingGamesDaysChange' | 'onToggleKeepFinalGames' | 'onToggleBetting' | 'onToggleProTips' | 'onToggleGroupByLeague' | 'onReorderLeague' | 'onResetLeagueOrder' | 'onThemeChange' | 'onToggleTemperatureUnit' | 'onUnlockRomer' | 'onToggleOpenReveal' | 'onToggleHolidayDecorations' | 'onToggleHolidaySnow' | 'onToggleHolidayLights' | 'onToggleHolidayLeaves' | 'onToggleHolidayChristmas' | 'onToggleHolidayBunting' | 'onToggleHolidayFireworks' | 'onToggleHolidayBowls'> {
 }
 
 const settingsDisplayPage = ({
 	prefs, prefsLoaded, leagueLogos, onToggleShowUpcoming, onUpcomingGamesDaysChange, onToggleKeepFinalGames,
 	onToggleBetting, onToggleProTips, onToggleGroupByLeague, onReorderLeague, onResetLeagueOrder, onThemeChange,
 	onToggleTemperatureUnit, onUnlockRomer, onToggleOpenReveal, onToggleHolidayDecorations, onToggleHolidaySnow, onToggleHolidayLights,
-	onToggleHolidayLeaves, onToggleHolidayChristmas, onToggleHolidayBunting, onToggleHolidayFireworks,
+	onToggleHolidayLeaves, onToggleHolidayChristmas, onToggleHolidayBunting, onToggleHolidayFireworks, onToggleHolidayBowls,
 }: settingsDisplayPageProps) => (
 	<>
 		<div className='fw-bold popup-section-label'><i className='bi bi-list-ul' />{i18n.t('setup.gameListSection')}</div>
@@ -164,6 +164,11 @@ const settingsDisplayPage = ({
 				<div className='d-flex justify-content-between align-items-center mt-3'>
 					<label className='fg-secondary setting-toggle-label' htmlFor='holidayFireworksToggle'>{i18n.t('setup.holidayFireworks')}</label>
 					<ToggleSwitch id='holidayFireworksToggle' checked={prefs.holidayFireworksEnabled} onChange={onToggleHolidayFireworks} disabled={!prefsLoaded} />
+				</div>
+
+				<div className='d-flex justify-content-between align-items-center mt-3'>
+					<label className='fg-secondary setting-toggle-label' htmlFor='holidayBowlsToggle'>{i18n.t('setup.holidayBowls')}</label>
+					<ToggleSwitch id='holidayBowlsToggle' checked={prefs.holidayBowlsEnabled} onChange={onToggleHolidayBowls} disabled={!prefsLoaded} />
 				</div>
 			</div>
 		)}

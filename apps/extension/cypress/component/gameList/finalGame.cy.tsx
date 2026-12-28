@@ -121,7 +121,7 @@ const mountDetail = (game: Game, over: {
 			gameBoosts={{}}
 			bettingPrefs={{ bettingEnabled: false }}
 			weatherPrefs={{ temperatureUnit: 'F' }}
-			decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false }}
+			decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false, holidayBowlsEnabled: false }}
 			onSetGameBoost={() => {}}
 			onBack={() => {}}
 		/>,
@@ -164,6 +164,7 @@ const listPrefs: UserPreferences = {
 	holidayChristmasEnabled: false,
 	holidayBuntingEnabled: false,
 	holidayFireworksEnabled: false,
+	holidayBowlsEnabled: false,
 	postseasonBoostPoints: 0,
 	rivalryBoostPoints: 0,
 	upcomingGamesDays: 14,

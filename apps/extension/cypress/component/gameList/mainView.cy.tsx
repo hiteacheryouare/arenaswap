@@ -40,6 +40,7 @@ const defaultPrefs: UserPreferences = {
 	holidayChristmasEnabled: true,
 	holidayBuntingEnabled: true,
 	holidayFireworksEnabled: true,
+	holidayBowlsEnabled: true,
 	postseasonBoostPoints: 0,
 	rivalryBoostPoints: 0,
 	upcomingGamesDays: 14,

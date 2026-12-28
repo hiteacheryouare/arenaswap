@@ -103,6 +103,7 @@ export interface setupViewProps {
 	onToggleHolidayChristmas: () => void;
 	onToggleHolidayBunting: () => void;
 	onToggleHolidayFireworks: () => void;
+	onToggleHolidayBowls: () => void;
 	onPostseasonBoostChange: (val: number) => void;
 	onRivalryBoostChange: (val: number) => void;
 	rivalries: StoredRivalries;
@@ -154,7 +155,7 @@ const setupView = ({
 	onMultiviewGamesChange, onMultiviewMaxBoxesChange, onToggleBetting, onToggleTemperatureUnit, onUnlockRomer, onToggleOpenReveal,
 	onPostseasonBoostChange, onRivalryBoostChange, rivalries, onRivalriesChange,
 	onToggleHolidayDecorations, onToggleHolidaySnow, onToggleHolidayLights, onToggleHolidayLeaves,
-	onToggleHolidayChristmas, onToggleHolidayBunting, onToggleHolidayFireworks,
+	onToggleHolidayChristmas, onToggleHolidayBunting, onToggleHolidayFireworks, onToggleHolidayBowls,
 	onToggleSignal, onToggleModeSignal, onScoringModeChange, onLeagueModeChange, onFantasyBlendChange, onFantasyRuleChange,
 	onFantasyRulesReset, fantasyRoster, onFantasyRosterChange, profiles, profilesBusy, profileActions, onLeaveReview,
 	watchedTeams: watched = nothingWatched, onPassTeams: passTeams = ignorePass,
@@ -403,6 +404,7 @@ const setupView = ({
 				onToggleHolidayChristmas={onToggleHolidayChristmas}
 				onToggleHolidayBunting={onToggleHolidayBunting}
 				onToggleHolidayFireworks={onToggleHolidayFireworks}
+				onToggleHolidayBowls={onToggleHolidayBowls}
 			/>
 		),
 		standby: () => (

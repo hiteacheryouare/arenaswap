@@ -138,6 +138,7 @@ export const createDefaultUserPreferences = (locale?: string): UserPreferences =
 	holidayChristmasEnabled: true,
 	holidayBuntingEnabled: true,
 	holidayFireworksEnabled: true,
+	holidayBowlsEnabled: true,
 	postseasonBoostPoints: defaultPostseasonBoostPoints,
 	rivalryBoostPoints: defaultRivalryBoostPoints,
 	upcomingGamesDays: defaultUpcomingGamesDays,
@@ -255,6 +256,7 @@ export const normalizeUserPreferences = (storedPrefs: unknown, locale?: string):
 		holidayChristmasEnabled: typeof candidate.holidayChristmasEnabled === 'boolean' ? candidate.holidayChristmasEnabled : defaults.holidayChristmasEnabled,
 		holidayBuntingEnabled: typeof candidate.holidayBuntingEnabled === 'boolean' ? candidate.holidayBuntingEnabled : defaults.holidayBuntingEnabled,
 		holidayFireworksEnabled: typeof candidate.holidayFireworksEnabled === 'boolean' ? candidate.holidayFireworksEnabled : defaults.holidayFireworksEnabled,
+		holidayBowlsEnabled: typeof candidate.holidayBowlsEnabled === 'boolean' ? candidate.holidayBowlsEnabled : defaults.holidayBowlsEnabled,
 		postseasonBoostPoints: normalizeBoostPreference(candidate.postseasonBoostPoints, defaults.postseasonBoostPoints),
 		rivalryBoostPoints: normalizeBoostPreference(candidate.rivalryBoostPoints, defaults.rivalryBoostPoints),
 		upcomingGamesDays: typeof candidate.upcomingGamesDays === 'number' && Number.isFinite(candidate.upcomingGamesDays)

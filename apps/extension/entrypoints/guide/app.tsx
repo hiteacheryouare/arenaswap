@@ -333,6 +333,7 @@ const App = () => {
 							holidayChristmasEnabled: prefs.holidayChristmasEnabled,
 							holidayBuntingEnabled: prefs.holidayBuntingEnabled,
 							holidayFireworksEnabled: prefs.holidayFireworksEnabled,
+							holidayBowlsEnabled: prefs.holidayBowlsEnabled,
 						}}
 						decorationDate={resolveDecorationDate(new Date(now), 'real')}
 						lastUpdatedAt={live?.leagueLastGoodAt[selectedGame.league]}

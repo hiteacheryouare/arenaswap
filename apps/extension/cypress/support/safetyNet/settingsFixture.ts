@@ -95,6 +95,7 @@ export const settingsProps = {
 	onToggleHolidayChristmas: noop,
 	onToggleHolidayBunting: noop,
 	onToggleHolidayFireworks: noop,
+	onToggleHolidayBowls: noop,
 	onPostseasonBoostChange: noop,
 	onRivalryBoostChange: noop,
 	rivalries: createEmptyRivalries(),

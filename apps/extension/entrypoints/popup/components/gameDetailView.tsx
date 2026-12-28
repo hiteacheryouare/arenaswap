@@ -16,10 +16,12 @@ import { hasBoxScoreContent } from './boxScoreColumns';
 import GameDetailChart from './gameDetailChart';
 import GameBoostInput from './gameBoostInput';
 import GameInfoPanel from './gameInfoPanel';
+import HolidayBeads from './holiday/holidayBeads';
 import HolidayBunting from './holiday/holidayBunting';
 import HolidayDrift from './holiday/holidayDrift';
 import HolidayFall from './holiday/holidayFall';
 import HolidayFireworks, { type fireworkVolley } from './holiday/holidayFireworks';
+import HolidayPapelPicado from './holiday/holidayPapelPicado';
 import HolidayLights, { type lightsScoreCue } from './holiday/holidayLights';
 import { lightsScoreEvent, resolveLightsMood, winnerOf } from '../../../utils/holidayLightsMood';
 import HolidayStockings from '@arenaswap/ui/src/components/holidayStockings';
@@ -167,7 +169,7 @@ const gameDetailView = ({
 	const [lightsScore, setLightsScore] = useState<lightsScoreCue | null>(null);
 	const heroClassName = [
 		decorations.fireworks && 'holiday-fireworks-stage',
-		(decorations.christmas || decorations.bunting) && 'holiday-hang-from',
+		(decorations.christmas || decorations.bunting || decorations.beads) && 'holiday-hang-from',
 	].filter(Boolean).join(' ') || undefined;
 
 	useEffect(() => {
@@ -400,6 +402,8 @@ const gameDetailView = ({
 				/>
 			)}
 
+			{decorations.papelPicado && <HolidayPapelPicado />}
+
 			<div ref={heroRef} className={heroClassName}>
 				{showsPoster ? (
 					<DetailPosterHero
@@ -439,6 +443,7 @@ const gameDetailView = ({
 			</div>
 			{decorations.christmas && <HolidayStockings game={game} awayColor={awayAccent} homeColor={homeAccent} posterDivider={showsPoster ? i18n.t('gameCard.vs') : undefined} />}
 			{decorations.bunting && <HolidayBunting />}
+			{decorations.beads && <HolidayBeads />}
 
 			{tabbed && <DetailTabs tabs={tabs} tabId={tabId} paneId={paneId} />}
 			{/* Quirk: Bootstrap reads the `fade` class to decide whether to wait on a transition before

@@ -613,6 +613,41 @@ $reveal-stage-bleed: 1px;
 		fill: #ffffff;
 	}
 
+	.holiday-papel-picado {
+		display: block;
+		width: calc(100% + var(--gd-inset) * 2);
+		margin: -1px calc(var(--gd-inset) * -1) 3px;
+		pointer-events: none;
+	}
+
+	.holiday-papel-picado-cord {
+		fill: none;
+		stroke: #b9ab8c;
+		stroke-width: 1.2;
+	}
+
+	.holiday-beads {
+		display: block;
+		width: 100%;
+		margin: -2px 0 0.45rem;
+		overflow: visible;
+		pointer-events: none;
+	}
+
+	.holiday-beads-purple { fill: #7b2d9b; }
+	.holiday-beads-purple-shine { fill: #c58be0; }
+	.holiday-beads-gold { fill: #dba520; }
+	.holiday-beads-gold-shine { fill: #ffe9a0; }
+	.holiday-beads-green { fill: #1e9150; }
+	.holiday-beads-green-shine { fill: #7ed9a2; }
+	.holiday-doubloon-rim { fill: #b9851a; }
+	.holiday-doubloon { fill: #e9bb3c; }
+
+	.holiday-doubloon-laces {
+		stroke: #ffe9a0;
+		stroke-width: 0.7;
+	}
+
 	.holiday-fireworks-stage {
 		position: relative;
 	}

@@ -1,6 +1,7 @@
 import type { Game } from '@arenaswap/core/types';
 import {
 	accumulationDepth,
+	bowlGameOf,
 	hasBunting,
 	hasFireworks,
 	isChristmasGame,
@@ -9,6 +10,7 @@ import {
 	isSnowing,
 	isHomeOpenerSeries,
 	isThanksgivingWeek,
+	noDecorations,
 	inningProgress,
 	periodProgress,
 	resolveDecorationDate,
@@ -25,6 +27,7 @@ const allOn = {
 	holidayChristmasEnabled: true,
 	holidayBuntingEnabled: true,
 	holidayFireworksEnabled: true,
+	holidayBowlsEnabled: true,
 };
 
 const football = (over: Partial<Game> = {}): Game => ({
@@ -150,7 +153,7 @@ describe('resolveDecorations', () => {
 
 	test('the parent switch turns off all three', () => {
 		expect(resolveDecorations(snowy, december, { ...allOn, holidayDecorationsEnabled: false }))
-			.toEqual({ lights: false, christmas: false, bunting: false, fireworks: false, falling: null, depth: 0 });
+			.toEqual(noDecorations);
 	});
 
 	test('lights hang all December regardless of the weather or the sport', () => {
@@ -196,7 +199,7 @@ describe('demo season', () => {
 	test('borrowed dates decorate the same snowy game: lights in December, leaves at Thanksgiving', () => {
 		const snowy = football({ period: 4, clockSeconds: 0, weather: { temperatureF: 26, conditionLabel: 'Snow' } });
 		const december = resolveDecorationDate(september, 'december');
-		expect(resolveDecorations(snowy, december, allOn)).toEqual({ lights: true, christmas: false, bunting: false, fireworks: false, falling: 'snow', depth: 1 });
+		expect(resolveDecorations(snowy, december, allOn)).toEqual({ ...noDecorations, lights: true, falling: 'snow', depth: 1 });
 		const thanksgiving = resolveDecorationDate(september, 'thanksgiving');
 		expect(resolveDecorations(snowy, thanksgiving, allOn).falling).toBe('leaves');
 		expect(resolveDecorations(snowy, thanksgiving, allOn).lights).toBe(false);
@@ -403,5 +406,45 @@ describe('fireworks', () => {
 		expect(hasFireworks(mlbGame(), resolveDecorationDate(new Date(2026, 0, 9), 'julyFourth'))).toBe(true);
 		expect(isChristmasGame(football(), resolveDecorationDate(new Date(2026, 0, 9), 'christmas'))).toBe(true);
 		expect(isChristmasGame(football({ league: 'epl', sportType: 'soccer' }), resolveDecorationDate(new Date(2026, 0, 9), 'boxingDay'))).toBe(true);
+	});
+});
+
+describe('bowl games', () => {
+	const newYearsDay = new Date(2027, 0, 1, 17);
+	const bowl = (postseasonLabel: string, over: Partial<Game> = {}) => football({ league: 'ncaaf', isPostseason: true, postseasonLabel, ...over });
+
+	test('are read from the round name whoever the sponsor is', () => {
+		expect(bowlGameOf(bowl('Quarterfinal · Rose Bowl Game Pres. by Prudential'))).toBe('rose');
+		expect(bowlGameOf(bowl('Quarterfinal · Chick-fil-A Peach Bowl'))).toBe('peach');
+		expect(bowlGameOf(bowl('Quarterfinal · Goodyear Cotton Bowl Classic'))).toBe('cotton');
+		expect(bowlGameOf(bowl('Quarterfinal · Vrbo Fiesta Bowl'))).toBe('fiesta');
+		expect(bowlGameOf(bowl('Semifinal · Capital One Orange Bowl'))).toBe('orange');
+		expect(bowlGameOf(bowl('Semifinal · Allstate Sugar Bowl'))).toBe('sugar');
+	});
+
+	test('leave every other game alone', () => {
+		expect(bowlGameOf(bowl('Pop-Tarts Bowl'))).toBeNull();
+		expect(bowlGameOf(bowl('National Championship'))).toBeNull();
+		expect(bowlGameOf(bowl('Rose Bowl', { isPostseason: false }))).toBeNull();
+		expect(bowlGameOf(bowl('Super Bowl LXI', { league: 'nfl' }))).toBeNull();
+		expect(bowlGameOf(football({ league: 'ncaaf', isPostseason: true }))).toBeNull();
+	});
+
+	test('drop their own thing, ahead of any snow, and pile it up as the game goes on', () => {
+		const falling = (label: string) => resolveDecorations(bowl(label, { weather: { temperatureF: 24, conditionLabel: 'Snow' } }), newYearsDay, allOn).falling;
+		expect(['Rose Bowl', 'Peach Bowl', 'Cotton Bowl', 'Orange Bowl'].map(falling)).toEqual(['roses', 'peaches', 'cotton', 'oranges']);
+		expect(resolveDecorations(bowl('Rose Bowl', { status: 'post' }), newYearsDay, allOn).depth).toBe(1);
+	});
+
+	test('hang papel picado in place of the December lights, and beads at the Sugar Bowl', () => {
+		const fiesta = resolveDecorations(bowl('Fiesta Bowl'), new Date(2026, 11, 30, 19), allOn);
+		expect(fiesta).toMatchObject({ papelPicado: true, lights: false, beads: false, falling: null });
+		expect(resolveDecorations(bowl('Sugar Bowl'), newYearsDay, allOn)).toMatchObject({ papelPicado: false, beads: true, falling: null });
+	});
+
+	test('have their own switch, which gives the lights back', () => {
+		const off = resolveDecorations(bowl('Fiesta Bowl'), new Date(2026, 11, 30, 19), { ...allOn, holidayBowlsEnabled: false });
+		expect(off).toMatchObject({ papelPicado: false, lights: true });
+		expect(resolveDecorations(bowl('Rose Bowl'), newYearsDay, { ...allOn, holidayBowlsEnabled: false }).falling).toBeNull();
 	});
 });

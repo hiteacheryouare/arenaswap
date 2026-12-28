@@ -283,6 +283,7 @@ export interface UserPreferences {
 	holidayChristmasEnabled: boolean;
 	holidayBuntingEnabled: boolean;
 	holidayFireworksEnabled: boolean;
+	holidayBowlsEnabled: boolean;
 	postseasonBoostPoints: number;
 	rivalryBoostPoints: number;
 	upcomingGamesDays: number;
