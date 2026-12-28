@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Busy game cards get room to breathe — 2026-12-28
+
+A card with three or more extras (timeouts, network, odds, weather, venue) now spaces them out, moves the star beside the name and puts PowerScore in the tab picker's plate; past three, `planCard` in `packages/ui` keeps the most important three, and the rest stay on game detail. Timeouts matter most from the final period on, the network drops once a tab is assigned, and the stale note takes a spot without counting toward the three, so the layout never jumps mid-game. Team Leaders also puts stats under the full player name, long round names wrap inside the card, and dark crests show up in the dark odds table.
+
 ## Since you left lists what you missed when ArenaSwap switches you back — 2026-12-28
 
 A new Switching setting, off by default. When a switch lands on a game you left, the notification and the top of that game's Overview tab list up to three scoring plays since you left, swings first, then "+N more". Basketball gets a tally with its lead changes or a named run, and a league with no play list gets the score change. "Since you left" is anything past the score at the moment you left, never a time window, so the 5–20 minute `scoreHistory` plays no part, and the play list comes from the summary the worker already fetches for win probability (#325).
