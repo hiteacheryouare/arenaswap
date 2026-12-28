@@ -446,9 +446,8 @@ const gameDetailView = ({
 			{decorations.beads && <HolidayBeads />}
 
 			{tabbed && <DetailTabs tabs={tabs} tabId={tabId} paneId={paneId} />}
-			{/* Quirk: Bootstrap reads the `fade` class to decide whether to wait on a transition before
-			    revealing the pane, so dropping it is what makes the swap synchronous — `show` is inert
-			    without it and is left on to match what the plugin adds to every pane it activates.
+			{/* Quirk: Bootstrap 6 fades a pane in from nothing unless it is `tab-pane-instant`, which shows
+			    as a blank frame because the outgoing pane is already gone.
 			    Untabbed, the pane drops its classes: a pane Bootstrap had deactivated would otherwise stay
 			    hidden, since React leaves a className alone that did not change between renders. */}
 			<div className='tab-content'>
@@ -456,7 +455,7 @@ const gameDetailView = ({
 					<div
 						key={tab.id}
 						id={paneId(tab.id)}
-						className={tabbed ? `tab-pane${index === 0 ? ' show active' : ''}` : undefined}
+						className={tabbed ? `tab-pane tab-pane-instant${index === 0 ? ' show active' : ''}` : undefined}
 						role={tabbed ? 'tabpanel' : undefined}
 						aria-labelledby={tabbed ? tabId(tab.id) : undefined}
 						tabIndex={tabbed ? 0 : undefined}

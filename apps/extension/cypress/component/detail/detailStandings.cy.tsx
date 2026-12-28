@@ -128,6 +128,17 @@ describe('detail screen tab strip', () => {
 		cy.get('.tab-pane.active .gd-box').should('exist');
 	});
 
+	it('draws the picked pane at full strength from its first frame', () => {
+		mount(football);
+		// Quirk: One synchronous read, because a retried assertion would outlast the fade it is catching.
+		cy.get(`#gd-tab-${football.id}-standings`).then($tab => {
+			$tab[0]!.click();
+			const pane = $tab[0]!.ownerDocument.getElementById(`gd-pane-${football.id}-standings`)!;
+			expect(getComputedStyle(pane).display).to.equal('block');
+			expect(getComputedStyle(pane).opacity).to.equal('1');
+		});
+	});
+
 	it('keeps the reader on the tab they chose when the game goes final', () => {
 		mount(football).then(({ rerender }) => {
 			cy.get(`#gd-tab-${football.id}-box`).click();

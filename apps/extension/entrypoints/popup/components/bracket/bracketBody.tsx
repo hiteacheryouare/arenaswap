@@ -194,7 +194,7 @@ const bracketBody = ({ bracket, focusGameId, games, favoriteTeamIds, league, spo
 					<div
 						key={candidate.id}
 						id={paneId(candidate.id)}
-						className={`tab-pane${index === opening.section ? ' show active' : ''}`}
+						className={`tab-pane tab-pane-instant${index === opening.section ? ' show active' : ''}`}
 						role='tabpanel'
 						aria-labelledby={tabId(candidate.id)}
 					>
