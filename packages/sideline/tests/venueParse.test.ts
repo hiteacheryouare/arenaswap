@@ -46,6 +46,25 @@ describe('parseVenueDetails', () => {
 		});
 	});
 
+	it('swaps the Allegiant Stadium photos back, which are filed backwards', () => {
+		const allegiant = {
+			gameInfo: {
+				venue: {
+					id: '6501',
+					grass: true,
+					images: [
+						{ href: 'https://a.espncdn.com/i/venues/nfl/day/6501.jpg', rel: ['full', 'day'] },
+						{ href: 'https://a.espncdn.com/i/venues/nfl/day/interior/6501.jpg', rel: ['full', 'day', 'interior'] },
+					],
+				},
+			},
+		};
+		expect(parseVenueDetails(allegiant, 'football')?.photos).toEqual({
+			main: 'https://a.espncdn.com/combiner/i?img=/i/venues/nfl/day/interior/6501.jpg&w=640',
+			interior: 'https://a.espncdn.com/combiner/i?img=/i/venues/nfl/day/6501.jpg&w=640',
+		});
+	});
+
 	it('names the surface for football only', () => {
 		expect(parseVenueDetails(arena, 'basketball')).toEqual({
 			photos: { main: 'https://a.espncdn.com/combiner/i?img=/i/venues/nba/day/1949.jpg&w=640' },
