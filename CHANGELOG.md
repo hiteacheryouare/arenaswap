@@ -7,6 +7,42 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The six big bowl games dress up — 2026-12-27
+
+On game detail, long-stemmed roses, peaches, cotton bolls and oranges fall and pile up at their bowls, papel picado hangs over the Fiesta Bowl, and Mardi Gras beads hang under the Sugar Bowl. The bowl is read from `postseasonLabel`, so it follows whatever round the bowl hosts that year. Papel picado takes the December lights' place for that game, and one Bowl games switch covers all six.
+
+## Rivalries are Rivalry Games, and your favorite is your side — 2026-12-27
+
+The matchup list is now called Rivalry Games, so it no longer reads like the Rivals team list, and the Rivals tab says what rivals do. A rivalry game with exactly one of your favorites in it now roots for that team without a pick, which also makes the opponent a rival in Blowouts. Picking Neither saves `none` in the side slot so it can override the favorite.
+
+## Guide bars keep their background behind long network names — 2026-12-27
+
+A game whose text ran wider than its bar, most often "NBA League Pass", was mistaken for one scrolled under the league column and lost its background. Bars keep their true length, so the network name truncates first and then the team logos drop.
+
+## Allegiant Stadium's inside is inside again — 2026-12-27
+
+The data feed files the NFL's two Allegiant Stadium photos backwards, so `venueParse.ts` now swaps them. Kyle Field, Jordan-Hare and Galaxy Stadium send one picture twice, and join SoFi in showing a single photo with no toggle.
+
+## The box score's team tabs stay readable on hover — 2026-12-27
+
+Hovering the unselected team filled it with the dark theme's surface colour behind dark text. Bootstrap 6 added a hover fill to nav links, so `.nav-tabs` now sets it to transparent and hover is the border alone, as before.
+
+## Switching detail tabs no longer flashes — 2026-12-27
+
+Game detail and bracket tabs showed one blank frame and then faded in, because Bootstrap 6.0.0-alpha.2 animates every pane unless it carries `tab-pane-instant`. Both now carry it.
+
+## Long round names center when they wrap — 2026-12-27
+
+A bowl or round name too long to share a card's top row used to drop to its own line against the left edge, and is now centered there. A name that fits still sits on the right.
+
+## Ticket links ask before leaving ArenaSwap — 2026-12-27
+
+The Tickets row in game detail now opens a dialog every time, naming the seller by the link's hostname and saying that it sets the prices and handles the order, that any price we show is an estimate, and that ArenaSwap isn't affiliated with the seller and earns no commission. The commission line holds only while `parseTickets` strips every referral parameter, so check that line again if the feed adds a new referral tag.
+
+## Tabs keep their games through a browser restart — 2026-12-27
+
+The worker now mirrors every managed tab's address into `storage.local` (`tabMemory`), and when it wakes to a wiped `storage.session` (a restart, update or reload) it hands restored tabs their games, the Standby Stream, Multiview and its mute bookkeeping back, rolls a TV channel tab on to what the channel shows now, drops games that ended, and offers to reopen whatever didn't come back. Firefox only starts the event page at browser startup when it has a `runtime.onStartup` listener, so the worker now registers an empty one.
+
 ## The ad films are gone — 2026-12-27
 
 `apps/film` was an experiment and is removed, along with the `npm run film*` scripts, the extension's `build:film` task and its turbo and Lattice wiring. `@arenaswap/powerscore-tools` loses its `./recording` export, which only the films imported. Renders and soundtracks left in an old `apps/film` or `scripts/film` folder are no longer gitignored, so delete them by hand.
