@@ -49,6 +49,7 @@ export const settingsEntries: readonly settingsEntry[] = [
 	{ group: 'switching', labelKey: 'streamDelay.label', keywordsKey: 'setup.keywordsStreamDelay', controlId: 'stream-delay-range' },
 	{ group: 'switching', labelKey: 'contentAwareSwitching.label', keywordsKey: 'setup.keywordsContentAwareSwitching', controlId: 'contentAwareSwitchingToggle' },
 	{ group: 'switching', labelKey: 'setup.switchNotifications', keywordsKey: 'setup.keywordsNotifications', controlId: 'notificationsToggle' },
+	{ group: 'switching', labelKey: 'sinceYouLeft.label', keywordsKey: 'setup.keywordsSinceYouLeft', controlId: 'sinceYouLeftToggle' },
 	{ group: 'switching', labelKey: 'setup.finishedTabAction', keywordsKey: 'setup.keywordsFinishedTab', controlId: 'finishedTabSelect' },
 	{ group: 'switching', labelKey: 'setup.bossDecoy', keywordsKey: 'setup.keywordsBossDecoy', controlId: 'bossDecoyInput' },
 	{ group: 'switching', labelKey: 'setup.demoMode', keywordsKey: 'setup.keywordsDemo', controlId: 'demoToggle' },

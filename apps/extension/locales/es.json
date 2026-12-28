@@ -506,7 +506,8 @@
 		"keywordsSituation": "fantasy, zona roja, al bate, en el hielo, senal",
 		"keywordsProduction": "fantasy, puntos, estadisticas, senal",
 		"keywordsExposure": "fantasy, jugadores, plantilla, cuantos, senal",
-		"fantasyBlendExplainer": "Tus jugadores solo pueden subir un partido, nunca hundirlo."
+		"fantasyBlendExplainer": "Tus jugadores solo pueden subir un partido, nunca hundirlo.",
+		"keywordsSinceYouLeft": "ponerte al dia, te perdiste, resumen, quien anoto, anotaciones, mientras no estabas, goles, touchdowns, carreras"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -717,7 +718,8 @@
 		"venuePhotoOutside": "Fuera",
 		"infoSurface": "Superficie",
 		"surfaceGrass": "Césped natural",
-		"surfaceTurf": "Césped artificial"
+		"surfaceTurf": "Césped artificial",
+		"sinceYouLeftTitle": "Mientras no estabas"
 	},
 	"bracket": {
 		"open": "Abrir la llave",
@@ -1667,7 +1669,9 @@
 			"rain": "Retraso por lluvia.",
 			"weather": "Retraso por clima.",
 			"other": "Juego detenido."
-		}
+		},
+		"sinceYouLeft": "Mientras no estabas: {plays}.",
+		"withCatchUp": "{catchUp}\n{message}"
 	},
 	"tabAssign": {
 		"placeholder": "Asigna una pestaña",
@@ -1827,6 +1831,45 @@
 	"contentAwareSwitching": {
 		"label": "Cambio en pausas del juego",
 		"explainer": "Retiene un cambio hasta que el juego que estás viendo llegue a una pausa, como el final de un turno al bate, un silbatazo o el final de una jugada. Mientras espera, podrías perderte un momento clave del juego al que vas a cambiar. El Retraso de transmisión sigue contando después de la pausa."
+	},
+	"sinceYouLeft": {
+		"label": "Mientras no estabas",
+		"explainer": "Cuando ArenaSwap te regresa a un partido que estabas viendo, mira lo que se anotó mientras no estabas. Aparece en los detalles del partido, aun con las notificaciones desactivadas, y en la notificación de cambio si están activadas."
+	},
+	"catchUp": {
+		"touchdown": "TD de {team}",
+		"pickSix": "Pick six de {team}",
+		"fieldGoal": "Gol de campo de {team}",
+		"safety": "Safety de {team}",
+		"conversion": "Regreso de 2 puntos de {team}",
+		"goal": "Gol de {team}",
+		"goalBy": "Gol de {team}, {scorer}",
+		"ownGoalBy": "Gol de {team}, {scorer} (p.p.)",
+		"penaltyBy": "Gol de {team}, {scorer} (p)",
+		"runs": {
+			"1": "1 carrera de {team}",
+			"n": "$1 carreras de {team}"
+		},
+		"homeRun": {
+			"1": "Jonrón solitario de {team}",
+			"n": "Jonrón de $1 carreras de {team}"
+		},
+		"inningTop": "Alta {inning}",
+		"inningBottom": "Baja {inning}",
+		"periodClock": "{period} {clock}",
+		"playAt": "{play}, {when}",
+		"tally": "{team} {high}–{low}",
+		"tallyEven": "{first} y {second}, {points} cada uno",
+		"withDetail": "{tally} · {detail}",
+		"leadChanges": {
+			"1": "1 cambio de ventaja",
+			"n": "$1 cambios de ventaja"
+		},
+		"run": "{team} con una racha de {points}–0",
+		"more": {
+			"1": "+1 más",
+			"n": "+$1 más"
+		}
 	},
 	"sensitivity": {
 		"label": "Sensibilidad de cambio",

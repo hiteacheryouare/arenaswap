@@ -141,6 +141,7 @@ const listPrefs: UserPreferences = {
 	finishedTabAction: 'keep' as const,
 	proTipsEnabled: false,
 	notificationsEnabled: false,
+	sinceYouLeft: false,
 	bossDecoyUrl: '',
 	favoriteTeamBonusPoints: 0,
 	rivalTeamIds: [],

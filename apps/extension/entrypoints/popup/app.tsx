@@ -734,6 +734,7 @@ export default () => {
 							onUpcomingGamesDaysChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, upcomingGamesDays: val }))}
 							onToggleProTips={() => persistPrefs(currentPrefs => ({ ...currentPrefs, proTipsEnabled: !currentPrefs.proTipsEnabled }))}
 							onToggleNotifications={() => persistPrefs(currentPrefs => ({ ...currentPrefs, notificationsEnabled: !currentPrefs.notificationsEnabled }))}
+							onToggleSinceYouLeft={() => persistPrefs(currentPrefs => ({ ...currentPrefs, sinceYouLeft: !currentPrefs.sinceYouLeft }))}
 							bossShortcut={bossShortcut}
 							onBossDecoyChange={url => persistPrefs(currentPrefs => ({ ...currentPrefs, bossDecoyUrl: url }))}
 							onToggleDemo={() => {
@@ -888,6 +889,7 @@ export default () => {
 							onBack={closeGameDetail}
 							onOpenBracket={selectedHasBracket ? () => openBracket(selectedGame) : undefined}
 							theme={theme}
+							catchUp={data?.catchUp}
 						/>
 					)}
 					{view === 'bracket' && bracketOrigin && (

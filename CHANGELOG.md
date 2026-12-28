@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Since you left lists what you missed when ArenaSwap switches you back — 2026-12-28
+
+A new Switching setting, off by default. When a switch lands on a game you left, the notification and the top of that game's Overview tab list up to three scoring plays since you left, swings first, then "+N more". Basketball gets a tally with its lead changes or a named run, and a league with no play list gets the score change. "Since you left" is anything past the score at the moment you left, never a time window, so the 5–20 minute `scoreHistory` plays no part, and the play list comes from the summary the worker already fetches for win probability (#325).
+
 ## Switch delay is Stream delay, and scores wait for your stream too — 2026-12-28
 
 At N seconds, the popup, the Guide, the score flash and switch notifications show each game as it stood N seconds ago, with clock, status, PowerScore and charts included, from per-poll frames that `createStreamDelay` keeps for up to 3 minutes. The stored key is still `switchDelaySeconds`, so no one's setting resets, and the slider gains 5, 10 and 20 s steps that Switch cooldown doesn't share. Play-by-play, box score and the win probability chart come from the summary fetch and stay live (#324).

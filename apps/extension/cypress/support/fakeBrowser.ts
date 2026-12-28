@@ -41,6 +41,7 @@ const emptyState = (): BackgroundState => ({
 	stuckSince: {},
 	heldSwitch: null,
 	missingTabs: [],
+	catchUp: null,
 });
 
 // Quirk: browser.storage.*.get takes either null (everything) or a defaults object, and resolves the
@@ -124,6 +125,10 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 
 			case 'DISMISS_MISSING_TABS':
 				background.pushScores({ missingTabs: [] });
+				return undefined;
+
+			case 'CATCH_UP_SEEN':
+				if (background.state.catchUp?.gameId === message.gameId) background.pushScores({ catchUp: null });
 				return undefined;
 
 			case 'GET_GUIDE_SLATE':

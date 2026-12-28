@@ -506,7 +506,8 @@
 		"keywordsSituation": "fantasy, red zone, zona vermelha, rebatida, no gelo, sinal",
 		"keywordsProduction": "fantasy, pontos, estatisticas, sinal",
 		"keywordsExposure": "fantasy, jogadores, elenco, quantos, sinal",
-		"fantasyBlendExplainer": "Seus jogadores só podem elevar um jogo, nunca afundá-lo."
+		"fantasyBlendExplainer": "Seus jogadores só podem elevar um jogo, nunca afundá-lo.",
+		"keywordsSinceYouLeft": "se atualizar, perdi, resumo, quem marcou, lances de pontuacao, enquanto voce estava fora, gols, touchdowns, corridas"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -717,7 +718,8 @@
 		"venuePhotoOutside": "Fora",
 		"infoSurface": "Piso",
 		"surfaceGrass": "Grama",
-		"surfaceTurf": "Sintético"
+		"surfaceTurf": "Sintético",
+		"sinceYouLeftTitle": "Enquanto você estava fora"
 	},
 	"bracket": {
 		"open": "Abrir a chave",
@@ -1667,7 +1669,9 @@
 			"rain": "Atraso por chuva.",
 			"weather": "Atraso por clima.",
 			"other": "Jogo parado."
-		}
+		},
+		"sinceYouLeft": "Enquanto você estava fora: {plays}.",
+		"withCatchUp": "{catchUp}\n{message}"
 	},
 	"tabAssign": {
 		"placeholder": "Atribuir uma aba",
@@ -1827,6 +1831,45 @@
 	"contentAwareSwitching": {
 		"label": "Troca nas pausas",
 		"explainer": "Segura uma troca até o jogo que você está assistindo chegar a uma pausa, como o fim de um turno ao bastão, um apito ou o fim de uma jogada. Enquanto espera, você pode perder um momento importante do jogo para o qual vai trocar. A opção Atraso do stream continua contando depois da pausa."
+	},
+	"sinceYouLeft": {
+		"label": "Enquanto você estava fora",
+		"explainer": "Quando o ArenaSwap te leva de volta a um jogo que você estava vendo, veja o que foi marcado enquanto você estava fora. Aparece nos detalhes do jogo, mesmo com as notificações desativadas, e na notificação de troca quando elas estão ativadas."
+	},
+	"catchUp": {
+		"touchdown": "TD {team}",
+		"pickSix": "Pick six {team}",
+		"fieldGoal": "Field goal {team}",
+		"safety": "Safety {team}",
+		"conversion": "Retorno de 2 pontos {team}",
+		"goal": "Gol {team}",
+		"goalBy": "Gol {team}, {scorer}",
+		"ownGoalBy": "Gol {team}, {scorer} (g.c.)",
+		"penaltyBy": "Gol {team}, {scorer} (p)",
+		"runs": {
+			"1": "1 corrida {team}",
+			"n": "$1 corridas {team}"
+		},
+		"homeRun": {
+			"1": "Home run solo {team}",
+			"n": "Home run de $1 corridas {team}"
+		},
+		"inningTop": "Alta {inning}",
+		"inningBottom": "Baixa {inning}",
+		"periodClock": "{period} {clock}",
+		"playAt": "{play}, {when}",
+		"tally": "{team} {high}–{low}",
+		"tallyEven": "{first} e {second}, {points} cada",
+		"withDetail": "{tally} · {detail}",
+		"leadChanges": {
+			"1": "1 mudança de liderança",
+			"n": "$1 mudanças de liderança"
+		},
+		"run": "{team} com parcial de {points}–0",
+		"more": {
+			"1": "+1 lance",
+			"n": "+$1 lances"
+		}
 	},
 	"sensitivity": {
 		"label": "Sensibilidade de troca",

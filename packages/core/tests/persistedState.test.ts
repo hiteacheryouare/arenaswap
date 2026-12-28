@@ -56,6 +56,13 @@ describe('a worker restart with everything intact', () => {
 			stuckSince: { 'game-1': 1_760_000_000_000 },
 			heldSwitch: { gameId: 'game-1', sport: 'basketball' },
 			missingTabs: [{ url: 'https://standby.example/' }, { url: 'https://stream.example/1', gameId: 'game-1' }],
+			catchUp: {
+				gameId: 'game-1',
+				from: { home: 80, away: 81 },
+				to: { home: 88, away: 85 },
+				plays: [{ teamId: 'bos', homeScore: 84, awayScore: 81, kind: 'runs', points: 3, period: 7, topOfInning: false, swing: true }],
+				more: 2,
+			},
 		};
 
 		expect(BackgroundStateSchema.parse(reload(written))).toEqual(written);

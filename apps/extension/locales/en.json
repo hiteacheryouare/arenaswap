@@ -506,7 +506,8 @@
 		"keywordsSituation": "fantasy, red zone, at bat, on the ice, signal",
 		"keywordsProduction": "fantasy, points, stats, signal",
 		"keywordsExposure": "fantasy, players, roster, how many, signal",
-		"fantasyBlendExplainer": "Your players can only lift a game, never sink it."
+		"fantasyBlendExplainer": "Your players can only lift a game, never sink it.",
+		"keywordsSinceYouLeft": "catch up, missed, recap, who scored, scoring plays, while you were away, goals, touchdowns, runs"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -717,7 +718,8 @@
 		"venuePhotoOutside": "Outside",
 		"infoSurface": "Surface",
 		"surfaceGrass": "Grass",
-		"surfaceTurf": "Turf"
+		"surfaceTurf": "Turf",
+		"sinceYouLeftTitle": "Since You Left"
 	},
 	"bracket": {
 		"open": "Open the bracket",
@@ -1667,7 +1669,9 @@
 			"rain": "Rain delay.",
 			"weather": "Weather delay.",
 			"other": "Play stopped."
-		}
+		},
+		"sinceYouLeft": "Since you left: {plays}.",
+		"withCatchUp": "{catchUp}\n{message}"
 	},
 	"tabAssign": {
 		"placeholder": "Assign a tab",
@@ -1827,6 +1831,45 @@
 	"contentAwareSwitching": {
 		"label": "Content-aware switching",
 		"explainer": "Holds a switch until the game you're watching hits a break in play, like the end of an at-bat, a whistle or the end of a play. While it waits, you may miss a key moment in the game it's switching to. Stream delay still counts down after the break."
+	},
+	"sinceYouLeft": {
+		"label": "Since you left",
+		"explainer": "When ArenaSwap switches you back to a game you were watching, see what was scored while you were away. It's in the game's details, even with notifications off, and in the switch notification when they're on."
+	},
+	"catchUp": {
+		"touchdown": "{team} TD",
+		"pickSix": "{team} pick-six",
+		"fieldGoal": "{team} FG",
+		"safety": "{team} safety",
+		"conversion": "{team} 2-pt return",
+		"goal": "{team} goal",
+		"goalBy": "{team} goal, {scorer}",
+		"ownGoalBy": "{team} goal, {scorer} (OG)",
+		"penaltyBy": "{team} goal, {scorer} (P)",
+		"runs": {
+			"1": "{team} 1 run",
+			"n": "{team} $1 runs"
+		},
+		"homeRun": {
+			"1": "{team} solo HR",
+			"n": "{team} $1-run HR"
+		},
+		"inningTop": "Top {inning}",
+		"inningBottom": "Bot {inning}",
+		"periodClock": "{period} {clock}",
+		"playAt": "{play}, {when}",
+		"tally": "{team} {high}–{low}",
+		"tallyEven": "{first} and {second} {points} each",
+		"withDetail": "{tally} · {detail}",
+		"leadChanges": {
+			"1": "1 lead change",
+			"n": "$1 lead changes"
+		},
+		"run": "{team} scored {points} straight",
+		"more": {
+			"1": "+1 more",
+			"n": "+$1 more"
+		}
 	},
 	"sensitivity": {
 		"label": "Switch sensitivity",

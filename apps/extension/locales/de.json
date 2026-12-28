@@ -506,7 +506,8 @@
 		"keywordsSituation": "fantasy, red zone, am schlag, auf dem eis, signal",
 		"keywordsProduction": "fantasy, punkte, statistiken, signal",
 		"keywordsExposure": "fantasy, spieler, kader, wie viele, signal",
-		"fantasyBlendExplainer": "Deine Spieler können ein Spiel nur anheben, nie versenken."
+		"fantasyBlendExplainer": "Deine Spieler können ein Spiel nur anheben, nie versenken.",
+		"keywordsSinceYouLeft": "nachholen, verpasst, zusammenfassung, wer hat getroffen, punkte, wahrend du weg warst, tore, torschutzen, touchdowns, runs"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -717,7 +718,8 @@
 		"venuePhotoOutside": "Außen",
 		"infoSurface": "Belag",
 		"surfaceGrass": "Naturrasen",
-		"surfaceTurf": "Kunstrasen"
+		"surfaceTurf": "Kunstrasen",
+		"sinceYouLeftTitle": "Während du weg warst"
 	},
 	"bracket": {
 		"open": "Turnierbaum öffnen",
@@ -1667,7 +1669,9 @@
 			"rain": "Regenunterbrechung.",
 			"weather": "Wetterunterbrechung.",
 			"other": "Spiel unterbrochen."
-		}
+		},
+		"sinceYouLeft": "Während du weg warst: {plays}.",
+		"withCatchUp": "{catchUp}\n{message}"
 	},
 	"tabAssign": {
 		"placeholder": "Tab zuweisen",
@@ -1827,6 +1831,45 @@
 	"contentAwareSwitching": {
 		"label": "Wechsel bei Spielpause",
 		"explainer": "Hält einen Wechsel zurück, bis im Spiel, das du schaust, eine Spielpause eintritt, zum Beispiel das Ende eines At-Bats, ein Pfiff oder das Ende eines Spielzugs. Beim Warten kann dir ein wichtiger Moment im Spiel entgehen, zu dem gleich gewechselt wird. Die Stream-Verzögerung läuft nach der Pause trotzdem noch herunter."
+	},
+	"sinceYouLeft": {
+		"label": "Während du weg warst",
+		"explainer": "Wenn ArenaSwap dich zu einem Spiel zurückbringt, das du schon gesehen hast, zeigt es dir, was in der Zwischenzeit gepunktet wurde. Es steht in den Spieldetails, auch wenn Benachrichtigungen aus sind, und in der Wechsel-Benachrichtigung, wenn sie an sind."
+	},
+	"catchUp": {
+		"touchdown": "TD {team}",
+		"pickSix": "Pick-Six {team}",
+		"fieldGoal": "Field Goal {team}",
+		"safety": "Safety {team}",
+		"conversion": "2-Point-Return {team}",
+		"goal": "Tor {team}",
+		"goalBy": "Tor {team}, {scorer}",
+		"ownGoalBy": "Tor {team}, {scorer} (ET)",
+		"penaltyBy": "Tor {team}, {scorer} (FE)",
+		"runs": {
+			"1": "1 Run {team}",
+			"n": "$1 Runs {team}"
+		},
+		"homeRun": {
+			"1": "Solo-Homerun {team}",
+			"n": "$1-Run-Homerun {team}"
+		},
+		"inningTop": "Top {inning}",
+		"inningBottom": "Bot {inning}",
+		"periodClock": "{period} {clock}",
+		"playAt": "{play}, {when}",
+		"tally": "{team} {high}–{low}",
+		"tallyEven": "{first} und {second} je {points}",
+		"withDetail": "{tally} · {detail}",
+		"leadChanges": {
+			"1": "1 Führungswechsel",
+			"n": "$1 Führungswechsel"
+		},
+		"run": "{team} mit einem {points}–0-Run",
+		"more": {
+			"1": "+1 weiterer",
+			"n": "+$1 weitere"
+		}
 	},
 	"sensitivity": {
 		"label": "Wechselempfindlichkeit",

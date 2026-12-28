@@ -506,7 +506,8 @@
 		"keywordsSituation": "梦幻, 红区, 击球, 冰上, 信号, fantasy",
 		"keywordsProduction": "梦幻, 得分, 数据, 信号, fantasy",
 		"keywordsExposure": "梦幻, 球员, 阵容, 多少人, 信号, fantasy",
-		"fantasyBlendExplainer": "您的球员只会抬高一场比赛，不会拉低它。"
+		"fantasyBlendExplainer": "您的球员只会抬高一场比赛，不会拉低它。",
+		"keywordsSinceYouLeft": "补看, 错过, 回顾, 谁得分, 得分回合, 离开期间, 进球, 达阵, 得分"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -717,7 +718,8 @@
 		"venuePhotoOutside": "场外",
 		"infoSurface": "场地",
 		"surfaceGrass": "天然草",
-		"surfaceTurf": "人造草"
+		"surfaceTurf": "人造草",
+		"sinceYouLeftTitle": "您离开期间"
 	},
 	"bracket": {
 		"open": "打开对阵表",
@@ -1667,7 +1669,9 @@
 			"rain": "因雨中断。",
 			"weather": "因天气中断。",
 			"other": "比赛中断。"
-		}
+		},
+		"sinceYouLeft": "您离开期间：{plays}。",
+		"withCatchUp": "{catchUp}\n{message}"
 	},
 	"tabAssign": {
 		"placeholder": "分配标签页",
@@ -1827,6 +1831,45 @@
 	"contentAwareSwitching": {
 		"label": "比赛间歇再切换",
 		"explainer": "等您正在观看的比赛出现间歇（如一个打席结束、哨声响起或一次进攻结束）后再切换。等待期间，您可能会错过即将切换到的比赛中的关键时刻。直播延迟仍会在间歇之后继续倒计时。"
+	},
+	"sinceYouLeft": {
+		"label": "您离开期间",
+		"explainer": "当 ArenaSwap 把您切回之前在看的比赛时，可以看到您离开期间的得分。即使通知已关闭，比赛详情里也会显示；通知开启时，切换通知里也会显示。"
+	},
+	"catchUp": {
+		"touchdown": "{team}达阵",
+		"pickSix": "{team}抄截回攻达阵",
+		"fieldGoal": "{team}射门",
+		"safety": "{team}安全分",
+		"conversion": "{team}两分回攻",
+		"goal": "{team}进球",
+		"goalBy": "{team}进球，{scorer}",
+		"ownGoalBy": "{team}进球，{scorer} (乌龙)",
+		"penaltyBy": "{team}进球，{scorer} (点球)",
+		"runs": {
+			"1": "{team}得1分",
+			"n": "{team}得$1分"
+		},
+		"homeRun": {
+			"1": "{team}阳春全垒打",
+			"n": "{team}$1分全垒打"
+		},
+		"inningTop": "{inning}局上",
+		"inningBottom": "{inning}局下",
+		"periodClock": "{period} {clock}",
+		"playAt": "{play}，{when}",
+		"tally": "{team} {high}–{low}",
+		"tallyEven": "{first}和{second}各得{points}分",
+		"withDetail": "{tally} · {detail}",
+		"leadChanges": {
+			"1": "领先权易手1次",
+			"n": "领先权易手$1次"
+		},
+		"run": "{team}打出一波{points}–0",
+		"more": {
+			"1": "另有1次得分",
+			"n": "另有$1次得分"
+		}
 	},
 	"sensitivity": {
 		"label": "切换灵敏度",

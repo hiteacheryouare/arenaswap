@@ -35,6 +35,7 @@ const defaultPrefs: UserPreferences = {
 	finishedTabAction: 'keep',
 	proTipsEnabled: true,
 	notificationsEnabled: false,
+	sinceYouLeft: false,
 	bossDecoyUrl: '',
 	standbyStreamEnabled: false,
 	standbyStreamThreshold: 20,
@@ -104,6 +105,7 @@ const defaultProps = {
 	onUpcomingGamesDaysChange: () => {},
 	onToggleProTips: () => {},
 	onToggleNotifications: () => {},
+	onToggleSinceYouLeft: () => {},
 	onBossDecoyChange: () => {},
 	onToggleDemo: () => {},
 	onDemoSeasonChange: () => {},
@@ -382,6 +384,7 @@ describe('setupView display group', () => {
 	it('switches and sliders show the stored prefs, and each fires its own handler', () => {
 		const spies = {
 			onToggleContentAwareSwitching: cy.spy().as('contentAware'),
+			onToggleSinceYouLeft: cy.spy().as('sinceYouLeft'),
 			onToggleKeepFinalGames: cy.spy().as('keepFinal'),
 			onToggleOpenReveal: cy.spy().as('openReveal'),
 			onToggleGroupByLeague: cy.spy().as('groupByLeague'),
@@ -391,6 +394,8 @@ describe('setupView display group', () => {
 		openGroup('switching');
 		cy.get('#contentAwareSwitchingToggle').should('be.checked').click();
 		cy.get('@contentAware').should('have.been.calledOnce');
+		cy.get('#sinceYouLeftToggle').should('not.be.checked').click();
+		cy.get('@sinceYouLeft').should('have.been.calledOnce');
 		cy.get('#demoToggle').should('exist').and('not.be.checked');
 		cy.get('button.setup-header').click();
 		openGroup('display');

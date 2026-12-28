@@ -319,6 +319,7 @@ const App = () => {
 						key={selectedGame.id}
 						game={selectedGame}
 						excitementResult={live?.scores.find(score => score.gameId === selectedGame.id)}
+						catchUp={live?.catchUp}
 						scoreHistory={live?.scoreHistory[selectedGame.id] ?? noSnapshots}
 						powerScoreHistory={live?.powerScoreHistory[selectedGame.id] ?? noPowerScoreSnapshots}
 						proTipsEnabled={prefs.proTipsEnabled}

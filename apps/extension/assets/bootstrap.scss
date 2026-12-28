@@ -2148,9 +2148,9 @@
 		color:      var(--as-fg-3);
 	}
 
-	// One line per card, each under its own team's rule, with a gap so two bars from the same side
-	// still read as two cards.
-	.gd-red-card + .gd-red-card {
+	// One line per card or play, each under its own team's rule, with a gap so two bars from the same
+	// side still read as two.
+	.gd-play-body + .gd-play-body {
 		margin-top: 0.2rem;
 	}
 

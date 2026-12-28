@@ -10,13 +10,13 @@ import SelectDropdown from '../selectDropdown';
 import type { demoSeason } from '../../../../utils/holidayDecorations';
 import type { setupViewProps } from '../setupView';
 
-interface settingsSwitchingPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'demoMode' | 'demoSeason' | 'bossShortcut' | 'onSensitivityChange' | 'onCooldownChange' | 'onStreamDelayChange' | 'onToggleContentAwareSwitching' | 'onToggleNotifications' | 'onFinishedTabActionChange' | 'onBossDecoyChange' | 'onToggleDemo' | 'onDemoSeasonChange'> {
+interface settingsSwitchingPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'demoMode' | 'demoSeason' | 'bossShortcut' | 'onSensitivityChange' | 'onCooldownChange' | 'onStreamDelayChange' | 'onToggleContentAwareSwitching' | 'onToggleNotifications' | 'onToggleSinceYouLeft' | 'onFinishedTabActionChange' | 'onBossDecoyChange' | 'onToggleDemo' | 'onDemoSeasonChange'> {
 	finishedTabExplainer: string;
 }
 
 const settingsSwitchingPage = ({
 	prefs, prefsLoaded, demoMode, demoSeason, bossShortcut, onSensitivityChange,
-	onCooldownChange, onStreamDelayChange, onToggleContentAwareSwitching, onToggleNotifications, onFinishedTabActionChange, onBossDecoyChange,
+	onCooldownChange, onStreamDelayChange, onToggleContentAwareSwitching, onToggleNotifications, onToggleSinceYouLeft, onFinishedTabActionChange, onBossDecoyChange,
 	onToggleDemo, onDemoSeasonChange, finishedTabExplainer,
 }: settingsSwitchingPageProps) => (
 	<>
@@ -35,9 +35,18 @@ const settingsSwitchingPage = ({
 		</div>
 
 		<div className='fw-bold popup-section-label mt-5'><i className='bi bi-window-stack' />{i18n.t('setup.tabsSection')}</div>
-		<div className='d-flex justify-content-between align-items-center'>
-			<label className='fg-secondary setting-toggle-label' htmlFor='notificationsToggle'>{i18n.t('setup.switchNotifications')}</label>
-			<ToggleSwitch id='notificationsToggle' checked={prefs.notificationsEnabled} onChange={onToggleNotifications} disabled={!prefsLoaded} />
+		<div className='settings-stack'>
+			<div className='d-flex justify-content-between align-items-center'>
+				<label className='fg-secondary setting-toggle-label' htmlFor='notificationsToggle'>{i18n.t('setup.switchNotifications')}</label>
+				<ToggleSwitch id='notificationsToggle' checked={prefs.notificationsEnabled} onChange={onToggleNotifications} disabled={!prefsLoaded} />
+			</div>
+			<div className='d-flex justify-content-between align-items-center'>
+				<div className='d-flex align-items-center gap-1'>
+					<label className='fg-secondary setting-toggle-label' htmlFor='sinceYouLeftToggle'>{i18n.t('sinceYouLeft.label')}</label>
+					<SettingTooltipIcon text={i18n.t('sinceYouLeft.explainer')} label={i18n.t('sinceYouLeft.label')} />
+				</div>
+				<ToggleSwitch id='sinceYouLeftToggle' checked={prefs.sinceYouLeft} onChange={onToggleSinceYouLeft} disabled={!prefsLoaded} />
+			</div>
 		</div>
 
 		<div className='mt-5'>

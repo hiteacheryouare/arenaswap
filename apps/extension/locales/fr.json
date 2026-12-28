@@ -506,7 +506,8 @@
 		"keywordsSituation": "fantasy, zone rouge, au baton, sur la glace, signal",
 		"keywordsProduction": "fantasy, points, statistiques, signal",
 		"keywordsExposure": "fantasy, joueurs, effectif, combien, signal",
-		"fantasyBlendExplainer": "Tes joueurs peuvent faire monter un match, jamais le couler."
+		"fantasyBlendExplainer": "Tes joueurs peuvent faire monter un match, jamais le couler.",
+		"keywordsSinceYouLeft": "rattraper, rate, resume, qui a marque, actions marquantes, pendant ton absence, buts, touchdowns, runs"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -717,7 +718,8 @@
 		"venuePhotoOutside": "Extérieur",
 		"infoSurface": "Surface",
 		"surfaceGrass": "Gazon",
-		"surfaceTurf": "Synthétique"
+		"surfaceTurf": "Synthétique",
+		"sinceYouLeftTitle": "Pendant ton absence"
 	},
 	"bracket": {
 		"open": "Ouvrir le tableau",
@@ -1667,7 +1669,9 @@
 			"rain": "Interruption pour pluie.",
 			"weather": "Interruption météo.",
 			"other": "Match arrêté."
-		}
+		},
+		"sinceYouLeft": "Pendant ton absence : {plays}.",
+		"withCatchUp": "{catchUp}\n{message}"
 	},
 	"tabAssign": {
 		"placeholder": "Associer un onglet",
@@ -1827,6 +1831,45 @@
 	"contentAwareSwitching": {
 		"label": "Changement aux pauses",
 		"explainer": "Retient un changement jusqu’à ce que le match que tu regardes atteigne une pause, comme la fin d’un passage au bâton, un coup de sifflet ou la fin d’une action. Pendant l’attente, tu risques de rater un moment clé du match vers lequel tu vas changer. Le réglage Décalage du flux continue de décompter après la pause."
+	},
+	"sinceYouLeft": {
+		"label": "Pendant ton absence",
+		"explainer": "Quand ArenaSwap te ramène sur un match que tu regardais, vois ce qui a été marqué pendant ton absence. C'est dans les détails du match, même sans notifications, et dans la notification de changement quand elles sont activées."
+	},
+	"catchUp": {
+		"touchdown": "TD {team}",
+		"pickSix": "Pick-six {team}",
+		"fieldGoal": "Placement {team}",
+		"safety": "Safety {team}",
+		"conversion": "Retour à 2 points {team}",
+		"goal": "But {team}",
+		"goalBy": "But {team}, {scorer}",
+		"ownGoalBy": "But {team}, {scorer} (csc)",
+		"penaltyBy": "But {team}, {scorer} (pen.)",
+		"runs": {
+			"1": "1 run {team}",
+			"n": "$1 runs {team}"
+		},
+		"homeRun": {
+			"1": "Home run solo {team}",
+			"n": "Home run à $1 runs {team}"
+		},
+		"inningTop": "Haut {inning}",
+		"inningBottom": "Bas {inning}",
+		"periodClock": "{period} {clock}",
+		"playAt": "{play}, {when}",
+		"tally": "{team} {high}–{low}",
+		"tallyEven": "{first} et {second}, {points} chacun",
+		"withDetail": "{tally} · {detail}",
+		"leadChanges": {
+			"1": "1 changement de tête",
+			"n": "$1 changements de tête"
+		},
+		"run": "{team} sur une série de {points}–0",
+		"more": {
+			"1": "+1 autre",
+			"n": "+$1 autres"
+		}
 	},
 	"sensitivity": {
 		"label": "Sensibilité de changement",

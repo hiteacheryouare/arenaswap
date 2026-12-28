@@ -258,6 +258,7 @@ const setupProps = {
 	onUpcomingGamesDaysChange: () => {},
 	onToggleProTips: () => {},
 	onToggleNotifications: () => {},
+	onToggleSinceYouLeft: () => {},
 	onBossDecoyChange: () => {},
 	onToggleDemo: () => {},
 	onDemoSeasonChange: () => {},

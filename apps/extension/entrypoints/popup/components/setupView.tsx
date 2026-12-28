@@ -76,6 +76,7 @@ export interface setupViewProps {
 	onUpcomingGamesDaysChange: (val: number) => void;
 	onToggleProTips: () => void;
 	onToggleNotifications: () => void;
+	onToggleSinceYouLeft: () => void;
 	bossShortcut?: string;
 	onBossDecoyChange: (url: string) => void;
 	onToggleDemo: () => void;
@@ -149,7 +150,7 @@ const setupView = ({
 	openTabs, registry = [], formatTabLabel, onClose, onSensitivityChange, onCooldownChange, onStreamDelayChange, onToggleContentAwareSwitching,
 	onFavoriteTeamBonusChange, onToggleFavoriteTeam, onToggleRivalTeam, onFollowCity, onUnfollowCity, onToggleLeague, onToggleSport, onReorderLeague, onResetLeagueOrder, onCollegeFilterChange,
 	onToggleGroupByLeague, onToggleShowUpcoming, onToggleKeepFinalGames, onFinishedTabActionChange, onThemeChange, onUpcomingGamesDaysChange,
-	onToggleProTips, onToggleNotifications, bossShortcut, onBossDecoyChange, onToggleDemo, onDemoSeasonChange, onToggleStandbyStream, onStandbyThresholdChange,
+	onToggleProTips, onToggleNotifications, onToggleSinceYouLeft, bossShortcut, onBossDecoyChange, onToggleDemo, onDemoSeasonChange, onToggleStandbyStream, onStandbyThresholdChange,
 	onSetStandbyTab, onStandbyOnboardingDone, multiviewAvailable, multiviewOn, multiviewOnboardingDone, onMultiviewOnboardingDone,
 	onToggleMultiview, onMultiviewThresholdChange,
 	onMultiviewGamesChange, onMultiviewMaxBoxesChange, onToggleBetting, onToggleTemperatureUnit, onUnlockRomer, onToggleOpenReveal,
@@ -321,6 +322,7 @@ const setupView = ({
 				onStreamDelayChange={onStreamDelayChange}
 				onToggleContentAwareSwitching={onToggleContentAwareSwitching}
 				onToggleNotifications={onToggleNotifications}
+				onToggleSinceYouLeft={onToggleSinceYouLeft}
 				onFinishedTabActionChange={onFinishedTabActionChange}
 				onBossDecoyChange={onBossDecoyChange}
 				onToggleDemo={onToggleDemo}

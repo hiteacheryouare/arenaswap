@@ -506,7 +506,8 @@
 		"keywordsSituation": "ファンタジー, レッドゾーン, 打席, 氷上, シグナル, fantasy",
 		"keywordsProduction": "ファンタジー, ポイント, スタッツ, シグナル, fantasy",
 		"keywordsExposure": "ファンタジー, 選手, ロスター, 何人, シグナル, fantasy",
-		"fantasyBlendExplainer": "あなたの選手は試合を押し上げることはあっても、下げることはありません。"
+		"fantasyBlendExplainer": "あなたの選手は試合を押し上げることはあっても、下げることはありません。",
+		"keywordsSinceYouLeft": "追いつく, 見逃し, まとめ, 誰が決めた, 得点シーン, 見ていない間, ゴール, タッチダウン, 得点"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -717,7 +718,8 @@
 		"venuePhotoOutside": "外観",
 		"infoSurface": "グラウンド",
 		"surfaceGrass": "天然芝",
-		"surfaceTurf": "人工芝"
+		"surfaceTurf": "人工芝",
+		"sinceYouLeftTitle": "見ていない間に"
 	},
 	"bracket": {
 		"open": "トーナメント表を開く",
@@ -1667,7 +1669,9 @@
 			"rain": "雨天中断。",
 			"weather": "天候による中断。",
 			"other": "試合が止まっています。"
-		}
+		},
+		"sinceYouLeft": "見ていない間に：{plays}。",
+		"withCatchUp": "{catchUp}\n{message}"
 	},
 	"tabAssign": {
 		"placeholder": "タブを割り当て",
@@ -1827,6 +1831,45 @@
 	"contentAwareSwitching": {
 		"label": "プレーの切れ目で切り替え",
 		"explainer": "見ている試合にプレーの切れ目（打席の終わり、笛、プレーの終了など）が来るまで、切り替えを待ちます。待っている間に、切り替え先の試合の大事な場面を見逃すことがあります。配信の遅延は、切れ目のあとにカウントダウンします。"
+	},
+	"sinceYouLeft": {
+		"label": "見ていない間に",
+		"explainer": "ArenaSwapが見ていた試合に切り替えて戻ったとき、見ていない間の得点を確認できます。通知がオフでも試合の詳細に表示され、通知がオンなら切り替え通知にも表示されます。"
+	},
+	"catchUp": {
+		"touchdown": "{team}のTD",
+		"pickSix": "{team}のピックシックス",
+		"fieldGoal": "{team}のFG",
+		"safety": "{team}のセーフティ",
+		"conversion": "{team}の2点リターン",
+		"goal": "{team}のゴール",
+		"goalBy": "{team}のゴール、{scorer}",
+		"ownGoalBy": "{team}のゴール、{scorer} (OG)",
+		"penaltyBy": "{team}のゴール、{scorer} (PK)",
+		"runs": {
+			"1": "{team}が1得点",
+			"n": "{team}が$1得点"
+		},
+		"homeRun": {
+			"1": "{team}のソロ本塁打",
+			"n": "{team}の$1ラン本塁打"
+		},
+		"inningTop": "{inning}回表",
+		"inningBottom": "{inning}回裏",
+		"periodClock": "{period} {clock}",
+		"playAt": "{play}、{when}",
+		"tally": "{team} {high}–{low}",
+		"tallyEven": "{first}と{second}がともに{points}点",
+		"withDetail": "{tally} · {detail}",
+		"leadChanges": {
+			"1": "リード交代1回",
+			"n": "リード交代$1回"
+		},
+		"run": "{team}が{points}点連取",
+		"more": {
+			"1": "ほか1件",
+			"n": "ほか$1件"
+		}
 	},
 	"sensitivity": {
 		"label": "切り替え感度",

@@ -1,2 +1,3 @@
 - [Team strip locales](project_team_strip_locales.md) — per-locale crest picks; national crest URLs; UCL/UEL-only clubs rotate yearly
 - [Rivalry starter #269](project_rivalry_starter_269.md) — 121 starter rivalries; cbase/csoft college IDs differ from other sports
+- [Scoring-play traps](reference_espn_scoring_play_traps.md) — NHL elapsed clock + SO tallies, olybb junk rows, ncaamh/ufl no list

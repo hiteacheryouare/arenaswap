@@ -1,7 +1,7 @@
 import { i18n } from '#i18n';
 import { randomInRange } from '@porkyproductions/hat';
 import { computeGameProgress, createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, normalizeMissingTabs, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, liveScoreFor, compileRivalryIndex, createEmptyRivalries, rivalriesStorageKey, toScoreSnapshot, clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId, createStreamDelay, historyUpTo } from '@arenaswap/core';
-import { fetchGamesWithLeagueLogos, fetchGameDurationMins, fetchTeamMonoLogos, fetchWinProbability, fetchNextScheduledStart, scoreboardRefreshMs, createLiveExtras, fetchCompetitionSituation, fetchLeagueStandings, fetchesLeagueStandings } from '@arenaswap/sideline';
+import { fetchGamesWithLeagueLogos, fetchGameDurationMins, fetchTeamMonoLogos, fetchWinProbability, fetchNextScheduledStart, scoreboardRefreshMs, createLiveExtras, fetchCompetitionSituation, fetchLeagueStandings, fetchesLeagueStandings, fetchSummary } from '@arenaswap/sideline';
 import type { CommercialBreakEntry, HeldSwitch, PlayBreakSport, StoredRivalries, WinProbabilityReading } from '@arenaswap/core';
 import { describeDelayLeft, findDelayedGameLeft } from '../utils/delayNotice';
 import kickoffDelayMs from '../utils/kickoffPoll';
@@ -32,6 +32,8 @@ import { recordWatchedGames } from '../utils/watchedTeamsStorage';
 import { claimLateTab, missingTabsKey, planRestore, readTabMemory, rememberTabs, restoredTabsNoticeKey, sessionAliveKey, stillMissing, tabMemoryKey } from '../utils/tabMemory';
 import type { OpenTab, TabMemory } from '../utils/tabMemory';
 import { capitalizeReason, speakReason } from '../utils/powerScoreReason';
+import { createSinceYouLeft, sinceYouLeftKey } from '../utils/sinceYouLeft';
+import { describeCatchUp } from '../utils/catchUpLines';
 import { displayLocale } from '../utils/displayLocale';
 import type { guideSlateOutcome } from '../utils/slateMerge';
 import { guideSlateTtlMs, keepRefusedLeagues, resolveGuideSlate, resolveGuideSlateFailure, slateRefreshMs } from '../utils/slateMerge';
@@ -336,6 +338,10 @@ export default defineBackground(() => {
 	const winProbHistory = new Map<string, WinProbabilityReading[]>();
 	const winProbTracker = createWinProbabilityTracker();
 	const liveExtras = createLiveExtras();
+	const sinceYouLeft = createSinceYouLeft({
+		fetchSummary: game => fetchSummary(leagueConfigMap[game.league].espnPath, game.id, game.status),
+		save: stored => browser.storage.session.set({ [sinceYouLeftKey]: stored }),
+	});
 	const summaryFetchedAt = new Map<string, number>();
 	const situationPlayIds = new Map<string, string>();
 	const summaryPlayIds = new Map<string, string>();
@@ -495,6 +501,7 @@ export default defineBackground(() => {
 		stuckSince,
 		heldSwitch: heldSwitch && { gameId: heldSwitch.gameId, sport: heldSwitch.sport },
 		missingTabs: stillMissing(missingTabs, knownGames(), tabRegistry, Date.now()),
+		catchUp: prefs.sinceYouLeft ? sinceYouLeft.current() : null,
 	});
 
 	const broadcastScoresUpdated = () => {
@@ -724,15 +731,32 @@ export default defineBackground(() => {
 		return true;
 	};
 
+	const gamesShownOn = (tabId: number | undefined): Game[] => {
+		if (tabId === undefined) return [];
+		const gameIds = multiview.lineupFor(tabId)?.boxes.map(box => box.gameId)
+			?? tabRegistry.filter(reg => reg.tabId === tabId).map(reg => reg.gameId);
+		return gameIds.flatMap(id => shownTarget(id).game ?? []);
+	};
+
+	const catchUpOnArrival = async (leaving: Game[], gameId: string | undefined) => {
+		if (!prefs.sinceYouLeft) return null;
+		await sinceYouLeft.leave(leaving.filter(game => game.id !== gameId));
+		const catchUp = await sinceYouLeft.arrive(gameId ? shownTarget(gameId).game : undefined);
+		broadcastScoresUpdated();
+		return catchUp;
+	};
+
 	const executeSwitch = async (tabId: number, gameId?: string, reason?: string, waitedFor?: PlayBreakSport): Promise<boolean> => {
-		const leavingTabId = gameId && prefs.notificationsEnabled ? await getActiveTabId() : undefined;
-		const delayedLeft = gameId && leavingTabId !== undefined
+		const leavingTabId = (gameId && prefs.notificationsEnabled) || prefs.sinceYouLeft ? await getActiveTabId() : undefined;
+		const delayedLeft = gameId && prefs.notificationsEnabled && leavingTabId !== undefined
 			? findDelayedGameLeft(games, tabRegistry.find(reg => reg.tabId === leavingTabId)?.gameId, gameId)
 			: undefined;
+		const leaving = gamesShownOn(leavingTabId);
 		if (!await landOnTab(tabId)) return false;
 		if (gameId) setLastSwitchTime(Date.now());
 		await syncManagedTabMuteState(prefs.enabled, undefined, true);
 		if (gameId) await recordSuccessfulSwitchForReviewPrompt(lastSwitchTime);
+		const catchUp = await catchUpOnArrival(leaving, gameId);
 
 		if (prefs.notificationsEnabled) {
 			holdAnnounced = false;
@@ -751,7 +775,10 @@ export default defineBackground(() => {
 				const lead = delayedLeft
 					? describeDelayLeft(delayedLeft, i18n.t)
 					: waitedFor ? i18n.t(`notification.waitedFor.${waitedFor}`) : undefined;
-				const message = lead ? i18n.t('notification.afterBreak', { waited: lead, message: switched }) : switched;
+				const afterBreak = lead ? i18n.t('notification.afterBreak', { waited: lead, message: switched }) : switched;
+				const shown = shownTarget(gameId).game;
+				const caughtUp = catchUp && shown ? describeCatchUp(catchUp, shown, i18n.t) : undefined;
+				const message = caughtUp ? i18n.t('notification.withCatchUp', { catchUp: caughtUp, message: afterBreak }) : afterBreak;
 
 				await browser.notifications.create(switchNotificationId, {
 					type: 'basic',
@@ -832,9 +859,16 @@ export default defineBackground(() => {
 				.finally(() => browser.runtime.sendMessage({ type: 'MULTIVIEW_UPDATED', tabId, ...lineup } satisfies ExtensionMessage).catch(() => {}));
 		},
 		reveal: async (tabId, lineup) => {
+			const leaving = prefs.sinceYouLeft ? gamesShownOn(await getActiveTabId()) : [];
 			if (!await landOnTab(tabId)) return false;
 			setLastSwitchTime(Date.now());
 			await syncManagedTabMuteState(prefs.enabled, undefined, true);
+			if (prefs.sinceYouLeft) {
+				const boxed = lineup.boxes.map(box => box.gameId);
+				await sinceYouLeft.leave(leaving.filter(game => !boxed.includes(game.id)));
+				await sinceYouLeft.watch(boxed);
+				broadcastScoresUpdated();
+			}
 			if (prefs.notificationsEnabled) {
 				holdAnnounced = false;
 				await browser.notifications.create(switchNotificationId, {
@@ -1694,7 +1728,10 @@ export default defineBackground(() => {
 		for (const playIds of [situationPlayIds, summaryPlayIds]) {
 			for (const gameId of playIds.keys()) if (!liveIds.has(gameId)) playIds.delete(gameId);
 		}
-		if (games.length > 0) winProbTracker.retainOnly(liveIds);
+		if (games.length > 0) {
+			winProbTracker.retainOnly(liveIds);
+			sinceYouLeft.retainOnly(liveIds);
+		}
 		for (const gameId of summaryFetchedAt.keys()) {
 			if (liveIds.has(gameId)) continue;
 			summaryFetchedAt.delete(gameId);
@@ -1714,7 +1751,10 @@ export default defineBackground(() => {
 		await Promise.all(liveGames.filter(game => summaryNeeded(game) && summaryDue(game, now) && summaryMoved(game)).map(async game => {
 			summaryFetchedAt.set(game.id, now);
 			try {
-				const line = await fetchWinProbability(game, { onSummary: summary => liveExtras.ingestSummary(game, summary, Date.now()) });
+				const line = await fetchWinProbability(game, { onSummary: summary => {
+					liveExtras.ingestSummary(game, summary, Date.now());
+					sinceYouLeft.ingestSummary(game, summary);
+				} });
 				if (line.length > 0) {
 					if (game.lastPlayId !== undefined) summaryPlayIds.set(game.id, game.lastPlayId);
 					winProbHistory.set(game.id, line);
@@ -1751,7 +1791,7 @@ export default defineBackground(() => {
 
 	const stateReady = followSyncedProfile().catch(() => {}).then(() => Promise.all([
 		loadStoredUserPreferences(),
-		browser.storage.session.get({ tabRegistry: [], standbyStreamTabId: null, lastSwitchTime: 0, [bossHushedKey]: false, [multiviewStateKey]: null, [sessionAliveKey]: false, [missingTabsKey]: [], ...historyStorageDefaults }),
+		browser.storage.session.get({ tabRegistry: [], standbyStreamTabId: null, lastSwitchTime: 0, [bossHushedKey]: false, [multiviewStateKey]: null, [sessionAliveKey]: false, [missingTabsKey]: [], [sinceYouLeftKey]: null, ...historyStorageDefaults }),
 		browser.storage.local.get({ demoMode: false, [gameEndTimesKey]: {}, [tabMemoryKey]: null }),
 		loadFantasyRoster().catch(() => []),
 		loadRivalries().catch(() => createEmptyRivalries()),
@@ -1764,6 +1804,7 @@ export default defineBackground(() => {
 		standbyStreamTabId = (sessionResult.standbyStreamTabId as number | null) ?? null;
 		sessionWasWiped = sessionResult[sessionAliveKey] !== true;
 		missingTabs = normalizeMissingTabs(sessionResult[missingTabsKey]);
+		sinceYouLeft.restore(sessionResult[sinceYouLeftKey]);
 		rememberedTabs = readTabMemory(demoResult[tabMemoryKey]);
 		lastSwitchTime = readStoredSwitchTime(sessionResult.lastSwitchTime, Date.now());
 		bossMode.restore(sessionResult[bossHushedKey]);
@@ -1834,6 +1875,7 @@ export default defineBackground(() => {
 		rebuildRivalryIndex();
 		if (!prefs.standbyStreamEnabled) onStandbyStream = false;
 		if (previous.enabled && !prefs.enabled) setLastSwitchTime(0);
+		if (previous.sinceYouLeft && !prefs.sinceYouLeft) void sinceYouLeft.forgetAll();
 		const previousLeagues = new Set(previous.enabledLeagues);
 		const newLeagues = new Set(prefs.enabledLeagues);
 		const leaguesChanged = previousLeagues.size !== newLeagues.size ||
@@ -2003,6 +2045,7 @@ export default defineBackground(() => {
 			});
 		}
 		if (msg.type === 'REOPEN_MISSING_TABS') return stateReady.then(reopenMissingTabs);
+		if (msg.type === 'CATCH_UP_SEEN') return stateReady.then(() => sinceYouLeft.seen(msg.gameId));
 		if (msg.type === 'DISMISS_MISSING_TABS') {
 			return stateReady.then(async () => {
 				missingTabs = [];

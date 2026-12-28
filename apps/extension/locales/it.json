@@ -506,7 +506,8 @@
 		"keywordsSituation": "fantasy, zona rossa, in battuta, sul ghiaccio, segnale",
 		"keywordsProduction": "fantasy, punti, statistiche, segnale",
 		"keywordsExposure": "fantasy, giocatori, rosa, quanti, segnale",
-		"fantasyBlendExplainer": "I tuoi giocatori possono solo far salire una partita, mai affondarla."
+		"fantasyBlendExplainer": "I tuoi giocatori possono solo far salire una partita, mai affondarla.",
+		"keywordsSinceYouLeft": "recuperare, perso, riepilogo, chi ha segnato, marcature, mentre eri via, gol, touchdown, run"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -717,7 +718,8 @@
 		"venuePhotoOutside": "Fuori",
 		"infoSurface": "Terreno",
 		"surfaceGrass": "Erba",
-		"surfaceTurf": "Sintetico"
+		"surfaceTurf": "Sintetico",
+		"sinceYouLeftTitle": "Mentre eri via"
 	},
 	"bracket": {
 		"open": "Apri il tabellone",
@@ -1667,7 +1669,9 @@
 			"rain": "Interruzione per pioggia.",
 			"weather": "Interruzione per maltempo.",
 			"other": "Gioco fermo."
-		}
+		},
+		"sinceYouLeft": "Mentre eri via: {plays}.",
+		"withCatchUp": "{catchUp}\n{message}"
 	},
 	"tabAssign": {
 		"placeholder": "Assegna una scheda",
@@ -1827,6 +1831,45 @@
 	"contentAwareSwitching": {
 		"label": "Cambio nelle pause",
 		"explainer": "Trattiene un cambio finché la partita che stai guardando non arriva a una pausa, come la fine di un turno di battuta, un fischio o la fine di un'azione. Durante l'attesa potresti perderti un momento chiave della partita a cui stai per passare. L'opzione Ritardo della diretta continua il conto alla rovescia dopo la pausa."
+	},
+	"sinceYouLeft": {
+		"label": "Mentre eri via",
+		"explainer": "Quando ArenaSwap ti riporta a una partita che stavi guardando, vedi cosa è stato segnato mentre eri via. Lo trovi nei dettagli della partita, anche con le notifiche disattivate, e nella notifica di cambio quando sono attive."
+	},
+	"catchUp": {
+		"touchdown": "TD {team}",
+		"pickSix": "Pick six {team}",
+		"fieldGoal": "Field goal {team}",
+		"safety": "Safety {team}",
+		"conversion": "Ritorno da 2 punti {team}",
+		"goal": "Gol {team}",
+		"goalBy": "Gol {team}, {scorer}",
+		"ownGoalBy": "Gol {team}, {scorer} (aut.)",
+		"penaltyBy": "Gol {team}, {scorer} (rig.)",
+		"runs": {
+			"1": "1 run {team}",
+			"n": "$1 run {team}"
+		},
+		"homeRun": {
+			"1": "Fuoricampo solitario {team}",
+			"n": "Fuoricampo da $1 punti {team}"
+		},
+		"inningTop": "Alta {inning}",
+		"inningBottom": "Bassa {inning}",
+		"periodClock": "{period} {clock}",
+		"playAt": "{play}, {when}",
+		"tally": "{team} {high}–{low}",
+		"tallyEven": "{first} e {second}, {points} a testa",
+		"withDetail": "{tally} · {detail}",
+		"leadChanges": {
+			"1": "1 sorpasso",
+			"n": "$1 sorpassi"
+		},
+		"run": "{team} con un parziale di {points}–0",
+		"more": {
+			"1": "+1 altra",
+			"n": "+$1 altre"
+		}
 	},
 	"sensitivity": {
 		"label": "Sensibilità di cambio",
