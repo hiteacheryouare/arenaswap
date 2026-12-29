@@ -1590,6 +1590,7 @@
 		"permissionTitle": "브라우저가 먼저 물어봐요",
 		"askTitle": "표시되는 내용",
 		"askBody": "브라우저에 ArenaSwap이 “모든 웹사이트에 있는 전체 내 데이터 읽기 및 변경”을 할 수 있다고 표시돼요.",
+		"askBodyFirefox": "브라우저에 ArenaSwap이 “모든 웹 사이트에 대한 사용자 데이터에 접근”을 할 수 있다고 표시돼요.",
 		"whyTitle": "이유",
 		"whyBody": "Multiview는 다른 웹사이트의 스트림을 한 탭에 모아 줘요. 허용하기 전에 브라우저가 먼저 물어봐요.",
 		"noTitle": "허용하지 않으면",

@@ -20,9 +20,10 @@ import { applyChannelRollovers, channelNudges, channelPickDetailKey, finalStretc
 import type { ChannelRollover } from '../utils/channelRollover';
 import { loadConferenceDirectory } from '../utils/collegeConferences';
 import { bossCommandName, bossHushedKey, createBossMode } from '../utils/bossMode';
-import { createMultiview, isMultiviewBuild, leftMultiviewPage, multiviewFrameScriptId, multiviewFrameScriptPath, multiviewPagePath, multiviewPermissions, multiviewStateKey } from '../utils/multiview';
+import { createMultiview, isMultiviewBuild, leftMultiviewPage, multiviewFrameScriptId, multiviewFrameScriptPath, multiviewPagePath, multiviewPermissions, multiviewStateKey, withRelayTabIds } from '../utils/multiview';
 import type { multiviewOutcome } from '../utils/multiview';
 import { createFrameCookies } from '../utils/multiviewCookies';
+import { createMultiviewTiling, multiviewTilesKey, tileCloseGraceMs } from '../utils/multiviewTiling';
 import { loadStoredUserPreferences, persistStoredUserPreferences } from '../utils/prefsStorage';
 import { loadFantasyRoster } from '../utils/fantasyRosterStorage';
 import { loadRivalries } from '../utils/rivalriesStorage';
@@ -517,6 +518,7 @@ export default defineBackground(() => {
 			prefs = { ...prefs, enabled: false };
 			setLastSwitchTime(0);
 			clearPendingSwitch();
+			if (import.meta.env.FIREFOX && await tiling?.active()) await multiview.stop();
 			const stored = await loadStoredUserPreferences().catch(() => prefs);
 			await persistStoredUserPreferences({ ...stored, enabled: false });
 		},
@@ -543,6 +545,7 @@ export default defineBackground(() => {
 			if (activeTabId !== undefined && managedOpenTabIds.includes(activeTabId)) {
 				watchedTabId = activeTabId;
 			}
+			if (import.meta.env.FIREFOX && watchedTabId !== undefined) watchedTabId = await tiling?.heard(watchedTabId) ?? watchedTabId;
 		}
 
 		const handChanged = (tabId: number) => (
@@ -621,6 +624,23 @@ export default defineBackground(() => {
 	};
 
 	const forgetClosedTab = async (tabId: number, windowClosing = false) => {
+		// Quirk: Quitting closes every window one by one, tiled ones included, so closing a tiled window
+		// only counts as the user ending Multiview once the Multiview tab has outlived it. The Multiview
+		// tab's own window waits as long before the tiles go home, so a quit leaves them for the restart.
+		if (import.meta.env.FIREFOX && windowClosing && tabId === multiview.tabId() && await tiling?.active()) {
+			await new Promise(resolve => setTimeout(resolve, tileCloseGraceMs));
+		}
+		if (import.meta.env.FIREFOX && windowClosing && await tiling?.holds(tabId)) {
+			setTimeout(() => void stateReady.then(async () => {
+				const multiviewTabId = multiview.tabId();
+				if (multiviewTabId === null || !await browser.tabs.get(multiviewTabId).then(() => true, () => false)) return;
+				if (!await tiling?.drop(tabId)) return;
+				if (await multiview.forget(multiviewTabId, Date.now())) await browser.tabs.remove(multiviewTabId).catch(() => {});
+				await syncManagedTabMuteState(prefs.enabled);
+			}).catch(err => logWarn('Failed to end Multiview after its window closed.', err)), tileCloseGraceMs);
+		} else if (import.meta.env.FIREFOX) {
+			await tiling?.drop(tabId);
+		}
 		if (await multiview.forget(tabId, Date.now())) await syncManagedTabMuteState(prefs.enabled);
 		const hadRegistration = tabRegistry.some(reg => reg.tabId === tabId);
 		const wasStandby = standbyStreamTabId === tabId;
@@ -766,6 +786,44 @@ export default defineBackground(() => {
 		return frameCookies.share(tabId, urls);
 	};
 
+	const tiling = import.meta.env.FIREFOX ? createMultiviewTiling({
+		load: async () => (await browser.storage.local.get({ [multiviewTilesKey]: null }))[multiviewTilesKey],
+		save: async record => browser.storage.local.set({ [multiviewTilesKey]: record }),
+		placeOf: async tabId => {
+			const { windowId, index, url } = await browser.tabs.get(tabId);
+			return windowId === undefined ? null : { windowId, index, url };
+		},
+		boundsOf: async windowId => {
+			const { left, top, width, height } = await browser.windows.get(windowId);
+			return left === undefined || top === undefined || width === undefined || height === undefined ? null : { left, top, width, height };
+		},
+		watchedTabId: getActiveTabId,
+		openWindow: async (tabId, rect) => (await browser.windows.create({ tabId, type: 'popup', ...rect }))?.id,
+		placeWindow: async (windowId, rect) => {
+			await browser.windows.update(windowId, rect);
+		},
+		moveHome: async (tabId, { windowId, index }) => {
+			try {
+				await browser.tabs.move(tabId, { windowId, index });
+				return true;
+			} catch {
+				return browser.tabs.get(tabId).then(() => false, () => true);
+			}
+		},
+		gather: async tabIds => {
+			// Quirk: Firefox ignores windowTypes in windows.getLastFocused and would hand back a tiled window.
+			const normal = await browser.windows.getAll({ windowTypes: ['normal'] }).catch(() => []);
+			const windowId = (normal.find(window => window.focused) ?? normal[0])?.id ?? (await browser.windows.create({ tabId: tabIds[0] }))?.id;
+			if (windowId !== undefined) await browser.tabs.move(tabIds, { windowId, index: -1 });
+		},
+		findTile: async ({ tabId, windowId, url }) => {
+			const popups = await browser.windows.getAll({ populate: true, windowTypes: ['popup'] });
+			const single = popups.flatMap(popup => (popup.tabs?.length === 1 && popup.tabs[0] ? [{ windowId: popup.id, tab: popup.tabs[0] }] : []));
+			const same = single.find(entry => entry.windowId === windowId && entry.tab.id === tabId);
+			return (same ?? single.find(entry => url !== undefined && entry.tab.url === url))?.tab.id ?? null;
+		},
+	}) : undefined;
+
 	const multiview = createMultiview({
 		createTab: async ({ url, windowId, index }) => (
 			await browser.tabs.create({ url: browser.runtime.getURL(url as '/multiview.html'), active: false, windowId, index })
@@ -774,7 +832,11 @@ export default defineBackground(() => {
 			await browser.tabs.move(tabId, { windowId, index: index ?? -1 });
 		},
 		removeTab: tabId => browser.tabs.remove(tabId),
+		// Quirk: Firefox builds relay each game tab's own video into the page instead of framing the site
+		// (wxt.config.ts), so they have no frame rules to set and tell the page which tab feeds each box.
+		// A site whose video is protected can't be relayed, so the game tabs tile in windows of their own.
 		allowFrames: async tabId => {
+			if (import.meta.env.FIREFOX) return;
 			await browser.declarativeNetRequest.updateSessionRules({
 				removeRuleIds: [tabId],
 				addRules: [{
@@ -806,6 +868,10 @@ export default defineBackground(() => {
 				.catch(() => browser.scripting.registerContentScripts([frameScript]));
 		},
 		forbidFrames: async tabId => {
+			if (import.meta.env.FIREFOX) {
+				if (await tiling?.release(tabId)) void syncManagedTabMuteState(prefs.enabled);
+				return;
+			}
 			await frameCookies.stop().catch(() => {});
 			await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [tabId] });
 			await browser.scripting.unregisterContentScripts({ ids: [multiviewFrameScriptId] }).catch(() => {});
@@ -813,12 +879,20 @@ export default defineBackground(() => {
 		broadcast: lineup => {
 			const tabId = multiview.tabId();
 			if (tabId === null) return;
+			if (import.meta.env.FIREFOX) {
+				const relayed = withRelayTabIds(lineup, tabRegistry);
+				void tiling?.follow(relayed).then(async ({ tiled, heardChanged }) => {
+					browser.runtime.sendMessage({ type: 'MULTIVIEW_UPDATED', tabId, ...(tiled ? lineup : relayed) } satisfies ExtensionMessage).catch(() => {});
+					if (heardChanged) await syncManagedTabMuteState(prefs.enabled);
+				}).catch(err => logWarn('Failed to tile the Multiview games.', err));
+				return;
+			}
 			shareFrameCookies(tabId, lineup.boxes.map(box => box.url))
 				.catch(err => logWarn('Failed to share sign-in cookies with the Multiview tab.', err))
 				.finally(() => browser.runtime.sendMessage({ type: 'MULTIVIEW_UPDATED', tabId, ...lineup } satisfies ExtensionMessage).catch(() => {}));
 		},
 		reveal: async (tabId, lineup) => {
-			if (!await landOnTab(tabId)) return false;
+			if (!await (import.meta.env.FIREFOX && await tiling?.active() ? prefs.enabled && tiling?.raise() : landOnTab(tabId))) return false;
 			setLastSwitchTime(Date.now());
 			await syncManagedTabMuteState(prefs.enabled, undefined, true);
 			if (prefs.notificationsEnabled) {
@@ -832,7 +906,12 @@ export default defineBackground(() => {
 			}
 			return true;
 		},
-		leaveTo: (tabId, gameId) => executeSwitch(tabId, gameId, currentScores.find(score => score.gameId === gameId)?.reason),
+		leaveTo: import.meta.env.FIREFOX
+			? async (tabId, gameId) => {
+				await tiling?.release();
+				return executeSwitch(tabId, gameId, currentScores.find(score => score.gameId === gameId)?.reason);
+			}
+			: (tabId, gameId) => executeSwitch(tabId, gameId, currentScores.find(score => score.gameId === gameId)?.reason),
 		save: stored => browser.storage.session.set({ [multiviewStateKey]: stored }),
 	});
 
@@ -1394,7 +1473,7 @@ export default defineBackground(() => {
 		}
 
 		if (!tabs || tabs.activeTabId === undefined) return false;
-		const activeTabId = tabs.activeTabId;
+		const activeTabId = import.meta.env.FIREFOX ? await tiling?.seenAs(tabs.activeTabId) ?? tabs.activeTabId : tabs.activeTabId;
 
 		const openTabIds = tabIdsOf(tabs);
 		const liveRegistry = tabRegistry.filter(reg => openTabIds.has(reg.tabId));
@@ -1781,6 +1860,7 @@ export default defineBackground(() => {
 		await reconcileClosedTabs().catch(err => {
 			logWarn('Failed to reconcile the tab registry against open tabs.', err);
 		});
+		if (import.meta.env.FIREFOX) await tiling?.settle(sessionWasWiped ? null : multiview.tabId());
 		await warmCollegeDirectories();
 		await refreshSlate().catch(() => {});
 		await refreshScores(false).catch(err => {
@@ -1896,6 +1976,31 @@ export default defineBackground(() => {
 
 	browser.runtime.onMessage.addListener((msg: ExtensionMessage, sender: { tab?: { id?: number } }) => {
 		if (msg.type === 'MULTIVIEW_FRAME_STATUS') return;
+		if (import.meta.env.FIREFOX && msg.type === 'GET_MULTIVIEW') {
+			return stateReady.then(async () => {
+				const lineup = multiview.lineupFor(sender.tab?.id);
+				return lineup && (await tiling?.active() ? lineup : withRelayTabIds(lineup, tabRegistry));
+			});
+		}
+		if (import.meta.env.FIREFOX && msg.type === 'MULTIVIEW_READY') {
+			const tabId = sender.tab?.id;
+			if (tabId === undefined) return;
+			return stateReady.then(async () => {
+				const tiledIds = await tiling?.active() ? multiview.lineupFor(tabId)?.boxes.map(box => box.gameId) : undefined;
+				await multiview.markReady(tabId, tiledIds ?? msg.gameIds);
+			});
+		}
+		if (import.meta.env.FIREFOX && msg.type === 'MULTIVIEW_TILE') {
+			const tabId = sender.tab?.id;
+			if (tabId === undefined) return;
+			return stateReady.then(async () => {
+				const lineup = multiview.lineupFor(tabId);
+				if (!lineup || !await tiling?.start(tabId, withRelayTabIds(lineup, tabRegistry))) return;
+				browser.runtime.sendMessage({ type: 'MULTIVIEW_UPDATED', tabId, ...lineup } satisfies ExtensionMessage).catch(() => {});
+				await multiview.markReady(tabId, lineup.boxes.map(box => box.gameId));
+				await syncManagedTabMuteState(prefs.enabled);
+			});
+		}
 		if (msg.type === 'GET_MULTIVIEW') return stateReady.then(() => multiview.lineupFor(sender.tab?.id));
 		if (msg.type === 'MULTIVIEW_READY') {
 			const tabId = sender.tab?.id;
@@ -2066,11 +2171,30 @@ export default defineBackground(() => {
 	});
 
 	browser.tabs.onActivated.addListener(({ tabId }) => {
+		if (import.meta.env.FIREFOX) {
+			void stateReady.then(async () => {
+				if (await tiling?.holds(tabId)) return syncManagedTabMuteState(prefs.enabled);
+				if (prefs.enabled) await tiling?.raiseFor(tabId);
+				if (tabRegistry.some(reg => reg.tabId === tabId)) setLastSwitchTime(Date.now());
+				return syncManagedTabMuteState(prefs.enabled);
+			}).catch(err => logWarn('Failed to settle mute state after a tab switch.', err));
+			return;
+		}
 		void stateReady.then(() => {
 			if (tabRegistry.some(reg => reg.tabId === tabId)) setLastSwitchTime(Date.now());
 			return syncManagedTabMuteState(prefs.enabled);
 		}).catch(err => logWarn('Failed to settle mute state after a tab switch.', err));
 	});
+
+	// Quirk: Clicking the Multiview window brings it up over the tiled windows, which then have to be opened again.
+	if (import.meta.env.FIREFOX) {
+		browser.windows.onFocusChanged.addListener(windowId => {
+			if (windowId === browser.windows.WINDOW_ID_NONE) return;
+			void stateReady.then(async () => {
+				if (prefs.enabled && await tiling?.raiseFor(await getActiveTabId())) await syncManagedTabMuteState(prefs.enabled);
+			}).catch(err => logWarn('Failed to bring the tiled games back up.', err));
+		});
+	}
 
 	browser.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 		const { url } = changeInfo;

@@ -143,6 +143,7 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 			case 'MULTIVIEW_READY':
 			case 'MULTIVIEW_FRAME_STATUS':
 			case 'MULTIVIEW_MUTE':
+			case 'MULTIVIEW_TILE':
 				return undefined;
 
 			default: {

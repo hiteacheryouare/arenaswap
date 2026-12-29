@@ -1590,6 +1590,7 @@
 		"permissionTitle": "Magtatanong Muna ang Browser Mo",
 		"askTitle": "Ano ang Sinasabi Nito",
 		"askBody": "Sasabihin ng browser mo na puwedeng “Basahin at baguhin ang lahat ng iyong data sa lahat ng website” ng ArenaSwap.",
+		"askBodyFirefox": "Sasabihin ng browser mo na puwedeng “I-access ang iyong data para sa lahat ng website” ng ArenaSwap.",
 		"whyTitle": "Bakit",
 		"whyBody": "Inilalagay ng Multiview sa iisang tab ang mga stream mo mula sa ibang website. Magtatanong muna ang browser mo bago ito payagan.",
 		"noTitle": "Kapag Humindi Ka",

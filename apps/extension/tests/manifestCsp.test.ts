@@ -25,16 +25,22 @@ describe('Multiview permissions', () => {
 		optional_permissions?: string[];
 		optional_host_permissions?: string[];
 		host_permissions: string[];
+		browser_specific_settings?: { gecko?: { strict_min_version?: string } };
 	}
 	const manifestFor = (browser: string) => (config.manifest as (env: { browser: string }) => permissionsManifest)({ browser });
 
-	test('leaves the Firefox build without them', () => {
+	test('gives the Firefox build no header rules or cookie access, only scripting and optional site access for the relay', () => {
 		const manifest = manifestFor('firefox');
 		expect(manifest.permissions).not.toContain('declarativeNetRequestWithHostAccess');
-		expect(manifest.permissions).not.toContain('scripting');
 		expect(manifest.permissions).not.toContain('cookies');
-		expect(manifest.optional_host_permissions).toBeUndefined();
+		expect(manifest.permissions).toContain('scripting');
+		expect(manifest.optional_host_permissions).toEqual(['<all_urls>']);
 		expect(manifest.optional_permissions).toBeUndefined();
+		expect(manifest.host_permissions).not.toContain('<all_urls>');
+	});
+
+	test('needs a Firefox that reads optional_host_permissions, which arrived in 128', () => {
+		expect(manifestFor('firefox').browser_specific_settings?.gecko?.strict_min_version).toBe('128.0');
 	});
 
 	test.each(['chrome', 'edge'])('asks %s for every site only as an optional permission', browser => {

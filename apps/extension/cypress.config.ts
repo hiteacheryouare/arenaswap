@@ -39,6 +39,7 @@ export default defineConfig({
 				server: { forwardConsole: process.env.ARENASWAP_FORWARD_CONSOLE === '1' },
 				define: {
 					__ARENASWAP_BUILD__: JSON.stringify({ builtAt: Date.UTC(2026, 9, 3, 19, 30), timeZone: 'America/New_York', environment: 'Cypress' }),
+					'import.meta.env.FIREFOX': 'false',
 				},
 				css: {
 					postcss: {

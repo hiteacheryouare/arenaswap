@@ -1590,6 +1590,7 @@
 		"permissionTitle": "瀏覽器會先詢問你",
 		"askTitle": "提示內容",
 		"askBody": "瀏覽器會提示 ArenaSwap 可以「讀取及變更你在所有網站上的所有資料」。",
+		"askBodyFirefox": "瀏覽器會提示 ArenaSwap 可以「存取您所有網站中的資料」。",
 		"whyTitle": "原因",
 		"whyBody": "Multiview 會把你在其他網站上的直播放進同一個分頁。允許之前，瀏覽器會先詢問你。",
 		"noTitle": "如果你選擇不允許",

@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Multiview comes to Firefox through a video relay — 2026-12-28
+
+Firefox builds now include Multiview, which relays each game tab's own video, found in whichever frame of the site plays it, into its box over a local WebRTC connection instead of framing the site, because Firefox enforces X-Frame-Options and frame-ancestors and AMO forbids relaxing them; this raises the Firefox floor to 128, the first to read `optional_host_permissions`. When a box's player uses EME or still shows no picture 30 s after the page is shown, the whole lineup tiles instead: each game tab moves into a window of its own laid out like the Multiview grid, only the featured game is heard, and the tiles record lives in `storage.local` so every tab still goes home after an extension reload, while a quit is left for the next startup to gather up. Chrome and Edge keep the framed Multiview, with the relay and the tiling compiled out of their builds by `import.meta.env.FIREFOX`, and the permission guide on Firefox quotes Firefox's own prompt.
+
 ## The six big bowl games dress up — 2026-12-27
 
 On game detail, long-stemmed roses, peaches, cotton bolls and oranges fall and pile up at their bowls, papel picado hangs over the Fiesta Bowl, and Mardi Gras beads hang under the Sugar Bowl. The bowl is read from `postseasonLabel`, so it follows whatever round the bowl hosts that year. Papel picado takes the December lights' place for that game, and one Bowl games switch covers all six.

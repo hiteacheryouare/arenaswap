@@ -1590,6 +1590,7 @@
 		"permissionTitle": "Prima te lo chiede il browser",
 		"askTitle": "Cosa dice",
 		"askBody": "Il browser dirà che ArenaSwap può «Leggere e modificare tutti i tuoi dati su tutti i siti web».",
+		"askBodyFirefox": "Il browser dirà che ArenaSwap può «Accedere ai dati dei siti web».",
 		"whyTitle": "Perché",
 		"whyBody": "Multiview mette in una scheda le tue dirette di altri siti web. Il browser chiede prima di permetterlo.",
 		"noTitle": "Se rifiuti",

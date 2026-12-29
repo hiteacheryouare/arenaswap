@@ -1590,6 +1590,7 @@
 		"permissionTitle": "O teu navegador pergunta primeiro",
 		"askTitle": "O que diz",
 		"askBody": "O teu navegador vai dizer que ArenaSwap pode “Ler e alterar todos os seus dados em todos os Websites”.",
+		"askBodyFirefox": "O teu navegador vai dizer que ArenaSwap pode “Aceder aos seus dados em todos os sites”.",
 		"whyTitle": "Porquê",
 		"whyBody": "O Multiview junta num separador as tuas transmissões de outros Websites. O teu navegador pergunta antes de permitir.",
 		"noTitle": "Se disseres que não",

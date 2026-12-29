@@ -3,8 +3,8 @@ export const coreApiBase = 'https://sports.core.api.espn.com/v2/sports';
 export const espnStandingsBase = 'https://site.api.espn.com/apis/v2/sports';
 export const espnSearchBase = 'https://site.api.espn.com/apis/search/v2';
 
-/* Quirk: combining two signals needs `AbortSignal.any`, which Chrome 110 and Firefox 121 (the
-   manifest minimums) do not have. */
+/* Quirk: combining two signals needs `AbortSignal.any`, which Chrome 110 (the Chrome manifest
+   minimum) does not have. */
 export const requestTimeoutMs = 10_000;
 export const requestSignal = (): AbortSignal => AbortSignal.timeout(requestTimeoutMs);
 

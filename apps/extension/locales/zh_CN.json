@@ -1590,6 +1590,7 @@
 		"permissionTitle": "浏览器会先询问您",
 		"askTitle": "提示内容",
 		"askBody": "浏览器会提示 ArenaSwap 可以“读取和更改您在所有网站上的所有数据”。",
+		"askBodyFirefox": "浏览器会提示 ArenaSwap 可以“访问您在所有网站的数据”。",
 		"whyTitle": "原因",
 		"whyBody": "Multiview 会把您在其他网站上的直播流放进同一个标签页。允许之前，浏览器会先询问您。",
 		"noTitle": "如果您选择不允许",

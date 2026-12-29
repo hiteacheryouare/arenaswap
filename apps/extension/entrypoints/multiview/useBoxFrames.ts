@@ -1,32 +1,22 @@
 import type { ExtensionMessage, MultiviewFrameStatusMessage } from '@arenaswap/core/types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { browser } from 'wxt/browser';
+import { isOnAir, keepOnly, sameIds, trackPlayback } from './boxFeeds';
+import type { playbackState } from './boxFeeds';
 
 interface frameSender {
 	tab?: { id?: number };
 	frameId?: number;
 }
 
-interface frameState {
-	reportedAt: number;
-	time: number;
-	advancedAt?: number;
-	paused: boolean;
-}
-
-export const stallMs = 3000;
-
-const onAirAt = (frames: ReadonlyMap<number, frameState>, gameByFrameId: ReadonlyMap<number, string>, now: number) => {
+const onAirAt = (frames: ReadonlyMap<number, playbackState>, gameByFrameId: ReadonlyMap<number, string>, now: number) => {
 	const onAir = new Set<string>();
 	for (const [frameId, frame] of frames) {
 		const gameId = gameByFrameId.get(frameId);
-		if (!gameId || frame.advancedAt === undefined || now - frame.reportedAt >= stallMs) continue;
-		if (frame.paused || now - frame.advancedAt < stallMs) onAir.add(gameId);
+		if (gameId && isOnAir(frame, now)) onAir.add(gameId);
 	}
 	return onAir;
 };
-
-const sameIds = (a: ReadonlySet<string>, b: ReadonlySet<string>) => a.size === b.size && [...a].every(id => b.has(id));
 
 export default (tabId: number | null, boxedIds?: readonly string[]) => {
 	const [readyIds, setReadyIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -34,7 +24,7 @@ export default (tabId: number | null, boxedIds?: readonly string[]) => {
 	const [hrefs, setHrefs] = useState<ReadonlyMap<string, string>>(() => new Map());
 	const audibleRef = useRef<string | null>(null);
 	const gameByFrameId = useRef(new Map<number, string>());
-	const frames = useRef(new Map<number, frameState>());
+	const frames = useRef(new Map<number, playbackState>());
 
 	useEffect(() => {
 		if (tabId === null) return;
@@ -68,10 +58,8 @@ export default (tabId: number | null, boxedIds?: readonly string[]) => {
 			return resolveGame(frameId, message).then(gameId => {
 				if (!gameId) return {};
 				if (message.firstLevel) setHrefs(current => (current.get(gameId) === message.href ? current : new Map([...current, [gameId, message.href]])));
-				const now = Date.now();
-				const previous = frames.current.get(frameId);
-				const advanced = message.playing && previous !== undefined && message.time > previous.time;
-				frames.current.set(frameId, { reportedAt: now, time: message.time, advancedAt: advanced ? now : previous?.advancedAt, paused: message.paused });
+				const { state, advanced } = trackPlayback(frames.current.get(frameId), message, Date.now());
+				frames.current.set(frameId, state);
 				if (advanced) setReadyIds(ready => (ready.has(gameId) ? ready : new Set([...ready, gameId])));
 				refresh();
 				return { muted: gameId !== audibleRef.current };
@@ -95,7 +83,7 @@ export default (tabId: number | null, boxedIds?: readonly string[]) => {
 			gameByFrameId.current.delete(frameId);
 			frames.current.delete(frameId);
 		}
-		setReadyIds(current => ([...current].every(id => boxed.has(id)) ? current : new Set([...current].filter(id => boxed.has(id)))));
+		setReadyIds(current => keepOnly(current, boxed));
 		setHrefs(current => ([...current.keys()].every(id => boxed.has(id)) ? current : new Map([...current].filter(([id]) => boxed.has(id)))));
 	}, [boxedKey]);
 

@@ -89,7 +89,7 @@ const multiviewGuide = ({ onAllow, onNotNow }: multiviewGuideProps) => {
 						<div className='fw-bold lh-xs mb-5 fs-lg text-center popup-step-title' role='heading' aria-level={1} tabIndex={-1} ref={focusStepTitle} data-step-title>{i18n.t('multiviewGuide.permissionTitle')}</div>
 						<GridMockup />
 						<div className='d-flex flex-column gap-5 mt-5 mb-5'>
-							<Row icon='chat-square-text' title={i18n.t('multiviewGuide.askTitle')} body={i18n.t('multiviewGuide.askBody')} />
+							<Row icon='chat-square-text' title={i18n.t('multiviewGuide.askTitle')} body={import.meta.env.FIREFOX ? i18n.t('multiviewGuide.askBodyFirefox') : i18n.t('multiviewGuide.askBody')} />
 							<Row icon='window-stack' title={i18n.t('multiviewGuide.whyTitle')} body={i18n.t('multiviewGuide.whyBody')} />
 							<Row icon='x-circle' title={i18n.t('multiviewGuide.noTitle')} body={i18n.t('multiviewGuide.noBody')} />
 						</div>

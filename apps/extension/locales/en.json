@@ -1590,6 +1590,7 @@
 		"permissionTitle": "Your Browser Will Ask First",
 		"askTitle": "What It Says",
 		"askBody": "Your browser will say ArenaSwap can “Read and change all your data on all websites.”",
+		"askBodyFirefox": "Your browser will say ArenaSwap can “Access your data for all websites.”",
 		"whyTitle": "Why",
 		"whyBody": "Multiview puts your streams from other websites into one tab. Your browser asks before it allows that.",
 		"noTitle": "If You Say No",
