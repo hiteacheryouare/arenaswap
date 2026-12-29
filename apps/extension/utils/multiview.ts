@@ -12,15 +12,22 @@ export const multiviewRetryMs = 10 * 60_000;
 export const multiviewWarmupGraceMs = 2 * 60_000;
 export const multiviewSoloGraceMs = 2 * 60_000;
 
-export const multiviewPermissions: Browser.permissions.Permissions = { origins: ['<all_urls>'], permissions: ['webNavigation'] };
+export const multiviewPermissions: Browser.permissions.Permissions = import.meta.env.FIREFOX
+	? { origins: ['<all_urls>'] }
+	: { origins: ['<all_urls>'], permissions: ['webNavigation'] };
 
 export const leftMultiviewPage = (tabUrl: string, pageUrl: string): boolean => (
 	tabUrl !== pageUrl && !tabUrl.startsWith(`${pageUrl}#`) && !tabUrl.startsWith(`${pageUrl}?`)
 );
 
 export const isMultiviewBuild = (manifest: { permissions?: string[] }): boolean => (
-	(manifest.permissions ?? []).includes('declarativeNetRequestWithHostAccess')
+	import.meta.env.FIREFOX || (manifest.permissions ?? []).includes('declarativeNetRequestWithHostAccess')
 );
+
+export const withRelayTabIds = (lineup: MultiviewLineup, registry: readonly { gameId: string; tabId: number }[]): MultiviewLineup => ({
+	...lineup,
+	boxes: lineup.boxes.map(box => ({ ...box, relayTabId: registry.find(entry => entry.gameId === box.gameId)?.tabId })),
+});
 
 interface multiviewSession {
 	tabId: number;

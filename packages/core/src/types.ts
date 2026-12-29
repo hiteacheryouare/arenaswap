@@ -521,6 +521,8 @@ export interface CatchUpSeenMessage {
 export interface MultiviewBox {
 	gameId: string;
 	url: string;
+	/** Firefox only: the game's own tab, whose video the Multiview page relays into this box. */
+	relayTabId?: number;
 }
 
 export interface MultiviewLineup {
@@ -552,6 +554,10 @@ export interface MultiviewFrameStatusMessage {
 	playing: boolean;
 	paused: boolean;
 	time: number;
+}
+
+export interface MultiviewTileMessage {
+	type: 'MULTIVIEW_TILE';
 }
 
 export interface MultiviewMuteMessage {
@@ -635,4 +641,5 @@ export type ExtensionMessage =
 	| MultiviewUpdatedMessage
 	| MultiviewReadyMessage
 	| MultiviewFrameStatusMessage
-	| MultiviewMuteMessage;
+	| MultiviewMuteMessage
+	| MultiviewTileMessage;
