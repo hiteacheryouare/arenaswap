@@ -60,13 +60,33 @@ const Row = ({ icon, title, body }: { icon: string; title: string; body: string 
 	</div>
 );
 
+const TiledMockup = () => (
+	<div className='multiview-guide-tiles' aria-hidden='true'>
+		{(['a', 'b', 'c'] as const).map(matchup => (
+			<div key={matchup} className={`multiview-guide-tile multiview-guide-tile-${matchup}`} style={teamColors(matchup)}>
+				<div className='multiview-guide-tile-face'>
+					<div className='multiview-guide-tile-bar'>
+						<div className='multiview-guide-tile-tab' />
+					</div>
+				</div>
+			</div>
+		))}
+		<div className='multiview-guide-tiles-sound'>
+			<i className='bi bi-volume-up-fill' />
+		</div>
+	</div>
+);
+
+const firefoxStep = import.meta.env.FIREFOX ? 2 : undefined;
+const accessStep = firefoxStep ? 3 : 2;
+
 const multiviewGuide = ({ onAllow, onNotNow }: multiviewGuideProps) => {
-	const [step, setStep] = useState<1 | 2>(1);
+	const [step, setStep] = useState(1);
 
 	return (
 		<div className='popup-container d-flex flex-column'>
 			<div key={step} className='standby-guide-content d-flex flex-column flex-grow-1'>
-				<FlowStepper step={step} total={2} className='justify-content-center mb-5' />
+				<FlowStepper step={step} total={accessStep} className='justify-content-center mb-5' />
 
 				{step === 1 && (
 					<>
@@ -84,7 +104,26 @@ const multiviewGuide = ({ onAllow, onNotNow }: multiviewGuideProps) => {
 					</>
 				)}
 
-				{step === 2 && (
+				{step === firefoxStep && (
+					<>
+						<div className='fw-bold lh-xs mb-5 fs-lg text-center popup-step-title' role='heading' aria-level={1} tabIndex={-1} ref={focusStepTitle} data-step-title>{i18n.t('multiviewGuide.firefoxTitle')}</div>
+						<TiledMockup />
+						<div className='d-flex flex-column gap-5 mt-5 mb-5'>
+							<Row icon='columns-gap' title={i18n.t('multiviewGuide.firefoxWindowsTitle')} body={i18n.t('multiviewGuide.firefoxWindowsBody')} />
+							<Row icon='hand-thumbs-up' title={i18n.t('multiviewGuide.firefoxBrowsersTitle')} body={i18n.t('multiviewGuide.firefoxBrowsersBody')} />
+						</div>
+						<div className='d-flex gap-3 mt-auto'>
+							<button type='button' className='btn btn-solid theme-accent' onClick={() => setStep(1)} aria-label={i18n.t('multiviewGuide.back')}>
+								<i className='bi bi-arrow-left' />
+							</button>
+							<button type='button' className='btn btn-solid theme-primary flex-grow-1' onClick={() => setStep(accessStep)}>
+								{i18n.t('multiviewGuide.next')} <i className='bi bi-arrow-right' />
+							</button>
+						</div>
+					</>
+				)}
+
+				{step === accessStep && (
 					<>
 						<div className='fw-bold lh-xs mb-5 fs-lg text-center popup-step-title' role='heading' aria-level={1} tabIndex={-1} ref={focusStepTitle} data-step-title>{i18n.t('multiviewGuide.permissionTitle')}</div>
 						<GridMockup />
@@ -94,7 +133,7 @@ const multiviewGuide = ({ onAllow, onNotNow }: multiviewGuideProps) => {
 							<Row icon='x-circle' title={i18n.t('multiviewGuide.noTitle')} body={i18n.t('multiviewGuide.noBody')} />
 						</div>
 						<div className='d-flex gap-3 mt-auto'>
-							<button type='button' className='btn btn-solid theme-accent' onClick={() => setStep(1)} aria-label={i18n.t('multiviewGuide.back')}>
+							<button type='button' className='btn btn-solid theme-accent' onClick={() => setStep(accessStep - 1)} aria-label={i18n.t('multiviewGuide.back')}>
 								<i className='bi bi-arrow-left' />
 							</button>
 							<button type='button' className='btn btn-solid theme-accent flex-grow-1' onClick={onNotNow}>

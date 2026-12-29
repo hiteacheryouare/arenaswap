@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Smoother Firefox Multiview boxes and a Firefox guide screen — 2026-12-29
+
+The Firefox relay now sends each box at 720p at most, because Firefox's VP8 encoder can take up to a second per 1080p frame on a busy machine, which was the stutter at startup and the hitches that came back under load; boxes went from 4–14 fps to 51–60 fps with no added delay. On Firefox the Multiview guide gains a middle screen, "What to Expect in Firefox", with a tiled-windows picture that says paid TV opens as separate windows and that Multiview is better in Chrome or Edge.
+
 ## Multiview comes to Firefox through a video relay — 2026-12-28
 
 Firefox builds now include Multiview, which relays each game tab's own video, found in whichever frame of the site plays it, into its box over a local WebRTC connection instead of framing the site, because Firefox enforces X-Frame-Options and frame-ancestors and AMO forbids relaxing them; this raises the Firefox floor to 128, the first to read `optional_host_permissions`. When a box's player uses EME or still shows no picture 30 s after the page is shown, the whole lineup tiles instead: each game tab moves into a window of its own laid out like the Multiview grid, only the featured game is heard, and the tiles record lives in `storage.local` so every tab still goes home after an extension reload, while a quit is left for the next startup to gather up. Chrome and Edge keep the framed Multiview, with the relay and the tiling compiled out of their builds by `import.meta.env.FIREFOX`, and the permission guide on Firefox quotes Firefox's own prompt.

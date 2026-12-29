@@ -84,4 +84,11 @@ describe('settings guide cards containment', () => {
 		mountPopupView(<MultiviewGuide onAllow={() => {}} onNotNow={() => {}} />, locale);
 		cy.get(popupSurface).assertContained();
 	});
+
+	inEveryLocale('keeps the Multiview guide access step inside the popup', locale => {
+		mountPopupView(<MultiviewGuide onAllow={() => {}} onNotNow={() => {}} />, locale);
+		cy.get('.btn.theme-primary').click();
+		cy.get('#multiviewGuideAllow').should('be.visible');
+		cy.get(popupSurface).assertContained();
+	});
 });
