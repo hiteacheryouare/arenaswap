@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Dependencies and the lockfile move to their latest releases — 2026-12-29
+
+Every dependency is on its latest release except `satteri`, still held on 0.11 by `@astrojs/markdown-satteri`, and the lockfile was regenerated from a tree with no `node_modules`, so transitive packages moved too while every platform's optional binaries stayed. That fresh resolve hoisted an unused `sass@1` to the root for Vite's optional peer, which `npm prune` removed; the apps compile with their own `sass@2`.
+
 ## The six big bowl games dress up — 2026-12-27
 
 On game detail, long-stemmed roses, peaches, cotton bolls and oranges fall and pile up at their bowls, papel picado hangs over the Fiesta Bowl, and Mardi Gras beads hang under the Sugar Bowl. The bowl is read from `postseasonLabel`, so it follows whatever round the bowl hosts that year. Papel picado takes the December lights' place for that game, and one Bowl games switch covers all six.
