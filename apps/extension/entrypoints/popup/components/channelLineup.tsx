@@ -6,7 +6,7 @@ import type { selectDropdownOption } from './selectDropdown';
 import SelectDropdown from './selectDropdown';
 import { matchupLabel } from './tabAssignSelect';
 import { MatchupDiscs } from './teamMark';
-import { isInSlot, isStillToCome, pickForSlot, type ChannelSlot } from '../../../utils/channelRollover';
+import { isInSlot, isStillToCome, pickForSlot, stopAtSlot, type ChannelSlot } from '../../../utils/channelRollover';
 import { matchesGameQuery } from '../../../utils/gameSearch';
 
 interface channelSlotRowProps {
@@ -19,6 +19,7 @@ interface channelSlotRowProps {
 }
 
 const unpicked = '';
+const stay = 'channel:stay';
 
 const slotLabel = (slot: ChannelSlot, first: boolean, time: string): string => {
 	const { network } = slot;
@@ -53,32 +54,51 @@ const ChannelSlotRow = ({ slot, first, tabId, games, registry, onRegistryChange 
 		? games.filter(game => !shown.has(game.id) && isStillToCome(game) && isInSlot(slot.startsAt, game) && matchesGameQuery(game, query))
 		: [];
 	const nothingMatches = searching && found.length === 0 && !onChannel.some(game => matchesGameQuery(game, query));
-	const needsPick = !slot.followed || slot.channelGames.length > 1;
+	const needsPick = !slot.stopped && (!slot.followed || slot.channelGames.length > 1);
 
 	const options = [
 		...needsPick ? [{ value: unpicked, label: i18n.t('detail.channelNextPick') }] : [],
 		...matching.map(game => gameOption(game)),
 		...found.map(game => gameOption(game, i18n.t('detail.channelSearchHeader', { time }))),
+		{ value: stay, label: i18n.t('detail.channelStay') },
 	];
 
-	return (
-		<div className='gd-setup-row gd-channel-slot'>
-			<span className='gd-setup-explainer'>{label}</span>
-			<div className='game-card-tab-assign' data-card-control='true'>
-				<SelectDropdown
-					value={slot.followed?.id ?? unpicked}
-					ariaLabel={label}
-					options={options}
-					search={{ query, onQueryChange: setQuery, placeholder: i18n.t('detail.channelSearch') }}
-					menuFooter={nothingMatches && (
-						<div className='menu-header text-wrap'>{i18n.t('detail.channelSearchNoMatch', { query: query.trim(), time })}</div>
-					)}
-					onChange={gameId => {
-						setQuery('');
-						onRegistryChange(pickForSlot(registry, tabId, slot.startsAt, gameId === unpicked ? undefined : gameId, games));
-					}}
-				/>
+	const picker = (
+		<div className='game-card-tab-assign' data-card-control='true'>
+			<SelectDropdown
+				value={slot.stopped ? stay : slot.followed?.id ?? unpicked}
+				ariaLabel={label}
+				options={options}
+				search={{ query, onQueryChange: setQuery, placeholder: i18n.t('detail.channelSearch') }}
+				menuFooter={nothingMatches && (
+					<div className='menu-header text-wrap'>{i18n.t('detail.channelSearchNoMatch', { query: query.trim(), time })}</div>
+				)}
+				onChange={gameId => {
+					setQuery('');
+					onRegistryChange(gameId === stay
+						? stopAtSlot(registry, tabId, slot.startsAt, games)
+						: pickForSlot(registry, tabId, slot.startsAt, gameId === unpicked ? undefined : gameId, games));
+				}}
+			/>
+		</div>
+	);
+
+	if (!first) {
+		return (
+			<div className='gd-setup-row gd-channel-slot'>
+				<span className='gd-setup-explainer'>{label}</span>
+				{picker}
 			</div>
+		);
+	}
+
+	return (
+		<div className='gd-channel-slot gd-channel-next'>
+			<div className='gd-setup-heading'>{label}</div>
+			{picker}
+			{!slot.stopped && (
+				<div className='gd-setup-explainer'>{slot.followed ? i18n.t('detail.channelMoves') : i18n.t('detail.channelMovesPick')}</div>
+			)}
 		</div>
 	);
 };

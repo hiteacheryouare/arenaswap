@@ -1,6 +1,6 @@
 import { i18n } from '#i18n';
 import { randomInRange } from '@porkyproductions/hat';
-import { computeGameProgress, createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, normalizeMissingTabs, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, liveScoreFor, compileRivalryIndex, createEmptyRivalries, rivalriesStorageKey, toScoreSnapshot, clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId, createStreamDelay, historyUpTo } from '@arenaswap/core';
+import { computeGameProgress, createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, normalizeMissingTabs, channelPrefsOf, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, liveScoreFor, compileRivalryIndex, createEmptyRivalries, rivalriesStorageKey, toScoreSnapshot, clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId, createStreamDelay, historyUpTo } from '@arenaswap/core';
 import { fetchGamesWithLeagueLogos, fetchGameDurationMins, fetchTeamMonoLogos, fetchWinProbability, fetchNextScheduledStart, scoreboardRefreshMs, createLiveExtras, fetchCompetitionSituation, fetchLeagueStandings, fetchesLeagueStandings, fetchSummary } from '@arenaswap/sideline';
 import type { CommercialBreakEntry, HeldSwitch, PlayBreakSport, StoredRivalries, WinProbabilityReading } from '@arenaswap/core';
 import { describeDelayLeft, findDelayedGameLeft } from '../utils/delayNotice';
@@ -160,8 +160,8 @@ const openTabsOf = (tabs: readonly Browser.tabs.Tab[]): OpenTab[] => tabs.flatMa
 	return tab.id === undefined || !url ? [] : [{ id: tab.id, url, muted: Boolean(tab.mutedInfo?.muted) }];
 });
 
-const registrationFor = (tabId: number, { gameId, channelPicks }: MissingTab & { gameId: string }): TabRegistration => (
-	channelPicks?.length ? { tabId, gameId, channelPicks } : { tabId, gameId }
+const registrationFor = (tabId: number, tab: MissingTab & { gameId: string }): TabRegistration => (
+	{ tabId, gameId: tab.gameId, ...channelPrefsOf(tab) }
 );
 
 const tabIdsOf = (tabs: tabSnapshot): Set<number> => new Set(tabs.allTabs.flatMap(tab => tab.id === undefined ? [] : [tab.id]));

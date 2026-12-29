@@ -493,7 +493,10 @@
 	.game-card-tab-assign {
 		margin-top: 0.4rem;
 
-		.form-control {
+		[data-bs-toggle='menu'] {
+			--as-control-select-bg-dark: var(--as-control-select-bg);
+			display:          flex;
+			align-items:      center;
 			background-color: #f8f9fa;
 			color:            #374151;
 			border-color:     #dee2e6;
@@ -1423,6 +1426,13 @@
 	.gd-setup-row {
 		// The shared tab-assign control carries a top margin for its place on a game card.
 		.game-card-tab-assign { margin-top: 0; flex-shrink: 0; max-width: 9.5rem; }
+	}
+
+	.gd-channel-next {
+		padding: 0.24rem 0;
+
+		.game-card-tab-assign { margin-top: 0; }
+		.gd-setup-explainer { margin-top: 0.3rem; }
 	}
 
 	.gd-setup-explainer {

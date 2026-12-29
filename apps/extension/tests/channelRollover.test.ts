@@ -9,6 +9,7 @@ import {
 	pickForSlot,
 	resolveChannelRollovers,
 	spotOf,
+	stopAtSlot,
 	type ResolveChannelRolloversParams,
 } from '../utils/channelRollover';
 
@@ -161,6 +162,42 @@ describe('registry edits', () => {
 		const registry = [{ tabId: 1, gameId: 'early', channelPicks: ['a', 'prime'] }, { tabId: 2, gameId: 'x' }];
 		expect(pickForSlot(registry, 1, slot, 'b', games)).toEqual([{ tabId: 1, gameId: 'early', channelPicks: ['prime', 'b'] }, { tabId: 2, gameId: 'x' }]);
 		expect(pickForSlot([{ tabId: 1, gameId: 'early', channelPicks: ['a'] }], 1, slot, undefined, games)).toEqual([{ tabId: 1, gameId: 'early' }]);
+	});
+});
+
+describe('stopping the channel', () => {
+	const prime = onCbs('prime', '01:20', { startTime: '2026-12-21T01:20:00Z' });
+	const games = [early, late, prime];
+	const lateAt = Date.parse(at('21:25'));
+	const primeAt = Date.parse('2026-12-21T01:20:00Z');
+	const registry = [{ tabId: 1, gameId: 'early', channelPicks: ['late'] }];
+
+	test('keeps the tab where it is and ends the lineup at that row', () => {
+		const stopped = stopAtSlot(registry, 1, lateAt, games);
+		expect(stopped).toEqual([{ tabId: 1, gameId: 'early', channelStopAt: lateAt }]);
+		expect(resolveChannelRollovers({ ...base, games, registry: stopped })).toEqual([]);
+		expect(channelLineup(early, games, stopped).map(slot => [slot.stopped, slot.followed])).toEqual([[true, undefined]]);
+		expect(channelArrivals([{ ...early, status: 'in' as const }, late, prime], stopped).size).toBe(0);
+	});
+
+	test('follows the channel up to a later row that stops it, and stays stopped after the roll', () => {
+		const stopped = stopAtSlot(registry, 1, primeAt, games);
+		const rollovers = resolveChannelRollovers({ ...base, games, registry: stopped });
+		expect(rollovers.map(rollover => rollover.toGame.id)).toEqual(['late']);
+		expect(applyChannelRollovers(stopped, rollovers)).toEqual([{ tabId: 1, gameId: 'late', channelStopAt: primeAt }]);
+	});
+
+	test('picking a game on the stopped row or a later one starts it again, an earlier row does not', () => {
+		const stopped = stopAtSlot(registry, 1, primeAt, games);
+		expect(pickForSlot(stopped, 1, primeAt, 'prime', games)[0]?.channelStopAt).toBeUndefined();
+		expect(pickForSlot(stopped, 1, lateAt, 'late', games)[0]?.channelStopAt).toBe(primeAt);
+	});
+
+	test('never asks for a regional pick on a stopped row', () => {
+		const lateInGame = { ...early, status: 'in' as const, period: 4, clockSeconds: 600 };
+		const regional = [lateInGame, onCbs('a', '21:25'), onCbs('b', '21:25')];
+		const stopped = stopAtSlot([{ tabId: 1, gameId: 'early' }], 1, lateAt, regional);
+		expect(channelNudges(stopped, [lateInGame], regional, new Set())).toEqual([]);
 	});
 });
 

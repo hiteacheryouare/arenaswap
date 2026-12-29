@@ -563,7 +563,10 @@ $crest-plate-share: 75%;
 
 	.game-card-tab-assign {
 		margin-top: 0.4rem;
-		.form-control {
+		[data-bs-toggle='menu'] {
+			--as-control-select-bg-dark: var(--as-control-select-bg);
+			display:          flex;
+			align-items:      center;
 			background-color: #f8f9fa;
 			color:            #374151;
 			border-color:     #dee2e6;
@@ -698,7 +701,7 @@ $crest-plate-share: 75%;
 
 		.game-card-tab-assign { margin-top: 0; }
 
-		.game-card-tab-assign .form-control {
+		.game-card-tab-assign [data-bs-toggle='menu'] {
 			--as-control-select-bg-dark: var(--as-control-select-bg);
 			--as-control-select-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
 			background-color: rgba(255, 255, 255, 0.1);

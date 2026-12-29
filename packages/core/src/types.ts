@@ -371,16 +371,19 @@ export interface ConferenceDirectory {
 	fetchedAt: number;
 }
 
-export interface TabRegistration {
-	tabId: number;
-	gameId: string;
+export interface ChannelPrefs {
 	channelPicks?: string[];
+	channelStopAt?: number;
 }
 
-export interface MissingTab {
+export interface TabRegistration extends ChannelPrefs {
+	tabId: number;
+	gameId: string;
+}
+
+export interface MissingTab extends ChannelPrefs {
 	url: string;
 	gameId?: string;
-	channelPicks?: string[];
 }
 
 export type LeagueLogoMap = Partial<Record<LeagueId, string>>;
