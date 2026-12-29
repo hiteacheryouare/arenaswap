@@ -23,9 +23,18 @@ interface relayWindow {
 	arenaswapRelayListening?: boolean;
 }
 
-const keepResolution = (sender: RTCRtpSender) => {
+// Quirk: on a busy machine, Firefox's VP8 encoder can take up to a second per 1080p frame while 720p stays
+// in the milliseconds, so the relay sends at most 720p.
+const maxRelayWidth = 1280;
+const maxRelayHeight = 720;
+
+const relayDownscale = (video: HTMLVideoElement): number => (
+	Math.max(1, video.videoWidth / maxRelayWidth, video.videoHeight / maxRelayHeight)
+);
+
+const encodeAt = (sender: RTCRtpSender, scale: number) => {
 	const params = sender.getParameters() as RTCRtpSendParameters & { degradationPreference?: string };
-	params.encodings = (params.encodings?.length ? params.encodings : [{}]).map(encoding => ({ ...encoding, maxBitrate: maxVideoBitrate, scaleResolutionDownBy: 1 }));
+	params.encodings = (params.encodings?.length ? params.encodings : [{}]).map(encoding => ({ ...encoding, maxBitrate: maxVideoBitrate, scaleResolutionDownBy: scale }));
 	params.degradationPreference = 'maintain-resolution';
 	sender.setParameters(params).catch(() => {});
 };
@@ -42,6 +51,7 @@ const relay = (port: relayPort<pageMessage, relayMessage>) => {
 	let captured: HTMLVideoElement | undefined;
 	let stream: MediaStream | undefined;
 	let refusal: relayRefusal | null = null;
+	let scale: number | undefined;
 
 	const post = (message: relayMessage) => {
 		if (!open) return;
@@ -52,15 +62,23 @@ const relay = (port: relayPort<pageMessage, relayMessage>) => {
 		}
 	};
 
+	const fitVideo = () => {
+		const sender = senders.get('video');
+		if (!sender || !captured) return;
+		const next = relayDownscale(captured);
+		if (next === scale) return;
+		scale = next;
+		encodeAt(sender, next);
+	};
+
 	const send = (track: MediaStreamTrack, from: MediaStream) => {
 		const sender = senders.get(track.kind);
 		if (sender) {
 			if (sender.track !== track) sender.replaceTrack(track).catch(() => {});
-			return;
+		} else {
+			senders.set(track.kind, pc.addTrack(track, from));
 		}
-		const added = pc.addTrack(track, from);
-		senders.set(track.kind, added);
-		if (track.kind === 'video') keepResolution(added);
+		if (track.kind === 'video') fitVideo();
 	};
 
 	const stopCapture = () => {
@@ -87,6 +105,7 @@ const relay = (port: relayPort<pageMessage, relayMessage>) => {
 
 	const report = () => {
 		follow();
+		fitVideo();
 		const video = captured ?? playingVideo();
 		post({
 			type: 'status',

@@ -26,6 +26,12 @@ DRM facts (2026-12-28, temporary/firefox-multiview-drm/):
 - `tabs.captureTab` shows Widevine + ClearKey frames; canvas/captureStream/OS screencapture don't. Hidden tabs freeze ~10 s after hiding; a tab selected in its own window stays live, even covered. Native fullscreen = another Space = hidden.
 - macOS: `windows.update({focused:true})` does NOT raise a window; only a newly created window lands on top. Check z-order with CGWindowListCopyWindowInfo via JXA (zorder.js), and check the screen isn't locked before trusting screencapture.
 
+Relay smoothness facts (2026-12-29, exp-smooth.mjs / NOTEBOOK-smooth.md in the same folder):
+- Firefox's VP8 encoder hits a cliff at >=1920x1080: 500–1000 ms per frame on this 11-core machine at load 15–40 (8 libvpx threads spin-waiting), while 720p stays at 3–15 ms. Cap with `scaleResolutionDownBy`; changing it mid-stream works. `applyConstraints` on a mozCaptureStream track throws OverconstrainedError.
+- Firefox 162 has `RTCRtpReceiver.jitterBufferTarget` (set it on audio and video alike), not `playoutDelayHint`. It didn't help: the drops are encoder-side. Firefox has no `qualityLimitationReason`, but `totalEncodeTime`/`framesEncoded` gives encode ms per frame. A fresh profile has no OpenH264, so H.264 sends nothing.
+- Machine load swings 7→98 within minutes. A/B variants as separate boxes inside ONE browser (same load), or interleave runs and repeat.
+- YouTube under WebDriver errors out in most tabs within 10–40 s, and a box with no picture tiles the page at 30 s. Prefer local 1080p60 fixtures through `fixtures.mjs /game?sport=<clip>`.
+
 **Why:** buying these again costs a whole spike's worth of failed runs.
 **How to apply:** start any Firefox real-browser verification from this recipe.
 

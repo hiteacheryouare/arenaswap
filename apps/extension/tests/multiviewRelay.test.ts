@@ -15,14 +15,14 @@ const mkStream = () => {
 	return { tracks, getTracks: () => tracks, addEventListener: jest.fn() };
 };
 
-const mkVideo = (size: number, capture: () => ReturnType<typeof mkStream> = mkStream) => {
+const mkVideo = (size: number, capture: () => ReturnType<typeof mkStream> = mkStream, height = size) => {
 	const seeks: number[] = [];
 	let time = 0;
 	return {
 		paused: false,
 		readyState: 4,
 		videoWidth: size,
-		videoHeight: size,
+		videoHeight: height,
 		seeks,
 		get currentTime() { return time; },
 		set currentTime(next: number) { time = next; seeks.push(next); },
@@ -35,6 +35,7 @@ interface fakeSender {
 	track: fakeTrack;
 	replaceTrack: jest.Mock;
 	params: { encodings: Record<string, unknown>[]; degradationPreference?: string };
+	applied: number;
 }
 
 class fakePeer {
@@ -51,10 +52,11 @@ class fakePeer {
 		const sender: fakeSender = {
 			track,
 			params: { encodings: [] },
+			applied: 0,
 			replaceTrack: jest.fn(async (next: fakeTrack) => { sender.track = next; }),
 		};
 		this.senders.push(sender);
-		return { ...sender, get track() { return sender.track; }, replaceTrack: sender.replaceTrack, getParameters: () => sender.params, setParameters: async (params: fakeSender['params']) => { sender.params = params; } };
+		return { ...sender, get track() { return sender.track; }, replaceTrack: sender.replaceTrack, getParameters: () => sender.params, setParameters: async (params: fakeSender['params']) => { sender.params = params; sender.applied += 1; } };
 	};
 	createOffer = async () => ({ type: 'offer', sdp: 'offer-sdp' });
 	setLocalDescription = async (description: RTCSessionDescriptionInit) => { this.localDescription = { toJSON: () => description }; };
@@ -115,7 +117,7 @@ afterEach(() => {
 describe('the relay in a game tab', () => {
 	test('captures the biggest playing video and offers it to the Multiview page at full resolution', async () => {
 		const small = mkVideo(200);
-		const big = mkVideo(1080);
+		const big = mkVideo(1280, mkStream, 720);
 		const paused = Object.assign(mkVideo(4000), { paused: true });
 		const { connect } = setup([small, big, paused]);
 		await inject();
@@ -140,6 +142,31 @@ describe('the relay in a game tab', () => {
 		big.advance(4.5);
 		jest.advanceTimersByTime(1000);
 		expect(port.statuses().at(-1)).toEqual({ type: 'status', playing: true, paused: false, time: 4.5, captured: true, refusal: null });
+	});
+
+	test('sends a video bigger than 720p at 720p, and fits it again when the player changes quality', async () => {
+		const video = mkVideo(1920, mkStream, 1080);
+		const { connect } = setup([video]);
+		await inject();
+		connect();
+		await drain();
+		const sender = fakePeer.made[0]!.senders[0]!;
+		expect(sender.params.encodings).toEqual([{ maxBitrate: 8_000_000, scaleResolutionDownBy: 1.5 }]);
+
+		jest.advanceTimersByTime(3000);
+		await drain();
+		expect(sender.applied).toBe(1);
+
+		Object.assign(video, { videoWidth: 3840, videoHeight: 2160 });
+		jest.advanceTimersByTime(1000);
+		await drain();
+		expect(sender.params.encodings).toEqual([{ maxBitrate: 8_000_000, scaleResolutionDownBy: 3 }]);
+
+		Object.assign(video, { videoWidth: 854, videoHeight: 480 });
+		jest.advanceTimersByTime(1000);
+		await drain();
+		expect(sender.params.encodings).toEqual([{ maxBitrate: 8_000_000, scaleResolutionDownBy: 1 }]);
+		expect(sender.applied).toBe(3);
 	});
 
 	test('reports a DRM player that refuses the capture as protected, and sends the page nothing to play', async () => {
