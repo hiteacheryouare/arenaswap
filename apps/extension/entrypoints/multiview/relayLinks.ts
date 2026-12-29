@@ -1,5 +1,5 @@
 import type { pageMessage, relayMessage, relayPort, relayStatus } from '../../utils/multiviewRelayProtocol';
-import { relayKickAfterMs, relayKickLimit, relayNoPictureMs, relayReconnectMs, relayReprobeAfterMs } from '../../utils/multiviewRelayProtocol';
+import { relayInjectTimeoutMs, relayKickAfterMs, relayKickLimit, relayNoPictureMs, relayReconnectMs, relayReprobeAfterMs } from '../../utils/multiviewRelayProtocol';
 import { isOnAir, keepOnly, sameIds, stallMs, trackPlayback } from './boxFeeds';
 import type { playbackState } from './boxFeeds';
 
@@ -163,9 +163,16 @@ export const createRelayLinks = (deps: relayLinkDeps) => {
 		}
 	};
 
+	// Quirk: Firefox's executeScript into every frame can hang for good while the page is swapping frames,
+	// as ad-heavy players do when playback starts, so a stalled injection is treated as a miss and tried again.
+	const injectWithin = (tabId: number) => new Promise<number | null>(resolve => {
+		const timer = setTimeout(() => resolve(null), relayInjectTimeoutMs);
+		deps.inject(tabId).then(resolve, () => resolve(null)).finally(() => clearTimeout(timer));
+	});
+
 	const connect = async (link: relayLink) => {
 		if (link.closed) return;
-		const frameId = await deps.inject(link.tabId).catch(() => null);
+		const frameId = await injectWithin(link.tabId);
 		if (link.closed) return;
 		if (frameId === null) {
 			retryLater(link);

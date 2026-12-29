@@ -2,6 +2,7 @@ export const relayScriptPath = '/multiviewRelay.js';
 export const relayPortName = 'multiview-relay';
 export const relayStatusEveryMs = 1000;
 export const relayReconnectMs = 2000;
+export const relayInjectTimeoutMs = 5000;
 export const relayKickAfterMs = 4000;
 export const relayKickLimit = 3;
 export const relayReprobeAfterMs = 5000;

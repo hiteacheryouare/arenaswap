@@ -1,7 +1,7 @@
 import { createRelayLinks } from '../entrypoints/multiview/relayLinks';
 import type { relayFeeds } from '../entrypoints/multiview/relayLinks';
 import type { pageMessage, relayMessage, relayStatus } from '../utils/multiviewRelayProtocol';
-import { relayKickAfterMs, relayKickLimit, relayNoPictureMs, relayReconnectMs, relayReprobeAfterMs } from '../utils/multiviewRelayProtocol';
+import { relayInjectTimeoutMs, relayKickAfterMs, relayKickLimit, relayNoPictureMs, relayReconnectMs, relayReprobeAfterMs } from '../utils/multiviewRelayProtocol';
 
 const drain = async () => {
 	for (let i = 0; i < 10; i++) await Promise.resolve();
@@ -281,6 +281,20 @@ describe('a relay that loses its game tab', () => {
 		expect(ports).toHaveLength(0);
 		await tick(relayReconnectMs);
 		expect(inject).toHaveBeenCalledTimes(3);
+		expect(ports).toHaveLength(1);
+	});
+
+	test('tries again when reaching into the tab never finishes', async () => {
+		const { links, inject, ports, tick } = setup();
+		inject.mockReturnValueOnce(new Promise(() => {}));
+		links.sync(new Map([['g1', 11]]));
+		await drain();
+		await tick(relayInjectTimeoutMs - 1);
+		expect(ports).toHaveLength(0);
+
+		await tick(1);
+		await tick(relayReconnectMs);
+		expect(inject).toHaveBeenCalledTimes(2);
 		expect(ports).toHaveLength(1);
 	});
 
