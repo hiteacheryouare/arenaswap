@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Win probability readings are tested — 2026-12-29
+
+`parseWinProbabilityReadings`, which turns a game summary into the points on the win-probability chart, now has unit tests of its own. They cover readings that are skipped or clamped, progress that never goes backwards, innings, football drives and payloads that can't be read. No behavior changed.
+
 ## The six big bowl games dress up — 2026-12-27
 
 On game detail, long-stemmed roses, peaches, cotton bolls and oranges fall and pile up at their bowls, papel picado hangs over the Fiesta Bowl, and Mardi Gras beads hang under the Sugar Bowl. The bowl is read from `postseasonLabel`, so it follows whatever round the bowl hosts that year. Papel picado takes the December lights' place for that game, and one Bowl games switch covers all six.
