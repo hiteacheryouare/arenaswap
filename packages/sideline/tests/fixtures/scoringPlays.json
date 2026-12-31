@@ -1,0 +1,1557 @@
+{
+	"nba": {
+		"plays": [
+			{
+				"id": "4019098504",
+				"type": {
+					"id": "615",
+					"text": "Jumpball"
+				},
+				"text": "Zach Edey vs. Graham Ike (Ty Jerome gains possession)",
+				"awayScore": 0,
+				"homeScore": 0,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "12:00"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					},
+					{
+						"athlete": {}
+					},
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "4019098507",
+				"type": {
+					"id": "151",
+					"text": "Cutting Dunk Shot"
+				},
+				"text": "Zach Edey makes 1-foot dunk (Ty Jerome assists)",
+				"awayScore": 2,
+				"homeScore": 0,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "11:47"
+				},
+				"scoringPlay": true,
+				"scoreValue": 2,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					},
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "4019098509",
+				"type": {
+					"id": "132",
+					"text": "Step Back Jump Shot"
+				},
+				"text": "Draymond Green makes 11-foot step back jumpshot (Stephen Curry assists)",
+				"awayScore": 2,
+				"homeScore": 2,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "11:27"
+				},
+				"scoringPlay": true,
+				"scoreValue": 2,
+				"team": {
+					"id": "9"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					},
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985011",
+				"type": {
+					"id": "44",
+					"text": "Shooting Foul"
+				},
+				"text": "Graham Ike shooting foul",
+				"awayScore": 2,
+				"homeScore": 2,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "11:08"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "9"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985013",
+				"type": {
+					"id": "98",
+					"text": "Free Throw - 1 of 2"
+				},
+				"text": "Ty Jerome makes free throw 1 of 2",
+				"awayScore": 3,
+				"homeScore": 2,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "11:08"
+				},
+				"scoringPlay": true,
+				"scoreValue": 1,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985014",
+				"type": {
+					"id": "99",
+					"text": "Free Throw - 2 of 2"
+				},
+				"text": "Ty Jerome makes free throw 2 of 2",
+				"awayScore": 4,
+				"homeScore": 2,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "11:08"
+				},
+				"scoringPlay": true,
+				"scoreValue": 1,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985015",
+				"type": {
+					"id": "131",
+					"text": "Pullup Jump Shot"
+				},
+				"text": "Stephen Curry misses 19-foot pullup jump shot",
+				"awayScore": 4,
+				"homeScore": 2,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "10:55"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "9"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985016",
+				"type": {
+					"id": "156",
+					"text": "Offensive Rebound"
+				},
+				"text": "Brandin Podziemski offensive rebound",
+				"awayScore": 4,
+				"homeScore": 2,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "10:55"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "9"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985017",
+				"type": {
+					"id": "62",
+					"text": "Bad Pass\nTurnover"
+				},
+				"text": "Brandin Podziemski bad pass\nturnover (Cameron Boozer steals)",
+				"awayScore": 4,
+				"homeScore": 2,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "10:37"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "9"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					},
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985019",
+				"type": {
+					"id": "44",
+					"text": "Shooting Foul"
+				},
+				"text": "Graham Ike shooting foul",
+				"awayScore": 4,
+				"homeScore": 2,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "10:33"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "9"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985021",
+				"type": {
+					"id": "98",
+					"text": "Free Throw - 1 of 2"
+				},
+				"text": "Cameron Boozer makes free throw 1 of 2",
+				"awayScore": 5,
+				"homeScore": 2,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "10:33"
+				},
+				"scoringPlay": true,
+				"scoreValue": 1,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985022",
+				"type": {
+					"id": "99",
+					"text": "Free Throw - 2 of 2"
+				},
+				"text": "Cameron Boozer makes free throw 2 of 2",
+				"awayScore": 6,
+				"homeScore": 2,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "10:33"
+				},
+				"scoringPlay": true,
+				"scoreValue": 1,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985023",
+				"type": {
+					"id": "92",
+					"text": "Jump Shot"
+				},
+				"text": "Graham Ike makes 24-foot three point jumper (Draymond Green assists)",
+				"awayScore": 6,
+				"homeScore": 5,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "10:19"
+				},
+				"scoringPlay": true,
+				"scoreValue": 3,
+				"team": {
+					"id": "9"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					},
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985025",
+				"type": {
+					"id": "90",
+					"text": "Out of Bounds - Bad Pass Turnover"
+				},
+				"text": "Ty Jerome out of bounds bad pass turnover",
+				"awayScore": 6,
+				"homeScore": 5,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "10:07"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985026",
+				"type": {
+					"id": "45",
+					"text": "Personal Foul"
+				},
+				"text": "GG Jackson personal foul",
+				"awayScore": 6,
+				"homeScore": 5,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "9:59"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985028",
+				"type": {
+					"id": "92",
+					"text": "Jump Shot"
+				},
+				"text": "Stephen Curry misses 26-foot three point jumper",
+				"awayScore": 6,
+				"homeScore": 5,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "9:55"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "9"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985029",
+				"type": {
+					"id": "155",
+					"text": "Defensive Rebound"
+				},
+				"text": "Zach Edey defensive rebound",
+				"awayScore": 6,
+				"homeScore": 5,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "9:55"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985030",
+				"type": {
+					"id": "44",
+					"text": "Shooting Foul"
+				},
+				"text": "Stephen Curry shooting foul",
+				"awayScore": 6,
+				"homeScore": 5,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "9:41"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "9"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985032",
+				"type": {
+					"id": "98",
+					"text": "Free Throw - 1 of 2"
+				},
+				"text": "Jaylen Wells misses free throw 1 of 2",
+				"awayScore": 6,
+				"homeScore": 5,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "9:41"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985033",
+				"type": {
+					"id": "156",
+					"text": "Offensive Rebound"
+				},
+				"text": "Grizzlies offensive team rebound",
+				"awayScore": 6,
+				"homeScore": 5,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "9:41"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "29"
+				}
+			},
+			{
+				"id": "40190985034",
+				"type": {
+					"id": "99",
+					"text": "Free Throw - 2 of 2"
+				},
+				"text": "Jaylen Wells makes free throw 2 of 2",
+				"awayScore": 7,
+				"homeScore": 5,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "9:41"
+				},
+				"scoringPlay": true,
+				"scoreValue": 1,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985035",
+				"type": {
+					"id": "145",
+					"text": "Driving Floating Bank Jump Shot"
+				},
+				"text": "Brandin Podziemski makes 8-foot two point shot (Yaxel Lendeborg assists)",
+				"awayScore": 7,
+				"homeScore": 7,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "9:21"
+				},
+				"scoringPlay": true,
+				"scoreValue": 2,
+				"team": {
+					"id": "9"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					},
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985037",
+				"type": {
+					"id": "144",
+					"text": "Driving Floating Jump Shot"
+				},
+				"text": "Ty Jerome makes 8-foot driving floating jump shot",
+				"awayScore": 9,
+				"homeScore": 7,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "9:14"
+				},
+				"scoringPlay": true,
+				"scoreValue": 2,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985038",
+				"type": {
+					"id": "121",
+					"text": "Fade Away Jump Shot"
+				},
+				"text": "Stephen Curry makes 14-foot fade away jump shot",
+				"awayScore": 9,
+				"homeScore": 9,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "9:03"
+				},
+				"scoringPlay": true,
+				"scoreValue": 2,
+				"team": {
+					"id": "9"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985039",
+				"type": {
+					"id": "131",
+					"text": "Pullup Jump Shot"
+				},
+				"text": "Jaylen Wells makes 25-foot three pointer (GG Jackson assists)",
+				"awayScore": 12,
+				"homeScore": 9,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "8:54"
+				},
+				"scoringPlay": true,
+				"scoreValue": 3,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					},
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985041",
+				"type": {
+					"id": "141",
+					"text": "Cutting Layup Shot"
+				},
+				"text": "Brandin Podziemski makes 1-foot layup (Graham Ike assists)",
+				"awayScore": 12,
+				"homeScore": 11,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "8:36"
+				},
+				"scoringPlay": true,
+				"scoreValue": 2,
+				"team": {
+					"id": "9"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					},
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985043",
+				"type": {
+					"id": "92",
+					"text": "Jump Shot"
+				},
+				"text": "GG Jackson misses 25-foot three point jumper",
+				"awayScore": 12,
+				"homeScore": 11,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "8:29"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985044",
+				"type": {
+					"id": "156",
+					"text": "Offensive Rebound"
+				},
+				"text": "Zach Edey offensive rebound",
+				"awayScore": 12,
+				"homeScore": 11,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "8:29"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985045",
+				"type": {
+					"id": "144",
+					"text": "Driving Floating Jump Shot"
+				},
+				"text": "Ty Jerome makes 8-foot driving floating jump shot (Zach Edey assists)",
+				"awayScore": 14,
+				"homeScore": 11,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "8:23"
+				},
+				"scoringPlay": true,
+				"scoreValue": 2,
+				"team": {
+					"id": "29"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					},
+					{
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "40190985047",
+				"type": {
+					"id": "90",
+					"text": "Out of Bounds - Bad Pass Turnover"
+				},
+				"text": "Draymond Green out of bounds bad pass turnover",
+				"awayScore": 14,
+				"homeScore": 11,
+				"period": {
+					"number": 1,
+					"displayValue": "1st Quarter"
+				},
+				"clock": {
+					"displayValue": "8:17"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "9"
+				},
+				"participants": [
+					{
+						"athlete": {}
+					}
+				]
+			}
+		]
+	},
+	"nhl": {
+		"plays": [
+			{
+				"id": "401892564000000530",
+				"type": {
+					"id": "518",
+					"text": "Period Start",
+					"abbreviation": "period-start"
+				},
+				"text": "Start of 1st Period",
+				"awayScore": 0,
+				"homeScore": 0,
+				"period": {
+					"number": 1,
+					"displayValue": "1st"
+				},
+				"clock": {
+					"displayValue": "0:00"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0
+			},
+			{
+				"id": "401892564000000520",
+				"type": {
+					"id": "502",
+					"text": "Face Off",
+					"abbreviation": "faceoff"
+				},
+				"text": "Alex Newhook faceoff won against Anton Frondell",
+				"awayScore": 0,
+				"homeScore": 0,
+				"period": {
+					"number": 1,
+					"displayValue": "1st"
+				},
+				"clock": {
+					"displayValue": "0:00"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "10"
+				},
+				"participants": [
+					{
+						"type": "face-off-winner",
+						"athlete": {
+							"displayName": "Alex Newhook",
+							"shortName": "A. Newhook"
+						}
+					},
+					{
+						"athlete": {
+							"displayName": "Anton Frondell",
+							"shortName": "A. Frondell"
+						}
+					}
+				]
+			},
+			{
+				"id": "401892564000000070",
+				"type": {
+					"id": "516",
+					"text": "Stoppage",
+					"abbreviation": "stoppage"
+				},
+				"text": "High Stick",
+				"awayScore": 0,
+				"homeScore": 0,
+				"period": {
+					"number": 1,
+					"displayValue": "1st"
+				},
+				"clock": {
+					"displayValue": "0:32"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0
+			},
+			{
+				"id": "401892564000001080",
+				"type": {
+					"id": "505",
+					"text": "Goal",
+					"abbreviation": "goal"
+				},
+				"text": "Connor Bedard Goal (2) Snap Shot, assists: Patrick Kane (5)",
+				"awayScore": 0,
+				"homeScore": 1,
+				"period": {
+					"number": 1,
+					"displayValue": "1st"
+				},
+				"clock": {
+					"displayValue": "4:23"
+				},
+				"scoringPlay": true,
+				"scoreValue": 1,
+				"team": {
+					"id": "4"
+				},
+				"participants": [
+					{
+						"type": "scorer",
+						"athlete": {
+							"displayName": "Connor Bedard",
+							"shortName": "C. Bedard"
+						}
+					},
+					{
+						"type": "assister",
+						"athlete": {
+							"displayName": "Patrick Kane",
+							"shortName": "P. Kane"
+						}
+					}
+				]
+			},
+			{
+				"id": "401892564000004400",
+				"type": {
+					"id": "505",
+					"text": "Goal",
+					"abbreviation": "goal"
+				},
+				"text": "Jake Evans Goal (1) Wrist Shot, assists: Kirby Dach (2), Owen Beck (1)",
+				"awayScore": 1,
+				"homeScore": 1,
+				"period": {
+					"number": 1,
+					"displayValue": "1st"
+				},
+				"clock": {
+					"displayValue": "17:29"
+				},
+				"scoringPlay": true,
+				"scoreValue": 1,
+				"team": {
+					"id": "10"
+				},
+				"participants": [
+					{
+						"type": "scorer",
+						"athlete": {
+							"displayName": "Jake Evans",
+							"shortName": "J. Evans"
+						}
+					},
+					{
+						"type": "assister",
+						"athlete": {
+							"displayName": "Kirby Dach",
+							"shortName": "K. Dach"
+						}
+					},
+					{
+						"type": "assister",
+						"athlete": {
+							"displayName": "Owen Beck",
+							"shortName": "O. Beck"
+						}
+					}
+				]
+			},
+			{
+				"id": "401892564000006260",
+				"type": {
+					"id": "505",
+					"text": "Goal",
+					"abbreviation": "goal"
+				},
+				"text": "Jake Evans Goal (2) Wrist Shot, assists: Kaiden Guhle (2)",
+				"awayScore": 2,
+				"homeScore": 1,
+				"period": {
+					"number": 2,
+					"displayValue": "2nd"
+				},
+				"clock": {
+					"displayValue": "7:45"
+				},
+				"scoringPlay": true,
+				"scoreValue": 1,
+				"team": {
+					"id": "10"
+				},
+				"participants": [
+					{
+						"type": "scorer",
+						"athlete": {
+							"displayName": "Jake Evans",
+							"shortName": "J. Evans"
+						}
+					},
+					{
+						"type": "assister",
+						"athlete": {
+							"displayName": "Kaiden Guhle",
+							"shortName": "K. Guhle"
+						}
+					}
+				]
+			},
+			{
+				"id": "401892564000007680",
+				"type": {
+					"id": "505",
+					"text": "Goal",
+					"abbreviation": "goal"
+				},
+				"text": "Kaiden Guhle Goal (1) Wrist Shot, assists: Jake Evans (1), Alexandre Carrier (4)",
+				"awayScore": 3,
+				"homeScore": 1,
+				"period": {
+					"number": 2,
+					"displayValue": "2nd"
+				},
+				"clock": {
+					"displayValue": "18:26"
+				},
+				"scoringPlay": true,
+				"scoreValue": 1,
+				"team": {
+					"id": "10"
+				},
+				"participants": [
+					{
+						"type": "scorer",
+						"athlete": {
+							"displayName": "Kaiden Guhle",
+							"shortName": "K. Guhle"
+						}
+					},
+					{
+						"type": "assister",
+						"athlete": {
+							"displayName": "Jake Evans",
+							"shortName": "J. Evans"
+						}
+					},
+					{
+						"type": "assister",
+						"athlete": {
+							"displayName": "Alexandre Carrier",
+							"shortName": "A. Carrier"
+						}
+					}
+				]
+			},
+			{
+				"id": "401892564000010030",
+				"type": {
+					"id": "505",
+					"text": "Goal",
+					"abbreviation": "goal"
+				},
+				"text": "Mike Matheson Goal (1) Snap Shot, assists: Phillip Danault (3)",
+				"awayScore": 4,
+				"homeScore": 1,
+				"period": {
+					"number": 3,
+					"displayValue": "3rd"
+				},
+				"clock": {
+					"displayValue": "17:22"
+				},
+				"scoringPlay": true,
+				"scoreValue": 1,
+				"team": {
+					"id": "10"
+				},
+				"participants": [
+					{
+						"type": "scorer",
+						"athlete": {
+							"displayName": "Mike Matheson",
+							"shortName": "M. Matheson"
+						}
+					},
+					{
+						"type": "assister",
+						"athlete": {
+							"displayName": "Phillip Danault",
+							"shortName": "P. Danault"
+						}
+					}
+				]
+			}
+		]
+	},
+	"mlb": {
+		"plays": [
+			{
+				"id": "4019080420103050021",
+				"type": {
+					"id": "21",
+					"text": "Foul Ball",
+					"abbreviation": "F",
+					"type": "foul-ball"
+				},
+				"text": "Pitch 4 : Strike 2 Foul",
+				"awayScore": 0,
+				"homeScore": 0,
+				"period": {
+					"type": "Bottom",
+					"number": 1,
+					"displayValue": "1st Inning"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "30"
+				},
+				"participants": [
+					{
+						"type": "pitcher",
+						"athlete": {}
+					},
+					{
+						"type": "batter",
+						"athlete": {}
+					},
+					{
+						"type": "onFirst",
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "4019080420103060004",
+				"type": {
+					"id": "4",
+					"text": "Triple",
+					"abbreviation": "3B",
+					"alternativeText": "Triple",
+					"type": "triple"
+				},
+				"text": "Pitch 5 : Ball In Play",
+				"awayScore": 0,
+				"homeScore": 1,
+				"period": {
+					"type": "Bottom",
+					"number": 1,
+					"displayValue": "1st Inning"
+				},
+				"scoringPlay": false,
+				"scoreValue": 0,
+				"team": {
+					"id": "30"
+				},
+				"participants": [
+					{
+						"type": "pitcher",
+						"athlete": {}
+					},
+					{
+						"type": "batter",
+						"athlete": {}
+					},
+					{
+						"type": "onFirst",
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "4019080420103990057",
+				"type": {
+					"id": "57",
+					"text": "Play Result",
+					"type": "play-result"
+				},
+				"alternativeType": {
+					"id": "4",
+					"text": "Triple",
+					"abbreviation": "3B",
+					"alternativeText": "Triple",
+					"type": "triple"
+				},
+				"text": "Yelich tripled to center, Chourio scored.",
+				"awayScore": 0,
+				"homeScore": 1,
+				"period": {
+					"type": "Bottom",
+					"number": 1,
+					"displayValue": "1st Inning"
+				},
+				"scoringPlay": true,
+				"scoreValue": 1,
+				"team": {
+					"id": "8"
+				},
+				"participants": [
+					{
+						"type": "pitcher",
+						"athlete": {}
+					},
+					{
+						"type": "batter",
+						"athlete": {}
+					},
+					{
+						"type": "onThird",
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "4019080420104990057",
+				"type": {
+					"id": "57",
+					"text": "Play Result",
+					"type": "play-result"
+				},
+				"alternativeType": {
+					"id": "2",
+					"text": "Single",
+					"abbreviation": "1B",
+					"alternativeText": "Single",
+					"type": "single"
+				},
+				"text": "Contreras singled to left, Yelich scored.",
+				"awayScore": 0,
+				"homeScore": 2,
+				"period": {
+					"type": "Bottom",
+					"number": 1,
+					"displayValue": "1st Inning"
+				},
+				"scoringPlay": true,
+				"scoreValue": 1,
+				"team": {
+					"id": "8"
+				},
+				"participants": [
+					{
+						"type": "pitcher",
+						"athlete": {}
+					},
+					{
+						"type": "batter",
+						"athlete": {}
+					},
+					{
+						"type": "onFirst",
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "4019080420604990057",
+				"type": {
+					"id": "57",
+					"text": "Play Result",
+					"type": "play-result"
+				},
+				"alternativeType": {
+					"id": "24",
+					"text": "Ground Out",
+					"abbreviation": "GRO",
+					"alternativeText": "Ground Out",
+					"type": "ground-out"
+				},
+				"text": "Hicks grounded out to first, Aranda scored, Caminero to third.",
+				"awayScore": 1,
+				"homeScore": 2,
+				"period": {
+					"type": "Top",
+					"number": 4,
+					"displayValue": "4th Inning"
+				},
+				"scoringPlay": true,
+				"scoreValue": 1,
+				"team": {
+					"id": "30"
+				},
+				"participants": [
+					{
+						"type": "pitcher",
+						"athlete": {}
+					},
+					{
+						"type": "batter",
+						"athlete": {}
+					},
+					{
+						"type": "onThird",
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "4019080421304990057",
+				"type": {
+					"id": "57",
+					"text": "Play Result",
+					"type": "play-result"
+				},
+				"alternativeType": {
+					"id": "2",
+					"text": "Single",
+					"abbreviation": "1B",
+					"alternativeText": "Single",
+					"type": "single"
+				},
+				"text": "Chourio singled to right, Pratt scored.",
+				"awayScore": 1,
+				"homeScore": 3,
+				"period": {
+					"type": "Bottom",
+					"number": 7,
+					"displayValue": "7th Inning"
+				},
+				"scoringPlay": true,
+				"scoreValue": 1,
+				"team": {
+					"id": "8"
+				},
+				"participants": [
+					{
+						"type": "pitcher",
+						"athlete": {}
+					},
+					{
+						"type": "batter",
+						"athlete": {}
+					},
+					{
+						"type": "onFirst",
+						"athlete": {}
+					}
+				]
+			},
+			{
+				"id": "4019080421605990057",
+				"type": {
+					"id": "57",
+					"text": "Play Result",
+					"type": "play-result"
+				},
+				"alternativeType": {
+					"id": "24",
+					"text": "Ground Out",
+					"abbreviation": "GRO",
+					"alternativeText": "Ground Out",
+					"type": "ground-out"
+				},
+				"text": "Hicks grounded out to second, Mateo scored, Caminero to second, Simpson to third. Tampa Bay Rays challenged: call on the field was overturned.",
+				"awayScore": 2,
+				"homeScore": 3,
+				"period": {
+					"type": "Top",
+					"number": 9,
+					"displayValue": "9th Inning"
+				},
+				"scoringPlay": true,
+				"scoreValue": 1,
+				"team": {
+					"id": "30"
+				},
+				"participants": [
+					{
+						"type": "pitcher",
+						"athlete": {}
+					},
+					{
+						"type": "batter",
+						"athlete": {}
+					},
+					{
+						"type": "onSecond",
+						"athlete": {}
+					},
+					{
+						"type": "onThird",
+						"athlete": {}
+					}
+				]
+			}
+		]
+	},
+	"ncaaf": {
+		"scoringPlays": [
+			{
+				"id": "40185827256",
+				"type": {
+					"id": "67",
+					"text": "Passing Touchdown",
+					"abbreviation": "TD"
+				},
+				"scoringType": {
+					"name": "touchdown",
+					"displayName": "Touchdown",
+					"abbreviation": "TD"
+				},
+				"text": "D. Warren pass to N. Brown for 8 yds, for a TD (E. Kenney KICK)",
+				"awayScore": 0,
+				"homeScore": 7,
+				"period": {
+					"number": 1
+				},
+				"clock": {
+					"value": 634,
+					"displayValue": "10:34"
+				},
+				"team": {
+					"id": "24"
+				}
+			},
+			{
+				"id": "401858272140",
+				"type": {
+					"id": "67",
+					"text": "Passing Touchdown",
+					"abbreviation": "TD"
+				},
+				"scoringType": {
+					"name": "touchdown",
+					"displayName": "Touchdown",
+					"abbreviation": "TD"
+				},
+				"text": "D. Warren pass to S. Irvin for 17 yds, for a TD (E. Kenney KICK)",
+				"awayScore": 0,
+				"homeScore": 14,
+				"period": {
+					"number": 1
+				},
+				"clock": {
+					"value": 220,
+					"displayValue": "3:40"
+				},
+				"team": {
+					"id": "24"
+				}
+			},
+			{
+				"id": "401858272166",
+				"type": {
+					"id": "67",
+					"text": "Passing Touchdown",
+					"abbreviation": "TD"
+				},
+				"scoringType": {
+					"name": "touchdown",
+					"displayName": "Touchdown",
+					"abbreviation": "TD"
+				},
+				"text": "CJ Bailey pass to D. Desinor for 58 yds, for a TD (K. Vinesett KICK)",
+				"awayScore": 7,
+				"homeScore": 14,
+				"period": {
+					"number": 1
+				},
+				"clock": {
+					"value": 132,
+					"displayValue": "2:12"
+				},
+				"team": {
+					"id": "152"
+				}
+			},
+			{
+				"id": "401858272283",
+				"type": {
+					"id": "68",
+					"text": "Rushing Touchdown",
+					"abbreviation": "TD"
+				},
+				"scoringType": {
+					"name": "touchdown",
+					"displayName": "Touchdown",
+					"abbreviation": "TD"
+				},
+				"text": "W. Wilson run for 2 yds, for a TD (K. Vinesett KICK)",
+				"awayScore": 14,
+				"homeScore": 14,
+				"period": {
+					"number": 2
+				},
+				"clock": {
+					"value": 446,
+					"displayValue": "7:26"
+				},
+				"team": {
+					"id": "152"
+				}
+			},
+			{
+				"id": "401858272389",
+				"type": {
+					"id": "24",
+					"text": "Pass Reception",
+					"abbreviation": "REC"
+				},
+				"scoringType": {
+					"name": "touchdown",
+					"displayName": "Touchdown",
+					"abbreviation": "TD"
+				},
+				"text": "D. Warren pass to C. High for 26 yds, for a TD (E. Kenney KICK)",
+				"awayScore": 14,
+				"homeScore": 21,
+				"period": {
+					"number": 2
+				},
+				"clock": {
+					"value": 25,
+					"displayValue": "0:25"
+				},
+				"team": {
+					"id": "24"
+				}
+			}
+		]
+	}
+}

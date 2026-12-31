@@ -74,7 +74,7 @@ PowerScore rates a game from 0 to 100 using closeness, late-game pressure, momen
 - **Standby Stream:** A backup stream, like a highlight show or pregame, for when no game is exciting
 - **Multiview:** Split screen when two or more games are exciting at once (Chrome and Edge)
 - **Leagues & Favorites:** Enable any of 31 leagues across 6 sports, each one staked out by our spies; star your teams for a built-in PowerScore bonus
-- **Tuning:** Sensitivity, switch cooldown, switch delay, content-aware switching (waits for a break in play), postseason boost, and optional switch notifications
+- **Tuning:** Sensitivity, switch cooldown, stream delay, content-aware switching (waits for a break in play), postseason boost, and optional switch notifications
 - **Profiles & backup:** Keep one setup for football Sundays and another for playoff basketball, then export any of them as a file to move to another browser
 - **Boss button:** One click, or Alt+Shift+X, mutes your games, pauses auto-switching, and opens a page that looks like work
 - **Light and dark:** Follows your system, or stays on the one you pick

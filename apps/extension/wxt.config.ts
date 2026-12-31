@@ -6,9 +6,9 @@ import createBuildStamp from './utils/buildStamp';
 import { copyrightLine } from '../../packages/core/src/copyright';
 
 // Quirk: Multiview strips the headers that stop a site being framed, inside its own tab. AMO's policy
-// forbids relaxing them at all, so the Firefox build has no Multiview.
+// forbids relaxing them at all, so the Firefox build relays each game tab's own video instead.
 const multiviewPermissions = (browser: string): string[] => (
-	browser === 'firefox' ? [] : ['declarativeNetRequestWithHostAccess', 'scripting', 'cookies']
+	browser === 'firefox' ? ['scripting'] : ['declarativeNetRequestWithHostAccess', 'scripting', 'cookies']
 );
 
 const buildStamp = createBuildStamp();
@@ -83,8 +83,9 @@ export default defineConfig({
 	}),
 	// Quirk: Array.prototype.toSorted is Chrome/Edge 110+ and Firefox 115+, and browser.storage.session is
 	// Firefox 115+ as well. Neither is polyfilled — build.target down-levels syntax, not built-ins —
-	// so these floors have to exclude the browsers the popup would crash on open. Firefox's is 121, the first
-	// to count an extension API call as activity, which the background's keepalive relies on (utils/keepAwake.ts).
+	// so these floors have to exclude the browsers the popup would crash on open. Firefox's is 128, the first
+	// to read optional_host_permissions, which Multiview asks for its site access through. Firefox 121 is
+	// the first to count an extension API call as activity, which the background's keepalive relies on.
 	manifest: ({ browser }) => ({
 		// Quirk: The two strings a browser shows in its own extension list, and the two the stores put at
 		// the top of a listing, so they are the ones worth having in the reader's language. Both
@@ -103,17 +104,15 @@ export default defineConfig({
 		browser_specific_settings: {
 			gecko: {
 				id: 'arenaswap@hiteacheryouare.github.io',
-				strict_min_version: '121.0',
+				strict_min_version: '128.0',
 				data_collection_permissions: {
 					required: ['none'],
 				},
 			},
 		},
 		permissions: ['tabs', 'storage', 'notifications', 'alarms', ...multiviewPermissions(browser)],
-		...(browser === 'firefox' ? {} : {
-			optional_host_permissions: ['<all_urls>'],
-			optional_permissions: ['webNavigation'],
-		}),
+		optional_host_permissions: ['<all_urls>'],
+		...(browser === 'firefox' ? {} : { optional_permissions: ['webNavigation'] }),
 		// Quirk: `commands` needs no entry in `permissions`.
 		commands: {
 			[bossCommandName]: {

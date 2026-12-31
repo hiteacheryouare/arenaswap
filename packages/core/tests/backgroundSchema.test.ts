@@ -14,6 +14,7 @@ const empty = {
 	stuckSince: {},
 	heldSwitch: null,
 	missingTabs: [],
+	catchUp: null,
 };
 
 describe('BackgroundStateSchema', () => {
@@ -32,6 +33,7 @@ describe('BackgroundStateSchema', () => {
 			standbyStreamTabId: '4',
 			slateShedLeagues: ['nba', 3, 'nfl'],
 			heldSwitch: { gameId: 'g1', sport: 'soccer' },
+			catchUp: { gameId: 'g1', from: { home: 1, away: 0 }, to: { home: 2, away: 0 }, plays: [{ teamId: 'a', kind: 'dunk' }], more: 0 },
 		})).toEqual({ ...empty, slateShedLeagues: ['nba', 'nfl'] });
 	});
 

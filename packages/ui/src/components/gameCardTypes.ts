@@ -21,5 +21,6 @@ export interface GameCardDisplayProps {
 	tabSlot?: ReactNode;
 	leagueSlot?: ReactNode;
 	dayNamedAbove?: boolean;
+	tabAssigned?: boolean;
 	interactive?: boolean;
 }

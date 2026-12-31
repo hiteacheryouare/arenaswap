@@ -15,4 +15,8 @@ Worked on 2026-12-21 for #269 (`temporary/rivalries/ui/`: proposals.tsx, render.
 
 - **Live harness (when the screen needs clicks):** `temporary/rivalries/ui/built/harness/` mounts the real SetupView with a stubbed fetch, runs scripted steps chosen by the URL hash, and sets `body[data-ready]`. Build it through `build.cjs`: jiti loads the TS vite config, and the root is `apps/extension` so sass resolves. Then `rebuild.sh`, `shoot.sh`, `probe.sh`. Three traps: pass `--force-prefers-reduced-motion`, or a page slide never finishes under virtual time. Give each shot its own `--user-data-dir`. In zsh, write `${s}` and never `$s:s=...`, because `:s` is a substitution modifier and every shot silently comes out the same.
 
+- **Side-by-side galleries need iframes.** A nested `data-bs-theme='light'` div does not re-theme the `--as-*` tokens, because they resolve on `:root` and the div inherits the resolved values: a "light" frame inside a dark page stays dark. Write one page per theme and show them in 320x560 iframes (`temporary/since-you-left/detail-mock-src/render.mjs`, 2026-12-28).
+- **Whole detail screen:** SSR the real `GameDetailView`, then inject `DetailTabs` before `.tab-content`. Add `nav-overflow-initialized` to `.gd-tabs-overflow` and `data-bs-nav-overflow="false"` to each `.nav-item`, or the strip renders invisible.
+- **Browser profiles:** use one `mktemp -d` parent per run and `trap rm -rf` it. A fresh `mktemp -d` for each shot leaves dozens of `Default` folders in `$TMPDIR`.
+
 Related: [[popup-height-budget]]

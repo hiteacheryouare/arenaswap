@@ -1,4 +1,5 @@
-import type { Game, MissingTab, TabRegistration } from '@arenaswap/core/types';
+import { channelPrefsOf } from '@arenaswap/core';
+import type { ChannelPrefs, Game, MissingTab, TabRegistration } from '@arenaswap/core/types';
 import { applyChannelRollovers, resolveChannelRollovers } from './channelRollover';
 import { isLiveOrLaterToday } from './localDay';
 
@@ -13,9 +14,8 @@ export interface RememberedTab {
 	url: string;
 }
 
-export interface RememberedGameTab extends RememberedTab {
+export interface RememberedGameTab extends RememberedTab, ChannelPrefs {
 	gameId: string;
-	channelPicks?: string[];
 }
 
 export interface RememberedMultiview extends RememberedTab {
@@ -74,7 +74,8 @@ const readGameTab = (value: unknown): RememberedGameTab | null => {
 	const tab = readTab(value);
 	if (!tab || !isRecord(value) || typeof value.gameId !== 'string') return null;
 	const picks = Array.isArray(value.channelPicks) ? value.channelPicks.filter((id): id is string => typeof id === 'string') : [];
-	return picks.length > 0 ? { ...tab, gameId: value.gameId, channelPicks: picks } : { ...tab, gameId: value.gameId };
+	const channelStopAt = typeof value.channelStopAt === 'number' ? value.channelStopAt : undefined;
+	return { ...tab, gameId: value.gameId, ...channelPrefsOf({ channelPicks: picks, channelStopAt }) };
 };
 
 const readList = <T>(value: unknown, read: (entry: unknown) => T | null): T[] => (
@@ -105,7 +106,7 @@ export const rememberTabs = ({ registry, standbyTabId, multiview, mutedTabIds, t
 		games: registry.flatMap(entry => {
 			const tab = at(entry.tabId);
 			if (!tab) return [];
-			return entry.channelPicks?.length ? [{ ...tab, gameId: entry.gameId, channelPicks: entry.channelPicks }] : [{ ...tab, gameId: entry.gameId }];
+			return [{ ...tab, gameId: entry.gameId, ...channelPrefsOf(entry) }];
 		}),
 		standby: at(standbyTabId),
 		multiview: multiviewTab && multiview ? { ...multiviewTab, stored: multiview.stored } : null,
@@ -150,10 +151,10 @@ export const planRestore = ({ memory, open, games, registry, standbyTabId, now }
 	const gameTabMatches = matchRememberedTabs(memory.games, open, taken);
 	gameTabMatches.forEach(tabId => tabId !== null && taken.add(tabId));
 
-	const candidates: TabRegistration[] = memory.games.map(({ gameId, channelPicks }, index) => ({
+	const candidates: TabRegistration[] = memory.games.map((entry, index) => ({
 		tabId: gameTabMatches[index] ?? placeholderFor(index),
-		gameId,
-		...(channelPicks ? { channelPicks } : {}),
+		gameId: entry.gameId,
+		...channelPrefsOf(entry),
 	}));
 	const urlByPlaceholder = new Map(memory.games.map((entry, index) => [placeholderFor(index), entry.url]));
 
@@ -166,10 +167,10 @@ export const planRestore = ({ memory, open, games, registry, standbyTabId, now }
 	});
 
 	const restored = kept.filter(entry => entry.tabId >= 0);
-	const missingGames: MissingTab[] = kept.flatMap(({ tabId, gameId, channelPicks }) => {
-		const url = urlByPlaceholder.get(tabId);
-		if (tabId >= 0 || !url) return [];
-		return [channelPicks?.length ? { url, gameId, channelPicks } : { url, gameId }];
+	const missingGames: MissingTab[] = kept.flatMap(entry => {
+		const url = urlByPlaceholder.get(entry.tabId);
+		if (entry.tabId >= 0 || !url) return [];
+		return [{ url, gameId: entry.gameId, ...channelPrefsOf(entry) }];
 	});
 
 	const standbyFresh = memory.standby !== null && standbyTabId === null && now - memory.seenAt < standbyMemoryMs;

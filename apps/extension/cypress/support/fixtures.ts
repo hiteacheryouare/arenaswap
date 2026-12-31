@@ -65,6 +65,7 @@ export const liveState = (): BackgroundState => ({
 	stuckSince: {},
 	heldSwitch: null,
 	missingTabs: [],
+	catchUp: null,
 });
 
 export const openTabs: fakeTab[] = [

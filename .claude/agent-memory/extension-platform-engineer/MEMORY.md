@@ -4,3 +4,7 @@
 - [College team ids](college_team_ids.md) — ncaaf/ncaab/ncaaw/ncaamh share ids; cbase/csoft don't; core bundles a generated school map
 - [Worker test poll advance](background_test_poll_advance.md) — advance pollMaxEagerMs, not pollIntervalMs, to reach the next rescore
 - [Browser restart traps](browser_restart_traps.md) — FF event page needs onStartup to start; Chrome worker beats restore; ids recycle; FF restores mute
+- [Per-browser build split](per_browser_build_split.md) — FIREFOX define; dead-branch imports reshuffle Chrome chunks; core root bloats content scripts; diff recipe
+- [Firefox window tiling](firefox_window_tiling.md) — popups honour bounds; isWindowClosing = user close; getLastFocused ignores windowTypes; quit restores popups
+- [Shared checkout mutation trap](shared_checkout_mutation_trap.md) — never cp-restore a shared file after mutation tests; mutate a scratchpad copy
+- [Real-site testing traps](real_site_testing_traps.md) — YouTube kills WebDriver playback; locked screen; Widevine fetch; demo churn ~30 s; Dailymotion iframe

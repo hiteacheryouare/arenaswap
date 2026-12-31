@@ -713,7 +713,7 @@ export default () => {
 							onClose={closeSetup}
 							onSensitivityChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, sensitivity: val as UserPreferences['sensitivity'] }))}
 							onCooldownChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, cooldownSeconds: val }))}
-							onSwitchDelayChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, switchDelaySeconds: val }))}
+							onStreamDelayChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, switchDelaySeconds: val }))}
 							onToggleContentAwareSwitching={() => persistPrefs(currentPrefs => ({ ...currentPrefs, contentAwareSwitching: !currentPrefs.contentAwareSwitching }))}
 							onFavoriteTeamBonusChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, favoriteTeamBonusPoints: val }))}
 							onToggleFavoriteTeam={toggleFavoriteTeam}
@@ -734,6 +734,7 @@ export default () => {
 							onUpcomingGamesDaysChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, upcomingGamesDays: val }))}
 							onToggleProTips={() => persistPrefs(currentPrefs => ({ ...currentPrefs, proTipsEnabled: !currentPrefs.proTipsEnabled }))}
 							onToggleNotifications={() => persistPrefs(currentPrefs => ({ ...currentPrefs, notificationsEnabled: !currentPrefs.notificationsEnabled }))}
+							onToggleSinceYouLeft={() => persistPrefs(currentPrefs => ({ ...currentPrefs, sinceYouLeft: !currentPrefs.sinceYouLeft }))}
 							bossShortcut={bossShortcut}
 							onBossDecoyChange={url => persistPrefs(currentPrefs => ({ ...currentPrefs, bossDecoyUrl: url }))}
 							onToggleDemo={() => {
@@ -888,6 +889,7 @@ export default () => {
 							onBack={closeGameDetail}
 							onOpenBracket={selectedHasBracket ? () => openBracket(selectedGame) : undefined}
 							theme={theme}
+							catchUp={data?.catchUp}
 						/>
 					)}
 					{view === 'bracket' && bracketOrigin && (

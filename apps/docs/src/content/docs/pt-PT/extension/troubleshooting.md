@@ -1,5 +1,5 @@
 ---
-sourceHash: 'a4bf4796d123'
+sourceHash: '73e8df6fe6da'
 title: Resolução de problemas do ArenaSwap
 description: Soluções rápidas para uma lista de jogos vazia, mudanças que nunca acontecem, separadores em falta no menu e notificações que não chegam.
 section: extension
@@ -30,7 +30,7 @@ Verifica por esta ordem:
 2. Pelo menos um jogo em direto tem um separador associado. Usa o menu **Associa um separador** no cartão dele.
 3. Tens um segundo jogo associado. Com apenas um, o ArenaSwap pode levar-te até ele a partir de um separador que não é de um jogo, mas não tem entre o que mudar.
 
-Continua sem nada? A **Sensibilidade de mudança** pode estar baixa, ou o **Tempo de espera entre mudanças** ou o **Atraso de mudança** podem estar longos. [Controlar quando o ArenaSwap muda](/arenaswap/docs/extension/switching-and-sensitivity/) mostra o que alterar.
+Continua sem nada? A **Sensibilidade de mudança** pode estar baixa, ou o **Tempo de espera entre mudanças** ou o **Atraso da transmissão** podem estar longos. [Controlar quando o ArenaSwap muda](/arenaswap/docs/extension/switching-and-sensitivity/) mostra o que alterar.
 
 ## O ArenaSwap tirou-me do que estava a fazer
 

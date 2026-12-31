@@ -430,7 +430,7 @@
 		"searchNoResults": "No settings match \"{query}\"",
 		"keywordsSensitivity": "gap, threshold, eager, aggressive, trigger, ludicrous",
 		"keywordsCooldown": "wait, spam, flip, flipping, rapid, throttle, frequency",
-		"keywordsSwitchDelay": "lag, buffer, behind, postpone, stream delay",
+		"keywordsStreamDelay": "lag, buffer, behind, postpone, switch delay, spoiler, score",
 		"keywordsContentAwareSwitching": "break in play, whistle, stoppage, dead ball, mid-play, interrupt, at-bat, wait",
 		"keywordsCloseness": "close, margin, tight, nail biter, signal",
 		"keywordsLateGame": "clutch, final, endgame, pressure, signal",
@@ -506,7 +506,8 @@
 		"keywordsSituation": "fantasy, red zone, at bat, on the ice, signal",
 		"keywordsProduction": "fantasy, points, stats, signal",
 		"keywordsExposure": "fantasy, players, roster, how many, signal",
-		"fantasyBlendExplainer": "Your players can only lift a game, never sink it."
+		"fantasyBlendExplainer": "Your players can only lift a game, never sink it.",
+		"keywordsSinceYouLeft": "catch up, missed, recap, who scored, scoring plays, while you were away, goals, touchdowns, runs"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -618,11 +619,14 @@
 		"getReadyFirstPitch": "Get Ready for First Pitch",
 		"getReadyGametime": "Get Ready for Game Time",
 		"pregameTabExplainer": "Open this game in a tab when it starts.",
-		"channelFirstAt": "{network} at {time}",
-		"channelFirstAtAnyNetwork": "Next on the channel at {time}",
-		"channelFirstNow": "Now on {network}",
-		"channelFirstNowAnyNetwork": "Now on the channel",
+		"channelFirstAt": "Up Next on {network} · {time}",
+		"channelFirstAtAnyNetwork": "Up Next on This Channel · {time}",
+		"channelFirstNow": "On {network} Now",
+		"channelFirstNowAnyNetwork": "On This Channel Now",
+		"channelMoves": "This tab moves there when this game ends.",
+		"channelMovesPick": "Pick a game, and this tab moves there when this one ends.",
 		"channelLaterAt": "Then at {time}",
+		"channelStay": "Don't move this tab",
 		"channelNextPick": "Pick the next game",
 		"channelSearch": "Search games…",
 		"channelSearchHeader": "Other games around {time}",
@@ -717,7 +721,8 @@
 		"venuePhotoOutside": "Outside",
 		"infoSurface": "Surface",
 		"surfaceGrass": "Grass",
-		"surfaceTurf": "Turf"
+		"surfaceTurf": "Turf",
+		"sinceYouLeftTitle": "Since You Left"
 	},
 	"bracket": {
 		"open": "Open the bracket",
@@ -1590,6 +1595,12 @@
 		"permissionTitle": "Your Browser Will Ask First",
 		"askTitle": "What It Says",
 		"askBody": "Your browser will say ArenaSwap can “Read and change all your data on all websites.”",
+		"askBodyFirefox": "Your browser will say ArenaSwap can “Access your data for all websites.”",
+		"firefoxTitle": "What to Expect in Firefox",
+		"firefoxWindowsTitle": "Paid TV Opens in Windows",
+		"firefoxWindowsBody": "If any game is on paid TV, they all open as tiled windows, and you still hear just the most exciting one.",
+		"firefoxBrowsersTitle": "Better in Chrome or Edge",
+		"firefoxBrowsersBody": "Multiview works best in Chrome or Edge, where paid TV games play in the same split-screen tab as everything else.",
 		"whyTitle": "Why",
 		"whyBody": "Multiview puts your streams from other websites into one tab. Your browser asks before it allows that.",
 		"noTitle": "If You Say No",
@@ -1667,7 +1678,9 @@
 			"rain": "Rain delay.",
 			"weather": "Weather delay.",
 			"other": "Play stopped."
-		}
+		},
+		"sinceYouLeft": "Since you left: {plays}.",
+		"withCatchUp": "{catchUp}\n{message}"
 	},
 	"tabAssign": {
 		"placeholder": "Assign a tab",
@@ -1777,7 +1790,7 @@
 			"t5": "Standby Stream switches to your backup stream when no game is exciting. Turn it on in Settings.",
 			"t6": "Lower the switch cooldown in Settings to swap faster through a chaotic finish.",
 			"t7": "Bump the favorite team boost in Settings and your team's games win more switches.",
-			"t8": "Raise the switch delay in Settings to get a beat before the tab actually changes.",
+			"t8": "Stream running behind? Set Stream delay in Settings so scores and switches wait for it.",
 			"t9": "Switch sensitivity in Settings sets how big a PowerScore lead it takes before ArenaSwap swaps.",
 			"t10": "The postseason boost in Settings gives playoff and championship games extra weight, so the biggest moments win more switches.",
 			"t11": "Use the PowerScore Signals section in Settings to turn off any signal you don't care about.",
@@ -1819,14 +1832,53 @@
 		"explainer": "The shortest wait between two automatic switches.",
 		"off": "Off"
 	},
-	"switchDelay": {
-		"label": "Switch delay",
-		"explainer": "Waits this long before switching. Turn it up if your stream runs behind the score.",
+	"streamDelay": {
+		"label": "Stream delay",
+		"explainer": "Set how far behind your stream runs, and switches, scores and notifications wait that long. Start low and turn it up if scores still beat the play.",
 		"off": "Off"
 	},
 	"contentAwareSwitching": {
 		"label": "Content-aware switching",
-		"explainer": "Holds a switch until the game you're watching hits a break in play, like the end of an at-bat, a whistle or the end of a play. While it waits, you may miss a key moment in the game it's switching to. Switch delay still counts down after the break."
+		"explainer": "Holds a switch until the game you're watching hits a break in play, like the end of an at-bat, a whistle or the end of a play. While it waits, you may miss a key moment in the game it's switching to. Stream delay still counts down after the break."
+	},
+	"sinceYouLeft": {
+		"label": "Since you left",
+		"explainer": "When ArenaSwap switches you back to a game you were watching, see what was scored while you were away. It's in the game's details, even with notifications off, and in the switch notification when they're on."
+	},
+	"catchUp": {
+		"touchdown": "{team} TD",
+		"pickSix": "{team} pick-six",
+		"fieldGoal": "{team} FG",
+		"safety": "{team} safety",
+		"conversion": "{team} 2-pt return",
+		"goal": "{team} goal",
+		"goalBy": "{team} goal, {scorer}",
+		"ownGoalBy": "{team} goal, {scorer} (OG)",
+		"penaltyBy": "{team} goal, {scorer} (P)",
+		"runs": {
+			"1": "{team} 1 run",
+			"n": "{team} $1 runs"
+		},
+		"homeRun": {
+			"1": "{team} solo HR",
+			"n": "{team} $1-run HR"
+		},
+		"inningTop": "Top {inning}",
+		"inningBottom": "Bot {inning}",
+		"periodClock": "{period} {clock}",
+		"playAt": "{play}, {when}",
+		"tally": "{team} {high}–{low}",
+		"tallyEven": "{first} and {second} {points} each",
+		"withDetail": "{tally} · {detail}",
+		"leadChanges": {
+			"1": "1 lead change",
+			"n": "$1 lead changes"
+		},
+		"run": "{team} scored {points} straight",
+		"more": {
+			"1": "+1 more",
+			"n": "+$1 more"
+		}
 	},
 	"sensitivity": {
 		"label": "Switch sensitivity",

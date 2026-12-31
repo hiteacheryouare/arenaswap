@@ -121,6 +121,52 @@ export interface GoalEvent {
 	penalty?: boolean;
 }
 
+export type ScoringPlayKind = 'goal' | 'touchdown' | 'pickSix' | 'fieldGoal' | 'safety' | 'conversion' | 'runs' | 'homeRun' | 'basket';
+
+export interface ScoringPlay {
+	teamId: string;
+	homeScore: number;
+	awayScore: number;
+	kind: ScoringPlayKind;
+	period?: number;
+	clock?: string;
+	topOfInning?: boolean;
+	minute?: number;
+	addedMinutes?: number;
+	scorer?: string;
+	ownGoal?: boolean;
+	penalty?: boolean;
+}
+
+export interface Scoreline {
+	home: number;
+	away: number;
+}
+
+export interface LeftGame extends Scoreline {
+	leftAt: number;
+}
+
+export interface CatchUpPlay extends ScoringPlay {
+	points: number;
+	swing?: boolean;
+}
+
+export interface ScoringRun {
+	teamId: string;
+	points: number;
+}
+
+export interface CatchUp {
+	gameId: string;
+	from: Scoreline;
+	to: Scoreline;
+	plays: CatchUpPlay[];
+	more: number;
+	leadChanges?: number;
+	run?: ScoringRun;
+}
+
 export interface BroadcastLogo {
 	logo?: string;
 	darkLogo?: string;
@@ -264,6 +310,7 @@ export interface UserPreferences {
 	finishedTabAction: FinishedTabAction;
 	proTipsEnabled: boolean;
 	notificationsEnabled: boolean;
+	sinceYouLeft: boolean;
 	bossDecoyUrl: string;
 	standbyStreamEnabled: boolean;
 	standbyStreamThreshold: number;
@@ -324,16 +371,19 @@ export interface ConferenceDirectory {
 	fetchedAt: number;
 }
 
-export interface TabRegistration {
-	tabId: number;
-	gameId: string;
+export interface ChannelPrefs {
 	channelPicks?: string[];
+	channelStopAt?: number;
 }
 
-export interface MissingTab {
+export interface TabRegistration extends ChannelPrefs {
+	tabId: number;
+	gameId: string;
+}
+
+export interface MissingTab extends ChannelPrefs {
 	url: string;
 	gameId?: string;
-	channelPicks?: string[];
 }
 
 export type LeagueLogoMap = Partial<Record<LeagueId, string>>;
@@ -420,6 +470,7 @@ export interface BackgroundState {
 	stuckSince: Record<string, number>;
 	heldSwitch: { gameId: string; sport: PlayBreakSport } | null;
 	missingTabs: MissingTab[];
+	catchUp: CatchUp | null;
 }
 
 export interface ScoresUpdatedMessage extends BackgroundState {
@@ -465,9 +516,16 @@ export interface DismissMissingTabsMessage {
 	type: 'DISMISS_MISSING_TABS';
 }
 
+export interface CatchUpSeenMessage {
+	type: 'CATCH_UP_SEEN';
+	gameId: string;
+}
+
 export interface MultiviewBox {
 	gameId: string;
 	url: string;
+	/** Firefox only: the game's own tab, whose video the Multiview page relays into this box. */
+	relayTabId?: number;
 }
 
 export interface MultiviewLineup {
@@ -499,6 +557,10 @@ export interface MultiviewFrameStatusMessage {
 	playing: boolean;
 	paused: boolean;
 	time: number;
+}
+
+export interface MultiviewTileMessage {
+	type: 'MULTIVIEW_TILE';
 }
 
 export interface MultiviewMuteMessage {
@@ -572,6 +634,7 @@ export type ExtensionMessage =
 	| SetStandbyStreamTabMessage
 	| ReopenMissingTabsMessage
 	| DismissMissingTabsMessage
+	| CatchUpSeenMessage
 	| BossButtonMessage
 	| GetDebugStateMessage
 	| RefreshScoreboardsMessage
@@ -581,4 +644,5 @@ export type ExtensionMessage =
 	| MultiviewUpdatedMessage
 	| MultiviewReadyMessage
 	| MultiviewFrameStatusMessage
-	| MultiviewMuteMessage;
+	| MultiviewMuteMessage
+	| MultiviewTileMessage;

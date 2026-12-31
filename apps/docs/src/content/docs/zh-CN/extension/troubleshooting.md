@@ -1,5 +1,5 @@
 ---
-sourceHash: 'a4bf4796d123'
+sourceHash: '73e8df6fe6da'
 title: ArenaSwap 故障排除
 description: 比赛列表为空、切换始终没发生、下拉菜单里缺少标签页、收不到通知，这些问题的快速解决办法。
 section: extension
@@ -30,7 +30,7 @@ faq:
 2. 至少有一场直播比赛分配了标签页。用它卡片上的**分配标签页**下拉菜单分配。
 3. 您分配了第二场比赛。只有一场时，ArenaSwap 可以把您从一个不是比赛的标签页带到它那里，但没有可供切换的对象。
 
-还是没动静？可能是**切换灵敏度**设得很低，或者**切换冷却**或**切换延迟**设得很长。要改什么，见[控制 ArenaSwap 何时切换](/arenaswap/docs/extension/switching-and-sensitivity/)。
+还是没动静？可能是**切换灵敏度**设得很低，或者**切换冷却**或**直播延迟**设得很长。要改什么，见[控制 ArenaSwap 何时切换](/arenaswap/docs/extension/switching-and-sensitivity/)。
 
 ## ArenaSwap 把我从正在做的事情上拉走了
 

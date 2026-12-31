@@ -430,7 +430,7 @@
 		"searchNoResults": "Keine Einstellungen passen zu \"{query}\"",
 		"keywordsSensitivity": "abstand, schwelle, aggressiv, ungeduldig, ausloser, ludicrous",
 		"keywordsCooldown": "warten, spam, springen, hin und her, haufig, drosseln",
-		"keywordsSwitchDelay": "verzogerung, lag, puffer, hinterher, aufschieben",
+		"keywordsStreamDelay": "verzogerung, lag, puffer, hinterher, aufschieben, wechselverzogerung, spoiler, spielstand",
 		"keywordsContentAwareSwitching": "spielpause, pause, pfiff, abpfiff, unterbrechung, spielunterbrechung, toter ball, mitten im spielzug, at-bat, abwarten, warten",
 		"keywordsCloseness": "knapp, abstand, eng, krimi, signal",
 		"keywordsLateGame": "schlussphase, ende, druck, entscheidung, signal",
@@ -506,7 +506,8 @@
 		"keywordsSituation": "fantasy, red zone, am schlag, auf dem eis, signal",
 		"keywordsProduction": "fantasy, punkte, statistiken, signal",
 		"keywordsExposure": "fantasy, spieler, kader, wie viele, signal",
-		"fantasyBlendExplainer": "Deine Spieler können ein Spiel nur anheben, nie versenken."
+		"fantasyBlendExplainer": "Deine Spieler können ein Spiel nur anheben, nie versenken.",
+		"keywordsSinceYouLeft": "nachholen, verpasst, zusammenfassung, wer hat getroffen, punkte, wahrend du weg warst, tore, torschutzen, touchdowns, runs"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -618,11 +619,14 @@
 		"getReadyFirstPitch": "Bereit für den ersten Pitch",
 		"getReadyGametime": "Bereit für den Spielbeginn",
 		"pregameTabExplainer": "Dieses Spiel beim Start in einem Tab öffnen.",
-		"channelFirstAt": "{network} um {time}",
-		"channelFirstAtAnyNetwork": "Als Nächstes auf dem Sender um {time}",
+		"channelFirstAt": "Als Nächstes auf {network} · {time}",
+		"channelFirstAtAnyNetwork": "Als Nächstes auf diesem Sender · {time}",
 		"channelFirstNow": "Jetzt auf {network}",
-		"channelFirstNowAnyNetwork": "Jetzt auf dem Sender",
+		"channelFirstNowAnyNetwork": "Jetzt auf diesem Sender",
+		"channelMoves": "Dieser Tab wechselt dorthin, sobald dieses Spiel endet.",
+		"channelMovesPick": "Wähle ein Spiel, dann wechselt dieser Tab dorthin, sobald dieses hier endet.",
 		"channelLaterAt": "Danach um {time}",
+		"channelStay": "Tab nicht wechseln",
 		"channelNextPick": "Nächstes Spiel wählen",
 		"channelSearch": "Spiele suchen…",
 		"channelSearchHeader": "Andere Spiele um {time}",
@@ -717,7 +721,8 @@
 		"venuePhotoOutside": "Außen",
 		"infoSurface": "Belag",
 		"surfaceGrass": "Naturrasen",
-		"surfaceTurf": "Kunstrasen"
+		"surfaceTurf": "Kunstrasen",
+		"sinceYouLeftTitle": "Während du weg warst"
 	},
 	"bracket": {
 		"open": "Turnierbaum öffnen",
@@ -1590,6 +1595,12 @@
 		"permissionTitle": "Dein Browser fragt zuerst",
 		"askTitle": "Was dort steht",
 		"askBody": "Dein Browser meldet, dass ArenaSwap „Alle deine Daten auf allen Websites lesen und ändern“ darf.",
+		"askBodyFirefox": "Dein Browser meldet, dass ArenaSwap „Auf Ihre Daten für alle Websites zugreifen“ darf.",
+		"firefoxTitle": "Das erwartet dich in Firefox",
+		"firefoxWindowsTitle": "Pay-TV öffnet sich in Fenstern",
+		"firefoxWindowsBody": "Läuft ein Spiel im Pay-TV, öffnen sich alle als gekachelte Fenster, und du hörst weiterhin nur das spannendste.",
+		"firefoxBrowsersTitle": "Besser in Chrome oder Edge",
+		"firefoxBrowsersBody": "Multiview läuft am besten in Chrome oder Edge. Dort laufen Pay-TV-Spiele im selben Splitscreen-Tab wie alles andere.",
 		"whyTitle": "Warum",
 		"whyBody": "Multiview legt deine Streams von anderen Websites in einen Tab. Dein Browser fragt nach, bevor er das erlaubt.",
 		"noTitle": "Wenn du ablehnst",
@@ -1667,7 +1678,9 @@
 			"rain": "Regenunterbrechung.",
 			"weather": "Wetterunterbrechung.",
 			"other": "Spiel unterbrochen."
-		}
+		},
+		"sinceYouLeft": "Während du weg warst: {plays}.",
+		"withCatchUp": "{catchUp}\n{message}"
 	},
 	"tabAssign": {
 		"placeholder": "Tab zuweisen",
@@ -1777,7 +1790,7 @@
 			"t5": "Standby Stream wechselt auf deinen Reserve-Stream, wenn kein Spiel spannend ist. Aktivieren kannst du ihn in den Einstellungen.",
 			"t6": "Den Wechsel-Cooldown in den Einstellungen senken, um bei einem chaotischen Finish schneller zu wechseln.",
 			"t7": "Den Lieblingsteam-Boost in den Einstellungen erhöhen, und die Spiele deines Teams gewinnen mehr Wechsel.",
-			"t8": "Die Wechselverzögerung in den Einstellungen erhöhen, um einen Moment zu haben, bevor der Tab wirklich wechselt.",
+			"t8": "Dein Stream hinkt hinterher? Stell in den Einstellungen die Stream-Verzögerung ein, damit Spielstände und Wechsel auf ihn warten.",
 			"t9": "Die Wechselempfindlichkeit in den Einstellungen legt fest, wie groß der PowerScore-Vorsprung sein muss, bevor ArenaSwap wechselt.",
 			"t10": "Der Postseason-Boost in den Einstellungen gibt Playoff- und Meisterschaftsspielen mehr Gewicht, damit die größten Momente öfter den Wechsel gewinnen.",
 			"t11": "Im Abschnitt \"PowerScore-Signale\" der Einstellungen lassen sich Signale ausschalten, die dich nicht interessieren.",
@@ -1819,14 +1832,53 @@
 		"explainer": "Die kürzeste Wartezeit zwischen zwei automatischen Wechseln.",
 		"off": "Aus"
 	},
-	"switchDelay": {
-		"label": "Wechselverzögerung",
-		"explainer": "Wartet so lange, bevor gewechselt wird. Dreh es hoch, wenn dein Stream dem Spielstand hinterherhinkt.",
+	"streamDelay": {
+		"label": "Stream-Verzögerung",
+		"explainer": "Stell ein, wie weit dein Stream hinterherhinkt, und Wechsel, Spielstände und Benachrichtigungen warten genauso lange. Fang niedrig an und dreh höher, wenn der Spielstand immer noch vor dem Spielzug da ist.",
 		"off": "Aus"
 	},
 	"contentAwareSwitching": {
 		"label": "Wechsel bei Spielpause",
-		"explainer": "Hält einen Wechsel zurück, bis im Spiel, das du schaust, eine Spielpause eintritt, zum Beispiel das Ende eines At-Bats, ein Pfiff oder das Ende eines Spielzugs. Beim Warten kann dir ein wichtiger Moment im Spiel entgehen, zu dem gleich gewechselt wird. Die Wechselverzögerung läuft nach der Pause trotzdem noch herunter."
+		"explainer": "Hält einen Wechsel zurück, bis im Spiel, das du schaust, eine Spielpause eintritt, zum Beispiel das Ende eines At-Bats, ein Pfiff oder das Ende eines Spielzugs. Beim Warten kann dir ein wichtiger Moment im Spiel entgehen, zu dem gleich gewechselt wird. Die Stream-Verzögerung läuft nach der Pause trotzdem noch herunter."
+	},
+	"sinceYouLeft": {
+		"label": "Während du weg warst",
+		"explainer": "Wenn ArenaSwap dich zu einem Spiel zurückbringt, das du schon gesehen hast, zeigt es dir, was in der Zwischenzeit gepunktet wurde. Es steht in den Spieldetails, auch wenn Benachrichtigungen aus sind, und in der Wechsel-Benachrichtigung, wenn sie an sind."
+	},
+	"catchUp": {
+		"touchdown": "TD {team}",
+		"pickSix": "Pick-Six {team}",
+		"fieldGoal": "Field Goal {team}",
+		"safety": "Safety {team}",
+		"conversion": "2-Point-Return {team}",
+		"goal": "Tor {team}",
+		"goalBy": "Tor {team}, {scorer}",
+		"ownGoalBy": "Tor {team}, {scorer} (ET)",
+		"penaltyBy": "Tor {team}, {scorer} (FE)",
+		"runs": {
+			"1": "1 Run {team}",
+			"n": "$1 Runs {team}"
+		},
+		"homeRun": {
+			"1": "Solo-Homerun {team}",
+			"n": "$1-Run-Homerun {team}"
+		},
+		"inningTop": "Top {inning}",
+		"inningBottom": "Bot {inning}",
+		"periodClock": "{period} {clock}",
+		"playAt": "{play}, {when}",
+		"tally": "{team} {high}–{low}",
+		"tallyEven": "{first} und {second} je {points}",
+		"withDetail": "{tally} · {detail}",
+		"leadChanges": {
+			"1": "1 Führungswechsel",
+			"n": "$1 Führungswechsel"
+		},
+		"run": "{team} mit einem {points}–0-Run",
+		"more": {
+			"1": "+1 weiterer",
+			"n": "+$1 weitere"
+		}
 	},
 	"sensitivity": {
 		"label": "Wechselempfindlichkeit",

@@ -563,6 +563,18 @@ describe('betting odds table', () => {
 		cellText(0, 2).find('.game-odds-line').should('have.text', 'O 36,5');
 	});
 
+	it('uses the crest drawn for dark grounds in the dark theme only', () => {
+		const logo = 'https://a.espncdn.com/i/teamlogos/nfl/500/nyg.png';
+		const withGiants: Game = { ...houPit, awayTeam: { id: '19', name: 'New York Giants', abbreviation: 'NYG', score: 0, logo } };
+		cy.intercept('GET', '**/teamlogos/**', { statusCode: 200, headers: { 'content-type': 'image/svg+xml' }, body: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>' });
+		cy.document().then(doc => { doc.documentElement.dataset.bsTheme = 'dark'; });
+		mountOdds(withGiants);
+		cy.get('.game-odds-table .gd-team-id-crest img').first().should('have.attr', 'src').and('include', '/500-dark/');
+		cy.document().then(doc => { doc.documentElement.dataset.bsTheme = 'light'; });
+		cy.get('.game-odds-table .gd-team-id-crest img').first().should('have.attr', 'src', logo);
+		cy.document().then(doc => { delete doc.documentElement.dataset.bsTheme; });
+	});
+
 	it('puts the teams in the same order as the hero', () => {
 		mountOdds({ ...houPit, league: 'epl', sportType: 'soccer' });
 		cellText(0, 0).should('have.text', 'PIT');

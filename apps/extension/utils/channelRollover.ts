@@ -1,4 +1,4 @@
-import { computeGameProgress } from '@arenaswap/core';
+import { channelPrefsOf, computeGameProgress } from '@arenaswap/core';
 import type { Game, TabRegistration } from '@arenaswap/core/types';
 
 const minuteMs = 60_000;
@@ -27,6 +27,7 @@ export interface ChannelSlot {
 	channelGames: Game[];
 	followed?: Game;
 	network?: string;
+	stopped: boolean;
 }
 
 export interface ChannelArrival {
@@ -76,7 +77,13 @@ const networkOf = (spot: ChannelSpot, games: readonly Game[]): string | undefine
 	return shared.size === 1 ? [...shared][0] : undefined;
 };
 
-export const nextChannelSlot = (spot: ChannelSpot, games: readonly Game[]): Omit<ChannelSlot, 'followed'> | null => {
+type ListedSlot = Omit<ChannelSlot, 'followed' | 'stopped'>;
+
+const isStopped = ({ channelStopAt }: TabRegistration, slotStartsAt: number): boolean => (
+	channelStopAt !== undefined && slotStartsAt > channelStopAt - sameSlotMs
+);
+
+export const nextChannelSlot = (spot: ChannelSpot, games: readonly Game[]): ListedSlot | null => {
 	const following = games.filter(game => {
 		const startsAt = startOf(game);
 		return isStillToCome(game) && onSpot(spot, game)
@@ -93,7 +100,7 @@ export const nextChannelSlot = (spot: ChannelSpot, games: readonly Game[]): Omit
 };
 
 const followedIn = (
-	slot: Omit<ChannelSlot, 'followed'>,
+	slot: ListedSlot,
 	gamesById: ReadonlyMap<string, Game>,
 	picks: readonly string[],
 	claimed: ReadonlySet<string>,
@@ -121,8 +128,10 @@ export const channelLineup = (game: Game, games: readonly Game[], registry: read
 	while (spot && lineup.length < maxSlots) {
 		const slot = nextChannelSlot(spot, games);
 		if (!slot) break;
-		const followed = followedIn(slot, gamesById, entry.channelPicks ?? [], claimed);
-		lineup.push({ ...slot, followed });
+		const stopped = isStopped(entry, slot.startsAt);
+		const followed = stopped ? undefined : followedIn(slot, gamesById, entry.channelPicks ?? [], claimed);
+		lineup.push({ ...slot, followed, stopped });
+		if (stopped) break;
 		spot = {
 			networks: [...new Set([...spot.networks, ...followed?.tvNetworks ?? []])],
 			startsAt: followed ? startOf(followed) : slot.startsAt,
@@ -141,6 +150,7 @@ export const channelArrivals = (games: readonly Game[], registry: readonly TabRe
 		const claimed = claimedBesides(registry, entry.tabId);
 		let after: Game | undefined = game;
 		for (const slot of channelLineup(game, games, registry)) {
+			if (slot.stopped) break;
 			const reachable = new Set([...slot.channelGames, ...slot.followed ? [slot.followed] : []]);
 			for (const target of reachable) {
 				if (claimed.has(target.id)) continue;
@@ -170,7 +180,8 @@ export const resolveChannelRollovers = ({
 		if (!fromGame || !spot || !openTabIds.has(entry.tabId)) continue;
 
 		const slot = nextChannelSlot(spot, games);
-		const toGame = slot && followedIn(slot, gamesById, entry.channelPicks ?? [], claimed);
+		if (!slot || isStopped(entry, slot.startsAt)) continue;
+		const toGame = followedIn(slot, gamesById, entry.channelPicks ?? [], claimed);
 		if (!toGame || (toGame.status !== 'in' && startOf(toGame) > now + channelGapLimitMs)) continue;
 
 		claimed.add(toGame.id);
@@ -188,7 +199,7 @@ export const applyChannelRollovers = (
 		const gameId = byTabId.get(entry.tabId);
 		if (gameId === undefined) return entry;
 		const channelPicks = entry.channelPicks?.filter(id => id !== gameId);
-		return channelPicks?.length ? { tabId: entry.tabId, gameId, channelPicks } : { tabId: entry.tabId, gameId };
+		return { tabId: entry.tabId, gameId, ...channelPrefsOf({ ...entry, channelPicks }) };
 	});
 };
 
@@ -207,10 +218,19 @@ export const pickForSlot = (
 			return picked !== undefined && isStillToCome(picked) && !isInSlot(slotStartsAt, picked);
 		});
 		const channelPicks = gameId === undefined ? kept : [...kept, gameId];
-		const { channelPicks: _previous, ...rest } = entry;
-		return channelPicks.length > 0 ? { ...rest, channelPicks } : rest;
+		const resumes = gameId !== undefined && isStopped(entry, slotStartsAt);
+		const channelStopAt = resumes ? undefined : entry.channelStopAt;
+		return { tabId, gameId: entry.gameId, ...channelPrefsOf({ channelPicks, channelStopAt }) };
 	});
 };
+
+export const stopAtSlot = (
+	registry: readonly TabRegistration[],
+	tabId: number,
+	slotStartsAt: number,
+	games: readonly Game[],
+): TabRegistration[] => pickForSlot(registry, tabId, slotStartsAt, undefined, games)
+	.map(entry => (entry.tabId === tabId ? { ...entry, channelStopAt: slotStartsAt } : entry));
 
 export const channelNudges = (
 	registry: readonly TabRegistration[],
@@ -223,5 +243,5 @@ export const channelNudges = (
 	const [slot] = channelLineup(game, games, registry);
 	const claimed = claimedBesides(registry, entry.tabId);
 	const open = slot?.channelGames.filter(candidate => !claimed.has(candidate.id)) ?? [];
-	return slot && !slot.followed && open.length > 0 ? [{ tabId: entry.tabId, game, slot }] : [];
+	return slot && !slot.stopped && !slot.followed && open.length > 0 ? [{ tabId: entry.tabId, game, slot }] : [];
 });

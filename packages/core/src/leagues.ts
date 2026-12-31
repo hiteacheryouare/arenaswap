@@ -42,6 +42,15 @@ export const leagueLabels = Object.fromEntries(leagueConfigs.map(config => [conf
 
 const homeFirstLeagues: ReadonlySet<LeagueId> = new Set<LeagueId>(['olybkm', 'olybkw', 'olymih', 'olywih']);
 
+const playoffOvertimeHockey = new Set<LeagueId>(['nhl', 'ncaamh']);
+const olympicHockey = new Set<LeagueId>(['olymih', 'olywih']);
+const medalGame = /\bmedal\b/i;
+
+export const playsOvertimeUntilAGoal = (game: Pick<Game, 'league' | 'isPostseason' | 'postseasonLabel'>): boolean => (
+	(game.isPostseason === true && playoffOvertimeHockey.has(game.league))
+	|| (olympicHockey.has(game.league) && medalGame.test(game.postseasonLabel ?? ''))
+);
+
 export const isHomeFirst = (game: Pick<Game, 'league' | 'sportType'>): boolean => (
 	game.sportType === 'soccer' || homeFirstLeagues.has(game.league)
 );

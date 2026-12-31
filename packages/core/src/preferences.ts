@@ -41,16 +41,17 @@ const isSensitivityValue = (value: unknown): value is UserPreferences['sensitivi
 );
 
 export const secondsSliderSteps: readonly number[] = [0, 15, 30, 45, 60, 90, 120, 180];
+export const streamDelaySliderSteps: readonly number[] = [0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180];
 
-const snapToSliderStep = (value: number): number => (
-	secondsSliderSteps.reduce((nearest, step) => (
+const snapToSliderStep = (value: number, steps: readonly number[]): number => (
+	steps.reduce((nearest, step) => (
 		Math.abs(step - value) < Math.abs(nearest - value) ? step : nearest
 	))
 );
 
-const normalizeSecondsPreference = (value: unknown, fallback: number): number => (
+const normalizeSecondsPreference = (value: unknown, fallback: number, steps = secondsSliderSteps): number => (
 	typeof value === 'number' && Number.isFinite(value)
-		? snapToSliderStep(value)
+		? snapToSliderStep(value, steps)
 		: fallback
 );
 
@@ -119,6 +120,7 @@ export const createDefaultUserPreferences = (locale?: string): UserPreferences =
 	finishedTabAction: 'keep' as const,
 	proTipsEnabled: true,
 	notificationsEnabled: true,
+	sinceYouLeft: false,
 	bossDecoyUrl: '',
 	standbyStreamEnabled: false,
 	standbyStreamThreshold: defaultStandbyStreamThreshold,
@@ -221,7 +223,7 @@ export const normalizeUserPreferences = (storedPrefs: unknown, locale?: string):
 	return reconcileTeamPacks({
 		sensitivity: isSensitivityValue(candidate.sensitivity) ? candidate.sensitivity : defaults.sensitivity,
 		cooldownSeconds: normalizeSecondsPreference(candidate.cooldownSeconds, defaults.cooldownSeconds),
-		switchDelaySeconds: normalizeSecondsPreference(candidate.switchDelaySeconds, defaults.switchDelaySeconds),
+		switchDelaySeconds: normalizeSecondsPreference(candidate.switchDelaySeconds, defaults.switchDelaySeconds, streamDelaySliderSteps),
 		contentAwareSwitching: typeof candidate.contentAwareSwitching === 'boolean' ? candidate.contentAwareSwitching : defaults.contentAwareSwitching,
 		enabled: typeof candidate.enabled === 'boolean' ? candidate.enabled : defaults.enabled,
 		enabledLeagues: Array.isArray(candidate.enabledLeagues) ? parsedEnabledLeagues : allLeagueIds,
@@ -235,6 +237,7 @@ export const normalizeUserPreferences = (storedPrefs: unknown, locale?: string):
 		finishedTabAction: normalizeFinishedTabAction(candidate.finishedTabAction, defaults.finishedTabAction),
 		proTipsEnabled: typeof candidate.proTipsEnabled === 'boolean' ? candidate.proTipsEnabled : defaults.proTipsEnabled,
 		notificationsEnabled: typeof candidate.notificationsEnabled === 'boolean' ? candidate.notificationsEnabled : defaults.notificationsEnabled,
+		sinceYouLeft: typeof candidate.sinceYouLeft === 'boolean' ? candidate.sinceYouLeft : defaults.sinceYouLeft,
 		bossDecoyUrl: typeof candidate.bossDecoyUrl === 'string' ? candidate.bossDecoyUrl.trim().slice(0, 2048) : defaults.bossDecoyUrl,
 		standbyStreamEnabled: typeof candidate.standbyStreamEnabled === 'boolean' ? candidate.standbyStreamEnabled : defaults.standbyStreamEnabled,
 		standbyStreamThreshold: normalizeScoreThreshold(candidate.standbyStreamThreshold, defaults.standbyStreamThreshold),
