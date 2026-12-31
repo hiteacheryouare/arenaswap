@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## A loading line for the wrong huddle — 2026-12-31
+
+The loading pool grows to 149 lines in all 12 locales with "1, 2, 3, Packers! Er, Steelers…", after the Steelers coach broke a halftime huddle with his old team's name in November. Each language stumbles over the wrong name its own way, with the team names its fans use.
+
 ## Game clock clears the logo beside the bracket button — 2026-12-30
 
 In game detail for a game with a bracket, the scrolled-down bar now puts the quarter and clock under the score, because beside it they printed over the right-hand logo. Games without a bracket keep the clock on the right.

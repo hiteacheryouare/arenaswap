@@ -1,7 +1,7 @@
 import type { SportType } from '@arenaswap/core/types';
 import { i18n } from '#i18n';
 
-const LOADING_MESSAGE_COUNT = 148;
+const LOADING_MESSAGE_COUNT = 149;
 
 export const getRandomLoadingMessage = (): string => {
 	const index = Math.floor(Math.random() * LOADING_MESSAGE_COUNT) + 1;
