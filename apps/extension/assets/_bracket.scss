@@ -29,8 +29,19 @@
 		@include m.reduced-motion { @include m.motion-still; }
 	}
 
-	.game-detail-header.has-bracket .gd-bar-status {
-		right: calc(var(--gd-inset) + 1.65rem + 0.4rem);
+	// The bracket button leaves no room beside the score, so the clock goes under it.
+	.game-detail-header.has-bracket:has(.gd-bar-status) {
+		.gd-bar-compact.is-visible { transform: translate(-50%, calc(-50% - 5px)); }
+
+		.gd-bar-status {
+			top:         auto;
+			right:       auto;
+			bottom:      2px;
+			left:        50%;
+			max-width:   11rem;
+			line-height: 1.2;
+			transform:   translateX(-50%);
+		}
 	}
 
 	.bk-view {

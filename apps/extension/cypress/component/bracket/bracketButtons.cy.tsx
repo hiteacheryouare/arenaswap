@@ -78,17 +78,30 @@ const scrollHeroAway = () => {
 };
 
 describe('the bar’s bracket button', () => {
-	it('fades in with the compact matchup and pushes the countdown left of it', () => {
+	it('keeps a live game’s clock under the score, clear of both crests and the button', () => {
+		mountDetail(fiestaLiveGame, true);
+		scrollHeroAway();
+		cy.get('.gd-bar-compact').should('have.css', 'opacity', '1');
+		cy.get('.gd-bar-status').should($status => {
+			const header = $status[0]!.closest('.game-detail-header')!;
+			const status = $status[0]!.getBoundingClientRect();
+			const matchup = header.querySelector('.gd-bar-compact')!.getBoundingClientRect();
+			expect(status.top, 'below the score').to.be.at.least(matchup.bottom - 1);
+			expect(status.bottom, 'inside the bar').to.be.at.most(header.getBoundingClientRect().bottom);
+			expect((status.left + status.right) / 2, 'centred on the score').to.be.closeTo((matchup.left + matchup.right) / 2, 1);
+		});
+	});
+
+	it('fades in with the compact matchup, with the countdown under it', () => {
 		mountDetail(fiestaPreGame, true);
 		cy.get('.gd-bar-bracket').should('have.attr', 'aria-label', 'Open the bracket').and('have.attr', 'inert');
 		cy.get('.gd-bar-bracket').should('have.css', 'opacity', '0');
 		scrollHeroAway();
 		cy.get('.gd-bar-bracket').should('have.class', 'is-visible').and('have.css', 'opacity', '1');
 		cy.get('.gd-bar-bracket').should('not.have.attr', 'inert');
-		cy.get('.gd-bar-bracket').then($button => {
-			cy.get('.gd-bar-status').should($status => {
-				expect($status[0]!.getBoundingClientRect().right, 'countdown left of the button').to.be.at.most($button[0]!.getBoundingClientRect().left - 4);
-			});
+		cy.get('.gd-bar-status').should($status => {
+			const matchup = $status[0]!.closest('.game-detail-header')!.querySelector('.gd-bar-compact')!;
+			expect($status[0]!.getBoundingClientRect().top, 'countdown below the matchup').to.be.at.least(matchup.getBoundingClientRect().bottom - 1);
 		});
 		cy.get('.gd-bar-bracket').click();
 		cy.get('@openBracket').should('have.been.calledOnce');
