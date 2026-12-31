@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## A Blowouts rivalry with a side is scored like a favorite's — 2026-12-31
+
+In Blowouts, a live Rivalry Game where you picked a side now counts as having one favorite playing, and `rivalriesOnSlate` puts every other Blowouts game on the same scale. Before, the rivalry was rated on the favorite scale while its neighbors weren't, so other games can now sit up to 15 points lower while one is on.
+
 ## A loading line for the wrong huddle — 2026-12-31
 
 The loading pool grows to 149 lines in all 12 locales with "1, 2, 3, Packers! Er, Steelers…", after the Steelers coach broke a halftime huddle with his old team's name in November. Each language stumbles over the wrong name its own way, with the team names its fans use.

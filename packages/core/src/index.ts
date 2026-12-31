@@ -5,7 +5,7 @@ export { MockGameSimulator } from './mockGames';
 export { resolveModeForGame, modesInUse } from './scoringMode';
 export { fantasyRosterLimit, fantasyRosterStorageKey, normalizeFantasyRoster, rosterInGame } from './fantasy';
 export type { FantasyRosterEntry, FantasyScoringOverrides } from './fantasy';
-export { getFavoriteTeamCount, rivalSidesOf, nextClockStall, liveScoreFor, scoreLiveGame, scoreOptionsFor, scoringContextFor, timelineProgressOf, toLegacyPowerScoreResult, toLiveScore, toScoringGame } from './scoring';
+export { getFavoriteTeamCount, rivalSidesOf, rivalriesOnSlate, nextClockStall, liveScoreFor, scoreLiveGame, scoreOptionsFor, scoringContextFor, timelineProgressOf, toLegacyPowerScoreResult, toLiveScore, toScoringGame } from './scoring';
 export type { BasketballSituation, BasketballTeamSituation } from './basketballSituation';
 export { getHistoryWindowMsForGame, maxSnapshotsPerGame, recentSnapshots, retainSnapshots, toScoreSnapshot } from './snapshotHistory';
 export { chooseSwitchTarget } from './switchPolicy';
