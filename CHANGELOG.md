@@ -15,9 +15,9 @@ Every dependency is on its latest release except `satteri`, still held on 0.11 b
 
 The Firefox relay now sends each box at 720p at most, because Firefox's VP8 encoder can take up to a second per 1080p frame on a busy machine, which was the stutter at startup and the hitches that came back under load; boxes went from 4–14 fps to 51–60 fps with no added delay. On Firefox the Multiview guide gains a middle screen, "What to Expect in Firefox", with a tiled-windows picture that says paid TV opens as separate windows and that Multiview is better in Chrome or Edge.
 
-## Win probability readings are tested — 2026-12-29
+## Win probability readings are tested on their own — 2026-12-29
 
-`parseWinProbabilityReadings`, which turns a game summary into the points on the win-probability chart, now has unit tests of its own. They cover readings that are skipped or clamped, progress that never goes backwards, innings, football drives and payloads that can't be read. No behavior changed.
+`parseWinProbabilityReadings` now has direct tests for what the `fetchWinProbability` tests don't reach: a league we don't ship, payloads that can't be read, plays with no period, readings before the first matched play and the middle of an inning. No behavior changed (#303).
 
 ## A channel tab says where it's headed — 2026-12-28
 
