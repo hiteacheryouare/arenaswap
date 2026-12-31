@@ -11,6 +11,10 @@
 
 The search folding, local-day and rivalry-name helpers now have direct unit tests, covering accented and Saint/St. name matching, either side of midnight in UTC and New York, and a starter rivalry keeping its translated name until a custom name replaces it. The tests follow the existing game-search test style and change no runtime behavior.
 
+## Dependencies and the lockfile move to their latest releases — 2026-12-29
+
+Every dependency is on its latest release except `satteri`, still held on 0.11 by `@astrojs/markdown-satteri`, and the lockfile was regenerated from a tree with no `node_modules`, so transitive packages moved too while every platform's optional binaries stayed. That fresh resolve hoisted an unused `sass@1` to the root for Vite's optional peer, which `npm prune` removed; the apps compile with their own `sass@2`.
+
 ## Smoother Firefox Multiview boxes and a Firefox guide screen — 2026-12-29
 
 The Firefox relay now sends each box at 720p at most, because Firefox's VP8 encoder can take up to a second per 1080p frame on a busy machine, which was the stutter at startup and the hitches that came back under load; boxes went from 4–14 fps to 51–60 fps with no added delay. On Firefox the Multiview guide gains a middle screen, "What to Expect in Firefox", with a tiled-windows picture that says paid TV opens as separate windows and that Multiview is better in Chrome or Edge.
