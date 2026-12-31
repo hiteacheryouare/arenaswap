@@ -19,6 +19,10 @@ Every dependency is on its latest release except `satteri`, still held on 0.11 b
 
 The Firefox relay now sends each box at 720p at most, because Firefox's VP8 encoder can take up to a second per 1080p frame on a busy machine, which was the stutter at startup and the hitches that came back under load; boxes went from 4–14 fps to 51–60 fps with no added delay. On Firefox the Multiview guide gains a middle screen, "What to Expect in Firefox", with a tiled-windows picture that says paid TV opens as separate windows and that Multiview is better in Chrome or Edge.
 
+## Win probability readings are tested on their own — 2026-12-29
+
+`parseWinProbabilityReadings` now has direct tests for what the `fetchWinProbability` tests don't reach: a league we don't ship, payloads that can't be read, plays with no period, readings before the first matched play and the middle of an inning. No behavior changed (#303).
+
 ## A channel tab says where it's headed — 2026-12-28
 
 Game detail now heads the next game on a TV channel "Up Next on NBC · 10:30 PM", with a full-width picker and a line saying the tab moves there when this game ends. Every row's dropdown ends in "Don't move this tab", saved as `channelStopAt` so the tab follows the channel up to that slot and no further until a game is picked there again, and the dropdown search box is dark in dark mode again, because the light card's styles now reach only the closed picker, whose arrow is visible and whose text sits centered beside the crests.
