@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Search, local day and rivalry name helpers get direct tests — 2026-12-31
+
+The search folding, local-day and rivalry-name helpers now have direct unit tests, covering accented and Saint/St. name matching, either side of midnight in UTC and New York, and a starter rivalry keeping its translated name until a custom name replaces it. The tests follow the existing game-search test style and change no runtime behavior.
+
 ## Dependencies and the lockfile move to their latest releases — 2026-12-29
 
 Every dependency is on its latest release except `satteri`, still held on 0.11 by `@astrojs/markdown-satteri`, and the lockfile was regenerated from a tree with no `node_modules`, so transitive packages moved too while every platform's optional binaries stayed. That fresh resolve hoisted an unused `sass@1` to the root for Vite's optional peer, which `npm prune` removed; the apps compile with their own `sass@2`.
