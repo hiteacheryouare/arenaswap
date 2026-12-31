@@ -145,7 +145,7 @@
 		"multiview": {
 			"title": "¿No puedes elegir? Míralos todos.",
 			"copy": "Cuando dos o más de tus partidos se ponen emocionantes a la vez, Multiview divide la pantalla entre ellos.",
-			"browsers": "En Chrome, Edge y Firefox. Firefox abre la TV de paga en ventanas en mosaico.",
+			"browsers": "Funciona mejor en Chrome y Edge.",
 			"label": "Multiview con cuatro partidos emocionantes en una sola pantalla y el sonido en el más grande.",
 			"soundOn": "Sonido activado"
 		},

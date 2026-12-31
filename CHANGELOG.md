@@ -6,3 +6,7 @@
 > comment instead. Do not match the length of whatever you see below; match this rule.
 >
 > Earlier entries live in `changelog/`, one file per version.
+
+## The homepage says Multiview works best in Chrome and Edge — 2026-12-31
+
+The note under the Multiview section now reads "Works best in Chrome and Edge." in all 12 locales, in place of the line about Firefox opening paid TV as tiled windows. Firefox support is unchanged, and the docs still explain the tiling.

@@ -145,7 +145,7 @@
 		"multiview": {
 			"title": "Qual der Wahl? Schau einfach alle.",
 			"copy": "Wenn zwei oder mehr deiner Spiele gleichzeitig spannend werden, teilt Multiview den Bildschirm zwischen ihnen auf.",
-			"browsers": "In Chrome, Edge und Firefox. Firefox öffnet Bezahlfernsehen in gekachelten Fenstern.",
+			"browsers": "Läuft am besten in Chrome und Edge.",
 			"label": "Multiview mit vier spannenden Spielen auf einem Bildschirm, der Ton läuft beim größten.",
 			"soundOn": "Ton an"
 		},

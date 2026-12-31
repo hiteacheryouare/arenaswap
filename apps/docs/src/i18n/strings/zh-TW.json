@@ -145,7 +145,7 @@
 		"multiview": {
 			"title": "選不出來？那就全部都看。",
 			"copy": "當你的兩場或更多比賽同時精彩起來，Multiview 會把螢幕分給它們。",
-			"browsers": "支援 Chrome、Edge 和 Firefox。在 Firefox 中，付費電視會以並排視窗開啟。",
+			"browsers": "在 Chrome 和 Edge 上效果最佳。",
 			"label": "Multiview 在同一個螢幕上顯示四場精彩比賽，最大的一場開著聲音。",
 			"soundOn": "聲音已開"
 		},

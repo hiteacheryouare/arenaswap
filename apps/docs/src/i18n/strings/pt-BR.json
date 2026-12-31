@@ -145,7 +145,7 @@
 		"multiview": {
 			"title": "Não consegue escolher? Assista a todos.",
 			"copy": "Quando dois ou mais dos seus jogos ficam emocionantes ao mesmo tempo, o Multiview divide a tela entre eles.",
-			"browsers": "No Chrome, Edge e Firefox. O Firefox abre a TV paga em janelas lado a lado.",
+			"browsers": "Funciona melhor no Chrome e no Edge.",
 			"label": "Multiview com quatro jogos emocionantes em uma só tela, e o som no maior deles.",
 			"soundOn": "Som ligado"
 		},

@@ -145,7 +145,7 @@
 		"multiview": {
 			"title": "고르기 어렵다면? 전부 보세요.",
 			"copy": "흥미진진한 경기가 둘 이상 동시에 달아오르면 Multiview가 화면을 나눠 보여줘요.",
-			"browsers": "Chrome, Edge, Firefox에서 쓸 수 있어요. Firefox에서는 유료 TV가 창을 나란히 배열해 열려요.",
+			"browsers": "Chrome과 Edge에서 가장 잘 작동해요.",
 			"label": "흥미진진한 경기 네 개가 한 화면에 있고, 가장 큰 경기에서 소리가 나는 Multiview.",
 			"soundOn": "소리 켜짐"
 		},

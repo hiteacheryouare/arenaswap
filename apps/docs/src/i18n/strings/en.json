@@ -145,7 +145,7 @@
 		"multiview": {
 			"title": "Can't Pick? Watch Them All.",
 			"copy": "When two or more of your games get exciting at once, Multiview splits the screen between them.",
-			"browsers": "In Chrome, Edge and Firefox. Firefox opens paid TV as tiled windows.",
+			"browsers": "Works best in Chrome and Edge.",
 			"label": "Multiview with four exciting games on one screen, and the sound on the biggest one.",
 			"soundOn": "Sound on"
 		},

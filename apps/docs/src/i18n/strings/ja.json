@@ -145,7 +145,7 @@
 		"multiview": {
 			"title": "選べない？ 全部見よう。",
 			"copy": "気になる試合が2つ以上同時に盛り上がったら、Multiviewが画面を分割して並べます。",
-			"browsers": "Chrome、Edge、Firefoxで。Firefoxでは有料テレビがウィンドウを並べて開きます。",
+			"browsers": "ChromeとEdgeで最も快適に動作します。",
 			"label": "盛り上がっている4試合が1画面に並ぶMultiview。音声は一番大きい試合から出ています。",
 			"soundOn": "音声オン"
 		},
