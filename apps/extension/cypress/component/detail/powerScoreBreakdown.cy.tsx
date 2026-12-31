@@ -603,7 +603,7 @@ describe('PowerScoreBreakdown rivalry boost', () => {
 	it('names the rivalry beside the label and states the plain facts underneath', () => {
 		atPopupWidth({ breakdown: rivalryBoostBreakdown('Iron Bowl', [{ key: 'rivalrySide', params: { side: 'away', team: 'ALA' } }, { key: 'rivalryClose' }]) });
 		cy.contains('.powerscore-breakdown-row', 'Rivalry boost').as('row');
-		cy.get('@row').find('.powerscore-breakdown-qualifier').should('have.text', '· Iron Bowl');
+		cy.get('@row').find('.powerscore-breakdown-qualifier').should('have.text', 'Iron Bowl');
 		cy.get('@row').find('.bi-fire').should('exist');
 		cy.get('@row').find('.powerscore-breakdown-value').should('have.text', '+6');
 		cy.get('@row').next('.powerscore-breakdown-note').should('have.text', 'You root for ALA. Close game.');
@@ -618,7 +618,7 @@ describe('PowerScoreBreakdown rivalry boost', () => {
 	it('shows the name the fan gave a starter, and wraps a 32-character name inside the card', () => {
 		atPopupWidth({ breakdown: rivalryBoostBreakdown('Rheinisches Derby am Niederrhein', [{ key: 'rivalryMargin', params: { margin: 11 } }]) });
 		cy.contains('.powerscore-breakdown-row', 'Rivalry boost').as('row');
-		cy.get('@row').find('.powerscore-breakdown-qualifier').should('have.text', '· Rheinisches Derby am Niederrhein');
+		cy.get('@row').find('.powerscore-breakdown-qualifier').should('have.text', 'Rheinisches Derby am Niederrhein');
 		cy.get('@row').next('.powerscore-breakdown-note').should('have.text', 'The margin is 11.');
 		cy.get('.powerscore-breakdown').then(([card]: JQuery<HTMLElement>) => {
 			expect(card.scrollWidth).to.be.at.most(card.clientWidth);

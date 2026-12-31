@@ -11,6 +11,10 @@
 
 In game detail for a game with a bracket, the scrolled-down bar now puts the quarter and clock under the score, because beside it they printed over the right-hand logo. Games without a bracket keep the clock on the right.
 
+## No stray dot beside the postseason round — 2026-12-30
+
+The round or rivalry name on a boost row in game detail no longer starts with a “·”, which read as a random dot once the name wrapped into its own column.
+
 ## Smoother Firefox Multiview boxes and a Firefox guide screen — 2026-12-29
 
 The Firefox relay now sends each box at 720p at most, because Firefox's VP8 encoder can take up to a second per 1080p frame on a busy machine, which was the stutter at startup and the hitches that came back under load; boxes went from 4–14 fps to 51–60 fps with no added delay. On Firefox the Multiview guide gains a middle screen, "What to Expect in Firefox", with a tiled-windows picture that says paid TV opens as separate windows and that Multiview is better in Chrome or Edge.

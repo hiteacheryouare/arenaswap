@@ -165,7 +165,7 @@ const PowerScoreBreakdown = ({
 					<span className='d-flex align-items-center gap-1'>
 						<FactorIcon icon={meta?.icon ?? 'plus-circle'} color={meta?.color ?? unknownFactorColor} />
 						{label}
-						{qualifier && <span className='powerscore-breakdown-qualifier'>· {qualifier}</span>}
+						{qualifier && <span className='powerscore-breakdown-qualifier'>{qualifier}</span>}
 						{tooltip && <SettingTooltipIcon text={tooltip} label={label} />}
 					</span>
 					<span className='powerscore-breakdown-value' style={{ color: meta?.ink }}>{signed(boost.points)}</span>
