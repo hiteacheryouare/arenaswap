@@ -123,19 +123,19 @@ describe('suggestView crest discs', () => {
 
 	it('sits crests on a plate that reads against the surface', () => {
 		cy.mount(<SuggestView {...withCrests} />);
-		cy.get('.suggest-crest-disc').should('have.length', 4);
+		cy.get('.team-mark-disc').should('have.length', 4);
 		cy.get('.popup-container').then(([container]: JQuery<HTMLElement>) => {
 			const surface = getComputedStyle(container).backgroundColor;
-			cy.get('.suggest-crest-disc').each(($disc: JQuery<HTMLElement>) => {
+			cy.get('.team-mark-disc').each(($disc: JQuery<HTMLElement>) => {
 				const plate = getComputedStyle($disc[0]!).backgroundColor;
 				expect(contrastRatio(plate, surface), `${plate} on ${surface}`).to.be.at.least(3);
 			});
 		});
-		cy.get('.suggest-crest-disc').first().should(([el]: JQuery<HTMLElement>) => {
+		cy.get('.team-mark-disc').first().should(([el]: JQuery<HTMLElement>) => {
 			expect(getComputedStyle(el).backgroundImage).to.contain('0, 131, 72');
 		});
-		cy.get('.suggest-crest-disc').first().should(([disc]: JQuery<HTMLElement>) => {
-			const crest = disc.querySelector('.suggest-crest')!.getBoundingClientRect();
+		cy.get('.team-mark-disc').first().should(([disc]: JQuery<HTMLElement>) => {
+			const crest = disc.querySelector('.team-mark-crest')!.getBoundingClientRect();
 			const box = disc.getBoundingClientRect();
 			expect(box.width, 'disc is square').to.be.closeTo(box.height, 0.5);
 			expect(box.width, 'disc is wider than its crest').to.be.greaterThan(crest.width);

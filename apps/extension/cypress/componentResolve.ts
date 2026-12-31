@@ -8,6 +8,7 @@ export const componentStubs: Record<string, string> = {
 	'./gameDetailChart': root('./cypress/stubs/gameDetailChart.tsx'),
 	'./popupFooter': root('./cypress/stubs/popupFooter.tsx'),
 	'./proTip': root('./cypress/stubs/proTip.tsx'),
+	'./requestPool': root('./cypress/stubs/requestPool.ts'),
 	'./emptyGameState': root('./cypress/stubs/emptyGameState.tsx'),
 	'./reviewPromptBanner': root('./cypress/stubs/reviewPromptBanner.tsx'),
 	'./ludicrousSpeedOverlay': root('./cypress/stubs/ludicrousSpeedOverlay.tsx'),

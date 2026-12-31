@@ -1,4 +1,5 @@
 import { createDefaultUserPreferences, leagueConfigMap } from '@arenaswap/core/constants';
+import { createEmptyRivalries } from '@arenaswap/core';
 import type { LeagueId, UserPreferences } from '@arenaswap/core/types';
 import type { Browser } from 'wxt/browser';
 import { worstUserText } from './worstCase';
@@ -13,6 +14,7 @@ export const busyPrefs: UserPreferences = {
 	finishedTabAction: 'close',
 	contentAwareSwitching: true,
 	notificationsEnabled: true,
+	sinceYouLeft: true,
 	bossDecoyUrl: worstUserText.tabTitleUrl,
 	scoringMode: 'fantasy',
 	standbyStreamEnabled: true,
@@ -47,12 +49,14 @@ export const settingsProps = {
 	onClose: noop,
 	onSensitivityChange: noop,
 	onCooldownChange: noop,
-	onSwitchDelayChange: noop,
+	onStreamDelayChange: noop,
 	onToggleContentAwareSwitching: noop,
 	onFavoriteTeamBonusChange: noop,
 	onToggleFavoriteTeam: noop,
 	rivalTeamIds: new Set<string>(),
 	onToggleRivalTeam: noop,
+	onFollowCity: noop,
+	onUnfollowCity: noop,
 	onToggleLeague: noop,
 	onToggleSport: noop,
 	onReorderLeague: noop,
@@ -66,6 +70,7 @@ export const settingsProps = {
 	onUpcomingGamesDaysChange: noop,
 	onToggleProTips: noop,
 	onToggleNotifications: noop,
+	onToggleSinceYouLeft: noop,
 	onBossDecoyChange: noop,
 	onToggleDemo: noop,
 	onDemoSeasonChange: noop,
@@ -92,7 +97,11 @@ export const settingsProps = {
 	onToggleHolidayChristmas: noop,
 	onToggleHolidayBunting: noop,
 	onToggleHolidayFireworks: noop,
+	onToggleHolidayBowls: noop,
 	onPostseasonBoostChange: noop,
+	onRivalryBoostChange: noop,
+	rivalries: createEmptyRivalries(),
+	onRivalriesChange: noop,
 	onToggleSignal: noop,
 	onToggleModeSignal: noop,
 	onScoringModeChange: noop,
@@ -116,10 +125,9 @@ export const withAboutBrowser = (uiLanguage = 'en-US', version = '4.0.0') => {
 };
 
 // Quirk: headless Chrome paints overlay bars that take no room.
-export const withClassicScrollbar = () => {
-	cy.document().then(doc => {
-		const style = doc.createElement('style');
-		style.textContent = '.popup-container { overflow-y: scroll !important; } .popup-container::-webkit-scrollbar { width: 15px; }';
-		doc.head.appendChild(style);
-	});
-};
+export const withClassicScrollbar = () => cy.document().then(doc => {
+	const style = doc.createElement('style');
+	style.textContent = '.popup-container { overflow-y: scroll !important; } .popup-container::-webkit-scrollbar { width: 15px; }';
+	doc.head.appendChild(style);
+	return style;
+});

@@ -1,6 +1,6 @@
 import { normalizeUserPreferences } from '@arenaswap/core/constants';
-import { isPlainRecord, normalizeFantasyRoster } from '@arenaswap/core';
-import type { FantasyRosterEntry } from '@arenaswap/core';
+import { isPlainRecord, normalizeFantasyRoster, normalizeRivalries } from '@arenaswap/core';
+import type { FantasyRosterEntry, StoredRivalries } from '@arenaswap/core';
 import type { ExtensionMessage, UserPreferences } from '@arenaswap/core/types';
 import { breakdownFoldsKey, type breakdownSectionId } from './breakdownFolds';
 import { deviceFlagDefaults } from './deviceFlags';
@@ -34,6 +34,7 @@ export interface settingsProfile {
 	name: string;
 	prefs: UserPreferences;
 	fantasyRoster: FantasyRosterEntry[];
+	rivalries: StoredRivalries;
 	device: deviceSettings;
 }
 
@@ -73,6 +74,7 @@ export const normalizeSettingsProfile = (value: unknown): settingsProfile => {
 		name: normalizeProfileName(profile.name) || defaultProfileName,
 		prefs: normalizeUserPreferences(profile.prefs, uiLanguage()),
 		fantasyRoster: normalizeFantasyRoster(profile.fantasyRoster),
+		rivalries: normalizeRivalries(profile.rivalries),
 		device: normalizeDeviceSettings(profile.device),
 	};
 };
@@ -180,12 +182,12 @@ export const readBackupHash = (hash: string): { section: string; profileId?: str
 };
 
 export const applySettingsProfile = async (profile: settingsProfile): Promise<profileList> => {
-	const { prefs, fantasyRoster, device } = profile;
+	const { prefs, fantasyRoster, rivalries, device } = profile;
 	const { demoMode: wasDemoMode } = await browser.storage.local.get({ demoMode: false });
 
 	const { profiles, activeId } = await loadProfiles();
 	const activeName = profiles.find(entry => entry.id === activeId)?.name ?? defaultProfileName;
-	const list = await replaceActiveProfile(activeName, { prefs, fantasyRoster });
+	const list = await replaceActiveProfile(activeName, { prefs, fantasyRoster, rivalries });
 	await browser.storage.local.set({
 		onboardingCompleted: device.onboardingCompleted,
 		standbyOnboardingDone: device.standbyOnboardingDone,
@@ -198,5 +200,5 @@ export const applySettingsProfile = async (profile: settingsProfile): Promise<pr
 };
 
 export const addSettingsProfile = (profile: settingsProfile): Promise<profileList> => (
-	createProfile(profile.name, { prefs: profile.prefs, fantasyRoster: profile.fantasyRoster })
+	createProfile(profile.name, { prefs: profile.prefs, fantasyRoster: profile.fantasyRoster, rivalries: profile.rivalries })
 );

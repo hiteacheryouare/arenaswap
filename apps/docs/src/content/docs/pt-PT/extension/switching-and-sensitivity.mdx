@@ -1,5 +1,5 @@
 ---
-sourceHash: '2c42fd0784d1'
+sourceHash: 'edc6c18d0298'
 title: Como controlar quando o ArenaSwap muda de separador
 description: Faz o ArenaSwap mudar mais ou menos vezes, espera enquanto a tua transmissão se põe em dia e fica num jogo até acabar a jogada que estás a ver.
 section: extension
@@ -9,9 +9,9 @@ faq:
   - q: Como evito que o ArenaSwap mude tanto de separador?
     a: Baixa a Sensibilidade de mudança, aumenta o Tempo de espera entre mudanças ou desassocia o separador em que não queres que mexa. Desativar Ativar mudança automática pára-o por completo.
   - q: Porque é que o ArenaSwap anda sempre a saltar entre dois jogos?
-    a: Dois dos teus jogos estão a trocar o primeiro lugar de mais emocionante. Aumenta o Tempo de espera entre mudanças para o ArenaSwap ficar mais tempo num jogo antes de se mexer outra vez.
+    a: Dois dos teus jogos andam a revezar-se como o mais emocionante. Aumenta o Tempo de espera entre mudanças para o ArenaSwap ficar mais tempo num jogo antes de voltar a mexer-se.
   - q: Porque é que o ArenaSwap muda antes de eu ver a grande jogada?
-    a: A tua transmissão está atrasada em relação ao jogo em direto. Acrescenta um Atraso de mudança para a tua emissão se pôr em dia antes de o separador mudar.
+    a: A tua transmissão está atrasada em relação ao jogo em direto. Define o Atraso da transmissão para mais ou menos esse atraso, para as mudanças e os resultados esperarem pela tua imagem.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -36,7 +36,9 @@ Clicares tu num dos separadores dos teus jogos também começa o tempo de espera
 
 ## Dar tempo à transmissão para se pôr em dia
 
-As transmissões vão atrasadas em relação ao jogo real. O **Atraso de mudança** faz o ArenaSwap esperar antes de mudar de separador, de **Desativado** até 3 minutos. Se andas sempre a chegar a um jogo mesmo antes de a grande jogada aparecer no teu ecrã, acrescenta 15 ou 30 segundos. O ArenaSwap volta a verificar o jogo antes de mudar, por isso não és enviado para um que ficou sossegado enquanto esperava.
+Muitas transmissões vão 30 a 60 segundos atrás do jogo real. Define o **Atraso da transmissão** de acordo com o atraso da tua, de **Desativado** até 3 minutos, e o ArenaSwap espera esse tempo para mudar. Os resultados, os relógios e os PowerScores no popup e no Guia também esperam, tal como os destaques de pontuação e as notificações. O lance a lance, o boxscore, os líderes e o gráfico de probabilidade de vitória no ecrã de detalhes de um jogo não esperam, por isso evita-os se andas a fugir de spoilers.
+
+Começa com pouco, porque as nossas fontes também vão atrás da jogada real e o número certo costuma ser menor do que pensas. Se os resultados ainda aparecerem antes da jogada, aumenta. O ArenaSwap volta a verificar o jogo antes de mudar, por isso não és enviado para um que ficou sossegado enquanto esperava.
 
 ## Não ser cortado a meio da jogada
 

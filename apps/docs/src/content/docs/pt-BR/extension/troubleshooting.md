@@ -1,5 +1,5 @@
 ---
-sourceHash: 'a4bf4796d123'
+sourceHash: '73e8df6fe6da'
 title: Solução de problemas do ArenaSwap
 description: Soluções rápidas para uma lista de jogos vazia, trocas que nunca acontecem, abas faltando no menu e notificações que não chegam.
 section: extension
@@ -30,7 +30,7 @@ Confira nesta ordem:
 2. Pelo menos um jogo ao vivo tem uma aba atribuída. Use o menu **Atribuir uma aba** no card dele.
 3. Você tem um segundo jogo atribuído. Com só um, o ArenaSwap pode te levar até ele a partir de uma aba que não é de jogo, mas não tem entre o que trocar.
 
-Ainda nada? A **Sensibilidade de troca** pode estar baixa, ou o **Cooldown entre trocas** ou o **Atraso de troca** podem estar longos. [Controlando quando o ArenaSwap troca](/arenaswap/docs/extension/switching-and-sensitivity/) mostra o que mudar.
+Ainda nada? A **Sensibilidade de troca** pode estar baixa, ou o **Cooldown entre trocas** ou o **Atraso do stream** podem estar longos. [Controlando quando o ArenaSwap troca](/arenaswap/docs/extension/switching-and-sensitivity/) mostra o que mudar.
 
 ## O ArenaSwap me tirou do que eu estava fazendo
 

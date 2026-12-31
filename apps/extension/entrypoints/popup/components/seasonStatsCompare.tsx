@@ -3,6 +3,7 @@ import { isHomeFirst } from '@arenaswap/core/constants';
 import type { Game, Team } from '@arenaswap/core/types';
 import { readableTeamInkOnCard } from '@arenaswap/chromatic';
 import type { StatComparison } from '@arenaswap/sideline';
+import TeamIdentity from './teamIdentity';
 
 interface seasonStatsCompareProps {
 	game: Game;
@@ -18,8 +19,8 @@ const StatValue = ({ value, rank, isBetter }: { value: string; rank?: number; is
 	</span>
 );
 
-const Heading = ({ team, color }: { team: Team; color: string }) => (
-	<span style={{ color: readableTeamInkOnCard(color) }}>{team.abbreviation}</span>
+const Heading = ({ team, color, mirrored = false }: { team: Team; color: string; mirrored?: boolean }) => (
+	<TeamIdentity abbreviation={team.abbreviation} logo={team.logo} color={color} ink={readableTeamInkOnCard(color)} mirrored={mirrored} />
 );
 
 const seasonStatsCompare = ({ game, stats, awayColor, homeColor }: seasonStatsCompareProps) => {
@@ -31,7 +32,7 @@ const seasonStatsCompare = ({ game, stats, awayColor, homeColor }: seasonStatsCo
 			<div className='gd-setup-heading gd-compare-heading'>
 				{homeFirst ? <Heading team={game.homeTeam} color={homeColor} /> : <Heading team={game.awayTeam} color={awayColor} />}
 				<span>{i18n.t('detail.seasonStats')}</span>
-				{homeFirst ? <Heading team={game.awayTeam} color={awayColor} /> : <Heading team={game.homeTeam} color={homeColor} />}
+				{homeFirst ? <Heading team={game.awayTeam} color={awayColor} mirrored /> : <Heading team={game.homeTeam} color={homeColor} mirrored />}
 			</div>
 			<div className='gd-compare'>
 				{stats.map(stat => {

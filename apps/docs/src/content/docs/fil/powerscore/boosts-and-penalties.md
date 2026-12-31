@@ -1,5 +1,5 @@
 ---
-sourceHash: 'c0d0b03958a8'
+sourceHash: '5cead3b73344'
 title: Mga boost at penalty ng PowerScore
 navLabel: Mga boost at penalty
 description: Bawat boost at penalty na inilalapat ng PowerScore 3 sa ibabaw ng mga signal ng mode, kasama ang kondisyong nagpapagana sa bawat isa, ang maximum nito, at ang mga cap na pinagsasaluhan nila.
@@ -21,7 +21,7 @@ Lumalabas sa `score.boosts` ang bawat boost na binabayaran ng mode bilang `{ id,
 | Blowouts | No-hitter at Upset Rout, kasama ang bawas sa commercial break. Walang postseason boost, dahil tapos na ang resulta ng playoff blowout. |
 | Fantasy | Wala, at walang bawas sa break |
 
-Ang mga favorite, postseason at manual na boost sa [ibaba ng pahina](#favorite-postseason-and-manual-boosts) ay nalalapat sa bawat mode, maliban na nilalaktawan ng Blowouts ang postseason boost.
+Ang mga favorite, rivalry, postseason at manual na boost sa [ibaba ng pahina](#favorite-rivalry-postseason-and-manual-boosts) ay nalalapat sa bawat mode, maliban na nilalaktawan ng Blowouts ang postseason boost.
 
 ## Mga moment boost ng Classic
 
@@ -272,17 +272,18 @@ Kinukuha ito pagkatapos ng mga signal at bago ang win probability modifier, at b
 
 Hawak ng `signalsSubtotal` sa resulta ang kabuuan bago ang bawas, para maipakita ng breakdown kung magkano ang naging halaga ng break. Hindi nade-detect ng `scoreGame` mismo ang mga break. Ang caller ang gumagawa. Binabasa ng ArenaSwap ang mga break sa inning, pagpapalit ng pitcher at TV timeout mula sa scoreboard feed nito at ipinapasa ang sagot.
 
-## Mga favorite, postseason at manual na boost
+## Favorite, rivalry, postseason at manual na boost
 
-Galing sa iyo ang tatlong ito at hindi sa laro, at gumagana sila sa bawat mode. Ang tanging eksepsyon ay ang Blowouts, na hindi kailanman nagbabayad ng postseason boost. Ipasa ang mga ito sa `options`:
+Galing sa iyo ang apat na ito at hindi sa laro, at gumagana sila sa bawat mode. Ang tanging eksepsyon ay ang Blowouts, na hindi kailanman nagbabayad ng postseason boost. Ipasa ang mga ito sa `options`:
 
 | Option | Ano ang ginagawa nito |
 |---|---|
 | `favoriteTeamCount` at `favoriteBoostPoints` | Puntos para sa bawat paboritong team sa laro, kaya dalawang beses nagbabayad ang laban ng dalawang paborito. |
+| `rivalry` at `rivalryBoostPoints` | Puntos para sa rivalry na laro, buo kapag nasa loob ng isang score (8 sa American football, 9 sa UFL) o sa overtime, tapos tuwid na pababa sa 0 sa rout margin ng sport, `closenessMargins[2]`. Kapag may paborito sa laro, ang dalawa ay pinagsasama bilang mas malaking boost dagdag ang kalahati ng mas maliit. |
 | `postseasonBoostPoints` at `game.postseasonRound` | Puntos para sa round na nagpapasya ng titulo (`0`), na may bahagi para sa mas maaga: `1` semifinal 75%, `2` quarterfinal 50%, `3` anumang mas maaga 25%. |
 | `gameBoost` | Flat na manual na boost, gaya ng itinakda ng manonood sa isang laro. |
 
-Lumalabas sila sa `score.boosts` bilang `favoriteBoost`, `postseasonBoost` at `gameBoost`, kapag hiniling mo na. Idinadagdag ang favorite at postseason boost pagkatapos ng sariling mga boost ng mode at ng halo nito, at naka-cap ulit sa 100 ang total. Huling idinadagdag ang `gameBoost`, at ito lang ang pinapayagang lumampas sa 100. Sinadya iyon: dapat matalo ng larong ni-pin ng manonood ang perpektong score.
+Lumalabas sila sa `score.boosts` bilang `favoriteBoost`, `rivalryBoost`, `postseasonBoost` at `gameBoost`, kapag hiniling mo na. Ang `rivalryBoost` row ay may hawak lang ng bahagi ng rivalry sa pinagsamang total, at ipinapadala ng `details` nito ang `rivalry` (`id`, `name`), `rivalrySide` (`side`, `team`) kapag may panig, at `rivalryClose` o `rivalryMargin` (`margin`). Idinadagdag ang favorite, rivalry at postseason boost pagkatapos ng sariling mga boost ng mode at ng halo nito, at naka-cap ulit sa 100 ang total. Huling idinadagdag ang `gameBoost`, at ito lang ang pinapayagang lumampas sa 100. Sinadya iyon: dapat matalo ng larong ni-pin ng manonood ang perpektong score.
 
 Wala sa kanilang nagbabayad maliban kung bibigyan mo ng puntos. Walang default ang package para sa alinman sa kanila. Nasa [sarili nitong docs](/arenaswap/docs/extension/settings/#scoring), hindi sa package na ito, kung paano ginagawa ng ArenaSwap na mga numerong ito ang mga naka-save na setting ng manonood.
 

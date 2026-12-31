@@ -1,5 +1,5 @@
 ---
-sourceHash: '4e37bdc9bf89'
+sourceHash: '5536dec7ac50'
 title: Paano magtakda ng mga paboritong team sa ArenaSwap
 description: I-star ang mga team mo at madadagdagan ang tsansa ng mga laro nila na mapunta sa screen mo, pati ang pwesto sa itaas ng listahan. Walang ibang laro na gagalaw.
 section: extension
@@ -13,7 +13,7 @@ faq:
   - q: Bakit hindi lumipat ang tab ko sa laro ng team ko?
     a: Ang larong naka-pause, gaya ng halftime, intermission, o delay, ay zero ang score hanggang magpatuloy ang laro, kaya hindi ito mapapanalo ng star ng paglipat. Nananatili pa rin ito sa itaas ng listahan.
   - q: May ginagawa ba ang mga rival sa labas ng Blowouts?
-    a: Wala. Sa Classic at Fantasy, tulad ng ibang laro ang pag-score sa mga laro ng rival.
+    a: Meron. Ang rival na kalaban ng isa sa mga paborito mo ay rivalry na laro sa bawat scoring mode, at nakukuha nito ang Boost sa Rivalry mo habang dikit ang laban. Kung hindi, ini-score ng Classic at Fantasy ang mga laro ng rival gaya ng iba.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -26,7 +26,7 @@ Puwede kang mag-star habang nagse-setup, sa **Piliin ang mga Team Mo**. Pagkatap
 
 - Ang star sa tabi ng pangalan ng team sa game card.
 - Ang star sa tabi ng crest ng team sa detail screen ng paparating na laro.
-- Mga Setting, sa ilalim ng **Mga Paboritong Team**, kung saan puwede mong hanapin ang bawat team sa mga liga mo.
+- Mga Setting, sa ilalim ng **Mga Paboritong Team**, kung saan puwede mong hanapin ang bawat team sa mga liga mo, o buksan ang **Mga City** para i-follow ang lahat ng team ng isang city.
 
 <Demo name='live-card' favorite />
 
@@ -42,9 +42,15 @@ Para baguhin ang laki ng dagdag, ayusin ang **Boost ng Paboritong Team** sa ilal
 
 May mga team na pinapanood mo para manalo. May mga team ding pinapanood mo para matalo. Sa Mga Setting sa ilalim ng **Mga Paboritong Team**, buksan ang tab na **Rival** at i-tap ang kahit anong team na ayaw mo.
 
-Binibilang ang mga rival sa [scoring mode](/arenaswap/docs/extension/scoring-modes/) na Blowouts. Doon, mas mataas sa lahat ng ibang laro ang larong nahuhuli ng mahigit dalawang score ang isang rival. Lilipat ang ArenaSwap doon gaya ng sa kahit anong laro, kapag lumampas na ito sa gap ng **Sensitivity ng Paglipat** mo. Ang larong nananalo ang rival ay bumababa habang lumalaki ang lamang niya.
+Pinakamalaki ang epekto ng mga rival sa [scoring mode](/arenaswap/docs/extension/scoring-modes/) na Blowouts. Doon, mas mataas sa lahat ng ibang laro ang larong nahuhuli ng mahigit dalawang score ang isang rival. Lilipat ang ArenaSwap doon gaya ng sa kahit anong laro, kapag lumampas na ito sa gap ng **Sensitivity ng Paglipat** mo. Ang larong nananalo ang rival ay bumababa habang lumalaki ang lamang niya.
 
 Puwedeng paborito o rival ang isang team, hindi pareho. Kapag pinili mo ito sa kabilang listahan, lilipat ito roon.
+
+## Mga Rivalry na Laro
+
+Buksan ang **Mga Rivalry na Laro** sa tab na **Rival** para makita ang mga matchup na itinuturing ng ArenaSwap na rivalry. Mas mataas ang ranggo ng dikit na laro sa mga ito. I-uncheck ang anumang wala kang pakialam, o magdagdag ng sarili mo. Awtomatikong idinadagdag ang isa sa mga paborito mo laban sa isa sa mga rival mo.
+
+Sa bawat rivalry, puwede kang pumili ng panig, at ang team na iyon ay tinatratong paborito at ang isa ay rival. Kung isa lang sa dalawa ang paborito mo, iyon ang panig mo maliban kung iba ang sabihin mo. Itinatakda ng **Boost sa Rivalry** sa ilalim ng Scoring ang pinakamataas na maidadagdag ng dikit na rivalry na laro, at pinapatay ito ng 0.
 
 ## Kaugnay
 

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { i18n } from '#i18n';
 import type { Browser } from 'wxt/browser';
 import { isHomeFirst, isTeamListed, leagueConfigMap, scoreMaxTotal } from '@arenaswap/core/constants';
-import type { Game, LeagueId, LiveScore, PowerScoreSnapshot, ScoreSnapshot, SignalName, TabRegistration } from '@arenaswap/core/types';
+import type { CatchUp, Game, LeagueId, LiveScore, PowerScoreSnapshot, ScoreSnapshot, SignalName, TabRegistration } from '@arenaswap/core/types';
 import { hasCommercialBreaks, type FantasyRosterEntry } from '@arenaswap/core';
 import DetailHero from '@arenaswap/ui/src/components/detailHero';
 import DetailPosterHero from './detailPosterHero';
@@ -16,20 +16,26 @@ import { hasBoxScoreContent } from './boxScoreColumns';
 import GameDetailChart from './gameDetailChart';
 import GameBoostInput from './gameBoostInput';
 import GameInfoPanel from './gameInfoPanel';
+import HolidayBeads from './holiday/holidayBeads';
 import HolidayBunting from './holiday/holidayBunting';
 import HolidayDrift from './holiday/holidayDrift';
 import HolidayFall from './holiday/holidayFall';
 import HolidayFireworks, { type fireworkVolley } from './holiday/holidayFireworks';
+import HolidayPapelPicado from './holiday/holidayPapelPicado';
 import HolidayLights, { type lightsScoreCue } from './holiday/holidayLights';
 import { lightsScoreEvent, resolveLightsMood, winnerOf } from '../../../utils/holidayLightsMood';
 import HolidayStockings from '@arenaswap/ui/src/components/holidayStockings';
 import LastUpdatedNote from './lastUpdatedNote';
 import LatestPlayPanel from './latestPlayPanel';
+import CatchUpPanel from './catchUpPanel';
+import useHeldCatchUp from './useHeldCatchUp';
 import LineupsPanel from './lineupsPanel';
 import MatchupPanel from './matchupPanel';
 import { hasLineups, hasMatchupContent } from '@arenaswap/sideline';
 import PowerScoreBreakdown from './powerScoreBreakdown';
 import PregameSetup from './pregameSetup';
+import ChannelLineup from './channelLineup';
+import { channelArrivals, channelLineup } from '../../../utils/channelRollover';
 import PregameStats from './pregameStats';
 import BoxScore from './boxScore';
 import ProTip from './proTip';
@@ -77,6 +83,7 @@ interface gameDetailViewProps {
 	fantasyRoster?: readonly FantasyRosterEntry[];
 	favoriteTeamIds?: ReadonlySet<string>;
 	openTabs?: Browser.tabs.Tab[];
+	games?: readonly Game[];
 	registry?: TabRegistration[];
 	standbyStreamTabId?: number | null;
 	onToggleFavoriteTeam?: (leagueId: LeagueId, teamId: string) => void;
@@ -86,11 +93,14 @@ interface gameDetailViewProps {
 	dismiss?: 'back' | 'close';
 	onSetGameBoost: (gameId: string, boost: number) => void;
 	onBack: () => void;
+	onOpenBracket?: () => void;
 	theme?: ResolvedTheme;
+	catchUp?: CatchUp | null;
 }
 
 const noFavorites: ReadonlySet<string> = new Set();
 const noRoster: readonly FantasyRosterEntry[] = [];
+const noGames: readonly Game[] = [];
 
 const favoriteFlashMs = 5000;
 
@@ -114,6 +124,7 @@ const gameDetailView = ({
 	fantasyRoster = noRoster,
 	favoriteTeamIds = noFavorites,
 	openTabs = [],
+	games = noGames,
 	registry = [],
 	standbyStreamTabId = null,
 	onToggleFavoriteTeam = () => {},
@@ -123,8 +134,11 @@ const gameDetailView = ({
 	dismiss = 'back',
 	onSetGameBoost,
 	onBack,
+	onOpenBracket,
 	theme = 'dark',
+	catchUp,
 }: gameDetailViewProps) => {
+	const heldCatchUp = useHeldCatchUp(game.id, catchUp);
 	const orderedScoreHistory = useMemo(
 		() => chartHistory(scoreHistory.toSorted((a, b) => a.timestamp - b.timestamp), game),
 		[scoreHistory, game],
@@ -160,7 +174,7 @@ const gameDetailView = ({
 	const [lightsScore, setLightsScore] = useState<lightsScoreCue | null>(null);
 	const heroClassName = [
 		decorations.fireworks && 'holiday-fireworks-stage',
-		(decorations.christmas || decorations.bunting) && 'holiday-hang-from',
+		(decorations.christmas || decorations.bunting || decorations.beads) && 'holiday-hang-from',
 	].filter(Boolean).join(' ') || undefined;
 
 	useEffect(() => {
@@ -223,6 +237,9 @@ const gameDetailView = ({
 	const isDelayed = game.delayed === true;
 	const isPreGame = game.status === 'pre';
 	const isFinal = game.status === 'post';
+	const channelTabId = tabAssignEnabled ? registry.find(entry => entry.gameId === game.id)?.tabId : undefined;
+	const lineup = useMemo(() => (channelTabId === undefined || isFinal ? [] : channelLineup(game, games, registry)), [channelTabId, isFinal, game, games, registry]);
+	const arrivals = useMemo(() => (isPreGame ? channelArrivals(games, registry).get(game.id) : undefined), [isPreGame, games, registry, game.id]);
 	const showsPoster = isPreGame || wasNotPlayed(game);
 	const chartsCoverGame = !isFinal
 		|| (coversWholeGame(orderedPowerScoreHistory, game) && coversWholeGame(orderedScoreHistory, game));
@@ -258,6 +275,7 @@ const gameDetailView = ({
 
 	const overviewPanel = (
 		<>
+		{heldCatchUp && <CatchUpPanel game={game} catchUp={heldCatchUp} awayColor={awayLineColor} homeColor={homeLineColor} />}
 		{isFinal ? (
 			<>
 				<FantasyPlayersPanel game={game} roster={fantasyRoster} boxScore={boxScore} />
@@ -268,6 +286,8 @@ const gameDetailView = ({
 			<>
 				<PregameSetup
 					game={game}
+					games={games}
+					arrivals={arrivals}
 					currentBoost={currentBoost}
 					openTabs={openTabs}
 					registry={registry}
@@ -284,6 +304,11 @@ const gameDetailView = ({
 			</>
 		) : (
 			<>
+				{channelTabId !== undefined && lineup.length > 0 && (
+					<div className='gd-setup'>
+						<ChannelLineup lineup={lineup} tabId={channelTabId} games={games} registry={registry} onRegistryChange={onRegistryChange} />
+					</div>
+				)}
 				<DueUpPanel game={game} awayColor={awayLineColor} homeColor={homeLineColor} />
 				<LatestPlayPanel game={game} awayColor={awayLineColor} homeColor={homeLineColor} />
 				<FantasyPlayersPanel game={game} roster={fantasyRoster} boxScore={boxScore} />
@@ -370,7 +395,7 @@ const gameDetailView = ({
 	return (
 		<div className='popup-container game-detail-shell' ref={shellRef}>
 			{decorations.falling && <HolidayFall kind={decorations.falling} theme={theme} />}
-			<DetailStickyBar game={game} status={status} compact={heroScrolledAway} monoLogos={monoLogos} dismiss={dismiss} onBack={onBack} theme={theme} morphGameId={barMorphId} />
+			<DetailStickyBar game={game} status={status} compact={heroScrolledAway} monoLogos={monoLogos} dismiss={dismiss} onBack={onBack} theme={theme} morphGameId={barMorphId} onOpenBracket={onOpenBracket} />
 			{decorations.lights && (
 				<HolidayLights
 					flashColors={scoreFlash}
@@ -382,6 +407,8 @@ const gameDetailView = ({
 					winner={winnerOf(game)}
 				/>
 			)}
+
+			{decorations.papelPicado && <HolidayPapelPicado />}
 
 			<div ref={heroRef} className={heroClassName}>
 				{showsPoster ? (
@@ -398,6 +425,7 @@ const gameDetailView = ({
 						favoriteTeamIds={favoriteTeamIds}
 						onToggleFavoriteTeam={onToggleFavoriteTeam}
 						morphGameId={heroMorphId}
+						onOpenBracket={onOpenBracket}
 					/>
 				) : (
 					<DetailHero
@@ -414,17 +442,18 @@ const gameDetailView = ({
 						basketballSituation={basketballSituation}
 						possession={possession}
 						morphGameId={heroMorphId}
+						onOpenBracket={onOpenBracket}
 					/>
 				)}
 				{decorations.fireworks && <HolidayFireworks volley={fireworkVolley} />}
 			</div>
 			{decorations.christmas && <HolidayStockings game={game} awayColor={awayAccent} homeColor={homeAccent} posterDivider={showsPoster ? i18n.t('gameCard.vs') : undefined} />}
 			{decorations.bunting && <HolidayBunting />}
+			{decorations.beads && <HolidayBeads />}
 
 			{tabbed && <DetailTabs tabs={tabs} tabId={tabId} paneId={paneId} />}
-			{/* Quirk: Bootstrap reads the `fade` class to decide whether to wait on a transition before
-			    revealing the pane, so dropping it is what makes the swap synchronous — `show` is inert
-			    without it and is left on to match what the plugin adds to every pane it activates.
+			{/* Quirk: Bootstrap 6 fades a pane in from nothing unless it is `tab-pane-instant`, which shows
+			    as a blank frame because the outgoing pane is already gone.
 			    Untabbed, the pane drops its classes: a pane Bootstrap had deactivated would otherwise stay
 			    hidden, since React leaves a className alone that did not change between renders. */}
 			<div className='tab-content'>
@@ -432,7 +461,7 @@ const gameDetailView = ({
 					<div
 						key={tab.id}
 						id={paneId(tab.id)}
-						className={tabbed ? `tab-pane${index === 0 ? ' show active' : ''}` : undefined}
+						className={tabbed ? `tab-pane tab-pane-instant${index === 0 ? ' show active' : ''}` : undefined}
 						role={tabbed ? 'tabpanel' : undefined}
 						aria-labelledby={tabbed ? tabId(tab.id) : undefined}
 						tabIndex={tabbed ? 0 : undefined}

@@ -1,4 +1,5 @@
 import SetupView from '../../../entrypoints/popup/components/setupView';
+import { createEmptyRivalries } from '@arenaswap/core';
 import { keepCountTogether } from '../../../entrypoints/popup/components/leagueOffseasonLabel';
 import { settingsEntries } from '../../../entrypoints/popup/components/settingsCatalog';
 import type { UserPreferences } from '@arenaswap/core/types';
@@ -27,12 +28,14 @@ const defaultPrefs: UserPreferences = {
 	favoriteTeamIds: [],
 	favoriteTeamBonusPoints: 0,
 	rivalTeamIds: [],
+	teamPacks: [],
 	showUpcomingGames: true,
 	keepFinalGames: false,
 	groupByLeague: true,
 	finishedTabAction: 'keep',
 	proTipsEnabled: true,
 	notificationsEnabled: false,
+	sinceYouLeft: false,
 	bossDecoyUrl: '',
 	standbyStreamEnabled: false,
 	standbyStreamThreshold: 20,
@@ -52,7 +55,9 @@ const defaultPrefs: UserPreferences = {
 	holidayChristmasEnabled: true,
 	holidayBuntingEnabled: true,
 	holidayFireworksEnabled: true,
+	holidayBowlsEnabled: true,
 	postseasonBoostPoints: 0,
+	rivalryBoostPoints: 0,
 	upcomingGamesDays: 7,
 	disabledSignals: [],
 	scoringMode: 'classic',
@@ -79,12 +84,14 @@ const defaultProps = {
 	onClose: () => {},
 	onSensitivityChange: () => {},
 	onCooldownChange: () => {},
-	onSwitchDelayChange: () => {},
+	onStreamDelayChange: () => {},
 	onToggleContentAwareSwitching: () => {},
 	onFavoriteTeamBonusChange: () => {},
 	onToggleFavoriteTeam: () => {},
 	rivalTeamIds: new Set<string>(),
 	onToggleRivalTeam: () => {},
+	onFollowCity: () => {},
+	onUnfollowCity: () => {},
 	onToggleLeague: () => {},
 	onToggleSport: () => {},
 	onReorderLeague: () => {},
@@ -98,6 +105,7 @@ const defaultProps = {
 	onUpcomingGamesDaysChange: () => {},
 	onToggleProTips: () => {},
 	onToggleNotifications: () => {},
+	onToggleSinceYouLeft: () => {},
 	onBossDecoyChange: () => {},
 	onToggleDemo: () => {},
 	onDemoSeasonChange: () => {},
@@ -124,7 +132,11 @@ const defaultProps = {
 	onToggleHolidayChristmas: () => {},
 	onToggleHolidayBunting: () => {},
 	onToggleHolidayFireworks: () => {},
+	onToggleHolidayBowls: () => {},
 	onPostseasonBoostChange: () => {},
+	onRivalryBoostChange: () => {},
+	rivalries: createEmptyRivalries(),
+	onRivalriesChange: () => {},
 	onToggleSignal: () => {},
 	onToggleModeSignal: () => {},
 	onScoringModeChange: () => {},
@@ -372,6 +384,7 @@ describe('setupView display group', () => {
 	it('switches and sliders show the stored prefs, and each fires its own handler', () => {
 		const spies = {
 			onToggleContentAwareSwitching: cy.spy().as('contentAware'),
+			onToggleSinceYouLeft: cy.spy().as('sinceYouLeft'),
 			onToggleKeepFinalGames: cy.spy().as('keepFinal'),
 			onToggleOpenReveal: cy.spy().as('openReveal'),
 			onToggleGroupByLeague: cy.spy().as('groupByLeague'),
@@ -381,6 +394,8 @@ describe('setupView display group', () => {
 		openGroup('switching');
 		cy.get('#contentAwareSwitchingToggle').should('be.checked').click();
 		cy.get('@contentAware').should('have.been.calledOnce');
+		cy.get('#sinceYouLeftToggle').should('not.be.checked').click();
+		cy.get('@sinceYouLeft').should('have.been.calledOnce');
 		cy.get('#demoToggle').should('exist').and('not.be.checked');
 		cy.get('button.setup-header').click();
 		openGroup('display');
@@ -872,6 +887,97 @@ describe('setupView favorites group', () => {
 		});
 	});
 
+	const daysAgo = (days: number) => Date.now() - days * 24 * 60 * 60 * 1000;
+	const hawksAtCeltics = (gameId: string, days: number) => [
+		{ team: 'nba:1', gameId, sport: 'basketball' as const, at: daysAgo(days) },
+		{ team: 'nba:2', gameId, sport: 'basketball' as const, at: daysAgo(days) },
+	];
+	const threeNights = { watches: [...hawksAtCeltics('g1', 9), ...hawksAtCeltics('g2', 5), ...hawksAtCeltics('g3', 1)], passed: {} };
+	const hawksAndCeltics: [string, string][] = [['1', 'Atlanta Hawks'], ['2', 'Boston Celtics']];
+
+	it('suggests the teams a fan keeps watching, follows the ones left checked and passes on the rest', () => {
+		stubTeamsFetch(hawksAndCeltics);
+		cy.viewport(320, 560);
+		cy.mount(<SetupView
+			{...defaultProps}
+			watchedTeams={threeNights}
+			onToggleFavoriteTeam={cy.stub().as('follow')}
+			onPassTeams={cy.stub().as('pass')}
+		/>);
+		openGroup('favorites');
+		cy.get('[data-testid=watched-teams-banner]').should('contain.text', en.watchedTeams.bannerTitle).and('contain.text', en.watchedTeams.bannerCopy.n.replace('$1', '2'));
+		cy.contains('[data-testid=watched-teams-banner] button', en.watchedTeams.bannerAction).click();
+
+		cy.contains('.setup-header', en.watchedTeams.header).should('exist');
+		cy.get('.suggest-row').should('have.length', 2).find('input:checked').should('have.length', 2);
+		cy.contains('.suggest-row', 'Boston Celtics').click();
+		cy.contains('button', en.watchedTeams.follow['1']).click();
+
+		cy.get('@follow').should('have.been.calledOnceWith', 'nba', '1');
+		cy.get('@pass').should('have.been.calledOnceWith', ['nba:2']);
+		cy.get('[role=tab]').should('exist');
+	});
+
+	it('says when the suggested teams did not load, and lists them on Retry', () => {
+		cy.window().then(win => cy.stub(win, 'fetch').rejects(new Error('offline')));
+		cy.mount(<SetupView {...defaultProps} watchedTeams={threeNights} />);
+		openGroup('favorites');
+		cy.contains('[data-testid=watched-teams-banner] button', en.watchedTeams.bannerAction).click();
+		cy.contains(en.teamPicker.loadError).should('exist');
+		cy.get('.suggest-row').should('not.exist');
+
+		cy.window().then(win => (win.fetch as unknown as sinon.SinonStub).restore());
+		stubTeamsFetch(hawksAndCeltics);
+		cy.contains('button', en.teamPicker.retry).click();
+		cy.get('.suggest-row').should('have.length', 2);
+	});
+
+	it('leaves the Rivals tab alone, and closing the banner passes on every team in it', () => {
+		stubTeamsFetch(hawksAndCeltics);
+		cy.mount(<SetupView {...defaultProps} watchedTeams={threeNights} onPassTeams={cy.stub().as('pass')} />);
+		openGroup('favorites');
+		cy.contains('[role=tab]', en.teamPicker.rivalsTab).click();
+		cy.get('[data-testid=watched-teams-banner]').should('not.exist');
+		cy.contains('[role=tab]', en.teamPicker.favoritesTab).click();
+		cy.get('[data-testid=watched-teams-banner] .btn-close').click();
+		cy.get('@pass').should('have.been.calledOnce').its('firstCall.args.0').should('have.members', ['nba:1', 'nba:2']);
+	});
+
+	it('shows nothing for teams already followed or watched only twice', () => {
+		stubTeamsFetch(hawksAndCeltics);
+		const twoNights = { watches: [...hawksAtCeltics('g1', 9), ...hawksAtCeltics('g2', 5)], passed: {} };
+		cy.mount(<SetupView {...defaultProps} watchedTeams={twoNights} />);
+		openGroup('favorites');
+		cy.contains('Atlanta Hawks').should('exist');
+		cy.get('[data-testid=watched-teams-banner]').should('not.exist');
+		cy.mount(<SetupView {...defaultProps} watchedTeams={threeNights} prefs={{ ...defaultPrefs, favoriteTeamIds: ['nba:1', 'nba:2'] }} />);
+		openGroup('favorites');
+		cy.contains('Atlanta Hawks').should('exist');
+		cy.get('[data-testid=watched-teams-banner]').should('not.exist');
+	});
+
+	it('keeps the banner action and the follow button on one line in every locale', () => {
+		stubTeamsFetch(hawksAndCeltics);
+		cy.viewport(320, 560);
+		cy.mount(<SetupView {...defaultProps} watchedTeams={threeNights} />);
+		openGroup('favorites');
+		cy.get('[data-testid=watched-teams-banner] .popup-notice-action').then(([action]: JQuery<HTMLElement>) => {
+			const lineHeight = action.getBoundingClientRect().height;
+			Object.entries(locales).forEach(([name, locale]) => {
+				action.firstChild!.textContent = locale.watchedTeams.bannerAction;
+				expect(action.getBoundingClientRect().height, `banner action stays one line in ${name}`).to.be.at.most(lineHeight + 1);
+			});
+		});
+		cy.get('[data-testid=watched-teams-banner] .popup-notice-action').click();
+		cy.contains('button', en.watchedTeams.follow.n.replace('$1', '2')).then(([button]: JQuery<HTMLElement>) => {
+			const oneLine = button.getBoundingClientRect().height;
+			Object.entries(locales).forEach(([name, locale]) => {
+				button.textContent = locale.watchedTeams.follow.n.replace('$1', '12');
+				expect(button.getBoundingClientRect().height, `follow button stays one line in ${name}`).to.be.at.most(oneLine + 1);
+			});
+		});
+	});
+
 });
 
 describe('setupView leagues group', () => {
@@ -1037,7 +1143,9 @@ describe('what happens to a tab once its game finishes', () => {
 
 	it('finished-tab tooltip grows with what the setting does', () => {
 		openSwitching();
-		finishedTabTooltip().should('not.exist');
+		finishedTabTooltip().focus();
+		cy.get('.tooltip').should('contain.text', en.setup.finishedTabChannelExplainer)
+			.and('not.contain.text', en.setup.finishedTabActiveExplainer);
 		openSwitching({ ...defaultPrefs, finishedTabAction: 'free' });
 		cy.contains(en.setup.finishedTabActiveExplainer).should('not.exist');
 		finishedTabTooltip().focus();

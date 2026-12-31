@@ -28,6 +28,8 @@ export const defaultStrings: Record<string, string> = {
 	'gameCard.delay': 'DELAY',
 	'gameCard.delayFallback': 'Delay',
 	'gameCard.vs': 'vs',
+	'bracket.open': 'Open the bracket',
+	'bracket.openRound': '{round}: open the bracket',
 	'gameCard.preseason': 'Preseason',
 	'gameCard.springTraining': 'Spring Training',
 	'gameCard.topOfInning': 'Top of inning',

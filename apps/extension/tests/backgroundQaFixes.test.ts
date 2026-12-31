@@ -77,6 +77,7 @@ const startWorker = async (atMs: number) => {
 		runtime: {
 			getPlatformInfo: jest.fn().mockResolvedValue({}),
 			sendMessage: jest.fn().mockResolvedValue(undefined),
+			onStartup: { addListener: () => {} },
 			onMessage: { addListener: (handler: (msg: unknown) => unknown) => { onMessageHandler = handler; } },
 		},
 		tabs: {
@@ -87,6 +88,7 @@ const startWorker = async (atMs: number) => {
 			create: jest.fn().mockResolvedValue(undefined),
 			remove: jest.fn().mockResolvedValue(undefined),
 			onActivated: { addListener: () => {} },
+			onCreated: { addListener: () => {} },
 			onRemoved: { addListener: () => {} },
 			onUpdated: { addListener: () => {} },
 		},
@@ -97,7 +99,7 @@ const startWorker = async (atMs: number) => {
 		},
 		commands: { onCommand: { addListener: () => {} } },
 		alarms: { create: jest.fn(), clear: jest.fn(), onAlarm: { addListener: () => {} } },
-		notifications: { create: jest.fn().mockResolvedValue(undefined) },
+		notifications: { onClicked: { addListener: jest.fn() }, create: jest.fn().mockResolvedValue(undefined) },
 		i18n: { getUILanguage: () => 'en-US' },
 	};
 	sideline().fetchGamesWithLeagueLogos.mockImplementation((leagues: LeagueId[]) => Promise.resolve({

@@ -1,0 +1,40 @@
+
+{"name":"Major League Baseball","children":[
+{"name":"American League","children":[
+{"name":"American League East","standings":{"entries":[{"team":{"id":"10","shortDisplayName":"Yankees","abbreviation":"NYY"},"stats":[
+{"name":"playoffSeed","value":4.0}]},{"team":{"id":"2","shortDisplayName":"Red Sox","abbreviation":"BOS"},"stats":[
+{"name":"playoffSeed","value":5.0}]},{"team":{"id":"1","shortDisplayName":"Orioles","abbreviation":"BAL"},"stats":[
+{"name":"playoffSeed","value":8.0}]},{"team":{"id":"14","shortDisplayName":"Blue Jays","abbreviation":"TOR"},"stats":[
+{"name":"playoffSeed","value":9.0}]},{"team":{"id":"30","shortDisplayName":"Rays","abbreviation":"TB"},"stats":[
+{"name":"playoffSeed","value":1.0}]}]}},
+{"name":"American League Central","standings":{"entries":[{"team":{"id":"4","shortDisplayName":"White Sox","abbreviation":"CHW"},"stats":[
+{"name":"playoffSeed","value":6.0}]},{"team":{"id":"5","shortDisplayName":"Guardians","abbreviation":"CLE"},"stats":[
+{"name":"playoffSeed","value":2.0}]},{"team":{"id":"9","shortDisplayName":"Twins","abbreviation":"MIN"},"stats":[
+{"name":"playoffSeed","value":10.0}]},{"team":{"id":"6","shortDisplayName":"Tigers","abbreviation":"DET"},"stats":[
+{"name":"playoffSeed","value":11.0}]},{"team":{"id":"7","shortDisplayName":"Royals","abbreviation":"KC"},"stats":[
+{"name":"playoffSeed","value":13.0}]}]}},
+{"name":"American League West","standings":{"entries":[{"team":{"id":"18","shortDisplayName":"Astros","abbreviation":"HOU"},"stats":[
+{"name":"playoffSeed","value":3.0}]},{"team":{"id":"13","shortDisplayName":"Rangers","abbreviation":"TEX"},"stats":[
+{"name":"playoffSeed","value":7.0}]},{"team":{"id":"12","shortDisplayName":"Mariners","abbreviation":"SEA"},"stats":[
+{"name":"playoffSeed","value":12.0}]},{"team":{"id":"11","shortDisplayName":"Athletics","abbreviation":"ATH"},"stats":[
+{"name":"playoffSeed","value":14.0}]},{"team":{"id":"3","shortDisplayName":"Angels","abbreviation":"LAA"},"stats":[
+{"name":"playoffSeed","value":15.0}]}]}}]},
+{"name":"National League","children":[
+{"name":"National League East","standings":{"entries":[{"team":{"id":"22","shortDisplayName":"Phillies","abbreviation":"PHI"},"stats":[
+{"name":"playoffSeed","value":6.0}]},{"team":{"id":"15","shortDisplayName":"Braves","abbreviation":"ATL"},"stats":[
+{"name":"playoffSeed","value":3.0}]},{"team":{"id":"28","shortDisplayName":"Marlins","abbreviation":"MIA"},"stats":[
+{"name":"playoffSeed","value":9.0}]},{"team":{"id":"20","shortDisplayName":"Nationals","abbreviation":"WSH"},"stats":[
+{"name":"playoffSeed","value":11.0}]},{"team":{"id":"21","shortDisplayName":"Mets","abbreviation":"NYM"},"stats":[
+{"name":"playoffSeed","value":13.0}]}]}},
+{"name":"National League Central","standings":{"entries":[{"team":{"id":"16","shortDisplayName":"Cubs","abbreviation":"CHC"},"stats":[
+{"name":"playoffSeed","value":5.0}]},{"team":{"id":"23","shortDisplayName":"Pirates","abbreviation":"PIT"},"stats":[
+{"name":"playoffSeed","value":8.0}]},{"team":{"id":"24","shortDisplayName":"Cardinals","abbreviation":"STL"},"stats":[
+{"name":"playoffSeed","value":10.0}]},{"team":{"id":"17","shortDisplayName":"Reds","abbreviation":"CIN"},"stats":[
+{"name":"playoffSeed","value":12.0}]},{"team":{"id":"8","shortDisplayName":"Brewers","abbreviation":"MIL"},"stats":[
+{"name":"playoffSeed","value":1.0}]}]}},
+{"name":"National League West","standings":{"entries":[{"team":{"id":"25","shortDisplayName":"Padres","abbreviation":"SD"},"stats":[
+{"name":"playoffSeed","value":4.0}]},{"team":{"id":"19","shortDisplayName":"Dodgers","abbreviation":"LAD"},"stats":[
+{"name":"playoffSeed","value":2.0}]},{"team":{"id":"29","shortDisplayName":"Diamondbacks","abbreviation":"ARI"},"stats":[
+{"name":"playoffSeed","value":7.0}]},{"team":{"id":"26","shortDisplayName":"Giants","abbreviation":"SF"},"stats":[
+{"name":"playoffSeed","value":14.0}]},{"team":{"id":"27","shortDisplayName":"Rockies","abbreviation":"COL"},"stats":[
+{"name":"playoffSeed","value":15.0}]}]}}]}]}

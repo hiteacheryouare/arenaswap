@@ -1,5 +1,5 @@
 ---
-sourceHash: '34ac8b1ece12'
+sourceHash: '9d9db10dafd3'
 title: So nutzt du Multiview
 description: Schau deine spannendsten Spiele nebeneinander in einem Browser-Tab, mit Ton vom besten. Schalte es ein und bestimme, wann es sich öffnet.
 section: extension
@@ -9,9 +9,9 @@ faq:
   - q: Wie schaue ich mehrere Spiele auf einem Bildschirm in meinem Browser?
     a: Schalte Multiview in den ArenaSwap-Einstellungen ein und weise dann jedem Spiel, das du streamst, einen Tab zu. Werden zwei oder mehr dieser Spiele gleichzeitig spannend, öffnet ArenaSwap einen Splitscreen, in dem jedes spannende Spiel seine eigene Box hat.
   - q: Funktioniert Multiview in Firefox?
-    a: Nein. Multiview gibt es in den Chrome- und Edge-Versionen von ArenaSwap. Die Firefox-Version hat alles andere.
+    a: Ja, ab Firefox 128. Spiele im Bezahlfernsehen öffnen sich als gekachelte Fenster, statt sich einen Tab zu teilen. Wenn du hauptsächlich so etwas schaust, sind Chrome oder Edge also die bessere Wahl.
   - q: Warum hat sich Multiview nicht geöffnet?
-    a: Prüf, ob Automatisches Wechseln aktivieren an ist, ob du mindestens zwei Live-Spielen einen Tab zugewiesen hast und ob mindestens zwei davon deinen Wert bei Spannend ab erreicht haben. ArenaSwap wartet außerdem zuerst deinen Wechsel-Cooldown und deine Wechselverzögerung ab.
+    a: Prüf, ob Automatisches Wechseln aktivieren an ist, ob du mindestens zwei Live-Spielen einen Tab zugewiesen hast und ob mindestens zwei davon deinen Wert bei Spannend ab erreicht haben. ArenaSwap wartet außerdem zuerst deinen Wechsel-Cooldown und deine Stream-Verzögerung ab.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -19,18 +19,22 @@ import DocPhoto from '../../../../components/docs/docPhoto.astro';
 
 Multiview bringt deine spannenden Spiele auf einen Bildschirm, damit du nicht mehr zwischen ihnen wählen musst. Das spannendste Spiel bekommt die größte Box und den Ton.
 
-Es gibt es in Chrome und Edge. Firefox hat es nicht.
+Es läuft in Chrome, Edge und Firefox, allerdings [geht Firefox anders mit Bezahlfernsehen um](#multiview-in-firefox).
 
 ## Einschalten
 
 1. Öffne die Einstellungen und wähl **Multiview**.
 2. Schalte **Multiview aktivieren** ein.
-3. Eine kurze Anleitung erklärt, was dich erwartet. Klick auf **Weiter**, dann noch einmal auf **Weiter**.
-4. Dein Browser fragt, ob ArenaSwap „Alle deine Daten auf allen Websites lesen und ändern“ darf. Erlaub es. So erscheinen deine Streams zusammen in einem Tab.
+3. Eine kurze Anleitung erklärt, was dich erwartet. Klick so lange auf **Weiter**, bis du zum letzten **Weiter** kommst, und klick auch darauf.
+4. Dein Browser fragt nach Zugriff auf deine Websites. Chrome und Edge schreiben, ArenaSwap dürfe „Alle deine Daten auf allen Websites lesen und ändern“, und Firefox, es könne „Auf Ihre Daten für alle Websites zugreifen“. Erlaub es. So erscheinen deine Streams zusammen.
 
 Klickst du auf **Nicht jetzt** oder sagst du in deinem Browser Nein, bleibt Multiview aus. Alles andere funktioniert gleich.
 
 <Demo name='multiview' />
+
+## Multiview in Firefox
+
+Du brauchst Firefox 128 oder neuer. Wenn sich das Video jedes Spiels im geteilten Tab zeigen lässt, funktioniert Firefox wie die anderen. Bezahlfernsehen geht das nicht, und sobald ein Spiel im Bezahlfernsehen läuft, öffnet sich jedes Spiel in einem eigenen Fenster, nebeneinander gekachelt, und du hörst trotzdem nur das spannendste. Dasselbe passiert, wenn ein Spiel nach etwa 30 Sekunden kein Bild hat. Deine Tabs kehren an ihren alten Platz zurück, wenn Multiview endet. Chrome und Edge behalten Bezahlfernsehen im geteilten Tab, dafür sind sie also die bessere Wahl.
 
 ## Jedem Spiel einen Tab geben
 
@@ -48,7 +52,7 @@ Drei Einstellungen unter **Multiview** entscheiden darüber:
 
 <DocPhoto name='multiview-five' />
 
-Multiview öffnet sich, wenn mindestens zwei deiner Spiele deinen Wert bei **Spannend ab** erreichen. Es hält sich an deinen **Wechsel-Cooldown** und deine **Wechselverzögerung**, genau wie jeder andere Wechsel. Beides behandelt [So steuerst du, wann ArenaSwap wechselt](/arenaswap/docs/extension/switching-and-sensitivity/).
+Multiview öffnet sich, wenn mindestens zwei deiner Spiele deinen Wert bei **Spannend ab** erreichen. Es hält sich an deinen **Wechsel-Cooldown** und deine **Stream-Verzögerung**, genau wie jeder andere Wechsel. Beides behandelt [So steuerst du, wann ArenaSwap wechselt](/arenaswap/docs/extension/switching-and-sensitivity/).
 
 Sobald ein Spiel spannend ist und ein anderes höchstens 10 Punkte unter deinem Wert bei **Spannend ab** liegt, öffnet sich am Ende deiner Tab-Leiste ein stummer Multiview-Tab und beginnt, diese Spiele zu laden. Fällt das zweite Spiel zurück, bleibt der Tab 2 Minuten, falls es wiederkommt. Schließt du diesen Tab, wartet Multiview deinen Wechsel-Cooldown ab, bevor es es erneut versucht.
 

@@ -145,7 +145,7 @@
 		"multiview": {
 			"title": "Can't Pick? Watch Them All.",
 			"copy": "When two or more of your games get exciting at once, Multiview splits the screen between them.",
-			"browsers": "On Chrome and Edge.",
+			"browsers": "In Chrome, Edge and Firefox. Firefox opens paid TV as tiled windows.",
 			"label": "Multiview with four exciting games on one screen, and the sound on the biggest one.",
 			"soundOn": "Sound on"
 		},
@@ -183,8 +183,8 @@
 					"copy": "The least time between switches, so you never get flipped mid-possession."
 				},
 				{
-					"name": "Switch delay",
-					"copy": "Waits before switching when your stream runs behind the live score."
+					"name": "Stream delay",
+					"copy": "Holds back scores and switches when your stream runs behind."
 				},
 				{
 					"name": "Favorite team boost",
@@ -438,31 +438,34 @@
 		"privacy": {
 			"title": "Privacy.",
 			"updated": "Last updated {date}",
-			"updatedDate": "December 21, 2026",
+			"updatedDate": "December 31, 2026",
 			"retainsHeading": "Information the extension retains",
-			"retains1": "The extension retains the preferences you set. These comprise the leagues you follow, the teams you have marked as favorites or as rivals, the players on your Fantasy roster, the address of the decoy page you have chosen, the name of the profile in use, and the remainder of your settings, from your sensitivity and cooldown to your Standby Stream, Multiview and display preferences. Your browser holds these preferences as it holds your bookmarks, and may accordingly make them available to you on any other computer at which you are signed in to the same browser profile.",
+			"retains1": "The extension retains the preferences you set. These comprise the leagues you follow, the teams you have marked as favorites or as rivals, the players on your Fantasy roster, the cities you follow, your rivalry games, the address of the decoy page you have chosen, the name of the profile in use, and the remainder of your settings, from your sensitivity and cooldown to your Standby Stream, Multiview and display preferences. Your browser holds these preferences as it holds your bookmarks, and may accordingly make them available to you on any other computer at which you are signed in to the same browser profile.",
 			"retainsLocal": "Some information is kept on this computer alone and is never synchronized: any profiles other than the one in use, your progress through the extension's introductions and prompts, whether demonstration mode is on, copies of team crests, league marks, league schedules, team colors and college conference lists, and the times at which recent games ended. This information remains until you remove the extension.",
-			"retains2": "Everything else belongs to the browsing session in which it arises and is discarded when that session ends. This comprises the tabs you have assigned to particular games, the tab you have designated as your Standby Stream, the Multiview tab and the games shown in it, the tabs the extension has muted, the tab suggestions you have dismissed, any manual adjustment you have applied to a game, and the recent scoring history from which the charts are drawn.",
+			"retainsWatched": "The extension also keeps a record of the teams in games to which you have assigned a tab, from which it suggests teams for you to follow, and of the suggestions you have declined. These records stay in your browser on this computer, are kept separately for each profile, are never synchronized or included in an exported settings file, and are deleted together with their profile. An assignment counts towards a suggestion for 60 days, and a declined team is not suggested again for 90. Older entries are no longer used, and are removed the next time the extension writes to the record in question, when you next assign a tab to a game or decline a suggestion.",
+			"retainsTabs": "So that it may give your tabs back their games after your browser restarts, the extension also keeps on this computer, without synchronizing them, the addresses of the tabs you have assigned to games, of your Standby Stream tab, of the Multiview tab and of the tabs it has muted, together with the games they belong to. The addresses of tabs in private windows are never written to this record. The record is rewritten as your tabs and assignments change, and again after your browser next starts. It remains on this computer until it is rewritten or you remove the extension.",
+			"retains2": "Other information belongs to the browsing session in which it arises and is discarded when that session ends. This comprises the tab suggestions you have dismissed, any manual adjustment you have applied to a game, the record from which Since you left reports what you missed, and the recent scoring history from which the charts are drawn.",
 			"retainsExport": "Where you export your settings, the extension writes them to a file that your browser saves as it saves any other download, and sends them nowhere else. Where you later import that file, its contents are read on this computer alone.",
 			"retains3": "The extension does not retain your name, your address, an account, a contact detail or any other particular by which you may be identified. No such particular is requested of you at any point.",
 			"transmitsHeading": "Information the extension transmits",
 			"transmits1": "The extension communicates with three hosts, all of them operated by ESPN, and requests information from no others:",
 			"transmitsHost1": "for scores, schedules, game clocks, odds, win probabilities, standings, box scores, team lists and the player search on your Fantasy roster.",
-			"transmitsHost2": "for team crests and league marks.",
-			"transmitsHost3": "for the situation of a game in progress, details of the players on your Fantasy roster, and the lists of college conferences.",
+			"transmitsHost2": "for team crests, league marks and photographs of players and venues.",
+			"transmitsHost3": "for the situation of a game in progress, details of the players on your Fantasy roster, the games of a playoff bracket and the lists of college conferences.",
 			"transmits2": "These are ordinary requests for information that ESPN publishes openly. ESPN therefore receives your network address and a record of the league scoreboards requested, precisely as it would were you to visit its website yourself. The extension attaches to those requests no identifier, no account and no personal information whatever. Where you disable a league in Settings, the extension ceases to request that league at all.",
 			"permissionsHeading": "Browser permissions",
-			"permissions1": "The extension requests four permissions of your browser, and each is exercised only for the purpose stated. In Chrome and Edge it also holds the permissions Multiview requires, which are described below:",
+			"permissions1": "The extension requests the permissions listed below of your browser, and each is exercised only for the purpose stated. The further permissions that Multiview requires are described under Multiview:",
 			"permissionTabsName": "Tabs.",
-			"permissionTabs": "To present the tabs you have open, so that you may assign games to them; to switch, mute and unmute those tabs; to open and close the tabs the extension itself manages, such as Multiview and your decoy page; and, where you have asked it to, to close the tab of a game that has finished. This permission conveys the list of tabs and nothing further. Outside Multiview, no part of the extension runs within the pages you visit.",
+			"permissionTabs": "To present the tabs you have open, with their titles and addresses, so that you may assign games to them; to switch, mute, unmute and, where Multiview requires it, move those tabs; to open and close the tabs the extension itself manages, such as Multiview and your decoy page; to reopen, when you ask it to, streams that a restart of your browser closed; and, where you have asked it to, to close the tab of a game that has finished. Apart from Multiview, described below, no part of the extension runs within the pages you visit.",
 			"permissionStorageName": "Storage.",
-			"permissionStorage": "To retain the preferences described above.",
+			"permissionStorage": "To retain the information described above.",
 			"permissionNotificationsName": "Notifications.",
 			"permissionNotifications": "To inform you that a switch has occurred. Your browser composes and displays each notification, and nothing leaves your computer in the process.",
 			"permissionAlarmsName": "Alarms.",
 			"permissionAlarms": "To wake the extension at the time of its next scheduled check while no game is about to begin.",
 			"multiviewHeading": "Multiview",
-			"multiview1": "Multiview is available in Chrome and Edge only, and is off until you turn it on. For it, the extension holds three further permissions from installation, Scripting, Declarative Net Request and Cookies, which it does not exercise until Multiview is on. Cookies reads nothing from any site until you grant the access described next. When you turn Multiview on, your browser asks you to grant the extension access to every website, together with the Web Navigation permission. The extension exercises that access only within its own Multiview tab: it opens there, side by side, the pages you have assigned to games, removes for the frames in that tab alone the instructions that would prevent those pages being shown in frames, and runs within each frame a small script that observes whether its video is playing, so that it may mute and unmute it. For the site of each page shown in a frame, and for that site only, it also reads that site's own cookies and attaches them to that site's requests made from within the Multiview tab, as the site would receive them in an ordinary tab, so that those pages stay signed in. It reads the cookies of no other site, changes no cookie, holds none once Multiview closes, and no cookie leaves your computer or goes to any site but its own. It reads nothing else from those pages, and nothing leaves your computer. Where you decline, Multiview remains off.",
+			"multiview1": "Multiview is off until you turn it on. It works differently in Firefox, which is described separately below. In Chrome and Edge, the extension holds for it three further permissions from installation, Scripting, Declarative Net Request and Cookies, which it does not exercise until Multiview is on. Cookies reads nothing from any site until you grant the access described next. When you turn Multiview on, your browser asks you to grant the extension access to every website, together with the Web Navigation permission. The extension exercises that access only within its own Multiview tab: it opens there, side by side, the pages you have assigned to games, removes for the frames in that tab alone the instructions that would prevent those pages being shown in frames, and runs within each frame a small script that observes whether its video is playing, so that it may mute and unmute it. While Multiview is open that script is registered for every page, and outside the Multiview tab it stops without reading or changing anything. For the site of each page shown in a frame, and for that site only, it also reads that site's own cookies and attaches them to that site's requests made from within the Multiview tab, as the site would receive them in an ordinary tab, so that those pages stay signed in. It reads the cookies of no other site, changes no cookie, holds none once Multiview closes, and no cookie leaves your computer or goes to any site but its own. It reads nothing else from those pages, and nothing leaves your computer. Where you decline, Multiview remains off.",
+			"multiview2": "In Firefox, the extension holds one further permission from installation, Scripting, which it does not exercise until Multiview is on. When you turn Multiview on, Firefox asks you to grant the extension access to every website. With that access, while Multiview is open, the extension runs a small script in the tabs of the games it shows. The script captures the picture and sound of the video playing there and passes them to the Multiview tab over a connection that stays on your computer, and nothing is recorded or sent elsewhere. After Multiview closes, the script remains idle in each of those tabs until the tab is reloaded or closed. Where a video is protected against capture, as paid television commonly is, or yields no picture, the extension instead moves each game's tab into a window of its own and arranges the windows side by side. It keeps the addresses of those tabs, other than private ones, on this computer until it has returned them. Where you decline the access, Multiview remains off.",
 			"websiteHeading": "This website",
 			"website1": "This website sets no cookies, employs no analytics and carries no tracking of any description, and requests your consent to nothing because there is nothing to consent to. It is hosted by GitHub Pages, and GitHub records requests made to its servers in the ordinary course of providing that hosting. The typefaces are served from this website rather than from any third party.",
 			"website2": "Two features of this website do communicate with ESPN from your browser. The demonstration screens request team crests from {host}, and the {link} scores games in progress and therefore requests live scoreboards for so long as you leave it open.",
@@ -829,8 +832,8 @@
 		"cooldown": {
 			"label": "Switch cooldown"
 		},
-		"switchDelay": {
-			"label": "Switch delay",
+		"streamDelay": {
+			"label": "Stream delay",
 			"off": "Off"
 		},
 		"favoriteTeamBonus": {

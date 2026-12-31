@@ -80,10 +80,10 @@ const ScoreHarness = () => {
 
 const sampleScore = () => new Cypress.Promise<number[]>(resolve => {
 	const seen: number[] = [];
-	const started = performance.now();
+	let framesLeft = 240;
 	const sample = () => {
 		seen.push(parseInt(document.querySelector('.game-card-ps-score')!.textContent!, 10));
-		if (performance.now() - started < 700) requestAnimationFrame(sample);
+		if (seen.at(-1) !== 82 && framesLeft-- > 0) requestAnimationFrame(sample);
 		else resolve(seen);
 	};
 	requestAnimationFrame(sample);

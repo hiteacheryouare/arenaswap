@@ -47,14 +47,27 @@ describe('onboardingLeaguePicker', () => {
 
 		cy.mount(<StatefulPicker initial={[]} />);
 
-		cy.get('#sport-all-hockey').click();
+		cy.get('#onb-league-all-hockey').should('have.text', 'Select all').click();
 		for (const league of leaguesBySportType.hockey) {
 			cy.get(`#onb-league-${league.id}`).should('be.checked');
 		}
 
-		cy.get('#sport-all-hockey').click();
+		cy.get('#onb-league-all-hockey').should('have.text', 'Clear').click();
 		for (const league of leaguesBySportType.hockey) {
 			cy.get(`#onb-league-${league.id}`).should('not.be.checked');
 		}
+	});
+
+	it('says why Next is off when no league is picked', () => {
+		cy.mount(<StatefulPicker initial={['nba']} />);
+
+		cy.get('.setup-no-leagues-warn').should('not.exist');
+		cy.get('#onb-league-nba').click();
+		cy.get('.setup-no-leagues-warn').should('be.visible');
+		cy.contains('button', 'Next').should('be.disabled').and('be.visible');
+
+		cy.get('#onb-league-nhl').click();
+		cy.get('.setup-no-leagues-warn').should('not.exist');
+		cy.contains('button', 'Next').should('be.enabled');
 	});
 });

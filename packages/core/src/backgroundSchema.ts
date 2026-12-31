@@ -6,11 +6,13 @@ import {
 	isLeagueLogoMap,
 	normalizeGameBoosts,
 	normalizeLeagueLastGoodAt,
+	normalizeMissingTabs,
 	normalizePowerScoreHistory,
 	normalizeScoreHistory,
 	normalizeScores,
 	normalizeStuckSince,
 } from './typeGuards';
+import { normalizeCatchUp } from './catchUp';
 import type { PlayBreakSport } from './playBreaks';
 import type { BackgroundState, LeagueId } from './types';
 
@@ -27,6 +29,8 @@ const defaultState = (): BackgroundState => ({
 	leagueLastGoodAt: {},
 	stuckSince: {},
 	heldSwitch: null,
+	missingTabs: [],
+	catchUp: null,
 });
 
 // Quirk: zod/mini has no method chain, so a defaulted-then-normalized field is a pipe rather than
@@ -55,4 +59,6 @@ export const BackgroundStateSchema = z.catch(z.object({
 	leagueLastGoodAt:   normalized({}, normalizeLeagueLastGoodAt),
 	stuckSince:         normalized({}, normalizeStuckSince),
 	heldSwitch:         normalized(null, normalizeHeldSwitch),
+	missingTabs:        normalized([], normalizeMissingTabs),
+	catchUp:            normalized(null, normalizeCatchUp),
 }), defaultState);

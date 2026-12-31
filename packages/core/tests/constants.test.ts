@@ -11,6 +11,7 @@ import {
 	resolveLeagueLogoUrl,
 	scoreThresholdStep,
 	secondsSliderSteps,
+	streamDelaySliderSteps,
 	sensitivityThresholds,
 	upcomingGamesDaysMax,
 	upcomingGamesDaysMin,
@@ -47,12 +48,14 @@ describe('constants', () => {
 			favoriteTeamIds: [],
 			favoriteTeamBonusPoints: 12,
 			rivalTeamIds: [],
+			teamPacks: [],
 			showUpcomingGames: true,
 			groupByLeague: false,
 			keepFinalGames: false,
 			finishedTabAction: 'keep',
 			proTipsEnabled: true,
 			notificationsEnabled: true,
+			sinceYouLeft: false,
 			bossDecoyUrl: '',
 			standbyStreamEnabled: false,
 			standbyStreamThreshold: 15,
@@ -72,7 +75,9 @@ describe('constants', () => {
 			holidayChristmasEnabled: true,
 			holidayBuntingEnabled: true,
 			holidayFireworksEnabled: true,
+			holidayBowlsEnabled: true,
 			postseasonBoostPoints: 8,
+			rivalryBoostPoints: 8,
 			upcomingGamesDays: 7,
 			disabledSignals: [],
 			scoringMode: 'classic',
@@ -88,7 +93,7 @@ describe('constants', () => {
 		const defaults = createDefaultUserPreferences();
 		expect(sensitivityThresholds[defaults.sensitivity]).toBeDefined();
 		expect(secondsSliderSteps).toContain(defaults.cooldownSeconds);
-		expect(secondsSliderSteps).toContain(defaults.switchDelaySeconds);
+		expect(streamDelaySliderSteps).toContain(defaults.switchDelaySeconds);
 		expect(defaults.standbyStreamThreshold % scoreThresholdStep).toBe(0);
 		expect(defaults.multiviewThreshold % scoreThresholdStep).toBe(0);
 		expect(defaults.upcomingGamesDays).toBeGreaterThanOrEqual(upcomingGamesDaysMin);
@@ -188,12 +193,14 @@ describe('constants', () => {
 			favoriteTeamIds: ['nba:20', 'nfl:20'],
 			favoriteTeamBonusPoints: 11,
 			rivalTeamIds: [],
+			teamPacks: [],
 			showUpcomingGames: false,
 			groupByLeague: true,
 			keepFinalGames: false,
 			finishedTabAction: 'keep',
 			proTipsEnabled: false,
 			notificationsEnabled: true,
+			sinceYouLeft: false,
 			bossDecoyUrl: '',
 			standbyStreamEnabled: false,
 			standbyStreamThreshold: 15,
@@ -213,7 +220,9 @@ describe('constants', () => {
 			holidayChristmasEnabled: true,
 			holidayBuntingEnabled: true,
 			holidayFireworksEnabled: true,
+			holidayBowlsEnabled: true,
 			postseasonBoostPoints: 8,
+			rivalryBoostPoints: 8,
 			upcomingGamesDays: 7,
 			disabledSignals: [],
 			scoringMode: 'classic',
@@ -299,10 +308,12 @@ describe('constants', () => {
 		});
 	});
 
-	test.each([[10, 15], [1e9, 180], [-5, 0], [52.5, 45]])('snaps a %s second cooldown and delay to %s', (stored, snapped) => {
-		const normalized = normalizeUserPreferences({ cooldownSeconds: stored, switchDelaySeconds: stored });
-		expect(normalized.cooldownSeconds).toBe(snapped);
-		expect(normalized.switchDelaySeconds).toBe(snapped);
+	test.each([[10, 15], [1e9, 180], [-5, 0], [52.5, 45]])('snaps a %s second cooldown to %s', (stored, snapped) => {
+		expect(normalizeUserPreferences({ cooldownSeconds: stored }).cooldownSeconds).toBe(snapped);
+	});
+
+	test.each([[10, 10], [12, 10], [1e9, 180], [-5, 0], [52.5, 45]])('snaps a %s second stream delay to %s', (stored, snapped) => {
+		expect(normalizeUserPreferences({ switchDelaySeconds: stored }).switchDelaySeconds).toBe(snapped);
 	});
 
 	test.each([[NaN, 0], [-5, 0], [2.6, 3], [boostPointsMax + 50, boostPointsMax]])('clamps %s boost points to %s', (value, clamped) => {

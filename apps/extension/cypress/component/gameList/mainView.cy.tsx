@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import MainView from '../../../entrypoints/popup/components/mainView';
 import { revealCutTotalMs } from '../../../entrypoints/popup/cardReveal';
-import type { UserPreferences } from '@arenaswap/core/types';
+import type { MissingTab, UserPreferences } from '@arenaswap/core/types';
 
 const defaultPrefs: UserPreferences = {
 	enabled: true,
@@ -17,9 +17,11 @@ const defaultPrefs: UserPreferences = {
 	finishedTabAction: 'keep' as const,
 	proTipsEnabled: true,
 	notificationsEnabled: false,
+	sinceYouLeft: false,
 	bossDecoyUrl: '',
 	favoriteTeamBonusPoints: 0,
 	rivalTeamIds: [],
+	teamPacks: [],
 	favoriteTeamIds: [],
 	standbyStreamEnabled: false,
 	standbyStreamThreshold: 20,
@@ -39,7 +41,9 @@ const defaultPrefs: UserPreferences = {
 	holidayChristmasEnabled: true,
 	holidayBuntingEnabled: true,
 	holidayFireworksEnabled: true,
+	holidayBowlsEnabled: true,
 	postseasonBoostPoints: 0,
+	rivalryBoostPoints: 0,
 	upcomingGamesDays: 14,
 	disabledSignals: [],
 	scoringMode: 'classic',
@@ -85,7 +89,13 @@ const defaultProps = {
 	showReviewPrompt: false,
 	onToggleEnabled: () => {},
 	onDismissReviewPrompt: () => {},
+	missingTabs: [] as MissingTab[],
+	onReopenMissingTabs: () => {},
+	onDismissMissingTabs: () => {},
 	onLeaveReview: () => {},
+	releaseNotesVersion: null,
+	onDismissReleaseNotes: () => {},
+	onReadReleaseNotes: () => {},
 	onToggleFavoriteTeam: () => {},
 	onRegistryChange: () => {},
 	onStartWalkthrough: () => {},
@@ -223,7 +233,7 @@ describe('mainView hover prefetch', () => {
 });
 
 describe('mainView review prompt', () => {
-	it('only shows on a settled list and waits behind suggestions', () => {
+	it('only shows on a settled list and waits behind two more important banners', () => {
 		cy.mount(<MainView {...defaultProps} showReviewPrompt={true} />);
 		cy.get('[data-testid="review-prompt"]').should('exist');
 
@@ -237,7 +247,73 @@ describe('mainView review prompt', () => {
 
 		cy.mount(<MainView {...defaultProps} showReviewPrompt={true} suggestionCount={2} />);
 		cy.contains('.popup-notice', /look like games/i).should('exist');
+		cy.get('[data-testid="review-prompt"]').should('exist');
+
+		cy.mount(<MainView {...defaultProps} showReviewPrompt={true} suggestionCount={2} releaseNotesVersion='3.1' />);
+		cy.contains('.popup-notice', /look like games/i).should('exist');
+		cy.get('[data-testid="release-notes-banner"]').should('exist');
 		cy.get('[data-testid="review-prompt"]').should('not.exist');
+	});
+});
+
+describe('mainView banner slots', () => {
+	const WithClosableSuggestions = () => {
+		const [suggestionCount, setSuggestionCount] = useState(2);
+		return (
+			<MainView
+				{...defaultProps}
+				games={[makeGame('g1')]}
+				suggestionCount={suggestionCount}
+				onDismissSuggestions={() => setSuggestionCount(0)}
+				releaseNotesVersion='3.1'
+				showReviewPrompt={true}
+			/>
+		);
+	};
+
+	it('leaves a closed banner\'s slot empty for the rest of the open', () => {
+		cy.mount(<WithClosableSuggestions />);
+		cy.get('[data-testid="review-prompt"]').should('not.exist');
+		cy.contains('.popup-notice', /look like games/i).find('.btn-close').click();
+		cy.contains('.popup-notice', /look like games/i).should('not.exist');
+		cy.get('[data-testid="release-notes-banner"]').should('exist');
+		cy.get('[data-testid="review-prompt"]').should('not.exist');
+		cy.get('[data-testid="pro-tip"]').should('not.exist');
+	});
+
+	it('cuts the pro tip first and keeps status lines outside the limit', () => {
+		cy.mount(<MainView {...defaultProps} games={[makeGame('g1')]} releaseNotesVersion='3.1' showReviewPrompt={true} onStandbyStream={true} />);
+		cy.get('[data-testid="release-notes-banner"]').should('exist');
+		cy.get('[data-testid="review-prompt"]').should('exist');
+		cy.get('[data-testid="standby-banner"]').should('exist');
+		cy.get('[data-testid="pro-tip"]').should('not.exist');
+
+		cy.mount(<MainView {...defaultProps} games={[makeGame('g1')]} releaseNotesVersion='3.1' />);
+		cy.get('[data-testid="pro-tip"]').should('exist');
+	});
+});
+
+describe('mainView release notes pointer', () => {
+	it('names the new version and sits alongside suggestions and the review prompt', () => {
+		cy.mount(<MainView {...defaultProps} releaseNotesVersion='3.1' showReviewPrompt={true} />);
+		cy.contains('[data-testid="release-notes-banner"]', 'Updated to ArenaSwap 3.1').should('exist');
+		cy.get('[data-testid="review-prompt"]').should('exist');
+
+		cy.mount(<MainView {...defaultProps} releaseNotesVersion='3.1' suggestionCount={2} />);
+		cy.get('[data-testid="release-notes-banner"]').should('exist');
+
+		cy.mount(<MainView {...defaultProps} isLoading={true} releaseNotesVersion='3.1' />);
+		cy.get('[data-testid="release-notes-banner"]').should('not.exist');
+	});
+
+	it('hands the link and the close button back to the popup', () => {
+		const onReadReleaseNotes = cy.stub().as('read');
+		const onDismissReleaseNotes = cy.stub().as('dismiss');
+		cy.mount(<MainView {...defaultProps} releaseNotesVersion='3.1' onReadReleaseNotes={onReadReleaseNotes} onDismissReleaseNotes={onDismissReleaseNotes} />);
+		cy.contains('button', 'Read the release notes').click();
+		cy.get('@read').should('have.been.calledOnce');
+		cy.get('button[aria-label="Dismiss update notice"]').click();
+		cy.get('@dismiss').should('have.been.calledOnce');
 	});
 });
 

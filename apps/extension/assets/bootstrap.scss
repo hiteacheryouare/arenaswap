@@ -20,6 +20,7 @@
 @use '@arenaswap/ui/src/popup';
 @use '@arenaswap/ui/src/gameDetail';
 @use 'aboutPage';
+@use 'bracket';
 @use 'collegeFilter';
 @use 'gameDetailExtras';
 @use 'multiviewGuide';
@@ -107,6 +108,7 @@
 		--as-nav-tabs-link-active-color:        #111827;
 		--as-nav-tabs-link-active-border-color: #d1d5db #d1d5db #f8fafc;
 		--as-nav-tabs-link-hover-border-color:  #e5e7eb #e5e7eb #d1d5db;
+		--as-nav-link-hover-bg:                 transparent;
 	}
 
 	.form-range {
@@ -448,6 +450,11 @@
 		color:         #111827;
 		font-weight:   700;
 
+		// Quirk: Firefox always draws the spinner flush against the text and ignores styling on it.
+		@supports (-moz-appearance: none) {
+			text-align: start;
+		}
+
 		// The same ring the tab picker beside it draws, rather than an indigo one at 12% alpha that
 		// barely showed.
 		&:focus {
@@ -491,7 +498,10 @@
 	.game-card-tab-assign {
 		margin-top: 0.4rem;
 
-		.form-control {
+		[data-bs-toggle='menu'] {
+			--as-control-select-bg-dark: var(--as-control-select-bg);
+			display:          flex;
+			align-items:      center;
 			background-color: #f8f9fa;
 			color:            #374151;
 			border-color:     #dee2e6;
@@ -657,6 +667,12 @@
 			outline-offset: -1px;
 			border-radius:  0.25rem;
 		}
+
+		&:disabled {
+			opacity:    0.35;
+			cursor:     default;
+			background: none;
+		}
 	}
 
 	.suggest-list {
@@ -678,7 +694,7 @@
 	// The same white disc the team picker uses, at row size. The two crests here sit on the popup's
 	// #0d1117, where a navy or black mark is a silhouette. The disc grows around the crest rather than
 	// squeezing it, so the mark stays the size it has always been.
-	.suggest-crest-disc {
+	.team-mark-disc {
 		display:         inline-flex;
 		align-items:     center;
 		justify-content: center;
@@ -691,7 +707,7 @@
 	}
 
 	// The disc already carries the wash, so the shared grey placeholder inside it would read as a hole.
-	.suggest-crest {
+	.team-mark-crest {
 		--as-avatar-size: 0.95rem;
 		--as-avatar-bg:   transparent;
 	}
@@ -1013,11 +1029,8 @@
 		color: var(--as-secondary-fg);
 	}
 
-	.onb-league-logo {
-		--as-avatar-size:          28px;
-		--crest-logo-radius:       50%;
-		--as-avatar-bg:            var(--as-border-color);
-		--as-avatar-color:         var(--as-fg-body);
+	.onb-import-link {
+		font-size: 0.65rem;
 	}
 
 	.team-pick-row {
@@ -1030,7 +1043,7 @@
 
 		&:focus-visible {
 			outline:        1px solid bs.$primary;
-			outline-offset: 2px;
+			outline-offset: -1px;
 			border-radius:  0.25rem;
 		}
 	}
@@ -1078,6 +1091,42 @@
 		--as-avatar-bg:    transparent;
 		--as-avatar-color: #111827;
 	}
+
+	.city-crests > .avatar {
+		--as-avatar-size: 30px;
+
+		width:  var(--as-avatar-size);
+		height: var(--as-avatar-size);
+	}
+
+	.city-crests {
+		// Quirk: Bootstrap's stack rules reach every `.avatar` below the stack, so they land on the
+		// crest inside each disc as well as on the disc.
+		.team-pick-crest-logo {
+			--as-avatar-size: 24px;
+
+			margin-left: 0;
+			border:      0;
+			transform:   none;
+			transition:  none;
+		}
+	}
+
+	.city-crests-more {
+		font-size:      0.55rem;
+		font-weight:    700;
+		text-transform: none;
+	}
+
+	// The slot a rivalry's second team will fill, drawn as the crest disc's outline.
+	.team-pick-empty {
+		border:     1.5px dashed var(--as-fg-3);
+		box-shadow: none;
+	}
+
+	.team-pick-row .bi[data-dimmed='true'] { opacity: 0.35; }
+
+	.team-pick-row:disabled { cursor: default; }
 
 	.league-toggle-grid {
 		display:               grid;
@@ -1384,6 +1433,13 @@
 		.game-card-tab-assign { margin-top: 0; flex-shrink: 0; max-width: 9.5rem; }
 	}
 
+	.gd-channel-next {
+		padding: 0.24rem 0;
+
+		.game-card-tab-assign { margin-top: 0; }
+		.gd-setup-explainer { margin-top: 0.3rem; }
+	}
+
 	.gd-setup-explainer {
 		font-size: 0.58rem;
 		color: #4b5563;
@@ -1503,22 +1559,26 @@
 		color:          #6b7280;
 		text-transform: uppercase;
 		letter-spacing: 0.04em;
-		margin:         0.24rem 0 0.1rem;
+		margin:         0.5rem 0 0.2rem;
 
 		&:first-child { margin-top: 0; }
 	}
 
-	// `1fr` on the name and `auto` on the value, deliberately: a truncated name is still readable and
-	// a truncated stat is not, so the name is what gives way when a row runs out of room.
 	.gd-pregame-leader-row {
-		display:               grid;
-		grid-template-columns: 20px minmax(2.1rem, auto) minmax(0, 1fr) auto;
-		align-items:           center;
-		column-gap:            0.3rem;
-		padding:               0.11rem 0.24rem 0.11rem 0.14rem;
-		border-radius:         0.2rem;
+		display:       grid;
+		grid-template: 'shot team player' auto 'shot value value' auto / 28px minmax(2.1rem, auto) minmax(0, 1fr);
+		align-items:   center;
+		column-gap:    0.4rem;
+		padding:       0.2rem 0.24rem 0.2rem 0.14rem;
+		border-radius: 0.2rem;
 
-		& + & { margin-top: 0.08rem; }
+		& + & { margin-top: 0.125rem; }
+
+		.gd-pregame-leader-shot {
+			grid-area: shot;
+			width:     28px;
+			height:    28px;
+		}
 	}
 
 	.gd-pregame-leader-shot {
@@ -1527,6 +1587,7 @@
 	}
 
 	.gd-pregame-leader-team {
+		grid-area:      team;
 		white-space:    nowrap;
 		font-size:      0.56rem;
 		font-weight:    700;
@@ -1534,17 +1595,19 @@
 	}
 
 	.gd-pregame-leader-player {
+		grid-area:     player;
 		font-size:     0.62rem;
-		color:         #374151;
+		font-weight:   600;
+		color:         #111827;
 		overflow:      hidden;
 		text-overflow: ellipsis;
 		white-space:   nowrap;
 	}
 
 	.gd-pregame-leader-value {
+		grid-area:   value;
 		font-size:   0.62rem;
-		font-weight: 600;
-		text-align:  right;
+		color:       #374151;
 		white-space: nowrap;
 	}
 
@@ -1842,14 +1905,18 @@
 
 	// A flex span inside the cell rather than `display: flex` on the cell itself: a table cell that
 	// stops being one drops out of the fixed layout that keeps the innings even.
-	.gd-box-line-id {
-		display:     flex;
-		align-items: center;
-		gap:         0.2rem;
+	.gd-team-id {
+		display:        inline-flex;
+		align-items:    center;
+		gap:            0.2rem;
+		vertical-align: middle;
+
+		&.is-mirrored { flex-direction: row-reverse; }
 	}
 
-	.gd-box-line-crest {
+	.gd-team-id-crest {
 		--as-avatar-size: 13px;
+		flex-shrink:      0;
 	}
 
 	.gd-box-line-abbr {
@@ -2103,9 +2170,9 @@
 		color:      var(--as-fg-3);
 	}
 
-	// One line per card, each under its own team's rule, with a gap so two bars from the same side
-	// still read as two cards.
-	.gd-red-card + .gd-red-card {
+	// One line per card or play, each under its own team's rule, with a gap so two bars from the same
+	// side still read as two.
+	.gd-play-body + .gd-play-body {
 		margin-top: 0.2rem;
 	}
 

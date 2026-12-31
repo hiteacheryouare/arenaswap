@@ -1,0 +1,44 @@
+
+{"name":"National Football League","children":[
+{"name":"American Football Conference","children":[
+{"name":"AFC East","standings":{"entries":[{"team":{"id":"17","shortDisplayName":"Patriots","abbreviation":"NE"},"stats":[
+{"name":"playoffSeed","value":2.0}]},{"team":{"id":"2","shortDisplayName":"Bills","abbreviation":"BUF"},"stats":[
+{"name":"playoffSeed","value":6.0}]},{"team":{"id":"15","shortDisplayName":"Dolphins","abbreviation":"MIA"},"stats":[
+{"name":"playoffSeed","value":10.0}]},{"team":{"id":"20","shortDisplayName":"Jets","abbreviation":"NYJ"},"stats":[
+{"name":"playoffSeed","value":15.0}]}]}},
+{"name":"AFC North","standings":{"entries":[{"team":{"id":"23","shortDisplayName":"Steelers","abbreviation":"PIT"},"stats":[
+{"name":"playoffSeed","value":4.0}]},{"team":{"id":"33","shortDisplayName":"Ravens","abbreviation":"BAL"},"stats":[
+{"name":"playoffSeed","value":9.0}]},{"team":{"id":"4","shortDisplayName":"Bengals","abbreviation":"CIN"},"stats":[
+{"name":"playoffSeed","value":11.0}]},{"team":{"id":"5","shortDisplayName":"Browns","abbreviation":"CLE"},"stats":[
+{"name":"playoffSeed","value":13.0}]}]}},
+{"name":"AFC South","standings":{"entries":[{"team":{"id":"30","shortDisplayName":"Jaguars","abbreviation":"JAX"},"stats":[
+{"name":"playoffSeed","value":3.0}]},{"team":{"id":"34","shortDisplayName":"Texans","abbreviation":"HOU"},"stats":[
+{"name":"playoffSeed","value":5.0}]},{"team":{"id":"11","shortDisplayName":"Colts","abbreviation":"IND"},"stats":[
+{"name":"playoffSeed","value":8.0}]},{"team":{"id":"10","shortDisplayName":"Titans","abbreviation":"TEN"},"stats":[
+{"name":"playoffSeed","value":16.0}]}]}},
+{"name":"AFC West","standings":{"entries":[{"team":{"id":"24","shortDisplayName":"Chargers","abbreviation":"LAC"},"stats":[
+{"name":"playoffSeed","value":7.0}]},{"team":{"id":"12","shortDisplayName":"Chiefs","abbreviation":"KC"},"stats":[
+{"name":"playoffSeed","value":12.0}]},{"team":{"id":"13","shortDisplayName":"Raiders","abbreviation":"LV"},"stats":[
+{"name":"playoffSeed","value":14.0}]},{"team":{"id":"7","shortDisplayName":"Broncos","abbreviation":"DEN"},"stats":[
+{"name":"playoffSeed","value":1.0}]}]}}]},
+{"name":"National Football Conference","children":[
+{"name":"NFC East","standings":{"entries":[{"team":{"id":"21","shortDisplayName":"Eagles","abbreviation":"PHI"},"stats":[
+{"name":"playoffSeed","value":3.0}]},{"team":{"id":"6","shortDisplayName":"Cowboys","abbreviation":"DAL"},"stats":[
+{"name":"playoffSeed","value":12.0}]},{"team":{"id":"28","shortDisplayName":"Commanders","abbreviation":"WSH"},"stats":[
+{"name":"playoffSeed","value":14.0}]},{"team":{"id":"19","shortDisplayName":"Giants","abbreviation":"NYG"},"stats":[
+{"name":"playoffSeed","value":15.0}]}]}},
+{"name":"NFC North","standings":{"entries":[{"team":{"id":"3","shortDisplayName":"Bears","abbreviation":"CHI"},"stats":[
+{"name":"playoffSeed","value":2.0}]},{"team":{"id":"9","shortDisplayName":"Packers","abbreviation":"GB"},"stats":[
+{"name":"playoffSeed","value":7.0}]},{"team":{"id":"16","shortDisplayName":"Vikings","abbreviation":"MIN"},"stats":[
+{"name":"playoffSeed","value":8.0}]},{"team":{"id":"8","shortDisplayName":"Lions","abbreviation":"DET"},"stats":[
+{"name":"playoffSeed","value":9.0}]}]}},
+{"name":"NFC South","standings":{"entries":[{"team":{"id":"29","shortDisplayName":"Panthers","abbreviation":"CAR"},"stats":[
+{"name":"playoffSeed","value":4.0}]},{"team":{"id":"27","shortDisplayName":"Buccaneers","abbreviation":"TB"},"stats":[
+{"name":"playoffSeed","value":10.0}]},{"team":{"id":"1","shortDisplayName":"Falcons","abbreviation":"ATL"},"stats":[
+{"name":"playoffSeed","value":11.0}]},{"team":{"id":"18","shortDisplayName":"Saints","abbreviation":"NO"},"stats":[
+{"name":"playoffSeed","value":13.0}]}]}},
+{"name":"NFC West","standings":{"entries":[{"team":{"id":"14","shortDisplayName":"Rams","abbreviation":"LAR"},"stats":[
+{"name":"playoffSeed","value":5.0}]},{"team":{"id":"25","shortDisplayName":"49ers","abbreviation":"SF"},"stats":[
+{"name":"playoffSeed","value":6.0}]},{"team":{"id":"22","shortDisplayName":"Cardinals","abbreviation":"ARI"},"stats":[
+{"name":"playoffSeed","value":16.0}]},{"team":{"id":"26","shortDisplayName":"Seahawks","abbreviation":"SEA"},"stats":[
+{"name":"playoffSeed","value":1.0}]}]}}]}]}

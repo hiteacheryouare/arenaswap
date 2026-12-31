@@ -7,10 +7,12 @@ import MultiviewBackdrop from './multiviewBackdrop';
 import MultiviewBox from './multiviewBox';
 import MultiviewWatermark from './multiviewWatermark';
 import { leavesCornerEmpty, multiviewGridFor, placeBoxes } from './multiviewLayout';
-import useBoxFrames from './useBoxFrames';
 import useBoxMoves from './useBoxMoves';
-import useBoxQueue from './useBoxQueue';
+import useFramedBoxes from './useFramedBoxes';
+import useRelayedBoxes from './useRelayedBoxes';
 import usePageShown from './usePageShown';
+
+const useBoxFeeds = import.meta.env.FIREFOX ? useRelayedBoxes : useFramedBoxes;
 
 const closeTab = async () => {
 	const tab = await browser.tabs.getCurrent();
@@ -21,6 +23,10 @@ const App = () => {
 	const [tabId, setTabId] = useState<number | null>(null);
 	const [lineup, setLineup] = useState<MultiviewLineup | null | undefined>(undefined);
 	const gridRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		document.title = `${i18n.t('setup.groupMultiview')} \u00b7 ArenaSwap`;
+	}, []);
 
 	useEffect(() => {
 		const load = async () => {
@@ -43,15 +49,10 @@ const App = () => {
 
 	const boxes = useMemo(() => lineup?.boxes ?? [], [lineup]);
 	const boxIds = boxes.map(box => box.gameId);
-	const { readyIds, onAirIds, hrefs, setAudible } = useBoxFrames(tabId, boxIds);
-	const startedIds = useBoxQueue(boxes, readyIds);
-	const pageShown = usePageShown();
-	const isStray = (gameId: string) => {
-		const href = hrefs.get(gameId);
-		return boxes.some(other => other.gameId !== gameId && other.url === href);
-	};
-	const readyKey = boxIds.filter(gameId => readyIds.has(gameId)).join(',');
 	const featuredId = lineup?.featuredGameId && boxIds.includes(lineup.featuredGameId) ? lineup.featuredGameId : boxIds[0] ?? null;
+	const { readyIds, onAirIds, startedIds, pictureOf } = useBoxFeeds(tabId, boxes, featuredId);
+	const pageShown = usePageShown();
+	const readyKey = boxIds.filter(gameId => readyIds.has(gameId)).join(',');
 	const visibleIds = lineup?.solo && featuredId !== null ? [featuredId] : boxIds;
 
 	useEffect(() => {
@@ -59,8 +60,6 @@ const App = () => {
 		const message: ExtensionMessage = { type: 'MULTIVIEW_READY', gameIds: readyKey ? readyKey.split(',') : [] };
 		browser.runtime.sendMessage(message).catch(() => {});
 	}, [tabId, readyKey]);
-
-	useEffect(() => setAudible(featuredId), [featuredId, setAudible]);
 
 	const placements = placeBoxes(visibleIds, featuredId);
 	useBoxMoves(gridRef, [...placements].map(([gameId, where]) => `${gameId} ${where.column} ${where.row}`).join(','));
@@ -89,7 +88,7 @@ const App = () => {
 			<div ref={gridRef} className='multiview-grid' style={{ '--multiview-columns': grid.columns, '--multiview-rows': grid.rows } as CSSProperties}>
 				{boxes.map(box => {
 					const placement = placements.get(box.gameId);
-					return <MultiviewBox key={box.gameId} box={box} game={gamesById.get(box.gameId)} placement={placement ?? soloPlacement} hidden={!placement} onAir={onAirIds.has(box.gameId)} played={readyIds.has(box.gameId)} audible={box.gameId === featuredId} started={startedIds.has(box.gameId)} stray={isStray(box.gameId)} pageShown={pageShown} />;
+					return <MultiviewBox key={box.gameId} box={box} game={gamesById.get(box.gameId)} placement={placement ?? soloPlacement} hidden={!placement} onAir={onAirIds.has(box.gameId)} played={readyIds.has(box.gameId)} audible={box.gameId === featuredId} started={startedIds.has(box.gameId)} pageShown={pageShown} picture={pictureOf} />;
 				})}
 			</div>
 		</main>

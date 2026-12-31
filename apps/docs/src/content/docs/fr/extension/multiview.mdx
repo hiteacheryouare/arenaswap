@@ -1,5 +1,5 @@
 ---
-sourceHash: '34ac8b1ece12'
+sourceHash: '9d9db10dafd3'
 title: Utiliser Multiview
 description: Regarde tes matchs les plus palpitants côte à côte dans un seul onglet, avec le son du meilleur. Active-le et choisis quand il s'ouvre.
 section: extension
@@ -9,9 +9,9 @@ faq:
   - q: Comment regarder plusieurs matchs sur un seul écran dans mon navigateur ?
     a: Active Multiview dans les paramètres d'ArenaSwap, puis associe un onglet à chaque match que tu diffuses. Quand au moins deux de ces matchs deviennent palpitants en même temps, ArenaSwap ouvre un écran partagé avec chaque match palpitant dans sa propre case.
   - q: Multiview fonctionne-t-il sur Firefox ?
-    a: Non. Multiview est dans les versions Chrome et Edge d'ArenaSwap. La version Firefox a tout le reste.
+    a: Oui, sur Firefox 128 ou plus récent. Les matchs sur la télé payante s'ouvrent dans des fenêtres en mosaïque au lieu de partager un onglet, donc Chrome ou Edge est le meilleur choix si c'est l'essentiel de ce que tu regardes.
   - q: Pourquoi Multiview ne s'est-il pas ouvert ?
-    a: Vérifie que Activer le changement automatique est activé, que tu as associé des onglets à au moins deux matchs en direct, et qu'au moins deux d'entre eux ont atteint ton seuil Palpitant dès. ArenaSwap attend aussi d'abord la fin de ton Délai entre les changements et de ton Délai de changement.
+    a: Vérifie que Activer le changement automatique est activé, que tu as associé des onglets à au moins deux matchs en direct, et qu'au moins deux d'entre eux ont atteint ton seuil Palpitant dès. ArenaSwap attend aussi d'abord la fin de ton Délai entre les changements et de ton Décalage du flux.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -19,18 +19,22 @@ import DocPhoto from '../../../../components/docs/docPhoto.astro';
 
 Multiview met tes matchs palpitants sur un seul écran, pour que tu arrêtes de choisir entre eux. Le match le plus palpitant a la plus grande case et le son.
 
-Il est sur Chrome et Edge. Firefox ne l'a pas.
+Ça marche sur Chrome, Edge et Firefox, mais [Firefox gère autrement la télé payante](#multiview-in-firefox).
 
 ## L'activer
 
 1. Ouvre les Paramètres et choisis **Multiview**.
 2. Active **Activer Multiview**.
-3. Un court guide explique à quoi t'attendre. Clique sur **Suivant**, puis sur **Continuer**.
-4. Ton navigateur te demande si ArenaSwap peut « Lire et modifier toutes vos données sur tous les sites Web ». Autorise. C'est ce qui réunit tes flux dans un seul onglet.
+3. Un court guide explique à quoi t'attendre. Clique sur **Suivant** jusqu'à arriver à **Continuer**, et clique dessus.
+4. Ton navigateur demande l'accès à tes sites web. Chrome et Edge indiquent qu'ArenaSwap peut « Lire et modifier toutes vos données sur tous les sites Web », et Firefox qu'il peut « Accéder à vos données pour tous les sites web ». Autorise. C'est ce qui réunit tes flux.
 
 Si tu cliques sur **Pas maintenant** ou refuses dans ton navigateur, Multiview reste désactivé. Tout le reste fonctionne comme avant.
 
 <Demo name='multiview' />
+
+## Multiview sur Firefox
+
+Il te faut Firefox 128 ou plus récent. Quand la vidéo de chaque match peut s'afficher dans l'onglet en écran partagé, Firefox fonctionne comme les autres. La télé payante ne le peut pas, donc si un match passe sur la télé payante, chaque match s'ouvre dans sa propre fenêtre, côte à côte en mosaïque, et tu n'entends toujours que le plus palpitant. Il se passe la même chose si un match n'a pas d'image au bout d'environ 30 secondes. Tes onglets reviennent à leur place à la fin de Multiview. Chrome et Edge gardent la télé payante dans l'onglet en écran partagé, ce sont donc les meilleurs choix pour ça.
 
 ## Donner un onglet à chaque match
 
@@ -48,7 +52,7 @@ Trois paramètres sous **Multiview** en décident :
 
 <DocPhoto name='multiview-five' />
 
-Multiview s'ouvre quand au moins deux de tes matchs atteignent ton seuil **Palpitant dès**. Il respecte ton **Délai entre les changements** et ton **Délai de changement**, comme n'importe quel autre changement. [Contrôler quand ArenaSwap change d'onglet](/arenaswap/docs/extension/switching-and-sensitivity/) couvre les deux.
+Multiview s'ouvre quand au moins deux de tes matchs atteignent ton seuil **Palpitant dès**. Il respecte ton **Délai entre les changements** et ton **Décalage du flux**, comme n'importe quel autre changement. [Contrôler quand ArenaSwap change d'onglet](/arenaswap/docs/extension/switching-and-sensitivity/) couvre les deux.
 
 Dès qu'un match est palpitant et qu'un autre est à 10 points de ton seuil **Palpitant dès**, un onglet Multiview en sourdine s'ouvre à la fin de ta barre d'onglets et commence à charger ces matchs. Si le deuxième match retombe, l'onglet reste 2 minutes au cas où il reviendrait. Ferme cet onglet et Multiview attend la fin de ton Délai entre les changements avant de réessayer.
 

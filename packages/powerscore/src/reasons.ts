@@ -99,6 +99,7 @@ export const renderReasonEnglish = ({ key, params }: ReasonFragment): string => 
 		case 'raceClinch': return `${team} clinch with a win`;
 		case 'raceElimination': return `${team} are out with a loss`;
 		case 'upset': return `${team} were ${text(params, 'chance')}% to win before the game`;
+		case 'rivalry': return `Rivalry game: ${name}`;
 		case 'fantasyRostered': return Number(params?.count) === 1 ? '1 of your players is in this game' : `${text(params, 'count')} of your players are in this game`;
 		default: return key;
 	}

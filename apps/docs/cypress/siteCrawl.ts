@@ -10,6 +10,7 @@ export interface SiteReport {
 	pagePaths: string[];
 	brokenLinks: { target: string; from: string[] }[];
 	langMismatches: { page: string; found: string | null; expected: string }[];
+	missingShareImages: { page: string; image: string | null }[];
 	leakedKeys: { page: string; text: string }[];
 	sitemapMissing: string[];
 	sitemapUnreachable: string[];
@@ -53,6 +54,7 @@ export const crawlSite = (siteDir: string, basePath: string, localeCodes: string
 
 	const brokenTargets = new Map<string, Set<string>>();
 	const langMismatches: SiteReport['langMismatches'] = [];
+	const missingShareImages: SiteReport['missingShareImages'] = [];
 	const leakedKeys: SiteReport['leakedKeys'] = [];
 	const inSitemapNeeded: string[] = [];
 	const canonicalOf = new Map<string, string | null>();
@@ -77,6 +79,10 @@ export const crawlSite = (siteDir: string, basePath: string, localeCodes: string
 		canonicalOf.set(page, canonicalHref ? urlToPage(canonicalHref) : null);
 
 		if (isRedirectStub(html)) continue;
+
+		const shareImage = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1] ?? null;
+		const isScreenshot = page.split('/')[0] === screenshotDir;
+		if (!isScreenshot && (!shareImage || !resolves(new URL(shareImage).pathname))) missingShareImages.push({ page, image: shareImage });
 
 		const lang = html.match(/<html lang="([^"]*)"/)?.[1] ?? null;
 		const expected = localeOf(page);
@@ -124,6 +130,7 @@ export const crawlSite = (siteDir: string, basePath: string, localeCodes: string
 		pagePaths: pages,
 		brokenLinks: [...brokenTargets].map(([target, from]) => ({ target, from: [...from] })),
 		langMismatches,
+		missingShareImages,
 		leakedKeys,
 		sitemapMissing,
 		sitemapUnreachable,

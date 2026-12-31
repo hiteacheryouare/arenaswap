@@ -25,6 +25,8 @@ export interface fakeBackground {
 	pushScores: (patch?: Partial<BackgroundState>) => void;
 }
 
+const fakeManifestVersion = '2.0.0';
+
 const emptyState = (): BackgroundState => ({
 	games: [],
 	scores: [],
@@ -38,6 +40,8 @@ const emptyState = (): BackgroundState => ({
 	leagueLastGoodAt: {},
 	stuckSince: {},
 	heldSwitch: null,
+	missingTabs: [],
+	catchUp: null,
 });
 
 // Quirk: browser.storage.*.get takes either null (everything) or a defaults object, and resolves the
@@ -78,7 +82,7 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 		openedUrls: [],
 		guideSlate: options.guideSlate ?? { games: [], leagueLogos: {}, monoLogos: {}, gameBoosts: {}, endTimes: {} },
 		storage: {
-			local:   new Map(Object.entries(options.local ?? {})),
+			local:   new Map(Object.entries({ releaseNotesSeenVersion: fakeManifestVersion, ...options.local })),
 			session: new Map(Object.entries(options.session ?? {})),
 			sync:    new Map(Object.entries(options.sync ?? {})),
 		},
@@ -114,6 +118,19 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 				background.standbyStreamTabId = message.tabId;
 				return undefined;
 
+			case 'REOPEN_MISSING_TABS':
+				background.openedUrls.push(...background.state.missingTabs.map(tab => tab.url));
+				background.pushScores({ missingTabs: [] });
+				return undefined;
+
+			case 'DISMISS_MISSING_TABS':
+				background.pushScores({ missingTabs: [] });
+				return undefined;
+
+			case 'CATCH_UP_SEEN':
+				if (background.state.catchUp?.gameId === message.gameId) background.pushScores({ catchUp: null });
+				return undefined;
+
 			case 'GET_GUIDE_SLATE':
 				return background.guideSlate;
 
@@ -131,6 +148,7 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 			case 'MULTIVIEW_READY':
 			case 'MULTIVIEW_FRAME_STATUS':
 			case 'MULTIVIEW_MUTE':
+			case 'MULTIVIEW_TILE':
 				return undefined;
 
 			default: {
@@ -155,7 +173,7 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 		runtime: {
 			// Quirk: WXT's shim picks globalThis.browser only when runtime.id is truthy.
 			id: 'arenaswap-e2e',
-			getManifest: () => ({ version: '2.0.0', manifest_version: 3 }),
+			getManifest: () => ({ version: fakeManifestVersion, manifest_version: 3 }),
 			getURL: (path: string) => `chrome-extension://arenaswap-e2e${path}`,
 			sendMessage: (message: ExtensionMessage) => {
 				background.sent.push(message);

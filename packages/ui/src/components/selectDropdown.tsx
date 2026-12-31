@@ -7,6 +7,13 @@ export interface selectDropdownOption<T extends string> {
 	image?: ReactNode;
 	disabled?: boolean;
 	hint?: string;
+	section?: string;
+}
+
+export interface selectDropdownSearch {
+	query: string;
+	onQueryChange: (query: string) => void;
+	placeholder: string;
 }
 
 export interface selectDropdownProps<T extends string> {
@@ -19,9 +26,11 @@ export interface selectDropdownProps<T extends string> {
 	ariaLabel?: string;
 	attach?: (toggle: HTMLElement) => () => void;
 	open?: boolean;
+	search?: selectDropdownSearch;
+	menuFooter?: ReactNode;
 }
 
-const selectDropdown = <T extends string>({ value, options, onChange, id, disabled = false, labelId, ariaLabel, attach, open = false }: selectDropdownProps<T>) => {
+const selectDropdown = <T extends string>({ value, options, onChange, id, disabled = false, labelId, ariaLabel, attach, open = false, search, menuFooter }: selectDropdownProps<T>) => {
 	const toggleRef = useRef<HTMLButtonElement>(null);
 	const menuRef = useRef<HTMLDivElement>(null);
 	const ownId = useId();
@@ -62,7 +71,23 @@ const selectDropdown = <T extends string>({ value, options, onChange, id, disabl
 				<span id={valueId} className='flex-grow-1 min-w-0 text-truncate'>{current?.label}</span>
 			</button>
 			<div ref={menuRef} className={`menu select-dropdown-menu${open ? ' show' : ''}`}>
-				{options.map(option => (
+				{search && (
+					<label className='form-control form-control-sm form-adorn select-dropdown-search'>
+						<span className='form-adorn-icon' aria-hidden='true'><i className='bi bi-search' /></span>
+						<input
+							type='search'
+							className='form-ghost'
+							placeholder={search.placeholder}
+							aria-label={search.placeholder}
+							value={search.query}
+							onChange={event => search.onQueryChange(event.target.value)}
+						/>
+					</label>
+				)}
+				{options.map((option, index) => [
+					option.section && option.section !== options[index - 1]?.section && (
+						<div key={`section-${option.section}`} className='menu-header'>{option.section}</div>
+					),
 					<button
 						key={option.value}
 						type='button'
@@ -78,8 +103,9 @@ const selectDropdown = <T extends string>({ value, options, onChange, id, disabl
 						<span className='flex-grow-1 min-w-0 text-truncate'>{option.label}</span>
 						{option.hint && <span className='flex-shrink-0 fg-secondary'>{option.hint}</span>}
 						{option.value === value && <i className='bi bi-check2 menu-item-check' aria-hidden='true' />}
-					</button>
-				))}
+					</button>,
+				])}
+				{menuFooter}
 			</div>
 		</div>
 	);

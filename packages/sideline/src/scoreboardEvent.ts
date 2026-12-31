@@ -50,7 +50,7 @@ const normalizeOne = (value?: string): string | undefined => {
 	return undefined;
 };
 
-const resolveTeamColors = (primary?: string, alternate?: string): { color?: string; alternateColor?: string } => {
+export const resolveTeamColors = (primary?: string, alternate?: string): { color?: string; alternateColor?: string } => {
 	const p = normalizeOne(primary);
 	const a = normalizeOne(alternate);
 	if (!p) return { color: a };
@@ -71,6 +71,15 @@ const parseBroadcasts = (competition: EspnCompetition): string[] | undefined => 
 	}
 	const parsed = [...names];
 	return parsed.length > 0 ? parsed : undefined;
+};
+
+const parseTvNetworks = (competition: EspnCompetition): string[] | undefined => {
+	const names = new Set<string>();
+	for (const geoBroadcast of competition.geoBroadcasts ?? []) {
+		const shortName = geoBroadcast.media?.shortName?.trim();
+		if (shortName && geoBroadcast.type?.shortName?.toUpperCase() === 'TV') names.add(shortName);
+	}
+	return names.size > 0 ? [...names] : undefined;
 };
 
 const parseVenueLocation = (address?: EspnVenueAddress): string | undefined => {
@@ -492,6 +501,7 @@ export const parseEvent = (event: EspnEvent, league: LeagueId): Game | null => {
 		status: state,
 		startTime: event.date,
 		broadcasts: parseBroadcasts(comp),
+		tvNetworks: parseTvNetworks(comp),
 		odds: parseOdds(comp),
 		intermission: /HALFTIME|END_PERIOD|INTERMISSION/i.test(status.type?.name ?? ''),
 		topOfInning: isInningSport ? parseTopOfInning(status.type?.shortDetail) : undefined,

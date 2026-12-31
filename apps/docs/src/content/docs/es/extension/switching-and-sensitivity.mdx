@@ -1,5 +1,5 @@
 ---
-sourceHash: '2c42fd0784d1'
+sourceHash: 'edc6c18d0298'
 title: Cómo controlar cuándo ArenaSwap cambia de pestaña
 description: Haz que ArenaSwap cambie más o menos seguido, espera a que tu transmisión se ponga al corriente y quédate en un partido durante la jugada que estás viendo.
 section: extension
@@ -9,9 +9,9 @@ faq:
   - q: ¿Cómo evito que ArenaSwap cambie tanto de pestaña?
     a: Baja la Sensibilidad de cambio, sube el Tiempo de espera entre cambios o desasigna la pestaña que no quieres que toque. Desactivar Activar cambio automático lo detiene por completo.
   - q: ¿Por qué ArenaSwap no deja de rebotar entre dos partidos?
-    a: Dos de tus partidos se están turnando el puesto de más emocionante. Sube el Tiempo de espera entre cambios para que ArenaSwap se quede más tiempo en un partido antes de moverse otra vez.
+    a: Dos de tus partidos se están turnando como el más emocionante. Sube el Tiempo de espera entre cambios para que ArenaSwap se quede más tiempo en un partido antes de volver a moverte.
   - q: ¿Por qué ArenaSwap cambia antes de que vea la gran jugada?
-    a: Tu transmisión va atrasada respecto al partido en vivo. Agrega un Retardo de cambio para que tu señal se ponga al corriente antes de que cambie la pestaña.
+    a: Tu transmisión va atrasada respecto al partido en vivo. Ajusta el Retraso de transmisión más o menos a ese atraso, para que los cambios y marcadores esperen a tu imagen.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -36,7 +36,9 @@ Hacer clic tú mismo en una de tus pestañas de partidos también inicia el tiem
 
 ## Dale tiempo a tu transmisión para ponerse al corriente
 
-Las transmisiones van atrasadas respecto al partido real. **Retardo de cambio** hace que ArenaSwap espere antes de cambiar de pestaña, de **Desactivado** hasta 3 minutos. Si siempre llegas a un partido justo antes de que la gran jugada aparezca en tu pantalla, agrega 15 o 30 segundos. ArenaSwap revisa el partido otra vez antes de cambiar, así que no te mandará a uno que se calmó mientras esperaba.
+Muchas transmisiones van de 30 a 60 segundos atrás del partido real. Ajusta **Retraso de transmisión** según lo atrasada que vaya la tuya, de **Desactivado** hasta 3 minutos, y ArenaSwap esperará ese tiempo antes de cambiar. Los marcadores, relojes y PowerScores del popup y de la Guía también esperan, igual que los destellos de anotación y las notificaciones. El jugada por jugada, el boxscore, los líderes y la gráfica de probabilidad de victoria en la pantalla de detalles de un partido no esperan, así que no los veas si quieres evitar spoilers.
+
+Empieza con poco, porque nuestras fuentes también van atrás de la jugada real y el número correcto suele ser menor de lo que crees. Si los marcadores todavía aparecen antes que la jugada, súbelo. ArenaSwap revisa el partido otra vez antes de cambiar, así que no te mandará a uno que se calmó mientras esperaba.
 
 ## Que no te corten a media jugada
 

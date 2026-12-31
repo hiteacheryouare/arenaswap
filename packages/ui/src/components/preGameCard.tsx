@@ -5,6 +5,7 @@ import { CardStatusRow, ConferenceMark, GameMeta, SeasonLabel, TeamColumn, CardD
 import { conditionIcon, formatTemperature } from './weatherUtils';
 import { useDisplayLocale, useT } from './i18nContext';
 import useSwitchCrest from './useSwitchCrest';
+import { planCard } from './cardPlan';
 
 const preGameCard = ({ game, favoriteTeamIds, onToggleFavoriteTeam, onOpenGameDetail, bettingPrefs, weatherPrefs, tabSlot, leagueSlot, dayNamedAbove = false, interactive = true }: GameCardDisplayProps) => {
 	const t = useT();
@@ -18,15 +19,16 @@ const preGameCard = ({ game, favoriteTeamIds, onToggleFavoriteTeam, onOpenGameDe
 	const shellProps = buildCardShellProps(game, t, onOpenGameDetail, interactive);
 	const surface = buildGameCardSurface(game, isDelayed);
 	const homeFirst = isHomeFirst(game);
+	const plan = planCard(game, { bettingEnabled: bettingPrefs.bettingEnabled, showsWeather: weatherPrefs !== undefined });
 	const morphGameId = interactive ? game.id : undefined;
 
-	const awayColumn = <TeamColumn leagueId={game.league} seeded={game.collegeSeeded} team={game.awayTeam} isFavorited={awayFavorited} onToggleFavoriteTeam={onToggleFavoriteTeam} side='away' surface={surface.awayColor} interactive={interactive} morphGameId={morphGameId} />;
-	const homeColumn = <TeamColumn leagueId={game.league} seeded={game.collegeSeeded} team={game.homeTeam} isFavorited={homeFavorited} onToggleFavoriteTeam={onToggleFavoriteTeam} side='home' surface={surface.homeColor} interactive={interactive} morphGameId={morphGameId} />;
+	const awayColumn = <TeamColumn leagueId={game.league} seeded={game.collegeSeeded} team={game.awayTeam} isFavorited={awayFavorited} onToggleFavoriteTeam={onToggleFavoriteTeam} side='away' surface={surface.awayColor} interactive={interactive} morphGameId={morphGameId} starRow={plan.starRow} />;
+	const homeColumn = <TeamColumn leagueId={game.league} seeded={game.collegeSeeded} team={game.homeTeam} isFavorited={homeFavorited} onToggleFavoriteTeam={onToggleFavoriteTeam} side='home' surface={surface.homeColor} interactive={interactive} morphGameId={morphGameId} starRow={plan.starRow} />;
 
 	return (
 		<GameMorph gameId={morphGameId} part='surface'>
 			<div
-				className={`game-card${interactive ? ' game-card-clickable' : ' game-card-lift'} is-team-colored${isDelayed ? ' is-delayed' : ''}`}
+				className={`game-card${interactive ? ' game-card-clickable' : ' game-card-lift'} is-team-colored${isDelayed ? ' is-delayed' : ''}${plan.isRoomy ? ' is-roomy' : ''}`}
 				style={surface.style}
 				{...shellProps}
 			>

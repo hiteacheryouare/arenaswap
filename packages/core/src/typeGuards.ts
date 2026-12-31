@@ -1,6 +1,6 @@
 import { normalizePowerScoreResult } from 'powerscore';
 import { isLeagueId } from './constants';
-import type { Game, LeagueLastGoodAt, LeagueLogoMap, LiveScore, PowerScoreHistoryMap, PowerScoreResult, PowerScoreSnapshot, ReasonFragment, ScoreBreakdown, ScoreHistoryMap, ScoreSnapshot } from './types';
+import type { ChannelPrefs, Game, LeagueLastGoodAt, LeagueLogoMap, LiveScore, MissingTab, PowerScoreHistoryMap, PowerScoreResult, PowerScoreSnapshot, ReasonFragment, ScoreBreakdown, ScoreHistoryMap, ScoreSnapshot } from './types';
 
 export const isObjectRecord = (value: unknown): value is Record<string, unknown> => (
 	typeof value === 'object' && value !== null
@@ -118,6 +118,28 @@ export const normalizeLeagueLastGoodAt = (value: unknown): LeagueLastGoodAt => {
 export const normalizeStuckSince = (value: unknown): Record<string, number> => {
 	if (!isObjectRecord(value)) return {};
 	return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, number] => isFiniteNumber(entry[1])));
+};
+
+const readStringList = (value: unknown): string[] => (
+	Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
+);
+
+export const channelPrefsOf = ({ channelPicks, channelStopAt }: ChannelPrefs): ChannelPrefs => ({
+	...(channelPicks?.length ? { channelPicks } : {}),
+	...(channelStopAt === undefined ? {} : { channelStopAt }),
+});
+
+export const normalizeMissingTabs = (value: unknown): MissingTab[] => {
+	if (!Array.isArray(value)) return [];
+	return value.flatMap((entry): MissingTab[] => {
+		if (!isObjectRecord(entry) || typeof entry.url !== 'string' || entry.url === '') return [];
+		if (typeof entry.gameId !== 'string') return [{ url: entry.url }];
+		const prefs = channelPrefsOf({
+			channelPicks: readStringList(entry.channelPicks),
+			channelStopAt: isFiniteNumber(entry.channelStopAt) ? entry.channelStopAt : undefined,
+		});
+		return [{ url: entry.url, gameId: entry.gameId, ...prefs }];
+	});
 };
 
 export const isGameArray = (value: unknown): value is Game[] => Array.isArray(value);

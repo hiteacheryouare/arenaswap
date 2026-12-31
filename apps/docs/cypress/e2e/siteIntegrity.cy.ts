@@ -18,6 +18,10 @@ describe('the built site holds together', () => {
 		expect(report.langMismatches, 'html lang matches the locale segment').to.deep.equal([]);
 	});
 
+	it('points every page at a share image that was built', () => {
+		expect(report.missingShareImages, 'og:image resolves to a file in the build').to.deep.equal([]);
+	});
+
 	it('renders no raw translation key as visible text', () => {
 		expect(report.leakedKeys, 'no dotted key shapes in the rendered text').to.deep.equal([]);
 	});

@@ -1,5 +1,5 @@
 ---
-sourceHash: '4e37bdc9bf89'
+sourceHash: '5536dec7ac50'
 title: Como definir times favoritos no ArenaSwap
 description: Marque seus times com estrela e os jogos deles ganham um impulso rumo à sua tela e um lugar no topo da lista. Todos os outros jogos ficam onde estavam.
 section: extension
@@ -13,7 +13,7 @@ faq:
   - q: Por que o jogo do meu time não trocou minha aba?
     a: Um jogo parado, como no intervalo, na pausa entre períodos ou numa interrupção, vale zero até a bola voltar a rolar, então uma estrela não consegue garantir a troca. Ele continua no topo da lista.
   - q: Rivais fazem algo fora de Atropelos?
-    a: Não. Em Clássico e Fantasy, os jogos de um rival são pontuados como qualquer outro.
+    a: Fazem. Um rival jogando contra um dos seus favoritos é um jogo de rivalidade em qualquer modo de pontuação, e recebe o seu Impulso de rivalidade enquanto estiver apertado. Fora isso, Clássico e Fantasy pontuam os jogos de um rival como qualquer outro.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -26,7 +26,7 @@ Você pode marcar times durante a configuração, em **Escolha seus times**. Dep
 
 - A estrela ao lado do nome de um time no card do jogo.
 - A estrela ao lado do escudo de um time na tela de detalhes de um jogo futuro.
-- Configurações, em **Times favoritos**, onde você pode buscar qualquer time das suas ligas.
+- Configurações, em **Times favoritos**, onde você pode buscar qualquer time das suas ligas, ou abrir **Cidades** para seguir todos os times de uma cidade.
 
 <Demo name='live-card' favorite />
 
@@ -42,9 +42,15 @@ Para mudar o tamanho do impulso, ajuste **Impulso de time favorito** em Pontuaç
 
 Tem time que você assiste para ver ganhar. Outros, para ver perder. Em Configurações, em **Times favoritos**, abra a aba **Rivais** e toque em qualquer time que você não suporta.
 
-Rivais contam no [modo de pontuação](/arenaswap/docs/extension/scoring-modes/) Atropelos. Lá, um jogo em que um rival está perdendo por mais de dois scores vai acima de todos os outros. O ArenaSwap troca para ele como troca para qualquer jogo, assim que passar da sua margem de **Sensibilidade de troca**. Um jogo que um rival está ganhando afunda mais quanto maior for a vantagem dele.
+Rivais pesam mais no [modo de pontuação](/arenaswap/docs/extension/scoring-modes/) Atropelos. Lá, um jogo em que um rival está perdendo por mais de dois scores vai acima de todos os outros. O ArenaSwap troca para ele como troca para qualquer jogo, assim que passar da sua margem de **Sensibilidade de troca**. Um jogo que um rival está ganhando afunda mais quanto maior for a vantagem dele.
 
 Um time pode ser favorito ou rival, não os dois. Escolher na outra lista move o time para lá.
+
+## Jogos de rivalidade
+
+Abra **Jogos de rivalidade** na aba **Rivais** para ver os confrontos que o ArenaSwap conta como rivalidades. Os jogos apertados entre eles sobem na lista. Desmarque os que não te interessam ou adicione os seus. Um dos seus favoritos contra um dos seus rivais é adicionado para você.
+
+Em cada rivalidade você pode escolher um lado, e esse time passa a ser tratado como favorito e o outro como rival. Se só um dos dois for favorito seu, é o seu lado, a não ser que você diga o contrário. **Impulso de rivalidade**, em Pontuação, define o máximo que um jogo de rivalidade apertado pode somar, e 0 o desliga.
 
 ## Relacionados
 

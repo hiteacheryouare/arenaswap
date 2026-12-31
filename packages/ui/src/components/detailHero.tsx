@@ -13,6 +13,7 @@ import GameMorph from './gameMorph';
 import { bonusKind, type GameStatus } from './gameSituation';
 import GameStatusText from './gameStatusText';
 import GoalScorers from './goalScorers';
+import HeroBracketButton from './heroBracketButton';
 import InningHalfIcon from './inningHalfIcon';
 import PossessionArrow from './possessionArrow';
 import SeriesDots from './seriesDots';
@@ -33,13 +34,14 @@ interface detailHeroProps {
 	basketballSituation?: BasketballSituation | null;
 	possession?: 'home' | 'away';
 	morphGameId?: string;
+	onOpenBracket?: () => void;
 }
 
 const withTimeouts = (team: Team, timeoutsLeft: number | undefined): Team => (
 	timeoutsLeft === undefined ? team : { ...team, timeouts: timeoutsLeft }
 );
 
-const detailHero = ({ game, seriesInfo, records = emptyTeamRecords, monoLogos, isDelayed, isInningSport, status, heroStyle, awayColor, homeColor, basketballSituation, possession, morphGameId }: detailHeroProps) => {
+const detailHero = ({ game, seriesInfo, records = emptyTeamRecords, monoLogos, isDelayed, isInningSport, status, heroStyle, awayColor, homeColor, basketballSituation, possession, morphGameId, onOpenBracket }: detailHeroProps) => {
 	const t = useT();
 	const downDistanceLine = game.downDistance && game.fieldPosition
 		? t('gameCard.downDistanceAt', { downDistance: game.downDistance, fieldPosition: game.fieldPosition })
@@ -82,7 +84,7 @@ const detailHero = ({ game, seriesInfo, records = emptyTeamRecords, monoLogos, i
 	return (
 		<GameMorph gameId={morphGameId} part='surface'>
 			<div className={`gd-poster game-detail-matchup gd-hero gd-hero-live${isDelayed ? ' is-delayed' : ''}`} style={heroStyle}>
-				<SeasonLabel game={game} className='gd-hero-title' />
+				{!onOpenBracket && <SeasonLabel game={game} className='gd-hero-title' />}
 				<div className='game-detail-teams-row'>
 					{homeFirst ? homePill : awayPill}
 					<div className='game-detail-center'>
@@ -122,6 +124,8 @@ const detailHero = ({ game, seriesInfo, records = emptyTeamRecords, monoLogos, i
 				)}
 
 				{seriesInfo && <SeriesDots info={seriesInfo} game={game} />}
+
+				{onOpenBracket && <HeroBracketButton game={game} onOpen={onOpenBracket} />}
 			</div>
 		</GameMorph>
 	);

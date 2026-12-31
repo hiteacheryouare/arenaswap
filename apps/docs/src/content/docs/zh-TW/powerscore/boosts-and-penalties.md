@@ -1,5 +1,5 @@
 ---
-sourceHash: 'c0d0b03958a8'
+sourceHash: '5cead3b73344'
 title: PowerScore 加成與扣分
 navLabel: 加成與扣分
 description: PowerScore 3 在模式信號之上套用的每一項加成與扣分，包括觸發條件、最大值，以及它們共用的上限。
@@ -21,7 +21,7 @@ order: 4
 | 一面倒 | 無安打比賽和爆冷，加上廣告時段扣分。沒有季後賽加成，因為季後賽的大比分已經定了勝負。 |
 | 夢幻 | 無，也沒有廣告時段扣分 |
 
-[頁面底部](#favorite-postseason-and-manual-boosts)的收藏、季後賽和手動加成，每種模式都適用，只有一面倒不給季後賽加成。
+[頁面底部](#favorite-rivalry-postseason-and-manual-boosts)的收藏、宿命對決、季後賽和手動加成，每種模式都適用，只有一面倒不給季後賽加成。
 
 ## 經典的關鍵場面加成
 
@@ -274,17 +274,18 @@ order: 4
 
 結果上的 `signalsSubtotal` 存的是扣分前的加總，明細畫面就能顯示廣告時段讓分數少了多少。`scoreGame` 自己不偵測廣告時段，那是呼叫端的工作。ArenaSwap 從它的記分板資料讀取局間休息、換投手和電視暫停，再把答案傳進去。
 
-## 收藏、季後賽和手動加成
+## 收藏、宿命對決、季後賽和手動加成
 
-這三項來自你，不是來自比賽，而且每種模式都適用，只有一面倒例外，它從不給季後賽加成。把它們放進 `options` 傳入：
+這四項來自你，不是來自比賽，而且每種模式都適用，只有一面倒例外，它從不給季後賽加成。把它們放進 `options` 傳入：
 
 | 選項 | 作用 |
 |---|---|
 | `favoriteTeamCount` 和 `favoriteBoostPoints` | 比賽中每支收藏球隊給的分數，所以兩支收藏球隊的對決會給兩次。 |
+| `rivalry` 和 `rivalryBoostPoints` | 宿命對決比賽的分數。分差在一個比分以內（美式足球 8 分，UFL 9 分）或進入延長賽時給滿，之後沿直線下降，到該運動的大比分分差 `closenessMargins[2]` 時為 0。比賽中有收藏球隊時，兩者合計為較大的加成加上較小加成的一半。 |
 | `postseasonBoostPoints` 和 `game.postseasonRound` | 決定冠軍的輪次給的分數（`0`），較早的輪次給其中一部分：`1` 準決賽 75%，`2` 八強賽 50%，`3` 更早的輪次 25%。 |
 | `gameBoost` | 固定的手動加成，例如觀眾替一場比賽設的加成。 |
 
-你要求之後，它們會以 `favoriteBoost`、`postseasonBoost` 和 `gameBoost` 出現在 `score.boosts` 裡。收藏加成和季後賽加成，是在該模式自己的加成及其混合之後才加，總分再次限制在 100。`gameBoost` 最後才加，而且是唯一能超過 100 的東西。這是刻意的：觀眾釘選的比賽，應該能勝過滿分。
+你要求之後，它們會以 `favoriteBoost`、`rivalryBoost`、`postseasonBoost` 和 `gameBoost` 出現在 `score.boosts` 裡。`rivalryBoost` 這一列只包含合計中屬於宿命對決的部分，其 `details` 會傳送 `rivalry`（`id`、`name`）、有立場時的 `rivalrySide`（`side`、`team`），以及 `rivalryClose` 或 `rivalryMargin`（`margin`）。收藏加成、宿命對決加成和季後賽加成，是在該模式自己的加成及其混合之後才加，總分再次限制在 100。`gameBoost` 最後才加，而且是唯一能超過 100 的東西。這是刻意的：觀眾釘選的比賽，應該能勝過滿分。
 
 除非你給分數，否則它們一分都不給。套件對它們沒有任何預設值。ArenaSwap 如何把觀眾儲存的設定換成這些數字，請見[它自己的文件](/arenaswap/docs/extension/settings/#scoring)，不是這個套件的。
 

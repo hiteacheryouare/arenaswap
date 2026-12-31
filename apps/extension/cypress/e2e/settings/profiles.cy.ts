@@ -1,6 +1,7 @@
 import type { DebugState } from '@arenaswap/core/types';
 import { expectHealthyBackground, extensionUrl, openPage, openPopup, startExtension, world } from '../../support/liveExtension';
 import { slate, storedPrefs } from '../../support/liveGames';
+import en from '../../../locales/en.json';
 
 const tabs = [{ id: 1, url: 'https://news.test/', title: 'News' }];
 const mainLeagues = ['wnba', 'nhl'];
@@ -30,7 +31,7 @@ const newFreshProfile = (name: string) => {
 	cy.get('#profileName').clear().type(name);
 	cy.get('#profileFresh').click();
 	cy.contains('Step 1 of 2').should('be.visible');
-	cy.contains('Which sports do you watch?').should('be.visible');
+	cy.contains(en.leaguePicker.title).should('be.visible');
 };
 
 const bootMain = (overrides: Parameters<typeof storedPrefs>[0] = {}, local: Record<string, unknown> = {}) => startExtension({
@@ -49,7 +50,7 @@ describe('profiles', () => {
 		newFreshProfile('Weekend');
 		cy.contains('button', 'Next').click();
 		cy.contains('Step 2 of 2', { timeout: 15_000 }).should('be.visible');
-		cy.contains('button', 'Done').click();
+		cy.contains('button', 'Skip').click();
 
 		cy.contains('.toast', 'Switched to Weekend.').should('be.visible');
 		world().its('storage.sync').invoke('get', 'activeProfile').should('have.property', 'name', 'Weekend');

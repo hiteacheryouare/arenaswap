@@ -1,5 +1,5 @@
 ---
-sourceHash: 'a4bf4796d123'
+sourceHash: '73e8df6fe6da'
 title: ArenaSwap 문제 해결
 description: 빈 경기 목록, 전환이 안 될 때, 드롭다운에서 탭이 사라졌을 때, 알림이 안 올 때의 빠른 해결법이에요.
 section: extension
@@ -30,7 +30,7 @@ faq:
 2. 진행 중인 경기 하나 이상에 탭이 할당돼 있는지. 카드의 **탭 할당** 드롭다운을 쓰세요.
 3. 두 번째 경기도 할당돼 있는지. 하나뿐이면 경기가 아닌 탭에서 그 경기로 데려갈 수는 있지만, 전환할 대상이 없어요.
 
-그래도 안 되나요? **전환 민감도**가 낮거나 **전환 쿨다운**이나 **전환 지연**이 길 수 있어요. [ArenaSwap이 탭을 전환하는 시점 조절하기](/arenaswap/docs/extension/switching-and-sensitivity/)에서 뭘 바꿀지 볼 수 있어요.
+그래도 안 되나요? **전환 민감도**가 낮거나 **전환 쿨다운**이나 **스트림 지연**이 길 수 있어요. [ArenaSwap이 탭을 전환하는 시점 조절하기](/arenaswap/docs/extension/switching-and-sensitivity/)에서 뭘 바꿀지 볼 수 있어요.
 
 ## 하던 일 중에 ArenaSwap이 끌고 갔어요
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: 'd57399994418'
+sourceHash: 'c1b4e5e3741a'
 title: PowerScore の TypeScript 型
 description: Game、ScoringContext、ScoreOptions、PowerScore、そしてモードと設定の型のすべてのフィールドについて、どれが省略可能か、省略可能なものが欠けているとどうなるかをまとめています。
 section: powerscore
@@ -214,9 +214,23 @@ interface FantasyPlayerState {
 | `favoriteTeamCount?` | `number` | 試合に出ているお気に入りチームの数。 |
 | `favoriteBoostPoints?` | `number` | お気に入りチーム1つあたりのポイント。 |
 | `postseasonBoostPoints?` | `number` | 優勝を決める試合のポイント。それ以前のラウンドは、その一部を受け取ります。 |
+| `rivalry?` | [`RivalryMatchup`](#rivalrymatchup) | 試合を因縁の対決として扱います。 |
+| `rivalryBoostPoints?` | `number` | 因縁の対決のポイントです。1スコア差以内か延長では満額で、点差が開くほど減ります。指定しないと因縁の行は出ません。 |
 | `gameBoost?` | `number` | 手動のブースト。合計を100より上に押し上げられるのは、これだけです。 |
 | `sport?` | `Partial<SportTypeConfig>` | 組み込みの表に合わない競技のため、または表を調整するためのもの。 |
 | `league?` | `Partial<LeagueConfig>` | 組み込みの表が知らないリーグのため。`regularPeriods` と `periodDurationSecs` を設定します。 |
+
+### RivalryMatchup
+
+```ts
+interface RivalryMatchup {
+	id: string;
+	name?: string;
+	side?: 'home' | 'away';
+}
+```
+
+`id` と `name` は `rivalry` の理由フラグメントに返り、`name` は `reason` にも現れることがあります。`side` は視聴者が応援するチームです。`scoreGame` はそれを自動でお気に入りとして数えないので、そうしたい場合は `favoriteTeamCount` に含めてください。
 
 ## PowerScore
 
@@ -258,7 +272,7 @@ interface PowerScore {
 | `baseTotal` | シグナルから休止中の減点を引き、補正を足したもので、0〜100。ブーストの前です。 |
 | `classicTotal?` | そのモードがクラシックとブレンドされるときの、クラシック自身の合計。 |
 | `blend?` | ブレンドされるモードが合計にたどり着いた過程。[`BlendResult`](#blendresult) をご覧ください。 |
-| `boosts` | そのモードが払うすべてのブーストで、払っていないときは0。頼んだ場合は、`favoriteBoost`、`postseasonBoost`、`gameBoost` も加わります。 |
+| `boosts` | そのモードが払うすべてのブーストで、払っていないときは0。頼んだ場合は、`favoriteBoost`、`rivalryBoost`、`postseasonBoost`、`gameBoost` も加わります。 |
 | `reasons` | 事実だけを述べた最大3つの文で、翻訳できる状態のフラグメントです。いま何が起きているか、いま何が起きたか、スコアと時間、何が懸かっているか。すべてのキーは、[README の理由の表](https://github.com/hiteacheryouare/arenaswap/blob/mega/packages/powerscore/README.md#reasons)をご覧ください。 |
 | `reason` | 同じものを、英語の文にしたもの。表示用のテキストで、API ではありません。バージョン間で文言が変わることがあります。これに照合しないでください。 |
 

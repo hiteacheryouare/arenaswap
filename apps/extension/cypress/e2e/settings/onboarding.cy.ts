@@ -13,7 +13,7 @@ describe('onboarding', () => {
 		cy.contains('button', 'Got it').click();
 
 		cy.contains('Step 2 of 3').should('be.visible');
-		cy.contains('Which sports do you watch?').should('be.visible');
+		cy.contains(en.leaguePicker.title).should('be.visible');
 		cy.get('#onb-league-nba').should('be.checked');
 		cy.get('#onb-league-nfl').uncheck({ force: true });
 		cy.get('#onb-league-nhl').uncheck({ force: true });

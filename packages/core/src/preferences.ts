@@ -1,7 +1,8 @@
 import { allLeagueIds, builtInModes, defaultFantasyScoring, scoreMaxTotal } from 'powerscore';
 import type { FantasyRule, FantasySport } from 'powerscore';
 import { normalizeCollegeFilters } from './college';
-import { createFavoriteTeamKey, isLeagueId, parseFavoriteTeamKey } from './leagues';
+import { createFavoriteTeamKey, isLeagueId, isTeamListed, parseFavoriteTeamKey } from './leagues';
+import { normalizeTeamPacks, reconcileTeamPacks } from './teamPacks';
 import type { BuiltInModeId, FinishedTabAction, ScoringModeChoice, SignalName, ThemePreference, UserPreferences } from './types';
 
 export const defaultSensitivity = 4 as const;
@@ -15,6 +16,7 @@ export const multiviewMaxBoxesMax = 8;
 export const defaultMultiviewMaxBoxes = 4;
 export const defaultFavoriteTeamBonusPoints = 12;
 export const defaultPostseasonBoostPoints = 8;
+export const defaultRivalryBoostPoints = 8;
 export const defaultFantasyBlend = 60;
 export const defaultUpcomingGamesDays = 7;
 export const upcomingGamesDaysMin = 1;
@@ -39,16 +41,17 @@ const isSensitivityValue = (value: unknown): value is UserPreferences['sensitivi
 );
 
 export const secondsSliderSteps: readonly number[] = [0, 15, 30, 45, 60, 90, 120, 180];
+export const streamDelaySliderSteps: readonly number[] = [0, 5, 10, 15, 20, 30, 45, 60, 90, 120, 180];
 
-const snapToSliderStep = (value: number): number => (
-	secondsSliderSteps.reduce((nearest, step) => (
+const snapToSliderStep = (value: number, steps: readonly number[]): number => (
+	steps.reduce((nearest, step) => (
 		Math.abs(step - value) < Math.abs(nearest - value) ? step : nearest
 	))
 );
 
-const normalizeSecondsPreference = (value: unknown, fallback: number): number => (
+const normalizeSecondsPreference = (value: unknown, fallback: number, steps = secondsSliderSteps): number => (
 	typeof value === 'number' && Number.isFinite(value)
-		? snapToSliderStep(value)
+		? snapToSliderStep(value, steps)
 		: fallback
 );
 
@@ -110,12 +113,14 @@ export const createDefaultUserPreferences = (locale?: string): UserPreferences =
 	favoriteTeamIds: [],
 	favoriteTeamBonusPoints: defaultFavoriteTeamBonusPoints,
 	rivalTeamIds: [],
+	teamPacks: [],
 	showUpcomingGames: true,
 	groupByLeague: false,
 	keepFinalGames: false,
 	finishedTabAction: 'keep' as const,
 	proTipsEnabled: true,
 	notificationsEnabled: true,
+	sinceYouLeft: false,
 	bossDecoyUrl: '',
 	standbyStreamEnabled: false,
 	standbyStreamThreshold: defaultStandbyStreamThreshold,
@@ -135,7 +140,9 @@ export const createDefaultUserPreferences = (locale?: string): UserPreferences =
 	holidayChristmasEnabled: true,
 	holidayBuntingEnabled: true,
 	holidayFireworksEnabled: true,
+	holidayBowlsEnabled: true,
 	postseasonBoostPoints: defaultPostseasonBoostPoints,
+	rivalryBoostPoints: defaultRivalryBoostPoints,
 	upcomingGamesDays: defaultUpcomingGamesDays,
 	disabledSignals: [],
 	scoringMode: 'classic' as const,
@@ -205,26 +212,32 @@ export const normalizeUserPreferences = (storedPrefs: unknown, locale?: string):
 		: [];
 	const favoriteTeamIds = normalizeFavoriteTeamIds(candidate.favoriteTeamIds);
 	const favoriteSet = new Set(favoriteTeamIds);
+	const isFavoriteKey = (key: string) => {
+		const parsed = parseFavoriteTeamKey(key);
+		return parsed !== null && isTeamListed(favoriteSet, parsed.leagueId, parsed.teamId);
+	};
 	const parsedDisabledSignals = Array.isArray(candidate.disabledSignals)
 		? [...new Set((candidate.disabledSignals as unknown[]).filter((s): s is SignalName => allSignalNames.includes(s as SignalName)))]
 		: defaults.disabledSignals;
 
-	return {
+	return reconcileTeamPacks({
 		sensitivity: isSensitivityValue(candidate.sensitivity) ? candidate.sensitivity : defaults.sensitivity,
 		cooldownSeconds: normalizeSecondsPreference(candidate.cooldownSeconds, defaults.cooldownSeconds),
-		switchDelaySeconds: normalizeSecondsPreference(candidate.switchDelaySeconds, defaults.switchDelaySeconds),
+		switchDelaySeconds: normalizeSecondsPreference(candidate.switchDelaySeconds, defaults.switchDelaySeconds, streamDelaySliderSteps),
 		contentAwareSwitching: typeof candidate.contentAwareSwitching === 'boolean' ? candidate.contentAwareSwitching : defaults.contentAwareSwitching,
 		enabled: typeof candidate.enabled === 'boolean' ? candidate.enabled : defaults.enabled,
 		enabledLeagues: Array.isArray(candidate.enabledLeagues) ? parsedEnabledLeagues : allLeagueIds,
 		favoriteTeamIds,
 		favoriteTeamBonusPoints: normalizeBoostPreference(candidate.favoriteTeamBonusPoints, defaults.favoriteTeamBonusPoints),
-		rivalTeamIds: normalizeFavoriteTeamIds(candidate.rivalTeamIds).filter(key => !favoriteSet.has(key)),
+		rivalTeamIds: normalizeFavoriteTeamIds(candidate.rivalTeamIds).filter(key => !isFavoriteKey(key)),
+		teamPacks: normalizeTeamPacks(candidate.teamPacks),
 		showUpcomingGames: typeof candidate.showUpcomingGames === 'boolean' ? candidate.showUpcomingGames : defaults.showUpcomingGames,
 		groupByLeague: typeof candidate.groupByLeague === 'boolean' ? candidate.groupByLeague : true,
 		keepFinalGames: typeof candidate.keepFinalGames === 'boolean' ? candidate.keepFinalGames : defaults.keepFinalGames,
 		finishedTabAction: normalizeFinishedTabAction(candidate.finishedTabAction, defaults.finishedTabAction),
 		proTipsEnabled: typeof candidate.proTipsEnabled === 'boolean' ? candidate.proTipsEnabled : defaults.proTipsEnabled,
 		notificationsEnabled: typeof candidate.notificationsEnabled === 'boolean' ? candidate.notificationsEnabled : defaults.notificationsEnabled,
+		sinceYouLeft: typeof candidate.sinceYouLeft === 'boolean' ? candidate.sinceYouLeft : defaults.sinceYouLeft,
 		bossDecoyUrl: typeof candidate.bossDecoyUrl === 'string' ? candidate.bossDecoyUrl.trim().slice(0, 2048) : defaults.bossDecoyUrl,
 		standbyStreamEnabled: typeof candidate.standbyStreamEnabled === 'boolean' ? candidate.standbyStreamEnabled : defaults.standbyStreamEnabled,
 		standbyStreamThreshold: normalizeScoreThreshold(candidate.standbyStreamThreshold, defaults.standbyStreamThreshold),
@@ -246,7 +259,9 @@ export const normalizeUserPreferences = (storedPrefs: unknown, locale?: string):
 		holidayChristmasEnabled: typeof candidate.holidayChristmasEnabled === 'boolean' ? candidate.holidayChristmasEnabled : defaults.holidayChristmasEnabled,
 		holidayBuntingEnabled: typeof candidate.holidayBuntingEnabled === 'boolean' ? candidate.holidayBuntingEnabled : defaults.holidayBuntingEnabled,
 		holidayFireworksEnabled: typeof candidate.holidayFireworksEnabled === 'boolean' ? candidate.holidayFireworksEnabled : defaults.holidayFireworksEnabled,
+		holidayBowlsEnabled: typeof candidate.holidayBowlsEnabled === 'boolean' ? candidate.holidayBowlsEnabled : defaults.holidayBowlsEnabled,
 		postseasonBoostPoints: normalizeBoostPreference(candidate.postseasonBoostPoints, defaults.postseasonBoostPoints),
+		rivalryBoostPoints: normalizeBoostPreference(candidate.rivalryBoostPoints, defaults.rivalryBoostPoints),
 		upcomingGamesDays: typeof candidate.upcomingGamesDays === 'number' && Number.isFinite(candidate.upcomingGamesDays)
 			? Math.max(upcomingGamesDaysMin, Math.min(upcomingGamesDaysMax, Math.round(candidate.upcomingGamesDays)))
 			: defaults.upcomingGamesDays,
@@ -259,5 +274,5 @@ export const normalizeUserPreferences = (storedPrefs: unknown, locale?: string):
 			: defaults.fantasyBlend,
 		fantasyScoring: normalizeFantasyScoring(candidate.fantasyScoring),
 		collegeFilters: normalizeCollegeFilters(candidate.collegeFilters),
-	};
+	});
 };

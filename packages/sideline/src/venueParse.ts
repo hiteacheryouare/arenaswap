@@ -11,10 +11,14 @@ interface VenueImage {
 	rel?: string[];
 }
 
-// Quirk: SoFi Stadium's outside photo is the interior photo again, byte for byte, so the Inside / Outside toggle flipped between two copies of one picture. Its id is listed here to keep only the interior.
-const outsideRepeatsInsideVenueIds = new Set(['7065']);
+// Quirk: These venues send the interior photo twice, byte for byte: SoFi Stadium, Galaxy Stadium, Jordan-Hare Stadium and Kyle Field.
+const outsideRepeatsInsideVenueIds = new Set(['7065', '3784', '3785', '3795']);
 
 const imageHost = 'https://a.espncdn.com';
+
+// Quirk: The NFL's two Allegiant Stadium photos are filed backwards. UNLV's photo shares the venue id and is filed correctly, so this matches the file.
+const exteriorsFiledAsInterior = new Set([`${imageHost}/i/venues/nfl/day/interior/6501.jpg`]);
+
 const photoWidth = 640;
 
 const resized = (href: string | undefined): string | undefined => {
@@ -25,9 +29,12 @@ const resized = (href: string | undefined): string | undefined => {
 export const parseVenueDetails = (data: unknown, sportType: SportType | undefined): VenueDetails | null => {
 	const venue = (data as { gameInfo?: { venue?: { id?: unknown; images?: unknown; grass?: unknown } } })?.gameInfo?.venue;
 	const images = Array.isArray(venue?.images) ? venue.images as VenueImage[] : [];
-	const interior = resized(images.find(image => image.rel?.includes('interior'))?.href);
+	const filedInterior = images.find(image => image.rel?.includes('interior'))?.href;
+	const filedMain = images.find(image => !image.rel?.includes('interior'))?.href;
+	const swapped = exteriorsFiledAsInterior.has(String(filedInterior));
+	const interior = resized(swapped ? filedMain : filedInterior);
 	const outsideRepeatsInside = interior !== undefined && outsideRepeatsInsideVenueIds.has(String(venue?.id));
-	const main = outsideRepeatsInside ? undefined : resized(images.find(image => !image.rel?.includes('interior'))?.href);
+	const main = outsideRepeatsInside ? undefined : resized(swapped ? filedInterior : filedMain);
 	const surface = sportType === 'football' && typeof venue?.grass === 'boolean'
 		? (venue.grass ? 'grass' : 'turf')
 		: undefined;

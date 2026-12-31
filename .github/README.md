@@ -25,7 +25,7 @@
 ![Turborepo](https://img.shields.io/badge/Turborepo-2-EF4444?logo=turborepo&logoColor=white)
 ![npm](https://img.shields.io/badge/npm-12-CB3837?logo=npm&logoColor=white)
 
-![Version](https://img.shields.io/badge/version-3.0.1-brightgreen)
+![Version](https://img.shields.io/badge/version-3.1.0-brightgreen)
 ![License](https://img.shields.io/github/license/hiteacheryouare/arenaswap)
 ![Stars](https://img.shields.io/github/stars/hiteacheryouare/arenaswap?logo=github)
 ![Forks](https://img.shields.io/github/forks/hiteacheryouare/arenaswap?logo=github)
@@ -72,9 +72,9 @@ PowerScore rates a game from 0 to 100 using closeness, late-game pressure, momen
 - **Up Next:** Shows games up to 14 days out so you can assign tabs before kickoff
 - **Game Boost:** Add points to a game's PowerScore so it wins more switches
 - **Standby Stream:** A backup stream, like a highlight show or pregame, for when no game is exciting
-- **Multiview:** Split screen when two or more games are exciting at once (Chrome and Edge)
+- **Multiview:** Split screen when two or more games are exciting at once, in Chrome, Edge and Firefox 128 or later (Firefox opens paid TV as tiled windows)
 - **Leagues & Favorites:** Enable any of 31 leagues across 6 sports, each one staked out by our spies; star your teams for a built-in PowerScore bonus
-- **Tuning:** Sensitivity, switch cooldown, switch delay, content-aware switching (waits for a break in play), postseason boost, and optional switch notifications
+- **Tuning:** Sensitivity, switch cooldown, stream delay, content-aware switching (waits for a break in play), postseason boost, and optional switch notifications
 - **Profiles & backup:** Keep one setup for football Sundays and another for playoff basketball, then export any of them as a file to move to another browser
 - **Boss button:** One click, or Alt+Shift+X, mutes your games, pauses auto-switching, and opens a page that looks like work
 - **Light and dark:** Follows your system, or stays on the one you pick
@@ -114,7 +114,6 @@ A monorepo of npm workspaces:
 apps/
   extension/         → WXT browser extension (React + TypeScript)
   docs/              → Astro site: docs, PowerScore reference, releases, FAQ, legal, in 12 locales
-  film/              → Ad films rendered frame by frame from the shipped popup and a recorded night
 packages/
   chromatic/         → Colour science shared by the extension and the site
   core/              → Game model, scoring, polling cadence and preferences

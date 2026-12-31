@@ -7,6 +7,7 @@ import NetworkList from '@arenaswap/ui/src/components/networkList';
 import useDocumentTheme from '@arenaswap/ui/src/components/useDocumentTheme';
 import { OddsProvider, oddsSummary } from '@arenaswap/ui/src/components/gameCardShared';
 import OddsTable from './oddsTable';
+import TicketDialog from './ticketDialog';
 import VenuePhoto from './venuePhoto';
 import { conditionIcon, formatTemperature } from '@arenaswap/ui/src/components/weatherUtils';
 import { hasOddsMarkets } from '@arenaswap/sideline';
@@ -45,6 +46,7 @@ const GameInfoPanel = ({ game, bettingPrefs, weatherPrefs, gameDurationMins, tic
 	const locale = useDisplayLocale();
 	const theme = useDocumentTheme();
 	const [photoFailedFor, setPhotoFailedFor] = useState<string>();
+	const [ticketUrl, setTicketUrl] = useState<string | null>(null);
 	const networks = game.broadcasts?.length;
 	const venueName = game.venueName;
 	const venueLocation = game.venueLocation;
@@ -117,7 +119,16 @@ const GameInfoPanel = ({ game, bettingPrefs, weatherPrefs, gameDurationMins, tic
 
 				{tickets && (
 					<InfoRow icon='bi-ticket-perforated' label={i18n.t('detail.infoTickets')}>
-						<a className='game-info-link' href={tickets.url} target='_blank' rel='noopener noreferrer'>
+						<a
+							className='game-info-link'
+							href={tickets.url}
+							target='_blank'
+							rel='noopener noreferrer'
+							onClick={event => {
+								event.preventDefault();
+								setTicketUrl(tickets.url);
+							}}
+						>
 							{tickets.minPrice === undefined
 								? i18n.t('detail.ticketsCta')
 								: i18n.t('detail.ticketsFrom', {
@@ -153,6 +164,7 @@ const GameInfoPanel = ({ game, bettingPrefs, weatherPrefs, gameDurationMins, tic
 					</InfoRow>
 				)}
 			</section>
+			{tickets && <TicketDialog url={ticketUrl} onClose={() => setTicketUrl(null)} />}
 			{oddsSection}
 		</>
 	);

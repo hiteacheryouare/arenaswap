@@ -1,5 +1,5 @@
 ---
-sourceHash: 'ee39d88499a2'
+sourceHash: 'd9ed0c81f292'
 title: Référence des paramètres d'ArenaSwap
 description: Ce que change chaque paramètre d'ArenaSwap, regroupés comme dans la fenêtre, avec la valeur par défaut de chacun.
 section: extension
@@ -9,16 +9,17 @@ navLabel: Paramètres
 
 import Demo from '../../../../components/docs/demo.astro';
 
-Touche l'engrenage dans la barre du haut de la fenêtre pour ouvrir les Paramètres. Utilise la zone de recherche en haut pour trouver un paramètre par son nom ou par ce que tu veux qu'il fasse. Les paramètres sont regroupés en Changement, Notation, Équipes favorites, Ligues, Affichage, Standby Stream, Multiview, et Profils et sauvegarde. Firefox n'a pas Multiview.
+Touche l'engrenage dans la barre du haut de la fenêtre pour ouvrir les Paramètres. Utilise la zone de recherche en haut pour trouver un paramètre par son nom ou par ce que tu veux qu'il fasse. Les paramètres sont regroupés en Changement, Notation, Équipes favorites, Ligues, Affichage, Standby Stream, Multiview, et Profils et sauvegarde.
 
 ## Changement
 
 - **Sensibilité de changement** (**Équilibré**) : de combien un autre match doit être plus palpitant avant qu'ArenaSwap te déplace. Sept crans, de **À peine actif** à **Ludicrous Speed**. Plus haut, plus de changements.
 - **Délai entre les changements** (45 secondes) : l'attente minimale entre deux changements. De **Désactivé** à 3 minutes.
-- **Délai de changement** (Désactivé) : combien de temps ArenaSwap attend avant de changer d'onglet, pour qu'un flux en retard puisse rattraper. De **Désactivé** à 3 minutes.
+- **Décalage du flux** (Désactivé) : le retard de ton flux. Les changements, les scores et les notifications attendent d'autant pour ne pas te gâcher ce qui n'est pas encore à l'écran. De **Désactivé** à 3 minutes.
 - **Changement aux pauses** (Désactivé) : retient un changement jusqu'à ce que le match que tu quittes arrive à une pause dans le jeu. Tu risques de rater un moment du match vers lequel il bascule.
 - **Notifications de changement** (Activées) : une notification avec le score et la raison à chaque changement d'ArenaSwap.
-- **Quand un match se termine** (**Laisser l'onglet tel quel**) : ce qui arrive à l'onglet d'un match une fois le match fini. **Libérer l'onglet d'ArenaSwap** laisse l'onglet ouvert et remet le son. **Fermer l'onglet** le ferme. L'onglet que tu regardes n'est jamais touché tant que tu ne le quittes pas.
+- **Pendant ton absence** (Désactivé) : quand ArenaSwap te ramène sur un match que tu regardais, il affiche ce qui a été marqué pendant ton absence, dans les détails du match et dans la notification de changement si les notifications sont activées.
+- **Quand un match se termine** (**Laisser l'onglet tel quel**) : ce qui arrive à l'onglet d'un match une fois le match fini. **Libérer l'onglet d'ArenaSwap** laisse l'onglet ouvert et remet le son. **Fermer l'onglet** le ferme. L'onglet que tu regardes n'est jamais touché tant que tu ne le quittes pas. Un onglet sur une chaîne télé [passe d'abord au match suivant de cette chaîne](/arenaswap/docs/extension/watching-multiple-games/#follow-a-tv-channel), quel que soit ton choix.
 - **Page de couverture** (un onglet vierge) : où te mène le bouton « Le chef arrive ». Il coupe aussi le son de chaque onglet géré par ArenaSwap et met le changement automatique en pause. Voir [utiliser le bouton « Le chef arrive »](/arenaswap/docs/extension/boss-button/).
 - **Mode démo** (Désactivé) : remplace les matchs en direct par des matchs scénarisés, pour essayer ArenaSwap sans attendre un vrai match. **Faire comme si on était** apparaît quand il est activé et ne change que les décorations de fête.
 
@@ -36,13 +37,16 @@ Plus de détails dans [contrôler quand ArenaSwap change d'onglet](/arenaswap/do
 - **Règles de score** (points standard) : combien de points fantasy vaut chaque statistique.
 - **Bonus d'équipe favorite** (12) : points ajoutés aux matchs avec une équipe que tu suis.
 - **Bonus de playoffs** (8) : points ajoutés aux matchs de playoffs. Les tours avancés en reçoivent plus. Ne s'applique pas dans Raclées.
+- **Bonus de rivalité** (8) : le maximum qu'un [match de rivalité](/arenaswap/docs/extension/favorite-teams/#rivalry-games) serré peut ajouter. Mets-le à 0 pour le désactiver.
 
 Plus de détails dans [changer ce qu'ArenaSwap cherche dans un match](/arenaswap/docs/extension/scoring-modes/).
 
 ## Équipes favorites
 
 - **Équipes que tu suis** (aucune) : les équipes suivies restent en haut de la liste, et leurs matchs reçoivent le bonus d'équipe favorite.
-- **Rivaux** (aucun) : en Raclées, un match où un rival se fait étriller monte en haut de la liste, et un match qu'un rival gagne descend. Sans effet dans les autres modes.
+- **Rivaux** (aucun) : en Raclées, un match où un rival se fait étriller monte en haut de la liste, et un match qu'un rival gagne descend. Un rival qui affronte une de tes favorites donne aussi un match de rivalité, dans tous les modes.
+- **Matchs de rivalité** (sur l'onglet **Rivaux**) : des affiches qui montent dans le classement quand elles sont serrées. Décoche celles qui ne t'intéressent pas, ajoute les tiennes ou choisis un camp.
+- **Villes** (aucune) : suis une ville pour ajouter ses équipes à tes favorites ou à tes rivales. Les équipes qui arrivent plus tard sont ajoutées pour toi.
 
 ## Ligues
 
@@ -59,7 +63,7 @@ Plus de détails dans [changer ce qu'ArenaSwap cherche dans un match](/arenaswap
 - **Unité de température** (°F) : **°F** ou **°C** pour la météo sur l'écran de détails d'un match.
 - **Thème** (Sombre) : **Sombre**, **Clair** ou **Comme mon système**.
 - **Animation d'ouverture** (Activée) : une affiche de duel pour chaque match à l'ouverture d'ArenaSwap.
-- **Décorations de fête** (Activées) : neige, lumières et feuilles aux bonnes périodes de l'année, chaussettes de Noël pour les matchs de Noël, fanions pour les premiers matchs à domicile de la MLB et les séries, et feu d'artifice à chaque point marqué le 4 juillet. Chacune a son interrupteur.
+- **Décorations de fête** (Activées) : neige, lumières et feuilles aux bonnes périodes de l'année, chaussettes de Noël pour les matchs de Noël, fanions pour les premiers matchs à domicile de la MLB et les séries, feu d'artifice à chaque point marqué le 4 juillet, et habillages **Matchs de bowl** pour les Rose, Peach, Cotton, Fiesta, Orange et Sugar Bowls. Chacune a son interrupteur.
 - **Grouper les matchs par ligue** (Désactivé sur les nouvelles installations) : place les matchs sous un en-tête par ligue au lieu d'une seule liste. Tes équipes favorites restent en haut dans les deux cas.
 - **Ordre d'affichage** : apparaît avec **Grouper les matchs par ligue**. Fais glisser les ligues, ou utilise les flèches, pour choisir laquelle vient en premier.
 
@@ -73,7 +77,7 @@ Plus de détails dans [configurer Standby Stream](/arenaswap/docs/extension/stan
 
 ## Multiview
 
-Chrome et Edge uniquement. Voir [utiliser Multiview](/arenaswap/docs/extension/multiview/).
+Sur Firefox, la télé payante s'ouvre dans des fenêtres en mosaïque, et il te faut Firefox 128 ou plus récent. Voir [utiliser Multiview](/arenaswap/docs/extension/multiview/).
 
 - **Activer Multiview** (Désactivé) : quand au moins deux de tes matchs sont palpitants en même temps, les affiche ensemble dans un seul onglet. Le match le plus palpitant a la plus grande case et le seul son. L'activer demande à ton navigateur l'autorisation de lire et modifier tous les sites web. Si tu refuses, Multiview reste désactivé.
 - **Palpitant dès** (55) : à quel point un match doit être palpitant pour s'y joindre. Plus bas, Multiview s'ouvre plus souvent. Plus haut, il est gardé pour les grands moments.

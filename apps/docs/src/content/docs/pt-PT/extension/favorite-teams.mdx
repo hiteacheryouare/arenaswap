@@ -1,5 +1,5 @@
 ---
-sourceHash: '4e37bdc9bf89'
+sourceHash: '5536dec7ac50'
 title: Como definir equipas favoritas no ArenaSwap
 description: Marca as tuas equipas com uma estrela e os jogos delas ganham impulso para chegarem ao teu ecrã e um lugar no topo da lista. Os outros jogos ficam onde estavam.
 section: extension
@@ -13,7 +13,7 @@ faq:
   - q: Porque é que o jogo da minha equipa não me mudou de separador?
     a: Um jogo parado, como no intervalo ou durante um atraso, vale zero até o jogo recomeçar, por isso uma estrela não lhe garante uma mudança. Continua no topo da lista.
   - q: Os rivais fazem alguma coisa fora de Goleadas?
-    a: Não. Em Clássico e Fantasy, os jogos de um rival são pontuados como qualquer outro.
+    a: Fazem. Um rival a jogar contra um dos teus favoritos é um jogo de rivalidade em todos os modos de pontuação, e recebe o teu Impulso de rivalidade enquanto estiver renhido. Fora isso, o Clássico e o Fantasy pontuam os jogos de um rival como qualquer outro.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -26,7 +26,7 @@ Podes marcar equipas durante a configuração, em **Escolhe as tuas equipas**. D
 
 - A estrela junto ao nome de uma equipa num cartão de jogo.
 - A estrela junto ao emblema de uma equipa no ecrã de detalhes de um jogo futuro.
-- As Definições, em **Equipas favoritas**, onde podes procurar todas as equipas das tuas ligas.
+- As Definições, em **Equipas favoritas**, onde podes procurar todas as equipas das tuas ligas, ou abrir **Cidades** para seguires todas as equipas de uma cidade.
 
 <Demo name='live-card' favorite />
 
@@ -42,9 +42,15 @@ Para mudares o tamanho do empurrão, ajusta o **Impulso de equipa favorita** em 
 
 Há equipas que vês para as ver ganhar. Outras, para as ver perder. Nas Definições, em **Equipas favoritas**, abre o separador **Rivais** e toca em qualquer equipa que não suportes.
 
-Os rivais contam no [modo de pontuação](/arenaswap/docs/extension/scoring-modes/) Goleadas. Aí, um jogo em que um rival perde por mais de dois scores fica acima de todos os outros. O ArenaSwap muda para ele como para qualquer jogo, assim que passar a tua margem de **Sensibilidade de mudança**. Um jogo que um rival está a ganhar afunda mais quanto maior for a vantagem dele.
+Os rivais pesam mais no [modo de pontuação](/arenaswap/docs/extension/scoring-modes/) Goleadas. Aí, um jogo em que um rival perde por mais de dois scores fica acima de todos os outros. O ArenaSwap muda para ele como para qualquer jogo, assim que passar a tua margem de **Sensibilidade de mudança**. Um jogo que um rival está a ganhar afunda mais quanto maior for a vantagem dele.
 
 Uma equipa pode ser favorita ou rival, não as duas coisas. Escolhê-la na outra lista passa-a para lá.
+
+## Jogos de rivalidade
+
+Abre **Jogos de rivalidade** no separador **Rivais** para veres os confrontos que o ArenaSwap conta como rivalidades. Os jogos renhidos entre eles sobem na lista. Desmarca os que não te interessam ou acrescenta os teus. Um dos teus favoritos contra um dos teus rivais é acrescentado por ti.
+
+Em cada rivalidade podes escolher um lado, e essa equipa passa a ser tratada como favorita e a outra como rival. Se só uma das duas for favorita tua, é o teu lado, a não ser que digas o contrário. **Impulso de rivalidade**, em Pontuação, define o máximo que um jogo de rivalidade renhido pode somar, e 0 desliga-o.
 
 ## Relacionado
 

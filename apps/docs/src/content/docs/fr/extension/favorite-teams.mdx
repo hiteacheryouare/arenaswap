@@ -1,5 +1,5 @@
 ---
-sourceHash: '4e37bdc9bf89'
+sourceHash: '5536dec7ac50'
 title: Définir tes équipes favorites dans ArenaSwap
 description: 'Mets tes équipes en favori : leurs matchs gagnent un coup de pouce pour passer à l''écran et une place en haut de la liste. Les autres matchs ne bougent pas.'
 section: extension
@@ -13,7 +13,7 @@ faq:
   - q: Pourquoi le match de mon équipe n'a-t-il pas changé mon onglet ?
     a: Un match en pause, comme à la mi-temps, pendant un entracte ou lors d'une interruption, vaut zéro jusqu'à la reprise du jeu, donc une étoile ne peut pas lui faire gagner un changement. Il reste en haut de la liste.
   - q: Les rivaux servent-ils à autre chose qu'en Raclées ?
-    a: Non. En Classique et Fantasy, les matchs d'un rival sont notés comme n'importe quel autre.
+    a: Oui. Un rival qui affronte une de tes équipes favorites, c'est un match de rivalité dans tous les modes de score, et il reçoit ton Bonus de rivalité tant qu'il est serré. Sinon, Classique et Fantasy notent les matchs d'un rival comme les autres.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -26,7 +26,7 @@ Tu peux le faire à la configuration, sur **Choisis tes équipes**. Ensuite, ajo
 
 - L'étoile à côté du nom d'une équipe sur une carte de match.
 - L'étoile à côté du blason d'une équipe sur l'écran de détails d'un match à venir.
-- Les Paramètres, sous **Équipes favorites**, où tu peux chercher toutes les équipes de tes ligues.
+- Les Paramètres, sous **Équipes favorites**, où tu peux chercher toutes les équipes de tes ligues, ou ouvrir **Villes** pour suivre toutes les équipes d'une ville.
 
 <Demo name='live-card' favorite />
 
@@ -42,9 +42,15 @@ Pour changer la taille du coup de pouce, règle **Bonus d'équipe favorite** sou
 
 Certaines équipes, tu les regardes pour les voir gagner. D'autres, pour les voir perdre. Dans les Paramètres, sous **Équipes favorites**, ouvre l'onglet **Rivaux** et touche n'importe quelle équipe que tu ne supportes pas.
 
-Les rivaux comptent dans le [mode de score](/arenaswap/docs/extension/scoring-modes/) Raclées. Là, un match où un rival est mené de plus de deux scores passe au-dessus de tous les autres. ArenaSwap y bascule comme pour n'importe quel match, dès qu'il dépasse ton écart de **Sensibilité de changement**. Un match qu'un rival est en train de gagner descend d'autant plus que son avance est grande.
+Les rivaux comptent surtout dans le [mode de score](/arenaswap/docs/extension/scoring-modes/) Raclées. Là, un match où un rival est mené de plus de deux scores passe au-dessus de tous les autres. ArenaSwap y bascule comme pour n'importe quel match, dès qu'il dépasse ton écart de **Sensibilité de changement**. Un match qu'un rival est en train de gagner descend d'autant plus que son avance est grande.
 
 Une équipe peut être favorite ou rivale, pas les deux. La choisir dans l'autre liste la déplace.
+
+## Matchs de rivalité
+
+Ouvre **Matchs de rivalité** sur l'onglet **Rivaux** pour voir les affiches qu'ArenaSwap compte comme des rivalités. Leurs matchs serrés montent dans le classement. Décoche celles qui ne t'intéressent pas, ou ajoutes-en. Une de tes équipes favorites contre un de tes rivaux est ajoutée pour toi.
+
+Dans chaque rivalité, tu peux choisir un camp : cette équipe est alors traitée comme une favorite et l'autre comme une rivale. Si une seule des deux est une de tes favorites, c'est ton camp, sauf si tu en décides autrement. **Bonus de rivalité**, sous Notation, fixe le maximum qu'un match de rivalité serré peut ajouter, et 0 le désactive.
 
 ## À lire aussi
 

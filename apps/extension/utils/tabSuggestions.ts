@@ -1,6 +1,6 @@
 import { leagueConfigMap } from '@arenaswap/core/constants';
 import type { Game, TabRegistration, Team } from '@arenaswap/core/types';
-import { isSameLocalDay } from './localDay';
+import { isLiveOrLaterToday } from './localDay';
 import { foldForSearch } from './searchText';
 
 export interface SuggestionTab {
@@ -241,12 +241,6 @@ export const isSuggestableUrl = (url: string): boolean => {
 	return !blockedSchemes.some(scheme => lowered.startsWith(scheme));
 };
 
-const isSuggestableGame = (game: Game, now: number): boolean => {
-	if (game.status === 'in') return true;
-	if (game.status !== 'pre' || !game.startTime) return false;
-	return isSameLocalDay(Date.parse(game.startTime), now);
-};
-
 const startTimeValue = (game: Game): number => {
 	const parsed = game.startTime ? Date.parse(game.startTime) : Number.NaN;
 	return Number.isNaN(parsed) ? Number.MAX_SAFE_INTEGER : parsed;
@@ -272,7 +266,7 @@ export const suggestTabAssignments = ({
 	const registeredGameIds = new Set(registry.map(entry => entry.gameId));
 	const dismissedKeys = new Set(dismissed);
 
-	const eligibleGames = games.filter(game => isSuggestableGame(game, now) && !registeredGameIds.has(game.id));
+	const eligibleGames = games.filter(game => isLiveOrLaterToday(game, now) && !registeredGameIds.has(game.id));
 	const eligibleTabs = tabs.filter(tab =>
 		Number.isInteger(tab.id)
 		&& isSuggestableUrl(tab.url)

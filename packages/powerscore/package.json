@@ -1,6 +1,6 @@
 {
 	"name": "powerscore",
-	"version": "3.0.1",
+	"version": "3.1.0",
 	"description": "The PowerScore excitement scoring engine for live sports games",
 	"type": "module",
 	"main": "./dist/index.js",
@@ -52,7 +52,7 @@
 	"devDependencies": {
 		"@types/jest": "^30.0.0",
 		"jest": "^30.5.2",
-		"rolldown": "^1.5.1",
+		"rolldown": "^1.6.0",
 		"typescript": "^7.1.2"
 	}
 }

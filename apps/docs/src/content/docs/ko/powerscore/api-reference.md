@@ -1,5 +1,5 @@
 ---
-sourceHash: '647b1df69d7b'
+sourceHash: '6477640a2bcd'
 title: PowerScore API 레퍼런스
 navLabel: API 레퍼런스
 description: powerscore가 내보내는 모든 함수와 상수의 시그니처, 매개변수, 반환값, 그리고 입력이 없거나 잘못됐을 때의 동작. 더 이상 권장되지 않는 2.x API도 포함해요.
@@ -27,7 +27,7 @@ function scoreGame(
 |---|---|---|
 | `game` | 필수 | 현재 경기 상태예요. 꼭 필요한 건 `id`, `league`, `sportType`, 두 팀의 점수뿐이에요. |
 | `context` | `{}` | 기록, 승리 확률, 경기 전 배당, 판타지 로스터 등 경기가 담고 있지 않은 나머지예요. [`ScoringContext`](/arenaswap/docs/powerscore/types/#scoringcontext)를 보세요. |
-| `options` | `{}` | 어떤 모드로 할지, 어떤 시그널을 끌지, 그리고 응원팀, 포스트시즌, 수동 부스트예요. [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions)를 보세요. |
+| `options` | `{}` | 어떤 모드로 할지, 어떤 시그널을 끌지, 그리고 응원팀, 라이벌전, 포스트시즌, 수동 부스트예요. [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions)를 보세요. |
 
 선택 필드가 없어도 오류를 던지지 않아요. 그 필드가 필요한 엔진의 부분이 0점이 돼요. 인식되지 않는 `league`는 그 종목의 기본값으로 점수를 매겨요. 입력 어디에서든 유한하지 않은 값은 `NaN`으로 퍼지지 않고 없는 것으로 취급해요.
 
@@ -40,7 +40,7 @@ function scoreGame(
 3. 승리 확률 보정이 더해져요 (클래식만). 결과는 0에서 100으로 제한돼요.
 4. 모드 자체의 부스트가 묶음 상한 안에서 더해지고, 합계는 100에서 잘려요.
 5. 모드가 클래식과 섞이는 경우(바닥, 혼합, 부스트)는 여기서 적용돼요.
-6. 응원팀과 포스트시즌 부스트가 더해지고, 합계는 다시 100에서 잘려요. `paysPostseason: false`인 모드는 포스트시즌 부스트를 건너뛰어요.
+6. 응원팀, 라이벌전, 포스트시즌 부스트가 더해지고, 합계는 다시 100에서 잘려요. `paysPostseason: false`인 모드는 포스트시즌 부스트를 건너뛰어요.
 7. `gameBoost`가 마지막에 더해져요. 100을 넘을 수 있는 유일한 값이에요.
 
 ```ts
@@ -127,6 +127,7 @@ scoreGame(game, context, { mode: { ...classicMode, boosts: [] } });
 | `closenessSignal`, `lateGameSignal`, `momentumSignal`, `leadChangesSignal`, `comebackSignal` | 클래식의 다섯 가지를 하나씩이에요. |
 | `scoringOpportunityBoost`, `goAheadRunBoost`, `twoMinuteDrillBoost`, `noHitterBoost`, `redCardBoost`, `upsetWatchBoost`, `upsetRoutBoost`, `stakesBoost` | 각 부스트의 `BoostDefinition`이에요. 각각이 주는 점수는 [부스트와 페널티](/arenaswap/docs/powerscore/boosts-and-penalties/)에 있어요. |
 | `underdogProbability(line, sportType, league)` | `PregameLine`에서 계산한, 경기 전 언더독의 확률이에요. 배당으로 알 수 없으면 `undefined`예요. |
+| `rivalryBoostShare(input)` | 현재 점수 차에서 경기가 받는 라이벌전 부스트의 비율이에요. 0에서 1이에요. `SignalInput`의 `game`, `sport`, `league`, `margin`을 받아요. |
 | `postseasonBoostShare(round)` | 라운드가 받는 포스트시즌 부스트의 비율이에요. 1, 0.75, 0.5, 0.25, 라운드가 없으면 0이에요. |
 | `applyProgressFloor`, `findLeadChanges` | 접전도와 리드 변화 뒤에 있는 두 헬퍼예요. |
 | `baseMask(baseRunners)`, `runnersOn(mask)` | 베이스를 1루가 가장 낮은 3비트 숫자로(`0b101`은 1루와 3루 주자) 바꾸는 함수와, 그게 주자 몇 명인지 세는 함수예요. |

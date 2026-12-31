@@ -78,7 +78,7 @@ const mountDetail = (game: Game, bettingEnabled = true) => {
 			gameBoosts={{}}
 			bettingPrefs={{ bettingEnabled }}
 			weatherPrefs={{ temperatureUnit: 'F' }}
-			decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false }}
+			decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false, holidayBowlsEnabled: false }}
 			onSetGameBoost={() => {}}
 			onBack={() => {}}
 		/>,
@@ -324,6 +324,56 @@ describe('gameInfoPanel ticket price', () => {
 	});
 });
 
+describe('gameInfoPanel ticket dialog', () => {
+	const mountTickets = () => cy.mount(
+		<div style={{ width: '360px' }}>
+			<GameInfoPanel
+				game={liveGame}
+				bettingPrefs={{ bettingEnabled: false }}
+				weatherPrefs={{ temperatureUnit: 'F' }}
+				tickets={{ url: 'https://www.vividseats.com/chiefs-tickets', minPrice: 43 }}
+			/>
+		</div>,
+	);
+
+	it('stops at the dialog instead of opening the seller, and names the seller', () => {
+		mountTickets();
+		cy.get('#ticketDialog').should('not.have.attr', 'open');
+		cy.get('.game-info-link').click();
+		cy.get('#ticketDialog').should('have.attr', 'open');
+		cy.get('#ticketDialog .dialog-title').should('have.text', en.detail.ticketsDialogTitle);
+		cy.get('#ticketDialog .dialog-body').should('contain.text', en.detail.ticketsDialogSeller.replace('{site}', 'vividseats.com'));
+		cy.get('#ticketDialogContinue')
+			.should('have.attr', 'href', 'https://www.vividseats.com/chiefs-tickets')
+			.and('have.attr', 'target', '_blank')
+			.and('have.attr', 'rel', 'noopener noreferrer')
+			.and('contain.text', en.detail.ticketsDialogContinue.replace('{site}', 'vividseats.com'));
+	});
+
+	it('closes on Cancel and opens again on the next click', () => {
+		mountTickets();
+		cy.get('.game-info-link').click();
+		cy.get('#ticketDialog').should('have.attr', 'open');
+		cy.get('#ticketDialogCancel').click();
+		cy.get('#ticketDialog').should('not.have.attr', 'open');
+		cy.get('.game-info-link').click();
+		cy.get('#ticketDialog').should('have.attr', 'open');
+	});
+
+	it('has every dialog string in every locale', () => {
+		const keys = ['ticketsDialogTitle', 'ticketsDialogSeller', 'ticketsDialogNoEndorsement', 'ticketsDialogContinue', 'ticketsDialogCancel'] as const;
+		for (const [code, messages] of Object.entries(locales)) {
+			const detail = messages.detail as unknown as Record<string, string>;
+			for (const key of keys) {
+				expect(detail[key], `${code} ${key}`).to.be.a('string').and.have.length.greaterThan(0);
+			}
+			for (const key of ['ticketsDialogSeller', 'ticketsDialogNoEndorsement', 'ticketsDialogContinue'] as const) {
+				expect(detail[key], `${code} ${key}`).to.contain('{site}');
+			}
+		}
+	});
+});
+
 const photo = (fill: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="${fill}"/></svg>`)}`;
 
 // Quirk: Jaguars at Ravens, 2026-11-05: football sends a photo from inside the stadium and one from outside.
@@ -511,6 +561,18 @@ describe('betting odds table', () => {
 		cellText(0, 1).find('.game-odds-line').should('have.text', '-2,5');
 		cellText(1, 1).find('.game-odds-line').should('have.text', '+2,5');
 		cellText(0, 2).find('.game-odds-line').should('have.text', 'O 36,5');
+	});
+
+	it('uses the crest drawn for dark grounds in the dark theme only', () => {
+		const logo = 'https://a.espncdn.com/i/teamlogos/nfl/500/nyg.png';
+		const withGiants: Game = { ...houPit, awayTeam: { id: '19', name: 'New York Giants', abbreviation: 'NYG', score: 0, logo } };
+		cy.intercept('GET', '**/teamlogos/**', { statusCode: 200, headers: { 'content-type': 'image/svg+xml' }, body: '<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>' });
+		cy.document().then(doc => { doc.documentElement.dataset.bsTheme = 'dark'; });
+		mountOdds(withGiants);
+		cy.get('.game-odds-table .gd-team-id-crest img').first().should('have.attr', 'src').and('include', '/500-dark/');
+		cy.document().then(doc => { doc.documentElement.dataset.bsTheme = 'light'; });
+		cy.get('.game-odds-table .gd-team-id-crest img').first().should('have.attr', 'src', logo);
+		cy.document().then(doc => { delete doc.documentElement.dataset.bsTheme; });
 	});
 
 	it('puts the teams in the same order as the hero', () => {

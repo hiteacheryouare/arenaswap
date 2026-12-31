@@ -1,5 +1,5 @@
 ---
-sourceHash: '647b1df69d7b'
+sourceHash: '6477640a2bcd'
 title: PowerScore API リファレンス
 navLabel: API リファレンス
 description: powerscore がエクスポートするすべての関数と定数について、シグネチャ、パラメータ、戻り値、入力が欠けているときや不正なときの動作をまとめています。非推奨の 2.x API も載せています。
@@ -27,7 +27,7 @@ function scoreGame(
 |---|---|---|
 | `game` | 必須 | 現在の試合の状態。必須なのは `id`、`league`、`sportType`、両チームのスコアだけです。 |
 | `context` | `{}` | 履歴、勝利確率、試合前のライン、ファンタジーのロスター、そのほか試合自体が持っていない情報。[`ScoringContext`](/arenaswap/docs/powerscore/types/#scoringcontext) をご覧ください。 |
-| `options` | `{}` | どのモードか、どのシグナルをオフにするか、お気に入り、ポストシーズン、手動のブースト。[`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions) をご覧ください。 |
+| `options` | `{}` | どのモードか、どのシグナルをオフにするか、お気に入り、因縁、ポストシーズン、手動のブースト。[`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions) をご覧ください。 |
 
 省略可能なフィールドが欠けていても例外は投げません。それを必要とするエンジンの部分が0点になるだけです。認識できない `league` は、その競技の初期値でスコア化されます。入力のどこかにある有限でない値は、`NaN` として伝わるのではなく、存在しないものとして扱われます。
 
@@ -40,7 +40,7 @@ function scoreGame(
 3. 勝利確率の補正が加わります（クラシックのみ）。結果は0〜100に収められます。
 4. そのモード自身のブーストが、バケットの上限の範囲で加わり、合計は100で頭打ちになります。
 5. そのモードがクラシックと混ざる場合（フロア、ミックス、ブースト）は、ここで行われます。
-6. お気に入りとポストシーズンのブーストが加わり、合計はもう一度100で頭打ちになります。`paysPostseason: false` のモードは、ポストシーズンブーストを飛ばします。
+6. お気に入り、因縁、ポストシーズンのブーストが加わり、合計はもう一度100で頭打ちになります。`paysPostseason: false` のモードは、ポストシーズンブーストを飛ばします。
 7. `gameBoost` は最後に加わります。100を超えることが許されているのは、これだけです。
 
 ```ts
@@ -127,6 +127,7 @@ scoreGame(game, context, { mode: { ...classicMode, boosts: [] } });
 | `closenessSignal`, `lateGameSignal`, `momentumSignal`, `leadChangesSignal`, `comebackSignal` | クラシックの5つを1つずつ。 |
 | `scoringOpportunityBoost`, `goAheadRunBoost`, `twoMinuteDrillBoost`, `noHitterBoost`, `redCardBoost`, `upsetWatchBoost`, `upsetRoutBoost`, `stakesBoost` | 各ブーストの `BoostDefinition`。それぞれが何を払うかは[ブーストとペナルティ](/arenaswap/docs/powerscore/boosts-and-penalties/)にあります。 |
 | `underdogProbability(line, sportType, league)` | 試合前のアンダードッグの勝つ確率で、`PregameLine` から求めます。ラインから判断できないときは `undefined` です。 |
+| `rivalryBoostShare(input)` | 現在の点差で試合が獲得する因縁ブーストの割合で、0から1です。`SignalInput` の `game`、`sport`、`league`、`margin` を受け取ります。 |
 | `postseasonBoostShare(round)` | あるラウンドが獲得するポストシーズンブーストの割合で、1、0.75、0.5、0.25、ラウンドがなければ0です。 |
 | `applyProgressFloor`, `findLeadChanges` | 接戦度とリード交代の裏にある2つのヘルパー。 |
 | `baseMask(baseRunners)`, `runnersOn(mask)` | 塁を3ビットの数にしたもの（1塁が最下位。`0b101` は1塁と3塁に走者）と、その走者の人数。 |

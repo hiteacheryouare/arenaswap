@@ -8,16 +8,17 @@ navLabel: Settings
 
 import Demo from '../../../components/docs/demo.astro';
 
-Tap the gear in the popup's top bar to open Settings. Use the search box at the top to find a setting by name or by what you want it to do. The settings are grouped into Switching, Scoring, Favorite Teams, Leagues, Display, Standby Stream, Multiview, and Profiles & Backup. Firefox doesn't have Multiview.
+Tap the gear in the popup's top bar to open Settings. Use the search box at the top to find a setting by name or by what you want it to do. The settings are grouped into Switching, Scoring, Favorite Teams, Leagues, Display, Standby Stream, Multiview, and Profiles & Backup.
 
 ## Switching
 
 - **Switch sensitivity** (**Balanced**): how much more exciting another game has to be before ArenaSwap moves you. Seven steps, from **Barely Active** to **Ludicrous Speed**. Higher means more switches.
 - **Switch cooldown** (45 seconds): the shortest wait between two switches. **Off** to 3 minutes.
-- **Switch delay** (Off): how long ArenaSwap waits before it changes tabs, so a stream that runs behind can catch up. **Off** to 3 minutes.
+- **Stream delay** (Off): how far behind your stream runs. Switches, scores and notifications wait that long so they don't spoil what's on your screen. **Off** to 3 minutes.
 - **Content-aware switching** (Off): holds a switch until the game you're leaving reaches a break in play. You may miss a moment in the game it's switching to.
 - **Switch notifications** (On): a notification with the score and the reason every time ArenaSwap switches.
-- **When a game finishes** (**Leave the tab alone**): what happens to a game's tab once the game ends. **Free it from ArenaSwap** leaves the tab open and unmutes it. **Close the tab** closes it. The tab you're looking at is never touched until you move off it.
+- **Since you left** (Off): when ArenaSwap switches you back to a game you were watching, shows what was scored while you were away, in the game's details and in the switch notification if notifications are on.
+- **When a game finishes** (**Leave the tab alone**): what happens to a game's tab once the game ends. **Free it from ArenaSwap** leaves the tab open and unmutes it. **Close the tab** closes it. The tab you're looking at is never touched until you move off it. A tab on a TV channel [moves to that channel's next game](/arenaswap/docs/extension/watching-multiple-games/#follow-a-tv-channel) first, whichever you choose.
 - **Decoy page** (a blank tab): where the boss button takes you. It also mutes every tab ArenaSwap manages and pauses auto-switching. See [how to use the boss button](/arenaswap/docs/extension/boss-button/).
 - **Demo mode** (Off): swaps live games for scripted ones, so you can try ArenaSwap without waiting for a real game. **Pretend it is** appears while it's on and changes only the holiday decorations.
 
@@ -35,13 +36,16 @@ More on these in [how to control when ArenaSwap switches tabs](/arenaswap/docs/e
 - **Scoring Rules** (standard points): how many fantasy points each stat is worth.
 - **Favorite team boost** (12): points added to games with a team you follow.
 - **Postseason boost** (8): points added to playoff games. Later rounds get more. Doesn't apply in Blowouts.
+- **Rivalry boost** (8): the most a close [rivalry game](/arenaswap/docs/extension/favorite-teams/#rivalry-games) can add. Set it to 0 to turn it off.
 
 More on these in [how to change what ArenaSwap looks for in a game](/arenaswap/docs/extension/scoring-modes/).
 
 ## Favorite Teams
 
 - **Teams you follow** (none): followed teams stay at the top of the list, and their games get the favorite team boost.
-- **Rivals** (none): in Blowouts, a game where a rival is getting blown out goes to the top, and a game a rival is winning drops. No effect in other modes.
+- **Rivals** (none): in Blowouts, a game where a rival is getting blown out goes to the top, and a game a rival is winning drops. A rival playing one of your favorites is also a rivalry game, in every mode.
+- **Rivalry Games** (on the **Rivals** tab): matchups that rank higher when they're close. Uncheck any you don't care about, add your own, or pick a side.
+- **Cities** (none): follow a city to add its teams to your favorites or rivals. Teams that join later are added for you.
 
 ## Leagues
 
@@ -58,7 +62,7 @@ More on these in [how to change what ArenaSwap looks for in a game](/arenaswap/d
 - **Temperature unit** (°F): **°F** or **°C** for the weather on a game's detail screen.
 - **Theme** (Dark): **Dark**, **Light**, or **Match my system**.
 - **Opening animation** (On): a matchup poster for each game when you open ArenaSwap.
-- **Holiday decorations** (On): snow, lights and leaves at the right times of year, stockings on Christmas games, bunting on MLB home openers and in the postseason, and fireworks for Fourth of July scores. Each one has its own switch.
+- **Holiday decorations** (On): snow, lights and leaves at the right times of year, stockings on Christmas games, bunting on MLB home openers and in the postseason, fireworks for Fourth of July scores, and **Bowl games** looks for the Rose, Peach, Cotton, Fiesta, Orange and Sugar bowls. Each one has its own switch.
 - **Group games by league** (Off on new installs): puts games under a header for each league instead of one list. Your favorite teams stay on top either way.
 - **Display order**: appears with **Group games by league**. Drag leagues, or use the arrows, to set which league comes first.
 
@@ -72,7 +76,7 @@ More in [how to set up Standby Stream](/arenaswap/docs/extension/standby-stream/
 
 ## Multiview
 
-Chrome and Edge only. See [how to use Multiview](/arenaswap/docs/extension/multiview/).
+In Firefox, paid TV opens as tiled windows, and you need Firefox 128 or later. See [how to use Multiview](/arenaswap/docs/extension/multiview/).
 
 - **Enable Multiview** (Off): when two or more of your games are exciting at once, shows them together in one tab. The most exciting game gets the biggest box and the only sound. Turning it on asks your browser for permission to read and change all websites. If you say no, Multiview stays off.
 - **Exciting at** (55): how exciting a game has to be to join. Lower opens Multiview more often. Higher saves it for big moments.

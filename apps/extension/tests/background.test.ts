@@ -64,12 +64,14 @@ let windowsUpdate: jest.Mock;
 let windowsGet: jest.Mock;
 let windowsGetLastFocused: jest.Mock;
 let notificationsCreate: jest.Mock;
+let notificationClicked: jest.Mock;
 let tabsRemove: jest.Mock;
 let storageSessionSet: jest.Mock;
 let onMessageHandler!: (msg: unknown) => unknown;
 let onActivatedHandler: ((info: { tabId: number }) => unknown) | undefined;
 let onRemovedHandler: ((tabId: number) => unknown) | undefined;
 let onSyncChangedHandlers: ((changes: Record<string, unknown>) => unknown)[] = [];
+let onStorageChangedHandlers: ((changes: Record<string, unknown>) => unknown)[] = [];
 
 const mutedByTab = new Map<number, boolean>();
 
@@ -119,6 +121,7 @@ interface LoadOptions {
 	activeTabId?: number;
 	windowIds?: Record<number, number>;
 	storedSession?: Record<string, unknown>;
+	storedSync?: Record<string, unknown>;
 }
 
 const loadBackground = async (options: LoadOptions = {}) => {
@@ -131,7 +134,7 @@ const loadBackground = async (options: LoadOptions = {}) => {
 		...options.prefs,
 	});
 
-	storageSyncGet = jest.fn().mockResolvedValue({ prefs });
+	storageSyncGet = jest.fn().mockResolvedValue({ prefs, ...options.storedSync });
 	storageSyncSet = jest.fn().mockResolvedValue(undefined);
 	storageLocalGet = jest.fn().mockResolvedValue({ demoMode: false, reviewPromptState: null, ...options.storedLocal });
 	storageLocalSet = jest.fn().mockResolvedValue(undefined);
@@ -145,17 +148,19 @@ const loadBackground = async (options: LoadOptions = {}) => {
 	windowsGet = jest.fn().mockResolvedValue({ id: 1, state: 'normal' });
 	windowsGetLastFocused = jest.fn().mockResolvedValue({ id: 1, state: 'normal' });
 	notificationsCreate = jest.fn().mockResolvedValue(undefined);
+	notificationClicked = jest.fn();
 	tabsRemove = jest.fn().mockResolvedValue(undefined);
 	storageSessionSet = jest.fn().mockResolvedValue(undefined);
 	onActivatedHandler = undefined;
 	onRemovedHandler = undefined;
 	onSyncChangedHandlers = [];
+	onStorageChangedHandlers = [];
 	if (options.openTabIds) mockOpenTabIds(options.openTabIds, options.activeTabId ?? options.openTabIds[0]!, options.windowIds);
 
 	(globalThis as { defineBackground?: unknown }).defineBackground = (fn: () => void) => fn();
 	(globalThis as { browser?: unknown }).browser = {
 		storage: {
-			onChanged: { addListener: () => {} },
+			onChanged: { addListener: (h: (changes: Record<string, unknown>) => unknown) => { onStorageChangedHandlers.push(h); } },
 			sync: {
 				get: storageSyncGet,
 				set: storageSyncSet,
@@ -180,6 +185,7 @@ const loadBackground = async (options: LoadOptions = {}) => {
 		runtime: {
 			getPlatformInfo: jest.fn().mockResolvedValue({}),
 			sendMessage: jest.fn().mockResolvedValue(undefined),
+			onStartup: { addListener: () => {} },
 			onMessage: {
 				addListener: (h: (msg: unknown) => unknown) => { onMessageHandler = h; },
 			},
@@ -191,12 +197,13 @@ const loadBackground = async (options: LoadOptions = {}) => {
 			onActivated: {
 				addListener: (h: (info: { tabId: number }) => unknown) => { onActivatedHandler = h; },
 			},
+			onCreated: { addListener: () => {} },
 			onRemoved: {
 				addListener: (h: (tabId: number) => unknown) => { onRemovedHandler = h; },
 			},
 			onUpdated: { addListener: () => {} },
 		},
-		notifications: { create: notificationsCreate },
+		notifications: { create: notificationsCreate, onClicked: { addListener: notificationClicked } },
 		windows: { update: windowsUpdate, get: windowsGet, getLastFocused: windowsGetLastFocused },
 		commands: { onCommand: { addListener: jest.fn() } },
 		alarms: { create: jest.fn(), clear: jest.fn(), onAlarm: { addListener: () => {} } },
@@ -2341,6 +2348,78 @@ describe('handing a tab back once its game finishes', () => {
 		expect(tabsRemove).not.toHaveBeenCalled();
 	});
 
+	describe('on a TV channel', () => {
+		const onCbs = (onAir: Game): Game => ({ ...onAir, tvNetworks: ['CBS'] });
+		const lateGame: Game = { ...onCbs(finishedTabGame('late', 'in')), startTime: startedHoursAgo(0.25), homeTeam: { id: 'kc', name: 'Chiefs', abbreviation: 'KC', score: 0 }, awayTeam: { id: 'lv', name: 'Raiders', abbreviation: 'LV', score: 0 } };
+
+		const channelWhistle = async (late: Game) => {
+			fetchMock.mockResolvedValue({ games: [onCbs(finishedTabGame('wrapped', 'post')), late], leagueLogos: {}, shedLeagues: [] });
+			await poll();
+		};
+
+		test('moves the tab to the next game on the channel instead of closing it, and says so', async () => {
+			await load('close', { fetchReturnValue: { games: [onCbs(finishedTabGame('wrapped', 'in')), lateGame], leagueLogos: {}, shedLeagues: [] } });
+			await channelWhistle(lateGame);
+
+			expect(await registry()).toEqual([{ tabId: 7, gameId: 'late' }]);
+			expect(tabsRemove).not.toHaveBeenCalled();
+			expect(notice()).toBeUndefined();
+			expect(notificationsCreate).toHaveBeenCalledWith('arenaswap-channel-7', expect.objectContaining({ type: 'basic' }));
+		});
+
+		test('falls back to the setting when the next game is only streaming', async () => {
+			const streamed = { ...lateGame, tvNetworks: undefined, broadcasts: ['CBS'] };
+			await load('close', { fetchReturnValue: { games: [onCbs(finishedTabGame('wrapped', 'in')), streamed], leagueLogos: {}, shedLeagues: [] } });
+			await channelWhistle(streamed);
+
+			expect(tabsRemove).toHaveBeenCalledWith(7);
+			expect(notificationsCreate).not.toHaveBeenCalledWith('arenaswap-channel-7', expect.anything());
+		});
+
+		const startingIn = (minutes: number): string => new Date(Date.now() + minutes * 60_000).toISOString();
+
+		test('follows the channel across a gap of up to two hours, and lets the setting have the tab past that', async () => {
+			const evening = { ...lateGame, status: 'pre' as const, startTime: startingIn(90) };
+			await load('close', { fetchReturnValue: { games: [onCbs(finishedTabGame('wrapped', 'in')), evening], leagueLogos: {}, shedLeagues: [] } });
+			await channelWhistle(evening);
+			expect(await registry()).toEqual([{ tabId: 7, gameId: 'late' }]);
+
+			const tooLate = { ...lateGame, status: 'pre' as const, startTime: startingIn(150) };
+			await load('close', { fetchReturnValue: { games: [onCbs(finishedTabGame('wrapped', 'in')), tooLate], leagueLogos: {}, shedLeagues: [] } });
+			await channelWhistle(tooLate);
+			expect(tabsRemove).toHaveBeenCalledWith(7);
+		});
+
+		describe('asking for a pick', () => {
+			const closingStages = { ...onCbs(finishedTabGame('wrapped', 'in')), period: 4, clockSeconds: 200 };
+			const regional = (id: string) => ({ ...lateGame, id, status: 'pre' as const, startTime: startingIn(60) });
+			const slate = () => ({ games: [closingStages, regional('a'), regional('b')], leagueLogos: {}, shedLeagues: [] });
+
+			test('nudges once the game reaches its final stretch with several games next, and remembers it did', async () => {
+				await load('keep', { fetchReturnValue: slate() });
+				await poll();
+
+				expect(notificationsCreate).toHaveBeenCalledWith('arenaswap-channel-pick-wrapped', expect.objectContaining({ type: 'basic' }));
+				expect(storageSessionSet).toHaveBeenCalledWith({ channelNudged: ['wrapped'] });
+			});
+
+			test('stays quiet when it already asked about this game', async () => {
+				await load('keep', { fetchReturnValue: slate(), storedSession: { channelNudged: ['wrapped'] } });
+				await poll();
+
+				expect(notificationsCreate).not.toHaveBeenCalledWith('arenaswap-channel-pick-wrapped', expect.anything());
+			});
+
+			test('clicking the nudge leaves the popup a note to open that game', async () => {
+				await load('keep', { fetchReturnValue: slate() });
+				const [onClick] = notificationClicked.mock.calls[0] as [(id: string) => void];
+				onClick('arenaswap-channel-pick-wrapped');
+
+				expect(storageSessionSet).toHaveBeenCalledWith({ channelPickDetail: { gameId: 'wrapped', at: expect.any(Number) } });
+			});
+		});
+	});
+
 	test('frees the tab without closing it, asking the poll for finals while keeping them out of the popup list', async () => {
 		await load('free');
 		await whistle();
@@ -3285,5 +3364,57 @@ describe('a worker that stays up past midnight', () => {
 		await sendMessage({ type: 'GET_STATE', forceRefresh: true });
 		await sendMessage({ type: 'GET_STATE', forceRefresh: true });
 		expect(wideFetches()).toBe(1);
+	});
+});
+
+describe('rivalries', () => {
+	const cowboysEagles: Game = {
+		id: 'dal-phi',
+		league: 'nfl' as LeagueId,
+		sportType: 'football',
+		status: 'in',
+		homeTeam: { id: '6', name: 'Dallas Cowboys', abbreviation: 'DAL', score: 17 },
+		awayTeam: { id: '21', name: 'Philadelphia Eagles', abbreviation: 'PHI', score: 14 },
+		period: 3,
+		clockSeconds: 400,
+	};
+
+	interface scoredState {
+		scores: { gameId: string; favoriteTeamCount: number; breakdown?: { boosts: { id: string; points: number }[] } }[];
+	}
+
+	const scoreOf = async () => {
+		jest.advanceTimersByTime(pollMaxEagerMs + 2000);
+		await drain(12);
+		const state = await sendMessage({ type: 'GET_STATE' }) as scoredState;
+		return state.scores.find(score => score.gameId === 'dal-phi');
+	};
+
+	test('a worker that starts with a rooted side scores it as a favorite and pays the rivalry boost', async () => {
+		await loadBackground({
+			prefs: { enabledLeagues: ['nfl' as LeagueId], rivalryBoostPoints: 8 },
+			storedSync: { rivalries: { off: [], names: {}, sides: { cowboysEagles: '21' }, custom: [] }, rivalriesUpdatedAt: 5 },
+			fetchReturnValue: { games: [cowboysEagles], leagueLogos: {}, shedLeagues: [] },
+		});
+		const score = await scoreOf();
+		expect(score?.favoriteTeamCount).toBe(1);
+		expect(score?.breakdown?.boosts.find(boost => boost.id === 'rivalryBoost')?.points).toBeGreaterThan(0);
+	});
+
+	test('rebuilds the pair map when the rivalries change, without waiting for a settings save', async () => {
+		await loadBackground({
+			prefs: { enabledLeagues: ['nfl' as LeagueId] },
+			fetchReturnValue: { games: [cowboysEagles], leagueLogos: {}, shedLeagues: [] },
+		});
+		expect((await scoreOf())?.breakdown?.boosts.some(boost => boost.id === 'rivalryBoost')).toBe(true);
+
+		storageSyncGet.mockResolvedValue({
+			prefs: normalizeUserPreferences({ ...createDefaultUserPreferences(), enabledLeagues: ['nfl'] }),
+			rivalries: { off: ['cowboysEagles'], names: {}, sides: {}, custom: [] },
+			rivalriesUpdatedAt: 9,
+		});
+		for (const handler of onStorageChangedHandlers) handler({ rivalries: { newValue: {} } });
+		await drain();
+		expect((await scoreOf())?.breakdown?.boosts.some(boost => boost.id === 'rivalryBoost')).toBe(false);
 	});
 });

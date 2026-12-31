@@ -1,5 +1,5 @@
 ---
-sourceHash: '34ac8b1ece12'
+sourceHash: '9d9db10dafd3'
 title: Cómo usar Multiview
 description: Mira tus partidos más emocionantes lado a lado en una sola pestaña del navegador, con el sonido del mejor. Actívalo y elige cuándo se abre.
 section: extension
@@ -9,9 +9,9 @@ faq:
   - q: ¿Cómo veo varios partidos en una pantalla en mi navegador?
     a: Activa Multiview en los ajustes de ArenaSwap y luego asigna una pestaña a cada partido que estés viendo. Cuando dos o más de esos partidos se ponen emocionantes a la vez, ArenaSwap abre una pantalla dividida con cada partido emocionante en su propio cuadro.
   - q: ¿Multiview funciona en Firefox?
-    a: No. Multiview está en las versiones de ArenaSwap para Chrome y Edge. La versión para Firefox tiene todo lo demás.
+    a: Sí, en Firefox 128 o posterior. Los partidos de TV de paga se abren en ventanas en mosaico en lugar de compartir una pestaña, así que Chrome o Edge son mejor opción si eso es la mayor parte de lo que ves.
   - q: ¿Por qué no se abrió Multiview?
-    a: Revisa que Activar cambio automático esté activado, que hayas asignado pestañas a al menos dos partidos en vivo y que al menos dos de ellos hayan llegado a tu Emocionante desde. ArenaSwap también espera primero tu Tiempo de espera entre cambios y tu Retardo de cambio.
+    a: Revisa que Activar cambio automático esté activado, que hayas asignado pestañas a al menos dos partidos en vivo y que al menos dos de ellos hayan llegado a tu Emocionante desde. ArenaSwap también espera primero tu Tiempo de espera entre cambios y tu Retraso de transmisión.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -19,18 +19,22 @@ import DocPhoto from '../../../../components/docs/docPhoto.astro';
 
 Multiview pone tus partidos emocionantes en una sola pantalla, para que dejes de elegir entre ellos. El partido más emocionante recibe el cuadro más grande y el sonido.
 
-Está en Chrome y Edge. Firefox no lo tiene.
+Funciona en Chrome, Edge y Firefox, aunque [Firefox maneja la TV de paga de otra forma](#multiview-in-firefox).
 
 ## Actívalo
 
 1. Abre Ajustes y elige **Multiview**.
 2. Activa **Activar Multiview**.
-3. Una guía breve explica qué esperar. Haz clic en **Siguiente** y luego en **Continuar**.
-4. Tu navegador pregunta si ArenaSwap puede "Leer y cambiar todos tus datos en todos los sitios web". Permítelo. Así es como tus transmisiones aparecen juntas en una pestaña.
+3. Una guía breve explica qué esperar. Haz clic en **Siguiente** hasta llegar a **Continuar**, y haz clic ahí.
+4. Tu navegador te pide acceso a tus sitios web. Chrome y Edge dicen que ArenaSwap puede "Leer y cambiar todos tus datos en todos los sitios web", y Firefox dice que puede "Acceder a tus datos para todos los sitios web". Permítelo. Así es como tus transmisiones aparecen juntas.
 
 Si haces clic en **Ahora no** o le dices que no a tu navegador, Multiview se queda apagado. Todo lo demás funciona igual.
 
 <Demo name='multiview' />
+
+## Multiview en Firefox
+
+Necesitas Firefox 128 o posterior. Cuando el video de cada partido se puede mostrar en la pestaña de pantalla dividida, Firefox funciona como los demás. La TV de paga no se puede, así que si algún partido está en TV de paga, cada partido se abre en su propia ventana, una al lado de otra en mosaico, y sigues oyendo solo el más emocionante. Lo mismo pasa si un partido no tiene imagen después de unos 30 segundos. Tus pestañas regresan a donde estaban cuando Multiview termina. Chrome y Edge mantienen la TV de paga en la pestaña de pantalla dividida, así que son mejor opción para eso.
 
 ## Dale una pestaña a cada partido
 
@@ -48,7 +52,7 @@ Tres ajustes en **Multiview** lo deciden:
 
 <DocPhoto name='multiview-five' />
 
-Multiview se abre cuando al menos dos de tus partidos llegan a tu puntuación de **Emocionante desde**. Respeta tu **Tiempo de espera entre cambios** y tu **Retardo de cambio**, igual que cualquier otro cambio. [Cómo controlar cuándo ArenaSwap cambia](/arenaswap/docs/extension/switching-and-sensitivity/) explica ambos.
+Multiview se abre cuando al menos dos de tus partidos llegan a tu puntuación de **Emocionante desde**. Respeta tu **Tiempo de espera entre cambios** y tu **Retraso de transmisión**, igual que cualquier otro cambio. [Cómo controlar cuándo ArenaSwap cambia](/arenaswap/docs/extension/switching-and-sensitivity/) explica ambos.
 
 Cuando un partido es emocionante y otro está a 10 puntos de tu puntuación de **Emocionante desde**, se abre una pestaña de Multiview en silencio al final de tu barra de pestañas y empieza a cargar esos partidos. Si el segundo partido baja, la pestaña se queda 2 minutos por si vuelve a subir. Cierra esa pestaña y Multiview espera tu Tiempo de espera entre cambios antes de intentarlo de nuevo.
 

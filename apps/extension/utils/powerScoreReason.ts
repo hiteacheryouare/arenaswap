@@ -1,5 +1,6 @@
 import { ordinal } from 'powerscore';
 import type { ReasonFragment } from '@arenaswap/core/types';
+import { shownRivalryName } from './rivalryName';
 
 type translate = (key: string, subsOrCount?: unknown, subs?: unknown) => string;
 type params = NonNullable<ReasonFragment['params']>;
@@ -99,6 +100,10 @@ const translateFragment = ({ key, params: p = {} }: ReasonFragment, t: translate
 		case 'leadChanges': return t('powerScore.reasonLeadChangesRecent', { count: p.count, window: lastMinutes(p, t) });
 		case 'fantasyPoints': return t('powerScore.reasonFantasyPointsRecent', { name: p.name, points: p.points, window: lastMinutes(p, t) });
 		case 'fantasyRostered': return t('powerScore.reasonFantasyPlayersInGame', Number(p.count));
+		case 'rivalry': {
+			const name = shownRivalryName(p.id, p.name, t);
+			return name === undefined ? undefined : t('powerScore.reasonRivalry', { name });
+		}
 		default: return undefined;
 	}
 };

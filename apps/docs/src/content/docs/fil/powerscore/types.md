@@ -1,5 +1,5 @@
 ---
-sourceHash: 'd57399994418'
+sourceHash: 'c1b4e5e3741a'
 title: Mga TypeScript type ng PowerScore
 description: Bawat field ng Game, ScoringContext, ScoreOptions, PowerScore, at ng mga type ng mode at config, alin ang optional, at ano ang nangyayari kapag wala ang optional na field.
 section: powerscore
@@ -214,9 +214,23 @@ Kung paano mag-score. Optional ang bawat field, at tinatanggap ng `scoreGame` an
 | `favoriteTeamCount?` | `number` | Ilang paboritong team ang nasa laro. |
 | `favoriteBoostPoints?` | `number` | Puntos kada paboritong team. |
 | `postseasonBoostPoints?` | `number` | Puntos para sa larong nagpapasya ng titulo. May bahagi ang mas naunang mga round. |
+| `rivalry?` | [`RivalryMatchup`](#rivalrymatchup) | Minamarkahan ang laro bilang rivalry. |
+| `rivalryBoostPoints?` | `number` | Puntos para sa rivalry na laro, buo kapag nasa loob ng isang score o nasa overtime, at lumiliit habang lumalaki ang lamang. Walang rivalry row kapag wala ito. |
 | `gameBoost?` | `number` | Manual na boost. Ang tanging pinapayagang magtulak ng total lampas 100. |
 | `sport?` | `Partial<SportTypeConfig>` | Para sa mga sport na hindi tugma sa mga built-in na table, o para i-tune ang mga ito. |
 | `league?` | `Partial<LeagueConfig>` | Para sa mga ligang hindi kilala ng built-in na table. Itakda ang `regularPeriods` at `periodDurationSecs`. |
+
+### RivalryMatchup
+
+```ts
+interface RivalryMatchup {
+	id: string;
+	name?: string;
+	side?: 'home' | 'away';
+}
+```
+
+Bumabalik ang `id` at `name` sa `rivalry` na reason fragment, at puwede ring lumabas ang `name` sa `reason`. Ang `side` ay ang team na sinusuportahan ng manonood. Hindi ito binibilang ng `scoreGame` bilang paborito para sa iyo, kaya isama mo ito sa `favoriteTeamCount` kung gusto mo iyon.
 
 ## PowerScore
 
@@ -258,7 +272,7 @@ interface PowerScore {
 | `baseTotal` | Mga signal bawas ang bawas sa break dagdag ang modifier, 0 hanggang 100, bago ang anumang boost. |
 | `classicTotal?` | Ang sariling total ng Classic, kapag hinahalo ang mode rito. |
 | `blend?` | Kung paano narating ng hinaluang mode ang total nito. Tingnan ang [`BlendResult`](#blendresult). |
-| `boosts` | Bawat boost na binabayaran ng mode, sa 0 kapag hindi nagbabayad. Dagdag ang `favoriteBoost`, `postseasonBoost` at `gameBoost` kapag hiniling mo na. |
+| `boosts` | Bawat boost na binabayaran ng mode, sa 0 kapag hindi nagbabayad. Dagdag ang `favoriteBoost`, `rivalryBoost`, `postseasonBoost` at `gameBoost` kapag hiniling mo na. |
 | `reasons` | Hanggang tatlong pangungusap ng plain na katotohanan, bilang mga fragment na handa nang isalin: ano ang nangyayari ngayon, ano ang kakapangyari lang, ang score at ang oras, at ano ang nakataya. Tingnan ang [reason table ng README](https://github.com/hiteacheryouare/arenaswap/blob/mega/packages/powerscore/README.md#reasons) para sa bawat key. |
 | `reason` | Ang pareho sa English, bilang mga pangungusap. Display text ito, hindi API: puwedeng magbago ang pananalita sa pagitan ng mga bersyon. Huwag itong i-match. |
 

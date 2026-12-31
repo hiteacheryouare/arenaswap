@@ -106,6 +106,13 @@ describe('what is at stake', () => {
 		const lines = scoreGame(series, { history: pollsAwayThenHome([3, 0], [3, 0], [3, 2]) }).reasons.map(reason => reason.key);
 		expect(lines).toEqual(['tyingRun', 'cutDeficit', 'state']);
 	});
+
+	test('a close rivalry game names the rivalry, and an unnamed one says nothing more', () => {
+		const ironBowl = game('football', 'ncaaf', ['Alabama', 17], ['Auburn', 14], { period: 4, clockSeconds: 300 });
+		const rivalry = (name?: string) => scoreGame(ironBowl, {}, { rivalry: { id: 'ironBowl', ...(name ? { name } : {}) }, rivalryBoostPoints: 8 }).reason;
+		expect(rivalry('Iron Bowl')).toBe('Alabama up 3 with 5:00 left. Rivalry game: Iron Bowl');
+		expect(rivalry()).toBe('Alabama up 3 with 5:00 left');
+	});
 });
 
 const run = (scoredFor: number) => renderReasonEnglish({ key: 'run', params: { team: 'Heat', scoredFor, scoredAgainst: 0 } });

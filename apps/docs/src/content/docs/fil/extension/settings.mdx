@@ -1,5 +1,5 @@
 ---
-sourceHash: 'ee39d88499a2'
+sourceHash: 'd9ed0c81f292'
 title: Gabay sa mga setting ng ArenaSwap
 description: Kung ano ang binabago ng bawat setting ng ArenaSwap, naka-group gaya ng pag-group ng popup, kasama ang default ng bawat isa.
 section: extension
@@ -9,16 +9,17 @@ navLabel: Mga setting
 
 import Demo from '../../../../components/docs/demo.astro';
 
-I-tap ang gear sa top bar ng popup para buksan ang Mga Setting. Gamitin ang search box sa itaas para hanapin ang setting ayon sa pangalan o sa gusto mong mangyari. Naka-group ang mga setting sa Paglipat, Scoring, Mga Paboritong Team, Mga Liga, Display, Standby Stream, Multiview, at Mga Profile at Backup. Walang Multiview ang Firefox.
+I-tap ang gear sa top bar ng popup para buksan ang Mga Setting. Gamitin ang search box sa itaas para hanapin ang setting ayon sa pangalan o sa gusto mong mangyari. Naka-group ang mga setting sa Paglipat, Scoring, Mga Paboritong Team, Mga Liga, Display, Standby Stream, Multiview, at Mga Profile at Backup.
 
 ## Paglipat
 
 - **Sensitivity ng Paglipat** (**Balanse**): kung gaano ka-exciting dapat ang ibang laro bago ka ilipat ng ArenaSwap. Pitong antas, mula **Halos Tulog** hanggang **Ludicrous Speed**. Mas mataas, mas madalas lumipat.
 - **Cooldown ng Paglipat** (45 segundo): ang pinakamaikling paghihintay sa pagitan ng dalawang paglipat. Mula **Off** hanggang 3 minuto.
-- **Delay ng Paglipat** (Off): kung gaano katagal maghihintay ang ArenaSwap bago magpalit ng tab, para maabutan ng stream na nahuhuli. Mula **Off** hanggang 3 minuto.
+- **Delay ng Stream** (Off): kung gaano kahuli ang stream mo. Ganoon din katagal maghihintay ang mga paglipat, score, at notification para hindi ma-spoil ang nasa screen mo. Mula **Off** hanggang 3 minuto.
 - **Paglipat sa Break ng Laro** (Off): pinipigilan ang paglipat hanggang umabot sa break ang larong iiwan mo. Baka may ma-miss kang sandali sa larong lilipatan.
 - **Mga Abiso sa Paglipat** (On): abiso na may score at dahilan tuwing lumilipat ang ArenaSwap.
-- **Kapag natapos ang laro** (**Iwanan na lang ang tab**): ang mangyayari sa tab ng laro pagkatapos nitong matapos. Iniiwang bukas at ina-unmute ng **I-free mula sa ArenaSwap** ang tab. Isinasara ito ng **Isara ang tab**. Hindi gagalawin ang tab na tinitingnan mo hangga't hindi ka umaalis dito.
+- **Habang wala ka** (Off): kapag inilipat ka ng ArenaSwap pabalik sa larong pinapanood mo, ipinapakita nito ang mga na-score habang wala ka, sa mga detalye ng laro at sa abiso ng paglipat kung naka-on ang mga abiso.
+- **Kapag natapos ang laro** (**Iwanan na lang ang tab**): ang mangyayari sa tab ng laro pagkatapos nitong matapos. Iniiwang bukas at ina-unmute ng **I-free mula sa ArenaSwap** ang tab. Isinasara ito ng **Isara ang tab**. Hindi gagalawin ang tab na tinitingnan mo hangga't hindi ka umaalis dito. Ang tab na nasa isang TV channel ay [lumilipat muna sa susunod na laro ng channel na iyon](/arenaswap/docs/extension/watching-multiple-games/#follow-a-tv-channel), alinman ang piliin mo.
 - **Pekeng pahina** (blangkong tab): kung saan ka dadalhin ng boss button. Ime-mute rin nito ang bawat tab na pinamamahalaan ng ArenaSwap at ipo-pause ang awtomatikong paglipat. Tingnan ang [paano gamitin ang boss button](/arenaswap/docs/extension/boss-button/).
 - **Demo Mode** (Off): pinapalitan ang mga live na laro ng scripted na laro, para masubukan mo ang ArenaSwap nang hindi naghihintay ng totoong laro. Lumalabas ang **Magpanggap na** habang naka-on ito at holiday decoration lang ang binabago.
 
@@ -36,13 +37,16 @@ Mas marami pa tungkol dito sa [paano kontrolin kung kailan lumilipat ang ArenaSw
 - **Mga Scoring Rule** (standard na puntos): kung ilang fantasy point ang halaga ng bawat stat.
 - **Boost ng Paboritong Team** (12): puntos na idinadagdag sa mga larong may team na sinusundan mo.
 - **Boost sa Postseason** (8): puntos na idinadagdag sa mga playoff na laro. Mas marami sa mga huling round. Hindi umaandar sa Blowouts.
+- **Boost sa Rivalry** (8): ang pinakamataas na maidadagdag ng dikit na [rivalry na laro](/arenaswap/docs/extension/favorite-teams/#rivalry-games). Gawing 0 para patayin.
 
 Mas marami pa tungkol dito sa [paano baguhin ang hinahanap ng ArenaSwap sa isang laro](/arenaswap/docs/extension/scoring-modes/).
 
 ## Mga Paboritong Team
 
 - **Mga Team na Sinusundan Mo** (wala): nananatili sa itaas ng listahan ang mga sinusundan na team, at nakakakuha ng boost ng paboritong team ang mga laro nila.
-- **Mga Rival** (wala): sa Blowouts, napupunta sa itaas ang larong binubugbog ang isang rival, at bumababa ang larong nananalo ang rival. Walang epekto sa ibang mode.
+- **Mga Rival** (wala): sa Blowouts, napupunta sa itaas ang larong binubugbog ang isang rival, at bumababa ang larong nananalo ang rival. Ang rival na kalaban ng isa sa mga paborito mo ay rivalry na laro rin, sa bawat mode.
+- **Mga Rivalry na Laro** (sa tab na **Rival**): mga matchup na tumataas ang ranggo kapag dikit. I-uncheck ang wala kang pakialam, magdagdag ng sarili mo, o pumili ng panig.
+- **Mga City** (wala): i-follow ang isang city para maidagdag ang mga team nito sa mga paborito o rival mo. Awtomatikong idinadagdag ang mga team na sasali sa susunod.
 
 ## Mga Liga
 
@@ -59,7 +63,7 @@ Mas marami pa tungkol dito sa [paano baguhin ang hinahanap ng ArenaSwap sa isang
 - **Yunit ng Temperatura** (°F): **°F** o **°C** para sa panahon sa detail screen ng laro.
 - **Theme** (Dark): **Dark**, **Light**, o **Sundin ang sistema**.
 - **Panimulang animation** (On): matchup poster para sa bawat laro kapag binuksan mo ang ArenaSwap.
-- **Mga dekorasyon sa holiday** (On): snow, ilaw, at dahon sa tamang panahon ng taon, medyas sa mga laro tuwing Pasko, bunting sa mga home opener at postseason ng MLB, at fireworks sa bawat score tuwing Fourth of July. May sariling switch ang bawat isa.
+- **Mga dekorasyon sa holiday** (On): snow, ilaw, at dahon sa tamang panahon ng taon, medyas sa mga laro tuwing Pasko, bunting sa mga home opener at postseason ng MLB, fireworks sa bawat score tuwing Fourth of July, at mga itsurang **Bowl games** para sa Rose, Peach, Cotton, Fiesta, Orange, at Sugar bowl. May sariling switch ang bawat isa.
 - **I-group ang mga laro ayon sa liga** (Off sa mga bagong install): inilalagay ang mga laro sa ilalim ng header ng bawat liga sa halip na isang listahan. Nasa itaas pa rin ang mga paboritong team mo sa alinmang paraan.
 - **Ayos ng Display**: lumalabas kasama ang **I-group ang mga laro ayon sa liga**. I-drag ang mga liga, o gamitin ang mga arrow, para itakda kung aling liga ang una.
 
@@ -73,7 +77,7 @@ Mas marami pa sa [paano i-set up ang Standby Stream](/arenaswap/docs/extension/s
 
 ## Multiview
 
-Chrome at Edge lang. Tingnan ang [paano gamitin ang Multiview](/arenaswap/docs/extension/multiview/).
+Sa Firefox, nagbubukas ang paid TV bilang naka-tile na mga window, at kailangan mo ng Firefox 128 o mas bago. Tingnan ang [paano gamitin ang Multiview](/arenaswap/docs/extension/multiview/).
 
 - **I-enable ang Multiview** (Off): kapag dalawa o higit pa sa mga laro mo ang sabay na exciting, ipinapakita ang mga ito nang magkakasama sa isang tab. Ang pinaka-exciting na laro ang may pinakamalaking box at nag-iisang may tunog. Kapag in-on mo ito, hihingi ng pahintulot sa browser mo na basahin at baguhin ang lahat ng website. Kung tumanggi ka, mananatiling off ang Multiview.
 - **Kapana-panabik sa** (55): gaano ka-exciting ang laro para makasali. Kapag mas mababa, mas madalas magbukas ang Multiview. Kapag mas mataas, itinatabi ito para sa malalaking sandali.

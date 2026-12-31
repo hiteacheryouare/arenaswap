@@ -213,9 +213,23 @@ How to score. Every field is optional, and `scoreGame` takes the object as its t
 | `favoriteTeamCount?` | `number` | How many favorite teams are in the game. |
 | `favoriteBoostPoints?` | `number` | Points per favorite team. |
 | `postseasonBoostPoints?` | `number` | Points for a title-deciding game. Earlier rounds get a share. |
+| `rivalry?` | [`RivalryMatchup`](#rivalrymatchup) | Marks the game as a rivalry. |
+| `rivalryBoostPoints?` | `number` | Points for a rivalry game, paid in full within one score or in overtime and less as the margin grows. Without it there is no rivalry row. |
 | `gameBoost?` | `number` | A manual boost. The only thing allowed to push the total past 100. |
 | `sport?` | `Partial<SportTypeConfig>` | For sports the built-in tables don't match, or to tune them. |
 | `league?` | `Partial<LeagueConfig>` | For leagues the built-in table doesn't know. Set `regularPeriods` and `periodDurationSecs`. |
+
+### RivalryMatchup
+
+```ts
+interface RivalryMatchup {
+	id: string;
+	name?: string;
+	side?: 'home' | 'away';
+}
+```
+
+`id` and `name` come back in the `rivalry` reason fragment, and a `name` can also appear in `reason`. `side` is the team the viewer roots for. `scoreGame` doesn't count it as a favorite for you, so include it in `favoriteTeamCount` if you want that.
 
 ## PowerScore
 
@@ -257,7 +271,7 @@ interface PowerScore {
 | `baseTotal` | Signals less the break deduction plus the modifier, 0 to 100, before any boost. |
 | `classicTotal?` | Classic's own total, when the mode blends with it. |
 | `blend?` | How a blended mode reached its total. See [`BlendResult`](#blendresult). |
-| `boosts` | Every boost the mode pays, at 0 when it isn't paying. Plus `favoriteBoost`, `postseasonBoost`, and `gameBoost` once you've asked for them. |
+| `boosts` | Every boost the mode pays, at 0 when it isn't paying. Plus `favoriteBoost`, `rivalryBoost`, `postseasonBoost`, and `gameBoost` once you've asked for them. |
 | `reasons` | Up to three sentences of plain facts, as fragments ready to translate: what is happening right now, what just happened, the score and the time, and what is at stake. See the [README's reason table](https://github.com/hiteacheryouare/arenaswap/blob/mega/packages/powerscore/README.md#reasons) for every key. |
 | `reason` | The same in English, as sentences. Display text, not an API: it can change wording between versions. Don't match on it. |
 

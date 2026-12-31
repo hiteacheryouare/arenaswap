@@ -1,11 +1,8 @@
 {
 	"name": "@arenaswap/powerscore-tools",
-	"version": "3.0.1",
+	"version": "3.1.0",
 	"description": "PowerScore calibration harness: slate recorder, replay, distribution simulator and live validator",
 	"private": true,
-	"exports": {
-		"./recording": "./src/replay/recording.ts"
-	},
 	"scripts": {
 		"build": "rolldown -c",
 		"record": "rolldown -c && node dist/recordSlate.cjs",
@@ -25,7 +22,7 @@
 	"devDependencies": {
 		"@types/jest": "^30.0.0",
 		"jest": "^30.5.2",
-		"rolldown": "^1.5.1",
+		"rolldown": "^1.6.0",
 		"typescript": "^7.1.2"
 	}
 }

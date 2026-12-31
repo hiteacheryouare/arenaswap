@@ -1,5 +1,5 @@
 ---
-sourceHash: 'ee39d88499a2'
+sourceHash: 'd9ed0c81f292'
 title: Referência das definições do ArenaSwap
 description: O que muda cada definição do ArenaSwap, agrupadas como o popup as agrupa, com o valor predefinido de cada uma.
 section: extension
@@ -9,16 +9,17 @@ navLabel: Definições
 
 import Demo from '../../../../components/docs/demo.astro';
 
-Toca na roda dentada na barra superior do popup para abrir as Definições. Usa a caixa de pesquisa no topo para encontrar uma definição pelo nome ou pelo que queres que ela faça. As definições estão agrupadas em Mudanças, Pontuação, Equipas favoritas, Ligas, Apresentação, Standby Stream, Multiview e Perfis e backup. O Firefox não tem Multiview.
+Toca na roda dentada na barra superior do popup para abrir as Definições. Usa a caixa de pesquisa no topo para encontrar uma definição pelo nome ou pelo que queres que ela faça. As definições estão agrupadas em Mudanças, Pontuação, Equipas favoritas, Ligas, Apresentação, Standby Stream, Multiview e Perfis e backup.
 
 ## Mudanças
 
 - **Sensibilidade de mudança** (**Equilibrado**): quanto mais emocionante outro jogo tem de ser para o ArenaSwap te mudar. Sete níveis, de **Quase inativo** a **Ludicrous Speed**. Mais alto significa mais mudanças.
 - **Tempo de espera entre mudanças** (45 segundos): a espera mínima entre duas mudanças. De **Desativado** a 3 minutos.
-- **Atraso de mudança** (Desativado): quanto tempo o ArenaSwap espera antes de trocar de separador, para uma transmissão atrasada se pôr em dia. De **Desativado** a 3 minutos.
+- **Atraso da transmissão** (Desativado): o atraso da tua transmissão. As mudanças, os resultados e as notificações esperam esse tempo para não estragarem o que ainda não apareceu no teu ecrã. De **Desativado** a 3 minutos.
 - **Mudança nas pausas** (Desativado): retém uma mudança até o jogo que estás a deixar chegar a uma pausa. Podes perder um momento do jogo para onde ele muda.
 - **Notificações de mudança** (Ativado): uma notificação com o resultado e o motivo sempre que o ArenaSwap muda.
-- **Quando um jogo termina** (**Deixar o separador como está**): o que acontece ao separador de um jogo quando ele acaba. **Libertar o separador do ArenaSwap** deixa o separador aberto e volta a ativar o som. **Fechar o separador** fecha-o. O separador que estás a ver nunca é tocado até saíres dele.
+- **Enquanto estiveste fora** (Desativado): quando o ArenaSwap te leva de volta a um jogo que estavas a ver, mostra o que se marcou enquanto estiveste fora, nos detalhes do jogo e na notificação de mudança, se as notificações estiverem ativadas.
+- **Quando um jogo termina** (**Deixar o separador como está**): o que acontece ao separador de um jogo quando ele acaba. **Libertar o separador do ArenaSwap** deixa o separador aberto e volta a ativar o som. **Fechar o separador** fecha-o. O separador que estás a ver nunca é tocado até saíres dele. Um separador num canal de TV [passa primeiro para o jogo seguinte do canal](/arenaswap/docs/extension/watching-multiple-games/#follow-a-tv-channel), seja qual for a tua escolha.
 - **Página de disfarce** (um separador em branco): para onde te leva o botão do chefe. Também silencia todos os separadores que o ArenaSwap gere e pausa a mudança automática. Vê [como usar o botão do chefe](/arenaswap/docs/extension/boss-button/).
 - **Modo de demonstração** (Desativado): troca os jogos em direto por jogos inventados, para experimentares o ArenaSwap sem esperar por um jogo a sério. **Fingir que é** aparece enquanto está ativo e muda só a decoração de época.
 
@@ -36,13 +37,16 @@ Mais sobre isto em [como controlar quando o ArenaSwap muda de separador](/arenas
 - **Regras de pontuação** (pontos padrão): quantos pontos de fantasy vale cada estatística.
 - **Impulso de equipa favorita** (12): pontos somados a jogos com uma equipa que segues.
 - **Impulso de pós-temporada** (8): pontos somados a jogos de playoffs. As rondas finais dão mais. Não se aplica em Goleadas.
+- **Impulso de rivalidade** (8): o máximo que um [jogo de rivalidade](/arenaswap/docs/extension/favorite-teams/#rivalry-games) renhido pode somar. Põe em 0 para o desligar.
 
 Mais sobre isto em [como mudar o que o ArenaSwap procura num jogo](/arenaswap/docs/extension/scoring-modes/).
 
 ## Equipas favoritas
 
 - **Equipas que segues** (nenhuma): as equipas seguidas ficam no topo da lista e os jogos delas recebem o impulso de equipa favorita.
-- **Rivais** (nenhum): em Goleadas, um jogo em que um rival leva uma goleada sobe para o topo, e um jogo que um rival está a ganhar desce. Sem efeito nos outros modos.
+- **Rivais** (nenhum): em Goleadas, um jogo em que um rival leva uma goleada sobe para o topo, e um jogo que um rival está a ganhar desce. Um rival a jogar contra um dos teus favoritos também é um jogo de rivalidade, em todos os modos.
+- **Jogos de rivalidade** (no separador **Rivais**): confrontos que sobem na lista quando estão renhidos. Desmarca os que não te interessam, acrescenta os teus ou escolhe um lado.
+- **Cidades** (nenhuma): segue uma cidade para acrescentares as equipas dela aos favoritos ou aos rivais. As equipas que chegarem depois são acrescentadas por ti.
 
 ## Ligas
 
@@ -59,7 +63,7 @@ Mais sobre isto em [como mudar o que o ArenaSwap procura num jogo](/arenaswap/do
 - **Unidade de temperatura** (°F): **°F** ou **°C** para o tempo no ecrã de detalhes de um jogo.
 - **Tema** (Escuro): **Escuro**, **Claro** ou **Seguir o sistema**.
 - **Animação de abertura** (Ativado): um cartaz do confronto de cada jogo quando abres o ArenaSwap.
-- **Decoração de época** (Ativado): neve, luzes e folhas nas alturas certas do ano, meias nos jogos de Natal, bandeirolas nas estreias em casa e na pós-época da MLB, e fogo de artifício a cada ponto no 4 de Julho. Cada uma tem o seu interruptor.
+- **Decoração de época** (Ativado): neve, luzes e folhas nas alturas certas do ano, meias nos jogos de Natal, bandeirolas nas estreias em casa e na pós-época da MLB, fogo de artifício a cada ponto no 4 de Julho e visuais de **Jogos de bowl** para o Rose, Peach, Cotton, Fiesta, Orange e Sugar Bowl. Cada uma tem o seu interruptor.
 - **Agrupar jogos por liga** (Desativado em novas instalações): põe os jogos sob um cabeçalho por liga em vez de uma só lista. As tuas equipas favoritas ficam no topo de qualquer forma.
 - **Ordem de apresentação**: aparece com **Agrupar jogos por liga**. Arrasta as ligas, ou usa as setas, para definir qual vem primeiro.
 
@@ -73,7 +77,7 @@ Mais em [como configurar o Standby Stream](/arenaswap/docs/extension/standby-str
 
 ## Multiview
 
-Só no Chrome e no Edge. Vê [como usar o Multiview](/arenaswap/docs/extension/multiview/).
+No Firefox, a TV paga abre em janelas em mosaico, e precisas do Firefox 128 ou posterior. Vê [como usar o Multiview](/arenaswap/docs/extension/multiview/).
 
 - **Ativar Multiview** (Desativado): quando dois ou mais dos teus jogos estão emocionantes ao mesmo tempo, mostra-os juntos num só separador. O jogo mais emocionante fica com a caixa maior e o único som. Ao ativá-lo, o navegador pede permissão para ler e alterar todos os Websites. Se disseres que não, o Multiview fica desativado.
 - **Emocionante a partir de** (55): quão emocionante um jogo tem de ser para entrar. Mais baixo abre o Multiview com mais frequência. Mais alto guarda-o para os grandes momentos.

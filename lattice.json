@@ -56,20 +56,6 @@
 				"*.md"
 			]
 		},
-		"build:film": {
-			"dependsOn": [
-				"^build"
-			],
-			"ignore": [
-				"tests/**/*.test.ts",
-				"tests/**/*.spec.ts",
-				"cypress/**",
-				"cypress.config.ts",
-				"jest.config.cjs",
-				"jestSetup.ts",
-				"*.md"
-			]
-		},
 		"build:firefox": {
 			"dependsOn": [
 				"^build"
@@ -197,10 +183,6 @@
 					"run": "turbo run build:e2e --only",
 					"cache": false
 				},
-				"build:film": {
-					"run": "turbo run build:film --only",
-					"cache": false
-				},
 				"zip": {
 					"run": "npm run zip"
 				},
@@ -225,8 +207,10 @@
 					"run": "node -e 0",
 					"dependsOn": [
 						"test:specGroups",
+						"test:component:bracket",
 						"test:component:detail",
 						"test:component:gameList",
+						"test:component:gameListContainment",
 						"test:component:guide",
 						"test:component:multiview",
 						"test:component:onboarding",
@@ -240,6 +224,13 @@
 					],
 					"cache": false
 				},
+				"test:component:bracket": {
+					"run": "turbo run test:component:bracket --only",
+					"cache": false,
+					"dependsOn": [
+						"^build"
+					]
+				},
 				"test:component:detail": {
 					"run": "turbo run test:component:detail --only",
 					"cache": false,
@@ -249,6 +240,13 @@
 				},
 				"test:component:gameList": {
 					"run": "turbo run test:component:gameList --only",
+					"cache": false,
+					"dependsOn": [
+						"^build"
+					]
+				},
+				"test:component:gameListContainment": {
+					"run": "turbo run test:component:gameListContainment --only",
 					"cache": false,
 					"dependsOn": [
 						"^build"
@@ -364,29 +362,6 @@
 				},
 				"dev": {
 					"run": "npm run dev"
-				}
-			}
-		},
-		"@arenaswap/film": {
-			"dependsOn": [
-				"@arenaswap/extension"
-			],
-			"tasks": {
-				"build:film": {
-					"run": "turbo run build:film --only",
-					"cache": false,
-					"dependsOn": [
-						"^build",
-						"^build:film"
-					]
-				},
-				"typecheck": {
-					"run": "turbo run typecheck --only",
-					"cache": false
-				},
-				"lint": {
-					"run": "turbo run lint --only",
-					"cache": false
 				}
 			}
 		},

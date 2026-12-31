@@ -13,6 +13,8 @@ const empty = {
 	leagueLastGoodAt: {},
 	stuckSince: {},
 	heldSwitch: null,
+	missingTabs: [],
+	catchUp: null,
 };
 
 describe('BackgroundStateSchema', () => {
@@ -31,6 +33,7 @@ describe('BackgroundStateSchema', () => {
 			standbyStreamTabId: '4',
 			slateShedLeagues: ['nba', 3, 'nfl'],
 			heldSwitch: { gameId: 'g1', sport: 'soccer' },
+			catchUp: { gameId: 'g1', from: { home: 1, away: 0 }, to: { home: 2, away: 0 }, plays: [{ teamId: 'a', kind: 'dunk' }], more: 0 },
 		})).toEqual({ ...empty, slateShedLeagues: ['nba', 'nfl'] });
 	});
 
@@ -38,6 +41,20 @@ describe('BackgroundStateSchema', () => {
 		expect(BackgroundStateSchema.parse({ stuckSince: { g1: 1_000, g2: 'soon', g3: null } }).stuckSince).toEqual({ g1: 1_000 });
 		expect(BackgroundStateSchema.parse({ stuckSince: ['g1'] }).stuckSince).toEqual({});
 		expect(BackgroundStateSchema.parse({ heldSwitch: { gameId: 'g1', sport: 'hockey', holdUntil: 5 } }).heldSwitch).toEqual({ gameId: 'g1', sport: 'hockey' });
+	});
+
+	it('keeps only tabs it could reopen in the offer of tabs that did not come back', () => {
+		expect(BackgroundStateSchema.parse({ missingTabs: [
+			{ url: 'https://standby.example/' },
+			{ url: 'https://stream.example/a', gameId: 'g1', channelPicks: ['g2', 3] },
+			{ url: '', gameId: 'g3' },
+			{ gameId: 'g4' },
+			'https://stray.example/',
+		] }).missingTabs).toEqual([
+			{ url: 'https://standby.example/' },
+			{ url: 'https://stream.example/a', gameId: 'g1', channelPicks: ['g2'] },
+		]);
+		expect(BackgroundStateSchema.parse({ missingTabs: 'nope' }).missingTabs).toEqual([]);
 	});
 
 	it('keeps the values it is given and drops undeclared keys', () => {

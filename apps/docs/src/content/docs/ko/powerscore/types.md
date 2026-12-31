@@ -1,5 +1,5 @@
 ---
-sourceHash: 'd57399994418'
+sourceHash: 'c1b4e5e3741a'
 title: PowerScore TypeScript 타입
 description: Game, ScoringContext, ScoreOptions, PowerScore, 그리고 모드와 설정 타입의 모든 필드, 어떤 것이 선택 사항인지, 선택 필드가 없을 때 어떻게 되는지.
 section: powerscore
@@ -214,9 +214,23 @@ interface FantasyPlayerState {
 | `favoriteTeamCount?` | `number` | 경기에 응원팀이 몇 개 있는지예요. |
 | `favoriteBoostPoints?` | `number` | 응원팀 하나당 점수예요. |
 | `postseasonBoostPoints?` | `number` | 우승을 가리는 경기의 점수예요. 앞선 라운드는 비율만큼 받아요. |
+| `rivalry?` | [`RivalryMatchup`](#rivalrymatchup) | 경기를 라이벌전으로 표시해요. |
+| `rivalryBoostPoints?` | `number` | 라이벌전 경기의 점수예요. 1스코어 이내거나 연장이면 전부 주고, 점수 차가 벌어질수록 줄어요. 없으면 라이벌전 행이 생기지 않아요. |
 | `gameBoost?` | `number` | 수동 부스트예요. 합계를 100 너머로 밀 수 있는 유일한 값이에요. |
 | `sport?` | `Partial<SportTypeConfig>` | 내장 표와 맞지 않는 종목이거나, 표를 조정하고 싶을 때 써요. |
 | `league?` | `Partial<LeagueConfig>` | 내장 표가 모르는 리그에 써요. `regularPeriods`와 `periodDurationSecs`를 설정하세요. |
+
+### RivalryMatchup
+
+```ts
+interface RivalryMatchup {
+	id: string;
+	name?: string;
+	side?: 'home' | 'away';
+}
+```
+
+`id`와 `name`은 `rivalry` 이유 조각으로 돌아오고, `name`은 `reason`에도 나올 수 있어요. `side`는 시청자가 응원하는 팀이에요. `scoreGame`이 알아서 응원팀으로 세지는 않으니, 그렇게 하려면 `favoriteTeamCount`에 포함하세요.
 
 ## PowerScore
 
@@ -258,7 +272,7 @@ interface PowerScore {
 | `baseTotal` | 시그널에서 광고 시간 감점을 빼고 보정을 더한 값이에요. 0에서 100이고, 부스트 전이에요. |
 | `classicTotal?` | 모드가 클래식과 섞일 때 클래식 자체의 합계예요. |
 | `blend?` | 섞인 모드가 합계에 이른 과정이에요. [`BlendResult`](#blendresult)를 보세요. |
-| `boosts` | 모드가 지급하는 모든 부스트이고, 점수를 주지 않으면 0이에요. 요청했다면 `favoriteBoost`, `postseasonBoost`, `gameBoost`도 들어 있어요. |
+| `boosts` | 모드가 지급하는 모든 부스트이고, 점수를 주지 않으면 0이에요. 요청했다면 `favoriteBoost`, `rivalryBoost`, `postseasonBoost`, `gameBoost`도 들어 있어요. |
 | `reasons` | 번역할 수 있는 조각 형태의 사실 문장이 최대 세 개예요. 지금 벌어지는 일, 방금 벌어진 일, 점수와 시간, 걸려 있는 것이에요. 모든 키는 [README의 이유 표](https://github.com/hiteacheryouare/arenaswap/blob/mega/packages/powerscore/README.md#reasons)를 보세요. |
 | `reason` | 같은 내용을 영어 문장으로 만든 거예요. API가 아니라 표시용 텍스트라서 버전 사이에 표현이 바뀔 수 있어요. 이 문자열로 매칭하지 마세요. |
 

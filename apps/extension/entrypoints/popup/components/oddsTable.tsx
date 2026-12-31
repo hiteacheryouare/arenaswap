@@ -3,12 +3,16 @@ import type { Game, GameOdds, GameOddsQuote } from '@arenaswap/core/types';
 import { isHomeFirst } from '@arenaswap/core/constants';
 import { OddsProvider, teamsInOrder } from '@arenaswap/ui/src/components/gameCardShared';
 import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
+import OnColorCrest from '@arenaswap/ui/src/components/onColorCrest';
+import TeamIdentity from './teamIdentity';
 
 interface oddsTableProps {
 	game: Game;
 	odds: GameOdds;
 	dark: boolean;
 }
+
+const darkTableSurface = '#0d1117';
 
 const formatLine = (line: string, locale: string | undefined, signed: boolean): string => {
 	const value = Number(line);
@@ -62,7 +66,12 @@ const OddsTable = ({ game, odds, dark }: oddsTableProps) => {
 						const spreadLine = side?.spread?.line;
 						return (
 							<tr key={key}>
-								<th scope='row' className='game-odds-team'>{team.abbreviation}</th>
+								<th scope='row' className='game-odds-team'>
+									<TeamIdentity
+										abbreviation={team.abbreviation}
+										crest={<OnColorCrest team={team} surface={dark ? darkTableSurface : undefined} className='gd-team-id-crest' fallback='blank' loading='lazy' />}
+									/>
+								</th>
 								<QuoteCell line={spreadLine && formatLine(spreadLine, locale, true)} price={side?.spread?.price} />
 								<QuoteCell line={totalText} price={total?.price} />
 								<QuoteCell price={side?.moneyline} />

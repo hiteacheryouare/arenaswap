@@ -16,11 +16,6 @@
 		"build:e2e": {
 			"outputs": [".output/e2e/**"]
 		},
-		// The popup and guide the films put on camera (apps/film). Its own directory for the same
-		// reason as the e2e build: nothing else rebuilds it while a render is reading it.
-		"build:film": {
-			"outputs": [".output/film/**"]
-		},
 		// The root config pairs each zip with the build for its own target (`zip` -> `build`,
 		// `zip:firefox` -> `build:firefox`, `zip:edge` -> `build:edge`), so zipping Firefox never
 		// builds Chrome for nothing. These entries only declare which artifact each one produces.
@@ -43,17 +38,22 @@
 		// package's own build, not just its dependencies'. It depends on the e2e build specifically:
 		// `zip` rebuilds .output/chrome-mv3 underneath a running server.
 		"test:unit": {
-			"inputs": ["$TURBO_DEFAULT$", "!cypress/**", "!cypress.config.ts", "!tests/specGroups/**", "!marketing/**", "!*.md", "$TURBO_ROOT$/apps/docs/src/i18n/strings/**"]
+			"inputs": ["$TURBO_DEFAULT$", "!cypress/component/**", "!cypress/e2e/**", "!cypress/stubs/**", "!cypress.config.ts", "!tests/specGroups/**", "!marketing/**", "!*.md", "$TURBO_ROOT$/apps/docs/src/i18n/strings/**"]
+		},
+		"typecheck": {
+			"inputs": ["$TURBO_DEFAULT$", "!marketing/**"]
 		},
 		"test:specGroups": {
 			"dependsOn": ["^build"],
-			"inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.github/workflows/ci.yml"]
+			"inputs": ["$TURBO_DEFAULT$", "!marketing/**", "$TURBO_ROOT$/.github/workflows/ci.yml", "$TURBO_ROOT$/turbo.json"]
 		},
 		"test:component": {
 			"dependsOn": [
 				"test:specGroups",
+				"test:component:bracket",
 				"test:component:detail",
 				"test:component:gameList",
+				"test:component:gameListContainment",
 				"test:component:guide",
 				"test:component:multiview",
 				"test:component:onboarding",
@@ -66,6 +66,10 @@
 				"test:component:ui"
 			]
 		},
+		"test:component:bracket": {
+			"dependsOn": ["^build"],
+			"inputs": ["package.json", "tsconfig.json", "cypress.config.ts", "cypress/componentResolve.ts", "cypress/staticServer.ts", "cypress/support/component.ts", "cypress/support/component-index.html", "cypress/support/commands.ts", "cypress/support/safetyNet/**", "cypress/stubs/**", "cypress/fixtures/**", "tests/stubs/**", "assets/**", "public/**", "cypress/component/bracket/**", "entrypoints/popup/**", "utils/**", "locales/**"]
+		},
 		"test:component:detail": {
 			"dependsOn": ["^build"],
 			"inputs": ["package.json", "tsconfig.json", "cypress.config.ts", "cypress/componentResolve.ts", "cypress/staticServer.ts", "cypress/support/component.ts", "cypress/support/component-index.html", "cypress/support/commands.ts", "cypress/support/fixtures.ts", "cypress/support/cannedGames.ts", "cypress/support/contrast.ts", "cypress/support/safetyNet/**", "cypress/stubs/**", "tests/stubs/**", "assets/**", "public/**", "cypress/component/detail/**", "entrypoints/popup/**", "utils/**", "locales/**"]
@@ -74,13 +78,17 @@
 			"dependsOn": ["^build"],
 			"inputs": ["package.json", "tsconfig.json", "cypress.config.ts", "cypress/componentResolve.ts", "cypress/staticServer.ts", "cypress/support/component.ts", "cypress/support/component-index.html", "cypress/support/commands.ts", "cypress/support/fixtures.ts", "cypress/support/safetyNet/**", "cypress/stubs/**", "tests/stubs/**", "assets/**", "public/**", "cypress/component/gameList/**", "entrypoints/popup/**", "utils/**", "locales/**", "cypress/support/contrast.ts"]
 		},
+		"test:component:gameListContainment": {
+			"dependsOn": ["^build"],
+			"inputs": ["package.json", "tsconfig.json", "cypress.config.ts", "cypress/componentResolve.ts", "cypress/staticServer.ts", "cypress/support/component.ts", "cypress/support/component-index.html", "cypress/support/commands.ts", "cypress/support/fixtures.ts", "cypress/support/safetyNet/**", "cypress/stubs/**", "tests/stubs/**", "assets/**", "public/**", "cypress/component/gameListContainment/**", "entrypoints/popup/**", "utils/**", "locales/**", "cypress/support/contrast.ts"]
+		},
 		"test:component:guide": {
 			"dependsOn": ["^build"],
 			"inputs": ["package.json", "tsconfig.json", "cypress.config.ts", "cypress/componentResolve.ts", "cypress/staticServer.ts", "cypress/support/component.ts", "cypress/support/component-index.html", "cypress/support/commands.ts", "cypress/support/fixtures.ts", "cypress/support/safetyNet/**", "cypress/stubs/**", "tests/stubs/**", "assets/**", "public/**", "cypress/component/guide/**", "entrypoints/guide/**", "entrypoints/popup/**", "utils/**", "locales/**"]
 		},
 		"test:component:multiview": {
 			"dependsOn": ["^build"],
-			"inputs": ["package.json", "tsconfig.json", "cypress.config.ts", "cypress/componentResolve.ts", "cypress/staticServer.ts", "cypress/support/component.ts", "cypress/support/component-index.html", "cypress/support/commands.ts", "cypress/support/fixtures.ts", "cypress/support/safetyNet/**", "cypress/stubs/**", "tests/stubs/**", "assets/**", "public/**", "cypress/component/multiview/**", "entrypoints/multiview/**", "entrypoints/popup/components/prefetchIntent.ts", "locales/en.json", "locales/**"]
+			"inputs": ["package.json", "tsconfig.json", "cypress.config.ts", "cypress/componentResolve.ts", "cypress/staticServer.ts", "cypress/support/component.ts", "cypress/support/component-index.html", "cypress/support/commands.ts", "cypress/support/fixtures.ts", "cypress/support/safetyNet/**", "cypress/stubs/**", "tests/stubs/**", "assets/**", "public/**", "cypress/component/multiview/**", "entrypoints/multiview/**", "utils/multiviewRelayProtocol.ts", "entrypoints/popup/components/prefetchIntent.ts", "locales/en.json", "locales/**"]
 		},
 		"test:component:onboarding": {
 			"dependsOn": ["^build"],

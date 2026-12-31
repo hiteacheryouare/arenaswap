@@ -27,7 +27,7 @@
 	},
 	"overrides": [
 		{
-			"files": ["apps/film/**", "packages/powerscore-tools/**"],
+			"files": ["packages/powerscore-tools/**"],
 			"rules": { "no-console": "off" }
 		},
 		{

@@ -63,8 +63,13 @@ const pickTip = (context: proTipContext): string | null => {
 	return pool[Math.floor(Math.random() * pool.length)] ?? null;
 };
 
-const proTip = ({ context = 'general', chance = 0.05 }: proTipProps) => {
-	const [tip] = useState<string | null>(() => (Math.random() < chance ? pickTip(context) : null));
+const defaultChance = 0.05;
+
+export const useProTipRoll = (chance = defaultChance): boolean => useState(() => Math.random() < chance)[0];
+
+const proTip = ({ context = 'general', chance = defaultChance }: proTipProps) => {
+	const rolled = useProTipRoll(chance);
+	const [tip] = useState<string | null>(() => (rolled ? pickTip(context) : null));
 	if (!tip) return null;
 	return (
 		<div className='alert popup-notice theme-secondary gap-3' role='note'>

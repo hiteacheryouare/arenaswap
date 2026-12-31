@@ -1,5 +1,5 @@
 ---
-sourceHash: 'ee39d88499a2'
+sourceHash: 'd9ed0c81f292'
 title: Referencia de ajustes de ArenaSwap
 description: Qué cambia cada ajuste de ArenaSwap, agrupados como los agrupa la ventana emergente, con el valor predeterminado de cada uno.
 section: extension
@@ -9,16 +9,17 @@ navLabel: Ajustes
 
 import Demo from '../../../../components/docs/demo.astro';
 
-Toca el engrane en la barra superior de la ventana emergente para abrir Ajustes. Usa el cuadro de búsqueda de arriba para encontrar un ajuste por nombre o por lo que quieres que haga. Los ajustes se agrupan en Cambios, Puntuación, Equipos favoritos, Ligas, Visualización, Standby Stream, Multiview y Perfiles y copia. Firefox no tiene Multiview.
+Toca el engrane en la barra superior de la ventana emergente para abrir Ajustes. Usa el cuadro de búsqueda de arriba para encontrar un ajuste por nombre o por lo que quieres que haga. Los ajustes se agrupan en Cambios, Puntuación, Equipos favoritos, Ligas, Visualización, Standby Stream, Multiview y Perfiles y copia.
 
 ## Cambios
 
 - **Sensibilidad de cambio** (**Equilibrado**): cuánto más emocionante tiene que ser otro partido para que ArenaSwap te cambie. Siete niveles, de **Apenas activo** a **Ludicrous Speed**. Más alto significa más cambios.
 - **Tiempo de espera entre cambios** (45 segundos): la espera mínima entre dos cambios. De **Desactivado** a 3 minutos.
-- **Retardo de cambio** (Desactivado): cuánto espera ArenaSwap antes de cambiar de pestaña, para que una transmisión que va atrasada se ponga al corriente. De **Desactivado** a 3 minutos.
+- **Retraso de transmisión** (Desactivado): cuánto se atrasa tu transmisión. Los cambios, marcadores y notificaciones esperan ese tiempo para no arruinarte lo que aún no ves en pantalla. De **Desactivado** a 3 minutos.
 - **Cambio en pausas del juego** (Desactivado): retiene un cambio hasta que el partido que dejas llegue a una pausa en el juego. Puede que te pierdas un momento del partido al que cambia.
 - **Notificaciones de cambio** (Activado): una notificación con el marcador y el motivo cada vez que ArenaSwap cambia.
-- **Cuando un partido finaliza** (**Dejar la pestaña como está**): qué pasa con la pestaña de un partido cuando termina. **Liberarla de ArenaSwap** deja la pestaña abierta y le quita el silencio. **Cerrar la pestaña** la cierra. La pestaña que estás viendo no se toca hasta que te cambies a otra.
+- **Mientras no estabas** (Desactivado): cuando ArenaSwap te regresa a un partido que estabas viendo, muestra lo que se anotó mientras no estabas, en los detalles del partido y en la notificación de cambio si las notificaciones están activadas.
+- **Cuando un partido finaliza** (**Dejar la pestaña como está**): qué pasa con la pestaña de un partido cuando termina. **Liberarla de ArenaSwap** deja la pestaña abierta y le quita el silencio. **Cerrar la pestaña** la cierra. La pestaña que estás viendo no se toca hasta que te cambies a otra. Una pestaña en un canal de TV [pasa primero al siguiente partido de ese canal](/arenaswap/docs/extension/watching-multiple-games/#follow-a-tv-channel), elijas lo que elijas.
 - **Página de tapadera** (una pestaña en blanco): a dónde te lleva el botón del jefe. También silencia todas las pestañas que administra ArenaSwap y pausa el cambio automático. Consulta [cómo usar el botón del jefe](/arenaswap/docs/extension/boss-button/).
 - **Modo demostración** (Desactivado): cambia los partidos en vivo por partidos guionados, para que pruebes ArenaSwap sin esperar a un partido real. **Simular que es** aparece mientras está activado y solo cambia la decoración de temporada.
 
@@ -36,13 +37,16 @@ Más sobre esto en [cómo controlar cuándo ArenaSwap cambia de pestaña](/arena
 - **Reglas de puntuación** (puntos estándar): cuántos puntos de fantasy vale cada estadística.
 - **Impulso de equipo favorito** (12): puntos que se suman a los partidos con un equipo que sigues.
 - **Impulso de postemporada** (8): puntos que se suman a los partidos de playoffs. Las rondas finales reciben más. No aplica en Palizas.
+- **Impulso de rivalidad** (8): lo máximo que puede sumar un [partido de rivalidad](/arenaswap/docs/extension/favorite-teams/#rivalry-games) cerrado. Ponlo en 0 para desactivarlo.
 
 Más sobre esto en [cómo cambiar lo que ArenaSwap busca en un partido](/arenaswap/docs/extension/scoring-modes/).
 
 ## Equipos favoritos
 
 - **Equipos que sigues** (ninguno): los equipos que sigues se quedan al principio de la lista y sus partidos reciben el impulso de equipo favorito.
-- **Rivales** (ninguno): en Palizas, un partido donde un rival se lleva una paliza sube al principio de la lista, y uno que un rival va ganando baja. Sin efecto en otros modos.
+- **Rivales** (ninguno): en Palizas, un partido donde un rival se lleva una paliza sube al principio de la lista, y uno que un rival va ganando baja. Un rival jugando contra uno de tus favoritos también es un partido de rivalidad, en todos los modos.
+- **Partidos de rivalidad** (en la pestaña **Rivales**): duelos que suben en la lista cuando están cerrados. Desmarca los que no te importen, agrega los tuyos o elige un bando.
+- **Ciudades** (ninguna): sigue una ciudad para agregar sus equipos a tus favoritos o rivales. Los equipos que se sumen después se agregan solos.
 
 ## Ligas
 
@@ -59,7 +63,7 @@ Más sobre esto en [cómo cambiar lo que ArenaSwap busca en un partido](/arenasw
 - **Unidad de temperatura** (°F): **°F** o **°C** para el clima en la pantalla de detalles de un partido.
 - **Tema** (Oscuro): **Oscuro**, **Claro** o **Predeterminado del sistema**.
 - **Animación de apertura** (Activado): un póster del enfrentamiento de cada partido cuando abres ArenaSwap.
-- **Decoración de temporada** (Activado): nieve, luces y hojas en las épocas del año que corresponden, medias en los partidos de Navidad, banderines en los primeros juegos en casa de la MLB y en la postemporada, y fuegos artificiales con cada anotación el 4 de julio. Cada una tiene su propio interruptor.
+- **Decoración de temporada** (Activado): nieve, luces y hojas en las épocas del año que corresponden, medias en los partidos de Navidad, banderines en los primeros juegos en casa de la MLB y en la postemporada, fuegos artificiales con cada anotación el 4 de julio y diseños de **Tazones** para los tazones Rose, Peach, Cotton, Fiesta, Orange y Sugar. Cada una tiene su propio interruptor.
 - **Agrupar partidos por liga** (Desactivado en instalaciones nuevas): pone los partidos bajo un encabezado por liga en lugar de una sola lista. Tus equipos favoritos se quedan arriba de cualquier forma.
 - **Orden de visualización**: aparece con **Agrupar partidos por liga**. Arrastra las ligas, o usa las flechas, para definir cuál va primero.
 
@@ -73,7 +77,7 @@ Más en [cómo configurar Standby Stream](/arenaswap/docs/extension/standby-stre
 
 ## Multiview
 
-Solo en Chrome y Edge. Consulta [cómo usar Multiview](/arenaswap/docs/extension/multiview/).
+En Firefox, la TV de paga se abre en ventanas en mosaico, y necesitas Firefox 128 o posterior. Consulta [cómo usar Multiview](/arenaswap/docs/extension/multiview/).
 
 - **Activar Multiview** (Desactivado): cuando dos o más de tus partidos son emocionantes a la vez, los muestra juntos en una pestaña. El partido más emocionante recibe el cuadro más grande y el único sonido. Al activarlo, tu navegador pide permiso para leer y cambiar todos los sitios web. Si dices que no, Multiview se queda apagado.
 - **Emocionante desde** (55): qué tan emocionante tiene que ser un partido para unirse. Más bajo abre Multiview más seguido. Más alto lo guarda para los momentos grandes.

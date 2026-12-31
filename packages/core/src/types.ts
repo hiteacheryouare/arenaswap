@@ -121,6 +121,52 @@ export interface GoalEvent {
 	penalty?: boolean;
 }
 
+export type ScoringPlayKind = 'goal' | 'touchdown' | 'pickSix' | 'fieldGoal' | 'safety' | 'conversion' | 'runs' | 'homeRun' | 'basket';
+
+export interface ScoringPlay {
+	teamId: string;
+	homeScore: number;
+	awayScore: number;
+	kind: ScoringPlayKind;
+	period?: number;
+	clock?: string;
+	topOfInning?: boolean;
+	minute?: number;
+	addedMinutes?: number;
+	scorer?: string;
+	ownGoal?: boolean;
+	penalty?: boolean;
+}
+
+export interface Scoreline {
+	home: number;
+	away: number;
+}
+
+export interface LeftGame extends Scoreline {
+	leftAt: number;
+}
+
+export interface CatchUpPlay extends ScoringPlay {
+	points: number;
+	swing?: boolean;
+}
+
+export interface ScoringRun {
+	teamId: string;
+	points: number;
+}
+
+export interface CatchUp {
+	gameId: string;
+	from: Scoreline;
+	to: Scoreline;
+	plays: CatchUpPlay[];
+	more: number;
+	leadChanges?: number;
+	run?: ScoringRun;
+}
+
 export interface BroadcastLogo {
 	logo?: string;
 	darkLogo?: string;
@@ -182,6 +228,7 @@ export interface Game {
 	status: 'pre' | 'in' | 'post';
 	startTime?: string;
 	broadcasts?: string[];
+	tvNetworks?: string[];
 	odds?: GameOdds;
 	intermission?: boolean;
 	topOfInning?: boolean;
@@ -237,6 +284,15 @@ export type FinishedTabAction = 'keep' | 'free' | 'close';
 export type ThemePreference = 'dark' | 'light' | 'system';
 export type ResolvedTheme = Exclude<ThemePreference, 'system'>;
 
+export type TeamPackList = 'favorite' | 'rival';
+
+export interface TeamPack {
+	list: TeamPackList;
+	market: string;
+	offered: string[];
+	own: string[];
+}
+
 export interface UserPreferences {
 	sensitivity: 1 | 2 | 3 | 4 | 5 | 6 | 7;
 	cooldownSeconds: number;
@@ -247,12 +303,14 @@ export interface UserPreferences {
 	favoriteTeamIds: string[];
 	favoriteTeamBonusPoints: number;
 	rivalTeamIds: string[];
+	teamPacks: TeamPack[];
 	showUpcomingGames: boolean;
 	groupByLeague: boolean;
 	keepFinalGames: boolean;
 	finishedTabAction: FinishedTabAction;
 	proTipsEnabled: boolean;
 	notificationsEnabled: boolean;
+	sinceYouLeft: boolean;
 	bossDecoyUrl: string;
 	standbyStreamEnabled: boolean;
 	standbyStreamThreshold: number;
@@ -272,7 +330,9 @@ export interface UserPreferences {
 	holidayChristmasEnabled: boolean;
 	holidayBuntingEnabled: boolean;
 	holidayFireworksEnabled: boolean;
+	holidayBowlsEnabled: boolean;
 	postseasonBoostPoints: number;
+	rivalryBoostPoints: number;
 	upcomingGamesDays: number;
 	disabledSignals: SignalName[];
 	scoringMode: ScoringModeChoice;
@@ -311,9 +371,19 @@ export interface ConferenceDirectory {
 	fetchedAt: number;
 }
 
-export interface TabRegistration {
+export interface ChannelPrefs {
+	channelPicks?: string[];
+	channelStopAt?: number;
+}
+
+export interface TabRegistration extends ChannelPrefs {
 	tabId: number;
 	gameId: string;
+}
+
+export interface MissingTab extends ChannelPrefs {
+	url: string;
+	gameId?: string;
 }
 
 export type LeagueLogoMap = Partial<Record<LeagueId, string>>;
@@ -399,6 +469,8 @@ export interface BackgroundState {
 	leagueLastGoodAt: LeagueLastGoodAt;
 	stuckSince: Record<string, number>;
 	heldSwitch: { gameId: string; sport: PlayBreakSport } | null;
+	missingTabs: MissingTab[];
+	catchUp: CatchUp | null;
 }
 
 export interface ScoresUpdatedMessage extends BackgroundState {
@@ -436,9 +508,24 @@ export interface SetStandbyStreamTabMessage {
 	tabId: number | null;
 }
 
+export interface ReopenMissingTabsMessage {
+	type: 'REOPEN_MISSING_TABS';
+}
+
+export interface DismissMissingTabsMessage {
+	type: 'DISMISS_MISSING_TABS';
+}
+
+export interface CatchUpSeenMessage {
+	type: 'CATCH_UP_SEEN';
+	gameId: string;
+}
+
 export interface MultiviewBox {
 	gameId: string;
 	url: string;
+	/** Firefox only: the game's own tab, whose video the Multiview page relays into this box. */
+	relayTabId?: number;
 }
 
 export interface MultiviewLineup {
@@ -470,6 +557,10 @@ export interface MultiviewFrameStatusMessage {
 	playing: boolean;
 	paused: boolean;
 	time: number;
+}
+
+export interface MultiviewTileMessage {
+	type: 'MULTIVIEW_TILE';
 }
 
 export interface MultiviewMuteMessage {
@@ -541,6 +632,9 @@ export type ExtensionMessage =
 	| GetStateMessage
 	| SetDemoModeMessage
 	| SetStandbyStreamTabMessage
+	| ReopenMissingTabsMessage
+	| DismissMissingTabsMessage
+	| CatchUpSeenMessage
 	| BossButtonMessage
 	| GetDebugStateMessage
 	| RefreshScoreboardsMessage
@@ -550,4 +644,5 @@ export type ExtensionMessage =
 	| MultiviewUpdatedMessage
 	| MultiviewReadyMessage
 	| MultiviewFrameStatusMessage
-	| MultiviewMuteMessage;
+	| MultiviewMuteMessage
+	| MultiviewTileMessage;

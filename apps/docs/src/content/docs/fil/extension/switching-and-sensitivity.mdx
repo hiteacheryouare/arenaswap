@@ -1,5 +1,5 @@
 ---
-sourceHash: '2c42fd0784d1'
+sourceHash: 'edc6c18d0298'
 title: Paano kontrolin kung kailan lumilipat ang ArenaSwap ng tab
 description: Gawing mas madalas o mas bihira ang paglipat ng ArenaSwap, maghintay habang inaabutan ng stream mo ang laro, at manatili sa laro hanggang matapos ang play na pinapanood mo.
 section: extension
@@ -9,9 +9,9 @@ faq:
   - q: Paano ko pipigilan ang ArenaSwap sa sobrang paglipat ng tab?
     a: Ibaba ang Sensitivity ng Paglipat, itaas ang Cooldown ng Paglipat, o i-unassign ang tab na ayaw mong galawin. Ang pag-off ng I-enable ang awtomatikong paglipat ay ganap itong titigil.
   - q: Bakit paulit-ulit na lumilipat-lipat ang ArenaSwap sa dalawang laro?
-    a: Nagpapalitan ng lead ang dalawa mong laro bilang mas exciting. Itaas ang Cooldown ng Paglipat para mas matagal na manatili ang ArenaSwap sa isang laro bago lumipat ulit.
+    a: Nagpapalitan ang dalawa sa mga laro mo sa pagiging mas kapana-panabik. Itaas ang Cooldown ng Paglipat para mas magtagal ang ArenaSwap sa isang laro bago ito lumipat ulit.
   - q: Bakit lumilipat ang ArenaSwap bago ko makita ang malaking play?
-    a: Nahuhuli ang stream mo sa live na laro. Magdagdag ng Delay ng Paglipat para maabutan ng feed mo ang laro bago magpalit ang tab.
+    a: Nahuhuli ang stream mo sa live na laro. Itakda ang Delay ng Stream sa humigit-kumulang kung gaano ito kahuli, para hintayin ng mga paglipat at score ang picture mo.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -36,7 +36,9 @@ Nagsisimula rin ng cooldown kapag ikaw mismo ang nag-click sa isa sa mga game ta
 
 ## Bigyan ng oras ang stream mo
 
-Nahuhuli ang mga stream sa totoong laro. Pinapaghintay ng **Delay ng Paglipat** ang ArenaSwap bago magpalit ng tab, mula **Off** hanggang 3 minuto. Kung lagi kang napupunta sa laro bago pa lumabas sa screen mo ang malaking play, magdagdag ng 15 o 30 segundo. Sinusuri ulit ng ArenaSwap ang laro bago lumipat, kaya hindi ka ipapadala sa larong tumahimik habang naghihintay.
+Maraming stream ang 30 hanggang 60 segundong huli sa totoong laro. Itakda ang **Delay ng Stream** kung gaano kahuli ang sa iyo, mula **Off** hanggang 3 minuto, at ganoon katagal maghihintay ang ArenaSwap bago lumipat. Maghihintay rin ang mga score, orasan, at PowerScore sa popup at sa Guide, pati ang mga score flash at notification. Hindi naghihintay ang play-by-play, boxscore, mga leader, at chart ng posibilidad ng panalo sa detail screen ng laro, kaya iwasan ang mga iyon kung ayaw mo ng spoiler.
+
+Magsimula sa mababa, dahil nahuhuli rin ang mga source namin sa totoong play at madalas na mas maliit ang tamang numero kaysa sa iniisip mo. Kung nauuna pa rin ang score sa play, taasan ito. Sinusuri ulit ng ArenaSwap ang laro bago lumipat, kaya hindi ka ipapadala sa larong tumahimik habang naghihintay.
 
 ## Huwag maputol sa gitna ng play
 

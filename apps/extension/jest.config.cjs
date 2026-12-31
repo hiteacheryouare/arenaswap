@@ -3,7 +3,7 @@
 // cached zone. The config is read in the real process, before any worker is forked.
 process.env.TZ = 'UTC';
 
-const commonProjectConfig = {
+const projectConfigFor = ({ firefox }) => ({
 	testEnvironment: 'node',
 	moduleNameMapper: {
 		'^@arenaswap/core$': '<rootDir>/../../packages/core/src/index.ts',
@@ -18,7 +18,10 @@ const commonProjectConfig = {
 			{
 				jsc: {
 					parser: { syntax: 'typescript', tsx: true },
-					transform: { react: { runtime: 'automatic' } },
+					transform: {
+						react: { runtime: 'automatic' },
+						optimizer: { globals: { vars: { 'import.meta.env.FIREFOX': String(firefox) } } },
+					},
 					target: 'es2020',
 				},
 				module: { type: 'commonjs' },
@@ -27,7 +30,9 @@ const commonProjectConfig = {
 	},
 	setupFilesAfterEnv: ['<rootDir>/jestSetup.ts'],
 	moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
-};
+});
+
+const commonProjectConfig = projectConfigFor({ firefox: false });
 
 module.exports = {
 	coverageDirectory: '<rootDir>/coverage/unit',
@@ -44,7 +49,12 @@ module.exports = {
 			...commonProjectConfig,
 			displayName: 'unit',
 			testMatch: ['<rootDir>/tests/**/*.test.ts'],
-			testPathIgnorePatterns: ['<rootDir>/tests/specGroups/'],
+			testPathIgnorePatterns: ['<rootDir>/tests/specGroups/', '<rootDir>/tests/firefox/'],
+		},
+		{
+			...projectConfigFor({ firefox: true }),
+			displayName: 'firefox',
+			testMatch: ['<rootDir>/tests/firefox/**/*.test.ts'],
 		},
 		{
 			...commonProjectConfig,

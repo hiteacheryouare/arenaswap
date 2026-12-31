@@ -62,4 +62,10 @@ describe('network logos', () => {
 		expect(noLogos.broadcasts).toEqual(['USA Net', 'Universo']);
 		expect(noLogos.broadcastLogos).toBeUndefined();
 	});
+
+	it('names only the TV channels, never the streaming services', () => {
+		expect(gameFrom('eplScorers').tvNetworks).toEqual(['USA Net']);
+		expect(gameFrom('ncaafBig12').tvNetworks).toEqual(['ABC']);
+		expect(gameFrom('eplOwnGoal').tvNetworks).toBeUndefined();
+	});
 });

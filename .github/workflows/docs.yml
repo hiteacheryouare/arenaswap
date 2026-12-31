@@ -44,6 +44,14 @@ jobs:
         with:
           turbo-cache-key: docs
 
+      - name: Restore share cards
+        if: steps.current.outputs.deploy == 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: apps/docs/node_modules/.astro/share-cards
+          key: share-cards-${{ hashFiles('apps/docs/src/**', 'apps/docs/fonts/**', 'apps/docs/assets/**', 'package-lock.json') }}
+          restore-keys: share-cards-
+
       - name: Build docs
         if: steps.current.outputs.deploy == 'true'
         run: npx turbo run build --filter=@arenaswap/docs

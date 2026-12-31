@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { Game, Team } from '@arenaswap/core/types';
 import { readableTeamInkOnCard, teamRowWash } from '@arenaswap/chromatic';
 import PlayerShot from './playerShot';
+import TeamIdentity from './teamIdentity';
 import { injuryStatusLabelKeys } from './matchupLabels';
 import type { InjuryEntry, Paired } from '@arenaswap/sideline';
 
@@ -35,7 +36,9 @@ const TeamInjuries = ({ team, injuries, color }: { team: Team; injuries: InjuryE
 
 	return (
 		<div className='gd-injury-team'>
-			<div className='gd-pregame-category' style={{ color: readableTeamInkOnCard(color) }}>{team.abbreviation}</div>
+			<div className='gd-pregame-category'>
+				<TeamIdentity abbreviation={team.abbreviation} logo={team.logo} color={color} ink={readableTeamInkOnCard(color)} />
+			</div>
 			{injuries.length === 0 ? (
 				<div className='gd-injury-none'>{i18n.t('detail.injuriesNone')}</div>
 			) : (

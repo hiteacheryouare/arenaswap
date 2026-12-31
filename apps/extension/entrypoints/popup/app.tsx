@@ -1,10 +1,13 @@
 import { startTransition, useEffect, useMemo, useRef, useState, ViewTransition } from 'react';
 import useSWR from 'swr';
-import { createDefaultUserPreferences, normalizeUserPreferences, withCollegeFilter } from '@arenaswap/core/constants';
-import type { FantasyRosterEntry } from '@arenaswap/core';
-import type { CollegeFilter, CollegeLeagueId, ExtensionMessage, LeagueId, LeagueLogoMap, PowerScoreSnapshot, ScoreSnapshot, SignalName, SportType, TabRegistration, UserPreferences } from '@arenaswap/core/types';
+import { createDefaultUserPreferences, createFavoriteTeamKey, isTeamListed, normalizeUserPreferences, withCollegeFilter, withTeamPackFollowed, withTeamPackUnfollowed } from '@arenaswap/core/constants';
+import { createEmptyRivalries, normalizeRivalries, rivalriesFitSync } from '@arenaswap/core';
+import type { FantasyRosterEntry, StoredRivalries } from '@arenaswap/core';
+import type { CollegeFilter, CollegeLeagueId, ExtensionMessage, Game, LeagueId, LeagueLogoMap, MissingTab, PowerScoreSnapshot, ScoreSnapshot, SignalName, SportType, TabRegistration, TeamPack, TeamPackList, UserPreferences } from '@arenaswap/core/types';
 import type { Browser } from 'wxt/browser';
+import { bracketKindOf } from '@arenaswap/sideline';
 import GameDetailView from './components/gameDetailView';
+import BracketView from './components/bracket/bracketView';
 import MainView from './components/mainView';
 import OnboardingView from './components/onboarding/onboardingView';
 import SetupView from './components/setupView';
@@ -13,6 +16,7 @@ import ToastContainer from './components/toastContainer';
 import { formatTabLabel, popupView } from './popupHelpers';
 import { fetchState, normalizeBackgroundState } from '../../utils/backgroundState';
 import { withFavoriteTeamToggled, withLeagueMoved, withLeagueOrderReset, withLeagueToggled, withRivalTeamToggled, withSportToggled } from '../../utils/prefsUpdates';
+import useWatchedTeams from './useWatchedTeams';
 import { i18n } from '#i18n';
 import { TranslationContext } from '@arenaswap/ui/src/components/i18nContext';
 import { StaleLeaguesProvider } from '@arenaswap/ui/src/components/staleLeagueNote';
@@ -37,9 +41,12 @@ import {
 	type TabSuggestion,
 } from '../../utils/tabSuggestions';
 import { finishedTabNoticeKey, normalizeFinishedTabNotice } from '../../utils/finishedTabs';
+import { restoredTabsNoticeKey } from '../../utils/tabMemory';
+import { channelPickDetailKey, readChannelPickDetail } from '../../utils/channelRollover';
 import { deviceFlagDefaults } from '../../utils/deviceFlags';
 import { loadStoredUserPreferencesWithPresence, saveUserPrefs } from '../../utils/prefsStorage';
 import { loadFantasyRoster, saveFantasyRoster } from '../../utils/fantasyRosterStorage';
+import { loadRivalries, saveRivalries } from '../../utils/rivalriesStorage';
 import {
 	createProfile,
 	defaultProfileId,
@@ -66,9 +73,17 @@ import {
 	reviewPromptStorageKey,
 	shouldShowReviewPrompt,
 } from '../../utils/reviewPrompt';
+import { checkReleaseNotes, releaseLineLabel, releaseNotesPath, releaseNotesSeenVersionKey } from '../../utils/releaseNotesPrompt';
+import { websitePage } from '../../utils/aboutLinks';
 
 const noSnapshots: ScoreSnapshot[] = [];
 const noPowerScoreSnapshots: PowerScoreSnapshot[] = [];
+const noMissingTabs: MissingTab[] = [];
+
+const sendMissingTabs = (type: 'REOPEN_MISSING_TABS' | 'DISMISS_MISSING_TABS') => browser.runtime.sendMessage({ type } satisfies ExtensionMessage)
+	.catch(() => {});
+const rivalriesSaveDelayMs = 400;
+const currentVersion = browser.runtime.getManifest().version;
 
 const onSetGameBoost = (gameId: string, boost: number) => {
 	void browser.runtime.sendMessage({ type: 'SET_GAME_BOOST', gameId, boost } satisfies ExtensionMessage);
@@ -93,7 +108,9 @@ export default () => {
 	const [view, setView] = useState<popupView>('main');
 	const [navigated, setNavigated] = useState(false);
 	if (!navigated && view !== 'main') setNavigated(true);
-	const viewSlide = useSlideDirection(view === 'main' ? 0 : 1);
+	const [bracketOrigin, setBracketOrigin] = useState<{ game: Game; focusGameId: string } | null>(null);
+	const [detailFromBracket, setDetailFromBracket] = useState(false);
+	const viewSlide = useSlideDirection(view === 'main' ? 0 : view === 'bracket' ? 2 : view === 'detail' && detailFromBracket ? 3 : 1);
 	const morphArrival = useMorphArrival(view);
 	const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
 	const [selectedDayKey, setSelectedDayKey] = useState<string | null>(null);
@@ -104,7 +121,12 @@ export default () => {
 	const [prefsLoaded, setPrefsLoaded] = useState(false);
 	const [fantasyRoster, setFantasyRoster] = useState<FantasyRosterEntry[]>([]);
 	const fantasyRosterRef = useRef<FantasyRosterEntry[]>([]);
+	const [rivalries, setRivalries] = useState<StoredRivalries>(createEmptyRivalries);
+	const rivalriesRef = useRef<StoredRivalries>(createEmptyRivalries());
+	const rivalriesSaveTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const rivalriesUnsavedRef = useRef(false);
 	const [registry, setRegistry] = useState<TabRegistration[]>([]);
+	const [pendingDetailId, setPendingDetailId] = useState<string | null>(null);
 	const [openTabs, setOpenTabs] = useState<Browser.tabs.Tab[]>([]);
 	const [demoMode, setDemoMode] = useState(false);
 	const [demoSeason, setDemoSeason] = useState<demoSeason>('real');
@@ -120,6 +142,7 @@ export default () => {
 	const [standbyTabElsewhere, setStandbyTabElsewhere] = useState<Browser.tabs.Tab | null>(null);
 	const [dismissedSuggestions, setDismissedSuggestions] = useState<string[]>([]);
 	const [reviewPromptState, setReviewPromptState] = useState<ReviewPromptState>(normalizeReviewPromptState(null));
+	const [showReleaseNotes, setShowReleaseNotes] = useState(false);
 	const [settled, setSettled] = useState(false);
 	const theme = useTheme(prefsLoaded ? prefs.theme : null);
 	const settledRef = useRef(false);
@@ -167,14 +190,17 @@ export default () => {
 	useEffect(() => {
 		const init = async () => {
 			setProfiles(await followSyncedProfile().catch(() => defaultProfiles));
-			const [{ prefs: normalizedPrefs, hasStored: hasStoredPrefs }, localResult, storedRoster] = await Promise.all([
+			const [{ prefs: normalizedPrefs, hasStored: hasStoredPrefs }, localResult, storedRoster, storedRivalries] = await Promise.all([
 				loadStoredUserPreferencesWithPresence(),
-				browser.storage.local.get({ ...deviceFlagDefaults, [reviewPromptStorageKey]: null }),
+				browser.storage.local.get({ ...deviceFlagDefaults, [reviewPromptStorageKey]: null, [releaseNotesSeenVersionKey]: null }),
 				loadFantasyRoster().catch(() => []),
+				loadRivalries().catch(() => createEmptyRivalries()),
 			]);
 			prefsRef.current = normalizedPrefs;
 			fantasyRosterRef.current = storedRoster;
 			setFantasyRoster(storedRoster);
+			rivalriesRef.current = storedRivalries;
+			setRivalries(storedRivalries);
 			setPrefs(normalizedPrefs);
 			setPrefsLoaded(true);
 			setDemoMode(localResult.demoMode as boolean);
@@ -184,6 +210,10 @@ export default () => {
 			setReviewPromptState(normalizeReviewPromptState(localResult[reviewPromptStorageKey]));
 
 			const onboardingFlag = localResult.onboardingCompleted === true;
+			const releaseNotes = checkReleaseNotes(localResult[releaseNotesSeenVersionKey], currentVersion, onboardingFlag);
+			if (releaseNotes === 'show') setShowReleaseNotes(true);
+			if (releaseNotes === 'record') void browser.storage.local.set({ [releaseNotesSeenVersionKey]: currentVersion });
+
 			if (!onboardingFlag && hasStoredPrefs) {
 				void browser.storage.local.set({ onboardingCompleted: true });
 				setOnboardingDone(true);
@@ -199,10 +229,19 @@ export default () => {
 			standbyStreamTabId: null,
 			[tabSuggestionDismissalsKey]: [],
 			[finishedTabNoticeKey]: null,
+			[restoredTabsNoticeKey]: null,
+			[channelPickDetailKey]: null,
 		}).then(result => {
 			setRegistry(result.tabRegistry as TabRegistration[]);
+			setPendingDetailId(readChannelPickDetail(result[channelPickDetailKey], Date.now()));
 			setStandbyStreamTabId((result.standbyStreamTabId as number | null) ?? null);
 			setDismissedSuggestions(normalizeDismissedSuggestions(result[tabSuggestionDismissalsKey]));
+
+			const restored = result[restoredTabsNoticeKey];
+			if (typeof restored === 'number' && restored > 0) {
+				showToast(i18n.t('restore.toast', restored), 'info');
+				void browser.storage.session.remove(restoredTabsNoticeKey);
+			}
 
 			const finishedTabs = normalizeFinishedTabNotice(result[finishedTabNoticeKey]);
 			if (!finishedTabs) return;
@@ -235,6 +274,8 @@ export default () => {
 		browser.runtime.onMessage.addListener(handleMessage);
 		const handleSessionChange = (changes: Record<string, { newValue?: unknown }>) => {
 			if (changes.tabRegistry) setRegistry((changes.tabRegistry.newValue as TabRegistration[] | undefined) ?? []);
+			if (changes.standbyStreamTabId) setStandbyStreamTabId((changes.standbyStreamTabId.newValue as number | null | undefined) ?? null);
+			if (changes[channelPickDetailKey]?.newValue) setPendingDetailId(readChannelPickDetail(changes[channelPickDetailKey].newValue, Date.now()));
 		};
 		browser.storage.session.onChanged.addListener(handleSessionChange);
 		return () => {
@@ -254,6 +295,7 @@ export default () => {
 		if (selectedGameExists) return;
 		startTransition(() => {
 			setSelectedGameId(null);
+			setDetailFromBracket(false);
 			setView('main');
 		});
 	}, [games, selectedGameId, view]);
@@ -275,6 +317,7 @@ export default () => {
 		void syncPromise.catch(() => {});
 	};
 
+	const watchedTeams = useWatchedTeams();
 	const multiviewToggle = useMultiviewToggle(
 		prefs.multiviewEnabled,
 		enabled => persistPrefs(currentPrefs => ({ ...currentPrefs, multiviewEnabled: enabled })),
@@ -290,13 +333,13 @@ export default () => {
 			.finally(() => window.close());
 	};
 
-	const onOnboardingSave = (leagues: LeagueId[], favorites: string[]) => {
-		persistPrefs(currentPrefs => ({ ...currentPrefs, enabledLeagues: leagues, favoriteTeamIds: favorites }));
+	const onOnboardingSave = (leagues: LeagueId[], favorites: string[], teamPacks: TeamPack[] = []) => {
+		persistPrefs(currentPrefs => ({ ...currentPrefs, enabledLeagues: leagues, favoriteTeamIds: favorites, teamPacks }));
 		void browser.storage.local.set({ onboardingCompleted: true });
 	};
 
-	const onOnboardingComplete = (leagues: LeagueId[], favorites: string[]) => {
-		onOnboardingSave(leagues, favorites);
+	const onOnboardingComplete = (leagues: LeagueId[], favorites: string[], teamPacks: TeamPack[] = []) => {
+		onOnboardingSave(leagues, favorites, teamPacks);
 		showToast(i18n.t('app.welcomeToast'), 'success');
 		settledRef.current = false;
 		setSettled(false);
@@ -310,15 +353,22 @@ export default () => {
 	};
 
 	const adoptLiveSetup = async () => {
-		const [nextPrefs, nextRoster] = await Promise.all([loadStoredUserPreferencesWithPresence(), loadFantasyRoster().catch(() => [])]);
+		const [nextPrefs, nextRoster, nextRivalries] = await Promise.all([
+			loadStoredUserPreferencesWithPresence(),
+			loadFantasyRoster().catch(() => []),
+			loadRivalries().catch(() => createEmptyRivalries()),
+		]);
 		prefsRef.current = nextPrefs.prefs;
 		fantasyRosterRef.current = nextRoster;
+		rivalriesRef.current = nextRivalries;
 		setPrefs(nextPrefs.prefs);
 		setFantasyRoster(nextRoster);
+		setRivalries(nextRivalries);
 		settingsOnOpenRef.current = settingsSnapshot();
 	};
 
 	const runProfileChange = (change: () => Promise<profileList>, toast?: (list: profileList) => string) => {
+		flushRivalries();
 		setProfilesBusy(true);
 		const done = queueSave(async () => {
 			const list = await change();
@@ -336,7 +386,7 @@ export default () => {
 		},
 		onCreate: (name: string, fresh: boolean) => {
 			const previousId = profiles.activeId;
-			const blank = fresh ? { prefs: { ...createDefaultUserPreferences(uiLanguage()), theme: prefsRef.current.theme }, fantasyRoster: [] } : undefined;
+			const blank = fresh ? { prefs: { ...createDefaultUserPreferences(uiLanguage()), theme: prefsRef.current.theme }, fantasyRoster: [], rivalries: createEmptyRivalries() } : undefined;
 			void runProfileChange(() => createProfile(name, blank), fresh ? undefined : list => i18n.t('profiles.switchedToast', { name: activeProfileName(list) }))
 				.then(() => {
 					if (!fresh) return;
@@ -369,8 +419,8 @@ export default () => {
 		if (returnToId) void runProfileChange(() => abandonProfile(profiles.activeId, returnToId));
 	};
 
-	const onFreshProfileComplete = (leagues: LeagueId[], favorites: string[]) => {
-		persistPrefs(currentPrefs => ({ ...currentPrefs, enabledLeagues: leagues, favoriteTeamIds: favorites }));
+	const onFreshProfileComplete = (leagues: LeagueId[], favorites: string[], teamPacks: TeamPack[] = []) => {
+		persistPrefs(currentPrefs => ({ ...currentPrefs, enabledLeagues: leagues, favoriteTeamIds: favorites, teamPacks }));
 		settingsOnOpenRef.current = settingsSnapshot();
 		freshProfileReturnIdRef.current = null;
 		setFreshProfileSetup(false);
@@ -412,6 +462,37 @@ export default () => {
 		queueSave(() => saveFantasyRoster(next));
 	};
 
+	const flushRivalries = () => {
+		clearTimeout(rivalriesSaveTimerRef.current);
+		if (!rivalriesUnsavedRef.current) return;
+		rivalriesUnsavedRef.current = false;
+		const next = rivalriesRef.current;
+		void queueSave(() => saveRivalries(next))
+			.then(result => { if (!result.ok) showToast(i18n.t('rivalries.tooBig'), 'error'); })
+			.catch(() => {});
+	};
+
+	const onRivalriesChange = (update: (current: StoredRivalries) => StoredRivalries) => {
+		const next = normalizeRivalries(update(rivalriesRef.current));
+		if (!rivalriesFitSync(next)) {
+			showToast(i18n.t('rivalries.tooBig'), 'error');
+			return;
+		}
+		rivalriesRef.current = next;
+		setRivalries(next);
+		rivalriesUnsavedRef.current = true;
+		clearTimeout(rivalriesSaveTimerRef.current);
+		rivalriesSaveTimerRef.current = setTimeout(flushRivalries, rivalriesSaveDelayMs);
+	};
+
+	const flushRivalriesRef = useRef(flushRivalries);
+	flushRivalriesRef.current = flushRivalries;
+	useEffect(() => {
+		const flush = () => flushRivalriesRef.current();
+		window.addEventListener('pagehide', flush);
+		return () => window.removeEventListener('pagehide', flush);
+	}, []);
+
 	const onRegistryChange = (updated: TabRegistration[]) => {
 		setRegistry(updated);
 		void browser.storage.session.set({ tabRegistry: updated });
@@ -437,11 +518,23 @@ export default () => {
 	};
 
 	const toggleFavoriteTeam = (leagueId: LeagueId, teamId: string) => {
+		if (isTeamListed(new Set(prefsRef.current.favoriteTeamIds), leagueId, teamId)) watchedTeams.pass([createFavoriteTeamKey(leagueId, teamId)]);
 		persistPrefs(currentPrefs => withFavoriteTeamToggled(currentPrefs, leagueId, teamId));
 	};
 
 	const toggleRivalTeam = (leagueId: LeagueId, teamId: string) => {
 		persistPrefs(currentPrefs => withRivalTeamToggled(currentPrefs, leagueId, teamId));
+	};
+
+	const followCity = (list: TeamPackList, marketId: string) => {
+		persistPrefs(currentPrefs => withTeamPackFollowed(currentPrefs, list, marketId));
+	};
+
+	const unfollowCity = (marketId: string) => {
+		const listed = prefsRef.current.favoriteTeamIds;
+		persistPrefs(currentPrefs => withTeamPackUnfollowed(currentPrefs, marketId));
+		const kept = new Set(prefsRef.current.favoriteTeamIds);
+		watchedTeams.pass(listed.filter(key => !kept.has(key)));
 	};
 
 	const onSetStandbyTab = (tabId: number | null) => {
@@ -459,7 +552,7 @@ export default () => {
 		void browser.storage.local.set({ multiviewOnboardingDone: true });
 	};
 
-	const settingsSnapshot = () => JSON.stringify([prefsRef.current, demoMode, demoSeason, standbyStreamTabId, fantasyRosterRef.current]);
+	const settingsSnapshot = () => JSON.stringify([prefsRef.current, demoMode, demoSeason, standbyStreamTabId, fantasyRosterRef.current, rivalriesRef.current]);
 	const settingsOnOpenRef = useRef('');
 
 	const openSetup = () => {
@@ -468,6 +561,7 @@ export default () => {
 	};
 
 	const closeSetup = () => {
+		flushRivalries();
 		setView('main');
 		if (settingsSnapshot() !== settingsOnOpenRef.current) showToast(i18n.t('app.settingsSavedToast'), 'success');
 		void (async () => {
@@ -480,11 +574,46 @@ export default () => {
 	const openGameDetail = (gameId: string) => {
 		startTransition(() => {
 			setSelectedGameId(gameId);
+			setDetailFromBracket(false);
 			setView('detail');
 		});
 	};
 
+	const openBracket = (game: Game) => {
+		setBracketOrigin({ game, focusGameId: game.id });
+		setDetailFromBracket(false);
+		setView('bracket');
+	};
+
+	const openGameFromBracket = (gameId: string) => {
+		setBracketOrigin(origin => origin && { ...origin, focusGameId: gameId });
+		setSelectedGameId(gameId);
+		setDetailFromBracket(true);
+		setView('detail');
+	};
+
+	const closeBracket = () => {
+		if (bracketOrigin) setSelectedGameId(bracketOrigin.game.id);
+		setView('detail');
+	};
+
+	useEffect(() => {
+		if (!pendingDetailId || !games.some(game => game.id === pendingDetailId)) return;
+		setPendingDetailId(null);
+		void browser.storage.session.remove(channelPickDetailKey);
+		startTransition(() => {
+			setSelectedGameId(pendingDetailId);
+			setDetailFromBracket(false);
+			setView('detail');
+		});
+	}, [games, pendingDetailId]);
+
 	const closeGameDetail = () => {
+		if (detailFromBracket && bracketOrigin) {
+			setDetailFromBracket(false);
+			setView('bracket');
+			return;
+		}
 		startTransition(() => setView('main'));
 	};
 
@@ -504,10 +633,21 @@ export default () => {
 		});
 	};
 
+	const retireReleaseNotes = () => {
+		setShowReleaseNotes(false);
+		void browser.storage.local.set({ [releaseNotesSeenVersionKey]: currentVersion });
+	};
+
+	const readReleaseNotes = () => {
+		retireReleaseNotes();
+		void browser.tabs.create({ url: websitePage(uiLanguage() ?? 'en', releaseNotesPath(currentVersion)) });
+	};
+
 	const selectedGame = selectedGameId ? games.find(game => game.id === selectedGameId) : undefined;
 	const selectedScore = selectedGameId ? scores.find(score => score.gameId === selectedGameId) : undefined;
 	const selectedScoreHistory = (selectedGameId && scoreHistory[selectedGameId]) || noSnapshots;
 	const selectedPowerScoreHistory = (selectedGameId && powerScoreHistory[selectedGameId]) || noPowerScoreSnapshots;
+	const selectedHasBracket = selectedGame ? bracketKindOf(selectedGame) !== null : false;
 
 	if (onboardingDone === null) return <div className='popup-root' />;
 
@@ -518,8 +658,8 @@ export default () => {
 					leagueLogos={leagueLogos}
 					onComplete={onOnboardingComplete}
 					onSave={onOnboardingSave}
-					onStartWalkthrough={(leagues, favorites) => {
-						onOnboardingComplete(leagues, favorites);
+					onStartWalkthrough={(leagues, favorites, teamPacks) => {
+						onOnboardingComplete(leagues, favorites, teamPacks);
 						setWalkthroughActive(true);
 					}}
 				/>
@@ -559,6 +699,8 @@ export default () => {
 					{view === 'setup' && (
 						<SetupView
 							prefs={prefs}
+							watchedTeams={watchedTeams.snapshot}
+							onPassTeams={watchedTeams.pass}
 							prefsLoaded={prefsLoaded}
 							demoMode={demoMode}
 							demoSeason={demoSeason}
@@ -574,12 +716,14 @@ export default () => {
 							onClose={closeSetup}
 							onSensitivityChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, sensitivity: val as UserPreferences['sensitivity'] }))}
 							onCooldownChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, cooldownSeconds: val }))}
-							onSwitchDelayChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, switchDelaySeconds: val }))}
+							onStreamDelayChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, switchDelaySeconds: val }))}
 							onToggleContentAwareSwitching={() => persistPrefs(currentPrefs => ({ ...currentPrefs, contentAwareSwitching: !currentPrefs.contentAwareSwitching }))}
 							onFavoriteTeamBonusChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, favoriteTeamBonusPoints: val }))}
 							onToggleFavoriteTeam={toggleFavoriteTeam}
 							rivalTeamIds={rivalTeamIds}
 							onToggleRivalTeam={toggleRivalTeam}
+							onFollowCity={followCity}
+							onUnfollowCity={unfollowCity}
 							onToggleLeague={onToggleLeague}
 							onToggleSport={onToggleSport}
 							onReorderLeague={onReorderLeague}
@@ -593,6 +737,7 @@ export default () => {
 							onUpcomingGamesDaysChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, upcomingGamesDays: val }))}
 							onToggleProTips={() => persistPrefs(currentPrefs => ({ ...currentPrefs, proTipsEnabled: !currentPrefs.proTipsEnabled }))}
 							onToggleNotifications={() => persistPrefs(currentPrefs => ({ ...currentPrefs, notificationsEnabled: !currentPrefs.notificationsEnabled }))}
+							onToggleSinceYouLeft={() => persistPrefs(currentPrefs => ({ ...currentPrefs, sinceYouLeft: !currentPrefs.sinceYouLeft }))}
 							bossShortcut={bossShortcut}
 							onBossDecoyChange={url => persistPrefs(currentPrefs => ({ ...currentPrefs, bossDecoyUrl: url }))}
 							onToggleDemo={() => {
@@ -627,7 +772,11 @@ export default () => {
 							onToggleHolidayChristmas={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayChristmasEnabled: !currentPrefs.holidayChristmasEnabled }))}
 							onToggleHolidayBunting={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayBuntingEnabled: !currentPrefs.holidayBuntingEnabled }))}
 							onToggleHolidayFireworks={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayFireworksEnabled: !currentPrefs.holidayFireworksEnabled }))}
+							onToggleHolidayBowls={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayBowlsEnabled: !currentPrefs.holidayBowlsEnabled }))}
 							onPostseasonBoostChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, postseasonBoostPoints: val }))}
+							onRivalryBoostChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, rivalryBoostPoints: val }))}
+							rivalries={rivalries}
+							onRivalriesChange={onRivalriesChange}
 							onToggleSignal={onToggleSignal}
 							onToggleModeSignal={(mode, signal) => persistPrefs(currentPrefs => toggleModeSignal(currentPrefs, mode, signal))}
 							onScoringModeChange={mode => persistPrefs(currentPrefs => ({ ...currentPrefs, scoringMode: mode }))}
@@ -673,7 +822,13 @@ export default () => {
 							onBossButton={pressBossButton}
 							bossShortcut={bossShortcut}
 							onDismissReviewPrompt={dismissReviewPrompt}
+							missingTabs={data?.missingTabs ?? noMissingTabs}
+							onReopenMissingTabs={() => void sendMissingTabs('REOPEN_MISSING_TABS')}
+							onDismissMissingTabs={() => void sendMissingTabs('DISMISS_MISSING_TABS')}
 							onLeaveReview={leaveReview}
+							releaseNotesVersion={showReleaseNotes ? releaseLineLabel(currentVersion) : null}
+							onDismissReleaseNotes={retireReleaseNotes}
+							onReadReleaseNotes={readReleaseNotes}
 							onToggleFavoriteTeam={toggleFavoriteTeam}
 							onRegistryChange={onRegistryChange}
 							formatTabLabel={tab => formatTabLabel(tab, openTabs)}
@@ -719,6 +874,7 @@ export default () => {
 								holidayChristmasEnabled: prefs.holidayChristmasEnabled,
 								holidayBuntingEnabled: prefs.holidayBuntingEnabled,
 								holidayFireworksEnabled: prefs.holidayFireworksEnabled,
+								holidayBowlsEnabled: prefs.holidayBowlsEnabled,
 							}}
 							decorationDate={resolveDecorationDate(new Date(), demoMode ? demoSeason : 'real')}
 							lastUpdatedAt={data?.leagueLastGoodAt[selectedGame.league]}
@@ -726,6 +882,7 @@ export default () => {
 							fantasyRoster={fantasyRoster}
 							favoriteTeamIds={favoriteTeamIds}
 							openTabs={openTabs}
+							games={games}
 							registry={registry}
 							standbyStreamTabId={standbyStreamTabId}
 							onToggleFavoriteTeam={toggleFavoriteTeam}
@@ -733,7 +890,21 @@ export default () => {
 							formatTabLabel={tab => formatTabLabel(tab, openTabs)}
 							onSetGameBoost={onSetGameBoost}
 							onBack={closeGameDetail}
+							onOpenBracket={selectedHasBracket ? () => openBracket(selectedGame) : undefined}
 							theme={theme}
+							catchUp={data?.catchUp}
+						/>
+					)}
+					{view === 'bracket' && bracketOrigin && (
+						<BracketView
+							game={bracketOrigin.game}
+							focusGameId={bracketOrigin.focusGameId}
+							games={games}
+							favoriteTeamIds={favoriteTeamIds}
+							leagueLogos={leagueLogos}
+							theme={theme}
+							onOpenGame={openGameFromBracket}
+							onClose={closeBracket}
 						/>
 					)}
 					{view === 'detail' && !selectedGame && (

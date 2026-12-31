@@ -1,5 +1,5 @@
 ---
-sourceHash: '34ac8b1ece12'
+sourceHash: '9d9db10dafd3'
 title: 如何使用 Multiview
 description: 在一个浏览器标签页里并排观看最精彩的比赛，声音来自最好看的那一场。打开它，再选择何时启动。
 section: extension
@@ -9,9 +9,9 @@ faq:
   - q: 怎样在浏览器的一个屏幕上看多场比赛？
     a: 在 ArenaSwap 设置里打开 Multiview，然后给您正在看的每场比赛分配一个标签页。当其中两场或更多同时变得精彩时，ArenaSwap 会打开分屏，每场精彩的比赛各占一格。
   - q: Multiview 能在 Firefox 上使用吗？
-    a: 不能。Multiview 只在 Chrome 和 Edge 版的 ArenaSwap 里。Firefox 版有其他所有功能。
+    a: 能，需要 Firefox 128 或更高版本。付费电视的比赛会以平铺窗口打开，而不是合在一个标签页里，所以如果您主要看这类比赛，Chrome 或 Edge 是更好的选择。
   - q: 为什么 Multiview 没有打开？
-    a: 请检查“启用自动切换”是否开着，是否已给至少两场直播比赛分配了标签页，以及其中至少两场是否达到了您设置的“精彩度达到”分数。ArenaSwap 还会先等完您的“切换冷却”和“切换延迟”。
+    a: 请检查“启用自动切换”是否开着，是否已给至少两场直播比赛分配了标签页，以及其中至少两场是否达到了您设置的“精彩度达到”分数。ArenaSwap 还会先等完您的“切换冷却”和“直播延迟”。
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -19,18 +19,22 @@ import DocPhoto from '../../../../components/docs/docPhoto.astro';
 
 Multiview 把您的精彩比赛放到同一个屏幕上，您不用再在它们之间做选择。最精彩的比赛占最大的一格，还有声音。
 
-它只在 Chrome 和 Edge 里。Firefox 没有。
+它支持 Chrome、Edge 和 Firefox，不过 [Firefox 处理付费电视的方式不同](#multiview-in-firefox)。
 
 ## 打开它
 
 1. 打开设置，选择 **Multiview**。
 2. 打开**启用 Multiview**。
-3. 一份简短的说明会告诉您会发生什么。依次点击**下一步**和**继续**。
-4. 浏览器会询问 ArenaSwap 能否“读取和更改您在所有网站上的数据”。请允许。这样您的流媒体才能一起显示在同一个标签页里。
+3. 一份简短的说明会告诉您会发生什么。一直点击**下一步**直到出现**继续**，然后点击它。
+4. 浏览器会请求访问您的网站。Chrome 和 Edge 会说 ArenaSwap 可以“读取和更改您在所有网站上的数据”，Firefox 会说它可以“访问您在所有网站的数据”。请允许。这样您的流媒体才能一起显示。
 
 如果点击**暂不**，或者在浏览器里选择不允许，Multiview 就保持关闭。其他功能都照常使用。
 
 <Demo name='multiview' />
+
+## Firefox 中的 Multiview
+
+需要 Firefox 128 或更高版本。当每场比赛的视频都能在分屏标签页中显示时，Firefox 和其他浏览器一样。付费电视不行，所以只要有一场比赛在付费电视上，每场比赛都会在各自的窗口中打开、并排平铺，声音仍然只来自最精彩的那场。如果某场比赛约 30 秒后还没有画面，也是如此。Multiview 结束后，标签页会回到原来的位置。Chrome 和 Edge 会把付费电视留在分屏标签页里，所以看付费电视用它们更好。
 
 ## 给每场比赛一个标签页
 
@@ -48,7 +52,7 @@ Multiview 把您的精彩比赛放到同一个屏幕上，您不用再在它们�
 
 <DocPhoto name='multiview-five' />
 
-当您的比赛中至少有两场达到**精彩度达到**的分数时，Multiview 就会打开。它和其他任何切换一样，遵守您的**切换冷却**和**切换延迟**。这两项见[控制 ArenaSwap 何时切换](/arenaswap/docs/extension/switching-and-sensitivity/)。
+当您的比赛中至少有两场达到**精彩度达到**的分数时，Multiview 就会打开。它和其他任何切换一样，遵守您的**切换冷却**和**直播延迟**。这两项见[控制 ArenaSwap 何时切换](/arenaswap/docs/extension/switching-and-sensitivity/)。
 
 一旦有一场比赛精彩、另一场比赛的分数距离您的**精彩度达到**不到 10 分，一个静音的 Multiview 标签页就会在标签栏末尾打开，并开始加载这些比赛。如果第二场比赛的分数掉下去，这个标签页会保留 2 分钟，以防它回升。关掉这个标签页，Multiview 会先等完您的切换冷却，再重新尝试。
 

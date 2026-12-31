@@ -113,6 +113,12 @@ describe('the postseason label on the live card', () => {
 				expect(el.getClientRects()).to.have.length(1);
 				expect(el.scrollWidth).to.be.at.most(Math.ceil(label.width));
 				expect(el.innerText).to.equal(longest);
+
+				const text = el.ownerDocument.createRange();
+				text.selectNodeContents(el);
+				const ink = text.getBoundingClientRect();
+				const row = el.parentElement!.getBoundingClientRect();
+				expect(ink.left - row.left).to.be.closeTo(row.right - ink.right, 1);
 			});
 		});
 

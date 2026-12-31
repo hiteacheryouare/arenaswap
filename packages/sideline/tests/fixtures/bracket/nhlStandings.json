@@ -1,0 +1,40 @@
+
+{"name":"National Hockey League","children":[
+{"name":"Eastern Conference","children":[
+{"name":"Atlantic Division","standings":{"entries":[{"team":{"id":"2","shortDisplayName":"Sabres","abbreviation":"BUF"},"stats":[
+{"name":"playoffSeed","value":2.0}]},{"team":{"id":"20","shortDisplayName":"Lightning","abbreviation":"TB"},"stats":[
+{"name":"playoffSeed","value":3.0}]},{"team":{"id":"10","shortDisplayName":"Canadiens","abbreviation":"MTL"},"stats":[
+{"name":"playoffSeed","value":4.0}]},{"team":{"id":"1","shortDisplayName":"Bruins","abbreviation":"BOS"},"stats":[
+{"name":"playoffSeed","value":5.0}]},{"team":{"id":"14","shortDisplayName":"Senators","abbreviation":"OTT"},"stats":[
+{"name":"playoffSeed","value":6.0}]},{"team":{"id":"5","shortDisplayName":"Red Wings","abbreviation":"DET"},"stats":[
+{"name":"playoffSeed","value":10.0}]},{"team":{"id":"26","shortDisplayName":"Panthers","abbreviation":"FLA"},"stats":[
+{"name":"playoffSeed","value":14.0}]},{"team":{"id":"21","shortDisplayName":"Maple Leafs","abbreviation":"TOR"},"stats":[
+{"name":"playoffSeed","value":15.0}]}]}},
+{"name":"Metropolitan Division","standings":{"entries":[{"team":{"id":"7","shortDisplayName":"Hurricanes","abbreviation":"CAR"},"stats":[
+{"name":"playoffSeed","value":1.0}]},{"team":{"id":"16","shortDisplayName":"Penguins","abbreviation":"PIT"},"stats":[
+{"name":"playoffSeed","value":7.0}]},{"team":{"id":"15","shortDisplayName":"Flyers","abbreviation":"PHI"},"stats":[
+{"name":"playoffSeed","value":8.0}]},{"team":{"id":"23","shortDisplayName":"Capitals","abbreviation":"WSH"},"stats":[
+{"name":"playoffSeed","value":9.0}]},{"team":{"id":"29","shortDisplayName":"Blue Jackets","abbreviation":"CBJ"},"stats":[
+{"name":"playoffSeed","value":11.0}]},{"team":{"id":"12","shortDisplayName":"Islanders","abbreviation":"NYI"},"stats":[
+{"name":"playoffSeed","value":12.0}]},{"team":{"id":"11","shortDisplayName":"Devils","abbreviation":"NJ"},"stats":[
+{"name":"playoffSeed","value":13.0}]},{"team":{"id":"13","shortDisplayName":"Rangers","abbreviation":"NYR"},"stats":[
+{"name":"playoffSeed","value":16.0}]}]}}]},
+{"name":"Western Conference","children":[
+{"name":"Central Division","standings":{"entries":[{"team":{"id":"9","shortDisplayName":"Stars","abbreviation":"DAL"},"stats":[
+{"name":"playoffSeed","value":2.0}]},{"team":{"id":"30","shortDisplayName":"Wild","abbreviation":"MIN"},"stats":[
+{"name":"playoffSeed","value":3.0}]},{"team":{"id":"129764","shortDisplayName":"Mammoth","abbreviation":"UTA"},"stats":[
+{"name":"playoffSeed","value":6.0}]},{"team":{"id":"19","shortDisplayName":"Blues","abbreviation":"STL"},"stats":[
+{"name":"playoffSeed","value":9.0}]},{"team":{"id":"27","shortDisplayName":"Predators","abbreviation":"NSH"},"stats":[
+{"name":"playoffSeed","value":10.0}]},{"team":{"id":"28","shortDisplayName":"Jets","abbreviation":"WPG"},"stats":[
+{"name":"playoffSeed","value":12.0}]},{"team":{"id":"4","shortDisplayName":"Blackhawks","abbreviation":"CHI"},"stats":[
+{"name":"playoffSeed","value":15.0}]},{"team":{"id":"17","shortDisplayName":"Avalanche","abbreviation":"COL"},"stats":[
+{"name":"playoffSeed","value":1.0}]}]}},
+{"name":"Pacific Division","standings":{"entries":[{"team":{"id":"37","shortDisplayName":"Golden Knights","abbreviation":"VGK"},"stats":[
+{"name":"playoffSeed","value":4.0}]},{"team":{"id":"6","shortDisplayName":"Oilers","abbreviation":"EDM"},"stats":[
+{"name":"playoffSeed","value":5.0}]},{"team":{"id":"25","shortDisplayName":"Ducks","abbreviation":"ANA"},"stats":[
+{"name":"playoffSeed","value":7.0}]},{"team":{"id":"8","shortDisplayName":"Kings","abbreviation":"LA"},"stats":[
+{"name":"playoffSeed","value":8.0}]},{"team":{"id":"18","shortDisplayName":"Sharks","abbreviation":"SJ"},"stats":[
+{"name":"playoffSeed","value":11.0}]},{"team":{"id":"124292","shortDisplayName":"Kraken","abbreviation":"SEA"},"stats":[
+{"name":"playoffSeed","value":13.0}]},{"team":{"id":"3","shortDisplayName":"Flames","abbreviation":"CGY"},"stats":[
+{"name":"playoffSeed","value":14.0}]},{"team":{"id":"22","shortDisplayName":"Canucks","abbreviation":"VAN"},"stats":[
+{"name":"playoffSeed","value":16.0}]}]}}]}]}

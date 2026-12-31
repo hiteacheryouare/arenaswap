@@ -9,7 +9,8 @@ import { matchupSurface, resolveTeamColorPair } from '@arenaswap/chromatic';
 import OnColorCrest from './onColorCrest';
 import GameMorph from './gameMorph';
 import HoverTooltip from './hoverTooltip';
-import NetworkList from './networkList';
+import { NetworkLogo } from './networkList';
+import type { StarRow } from './cardPlan';
 import { useDisplayLocale, useT } from './i18nContext';
 import type { Translator } from './i18nContext';
 import { formatBreak, formatClock, formatGameClock, formatPeriod, isHalftime } from './gameFormat';
@@ -141,6 +142,8 @@ export const TeamColumn = ({
 	interactive = true,
 	seeded = false,
 	morphGameId,
+	starRow = 'under',
+	hideTimeouts = false,
 }: {
 	team: Team;
 	leagueId: LeagueId;
@@ -152,37 +155,46 @@ export const TeamColumn = ({
 	interactive?: boolean;
 	seeded?: boolean;
 	morphGameId?: string;
+	starRow?: StarRow;
+	hideTimeouts?: boolean;
 }) => {
 	const t = useT();
 	const placeholder = isPlaceholderTeam(team);
+	const star = (
+		<button
+			type='button'
+			className={`btn btn-link p-0 border-0 lh-1${placeholder ? ' invisible' : ''}`}
+			data-favorited={isFavorited}
+			data-team-star='true'
+			aria-label={isFavorited ? t('gameCard.removeFromFavorites', { team: team.abbreviation }) : t('gameCard.addToFavorites', { team: team.abbreviation })}
+			title={isFavorited ? t('gameCard.favorited') : t('gameCard.addToFavoritesShort')}
+			inert={!interactive || placeholder}
+			onClick={() => onToggleFavoriteTeam(leagueId, team.id)}
+		>
+			<i className={`bi ${isFavorited ? 'bi-star-fill' : 'bi-star'}`} />
+		</button>
+	);
+	const name = (
+		<span className='fw-bold text-center text-nowrap team-abbreviation'>
+			{team.rank !== undefined && (
+				<span className='team-rank' title={seeded ? t('gameCard.teamSeed', { seed: team.rank }) : t('gameCard.teamRank', { rank: team.rank })}>
+					{seeded ? team.rank : `#${team.rank}`}
+				</span>
+			)}
+			{team.abbreviation}
+		</span>
+	);
+	const timeouts = !hideTimeouts && team.timeouts !== undefined && (
+		<TimeoutDots remaining={team.timeouts} max={timeoutsMax} teamAbbreviation={team.abbreviation} />
+	);
 	return (
-		<div className={`d-flex flex-column align-items-center gap-1 team-column is-${side}`}>
+		<div className={`d-flex flex-column align-items-center team-column is-${side}`}>
 			<GameMorph gameId={morphGameId} part={`${side}-crest`}>
 				<OnColorCrest team={team} surface={surface} className='team-crest' fallback={placeholder ? 'blank' : undefined} />
 			</GameMorph>
-			<span className='fw-bold text-center text-nowrap team-abbreviation'>
-				{team.rank !== undefined && (
-					<span className='team-rank' title={seeded ? t('gameCard.teamSeed', { seed: team.rank }) : t('gameCard.teamRank', { rank: team.rank })}>
-						{seeded ? team.rank : `#${team.rank}`}
-					</span>
-				)}
-				{team.abbreviation}
-			</span>
-			{team.timeouts !== undefined && (
-				<TimeoutDots remaining={team.timeouts} max={timeoutsMax} teamAbbreviation={team.abbreviation} />
-			)}
-			<button
-				type='button'
-				className={`btn btn-link p-0 border-0 lh-1${placeholder ? ' invisible' : ''}`}
-				data-favorited={isFavorited}
-				data-team-star='true'
-				aria-label={isFavorited ? t('gameCard.removeFromFavorites', { team: team.abbreviation }) : t('gameCard.addToFavorites', { team: team.abbreviation })}
-				title={isFavorited ? t('gameCard.favorited') : t('gameCard.addToFavoritesShort')}
-				inert={!interactive || placeholder}
-				onClick={() => onToggleFavoriteTeam(leagueId, team.id)}
-			>
-				<i className={`bi ${isFavorited ? 'bi-star-fill' : 'bi-star'}`} />
-			</button>
+			{starRow === 'name' ? <span className='team-star-row'>{star}{name}</span> : name}
+			{starRow === 'timeouts' ? <span className='team-star-row'>{star}{timeouts}</span> : timeouts}
+			{starRow === 'under' && star}
 		</div>
 	);
 };
@@ -238,7 +250,7 @@ export const ConferenceMark = ({ game }: { game: Game }) => {
 };
 
 export const CardStatusRow = ({ children, status, league, conference }: { children?: ReactNode; status?: ReactNode; league?: ReactNode; conference?: ReactNode }) => (
-	<div className='d-flex align-items-center flex-wrap game-card-status-row mb-1'>
+	<div className='d-flex align-items-center flex-wrap game-card-status-row'>
 		{league || conference ? (
 			<span className='d-flex align-items-center gap-3'>
 				{league}
@@ -256,6 +268,7 @@ export const GameMeta = ({
 	bettingPrefs,
 	hideBroadcasts,
 	hideVenue,
+	hideOdds,
 	interactive = true,
 }: {
 	game: Game;
@@ -263,30 +276,36 @@ export const GameMeta = ({
 	bettingPrefs?: BettingDisplayPrefs;
 	hideBroadcasts?: boolean;
 	hideVenue?: boolean;
+	hideOdds?: boolean;
 	interactive?: boolean;
 }) => {
 	const t = useT();
 	const locale = useDisplayLocale();
-	const networks = hideBroadcasts ? undefined : game.broadcasts?.length;
+	const networks = hideBroadcasts ? [] : game.broadcasts ?? [];
 	const venueName = hideVenue ? undefined : game.venueName;
 	const venueCity = venueName && game.neutralSite ? game.venueLocation : undefined;
-	const bettingOn = bettingPrefs?.bettingEnabled ?? false;
+	const bettingOn = !hideOdds && (bettingPrefs?.bettingEnabled ?? false);
 	const odds = bettingOn ? oddsSummary(game, locale) : null;
 	const hasOddsProvider = bettingOn && Boolean(game.odds?.provider?.name);
-	const hasMeta = Boolean(venueName || networks || odds || hasOddsProvider);
+	const hasMeta = Boolean(venueName || networks.length > 0 || odds || hasOddsProvider);
 	if (!hasMeta) return null;
 
 	return (
 		<div className='d-flex flex-column align-items-center game-meta'>
 			{venueName && (
 				<div className='text-center game-meta-venue'>
-					{venueName}
-					{venueCity && <span className='game-meta-venue-city'> · {venueCity}</span>}
+					<span className='game-meta-item'>{venueName}</span>
+					{venueCity && <span className='game-meta-item'> · {venueCity}</span>}
 				</div>
 			)}
-			{networks && (
+			{networks.length > 0 && (
 				<div className='text-center game-meta-networks'>
-					<span>{t('gameCard.watchLabel')}</span> <NetworkList game={game} surface={dark ? 'team' : 'light'} />
+					{networks.map((network, index) => (
+						<span key={network} className='game-meta-item'>
+							{index === 0 ? <><span className='fw-bold'>{t('gameCard.watchLabel')}</span>{' '}</> : ' • '}
+							<NetworkLogo name={network} logos={game.broadcastLogos?.[network]} surface={dark ? 'team' : 'light'} />
+						</span>
+					))}
 				</div>
 			)}
 			{(odds || hasOddsProvider) && (

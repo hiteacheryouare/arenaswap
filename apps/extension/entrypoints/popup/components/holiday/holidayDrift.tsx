@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
-import type { fallingKind } from '../../../../utils/holidayDecorations';
+import type { bowlFallKind, fallingKind } from '../../../../utils/holidayDecorations';
 import type { ResolvedTheme } from '@arenaswap/core/types';
+import { bowlFalls, drawArtPiece } from '../bowlArt';
 import { drawLeaf, leafPalette, leafShadow, leafShapeCount, leafSunlight, mixColor } from '../leafArt';
 
 interface holidayDriftProps {
@@ -134,6 +135,27 @@ const drawLeafDrift = (ctx: CanvasRenderingContext2D, width: number, height: num
 	ctx.restore();
 };
 
+const pileRowPx = 15;
+
+const drawBowlPile = (ctx: CanvasRenderingContext2D, kind: bowlFallKind, width: number, height: number, driftHeight: number) => {
+	const { pieces, scale, pileStep } = bowlFalls[kind];
+	const wholePieces = pieces.filter((piece, i) => pieces.indexOf(piece) === i && piece.length > 2);
+	const surfaceAt = (x: number) => driftHeight * (0.26 + 0.58 * Math.exp(-(((x / width - 0.56) / 0.28) ** 2)));
+	const rows = Math.ceil(driftHeight / pileRowPx);
+
+	for (let row = rows - 1; row >= 0; row -= 1) {
+		for (let i = 0; i <= width / pileStep; i += 1) {
+			const seed = row * 101 + i * 13.1 + 4;
+			const x = i * pileStep + (pseudoRandom(seed) - 0.5) * 9 + (row % 2) * (pileStep / 2);
+			const lift = row * pileRowPx + 5 + (pseudoRandom(seed + 2) - 0.5) * 6;
+			if (lift > surfaceAt(x)) continue;
+			const size = scale[0] + pseudoRandom(seed + 4) * (scale[1] - scale[0]);
+			const piece = wholePieces[Math.floor(pseudoRandom(seed + 8) ** 2 * wholePieces.length)]!;
+			drawArtPiece(ctx, piece, x, height - lift, size, pseudoRandom(seed + 6) * Math.PI * 2);
+		}
+	}
+};
+
 const holidayDrift = ({ kind, depth, theme = 'dark' }: holidayDriftProps) => {
 	const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -154,6 +176,7 @@ const holidayDrift = ({ kind, depth, theme = 'dark' }: holidayDriftProps) => {
 		const driftHeight = maxDriftPx * depth;
 		if (driftHeight <= 0) return;
 		if (kind === 'snow') drawSnowDrift(ctx, width, height, driftHeight, theme);
+		else if (kind !== 'leaves') drawBowlPile(ctx, kind, width, height, driftHeight);
 		else drawLeafDrift(ctx, width, height, driftHeight);
 	}, [kind, depth, theme]);
 

@@ -4,6 +4,7 @@ import Crest from '@arenaswap/ui/src/components/crest';
 import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
 import { readableTeamInkOnCard } from '@arenaswap/chromatic';
 import { showsRestDays } from './matchupLabels';
+import TeamIdentity from './teamIdentity';
 import type { FormResult, Paired } from '@arenaswap/sideline';
 
 interface recentFormProps {
@@ -59,7 +60,13 @@ const ResultCell = ({ result }: { result: FormResult }) => {
 const FormRow = ({ team, results, color, rest }: { team: Team; results: FormResult[]; color: string; rest: string | null }) => (
 	<div className='gd-form-row'>
 		<div className='gd-form-team'>
-			<span className='gd-form-abbreviation' style={{ color: readableTeamInkOnCard(color) }}>{team.abbreviation}</span>
+			<TeamIdentity
+				abbreviation={team.abbreviation}
+				logo={team.logo}
+				color={color}
+				ink={readableTeamInkOnCard(color)}
+				abbreviationClassName='gd-form-abbreviation'
+			/>
 			{rest && <span className='gd-form-rest'>{rest}</span>}
 		</div>
 		<ol className='gd-form-results list-unstyled m-0'>

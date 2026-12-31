@@ -12,15 +12,22 @@ export const multiviewRetryMs = 10 * 60_000;
 export const multiviewWarmupGraceMs = 2 * 60_000;
 export const multiviewSoloGraceMs = 2 * 60_000;
 
-export const multiviewPermissions: Browser.permissions.Permissions = { origins: ['<all_urls>'], permissions: ['webNavigation'] };
+export const multiviewPermissions: Browser.permissions.Permissions = import.meta.env.FIREFOX
+	? { origins: ['<all_urls>'] }
+	: { origins: ['<all_urls>'], permissions: ['webNavigation'] };
 
 export const leftMultiviewPage = (tabUrl: string, pageUrl: string): boolean => (
 	tabUrl !== pageUrl && !tabUrl.startsWith(`${pageUrl}#`) && !tabUrl.startsWith(`${pageUrl}?`)
 );
 
 export const isMultiviewBuild = (manifest: { permissions?: string[] }): boolean => (
-	(manifest.permissions ?? []).includes('declarativeNetRequestWithHostAccess')
+	import.meta.env.FIREFOX || (manifest.permissions ?? []).includes('declarativeNetRequestWithHostAccess')
 );
+
+export const withRelayTabIds = (lineup: MultiviewLineup, registry: readonly { gameId: string; tabId: number }[]): MultiviewLineup => ({
+	...lineup,
+	boxes: lineup.boxes.map(box => ({ ...box, relayTabId: registry.find(entry => entry.gameId === box.gameId)?.tabId })),
+});
 
 interface multiviewSession {
 	tabId: number;
@@ -311,6 +318,29 @@ export const createMultiview = (deps: multiviewDeps) => {
 			return forget(tabId, now);
 		}),
 		stop: inTurn(end),
+		resume: inTurn(async (stored: unknown, tabId: number, now: number) => {
+			const resumed = readSession(stored);
+			if (!resumed || session) return false;
+			try {
+				await deps.allowFrames(tabId);
+			} catch {
+				return false;
+			}
+			hijackHolds = readHolds(stored);
+			session = { ...resumed, tabId, readyGameIds: [], startedAt: now, revealedAt: resumed.revealedAt === null ? null : now, featuredAt: now, soloSince: null };
+			await persist();
+			deps.broadcast(lineup());
+			return true;
+		}),
+		snapshot: (gameIds: ReadonlySet<string>): unknown => ({
+			session: session && {
+				...session,
+				boxes: session.boxes.filter(box => gameIds.has(box.gameId)),
+				featuredGameId: session.featuredGameId !== null && gameIds.has(session.featuredGameId) ? session.featuredGameId : null,
+				readyGameIds: session.readyGameIds.filter(gameId => gameIds.has(gameId)),
+			},
+			holds: Object.fromEntries(Object.entries(hijackHolds).filter(([gameId]) => gameIds.has(gameId))),
+		}),
 		tabId: (): number | null => session?.tabId ?? null,
 		restore: (stored: unknown) => {
 			session = readSession(stored);

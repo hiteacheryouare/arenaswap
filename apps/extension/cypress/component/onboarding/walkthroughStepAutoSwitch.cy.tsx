@@ -14,7 +14,7 @@ const mountStep = () => {
 	);
 };
 
-const watchedCard = (options?: Partial<Cypress.Timeoutable>) => cy.get('.walkthrough-switch-cards > [data-watched="true"] .game-card', options);
+const watchedCard = () => cy.get('.walkthrough-switch-cards > [data-watched="true"] .game-card');
 const shownCaption = () => cy.get('.walkthrough-caption.is-shown');
 
 const outlineHugs = (index: number) => cy.get('.walkthrough-switch-cards').should($cards => {
@@ -28,6 +28,7 @@ describe('walkthroughStepAutoSwitch', () => {
 	afterEach(() => emulateReducedMotion(false));
 
 	it('switches the watched card from Knicks to Spurs as the replay plays, and the scores move', () => {
+		cy.clock(Date.now(), ['requestAnimationFrame', 'cancelAnimationFrame', 'performance']);
 		mountStep();
 		watchedCard().should('contain.text', 'NY').and('contain.text', 'ATL');
 		shownCaption().should('have.text', en.stepAutoSwitch.watching);
@@ -38,7 +39,8 @@ describe('walkthroughStepAutoSwitch', () => {
 		cy.get('@back').should('have.been.calledOnce');
 
 		cy.get('.walkthrough-switch-cards > :nth-child(2)').invoke('text').then(start => {
-			watchedCard({ timeout: switchPlayMs + 3000 }).should('contain.text', 'SA').and('contain.text', 'DEN');
+			cy.tick(switchPlayMs + 100);
+			watchedCard().should('contain.text', 'SA').and('contain.text', 'DEN');
 			shownCaption().should('have.text', en.stepAutoSwitch.switched);
 			outlineHugs(1);
 			cy.get('.walkthrough-switch-cards > :nth-child(2)').should('not.have.text', start);

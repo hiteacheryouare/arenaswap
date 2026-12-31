@@ -29,7 +29,7 @@ describe('scoringModeMeta keeps up with the engine', () => {
 		}
 	});
 
-	test('has an entry for every boost a mode can pay, and for the three every mode adds', () => {
+	test('has an entry for every boost a mode can pay, and for the four every mode adds', () => {
 		const engineBoosts = new Set([
 			...modes.flatMap(mode => builtInModes[mode].boosts.map(boost => boost.id)),
 			...Object.keys(scorerTunables.reasons.boosts ?? {}),
@@ -37,7 +37,7 @@ describe('scoringModeMeta keeps up with the engine', () => {
 		const scored = scoreGame(
 			{ id: 'g', league: 'nba', sportType: 'basketball', homeTeam: { score: 1 }, awayTeam: { score: 0 }, period: 2, clockSeconds: 300, status: 'in' },
 			{},
-			{ favoriteTeamCount: 1, favoriteBoostPoints: 5, gameBoost: 3, postseasonBoostPoints: 4 },
+			{ favoriteTeamCount: 1, favoriteBoostPoints: 5, gameBoost: 3, postseasonBoostPoints: 4, rivalry: { id: 'ironBowl' }, rivalryBoostPoints: 8 },
 		);
 		for (const boost of scored.boosts) engineBoosts.add(boost.id);
 		expect([...engineBoosts].toSorted()).toEqual([...boostIds].toSorted());
@@ -59,7 +59,7 @@ describe('scoringModeMeta colours', () => {
 
 	test('keeps any two factors that can share a card at least 11 apart in ΔE00', () => {
 		const tooClose = modes.flatMap(mode => (['baseball', 'basketball', 'football', 'soccer', 'hockey'] as const).flatMap(sport => {
-			const ids = ['favoriteBoost', 'gameBoost', 'postseasonBoost', ...builtInModes[mode].boosts.map(boost => boost.id), 'commercialBreak', 'volatility']
+			const ids = ['favoriteBoost', 'rivalryBoost', 'gameBoost', 'postseasonBoost', ...builtInModes[mode].boosts.map(boost => boost.id), 'commercialBreak', 'volatility']
 				.filter(id => paysIn(id, sport));
 			return ids.flatMap((one, index) => ids.slice(index + 1)
 				.filter(two => colorDifference(colorOf(one), colorOf(two)) < 11)

@@ -1,0 +1,2 @@
+- [Rivals vs Rivalry Games](rivals_vs_rivalry_games.md) — per-locale terms for the matchup list vs the hated-teams list
+- [Translated docs traps](translated_docs_traps.md) — English anchors, mixed line endings, paid-TV wording

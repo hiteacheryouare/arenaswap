@@ -1,5 +1,5 @@
 ---
-sourceHash: '34ac8b1ece12'
+sourceHash: '9d9db10dafd3'
 title: Como usar o Multiview
 description: Vê os teus jogos mais emocionantes lado a lado num só separador do navegador, com o som do melhor. Ativa-o e escolhe quando abre.
 section: extension
@@ -9,9 +9,9 @@ faq:
   - q: Como vejo vários jogos num só ecrã do navegador?
     a: Ativa o Multiview nas definições do ArenaSwap e associa um separador a cada jogo que estás a ver. Quando dois ou mais desses jogos ficam emocionantes ao mesmo tempo, o ArenaSwap abre um ecrã dividido com cada jogo emocionante na sua caixa.
   - q: O Multiview funciona no Firefox?
-    a: Não. O Multiview existe nas versões do ArenaSwap para Chrome e Edge. A versão para Firefox tem tudo o resto.
+    a: Sim, no Firefox 128 ou posterior. Os jogos da TV paga abrem em janelas em mosaico em vez de partilharem um separador, por isso o Chrome ou o Edge são a melhor escolha se é isso que vês mais.
   - q: Porque é que o Multiview não abriu?
-    a: Verifica se a opção Ativar mudança automática está ligada, se associaste separadores a pelo menos dois jogos em direto e se pelo menos dois deles chegaram à tua pontuação de Emocionante a partir de. O ArenaSwap também espera primeiro o teu Tempo de espera entre mudanças e o Atraso de mudança.
+    a: Verifica se a opção Ativar mudança automática está ligada, se associaste separadores a pelo menos dois jogos em direto e se pelo menos dois deles chegaram à tua pontuação de Emocionante a partir de. O ArenaSwap também espera primeiro o teu Tempo de espera entre mudanças e o Atraso da transmissão.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -19,18 +19,22 @@ import DocPhoto from '../../../../components/docs/docPhoto.astro';
 
 O Multiview põe os teus jogos emocionantes num só ecrã, para deixares de ter de escolher entre eles. O jogo mais emocionante fica com a caixa maior e o som.
 
-Existe no Chrome e no Edge. O Firefox não o tem.
+Funciona no Chrome, no Edge e no Firefox, mas [o Firefox trata a TV paga de outra forma](#multiview-in-firefox).
 
 ## Ativar
 
 1. Abre as Definições e escolhe **Multiview**.
 2. Ativa **Ativar Multiview**.
-3. Um guia curto explica o que esperar. Clica em **Seguinte** e depois em **Continuar**.
-4. O teu navegador pergunta se o ArenaSwap pode "Ler e alterar todos os seus dados em todos os Websites". Permite. É assim que as tuas transmissões aparecem juntas num só separador.
+3. Um guia curto explica o que esperar. Clica em **Seguinte** até chegares a **Continuar**, e clica nele.
+4. O teu navegador pede acesso aos teus sites. O Chrome e o Edge dizem que o ArenaSwap pode "Ler e alterar todos os seus dados em todos os Websites", e o Firefox diz que pode "Aceder aos seus dados em todos os sites". Permite. É assim que as tuas transmissões aparecem juntas.
 
 Se clicares em **Agora não** ou disseres que não ao navegador, o Multiview fica desativado. Tudo o resto funciona igual.
 
 <Demo name='multiview' />
+
+## Multiview no Firefox
+
+Precisas do Firefox 128 ou posterior. Quando o vídeo de todos os jogos pode ser mostrado no separador de ecrã dividido, o Firefox funciona como os outros. A TV paga não pode, por isso, se algum jogo estiver na TV paga, cada jogo abre numa janela própria, lado a lado em mosaico, e continuas a ouvir só o mais emocionante. Acontece o mesmo se um jogo não tiver imagem ao fim de cerca de 30 segundos. Os teus separadores voltam ao sítio onde estavam quando o Multiview termina. O Chrome e o Edge mantêm a TV paga no separador de ecrã dividido, por isso são a melhor escolha para ela.
 
 ## Dar um separador a cada jogo
 
@@ -48,7 +52,7 @@ Três definições em **Multiview** decidem isso:
 
 <DocPhoto name='multiview-five' />
 
-O Multiview abre quando pelo menos dois dos teus jogos chegam à pontuação de **Emocionante a partir de**. Respeita o teu **Tempo de espera entre mudanças** e o teu **Atraso de mudança**, como qualquer outra mudança. [Controlar quando o ArenaSwap muda](/arenaswap/docs/extension/switching-and-sensitivity/) explica ambos.
+O Multiview abre quando pelo menos dois dos teus jogos chegam à pontuação de **Emocionante a partir de**. Respeita o teu **Tempo de espera entre mudanças** e o teu **Atraso da transmissão**, como qualquer outra mudança. [Controlar quando o ArenaSwap muda](/arenaswap/docs/extension/switching-and-sensitivity/) explica ambos.
 
 Quando um jogo está emocionante e outro está a 10 pontos da tua pontuação de **Emocionante a partir de**, um separador do Multiview silenciado abre no fim da tua barra de separadores e começa a carregar esses jogos. Se o segundo jogo recuar, o separador fica 2 minutos, caso ele volte. Fecha esse separador e o Multiview espera o teu Tempo de espera entre mudanças antes de tentar outra vez.
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { fallingKind } from '../../../../utils/holidayDecorations';
 import type { ResolvedTheme } from '@arenaswap/core/types';
+import { bowlFalls, drawArtPiece } from '../bowlArt';
 import { drawLeaf, leafPalette, leafShadow, leafShapeCount, mixColor, type rgbColor } from '../leafArt';
 
 interface holidayFallProps {
@@ -33,14 +34,21 @@ const settings = {
 	leaves: { count: 22, minSize: 4.5, maxSize: 8.5, minSpeed: 0.35, maxSpeed: 0.95, swayRange: 26 },
 } as const;
 
+const settingsFor = (kind: fallingKind) => {
+	if (kind === 'snow' || kind === 'leaves') return { ...settings[kind], reach: 1 };
+	const { count, scale, speed, swayRange, reach } = bowlFalls[kind];
+	return { count, minSize: scale[0], maxSize: scale[1], minSpeed: speed[0], maxSpeed: speed[1], swayRange, reach };
+};
+
 const randomBetween = (min: number, max: number): number => min + Math.random() * (max - min);
 
 const makeParticle = (kind: fallingKind, width: number, height: number, atTop: boolean): particle => {
-	const config = settings[kind];
+	const config = settingsFor(kind);
+	const size = randomBetween(config.minSize, config.maxSize);
 	return {
 		x: Math.random() * width,
-		y: atTop ? -randomBetween(0, height * 0.4) : Math.random() * height,
-		size: randomBetween(config.minSize, config.maxSize),
+		y: atTop ? -size * config.reach - randomBetween(0, height * 0.4) : Math.random() * height,
+		size,
 		fallSpeed: randomBetween(config.minSpeed, config.maxSpeed),
 		swayPhase: Math.random() * Math.PI * 2,
 		swayRange: config.swayRange * randomBetween(0.4, 1),
@@ -78,7 +86,8 @@ const holidayFall = ({ kind, theme = 'dark' }: holidayFallProps) => {
 		observer.observe(canvas);
 
 		const ink = snowInk[theme];
-		const particles = Array.from({ length: settings[kind].count }, () => makeParticle(kind, width, height, false));
+		const { count, reach } = settingsFor(kind);
+		const particles = Array.from({ length: count }, () => makeParticle(kind, width, height, false));
 		let frame = 0;
 		let animationId = 0;
 
@@ -90,7 +99,7 @@ const holidayFall = ({ kind, theme = 'dark' }: holidayFallProps) => {
 				p.y += p.fallSpeed;
 				p.angle += p.spin;
 				const x = p.x + Math.sin(frame / 60 + p.swayPhase) * p.swayRange;
-				if (p.y > height + p.size) Object.assign(p, makeParticle(kind, width, height, true));
+				if (p.y > height + p.size * reach) Object.assign(p, makeParticle(kind, width, height, true));
 
 				if (kind === 'snow') {
 					const alpha = 0.45 + p.size / 6;
@@ -103,6 +112,9 @@ const holidayFall = ({ kind, theme = 'dark' }: holidayFallProps) => {
 						ctx.lineWidth = 0.6;
 						ctx.stroke();
 					}
+				} else if (kind !== 'leaves') {
+					const { pieces } = bowlFalls[kind];
+					drawArtPiece(ctx, pieces[p.shape % pieces.length]!, x, p.y, p.size, p.angle);
 				} else {
 					ctx.globalAlpha = 0.9;
 					drawLeaf(ctx, {

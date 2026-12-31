@@ -1,5 +1,5 @@
 import { i18n } from '#i18n';
-import { createDefaultUserPreferences, isFavoriteTeamGame, normalizeUserPreferences } from '@arenaswap/core/constants';
+import { createDefaultUserPreferences, createFavoriteTeamKey, isFavoriteTeamGame, isTeamListed, normalizeUserPreferences } from '@arenaswap/core/constants';
 import type { BackgroundState, ExtensionMessage, Game, GuideSlate, LeagueId, LeagueLogoMap, PowerScoreSnapshot, ScoreSnapshot, TeamMonoLogoMap, UserPreferences } from '@arenaswap/core/types';
 import { TranslationContext } from '@arenaswap/ui/src/components/i18nContext';
 import ToggleSwitch from '@arenaswap/ui/src/components/toggleSwitch';
@@ -19,6 +19,7 @@ import useFavoriteScoreConfetti from '../popup/useFavoriteScoreConfetti';
 import { guideConfettiStage } from './guideConfettiStage';
 import { loadStoredUserPreferences, saveUserPrefs } from '../../utils/prefsStorage';
 import { withFavoriteTeamToggled } from '../../utils/prefsUpdates';
+import { passTeams } from '../../utils/watchedTeamsStorage';
 import { fullLogoSrc, useTheme } from '../../utils/theme';
 import { bandLabel } from './guideFormat';
 import GuideGrid from './guideGrid';
@@ -155,13 +156,14 @@ const App = () => {
 
 	useEffect(() => {
 		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.key === 'Escape' && selectedGameId) closeDrawer();
+			if (event.key === 'Escape' && selectedGameId && !document.querySelector('dialog:modal')) closeDrawer();
 		};
 		globalThis.addEventListener('keydown', onKeyDown);
 		return () => globalThis.removeEventListener('keydown', onKeyDown);
 	});
 
 	const toggleFavoriteTeam = (leagueId: LeagueId, teamId: string) => {
+		if (isTeamListed(new Set(prefsRef.current.favoriteTeamIds), leagueId, teamId)) void passTeams([createFavoriteTeamKey(leagueId, teamId)]);
 		const next = normalizeUserPreferences(withFavoriteTeamToggled(prefsRef.current, leagueId, teamId));
 		prefsRef.current = next;
 		setPrefs(next);
@@ -319,6 +321,7 @@ const App = () => {
 						key={selectedGame.id}
 						game={selectedGame}
 						excitementResult={live?.scores.find(score => score.gameId === selectedGame.id)}
+						catchUp={live?.catchUp}
 						scoreHistory={live?.scoreHistory[selectedGame.id] ?? noSnapshots}
 						powerScoreHistory={live?.powerScoreHistory[selectedGame.id] ?? noPowerScoreSnapshots}
 						proTipsEnabled={prefs.proTipsEnabled}
@@ -333,6 +336,7 @@ const App = () => {
 							holidayChristmasEnabled: prefs.holidayChristmasEnabled,
 							holidayBuntingEnabled: prefs.holidayBuntingEnabled,
 							holidayFireworksEnabled: prefs.holidayFireworksEnabled,
+							holidayBowlsEnabled: prefs.holidayBowlsEnabled,
 						}}
 						decorationDate={resolveDecorationDate(new Date(now), 'real')}
 						lastUpdatedAt={live?.leagueLastGoodAt[selectedGame.league]}

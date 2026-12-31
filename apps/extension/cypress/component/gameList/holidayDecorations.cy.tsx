@@ -1,4 +1,5 @@
 import GameDetailView from '../../../entrypoints/popup/components/gameDetailView';
+import { createEmptyRivalries } from '@arenaswap/core';
 import HolidayLights, { leadHoldMs, scoreWaveMs, type lightsScoreCue } from '../../../entrypoints/popup/components/holiday/holidayLights';
 import SetupView from '../../../entrypoints/popup/components/setupView';
 import { useState } from 'react';
@@ -37,6 +38,7 @@ const allOn = {
 	holidayChristmasEnabled: true,
 	holidayBuntingEnabled: true,
 	holidayFireworksEnabled: true,
+	holidayBowlsEnabled: true,
 };
 
 const game = (over: Partial<Game> = {}): Game => ({
@@ -179,6 +181,45 @@ describe('holiday decorations on the detail screen', () => {
 	});
 });
 
+describe('bowl game decorations on the detail screen', () => {
+	const bowl = (name: string) => game({ league: 'ncaaf', isPostseason: true, postseasonLabel: `Quarterfinal · ${name}` });
+	const paintedPixels = (canvas: HTMLCanvasElement): number => {
+		const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+		let painted = 0;
+		for (let i = 3; i < data.length; i += 4) if (data[i]! > 0) painted += 1;
+		return painted;
+	};
+
+	it('drops and piles up the four that fall', () => {
+		for (const name of ['Rose Bowl', 'Peach Bowl', 'Cotton Bowl', 'Orange Bowl']) {
+			mountDetail(bowl(name), august);
+			for (const layer of ['.holiday-fall', '.holiday-drift']) {
+				cy.get<HTMLCanvasElement>(layer).should(([canvas]) => {
+					expect(paintedPixels(canvas!), `${layer} at the ${name}`).to.be.greaterThan(500);
+				});
+			}
+		}
+	});
+
+	it('hangs papel picado above the matchup and beads below it, covering neither', () => {
+		mountDetail(bowl('Fiesta Bowl'), december);
+		cy.get('.holiday-lights').should('not.exist');
+		cy.get('.holiday-papel-picado').then(([flags]: JQuery<HTMLElement>) => {
+			cy.get('.gd-hero').should(([hero]: JQuery<HTMLElement>) => {
+				expect(flags.getBoundingClientRect().bottom, 'flags end above the hero').to.be.at.most(hero.getBoundingClientRect().top);
+				expect(Math.round(flags.getBoundingClientRect().width), 'flags run edge to edge').to.equal(hero.closest('.popup-container')!.clientWidth);
+			});
+		});
+
+		mountDetail(bowl('Sugar Bowl'), august);
+		cy.get('.holiday-beads').then(([beads]: JQuery<HTMLElement>) => {
+			cy.get('.gd-hero').should(([hero]: JQuery<HTMLElement>) => {
+				expect(beads.getBoundingClientRect().top, 'beads hang from the hero').to.be.closeTo(hero.getBoundingClientRect().bottom, 3);
+			});
+		});
+	});
+});
+
 const defaultPrefs: UserPreferences = createDefaultUserPreferences();
 
 const setupProps = {
@@ -196,12 +237,14 @@ const setupProps = {
 	onClose: () => {},
 	onSensitivityChange: () => {},
 	onCooldownChange: () => {},
-	onSwitchDelayChange: () => {},
+	onStreamDelayChange: () => {},
 	onToggleContentAwareSwitching: () => {},
 	onFavoriteTeamBonusChange: () => {},
 	onToggleFavoriteTeam: () => {},
 	rivalTeamIds: new Set<string>(),
 	onToggleRivalTeam: () => {},
+	onFollowCity: () => {},
+	onUnfollowCity: () => {},
 	onToggleLeague: () => {},
 	onToggleSport: () => {},
 	onReorderLeague: () => {},
@@ -215,6 +258,7 @@ const setupProps = {
 	onUpcomingGamesDaysChange: () => {},
 	onToggleProTips: () => {},
 	onToggleNotifications: () => {},
+	onToggleSinceYouLeft: () => {},
 	onBossDecoyChange: () => {},
 	onToggleDemo: () => {},
 	onDemoSeasonChange: () => {},
@@ -241,7 +285,11 @@ const setupProps = {
 	onToggleHolidayChristmas: () => {},
 	onToggleHolidayBunting: () => {},
 	onToggleHolidayFireworks: () => {},
+	onToggleHolidayBowls: () => {},
 	onPostseasonBoostChange: () => {},
+	onRivalryBoostChange: () => {},
+	rivalries: createEmptyRivalries(),
+	onRivalriesChange: () => {},
 	onToggleSignal: () => {},
 	onToggleModeSignal: () => {},
 	onScoringModeChange: () => {},
@@ -473,6 +521,7 @@ describe('holiday decoration settings', () => {
 				['holidayChristmasToggle', locale.setup.holidayChristmas],
 				['holidayBuntingToggle', locale.setup.holidayBunting],
 				['holidayFireworksToggle', locale.setup.holidayFireworks],
+				['holidayBowlsToggle', locale.setup.holidayBowls],
 			] as const).forEach(([id, text]) => {
 				cy.get(`label[for='${id}']`).should(([el]: JQuery<HTMLElement>) => {
 					el.textContent = text;

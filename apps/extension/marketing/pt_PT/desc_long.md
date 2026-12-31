@@ -26,7 +26,7 @@ Um jogo verdadeiramente emocionante sobe para os 80 e 90. No modo Clássico pred
 
 Jogos que passam para publicidade (pausas entre entradas, trocas de lançador, descontos de tempo para a TV) recebem uma penalização, e o intervalo a meio do jogo não pontua, para nunca seres mudado para um intervalo publicitário.
 
-Cada cartão no popup mostra uma barra de PowerScore com código de cores para veres o nível de emoção rapidamente. Abre qualquer jogo para veres a análise completa: valores dos sinais em direto, PowerScore ao longo do tempo, marcadores ao longo do tempo, probabilidade de vitória e gráficos de contribuição de cada componente, além do boxscore e da classificação.
+Cada cartão no popup mostra uma barra de PowerScore com código de cores para veres o nível de emoção rapidamente. Abre qualquer jogo para veres a análise completa: valores dos sinais em direto, PowerScore ao longo do tempo, marcadores ao longo do tempo, probabilidade de vitória e gráficos de contribuição de cada componente, além do boxscore e da classificação. Nos playoffs, abre o quadro da NFL, NBA, NHL, MLB, College Football Playoff ou March Madness.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 LIGAS SUPORTADAS (31)
@@ -51,8 +51,12 @@ AJUSTADO A TI
 
 - Sensibilidade (1–7): quanto mais emocionante outro jogo tem de ser antes de o ArenaSwap mudar. Mais alto significa mais mudanças.
 - Tempo de espera entre mudanças: tempo mínimo entre mudanças, para nunca seres mudado de separador a meio de uma jogada.
-- Atraso de mudança: margem para quando a tua transmissão fica atrás dos dados em direto.
+- Atraso da transmissão: define o atraso da tua transmissão, e as mudanças, os resultados e as notificações esperam esse tempo.
 - Bónus de equipa favorita: peso extra para jogos com equipas que te importam. Suporta favoritos por liga.
+- Cidades: segue uma cidade e acrescenta as equipas dela de uma vez.
+- Jogos de rivalidade: os jogos de rivalidade renhidos sobem na lista. Começa pela lista incluída, acrescenta os teus e escolhe um lado.
+- Enquanto estiveste fora: quando voltas a um jogo, vês o que se marcou enquanto estiveste fora. Desativado por predefinição.
+- Canais de TV: quando um jogo num canal de TV acaba, o separador dele segue o canal até ao seguinte.
 - Impulso do jogo: aumenta manualmente o PowerScore de qualquer jogo para o manteres em ecrã mais tempo.
 - Dicas: sugestões opcionais dentro da aplicação para tirares o máximo partido da extensão.
 - Notificações de mudança: notificações do navegador sempre que o ArenaSwap faz uma mudança.
@@ -78,7 +82,7 @@ Quando dois ou mais dos teus jogos estão emocionantes ao mesmo tempo, o ArenaSw
 - Mostrar: jogos emocionantes, ou todos os jogos a que atribuíste um separador.
 - Máximo de quadros: quantos jogos dividem o ecrã, de 2 a 8 (4 por predefinição).
 
-O Multiview fica desativado até o ativares nas definições, e o navegador pede permissão antes. Disponível no Chrome e no Edge.
+O Multiview fica desativado até o ativares nas definições, e o navegador pede permissão antes. Funciona no Chrome, no Edge e no Firefox 128 ou posterior. No Firefox, os jogos da TV paga abrem em janelas em mosaico em vez de partilharem um separador, por isso o Chrome ou o Edge são a melhor escolha para esses.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━

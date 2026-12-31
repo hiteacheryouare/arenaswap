@@ -2,7 +2,7 @@ import * as z from 'zod/mini';
 
 // Quirk: The feed is inconsistent about whether a numeric-looking field arrives as a JSON number
 // or a quoted string, and it varies by sport and by endpoint.
-const espnNumericText = z.pipe(z.union([z.string(), z.number()]), z.transform(String));
+export const espnNumericText = z.pipe(z.union([z.string(), z.number()]), z.transform(String));
 
 const EspnLeagueLogoSchema = z.object({
 	href: z.optional(z.string()),
@@ -229,6 +229,9 @@ const EspnCompetitionBroadcastSchema = z.object({
 });
 
 const EspnCompetitionGeoBroadcastSchema = z.object({
+	type: z.optional(z.object({
+		shortName: z.optional(z.string()),
+	})),
 	media: z.optional(z.object({
 		shortName: z.optional(z.string()),
 		logo: z.optional(z.string()),
@@ -380,6 +383,7 @@ const EspnTeamsRowSchema = z.object({
 	team: z.object({
 		id: z.string(),
 		displayName: z.string(),
+		shortDisplayName: z.optional(z.string()),
 		abbreviation: z.optional(z.string()),
 		// Quirk: `rel` names the variant — `default`, `dark`, `primary_logo_white` and a dozen more.
 		logos: z.optional(z.array(z.object({

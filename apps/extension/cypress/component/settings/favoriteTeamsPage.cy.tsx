@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { createEmptyRivalries } from '@arenaswap/core';
 import type { LeagueId } from '@arenaswap/core/types';
 import { createFavoriteTeamKey } from '@arenaswap/core/constants';
 import FavoriteTeamsPage from '../../../entrypoints/popup/components/favoriteTeamsPage';
+import type { teamList } from '../../../entrypoints/popup/components/teamPickerRow';
 import de from '../../../locales/de.json';
 import en from '../../../locales/en.json';
 import es from '../../../locales/es.json';
@@ -67,6 +69,7 @@ const flipped = (set: ReadonlySet<string>, key: string): Set<string> => {
 const without = (set: ReadonlySet<string>, key: string): Set<string> => new Set([...set].filter(each => each !== key));
 
 const Harness = ({ enabledLeagues = ['nba'], initialFavorites = [], initialRivals = [], onToggle, onToggleRival }: harnessProps) => {
+	const [list, setList] = useState<teamList>('favorites');
 	const [favorites, setFavorites] = useState(() => new Set(initialFavorites));
 	const [rivals, setRivals] = useState(() => new Set(initialRivals));
 
@@ -76,6 +79,15 @@ const Harness = ({ enabledLeagues = ['nba'], initialFavorites = [], initialRival
 				enabledLeagues={enabledLeagues}
 				favoriteTeamIds={favorites}
 				rivalTeamIds={rivals}
+				teamPacks={[]}
+				list={list}
+				onListChange={setList}
+				onOpenCities={() => {}}
+				onOpenCity={() => {}}
+				rivalries={createEmptyRivalries()}
+				onRivalriesChange={() => {}}
+				onOpenRivalries={() => {}}
+				onOpenRivalry={() => {}}
 				onToggleFavoriteTeam={(leagueId, teamId) => {
 					onToggle?.(leagueId, teamId);
 					const key = createFavoriteTeamKey(leagueId, teamId);
@@ -174,7 +186,7 @@ describe('favoriteTeamsPage', () => {
 		cy.contains('In Blowouts').should('not.exist');
 
 		cy.contains('[role=tab]', 'Rivals').click();
-		cy.contains('In Blowouts, ArenaSwap goes straight to a rival getting blown out.').should('exist');
+		cy.contains('Rivals are teams you root against').should('exist');
 		cy.get('[aria-label="Add Chicago Bulls to rivals"]').click();
 
 		cy.get('@onToggleRival').should('have.been.calledOnceWith', 'nba', '4');

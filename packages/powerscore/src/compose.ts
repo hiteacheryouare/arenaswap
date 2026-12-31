@@ -7,6 +7,7 @@ import { narrate } from './narrate';
 import { getGameProgress, getTimelineProgress, isPlayFrozen, scoreMargin } from './progress';
 import { renderReasonsEnglish } from './reasons';
 import { rankAgainstRivals } from './rivals';
+import { rivalryBoostShare, rivalryScoredBoost, withFavoriteBoost, withRivalryReason } from './rivalryBoost';
 import { computeWinProbVarianceScore } from './winProbability';
 import type {
 	BlendResult,
@@ -143,6 +144,10 @@ const postseasonScoredBoost = (game: Game<string>, points: number, setting: numb
 
 const nonNegative = (value: number | undefined): number => (isFiniteNumber(value) ? Math.max(0, Math.round(value)) : 0);
 
+const rivalryRow = (input: SignalInput, options: ScoreOptions, points: number): ScoredBoost[] => (
+	options.rivalry && options.rivalryBoostPoints !== undefined ? [rivalryScoredBoost(input, options.rivalry, points)] : []
+);
+
 const frozenScore = (game: Game<string>, mode: PowerScoreMode, options: ScoreOptions, disabledSignals?: readonly string[]): PowerScore => ({
 	gameId: game.id,
 	modeId: mode.id,
@@ -157,6 +162,7 @@ const frozenScore = (game: Game<string>, mode: PowerScoreMode, options: ScoreOpt
 	baseTotal: 0,
 	boosts: [
 		...(options.favoriteTeamCount !== undefined ? [{ id: 'favoriteBoost', points: 0, meta: { teams: nonNegative(options.favoriteTeamCount) } }] : []),
+		...rivalryRow(createSignalInput(game, {}, options), options, 0),
 		...(options.gameBoost !== undefined ? [{ id: 'gameBoost', points: 0 }] : []),
 		...mode.boosts.map(boost => ({ id: boost.id, points: 0 })),
 		...(options.postseasonBoostPoints !== undefined && mode.paysPostseason !== false ? [{ id: 'postseasonBoost', points: 0 }] : []),
@@ -182,18 +188,21 @@ export const scoreGame = (game: Game<string>, context: ScoringContext = {}, opti
 	const paysPostseason = mode.paysPostseason !== false;
 
 	const favoriteBoost = nonNegative((options.favoriteTeamCount ?? 0) * (options.favoriteBoostPoints ?? 0));
+	const rivalryBoost = options.rivalry ? withFavoriteBoost(favoriteBoost, nonNegative((options.rivalryBoostPoints ?? 0) * rivalryBoostShare(input))) : 0;
 	const postseasonBoost = paysPostseason ? nonNegative((options.postseasonBoostPoints ?? 0) * postseasonBoostShare(game.postseasonRound)) : 0;
 	const gameBoost = nonNegative(options.gameBoost);
-	const boostedTotal = Math.min(scoreMaxTotal, combinedTotal + favoriteBoost + postseasonBoost);
+	const boostedTotal = Math.min(scoreMaxTotal, combinedTotal + favoriteBoost + rivalryBoost + postseasonBoost);
 	const ranked = mode.rivals && options.rivalSides ? rankAgainstRivals(input, boostedTotal, options.rivalSides, mode.rivals) : undefined;
 	const automaticTotal = ranked?.total ?? boostedTotal;
 
 	const boosts: ScoredBoost[] = [
 		...(options.favoriteTeamCount !== undefined ? [{ id: 'favoriteBoost', points: favoriteBoost, meta: { teams: nonNegative(options.favoriteTeamCount) } }] : []),
+		...rivalryRow(input, options, rivalryBoost),
 		...(options.gameBoost !== undefined ? [{ id: 'gameBoost', points: gameBoost }] : []),
 		...run.boosts,
 		...(options.postseasonBoostPoints !== undefined && paysPostseason ? [postseasonScoredBoost(game, postseasonBoost, options.postseasonBoostPoints)] : []),
 	];
+	const reasons = withRivalryReason(run.reasons, boosts);
 
 	return {
 		gameId: game.id,
@@ -212,8 +221,8 @@ export const scoreGame = (game: Game<string>, context: ScoringContext = {}, opti
 		...(blended ? { blend: blended.result } : {}),
 		...(ranked ? { rivalry: ranked.rivalry } : {}),
 		boosts,
-		reasons: run.reasons,
-		reason: renderReasonsEnglish(run.reasons),
+		reasons,
+		reason: renderReasonsEnglish(reasons),
 	};
 };
 

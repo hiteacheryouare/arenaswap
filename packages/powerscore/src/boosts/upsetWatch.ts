@@ -1,6 +1,6 @@
 import { upsetTableTunables, upsetTunables } from '../constants';
 import { clamp } from '../math';
-import { isDecided, isLive, isPostseason, leadOf, none, otherSide, teamOf } from './shared';
+import { isDecided, isLive, isPostseason, leadOf, none, oneScoreMargin, otherSide, teamOf } from './shared';
 import { rankEquivalent, tableUnderdog } from './tableUnderdog';
 import type { UnderdogLabel } from './tableUnderdog';
 import type { BoostDefinition, Game, PregameLine, ReasonFragment, ScoringContext, Side, SignalInput, SportType } from '../types';
@@ -134,7 +134,7 @@ export const upsetWatchBoost: BoostDefinition = {
 		const storm = courtStormPoints(input);
 		if (!parts) return storm > 0 ? { points: storm, details: [courtStormDetail(input.game)] } : none;
 		const { size, phase, underdogLead, sport } = parts;
-		const oneScore = input.game.sportType === 'football' ? (input.game.league === 'ufl' ? 9 : 8) : sport.closenessMargins[0];
+		const oneScore = oneScoreMargin(input.game, sport);
 		const state = underdogLead > 0 ? 1 : underdogLead === 0 ? (input.game.sportType === 'soccer' ? 0.7 : 0.8) : -underdogLead <= oneScore ? 0.5 : 0;
 		const base = Math.round(upsetTunables.max * size * phase * state);
 		const points = base + storm;

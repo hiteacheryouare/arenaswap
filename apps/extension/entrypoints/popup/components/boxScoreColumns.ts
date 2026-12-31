@@ -1,5 +1,5 @@
 import type { LeagueId, SportType } from '@arenaswap/core/types';
-import { playsOvertimeUntilAGoal } from '@arenaswap/ui/src/components/gameFormat';
+import { playsOvertimeUntilAGoal } from '@arenaswap/core/constants';
 import type { BoxScore, BoxScoreAthlete, BoxScoreCategory, BoxScoreTeam, TeamComparisonRow } from '@arenaswap/sideline';
 
 interface columnSpec {

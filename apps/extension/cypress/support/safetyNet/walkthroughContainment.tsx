@@ -21,8 +21,11 @@ export default (half: 'first' | 'second') => {
 				if (remaining === 0) return;
 				cy.get('body').then(() => {
 					if (onComplete.called) return;
-					pressNextUnderBloom();
-					cy.wait(150);
+					cy.get(popupSurface).then($surface => {
+						const before = $surface.html();
+						pressNextUnderBloom();
+						cy.get(popupSurface).should($after => expect(onComplete.called || $after.html() !== before, 'the walkthrough moved on').to.equal(true));
+					});
 					walk(remaining - 1);
 				});
 			};

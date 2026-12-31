@@ -121,7 +121,7 @@ const mountDetail = (game: Game, over: {
 			gameBoosts={{}}
 			bettingPrefs={{ bettingEnabled: false }}
 			weatherPrefs={{ temperatureUnit: 'F' }}
-			decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false }}
+			decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false, holidayBowlsEnabled: false }}
 			onSetGameBoost={() => {}}
 			onBack={() => {}}
 		/>,
@@ -141,9 +141,11 @@ const listPrefs: UserPreferences = {
 	finishedTabAction: 'keep' as const,
 	proTipsEnabled: false,
 	notificationsEnabled: false,
+	sinceYouLeft: false,
 	bossDecoyUrl: '',
 	favoriteTeamBonusPoints: 0,
 	rivalTeamIds: [],
+	teamPacks: [],
 	favoriteTeamIds: [],
 	standbyStreamEnabled: false,
 	standbyStreamThreshold: 20,
@@ -163,7 +165,9 @@ const listPrefs: UserPreferences = {
 	holidayChristmasEnabled: false,
 	holidayBuntingEnabled: false,
 	holidayFireworksEnabled: false,
+	holidayBowlsEnabled: false,
 	postseasonBoostPoints: 0,
+	rivalryBoostPoints: 0,
 	upcomingGamesDays: 14,
 	disabledSignals: [],
 	scoringMode: 'classic',
@@ -206,7 +210,13 @@ const StatefulMainView = ({ games, prefs, favoriteTeamIds = new Set<string>() }:
 			showReviewPrompt={false}
 			onToggleEnabled={() => {}}
 			onDismissReviewPrompt={() => {}}
+			missingTabs={[]}
+			onReopenMissingTabs={() => {}}
+			onDismissMissingTabs={() => {}}
 			onLeaveReview={() => {}}
+			releaseNotesVersion={null}
+			onDismissReleaseNotes={() => {}}
+			onReadReleaseNotes={() => {}}
 			onToggleFavoriteTeam={() => {}}
 			onRegistryChange={() => {}}
 			formatTabLabel={() => 'Tab'}

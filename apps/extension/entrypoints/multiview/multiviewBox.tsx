@@ -3,6 +3,7 @@ import OnColorCrest from '@arenaswap/ui/src/components/onColorCrest';
 import { buildGameCardSurface, teamsInOrder } from '@arenaswap/ui/src/components/gameCardShared';
 import { i18n } from '#i18n';
 import { useEffect, useState } from 'react';
+import type { boxFeeds } from './boxFeeds';
 import type { gridPlacement } from './multiviewLayout';
 
 interface multiviewBoxProps {
@@ -14,13 +15,12 @@ interface multiviewBoxProps {
 	played: boolean;
 	audible: boolean;
 	started: boolean;
-	stray: boolean;
 	pageShown: boolean;
+	picture: boxFeeds['pictureOf'];
 }
 
 const neverPlayedMs = 30_000;
 
-const frameAllow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
 const logo = '/images/full_logo_white_on_transparent.svg';
 
 const CrestBar = ({ game, audible }: { game: Game; audible: boolean }) => {
@@ -73,15 +73,13 @@ const boxClassName = (audible: boolean, hidden: boolean) => [
 	hidden && 'multiview-box-hidden',
 ].filter(Boolean).join(' ');
 
-const MultiviewBox = ({ box, game, placement, hidden, onAir, played, audible, started, stray, pageShown }: multiviewBoxProps) => {
+const MultiviewBox = ({ box, game, placement, hidden, onAir, played, audible, started, pageShown, picture }: multiviewBoxProps) => {
 	const [waitedOut, setWaitedOut] = useState(false);
-	const [reloaded, setReloaded] = useState(false);
 	useEffect(() => {
 		if (!started || !pageShown) return;
 		const timer = setTimeout(() => setWaitedOut(true), neverPlayedMs);
 		return () => clearTimeout(timer);
 	}, [started, pageShown]);
-	if (stray && !reloaded) setReloaded(true);
 	const showPicture = onAir || (waitedOut && !played);
 
 	return (
@@ -95,16 +93,7 @@ const MultiviewBox = ({ box, game, placement, hidden, onAir, played, audible, st
 		>
 			{game ? <CrestBar game={game} audible={audible} /> : <header className='multiview-bar' />}
 			<div className='multiview-picture'>
-				{/* oxlint-disable-next-line react/iframe-missing-sandbox */}
-				{started && <iframe
-					key={reloaded ? 'reloaded' : 'first'}
-					className='multiview-stream'
-					name={box.gameId}
-					src={box.url}
-					allow={frameAllow}
-					allowFullScreen
-					title={game ? teamsInOrder(game).map(team => team.name).join(' – ') : box.url}
-				/>}
+				{picture(box, game ? teamsInOrder(game).map(team => team.name).join(' – ') : box.url)}
 				<OffAirCard game={game} onAir={showPicture} />
 			</div>
 		</section>

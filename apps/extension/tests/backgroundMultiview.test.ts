@@ -104,6 +104,7 @@ const startWorker = async (games: Game[], prefs: Partial<UserPreferences>) => {
 			getManifest: () => ({ permissions: ['tabs', 'declarativeNetRequestWithHostAccess', 'scripting'] }),
 			getURL: (path: string) => `chrome-extension://x${path}`,
 			sendMessage: jest.fn().mockResolvedValue(undefined),
+			onStartup: { addListener: () => {} },
 			onMessage: { addListener: (h: typeof onMessageHandler) => { onMessageHandler = h; } },
 		},
 		permissions: { contains: permissionsContains },
@@ -123,6 +124,7 @@ const startWorker = async (games: Game[], prefs: Partial<UserPreferences>) => {
 			remove: tabsRemove,
 			move: tabsMove,
 			onActivated: { addListener: () => {} },
+			onCreated: { addListener: () => {} },
 			onRemoved: { addListener: (h: typeof onRemovedHandler) => { onRemovedHandler = h; } },
 			onUpdated: { addListener: (h: typeof onUpdatedHandler) => { onUpdatedHandler = h; } },
 		},
@@ -133,7 +135,7 @@ const startWorker = async (games: Game[], prefs: Partial<UserPreferences>) => {
 		},
 		commands: { onCommand: { addListener: () => {} } },
 		alarms: { create: jest.fn(), clear: jest.fn(), onAlarm: { addListener: () => {} } },
-		notifications: { create: notificationsCreate, clear: jest.fn().mockResolvedValue(undefined) },
+		notifications: { onClicked: { addListener: jest.fn() }, create: notificationsCreate, clear: jest.fn().mockResolvedValue(undefined) },
 		i18n: { getUILanguage: () => 'en-US' },
 	};
 

@@ -9,6 +9,7 @@ export interface EspnTeamEntry {
 	leagueId: LeagueId;
 	id: string;
 	name: string;
+	shortName?: string;
 	abbreviation: string;
 	logo?: string;
 }
@@ -102,6 +103,7 @@ export const fetchTeamsWithFailures = async (leagueIds: LeagueId[]): Promise<Tea
 				leagueId: config.id,
 				id: team.id,
 				name: team.displayName,
+				...(team.shortDisplayName ? { shortName: team.shortDisplayName } : {}),
 				abbreviation: team.abbreviation || team.displayName.slice(0, 3).toUpperCase(),
 				logo: team.logos?.[0]?.href,
 			}));

@@ -8,9 +8,9 @@ faq:
   - q: How do I watch several games on one screen in my browser?
     a: Turn on Multiview in ArenaSwap settings, then assign a tab to each game you're streaming. When two or more of those games get exciting at once, ArenaSwap opens a split screen with each exciting game in its own box.
   - q: Does Multiview work in Firefox?
-    a: No. Multiview is in the Chrome and Edge versions of ArenaSwap. The Firefox version has everything else.
+    a: Yes, in Firefox 128 or later. Games on paid TV open as tiled windows instead of sharing one tab, so Chrome or Edge is the better pick if that's most of what you watch.
   - q: Why didn't Multiview open?
-    a: Check that Enable auto-switching is on, that you've assigned tabs to at least two live games, and that at least two of them have reached your Exciting at score. ArenaSwap also waits out your Switch cooldown and Switch delay first.
+    a: Check that Enable auto-switching is on, that you've assigned tabs to at least two live games, and that at least two of them have reached your Exciting at score. ArenaSwap also waits out your Switch cooldown and Stream delay first.
 ---
 
 import Demo from '../../../components/docs/demo.astro';
@@ -18,18 +18,22 @@ import DocPhoto from '../../../components/docs/docPhoto.astro';
 
 Multiview puts your exciting games on one screen, so you stop choosing between them. The most exciting game gets the biggest box and the sound.
 
-It's in Chrome and Edge. Firefox doesn't have it.
+It works in Chrome, Edge and Firefox, though [Firefox handles paid TV differently](#multiview-in-firefox).
 
 ## Turn it on
 
 1. Open Settings and choose **Multiview**.
 2. Turn on **Enable Multiview**.
-3. A short guide explains what to expect. Click **Next**, then **Continue**.
-4. Your browser asks if ArenaSwap can "Read and change all your data on all websites." Allow it. That's how your streams show up together in one tab.
+3. A short guide explains what to expect. Click **Next** until you reach **Continue**, and click it.
+4. Your browser asks for access to your websites. Chrome and Edge say ArenaSwap can "Read and change all your data on all websites," and Firefox says it can "Access your data for all websites." Allow it. That's how your streams show up together.
 
 If you click **Not Now** or say no to your browser, Multiview stays off. Everything else works the same.
 
 <Demo name='multiview' />
+
+## Multiview in Firefox
+
+You need Firefox 128 or later. When every game's video can be shown in the split-screen tab, Firefox works like the others. Paid TV can't, so if any game is on paid TV, every game opens in a window of its own, tiled side by side, and you still hear only the most exciting one. The same happens if a game has no picture after about 30 seconds. Your tabs go back to where they were when Multiview ends. Chrome and Edge keep paid TV in the split-screen tab, so they're the better pick for it.
 
 ## Give each game a tab
 
@@ -47,7 +51,7 @@ Three settings under **Multiview** decide it:
 
 <DocPhoto name='multiview-five' />
 
-Multiview opens when at least two of your games reach your **Exciting at** score. It follows your **Switch cooldown** and **Switch delay**, just like any other switch. [Controlling when ArenaSwap switches](/arenaswap/docs/extension/switching-and-sensitivity/) covers both.
+Multiview opens when at least two of your games reach your **Exciting at** score. It follows your **Switch cooldown** and **Stream delay**, just like any other switch. [Controlling when ArenaSwap switches](/arenaswap/docs/extension/switching-and-sensitivity/) covers both.
 
 Once one game is exciting and another is within 10 points of your **Exciting at** score, a muted Multiview tab opens at the end of your tab strip and starts loading those games. If the second game drops back, the tab stays for 2 minutes in case it comes back. Close that tab and Multiview waits out your Switch cooldown before it tries again.
 

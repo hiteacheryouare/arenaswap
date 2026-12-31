@@ -83,17 +83,13 @@ describe('walkthroughStepPowerScore', () => {
 		nextButton().click();
 		settledOn('lateGame');
 		const seen = new Set<string>();
+		shell().then($shell => {
+			const node = $shell[0]!;
+			const read = () => seen.add(node.getAttribute('data-buttons-on') ?? 'black');
+			read();
+			new MutationObserver(read).observe(node, { attributes: true, attributeFilter: ['data-buttons-on'] });
+		});
 		nextButton().click();
-		const watch = (remaining: number): void => {
-			shell().then($shell => {
-				seen.add($shell.attr('data-buttons-on') ?? 'black');
-				if (remaining > 0 && $shell.attr('data-buttons-on') !== 'leadChanges') {
-					cy.wait(16, { log: false });
-					watch(remaining - 1);
-				}
-			});
-		};
-		watch(200);
 		settledOn('leadChanges');
 		cy.wrap(seen).should(passed => expect([...passed]).to.include.members(['lateGame', 'black', 'leadChanges']));
 		cy.get('.walkthrough-film-card[data-signal="closeness"]').should('not.be.visible');
