@@ -7,8 +7,14 @@ describe('foldForSearch', () => {
 		expect(foldForSearch('Montréal')).toBe('montreal');
 	});
 
-	test('keeps periods and apostrophes', () => {
+	test('keeps periods and straight or curly apostrophes', () => {
 		expect(foldForSearch("St. John's")).toBe("st. john's");
+		expect(foldForSearch('Saint Mary’s')).toBe('saint mary’s');
+		expect(foldForSearch('Hawai‘i')).toBe('hawai‘i');
+	});
+
+	test('drops the ʻokina along with the accents', () => {
+		expect(foldForSearch('Hawaiʻi')).toBe('hawaii');
 	});
 });
 
@@ -16,6 +22,7 @@ describe('foldForNameSearch', () => {
 	test('drops periods and every apostrophe spelling', () => {
 		expect(foldForNameSearch("St. John's")).toBe('st johns');
 		expect(foldForNameSearch('Saint Mary’s')).toBe('saint marys');
+		expect(foldForNameSearch('Hawai‘i Rainbow Warriors')).toBe('hawaii rainbow warriors');
 		expect(foldForNameSearch('Hawaiʻi Rainbow Warriors')).toBe('hawaii rainbow warriors');
 		expect(foldForNameSearch('Hawaiʼi Rainbow Warriors')).toBe('hawaii rainbow warriors');
 	});

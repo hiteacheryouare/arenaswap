@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Search, local day and rivalry name helpers get direct tests — 2026-12-31
+
+The search folding, local-day and rivalry-name helpers now have direct unit tests, covering accented and Saint/St. name matching, either side of midnight in UTC and New York, and a starter rivalry keeping its translated name until a custom name replaces it. The tests follow the existing game-search test style and change no runtime behavior.
+
 ## Smoother Firefox Multiview boxes and a Firefox guide screen — 2026-12-29
 
 The Firefox relay now sends each box at 720p at most, because Firefox's VP8 encoder can take up to a second per 1080p frame on a busy machine, which was the stutter at startup and the hitches that came back under load; boxes went from 4–14 fps to 51–60 fps with no added delay. On Firefox the Multiview guide gains a middle screen, "What to Expect in Firefox", with a tiled-windows picture that says paid TV opens as separate windows and that Multiview is better in Chrome or Edge.
@@ -66,10 +70,6 @@ The Tickets row in game detail now opens a dialog every time, naming the seller 
 ## Tabs keep their games through a browser restart — 2026-12-27
 
 The worker now mirrors every managed tab's address into `storage.local` (`tabMemory`), and when it wakes to a wiped `storage.session` (a restart, update or reload) it hands restored tabs their games, the Standby Stream, Multiview and its mute bookkeeping back, rolls a TV channel tab on to what the channel shows now, drops games that ended, and offers to reopen whatever didn't come back. Firefox only starts the event page at browser startup when it has a `runtime.onStartup` listener, so the worker now registers an empty one.
-
-## Search, local day and rivalry name helpers get direct tests — 2026-12-27
-
-The search folding, local-day and rivalry-name helpers now have direct unit tests, covering accented and Saint/St. name matching, either side of midnight, and a starter rivalry keeping its translated name until a custom name replaces it. The tests follow the existing game-search test style and change no runtime behavior.
 
 ## The ad films are gone — 2026-12-27
 

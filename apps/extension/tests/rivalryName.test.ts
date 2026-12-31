@@ -37,6 +37,7 @@ describe('shownRivalryName', () => {
 	});
 
 	test('falls back to the stored name when the id is not a starter', () => {
+		expect(shownRivalryName('madeUp', 'Old Grudge', translate)).toBe('Old Grudge');
 		expect(shownRivalryName(42, 'Iron Bowl', translate)).toBe('Iron Bowl');
 		expect(shownRivalryName(undefined, undefined, translate)).toBeUndefined();
 	});
