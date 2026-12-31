@@ -450,6 +450,11 @@
 		color:         #111827;
 		font-weight:   700;
 
+		// Quirk: Firefox always draws the spinner flush against the text and ignores styling on it.
+		@supports (-moz-appearance: none) {
+			text-align: start;
+		}
+
 		// The same ring the tab picker beside it draws, rather than an indigo one at 12% alpha that
 		// barely showed.
 		&:focus {
