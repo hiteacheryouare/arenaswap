@@ -41,6 +41,8 @@ class fakeFirefox {
 	windows = new Map<number, fakeWindow>();
 	urls = new Map<number, string>();
 	muted = new Map<number, boolean>();
+	pinned = new Set<number>();
+	incognito = new Set<number>();
 	focused: number[] = [];
 	created: { tabId: number; windowId: number; type: string }[] = [];
 	listeners = new Map<string, listener[]>();
@@ -97,7 +99,7 @@ class fakeFirefox {
 	private tabInfo = (tabId: number) => {
 		const window = this.windowOf(tabId);
 		if (!window) throw new Error(`Invalid tab ID: ${tabId}`);
-		return { id: tabId, windowId: window.id, index: window.tabs.indexOf(tabId), url: this.urls.get(tabId), active: window.active === tabId, mutedInfo: { muted: this.muted.get(tabId) ?? false } };
+		return { id: tabId, windowId: window.id, index: window.tabs.indexOf(tabId), url: this.urls.get(tabId), pinned: this.pinned.has(tabId), incognito: this.incognito.has(tabId), active: window.active === tabId, mutedInfo: { muted: this.muted.get(tabId) ?? false } };
 	};
 
 	private windowInfo = (window: fakeWindow, populate = false) => ({
@@ -120,18 +122,24 @@ class fakeFirefox {
 
 	api = () => ({
 		tabs: {
-			query: jest.fn(async (query: { active?: boolean }) => {
+			query: jest.fn(async (query: { active?: boolean; pinned?: boolean; windowId?: number }) => {
 				if (query.active) {
 					const window = this.focusedWindow();
 					return window?.active === undefined ? [] : [this.tabInfo(window.active)];
 				}
-				return [...this.windows.values()].flatMap(window => window.tabs.map(this.tabInfo));
+				return [...this.windows.values()].flatMap(window => window.tabs.map(this.tabInfo))
+					.filter(tab => (query.windowId === undefined || tab.windowId === query.windowId) && (query.pinned === undefined || tab.pinned === query.pinned));
 			}),
 			get: jest.fn(async (tabId: number) => this.tabInfo(tabId)),
-			update: jest.fn(async (tabId: number, patch: { active?: boolean; muted?: boolean }) => {
+			update: jest.fn(async (tabId: number, patch: { active?: boolean; muted?: boolean; pinned?: boolean }) => {
 				const window = this.windowOf(tabId);
 				if (!window) throw new Error(`Invalid tab ID: ${tabId}`);
 				if ('muted' in patch) this.muted.set(tabId, Boolean(patch.muted));
+				if (patch.pinned) {
+					window.tabs = window.tabs.filter(other => other !== tabId);
+					window.tabs.splice(window.tabs.filter(other => this.pinned.has(other)).length, 0, tabId);
+					this.pinned.add(tabId);
+				}
 				if (patch.active && window.active !== tabId) {
 					window.active = tabId;
 					queueMicrotask(() => this.fire('tabs.onActivated', { tabId, windowId: window.id }));
@@ -154,6 +162,10 @@ class fakeFirefox {
 			}),
 			move: jest.fn(async (tabIds: number | number[], { windowId, index }: { windowId: number; index: number }) => {
 				[tabIds].flat().forEach((tabId, offset) => {
+					const pinnedCount = this.tabsIn(windowId).filter(other => this.pinned.has(other)).length;
+					const at = index < 0 ? Infinity : index + offset;
+					if (this.pinned.has(tabId) ? at > pinnedCount : at < pinnedCount) return;
+					if (this.windowOf(tabId)?.id !== windowId) this.pinned.delete(tabId);
 					this.take(tabId);
 					this.place(tabId, windowId, index < 0 ? -1 : index + offset);
 				});
@@ -168,6 +180,7 @@ class fakeFirefox {
 			create: jest.fn(async ({ tabId, type = 'normal', left, top, width, height }: { tabId?: number; type?: 'normal' | 'popup' } & Partial<tileRect>) => {
 				const id = this.nextWindowId++;
 				if (tabId !== undefined) this.take(tabId);
+				if (tabId !== undefined) this.pinned.delete(tabId);
 				this.windows.set(id, { id, type, tabs: tabId === undefined ? [] : [tabId], active: tabId, rect: { left: left ?? 0, top: top ?? 0, width: width ?? 800, height: height ?? 600 } });
 				if (tabId !== undefined) this.created.push({ tabId, windowId: id, type });
 				this.focus(id);
@@ -240,6 +253,7 @@ const gameUrl = (tabId: number) => `https://stream.example/${tabId}`;
 let firefox: fakeFirefox;
 let api: ReturnType<fakeFirefox['api']>;
 let localStore: Record<string, unknown>;
+let sessionStore: Record<string, unknown>;
 let fetchMock: jest.Mock;
 let sendRuntime: jest.Mock;
 let onMessage!: (msg: unknown, sender: unknown) => unknown;
@@ -258,6 +272,7 @@ const startWorker = async ({ browser, games, session, local, prefs = multiviewPr
 	firefox = browser;
 	api = browser.api();
 	localStore = { demoMode: false, ...local };
+	sessionStore = session;
 	sendRuntime = jest.fn().mockResolvedValue(undefined);
 	const syncStore = { prefs: normalizeUserPreferences({ ...createDefaultUserPreferences(), ...prefs }) };
 
@@ -319,10 +334,10 @@ const setGames = (games: Game[]) => fetchMock.mockResolvedValue({ games, leagueL
 const multiviewTabId = 50;
 const registry = (entries: [string, number][]): TabRegistration[] => entries.map(([gameId, tabId]) => ({ gameId, tabId }));
 
-const mainWindow = () => new fakeFirefox([{ id: 1, tabs: { 1: 'https://news.example/', 2: gameUrl(2), 3: gameUrl(3), 4: gameUrl(4) } }]);
+const mainWindow = (): fakeFirefox => new fakeFirefox([{ id: 1, tabs: { 1: 'https://news.example/', 2: gameUrl(2), 3: gameUrl(3), 4: gameUrl(4) } }]);
 
-const openMultiview = async (games = [thriller('g2'), thriller('g3')], prefs?: Partial<UserPreferences>) => {
-	await startWorker({ browser: mainWindow(), games, session: { tabRegistry: registry([['g2', 2], ['g3', 3], ['g4', 4]]) }, prefs });
+const openMultiview = async (games = [thriller('g2'), thriller('g3')], prefs?: Partial<UserPreferences>, browser = mainWindow()) => {
+	await startWorker({ browser, games, session: { tabRegistry: registry([['g2', 2], ['g3', 3], ['g4', 4]]) }, prefs });
 	await poll();
 	expect(firefox.tabsIn(1)).toContain(multiviewTabId);
 	expect(firefox.focusedWindow()?.active).toBe(multiviewTabId);
@@ -474,7 +489,7 @@ describe('Firefox Multiview falling back to tiled windows', () => {
 
 		setGames([thriller('g2'), thriller('g3'), thriller('g4')]);
 		await poll();
-		expect(savedTiles()?.wanted.map(target => target.gameId)).toEqual(expect.arrayContaining(['g2', 'g3', 'g4']));
+		expect((sessionStore[multiviewTilesKey] as tilesRecord).wanted.map(target => target.gameId)).toEqual(expect.arrayContaining(['g2', 'g3', 'g4']));
 		expect(firefox.created.length).toBe(opened);
 		expect(firefox.tabsIn(1)).toContain(4);
 
@@ -482,5 +497,76 @@ describe('Firefox Multiview falling back to tiled windows', () => {
 		await drain();
 		expect(firefox.created.slice(opened).map(entry => entry.tabId)).toEqual(expect.arrayContaining([2, 3, 4]));
 		expect(firefox.popups()).toHaveLength(3);
+	});
+
+	test('opens no windows over the decoy when the page asks to tile after the boss button', async () => {
+		await openMultiview();
+		onCommand(bossCommandName);
+		await drain();
+		await sendMessage({ type: 'MULTIVIEW_TILE' }, multiviewTabId);
+		expect(firefox.created).toEqual([]);
+		expect(api.tabs.remove).toHaveBeenCalledWith(multiviewTabId);
+	});
+
+	test('puts a pinned game back where it was, still pinned', async () => {
+		const browser = new fakeFirefox([{ id: 1, tabs: { 2: gameUrl(2), 1: 'https://mail.example/', 3: gameUrl(3), 4: gameUrl(4) } }]);
+		browser.windows.get(1)!.tabs = [2, 1, 3, 4];
+		browser.pinned = new Set([2, 1]);
+		const before = await openMultiview(undefined, undefined, browser);
+		await tile();
+		expect(browser.pinned.has(2)).toBe(false);
+
+		onCommand(bossCommandName);
+		await drain();
+		expect(firefox.popups()).toEqual([]);
+		expect(firefox.tabsIn(1).filter(id => before.includes(id))).toEqual([2, 1, 3, 4]);
+		expect([...browser.pinned].toSorted()).toEqual([1, 2]);
+	});
+
+	test('puts a game back beside the tabs you pinned while it was out', async () => {
+		const browser = new fakeFirefox([{ id: 1, tabs: { 2: gameUrl(2), 3: gameUrl(3), 4: gameUrl(4), 5: 'https://mail.example/' } }]);
+		await openMultiview(undefined, undefined, browser);
+		await tile();
+		await api.tabs.update(5, { pinned: true });
+
+		onCommand(bossCommandName);
+		await drain();
+		expect(firefox.popups()).toEqual([]);
+		expect(firefox.tabsIn(1).slice(0, 3)).toEqual([5, 2, 3]);
+	});
+
+	test('gathers the tiled windows when the last session is restored by hand', async () => {
+		await openMultiview();
+		await tile();
+		const record = structuredClone(savedTiles());
+
+		const home = new fakeFirefox([{ id: 7, tabs: { 70: 'about:home' } }]);
+		await startWorker({ browser: home, games: [runaway('g2'), runaway('g3')], session: {}, local: { [multiviewTilesKey]: record } });
+		for (const [windowId, tabId, url] of [[8, 80, gameUrl(2)], [9, 81, gameUrl(3)]] as const) {
+			home.windows.set(windowId, { id: windowId, type: 'popup', tabs: [tabId], active: tabId, rect: screen });
+			home.urls.set(tabId, url);
+			firefox.fire('tabs.onUpdated', tabId, { url }, { id: tabId, url });
+		}
+		await drain();
+		expect(home.popups()).toEqual([]);
+		expect(home.tabsIn(7)).toEqual([70, 80, 81]);
+	});
+
+	test('keeps a private game out of everything it writes to disk, and still puts it back', async () => {
+		const browser = mainWindow();
+		browser.incognito.add(3);
+		const before = await openMultiview(undefined, undefined, browser);
+		await tile();
+		await wait(2_000);
+		expect(firefox.popups()).toHaveLength(2);
+		expect(savedTiles()?.tiles.map(current => current.tabId)).toEqual([2]);
+		expect(JSON.stringify(localStore)).toContain(gameUrl(2));
+		expect(JSON.stringify(localStore)).not.toContain(gameUrl(3));
+
+		await startWorker({ browser, games: [thriller('g2'), thriller('g3')], session: sessionStore, local: localStore });
+		onCommand(bossCommandName);
+		await drain();
+		expect(firefox.popups()).toEqual([]);
+		expect(firefox.tabsIn(1).filter(id => before.includes(id))).toEqual(before);
 	});
 });

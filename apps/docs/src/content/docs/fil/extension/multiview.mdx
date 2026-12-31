@@ -1,5 +1,5 @@
 ---
-sourceHash: 'f596ffdd3d9b'
+sourceHash: '9d9db10dafd3'
 title: Paano gamitin ang Multiview
 description: Panoorin nang magkakatabi ang pinaka-exciting mong mga laro sa isang browser tab, na may tunog mula sa pinakamaganda. I-on ito at piliin kung kailan ito bubukas.
 section: extension
@@ -9,7 +9,7 @@ faq:
   - q: Paano manood ng ilang laro sa isang screen sa browser ko?
     a: I-on ang Multiview sa mga setting ng ArenaSwap, tapos mag-assign ng tab sa bawat larong ini-stream mo. Kapag dalawa o higit pa sa mga larong iyon ang sabay na naging exciting, magbubukas ang ArenaSwap ng split screen na may sariling box ang bawat exciting na laro.
   - q: Gumagana ba ang Multiview sa Firefox?
-    a: Hindi. Nasa bersyon ng ArenaSwap para sa Chrome at Edge ang Multiview. Nasa bersyon para sa Firefox ang lahat ng iba pa.
+    a: Oo, sa Firefox 128 o mas bago. Nagbubukas ang mga laro sa paid TV bilang naka-tile na mga window sa halip na magsalo sa isang tab, kaya mas mainam ang Chrome o Edge kung iyon ang karamihan ng pinapanood mo.
   - q: Bakit hindi nagbukas ang Multiview?
     a: Tiyaking naka-on ang I-enable ang awtomatikong paglipat, may naka-assign kang tab sa hindi bababa sa dalawang live na laro, at hindi bababa sa dalawa sa mga ito ang umabot sa Kapana-panabik sa na score mo. Hinihintay muna ng ArenaSwap ang Cooldown ng Paglipat at Delay ng Stream mo.
 ---
@@ -19,18 +19,22 @@ import DocPhoto from '../../../../components/docs/docPhoto.astro';
 
 Inilalagay ng Multiview ang mga exciting mong laro sa iisang screen, para hindi ka na namimili. Ang pinaka-exciting na laro ang makakakuha ng pinakamalaking box at ng tunog.
 
-Nasa Chrome at Edge ito. Wala nito ang Firefox.
+Gumagana ito sa Chrome, Edge at Firefox, bagaman [iba ang pagtrato ng Firefox sa paid TV](#multiview-in-firefox).
 
 ## I-on ito
 
 1. Buksan ang Mga Setting at piliin ang **Multiview**.
 2. I-on ang **I-enable ang Multiview**.
-3. May maikling gabay na magpapaliwanag ng aasahan. I-click ang **Susunod**, tapos **Magpatuloy**.
-4. Tatanungin ng browser mo kung puwedeng "Basahin at baguhin ang lahat ng iyong data sa lahat ng website" ang ArenaSwap. Payagan ito. Doon nagsasama-sama ang mga stream mo sa isang tab.
+3. May maikling gabay na magpapaliwanag ng aasahan. I-click ang **Susunod** hanggang makarating sa **Magpatuloy**, at i-click iyon.
+4. Hihingi ang browser mo ng access sa mga website mo. Sinasabi ng Chrome at Edge na kayang "Basahin at baguhin ang lahat ng iyong data sa lahat ng website" ng ArenaSwap, at sinasabi ng Firefox na kaya nitong "I-access ang iyong data para sa lahat ng website". Payagan ito. Doon nagsasama-sama ang mga stream mo.
 
 Kung i-click mo ang **Hindi Muna** o tumanggi ka sa browser mo, mananatiling off ang Multiview. Pareho pa rin ang takbo ng lahat ng iba.
 
 <Demo name='multiview' />
+
+## Multiview sa Firefox
+
+Kailangan mo ng Firefox 128 o mas bago. Kapag naipapakita sa split-screen tab ang video ng bawat laro, gumagana ang Firefox gaya ng iba. Hindi puwede ang paid TV, kaya kapag may larong nasa paid TV, bawat laro ay nagbubukas sa sarili nitong window, magkakatabing naka-tile, at ang pinakakapana-panabik pa rin lang ang maririnig mo. Ganoon din kapag walang picture ang isang laro pagkalipas ng mga 30 segundo. Babalik ang mga tab mo sa dati nilang puwesto kapag natapos ang Multiview. Pinananatili ng Chrome at Edge ang paid TV sa split-screen tab, kaya sila ang mas mainam para doon.
 
 ## Bigyan ng tab ang bawat laro
 

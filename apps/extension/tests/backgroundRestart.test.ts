@@ -23,6 +23,7 @@ interface fakeTab {
 	id: number;
 	url: string;
 	muted?: boolean;
+	incognito?: boolean;
 }
 
 let sessionStore: Record<string, unknown> = {};
@@ -30,6 +31,11 @@ let localStore: Record<string, unknown> = {};
 let syncStore: Record<string, unknown> = {};
 let openTabs: fakeTab[] = [];
 let nextTabId = 100;
+let refused: LeagueId[] = [];
+let slateNow: Game[] = [];
+let answersLate: Promise<void> = Promise.resolve();
+let notify: jest.Mock;
+let sidelineFetch: jest.Mock;
 let tabsCreate: jest.Mock;
 let onMessageHandler!: (msg: unknown) => unknown;
 let onCreatedHandler!: (tab: { id?: number; url?: string }) => unknown;
@@ -53,9 +59,11 @@ const area = (store: () => Record<string, unknown>) => ({
 	}),
 });
 
-const asTab = ({ id, url, muted }: fakeTab) => ({ id, url, windowId: 1, active: id === openTabs[0]?.id, mutedInfo: { muted: muted ?? false } });
+const asTab = ({ id, url, muted, incognito }: fakeTab) => ({ id, url, incognito: incognito ?? false, windowId: 1, active: id === openTabs[0]?.id, mutedInfo: { muted: muted ?? false } });
 
 const startWorker = async (games: Game[], atMs: number) => {
+	slateNow = games;
+	notify = jest.fn().mockResolvedValue(undefined);
 	jest.resetModules();
 	jest.useFakeTimers({ doNotFake: ['setImmediate'] });
 	jest.setSystemTime(atMs);
@@ -98,11 +106,21 @@ const startWorker = async (games: Game[], atMs: number) => {
 		},
 		commands: { onCommand: { addListener: () => {} } },
 		alarms: { create: jest.fn(), clear: jest.fn(), onAlarm: { addListener: () => {} } },
-		notifications: { onClicked: { addListener: jest.fn() }, create: jest.fn().mockResolvedValue(undefined) },
+		notifications: { onClicked: { addListener: jest.fn() }, create: notify },
+		i18n: { getUILanguage: () => 'en' },
 	};
 
-	const sideline = require('@arenaswap/sideline') as { fetchGamesWithLeagueLogos: jest.Mock };
-	sideline.fetchGamesWithLeagueLogos.mockResolvedValue({ games, leagueLogos: {}, shedLeagues: [] });
+	sidelineFetch = (require('@arenaswap/sideline') as { fetchGamesWithLeagueLogos: jest.Mock }).fetchGamesWithLeagueLogos;
+	sidelineFetch.mockReset();
+	sidelineFetch.mockImplementation(async (leagues: LeagueId[], { includeUpcoming, includeFinal }: { includeUpcoming: boolean; includeFinal: boolean }) => {
+		await answersLate;
+		return {
+			games: slateNow.filter(game => leagues.includes(game.league) && !refused.includes(game.league)
+				&& (includeUpcoming || game.status !== 'pre') && (includeFinal || game.status !== 'post')),
+			leagueLogos: {},
+			shedLeagues: leagues.filter(league => refused.includes(league)),
+		};
+	});
 	require('../entrypoints/background');
 	await drain();
 };
@@ -142,8 +160,16 @@ const prefs: Partial<UserPreferences> = {
 	standbyStreamEnabled: true,
 };
 
-const watchTwoGamesWithStandby = async (games: Game[]) => {
-	syncStore = { prefs: normalizeUserPreferences({ ...createDefaultUserPreferences(), ...prefs }) };
+const nextPolls = async (ms = 2 * 60 * 1000) => {
+	for (let waited = 0; waited < ms; waited += 5_000) {
+		jest.advanceTimersByTime(5_000);
+		await drain(4);
+	}
+	await drain();
+};
+
+const watchTwoGamesWithStandby = async (games: Game[], extraPrefs: Partial<UserPreferences> = {}) => {
+	syncStore = { prefs: normalizeUserPreferences({ ...createDefaultUserPreferences(), ...prefs, ...extraPrefs }) };
 	localStore = { demoMode: false };
 	sessionStore = {};
 	openTabs = [{ id: 2, url: espn }, { id: 3, url: max }, { id: 4, url: nbc }, { id: 5, url: 'https://news.example/' }];
@@ -154,8 +180,19 @@ const watchTwoGamesWithStandby = async (games: Game[]) => {
 	await drain();
 };
 
+interface storedMemory {
+	games: { gameId: string; url: string }[];
+	standby: { url: string } | null;
+	muted: { url: string }[];
+}
+
+const memory = () => localStore.tabMemory as storedMemory;
+const rememberedGames = () => memory().games.map(entry => [entry.gameId, entry.url]);
+
 afterEach(() => {
 	jest.useRealTimers();
+	refused = [];
+	answersLate = Promise.resolve();
 });
 
 describe('a browser restart', () => {
@@ -264,5 +301,229 @@ describe('a browser restart', () => {
 		await startWorker([nba('g1'), nba('g2')], evening + 60_000);
 		expect(sessionStore.tabRegistry).toEqual([{ tabId: 2, gameId: 'g1' }, { tabId: 3, gameId: 'g2' }]);
 		expect(sessionStore.standbyStreamTabId).toBe(4);
+	});
+});
+
+describe('a restart before our sources can answer', () => {
+	const nhl = 'nhl' as LeagueId;
+	const nbaLeague = 'nba' as LeagueId;
+	const hockey = (id: string, overrides: Partial<Game> = {}) => nba(id, { league: nhl, sportType: 'hockey', ...overrides });
+	const tonight = { status: 'pre' as const, startTime: '2026-12-20T23:00:00Z' };
+
+	test('keeps the remembered tabs, then gives them their games back once the network is up', async () => {
+		await watchTwoGamesWithStandby([nba('g1'), nba('g2')]);
+		quitBrowser([{ id: 12, url: espn }, { id: 13, url: max }, { id: 14, url: nbc }]);
+		refused = [nbaLeague];
+		await startWorker([nba('g1'), nba('g2')], evening + 60 * 60 * 1000);
+		expect(sessionStore.tabRegistry ?? []).toEqual([]);
+		expect(rememberedGames()).toEqual([['g1', espn], ['g2', max]]);
+
+		refused = [];
+		await nextPolls();
+		expect(sessionStore.tabRegistry).toEqual([{ tabId: 12, gameId: 'g1' }, { tabId: 13, gameId: 'g2' }]);
+		expect(sessionStore.standbyStreamTabId).toBe(14);
+		expect(sessionStore.restoredTabsNotice).toBe(3);
+	});
+
+	test('waits for a game that starts later today, which only the wider slate knows about', async () => {
+		await watchTwoGamesWithStandby([nba('g1'), nba('g2', tonight)]);
+		quitBrowser([{ id: 12, url: espn }, { id: 13, url: max }]);
+		refused = [nbaLeague];
+		await startWorker([nba('g1'), nba('g2', tonight)], evening + 60 * 60 * 1000);
+		refused = [];
+		await nextPolls();
+		expect(sessionStore.tabRegistry).toEqual([{ tabId: 12, gameId: 'g1' }, { tabId: 13, gameId: 'g2' }]);
+	});
+
+	test('survives the worker being killed, and even another restart, while still waiting', async () => {
+		await watchTwoGamesWithStandby([nba('g1'), nba('g2')]);
+		refused = [nbaLeague];
+		quitBrowser([{ id: 12, url: espn }, { id: 13, url: max }, { id: 14, url: nbc }]);
+		await startWorker([nba('g1'), nba('g2')], evening + 60 * 60 * 1000);
+		await startWorker([nba('g1'), nba('g2')], evening + 61 * 60 * 1000);
+		quitBrowser([{ id: 22, url: espn }, { id: 23, url: max }, { id: 24, url: nbc }]);
+		refused = [];
+		await startWorker([nba('g1'), nba('g2')], evening + 62 * 60 * 1000);
+		expect(sessionStore.tabRegistry).toEqual([{ tabId: 22, gameId: 'g1' }, { tabId: 23, gameId: 'g2' }]);
+		expect(sessionStore.standbyStreamTabId).toBe(24);
+	});
+
+	test('restores the leagues that answered, and holds the one that was refused', async () => {
+		const both = { enabledLeagues: [nbaLeague, nhl] };
+		await watchTwoGamesWithStandby([nba('g1'), hockey('g2')], both);
+		quitBrowser([{ id: 12, url: espn }, { id: 13, url: max }, { id: 14, url: nbc }]);
+		refused = [nhl];
+		await startWorker([nba('g1'), hockey('g2')], evening + 60 * 60 * 1000);
+		expect(sessionStore.tabRegistry).toEqual([{ tabId: 12, gameId: 'g1' }]);
+		expect(rememberedGames()).toEqual([['g1', espn], ['g2', max]]);
+
+		refused = [];
+		await nextPolls();
+		expect(sessionStore.tabRegistry).toEqual([{ tabId: 12, gameId: 'g1' }, { tabId: 13, gameId: 'g2' }]);
+	});
+
+	test('remembers a tab assigned while it waits, alongside the ones it is holding', async () => {
+		const both = { enabledLeagues: [nbaLeague, nhl] };
+		await watchTwoGamesWithStandby([nba('g1'), hockey('g2')], both);
+		const reopened = [{ id: 13, url: max }, { id: 15, url: 'https://news.example/' }];
+		quitBrowser(reopened);
+		refused = [nhl];
+		await startWorker([nba('g1'), nba('g3'), hockey('g2')], evening + 60 * 60 * 1000);
+		await send({ type: 'UPDATE_REGISTRY', tabRegistry: [{ tabId: 15, gameId: 'g3' }] });
+		await nextPolls(5_000);
+		expect(rememberedGames()).toEqual([['g3', 'https://news.example/'], ['g2', max]]);
+
+		await startWorker([nba('g1'), nba('g3'), hockey('g2')], evening + 62 * 60 * 1000);
+		refused = [];
+		await nextPolls();
+		expect(sessionStore.tabRegistry).toEqual([{ tabId: 15, gameId: 'g3' }, { tabId: 13, gameId: 'g2' }]);
+	});
+
+	test('asks less and less often for the wider slate of a league that keeps refusing', async () => {
+		refused = [nhl];
+		await watchTwoGamesWithStandby([nba('g1')], { enabledLeagues: [nbaLeague, nhl] });
+		const wideRequests = () => sidelineFetch.mock.calls.filter(([, options]) => options.includeUpcoming === true).length;
+		await nextPolls(30 * 60 * 1000);
+		expect(wideRequests()).toBeGreaterThan(2);
+		expect(wideRequests()).toBeLessThanOrEqual(8);
+	});
+
+	test('still lets go of a game that ended, once the league answers', async () => {
+		await watchTwoGamesWithStandby([nba('g1'), nba('g2')]);
+		quitBrowser([{ id: 12, url: espn }, { id: 13, url: max }]);
+		refused = [nbaLeague];
+		await startWorker([nba('g1')], evening + 60 * 60 * 1000);
+		refused = [];
+		await nextPolls();
+		expect(sessionStore.tabRegistry).toEqual([{ tabId: 12, gameId: 'g1' }]);
+		expect(rememberedGames()).toEqual([['g1', espn]]);
+	});
+
+	test('does not hand a game back to a tab the fan closed while it waited', async () => {
+		await watchTwoGamesWithStandby([nba('g1'), nba('g2')]);
+		quitBrowser([{ id: 12, url: espn }, { id: 13, url: max }]);
+		refused = [nbaLeague];
+		await startWorker([nba('g1'), nba('g2')], evening + 60 * 60 * 1000);
+		openTabs = openTabs.filter(tab => tab.id !== 13);
+		onRemovedHandler(13, { isWindowClosing: false });
+		refused = [];
+		await nextPolls();
+		expect(sessionStore.tabRegistry).toEqual([{ tabId: 12, gameId: 'g1' }]);
+		expect((await send({ type: 'GET_STATE' }) as BackgroundState).missingTabs.map(tab => tab.gameId)).toEqual([undefined]);
+	});
+});
+
+describe('a TV channel tab through a restart', () => {
+	test.each([['on', true], ['off', false]])('comes back on the next game with default finals and upcoming games %s', async (_label, showUpcomingGames) => {
+		const early = nba('g1', { tvNetworks: ['ESPN'], startTime: '2026-12-20T18:00:00Z' });
+		const late = nba('late', { tvNetworks: ['ESPN'], startTime: '2026-12-20T20:30:00Z' });
+		await watchTwoGamesWithStandby([early, nba('g2')], { showUpcomingGames, keepFinalGames: false });
+		quitBrowser([{ id: 12, url: espn }, { id: 13, url: max }]);
+		await startWorker([{ ...early, status: 'post' }, late, nba('g2')], evening + 60 * 60 * 1000);
+		expect(sessionStore.tabRegistry).toEqual([{ tabId: 12, gameId: 'late' }, { tabId: 13, gameId: 'g2' }]);
+	});
+});
+
+describe('a tab in a private window', () => {
+	test('works for the session, and is never written to disk or offered again', async () => {
+		await watchTwoGamesWithStandby([nba('g1'), nba('g2')]);
+		openTabs = openTabs.map(tab => ({ ...tab, incognito: tab.id === 3 || tab.id === 4 }));
+		await send({ type: 'UPDATE_REGISTRY', tabRegistry: [{ tabId: 2, gameId: 'g1' }] });
+		await send({ type: 'UPDATE_REGISTRY', tabRegistry: [{ tabId: 2, gameId: 'g1' }, { tabId: 3, gameId: 'g2' }] });
+		await nextPolls(20_000);
+		expect(sessionStore.tabRegistry).toEqual([{ tabId: 2, gameId: 'g1' }, { tabId: 3, gameId: 'g2' }]);
+		expect(rememberedGames()).toEqual([['g1', espn]]);
+		expect(memory().standby).toBeNull();
+		expect(JSON.stringify(localStore.tabMemory)).not.toContain(max);
+
+		quitBrowser([{ id: 12, url: espn }]);
+		await startWorker([nba('g1'), nba('g2')], evening + 60 * 60 * 1000);
+		expect((await send({ type: 'GET_STATE' }) as BackgroundState).missingTabs).toEqual([]);
+	});
+
+	test('leaves no trace in the teams you watch', async () => {
+		await watchTwoGamesWithStandby([nba('g1'), nba('g2'), nba('g3')]);
+		openTabs = openTabs.map(tab => ({ ...tab, incognito: tab.id === 5 }));
+		const watched = () => JSON.stringify(localStore.watchedTeamGames);
+		expect(watched()).toContain('g1-h');
+		await send({ type: 'UPDATE_REGISTRY', tabRegistry: [{ tabId: 2, gameId: 'g1' }, { tabId: 5, gameId: 'g3' }] });
+		expect(watched()).not.toContain('g3-h');
+
+		await send({ type: 'UPDATE_REGISTRY', tabRegistry: [{ tabId: 2, gameId: 'g1' }, { tabId: 3, gameId: 'g3' }] });
+		expect(watched()).toContain('g3-h');
+	});
+});
+
+describe('the offer to reopen tabs', () => {
+	const missOneGameAndStandby = async () => {
+		await watchTwoGamesWithStandby([nba('g1'), nba('g2')]);
+		quitBrowser([{ id: 12, url: espn }]);
+		await startWorker([nba('g1'), nba('g2')], evening + 60 * 60 * 1000);
+	};
+
+	test('survives a tab opening, and a click, while the worker is still starting', async () => {
+		await missOneGameAndStandby();
+		let answer = () => {};
+		answersLate = new Promise(resolve => { answer = resolve; });
+		await startWorker([nba('g1'), nba('g2')], evening + 61 * 60 * 1000);
+		onCreatedHandler({ id: 90, url: 'https://news.example/' });
+		await drain();
+		const reopened = send({ type: 'REOPEN_MISSING_TABS' });
+		await drain();
+		answer();
+		await drain(40);
+		await reopened;
+		expect(tabsCreate.mock.calls.map(([{ url }]) => url)).toEqual([nbc, max]);
+	});
+
+	test('drops the Standby Stream once the fan picks another', async () => {
+		await missOneGameAndStandby();
+		openTabs.push({ id: 30, url: 'https://highlights.example/' });
+		await send({ type: 'SET_STANDBY_STREAM_TAB', tabId: 30 });
+		expect((await send({ type: 'GET_STATE' }) as BackgroundState).missingTabs).toEqual([{ url: max, gameId: 'g2' }]);
+		expect(sessionStore.missingTabs).toEqual([{ url: max, gameId: 'g2' }]);
+	});
+});
+
+describe('channel tabs while our sources are slow or refusing', () => {
+	const network = { tvNetworks: ['ESPN'] };
+	const early = nba('g1', { ...network, startTime: '2026-12-20T18:00:00Z' });
+	const late = nba('late', { ...network, startTime: '2026-12-20T20:30:00Z' });
+
+	test('asks for the guide slate again only after its retry hold', async () => {
+		const wideRequests = () => sidelineFetch.mock.calls.filter(([, options]) => options.includeUpcoming === true).length;
+		await watchTwoGamesWithStandby([nba('g1', { ...network, period: 4, clockSeconds: 200, startTime: '2026-12-20T18:00:00Z' }), nba('g2')], { showUpcomingGames: false, notificationsEnabled: true });
+		const answer = sidelineFetch.getMockImplementation()!;
+		sidelineFetch.mockImplementation((leagues: LeagueId[], options: { includeUpcoming: boolean }) => (
+			options.includeUpcoming ? Promise.reject(new Error('refused')) : answer(leagues, options)
+		));
+		await nextPolls(11 * 60 * 1000);
+		const before = wideRequests();
+		await nextPolls(4 * 60 * 1000);
+		expect(wideRequests() - before).toBeGreaterThan(0);
+		expect(wideRequests() - before).toBeLessThanOrEqual(4);
+	});
+
+	test('does not overwrite a tab the fan moves to another game while the channel looks for its next one', async () => {
+		await watchTwoGamesWithStandby([early, nba('g2'), nba('g3')], { showUpcomingGames: false });
+		await nextPolls(11 * 60 * 1000);
+		slateNow = [{ ...early, status: 'post' }, late, nba('g2'), nba('g3')];
+		const answer = sidelineFetch.getMockImplementation()!;
+		let release = () => {};
+		const held = new Promise<void>(resolve => { release = resolve; });
+		const asked = jest.fn();
+		sidelineFetch.mockImplementation(async (leagues: LeagueId[], options: { includeUpcoming: boolean }) => {
+			if (options.includeUpcoming) {
+				asked();
+				await held;
+			}
+			return answer(leagues, options);
+		});
+		for (let waited = 0; asked.mock.calls.length === 0 && waited < 120; waited += 5) await nextPolls(5_000);
+		expect(asked).toHaveBeenCalled();
+		await send({ type: 'UPDATE_REGISTRY', tabRegistry: [{ tabId: 2, gameId: 'g3' }, { tabId: 3, gameId: 'g2' }] });
+		release();
+		await drain(40);
+		expect(sessionStore.tabRegistry).toEqual([{ tabId: 2, gameId: 'g3' }, { tabId: 3, gameId: 'g2' }]);
 	});
 });

@@ -3,6 +3,7 @@ import { i18n } from '#i18n';
 import { customRivalryLimit } from '@arenaswap/core';
 import { useDisplayLocale } from '@arenaswap/ui/src/components/i18nContext';
 import RivalryRowView from './rivalryRow';
+import TeamsLoadError from '../teamsLoadError';
 import SettingsIndexRow from '../settingsIndexRow';
 import { groupLabel, rivalryTitle } from './rivalryText';
 import { groupOrder, matchesRivalryQuery, type rivalryGroup, type rivalryRow } from '../../../../utils/rivalryRows';
@@ -10,6 +11,8 @@ import { groupOrder, matchesRivalryQuery, type rivalryGroup, type rivalryRow } f
 interface rivalriesPageProps {
 	rows: readonly rivalryRow[];
 	customCount: number;
+	hasError: boolean;
+	onRetry: () => void;
 	onOpen: (id: string) => void;
 	onToggle: (id: string, on: boolean) => void;
 	onAdd: () => void;
@@ -24,7 +27,7 @@ export const RivalriesButton = ({ onClick }: { onClick: () => void }) => (
 	<SettingsIndexRow icon='fire' label={i18n.t('rivalries.heading')} browse='rivalries' onClick={onClick} />
 );
 
-const rivalriesPage = ({ rows, customCount, onOpen, onToggle, onAdd }: rivalriesPageProps) => {
+const rivalriesPage = ({ rows, customCount, hasError, onRetry, onOpen, onToggle, onAdd }: rivalriesPageProps) => {
 	const [query, setQuery] = useState('');
 	const locale = useDisplayLocale();
 	const atCap = customCount >= customRivalryLimit;
@@ -56,6 +59,7 @@ const rivalriesPage = ({ rows, customCount, onOpen, onToggle, onAdd }: rivalries
 				<div className='settings-index'>
 					<SettingsIndexRow icon='plus-lg' label={i18n.t('rivalries.add')} browse='addRivalry' onClick={onAdd} disabled={atCap} />
 				</div>
+				{hasError && <TeamsLoadError onRetry={onRetry} />}
 				{groups.map(([group, groupRows]) => (
 					<div key={group}>
 						<div className='fw-bold popup-section-label mt-3'>{groupLabel(group)}</div>

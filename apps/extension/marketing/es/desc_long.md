@@ -26,7 +26,7 @@ Un partido realmente emocionante sube a los 80 o 90. En el modo Clásico, que es
 
 Los partidos que se van a comerciales (pausas entre entradas, cambios de pitcher, tiempos fuera de TV) reciben una penalización y los entretiempos no puntúan, para que nunca te cambien a un corte comercial.
 
-Cada tarjeta en el popup muestra una barra de PowerScore codificada por color para que veas el nivel de emoción de un vistazo. Abre cualquier partido para ver el desglose completo: valores de señales en vivo, PowerScore a lo largo del tiempo, marcadores a lo largo del tiempo, probabilidad de victoria y gráficos de contribución de cada componente, además del boxscore y la tabla.
+Cada tarjeta en el popup muestra una barra de PowerScore codificada por color para que veas el nivel de emoción de un vistazo. Abre cualquier partido para ver el desglose completo: valores de señales en vivo, PowerScore a lo largo del tiempo, marcadores a lo largo del tiempo, probabilidad de victoria y gráficos de contribución de cada componente, además del boxscore y la tabla. En playoffs, abre el cuadro de la NFL, NBA, NHL, MLB, College Football Playoff o March Madness.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 LIGAS COMPATIBLES (31)
@@ -51,8 +51,12 @@ AJUSTADO A TU MEDIDA
 
 - Sensibilidad (1–7): cuánto más emocionante tiene que ser otro partido para que ArenaSwap cambie. Más alto significa más cambios.
 - Tiempo de espera entre cambios: tiempo mínimo entre cambios, para que nunca te cambien de pestaña a mitad de una jugada.
-- Retardo de cambio: margen para cuando tu transmisión va con retraso respecto a los datos en vivo.
+- Retraso de transmisión: indica cuánto va atrasada tu transmisión, y los cambios, marcadores y notificaciones esperan ese tiempo.
 - Bonificación de equipo favorito: peso extra para los partidos con equipos que te importan. Se admite un favorito por liga.
+- Ciudades: sigue una ciudad y agrega sus equipos de una sola vez.
+- Partidos de rivalidad: los partidos de rivalidad cerrados suben en la lista. Empieza con la lista incluida, agrega los tuyos y elige un bando.
+- Mientras no estabas: cuando te regresan a un partido, mira lo que se anotó mientras no estabas. Desactivado por defecto.
+- Canales de TV: cuando termina un partido en un canal de TV, su pestaña sigue al canal hasta el siguiente.
 - Impulso del partido: sube manualmente el PowerScore de cualquier partido para mantenerlo en pantalla más tiempo.
 - Consejos: sugerencias opcionales dentro de la app para sacarle el máximo provecho a la extensión.
 - Notificaciones de cambio: notificaciones del navegador cada vez que ArenaSwap hace un cambio.
@@ -78,7 +82,7 @@ Cuando dos o más de tus partidos están emocionantes al mismo tiempo, ArenaSwap
 - Mostrar: partidos emocionantes, o todos los partidos a los que les asignaste una pestaña.
 - Máximo de cuadros: cuántos partidos comparten la pantalla, de 2 a 8 (4 por defecto).
 
-Multiview está desactivado hasta que lo actives en los ajustes, y tu navegador te pide permiso antes. Disponible en Chrome y Edge.
+Multiview está desactivado hasta que lo actives en los ajustes, y tu navegador te pide permiso antes. Funciona en Chrome, Edge y Firefox 128 o posterior. En Firefox, los partidos de TV de paga se abren en ventanas en mosaico en lugar de compartir una pestaña, así que Chrome o Edge son mejor opción para esos.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━

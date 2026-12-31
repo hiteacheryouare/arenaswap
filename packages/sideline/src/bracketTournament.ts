@@ -27,9 +27,10 @@ const cfpRoundPatterns: { pattern: RegExp; key: BracketRoundKey }[] = [
 ];
 
 const bowlPattern = /\bat the (.+)$/i;
-const bowlSuffix = /\s+(?:presented by\b.*|classic)$/i;
+const bowlSponsor = /\s+pres(?:ented|\.)?\s+by\b.*$/i;
+const bowlSuffix = /\s+(?:classic|game)$/i;
 
-const bowlName = (headline: string | undefined): string | undefined => headline?.match(bowlPattern)?.[1]?.replace(bowlSuffix, '').trim() || undefined;
+const bowlName = (headline: string | undefined): string | undefined => headline?.match(bowlPattern)?.[1]?.replace(bowlSponsor, '').replace(bowlSuffix, '').trim() || undefined;
 
 const cfpFirstRound: [NodeInput, NodeInput][] = [
 	[{ leaf: 'seed:4' }, byeInput],

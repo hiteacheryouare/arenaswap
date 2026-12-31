@@ -267,6 +267,23 @@ describe('the guide page', () => {
 		cy.focused().should('have.class', 'guide-bar');
 	});
 
+	it('leaves the drawer open when Escape is for a dialog on top of it', () => {
+		mountGuide();
+		openFirstGame();
+		cy.document().then(document => {
+			const dialog = document.createElement('dialog');
+			dialog.id = 'onTop';
+			document.querySelector('.guide-drawer')!.append(dialog);
+			dialog.showModal();
+		});
+		cy.get('#onTop').trigger('keydown', { key: 'Escape' });
+		cy.get('.guide-drawer').should('not.have.attr', 'data-closing');
+
+		cy.get<HTMLDialogElement>('#onTop').then(([dialog]) => dialog.close());
+		cy.get('body').trigger('keydown', { key: 'Escape' });
+		cy.get('.guide-drawer').should('not.exist');
+	});
+
 	it('closes the drawer immediately under reduced motion, where no animation will ever end', () => {
 		cy.wrap(Cypress.automation('remote:debugger:protocol', {
 			command: 'Emulation.setEmulatedMedia',

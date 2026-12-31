@@ -1,5 +1,5 @@
 ---
-sourceHash: '647b1df69d7b'
+sourceHash: '6477640a2bcd'
 title: Référence de l'API de PowerScore
 navLabel: Référence de l'API
 description: Chaque fonction et chaque constante exportées par powerscore, avec sa signature, ses paramètres, sa valeur de retour et son comportement quand une entrée manque ou est invalide. Inclut l'API 2.x dépréciée.
@@ -27,7 +27,7 @@ Le point d'entrée principal. Note un match dans un mode et renvoie un [`PowerSc
 |---|---|---|
 | `game` | obligatoire | L'état actuel du match. Seuls `id`, `league`, `sportType` et les deux scores sont obligatoires. |
 | `context` | `{}` | L'historique, la probabilité de victoire, la ligne d'avant-match, l'effectif fantasy et tout le reste que le match ne porte pas. Voir [`ScoringContext`](/arenaswap/docs/powerscore/types/#scoringcontext). |
-| `options` | `{}` | Quel mode, quels signaux désactiver, et les bonus de favori, de phases finales et manuel. Voir [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions). |
+| `options` | `{}` | Quel mode, quels signaux désactiver, et les bonus de favori, de rivalité, de phases finales et manuel. Voir [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions). |
 
 Ne lève jamais d'erreur sur un champ facultatif manquant : la partie du moteur qui en a besoin marque 0. Une `league` non reconnue est notée avec les valeurs par défaut de son sport. Une valeur non finie n'importe où dans les entrées est traitée comme absente, au lieu d'être propagée en `NaN`.
 
@@ -40,7 +40,7 @@ Le total se construit dans un ordre fixe :
 3. Le modificateur de probabilité de victoire est ajouté (Classique seulement). Le résultat est ramené entre 0 et 100.
 4. Les bonus propres au mode sont ajoutés, dans leurs plafonds de groupe, et le total est plafonné à 100.
 5. Si le mode se mélange avec Classique (plancher, mélange ou bonus), c'est ici que ça se passe.
-6. Les bonus de favori et de phases finales sont ajoutés, et le total est de nouveau plafonné à 100. Un mode avec `paysPostseason: false` saute le bonus de phases finales.
+6. Les bonus de favori, de rivalité et de phases finales sont ajoutés, et le total est de nouveau plafonné à 100. Un mode avec `paysPostseason: false` saute le bonus de phases finales.
 7. `gameBoost` est ajouté en dernier. C'est la seule chose autorisée à dépasser 100.
 
 ```ts
@@ -127,6 +127,7 @@ Les pièces dont sont faits les modes intégrés sont exportées aussi, pour qu'
 | `closenessSignal`, `lateGameSignal`, `momentumSignal`, `leadChangesSignal`, `comebackSignal` | Les cinq de Classique, un par un. |
 | `scoringOpportunityBoost`, `goAheadRunBoost`, `twoMinuteDrillBoost`, `noHitterBoost`, `redCardBoost`, `upsetWatchBoost`, `upsetRoutBoost`, `stakesBoost` | Le `BoostDefinition` de chaque bonus. Ce que verse chacun est dans [Bonus et pénalités](/arenaswap/docs/powerscore/boosts-and-penalties/). |
 | `underdogProbability(line, sportType, league)` | Les chances de l'outsider avant le match, à partir d'un `PregameLine`. `undefined` quand la ligne ne peut pas le dire. |
+| `rivalryBoostShare(input)` | La part du bonus de rivalité qu'un match rapporte avec son écart actuel, de 0 à 1. Prend `game`, `sport`, `league` et `margin` d'un `SignalInput`. |
 | `postseasonBoostShare(round)` | La part du bonus de phases finales qu'un tour rapporte : 1, 0.75, 0.5, 0.25, ou 0 sans tour. |
 | `applyProgressFloor`, `findLeadChanges` | Les deux utilitaires derrière Serré et les changements de tête. |
 | `baseMask(baseRunners)`, `runnersOn(mask)` | Les bases sous forme d'un nombre de 3 bits, première base en bit de poids faible (`0b101` veut dire coureurs sur la première et la troisième), et combien de coureurs ça fait. |

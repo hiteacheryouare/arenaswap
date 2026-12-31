@@ -1,5 +1,5 @@
 ---
-sourceHash: '4e37bdc9bf89'
+sourceHash: '5536dec7ac50'
 title: Cómo elegir equipos favoritos en ArenaSwap
 description: Marca tus equipos y sus partidos reciben un impulso hacia tu pantalla y un lugar al principio de la lista. Los demás partidos se quedan donde estaban.
 section: extension
@@ -13,7 +13,7 @@ faq:
   - q: ¿Por qué el partido de mi equipo no cambió mi pestaña?
     a: Un partido en pausa, como el medio tiempo, un intermedio o una demora, vale cero hasta que se reanude el juego, así que una estrella no le consigue un cambio. Eso sí, se queda al principio de la lista.
   - q: ¿Los rivales hacen algo fuera de Palizas?
-    a: No. En Clásico y Fantasy, los partidos de un rival se puntúan como cualquier otro.
+    a: Sí. Un rival jugando contra uno de tus favoritos es un partido de rivalidad en cualquier modo de puntuación, y recibe tu Impulso de rivalidad mientras está cerrado. Fuera de eso, Clásico y Fantasy puntúan los partidos de un rival como cualquier otro.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -26,7 +26,7 @@ Puedes marcar equipos durante la configuración, en **Elige tus equipos**. Despu
 
 - La estrella junto al nombre de un equipo en la tarjeta de un partido.
 - La estrella junto al escudo de un equipo en la pantalla de detalles de un partido próximo.
-- Ajustes, en **Equipos favoritos**, donde puedes buscar entre todos los equipos de tus ligas.
+- Ajustes, en **Equipos favoritos**, donde puedes buscar entre todos los equipos de tus ligas, o abrir **Ciudades** para seguir a todos los equipos de una ciudad.
 
 <Demo name='live-card' favorite />
 
@@ -42,9 +42,15 @@ Para cambiar qué tan grande es el empujón, ajusta **Impulso de equipo favorito
 
 Hay equipos que ves para que ganen. Otros, para que pierdan. En Ajustes, en **Equipos favoritos**, abre la pestaña **Rivales** y toca cualquier equipo que no soportes.
 
-Los rivales cuentan en el [modo de puntuación](/arenaswap/docs/extension/scoring-modes/) Palizas. Ahí, un partido en el que un rival pierde por más de dos anotaciones pasa por encima de todos los demás. ArenaSwap cambia a él como a cualquier otro partido, en cuanto supera tu margen de **Sensibilidad de cambio**. Un partido que un rival va ganando baja más cuanto mayor sea su ventaja.
+Los rivales cuentan sobre todo en el [modo de puntuación](/arenaswap/docs/extension/scoring-modes/) Palizas. Ahí, un partido en el que un rival pierde por más de dos anotaciones pasa por encima de todos los demás. ArenaSwap cambia a él como a cualquier otro partido, en cuanto supera tu margen de **Sensibilidad de cambio**. Un partido que un rival va ganando baja más cuanto mayor sea su ventaja.
 
 Un equipo puede ser favorito o rival, no ambos. Si lo eliges en la otra lista, se pasa a esa.
+
+## Partidos de rivalidad
+
+Abre **Partidos de rivalidad** en la pestaña **Rivales** para ver los duelos que ArenaSwap cuenta como rivalidades. Los partidos cerrados entre ellos suben en la lista. Desmarca los que no te importen o agrega los tuyos. Uno de tus favoritos contra uno de tus rivales se agrega solo.
+
+En cada rivalidad puedes elegir un bando, y ese equipo se trata como favorito y el otro como rival. Si solo uno de los dos es favorito tuyo, es tu bando a menos que digas otra cosa. **Impulso de rivalidad**, en Puntuación, fija lo máximo que puede sumar un partido de rivalidad cerrado, y 0 lo desactiva.
 
 ## Relacionado
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: '647b1df69d7b'
+sourceHash: '6477640a2bcd'
 title: PowerScore-API-Referenz
 navLabel: API-Referenz
 description: Jede Funktion und Konstante, die powerscore exportiert, mit Signatur, Parametern, Rückgabewert und dem Verhalten bei fehlender oder ungültiger Eingabe. Einschließlich der veralteten 2.x-API.
@@ -27,7 +27,7 @@ Der Haupteinstiegspunkt. Bewertet ein Spiel in einem Modus und liefert einen [`P
 |---|---|---|
 | `game` | Pflicht | Der aktuelle Spielzustand. Pflicht sind nur `id`, `league`, `sportType` und beide Spielstände. |
 | `context` | `{}` | Verlauf, Siegwahrscheinlichkeit, die Quote vor dem Spiel, der Fantasy-Kader und alles übrige, was das Spiel nicht mitbringt. Siehe [`ScoringContext`](/arenaswap/docs/powerscore/types/#scoringcontext). |
-| `options` | `{}` | Welcher Modus, welche Signale abgeschaltet werden und die Boosts für Favoriten, Postseason und von Hand. Siehe [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions). |
+| `options` | `{}` | Welcher Modus, welche Signale abgeschaltet werden und die Boosts für Favoriten, Rivalität, Postseason und von Hand. Siehe [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions). |
 
 Wirft bei einem fehlenden optionalen Feld nie einen Fehler: Der Teil der Engine, der es braucht, bewertet mit 0. Eine unbekannte `league` wird mit den Standardwerten ihrer Sportart bewertet. Ein nicht endlicher Wert irgendwo in den Eingaben gilt als nicht vorhanden, statt als `NaN` weitergereicht zu werden.
 
@@ -40,7 +40,7 @@ Die Summe entsteht in fester Reihenfolge:
 3. Der Modifikator für die Siegwahrscheinlichkeit wird addiert (nur Klassisch). Das Ergebnis wird auf 0 bis 100 begrenzt.
 4. Die eigenen Boosts des Modus werden innerhalb ihrer Topf-Obergrenzen addiert, und die Summe wird bei 100 gekappt.
 5. Mischt sich der Modus mit Klassisch (Untergrenze, Mischung oder Boost), geschieht das hier.
-6. Die Boosts für Favoriten und Postseason werden addiert, und die Summe wird erneut bei 100 gekappt. Ein Modus mit `paysPostseason: false` überspringt den Postseason-Boost.
+6. Die Boosts für Favoriten, Rivalität und Postseason werden addiert, und die Summe wird erneut bei 100 gekappt. Ein Modus mit `paysPostseason: false` überspringt den Postseason-Boost.
 7. `gameBoost` kommt zuletzt. Er ist das Einzige, was über 100 hinaus darf.
 
 ```ts
@@ -127,6 +127,7 @@ Auch die Bausteine der eingebauten Modi werden exportiert, sodass ein eigener Mo
 | `closenessSignal`, `lateGameSignal`, `momentumSignal`, `leadChangesSignal`, `comebackSignal` | Die fünf von Klassisch, einzeln. |
 | `scoringOpportunityBoost`, `goAheadRunBoost`, `twoMinuteDrillBoost`, `noHitterBoost`, `redCardBoost`, `upsetWatchBoost`, `upsetRoutBoost`, `stakesBoost` | Die `BoostDefinition` jedes Boosts. Was jeder auszahlt, steht in [Boosts und Strafen](/arenaswap/docs/powerscore/boosts-and-penalties/). |
 | `underdogProbability(line, sportType, league)` | Die Chance des Außenseiters vor dem Spiel, aus einer `PregameLine`. `undefined`, wenn die Quote es nicht hergibt. |
+| `rivalryBoostShare(input)` | Der Anteil des Rivalitäts-Boosts, den ein Spiel beim aktuellen Abstand verdient, von 0 bis 1. Nimmt `game`, `sport`, `league` und `margin` eines `SignalInput`. |
 | `postseasonBoostShare(round)` | Der Anteil des Postseason-Boosts, den eine Runde verdient: 1, 0.75, 0.5, 0.25 oder 0 ohne Runde. |
 | `applyProgressFloor`, `findLeadChanges` | Die beiden Helfer hinter Ausgeglichenheit und Führungswechseln. |
 | `baseMask(baseRunners)`, `runnersOn(mask)` | Die Bases als 3-Bit-Zahl, die erste Base am niedrigsten (`0b101` sind Läufer auf der ersten und dritten), und wie viele Läufer das sind. |

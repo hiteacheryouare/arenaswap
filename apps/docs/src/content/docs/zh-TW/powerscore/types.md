@@ -1,5 +1,5 @@
 ---
-sourceHash: 'd57399994418'
+sourceHash: 'c1b4e5e3741a'
 title: PowerScore TypeScript 型別
 description: Game、ScoringContext、ScoreOptions、PowerScore，以及模式和設定型別的每個欄位，哪些是選填，以及選填欄位缺漏時會發生什麼事。
 section: powerscore
@@ -214,9 +214,23 @@ interface FantasyPlayerState {
 | `favoriteTeamCount?` | `number` | 比賽中有幾支收藏球隊。 |
 | `favoriteBoostPoints?` | `number` | 每支收藏球隊的分數。 |
 | `postseasonBoostPoints?` | `number` | 決定冠軍的比賽的分數。較早的輪次拿其中一部分。 |
+| `rivalry?` | [`RivalryMatchup`](#rivalrymatchup) | 將比賽標記為宿命對決。 |
+| `rivalryBoostPoints?` | `number` | 宿命對決比賽的分數。分差在一個比分以內或進入延長賽時給滿，分差越大給得越少。沒有提供就不會有宿命對決這一列。 |
 | `gameBoost?` | `number` | 手動加成。唯一能把總分推過 100 的東西。 |
 | `sport?` | `Partial<SportTypeConfig>` | 用在內建表格對不上的運動，或用來調整它們。 |
 | `league?` | `Partial<LeagueConfig>` | 用在內建表格不認得的聯賽。設定 `regularPeriods` 和 `periodDurationSecs`。 |
+
+### RivalryMatchup
+
+```ts
+interface RivalryMatchup {
+	id: string;
+	name?: string;
+	side?: 'home' | 'away';
+}
+```
+
+`id` 和 `name` 會在 `rivalry` 原因片段中傳回，`name` 也可能出現在 `reason` 裡。`side` 是觀眾支持的球隊。`scoreGame` 不會幫你把它算作收藏球隊，需要的話請把它計入 `favoriteTeamCount`。
 
 ## PowerScore
 
@@ -258,7 +272,7 @@ interface PowerScore {
 | `baseTotal` | 信號減去廣告時段扣分、再加上修正，0 到 100，在任何加成之前。 |
 | `classicTotal?` | 經典自己的總分，當該模式與它混合時才有。 |
 | `blend?` | 混合後的模式如何得到它的總分。見 [`BlendResult`](#blendresult)。 |
-| `boosts` | 該模式給的每一項加成，沒給分時是 0。你要求之後，還會加上 `favoriteBoost`、`postseasonBoost` 和 `gameBoost`。 |
+| `boosts` | 該模式給的每一項加成，沒給分時是 0。你要求之後，還會加上 `favoriteBoost`、`rivalryBoost`、`postseasonBoost` 和 `gameBoost`。 |
 | `reasons` | 最多三句平實的事實，以可直接翻譯的片段呈現：現在正在發生什麼、剛剛發生了什麼、比分和時間，以及什麼事攸關勝負。每個 key 見 [README 的原因表](https://github.com/hiteacheryouare/arenaswap/blob/mega/packages/powerscore/README.md#reasons)。 |
 | `reason` | 同樣的內容，以英文句子呈現。是顯示用的文字，不是 API：不同版本之間，措辭可能改變。不要拿它來比對。 |
 

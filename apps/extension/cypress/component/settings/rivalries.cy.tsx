@@ -108,6 +108,27 @@ describe('rivalries on the Rivals tab', () => {
 });
 
 describe('the Rivalries page', () => {
+	it('says when a league\'s teams did not load, and brings its rivalries back on Retry', () => {
+		openRivalsTab();
+		cy.contains('button', 'Rivalry Games').should('exist');
+		cy.window().then(win => {
+			(win.fetch as unknown as sinon.SinonStub).restore();
+			cy.stub(win, 'fetch').rejects(new Error('offline'));
+		});
+		mountPopupView(<Harness initialPrefs={{}} initialRivalries={{}} />);
+		cy.get('#settingsGroup-favorites').click();
+		cy.contains('[role=tab]', 'Rivals').click();
+		cy.contains('button', 'Rivalry Games').click();
+		cy.contains('button', 'Retry').should('exist');
+		cy.get('.rivalry-row').should('not.exist');
+
+		cy.window().then(win => (win.fetch as unknown as sinon.SinonStub).restore());
+		stubTeamsFetch();
+		cy.contains('button', 'Retry').click();
+		cy.get('.rivalry-row').should('have.length.greaterThan', 0);
+		cy.contains('button', 'Retry').should('not.exist');
+	});
+
 	it('groups the tracked leagues\' starters, with every college pair under College, and searches names and teams', () => {
 		openRivalsTab();
 		cy.get('[data-browse=rivalries]').click();

@@ -123,6 +123,15 @@ export const scoringContextFor = ({ game, history, onBreak, winProbability, now,
 export type ScoringPrefs = Pick<UserPreferences, 'favoriteTeamIds' | 'favoriteTeamBonusPoints' | 'postseasonBoostPoints' | 'disabledSignals'>
 	& Partial<Pick<UserPreferences, 'scoringMode' | 'leagueModes' | 'modeDisabledSignals' | 'fantasyBlend' | 'rivalTeamIds' | 'rivalryBoostPoints'>>;
 
+const modeFor = (game: Game, prefs: ScoringPrefs) => (
+	resolveModeForGame({ scoringMode: prefs.scoringMode ?? 'classic', leagueModes: prefs.leagueModes ?? {} }, game)
+);
+
+export const rivalriesOnSlate = (games: readonly Game[], prefs: ScoringPrefs, rivalries: RivalryIndex): RivalryIndex => ({
+	...rivalries,
+	ranksSlate: games.some(game => modeFor(game, prefs) === 'blowouts' && rivalryFor(game, rivalries)?.side !== undefined),
+});
+
 export const scoreOptionsFor = (
 	game: Game,
 	prefs: ScoringPrefs,
@@ -130,19 +139,21 @@ export const scoreOptionsFor = (
 	favoriteTeamIds: ReadonlySet<string> = new Set(prefs.favoriteTeamIds),
 	rivalries?: RivalryIndex,
 ): ScoreOptions => {
-	const mode = resolveModeForGame({ scoringMode: prefs.scoringMode ?? 'classic', leagueModes: prefs.leagueModes ?? {} }, game);
+	const mode = modeFor(game, prefs);
 	const rivalry = rivalries ? rivalryFor(game, rivalries) : undefined;
 	const rooted = rivalry?.side;
 	const hated: ReadonlySet<string> = rivalries?.hated ?? new Set(prefs.rivalTeamIds);
 	const rivalSides = rooted
 		? bothSides.filter(side => side !== rooted)
-		: hated.size > 0 ? rivalSidesOf(game, hated) : undefined;
+		: hated.size > 0 || rivalries?.ranksSlate ? rivalSidesOf(game, hated) : undefined;
 	return {
 		mode,
 		disabledSignals: mode === 'classic' ? prefs.disabledSignals : (prefs.modeDisabledSignals?.[mode] ?? []),
 		classicDisabledSignals: prefs.disabledSignals,
 		...(mode === 'fantasy' && prefs.fantasyBlend !== undefined ? { classicBlend: { kind: 'boost', weight: prefs.fantasyBlend / 100 } } : {}),
-		favoriteTeamCount: bothSides.filter(side => side === rooted || isTeamListed(favoriteTeamIds, game.league, teamOn(game, side).id)).length,
+		favoriteTeamCount: mode === 'blowouts' && rooted
+			? 1
+			: bothSides.filter(side => side === rooted || isTeamListed(favoriteTeamIds, game.league, teamOn(game, side).id)).length,
 		favoriteBoostPoints: prefs.favoriteTeamBonusPoints,
 		postseasonBoostPoints: prefs.postseasonBoostPoints,
 		gameBoost,

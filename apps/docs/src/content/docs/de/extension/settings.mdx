@@ -1,5 +1,5 @@
 ---
-sourceHash: '22af21536270'
+sourceHash: 'd9ed0c81f292'
 title: Die ArenaSwap-Einstellungen im Überblick
 description: Was jede ArenaSwap-Einstellung ändert, so gruppiert wie im Popup, mit dem Standardwert zu jeder.
 section: extension
@@ -9,7 +9,7 @@ navLabel: Einstellungen
 
 import Demo from '../../../../components/docs/demo.astro';
 
-Tipp in der oberen Leiste des Popups auf das Zahnrad, um die Einstellungen zu öffnen. Mit dem Suchfeld oben findest du eine Einstellung nach Namen oder danach, was sie tun soll. Die Einstellungen sind in Wechseln, Bewertung, Lieblingsteams, Ligen, Anzeige, Standby Stream, Multiview und Profile & Backup gruppiert. Firefox hat kein Multiview.
+Tipp in der oberen Leiste des Popups auf das Zahnrad, um die Einstellungen zu öffnen. Mit dem Suchfeld oben findest du eine Einstellung nach Namen oder danach, was sie tun soll. Die Einstellungen sind in Wechseln, Bewertung, Lieblingsteams, Ligen, Anzeige, Standby Stream, Multiview und Profile & Backup gruppiert.
 
 ## Wechseln
 
@@ -18,7 +18,8 @@ Tipp in der oberen Leiste des Popups auf das Zahnrad, um die Einstellungen zu ö
 - **Stream-Verzögerung** (Aus): wie weit dein Stream hinterherhinkt. Wechsel, Spielstände und Benachrichtigungen warten genauso lange, damit sie nicht verraten, was auf deinem Bildschirm erst noch kommt. Von **Aus** bis 3 Minuten.
 - **Wechsel bei Spielpause** (Aus): hält einen Wechsel zurück, bis das Spiel, das du verlässt, eine Spielpause erreicht. Dir kann im Spiel, zu dem gewechselt wird, ein Moment entgehen.
 - **Wechsel-Benachrichtigungen** (An): bei jedem Wechsel von ArenaSwap eine Benachrichtigung mit Spielstand und Grund.
-- **Wenn ein Spiel endet** (**Tab in Ruhe lassen**): was mit dem Tab eines Spiels passiert, sobald es endet. **Aus ArenaSwap freigeben** lässt den Tab offen und hebt die Stummschaltung auf. **Tab schließen** schließt ihn. Den Tab, den du gerade ansiehst, fasst ArenaSwap nie an, bis du ihn verlässt.
+- **Während du weg warst** (Aus): Wenn ArenaSwap dich zu einem Spiel zurückwechselt, das du schon geschaut hast, zeigt es, was in deiner Abwesenheit passiert ist, in den Spieldetails und, falls Benachrichtigungen an sind, in der Wechsel-Benachrichtigung.
+- **Wenn ein Spiel endet** (**Tab in Ruhe lassen**): was mit dem Tab eines Spiels passiert, sobald es endet. **Aus ArenaSwap freigeben** lässt den Tab offen und hebt die Stummschaltung auf. **Tab schließen** schließt ihn. Den Tab, den du gerade ansiehst, fasst ArenaSwap nie an, bis du ihn verlässt. Ein Tab auf einem TV-Sender [wechselt zuerst zum nächsten Spiel dieses Senders](/arenaswap/docs/extension/watching-multiple-games/#follow-a-tv-channel), egal was du wählst.
 - **Tarnseite** (ein leerer Tab): wohin dich der Chef-Button bringt. Er schaltet außerdem jeden Tab stumm, den ArenaSwap verwaltet, und pausiert das automatische Wechseln. Siehe [So nutzt du den Chef-Button](/arenaswap/docs/extension/boss-button/).
 - **Demo-Modus** (Aus): ersetzt Live-Spiele durch vorgefertigte, damit du ArenaSwap ausprobieren kannst, ohne auf ein echtes Spiel zu warten. **Tu so, als wäre** erscheint, solange er an ist, und ändert nur den Festtagsschmuck.
 
@@ -36,13 +37,16 @@ Mehr dazu unter [So steuerst du, wann ArenaSwap die Tabs wechselt](/arenaswap/do
 - **Wertungsregeln** (Standardpunkte): wie viele Fantasy-Punkte jede Statistik wert ist.
 - **Lieblingsteam-Boost** (12): Punkte, die Spielen mit einem Team, dem du folgst, gutgeschrieben werden.
 - **Postseason-Boost** (8): Punkte, die Playoff-Spielen gutgeschrieben werden. Spätere Runden bekommen mehr. Bei Kantersiege gilt er nicht.
+- **Rivalitäts-Boost** (8): das Höchste, was ein knappes [Rivalitätsspiel](/arenaswap/docs/extension/favorite-teams/#rivalry-games) dazubekommen kann. Stell ihn auf 0, um ihn abzuschalten.
 
 Mehr dazu unter [So änderst du, worauf ArenaSwap in einem Spiel achtet](/arenaswap/docs/extension/scoring-modes/).
 
 ## Lieblingsteams
 
 - **Deine favorisierten Teams** (keine): Teams, denen du folgst, bleiben oben in der Liste, und ihre Spiele bekommen den Lieblingsteam-Boost.
-- **Rivalen** (keine): In Kantersiege steht ein Spiel, in dem ein Rivale untergeht, ganz oben, und ein Spiel, das ein Rivale gewinnt, sinkt. In anderen Modi ohne Wirkung.
+- **Rivalen** (keine): In Kantersiege steht ein Spiel, in dem ein Rivale untergeht, ganz oben, und ein Spiel, das ein Rivale gewinnt, sinkt. Ein Rivale gegen einen deiner Favoriten ist außerdem in jedem Modus ein Rivalitätsspiel.
+- **Rivalitätsspiele** (auf dem Tab **Rivalen**): Paarungen, die weiter oben stehen, wenn sie knapp sind. Entferne den Haken bei denen, die dir egal sind, füg eigene hinzu oder wähl eine Seite.
+- **Städte** (keine): Folge einer Stadt, um ihre Teams zu deinen Favoriten oder Rivalen hinzuzufügen. Teams, die später dazukommen, werden für dich hinzugefügt.
 
 ## Ligen
 
@@ -59,7 +63,7 @@ Mehr dazu unter [So änderst du, worauf ArenaSwap in einem Spiel achtet](/arenas
 - **Temperatureinheit** (°F): **°F** oder **°C** für das Wetter auf dem Detailbildschirm eines Spiels.
 - **Design** (Dunkel): **Dunkel**, **Hell** oder **Systemeinstellung**.
 - **Öffnungsanimation** (An): ein Matchup-Plakat für jedes Spiel, wenn du ArenaSwap öffnest.
-- **Festtagsschmuck** (An): Schnee, Lichter und Laub zur passenden Jahreszeit, Strümpfe bei Weihnachtsspielen, Wimpel bei den ersten MLB-Heimspielen und in den Playoffs und ein Feuerwerk für Punkte am 4. Juli. Jedes hat einen eigenen Schalter.
+- **Festtagsschmuck** (An): Schnee, Lichter und Laub zur passenden Jahreszeit, Strümpfe bei Weihnachtsspielen, Wimpel bei den ersten MLB-Heimspielen und in den Playoffs ein Feuerwerk für Punkte am 4. Juli und **Bowl-Spiele**-Looks für Rose, Peach, Cotton, Fiesta, Orange und Sugar Bowl. Jedes hat einen eigenen Schalter.
 - **Spiele nach Liga gruppieren** (Aus bei Neuinstallationen): legt Spiele unter eine Überschrift je Liga statt in eine einzige Liste. Deine Lieblingsteams bleiben in beiden Fällen oben.
 - **Anzeigereihenfolge**: erscheint mit **Spiele nach Liga gruppieren**. Zieh Ligen oder nutz die Pfeile, um festzulegen, welche Liga zuerst kommt.
 
@@ -73,7 +77,7 @@ Mehr dazu unter [So richtest du Standby Stream ein](/arenaswap/docs/extension/st
 
 ## Multiview
 
-Nur Chrome und Edge. Siehe [So nutzt du Multiview](/arenaswap/docs/extension/multiview/).
+In Firefox öffnet sich Bezahlfernsehen als gekachelte Fenster, und du brauchst Firefox 128 oder neuer. Siehe [So nutzt du Multiview](/arenaswap/docs/extension/multiview/).
 
 - **Multiview aktivieren** (Aus): zeigt, wenn zwei oder mehr deiner Spiele gleichzeitig spannend sind, sie zusammen in einem Tab. Das spannendste Spiel bekommt die größte Box und den einzigen Ton. Beim Einschalten fragt dein Browser nach der Erlaubnis, alle Websites zu lesen und zu ändern. Sagst du Nein, bleibt Multiview aus.
 - **Spannend ab** (55): wie spannend ein Spiel sein muss, um mitzumachen. Niedriger öffnet Multiview öfter. Höher spart es für große Momente auf.

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import GameDetailView from '../../../entrypoints/popup/components/gameDetailView';
 import type { CatchUp, CatchUpPlay, Game } from '@arenaswap/core/types';
 
@@ -46,6 +47,14 @@ const detail = (game: Game, catchUp: CatchUp | null) => (
 	/>
 );
 
+let deliver: (catchUp: CatchUp | null) => void;
+
+const LiveDetail = ({ initial }: { initial: CatchUp | null }) => {
+	const [catchUp, setCatchUp] = useState(initial);
+	useEffect(() => { deliver = setCatchUp; }, []);
+	return detail(hockey(), catchUp);
+};
+
 const lines = () => cy.get('.gd-play-panel').first().find('li').then(($items: JQuery<HTMLElement>) => [...$items].map(item => item.textContent));
 
 describe('Since You Left in the detail screen', () => {
@@ -67,6 +76,18 @@ describe('Since You Left in the detail screen', () => {
 		cy.get('.gd-play-panel').first().find('.gd-dueup-line').first().should('have.text', '2–1');
 	});
 
+	it('keeps the list after it is marked seen, and replaces it on a second return', () => {
+		cy.mount(<LiveDetail initial={awayFromIt} />);
+		lines().should('have.length', 4);
+		cy.then(() => deliver(null));
+		lines().should('have.length', 4);
+
+		const second: CatchUp = { ...awayFromIt, from: { home: 3, away: 2 }, to: { home: 4, away: 2 }, plays: [goal({ homeScore: 4, awayScore: 2, scorer: 'Tavares', period: 3, clock: '05:00' })], more: 0 };
+		cy.then(() => deliver(second));
+		cy.contains('.gd-play-panel li', 'Tavares').should('exist');
+		lines().should('have.length', 1);
+	});
+
 	it('draws each play under the colour of the team that scored, and the count under none', () => {
 		cy.mount(detail(hockey(), awayFromIt));
 		cy.get('.gd-play-panel').first().find('li').then(($items: JQuery<HTMLElement>) => {
@@ -85,11 +106,10 @@ describe('Since You Left in the detail screen', () => {
 	});
 
 	it('marks the list seen as soon as you open it, and keeps it on screen after the background clears it', () => {
-		cy.mount(detail(hockey(), awayFromIt)).then(({ rerender }) => {
-			cy.wrap(sendMessage).should('have.been.calledWith', { type: 'CATCH_UP_SEEN', gameId: 'tor-bos' });
-			cy.then(() => rerender(detail(hockey(), null)));
-			cy.get('.gd-play-heading').first().should('have.text', 'Since You Left');
-		});
+		cy.mount(<LiveDetail initial={awayFromIt} />);
+		cy.wrap(sendMessage).should('have.been.calledWith', { type: 'CATCH_UP_SEEN', gameId: 'tor-bos' });
+		cy.then(() => deliver(null));
+		cy.get('.gd-play-heading').first().should('have.text', 'Since You Left');
 	});
 
 	it('shows nothing for a game you never left, or for another game\'s list', () => {

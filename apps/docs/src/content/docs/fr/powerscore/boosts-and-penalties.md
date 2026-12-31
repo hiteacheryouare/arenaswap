@@ -1,5 +1,5 @@
 ---
-sourceHash: 'c0d0b03958a8'
+sourceHash: '5cead3b73344'
 title: Les bonus et pénalités de PowerScore
 navLabel: Bonus et pénalités
 description: Chaque bonus et chaque pénalité que PowerScore 3 applique par-dessus les signaux d'un mode, avec la condition qui déclenche chacun, son maximum, et les plafonds qu'ils partagent.
@@ -21,7 +21,7 @@ Chaque bonus qu'un mode verse apparaît dans `score.boosts` sous la forme `{ id,
 | Raclées | No-hitter et Surprise, plus la déduction de pause publicitaire. Pas de bonus de phases finales, puisqu'une raclée en playoffs a déjà réglé son résultat. |
 | Fantasy | Aucun, et pas de déduction de pause |
 
-Les bonus de favori, de phases finales et manuel du [bas de la page](#favorite-postseason-and-manual-boosts) s'appliquent dans tous les modes, sauf que Raclées saute le bonus de phases finales.
+Les bonus de favori, de rivalité, de phases finales et manuel du [bas de la page](#favorite-rivalry-postseason-and-manual-boosts) s'appliquent dans tous les modes, sauf que Raclées saute le bonus de phases finales.
 
 ## Les bonus de moment de Classique
 
@@ -274,17 +274,18 @@ Elle est retirée après les signaux et avant le modificateur de probabilité de
 
 `signalsSubtotal` sur le résultat contient la somme avant déduction, pour qu'une décomposition puisse montrer ce que la pause a coûté. `scoreGame` ne détecte pas lui-même les pauses. C'est l'appelant qui le fait. ArenaSwap lit les pauses entre manches, les changements de lanceur et les temps morts télé dans son flux de tableau d'affichage et passe la réponse.
 
-## Bonus de favori, de phases finales et manuel
+## Bonus de favori, de rivalité, de phases finales et manuel
 
-Ces trois-là viennent de toi, pas du match, et marchent dans tous les modes. La seule exception est Raclées, qui ne verse jamais le bonus de phases finales. Passe-les dans `options` :
+Ces quatre-là viennent de toi, pas du match, et marchent dans tous les modes. La seule exception est Raclées, qui ne verse jamais le bonus de phases finales. Passe-les dans `options` :
 
 | Option | Ce qu'elle fait |
 |---|---|
 | `favoriteTeamCount` et `favoriteBoostPoints` | Des points pour chaque équipe favorite dans le match, donc un duel de deux favorites verse deux fois. |
+| `rivalry` et `rivalryBoostPoints` | Des points pour un match de rivalité, en entier à un score près (8 en football américain, 9 en UFL) ou en prolongation, puis en ligne droite jusqu'à 0 à l'écart de raclée du sport, `closenessMargins[2]`. Avec une favorite dans le match, les deux s'additionnent comme le plus gros bonus plus la moitié du plus petit. |
 | `postseasonBoostPoints` et `game.postseasonRound` | Des points pour un tour qui décide du titre (`0`), avec une part pour les précédents : `1` demi-finale 75 %, `2` quart de finale 50 %, `3` tout ce qui est avant 25 %. |
 | `gameBoost` | Un bonus manuel fixe, comme celui qu'un spectateur règle sur un match. |
 
-Ils apparaissent dans `score.boosts` sous les noms `favoriteBoost`, `postseasonBoost` et `gameBoost`, une fois que tu les as demandés. Les bonus de favori et de phases finales sont ajoutés après les bonus propres du mode et son mélange, et le total est de nouveau plafonné à 100. `gameBoost` est ajouté en dernier, et c'est la seule chose autorisée à dépasser 100. C'est voulu : un match qu'un spectateur épingle doit pouvoir battre un score parfait.
+Ils apparaissent dans `score.boosts` sous les noms `favoriteBoost`, `rivalryBoost`, `postseasonBoost` et `gameBoost`, une fois que tu les as demandés. La ligne `rivalryBoost` ne contient que la part de la rivalité dans un total combiné, et ses `details` envoient `rivalry` (`id`, `name`), `rivalrySide` (`side`, `team`) quand il y a un camp, et `rivalryClose` ou `rivalryMargin` (`margin`). Les bonus de favori, de rivalité et de phases finales sont ajoutés après les bonus propres du mode et son mélange, et le total est de nouveau plafonné à 100. `gameBoost` est ajouté en dernier, et c'est la seule chose autorisée à dépasser 100. C'est voulu : un match qu'un spectateur épingle doit pouvoir battre un score parfait.
 
 Aucun ne verse quoi que ce soit tant que tu ne lui donnes pas de points. Le paquet n'a de valeur par défaut pour aucun d'eux. La façon dont ArenaSwap transforme les paramètres enregistrés d'un spectateur en ces nombres est dans [sa propre documentation](/arenaswap/docs/extension/settings/#scoring), pas dans ce paquet.
 

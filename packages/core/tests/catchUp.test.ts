@@ -63,6 +63,15 @@ describe('since you left', () => {
 		expect(buildCatchUp(game('hockey', 2, 1), { home: 1, away: 1 }, undefined)?.plays).toEqual([]);
 	});
 
+	it.each<[string, ScoringPlayKind, number]>([['extra point', 'touchdown', 7], ['two-point try', 'pickSix', 8]])('does not call the %s after a touchdown you saw another touchdown', (_try, kind, home) => {
+		const left = { home: 6, away: 0 };
+		expect(buildCatchUp(game('football', home, 0), left, [play('buf', home, 0, kind)])).toEqual({ gameId: 'buf-kc', from: left, to: { home, away: 0 }, plays: [], more: 0 });
+
+		const later = buildCatchUp(game('football', home + 3, 0), left, [play('buf', home, 0, kind), play('buf', home + 3, 0, 'fieldGoal')]);
+		expect(later?.plays.map(scored => scored.kind)).toEqual(['fieldGoal']);
+		expect(later?.more).toBe(0);
+	});
+
 	it('gives basketball the tally and its lead changes, never single baskets', () => {
 		const baskets = [play('buf', 52, 50, 'basket'), play('kc', 52, 53, 'basket'), play('kc', 52, 55, 'basket'), play('buf', 55, 55, 'basket'), play('buf', 57, 55, 'basket')];
 		const catchUp = buildCatchUp(game('basketball', 57, 55, 'nba'), { home: 50, away: 50 }, baskets);

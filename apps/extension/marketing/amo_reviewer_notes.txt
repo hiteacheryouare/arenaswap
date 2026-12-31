@@ -9,3 +9,19 @@ Requirements: Node.js 22.9 or newer (22.x, 24.x or 26+) and npm 11 or newer. Bui
 4. The built add-on is in apps/extension/.output/firefox-mv3. It matches the submitted package.
 
 No network access is needed during the build beyond npm ci, and no environment variables are required.
+
+Multiview on Firefox: permissions and how to test it
+
+Multiview is off by default and shows several live games at once. Turning it on requests the optional <all_urls> host permission with permissions.request(). The scripting permission (granted at install) is used only for Multiview.
+
+While Multiview is open, scripting.executeScript() runs in the tabs the user assigned to the games shown: one function finds which frame holds the video, then multiviewRelay.js is injected. The script captures that video with mozCaptureStream() and sends it to the extension's Multiview page over an RTCPeerConnection created with no ICE servers, signalled over a runtime port. The connection stays on the computer. Nothing is recorded, stored or sent to any server. After Multiview closes, the script's idle connection listener stays in the tab until it reloads. If a video refuses capture (DRM) or shows no picture within 30 seconds, each game tab is instead moved into its own popup window and the windows are tiled; tabs return when Multiview ends.
+
+To test without a live game:
+1. Install the add-on and finish the short setup.
+2. Open Settings, then Switching, and turn on Demo mode. It supplies scripted games.
+3. Open two tabs in the same window, each playing an ordinary (non-DRM) HTML5 video.
+4. In the popup, use Assign a tab on two games to assign one tab each. Keep Enable auto-switching on.
+5. In Settings, then Multiview, turn on Enable Multiview, follow the guide and allow the permission.
+6. Set Exciting at to 0 so both games qualify. The Multiview tab opens with each tab's video in a box.
+7. To see the tiled-window fallback, give one game a tab with no video instead. About 30 seconds after the Multiview tab is shown, both game tabs move into tiled windows.
+8. Turn off Enable Multiview to end it.

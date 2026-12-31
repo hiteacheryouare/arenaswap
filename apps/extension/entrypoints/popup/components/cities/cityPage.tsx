@@ -5,6 +5,7 @@ import type { LeagueId, TeamPack } from '@arenaswap/core/types';
 import LoadingMessage from '@arenaswap/ui/src/components/loadingMessage';
 import CityRow from './cityRow';
 import { cityName } from './cityName';
+import TeamsLoadError from '../teamsLoadError';
 import TeamPickerRow, { type teamList } from '../teamPickerRow';
 import { followedOn, isOnList, marketTeamGroups, packListFor } from '../../../../utils/cityPacks';
 
@@ -60,12 +61,7 @@ const cityPage = ({
 
 			<div className='overflow-auto'>
 				{isLoading && <LoadingMessage message={i18n.t('teamPicker.loading')} label={i18n.t('teamPicker.loading')} />}
-				{hasError && !isLoading && (
-					<div className='text-center mt-5'>
-						<div className='small fg-danger mb-3'>{i18n.t('teamPicker.loadError')}</div>
-						<button type='button' className='btn btn-sm btn-outline theme-accent' onClick={onRetry}>{i18n.t('teamPicker.retry')}</button>
-					</div>
-				)}
+				{hasError && !isLoading && <TeamsLoadError onRetry={onRetry} />}
 				{!isLoading && groups.map(group => (
 					<div key={group.leagueId}>
 						<div className='fw-bold popup-section-label mt-3'>{leagueLabels[group.leagueId] ?? group.leagueId.toUpperCase()}</div>

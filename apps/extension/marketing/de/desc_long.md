@@ -26,7 +26,7 @@ Ein wirklich spannendes Spiel klettert in die 80er und 90er. Im standardmäßige
 
 Spiele, die zur Werbung schalten (Inning-Pausen, Pitcherwechsel, TV-Auszeiten), bekommen einen Abzug, und Halbzeiten bringen null Punkte, damit du nie mitten in eine Werbepause wechselst.
 
-Jede Karte im Popup zeigt einen farbcodierten PowerScore-Balken, damit du das Spannungsniveau auf einen Blick siehst. Öffne ein beliebiges Spiel für die vollständige Aufschlüsselung: Live-Signalwerte, PowerScore-Verlauf, Spielstand-Verlauf, Siegwahrscheinlichkeit und Diagramme zum Beitrag jedes einzelnen Signals, dazu Boxscore und Tabelle.
+Jede Karte im Popup zeigt einen farbcodierten PowerScore-Balken, damit du das Spannungsniveau auf einen Blick siehst. Öffne ein beliebiges Spiel für die vollständige Aufschlüsselung: Live-Signalwerte, PowerScore-Verlauf, Spielstand-Verlauf, Siegwahrscheinlichkeit und Diagramme zum Beitrag jedes einzelnen Signals, dazu Boxscore und Tabelle. In den Playoffs öffnest du den Turnierbaum für NFL, NBA, NHL, MLB, College Football Playoff oder March Madness.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 UNTERSTÜTZTE LIGEN (31)
@@ -51,8 +51,12 @@ GANZ AUF DICH EINGESTELLT
 
 - Empfindlichkeit (1–7): wie viel spannender ein anderes Spiel sein muss, bevor ArenaSwap wechselt. Höher heißt mehr Wechsel.
 - Wechsel-Cooldown: Mindestzeit zwischen Wechseln, damit du nie mitten in einem Ballbesitz zum nächsten Tab springst.
-- Wechselverzögerung: Puffer für den Fall, dass dein Stream hinter den Live-Daten hinterherhinkt.
+- Stream-Verzögerung: stell ein, wie weit dein Stream hinterherläuft, und Wechsel, Spielstände und Benachrichtigungen warten so lange.
 - Lieblingsteam-Bonus: zusätzliches Gewicht für Spiele mit Teams, die dir wichtig sind. Favoriten pro Liga werden unterstützt.
+- Städte: folge einer Stadt und füg ihre Teams auf einmal hinzu.
+- Rivalitätsspiele: knappe Rivalitätsspiele stehen weiter oben. Starte mit der mitgelieferten Liste, füg eigene hinzu und wähl eine Seite.
+- Während du weg warst: Wirst du zu einem Spiel zurückgeschaltet, siehst du, was in deiner Abwesenheit passiert ist. Standardmäßig aus.
+- TV-Sender: Endet ein Spiel auf einem TV-Sender, folgt sein Tab dem Sender zum nächsten.
 - Spielboost: hebe den PowerScore eines beliebigen Spiels manuell an, damit es länger auf dem Bildschirm bleibt.
 - Profi-Tipps: optionale In-App-Hinweise, damit du das Meiste aus der Erweiterung herausholst.
 - Wechsel-Benachrichtigungen: Browser-Benachrichtigungen bei jedem Wechsel von ArenaSwap.
@@ -78,7 +82,7 @@ Wenn zwei oder mehr deiner Spiele gleichzeitig spannend sind, kann ArenaSwap sie
 - Anzeigen: spannende Spiele oder alle Spiele, denen du einen Tab zugewiesen hast.
 - Max. Boxen: wie viele Spiele sich den Bildschirm teilen, von 2 bis 8 (standardmäßig 4).
 
-Multiview ist aus, bis du es in den Einstellungen einschaltest, und dein Browser fragt vorher um Erlaubnis. Verfügbar in Chrome und Edge.
+Multiview ist aus, bis du es in den Einstellungen einschaltest, und dein Browser fragt vorher um Erlaubnis. Es läuft in Chrome, Edge und Firefox ab Version 128. In Firefox öffnen sich Spiele im Bezahlfernsehen als gekachelte Fenster, statt sich einen Tab zu teilen, dafür sind Chrome oder Edge also die bessere Wahl.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━

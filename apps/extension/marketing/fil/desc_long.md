@@ -26,7 +26,7 @@ Ang isang totoong exciting na laro ay umaakyat sa 80s at 90s. Sa default na Clas
 
 Ang mga larong pumupunta sa commercial (inning breaks, pitching changes, TV timeouts) ay may penalty, at walang puntos ang halftimes, para hindi ka ma-switch papunta sa isang ad.
 
-Ipinapakita ng bawat card sa popup ang color-coded PowerScore bar para makita mo agad ang excitement level. I-open ang kahit anong laro para sa buong breakdown: live signal values, PowerScore sa paglipas ng panahon, team scores sa paglipas ng panahon, win probability, at mga component contribution chart, pati na ang box score at standings.
+Ipinapakita ng bawat card sa popup ang color-coded PowerScore bar para makita mo agad ang excitement level. I-open ang kahit anong laro para sa buong breakdown: live signal values, PowerScore sa paglipas ng panahon, team scores sa paglipas ng panahon, win probability, at mga component contribution chart, pati na ang box score at standings. Sa playoffs, buksan ang bracket ng NFL, NBA, NHL, MLB, College Football Playoff o March Madness.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 MGA SUPPORTED LEAGUE (31)
@@ -51,8 +51,12 @@ NAKA-TUNE SA'YO
 
 - Sensitivity (1–7): gaano dapat mas exciting ang ibang laro bago lumipat ang ArenaSwap. Mas mataas, mas maraming paglipat.
 - Switch Cooldown: pinakamaikling oras sa pagitan ng mga paglipat, para hindi ka ma-tab-flip habang tense pa ang possession.
-- Switch Delay: buffer para sa oras na naiiwan ang stream mo sa live data.
+- Delay ng Stream: itakda kung gaano kahuli ang stream mo, at ganoon katagal maghihintay ang mga paglipat, score at abiso.
 - Favorite Team Bonus: extra na weight para sa mga larong may kasamang team na mahal mo. Suportado ang per-league favorites.
+- Mga City: i-follow ang isang city at idagdag ang mga team nito nang isang bagsak.
+- Mga Rivalry na Laro: mas mataas ang ranggo ng dikit na rivalry na laro. Magsimula sa built-in na listahan, magdagdag ng sarili mo at pumili ng panig.
+- Habang wala ka: kapag inilipat ka pabalik sa isang laro, makikita mo ang mga na-score habang wala ka. Naka-off bilang default.
+- Mga TV channel: kapag natapos ang laro sa isang TV channel, sinusundan ng tab nito ang channel papunta sa susunod.
 - Game Boost: itaas nang manual ang PowerScore ng kahit anong laro para mas matagal itong manatili sa screen.
 - Mga Pro Tip: optional na in-app hints para ma-maximize mo ang extension.
 - Switch notifications: browser notifications sa tuwing may switch ang ArenaSwap.
@@ -78,7 +82,7 @@ Kapag dalawa o higit pa sa mga laro mo ang sabay na kapana-panabik, puwede silan
 - Ipakita: mga kapana-panabik na laro, o lahat ng larong na-assign-an mo ng tab.
 - Pinakamaraming box: kung ilang laro ang magbabahagi ng screen, mula 2 hanggang 8 (4 bilang default).
 
-Naka-off ang Multiview hangga't hindi mo ito ino-on sa settings, at hihingi muna ng pahintulot ang browser mo. Available sa Chrome at Edge.
+Naka-off ang Multiview hangga't hindi mo ito ino-on sa settings, at hihingi muna ng pahintulot ang browser mo. Gumagana ito sa Chrome, Edge at Firefox 128 o mas bago. Sa Firefox, nagbubukas ang mga laro sa paid TV bilang naka-tile na mga window sa halip na magsalo sa isang tab, kaya mas mainam ang Chrome o Edge para sa mga iyon.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━

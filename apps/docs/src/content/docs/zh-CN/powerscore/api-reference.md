@@ -1,5 +1,5 @@
 ---
-sourceHash: '647b1df69d7b'
+sourceHash: '6477640a2bcd'
 title: PowerScore API 参考
 navLabel: API 参考
 description: powerscore 导出的每个函数和常量：签名、参数、返回值，以及输入缺失或无效时的行为。包含已弃用的 2.x API。
@@ -27,7 +27,7 @@ function scoreGame(
 |---|---|---|
 | `game` | 必填 | 当前的比赛状态。只有 `id`、`league`、`sportType` 和两队的比分是必填的。 |
 | `context` | `{}` | 历史记录、胜率、赛前盘口、梦幻阵容，以及比赛本身不带的其余信息。见 [`ScoringContext`](/arenaswap/docs/powerscore/types/#scoringcontext)。 |
-| `options` | `{}` | 用哪种模式、关掉哪些信号，以及收藏球队加成、季后赛加成和手动加成。见 [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions)。 |
+| `options` | `{}` | 用哪种模式、关掉哪些信号，以及收藏球队加成、宿命对决加成、季后赛加成和手动加成。见 [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions)。 |
 
 可选字段缺失时从不抛出错误：引擎里需要它的那一部分得 0 分。无法识别的 `league` 按它所属运动的默认值评分。输入里任何位置的非有限值，都会被当成缺失，而不是以 `NaN` 传播下去。
 
@@ -40,7 +40,7 @@ function scoreGame(
 3. 加上胜率修正（仅限经典）。结果限制在 0 到 100。
 4. 加上该模式自己的加成，在各分组的上限之内，总分封顶 100。
 5. 如果该模式与经典混合（保底、混合或加成），在这里进行。
-6. 加上收藏球队加成和季后赛加成，总分再次封顶 100。`paysPostseason: false` 的模式跳过季后赛加成。
+6. 加上收藏球队加成、宿命对决加成和季后赛加成，总分再次封顶 100。`paysPostseason: false` 的模式跳过季后赛加成。
 7. 最后加上 `gameBoost`。它是唯一允许超过 100 的东西。
 
 ```ts
@@ -127,6 +127,7 @@ scoreGame(game, context, { mode: { ...classicMode, boosts: [] } });
 | `closenessSignal`、`lateGameSignal`、`momentumSignal`、`leadChangesSignal`、`comebackSignal` | 经典的五个信号，逐个导出。 |
 | `scoringOpportunityBoost`、`goAheadRunBoost`、`twoMinuteDrillBoost`、`noHitterBoost`、`redCardBoost`、`upsetWatchBoost`、`upsetRoutBoost`、`stakesBoost` | 每项加成的 `BoostDefinition`。每项给多少分，见[加成与扣分](/arenaswap/docs/powerscore/boosts-and-penalties/)。 |
 | `underdogProbability(line, sportType, league)` | 根据 `PregameLine` 得出的、赛前弱势一方的获胜机会。当盘口给不出答案时为 `undefined`。 |
+| `rivalryBoostShare(input)` | 一场比赛在当前分差下能拿到的宿命对决加成份额，从 0 到 1。接收 `SignalInput` 的 `game`、`sport`、`league` 和 `margin`。 |
 | `postseasonBoostShare(round)` | 一个轮次能拿到的季后赛加成份额：1、0.75、0.5、0.25，没有轮次则为 0。 |
 | `applyProgressFloor`、`findLeadChanges` | 接近度和领先权易手背后的两个辅助函数。 |
 | `baseMask(baseRunners)`、`runnersOn(mask)` | 把垒包表示成一个 3 位数字，一垒在最低位（`0b101` 是一垒和三垒有跑垒员），以及那表示有几名跑垒员。 |

@@ -20,7 +20,7 @@ Every boost a mode pays shows up in `score.boosts` as `{ id, points, meta?, deta
 | Blowouts | No-hitter and Upset Rout, plus the commercial break deduction. No postseason boost, since a playoff blowout has settled its result. |
 | Fantasy | None, and no break deduction |
 
-The favorite, postseason, and manual boosts at the [bottom of the page](#favorite-postseason-and-manual-boosts) apply in every mode, except that Blowouts skips the postseason boost.
+The favorite, rivalry, postseason, and manual boosts at the [bottom of the page](#favorite-rivalry-postseason-and-manual-boosts) apply in every mode, except that Blowouts skips the postseason boost.
 
 ## Classic's moment boosts
 
@@ -273,17 +273,18 @@ It comes off after the signals and before the win probability modifier, and it's
 
 `signalsSubtotal` on the result holds the pre-deduction sum, so a breakdown can show what the break cost. `scoreGame` doesn't detect breaks itself. The caller does. ArenaSwap reads inning breaks, pitching changes and TV timeouts from its scoreboard feed and passes the answer in.
 
-## Favorite, postseason, and manual boosts
+## Favorite, rivalry, postseason, and manual boosts
 
-These three come from you, not from the game, and they work in every mode. The one exception is Blowouts, which never pays the postseason boost. Pass them in `options`:
+These four come from you, not from the game, and they work in every mode. The one exception is Blowouts, which never pays the postseason boost. Pass them in `options`:
 
 | Option | What it does |
 |---|---|
 | `favoriteTeamCount` and `favoriteBoostPoints` | Points for each favorite team in the game, so a matchup of two favorites pays twice. |
+| `rivalry` and `rivalryBoostPoints` | Points for a rivalry game, in full within one score (8 in American football, 9 in the UFL) or in overtime, then in a straight line down to 0 at the sport's rout margin, `closenessMargins[2]`. With a favorite in the game, the two add up as the bigger boost plus half the smaller one. |
 | `postseasonBoostPoints` and `game.postseasonRound` | Points for a title-deciding round (`0`), with a share for earlier ones: `1` semifinal 75%, `2` quarterfinal 50%, `3` anything earlier 25%. |
 | `gameBoost` | A flat manual boost, such as one a viewer sets on a game. |
 
-They show up in `score.boosts` as `favoriteBoost`, `postseasonBoost`, and `gameBoost`, once you've asked for them. The favorite and postseason boosts are added after the mode's own boosts and its blend, and the total is capped at 100 again. `gameBoost` is added last, and it is the only thing allowed past 100. That's deliberate: a game a viewer pins should be able to beat a perfect score.
+They show up in `score.boosts` as `favoriteBoost`, `rivalryBoost`, `postseasonBoost`, and `gameBoost`, once you've asked for them. The `rivalryBoost` row holds only the rivalry's share of a combined total, and its `details` send `rivalry` (`id`, `name`), `rivalrySide` (`side`, `team`) when there's a side, and `rivalryClose` or `rivalryMargin` (`margin`). The favorite, rivalry and postseason boosts are added after the mode's own boosts and its blend, and the total is capped at 100 again. `gameBoost` is added last, and it is the only thing allowed past 100. That's deliberate: a game a viewer pins should be able to beat a perfect score.
 
 None of them pay anything unless you give them points. The package has no default for any of them. How ArenaSwap turns a viewer's saved settings into these numbers is in [its own docs](/arenaswap/docs/extension/settings/#scoring), not this package.
 

@@ -189,6 +189,7 @@ export interface RivalryIndex {
 	automaticNames: ReadonlyMap<string, string>;
 	favorites: ReadonlySet<string>;
 	hated: ReadonlySet<string>;
+	ranksSlate?: boolean;
 }
 
 const indexed = (id: string, name: string | undefined, sideKey: string | undefined): IndexedRivalry => ({

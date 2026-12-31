@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from 'react';
 import { i18n } from '#i18n';
 import type { EspnTeamEntry } from '@arenaswap/sideline';
 import { createFavoriteTeamKey, leagueLabels } from '@arenaswap/core/constants';
+import TeamsLoadError from './teamsLoadError';
 import TeamPickerRow, { type teamList } from './teamPickerRow';
 import { matchesTeamQuery } from '../../../utils/favoriteTeams';
 import { leagueOrder } from '../../../utils/leagueOrder';
@@ -80,12 +81,7 @@ const teamPickerList = ({
 				{drillDowns && !query.trim() && <div className='settings-index'>{drillDowns}</div>}
 				{isLoading && <LoadingMessage message={i18n.t('teamPicker.loading')} label={i18n.t('teamPicker.loading')} />}
 
-				{hasError && !isLoading && (
-					<div className='text-center mt-5'>
-						<div className='small fg-danger mb-3'>{i18n.t('teamPicker.loadError')}</div>
-						<button type='button' className='btn btn-sm btn-outline theme-accent' onClick={onRetry}>{i18n.t('teamPicker.retry')}</button>
-					</div>
-				)}
+				{hasError && !isLoading && <TeamsLoadError onRetry={onRetry} />}
 
 				{!isLoading && (!hasError || teams.length > 0) && (
 					<>

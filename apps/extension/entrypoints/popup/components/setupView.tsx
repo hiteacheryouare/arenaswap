@@ -181,8 +181,8 @@ const setupView = ({
 	const [teamCache] = useState<teamCache>(() => new Map());
 	const cityMarket = cityPage ? teamMarketMap.get(cityPage) : undefined;
 	const cityDirectory = useTeams(cityMarket ? leaguesOfMarkets([cityMarket]) : cityPage ? marketLeagues : [], teamCache);
-	const rivalryDirectory = useTeams(rivalryPage ? leaguesForFavoritePicker(prefs.enabledLeagues, customRivalryTeamKeys(rivalries)) : [], teamCache);
 	const { favoriteTeamIds: favoriteKeys, rivalTeamIds: rivalKeys, enabledLeagues } = prefs;
+	const rivalryDirectory = useTeams(rivalryPage ? leaguesForFavoritePicker(enabledLeagues, [...favoriteKeys, ...rivalKeys, ...customRivalryTeamKeys(rivalries)]) : [], teamCache);
 	const suggestedTeamKeys = useMemo(
 		() => suggestedTeams({ ...watched, favoriteTeamIds: favoriteKeys, rivalTeamIds: rivalKeys, enabledLeagues }),
 		[watched, favoriteKeys, rivalKeys, enabledLeagues],
@@ -495,7 +495,7 @@ const setupView = ({
 			<div key='watched-teams' className={`popup-container settings-view d-flex flex-column${slide}`}>
 				<WatchedTeamsView
 					teamKeys={suggestedTeamKeys}
-					teams={watchedDirectory.teams}
+					directory={watchedDirectory}
 					onApply={(followed, passed) => {
 						passTeams(passed);
 						onFollowTeams(followed);

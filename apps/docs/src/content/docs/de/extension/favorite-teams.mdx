@@ -1,5 +1,5 @@
 ---
-sourceHash: '4e37bdc9bf89'
+sourceHash: '5536dec7ac50'
 title: So legst du in ArenaSwap Lieblingsteams fest
 description: Markiere deine Teams mit einem Stern, und ihre Spiele bekommen Rückenwind Richtung Bildschirm und einen Platz ganz oben in der Liste. Alle anderen Spiele bleiben, wo sie waren.
 section: extension
@@ -13,7 +13,7 @@ faq:
   - q: Warum hat das Spiel meines Teams meinen Tab nicht gewechselt?
     a: Ein unterbrochenes Spiel, etwa in der Halbzeit, in einer Drittelpause oder bei einer Verzögerung, bekommt null Punkte, bis wieder gespielt wird. Ein Stern kann ihm dann keinen Wechsel verschaffen. Es bleibt oben in der Liste.
   - q: Bewirken Rivalen etwas außerhalb von Kantersiege?
-    a: Nein. In Klassisch und Fantasy werden die Spiele eines Rivalen wie jedes andere Spiel bewertet.
+    a: Ja. Spielt ein Rivale gegen einen deiner Favoriten, ist das in jedem Bewertungsmodus ein Rivalitätsspiel und bekommt deinen Rivalitäts-Boost, solange es knapp ist. Ansonsten bewerten Klassisch und Fantasy die Spiele eines Rivalen wie jedes andere.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -26,7 +26,7 @@ Teams kannst du schon bei der Einrichtung markieren, unter **Wähle deine Teams*
 
 - Der Stern neben dem Teamnamen auf einer Spielkarte.
 - Der Stern neben dem Wappen eines Teams im Detailbildschirm eines kommenden Spiels.
-- Die Einstellungen unter **Lieblingsteams**, wo du alle Teams deiner Ligen durchsuchen kannst.
+- Die Einstellungen unter **Lieblingsteams**, wo du alle Teams deiner Ligen durchsuchen kannst, oder du öffnest **Städte**, um allen Teams einer Stadt zu folgen.
 
 <Demo name='live-card' favorite />
 
@@ -42,9 +42,15 @@ Wie groß der Schub ausfällt, stellst du in den Einstellungen unter Bewertung m
 
 Manche Teams schaust du, um sie gewinnen zu sehen. Bei anderen willst du sie verlieren sehen. Öffne in den Einstellungen unter **Lieblingsteams** den Tab **Rivalen** und tippe auf jedes Team, das du nicht ausstehen kannst.
 
-Rivalen zählen im [Bewertungsmodus](/arenaswap/docs/extension/scoring-modes/) Kantersiege. Dort steht ein Spiel, in dem ein Rivale mit mehr als zwei Scores zurückliegt, über allen anderen Spielen. ArenaSwap wechselt dorthin wie zu jedem anderen Spiel, sobald es deinen Abstand bei **Wechselempfindlichkeit** überschreitet. Ein Spiel, das ein Rivale gewinnt, sinkt tiefer, je größer sein Vorsprung ist.
+Rivalen zählen vor allem im [Bewertungsmodus](/arenaswap/docs/extension/scoring-modes/) Kantersiege. Dort steht ein Spiel, in dem ein Rivale mit mehr als zwei Scores zurückliegt, über allen anderen Spielen. ArenaSwap wechselt dorthin wie zu jedem anderen Spiel, sobald es deinen Abstand bei **Wechselempfindlichkeit** überschreitet. Ein Spiel, das ein Rivale gewinnt, sinkt tiefer, je größer sein Vorsprung ist.
 
 Ein Team kann Favorit oder Rivale sein, nicht beides. Wählst du es in der anderen Liste, wandert es dorthin.
+
+## Rivalitätsspiele
+
+Öffne **Rivalitätsspiele** auf dem Tab **Rivalen**, um die Paarungen zu sehen, die ArenaSwap als Rivalitäten zählt. Knappe Spiele darin stehen weiter oben. Entferne den Haken bei denen, die dir egal sind, oder füg eigene hinzu. Einer deiner Favoriten gegen einen deiner Rivalen wird für dich hinzugefügt.
+
+In jeder Rivalität kannst du eine Seite wählen, dann wird dieses Team wie ein Favorit behandelt und das andere wie ein Rivale. Ist nur eines der beiden ein Favorit von dir, ist es deine Seite, solange du nichts anderes sagst. Der **Rivalitäts-Boost** unter Bewertung legt fest, wie viel ein knappes Rivalitätsspiel höchstens dazubekommt, und 0 schaltet ihn ab.
 
 ## Verwandt
 

@@ -380,6 +380,7 @@ A reason is plain facts, at most three sentences, in this order. Each part is le
 2. **What just happened**, from the strongest of the run, comeback and lead-change signals. Where they describe the same stretch they make one sentence: a run that takes the lead is `runToLead`, and a comeback built on a run is the comeback. A comeback that leaves the game level takes the time and replaces the score sentence: "Sharks just tied it with 6:11 left".
 3. **The score and the time**, always: `state`, with `score` of `tied`, `lead` (names the leader) or `up` (the sentence before already named them), and `when` of `clock`, `quarter`, `half`, `period`, `overtime`, `overtimeClock`, `overtimeNumbered`, `minute`, `extraTime`, `top`, `bottom` or `inning`. A shootout is `shootout` or `penaltyShootout` on its own.
 4. **What is at stake**, only when there is room: a series clinch or decider, a title-race clinch or elimination, or an upset worth 3 points or more. Never the favorite, manual or postseason boost, and never a boost's points.
+5. **The rivalry**, last and only when there is room: a game passed with a `rivalry` that has a `name`, while `rivalryBoost` is paying.
 
 Teams are named with `TeamState.nickname` ("Lakers", "Nittany Lions", or a soccer club's short name such as "Portland"), falling back to the abbreviation.
 
@@ -408,6 +409,7 @@ Teams are named with `TeamState.nickname` ("Lakers", "Nittany Lions", or a socce
 | | `seriesDecider` | `game` | Game 5, winner takes the series |
 | | `upset` | `team`, `chance` | Aztecs were 25% to win before the game |
 | | `fantasyRostered` | `count` | 2 of your players are in this game |
+| Rivalry | `rivalry` | `id`, `name` | Rivalry game: Iron Bowl |
 
 Basketball calls a lopsided stretch a run (12–4 or better). Everywhere else only an unanswered stretch is a streak, and in the low-scoring sports a single goal or run is left to the score sentence.
 

@@ -35,6 +35,8 @@ interface relayLink {
 	decodedAt?: number;
 	kickedAt?: number;
 	kicks: number;
+	time?: number;
+	reconnecting?: boolean;
 	playback?: playbackState;
 }
 
@@ -58,6 +60,14 @@ const isKickDue = (link: relayLink, status: relayStatus, now: number) => (
 	&& link.kicks < relayKickLimit
 	&& now - (link.decodedAt ?? link.connectedAt) > relayKickAfterMs
 	&& (link.kickedAt === undefined || now - link.kickedAt > relayKickAfterMs)
+);
+
+const hasLostPicture = (link: relayLink, status: relayStatus, now: number) => (
+	status.captured
+	&& link.time !== undefined
+	&& status.time > link.time
+	&& link.kicks >= relayKickLimit
+	&& now - (link.kickedAt ?? now) > relayKickAfterMs
 );
 
 const without = (ids: ReadonlySet<string>, id: string): ReadonlySet<string> => new Set([...ids].filter(other => other !== id));
@@ -106,7 +116,10 @@ export const createRelayLinks = (deps: relayLinkDeps) => {
 			link.framesDecoded = frames;
 			link.decodedAt = now;
 			link.kicks = 0;
+			link.reconnecting = false;
 		}
+		const lostPicture = hasLostPicture(link, status, now);
+		link.time = status.time;
 		const { state, advanced } = trackPlayback(link.playback, { ...status, playing: status.playing && status.captured && isDecoding(link, now) }, now);
 		link.playback = state;
 		if (advanced && !feeds.readyIds.has(link.gameId)) publish({ readyIds: new Set([...feeds.readyIds, link.gameId]) });
@@ -120,7 +133,8 @@ export const createRelayLinks = (deps: relayLinkDeps) => {
 			post(link.port, { type: 'kick' });
 		}
 		refreshOnAir();
-		if (!status.captured && status.refusal !== 'protected' && now - link.connectedAt > relayReprobeAfterMs) restart(link, peer);
+		if (lostPicture) reconnect(link, peer);
+		else if (!status.captured && status.refusal !== 'protected' && now - link.connectedAt > relayReprobeAfterMs) restart(link, peer);
 	};
 
 	const restart = (link: relayLink, peer: RTCPeerConnection) => {
@@ -130,6 +144,12 @@ export const createRelayLinks = (deps: relayLinkDeps) => {
 			port.disconnect();
 		} catch {}
 		hangUp(link, port, peer);
+	};
+
+	const reconnect = (link: relayLink, peer: RTCPeerConnection) => {
+		if (link.reconnecting && shownAt !== undefined && !feeds.tile) publish({ tile: true });
+		link.reconnecting = true;
+		restart(link, peer);
 	};
 
 	const retryLater = (link: relayLink) => {
@@ -182,6 +202,9 @@ export const createRelayLinks = (deps: relayLinkDeps) => {
 		const peer = deps.createPeer();
 		Object.assign(link, { port, peer, connectedAt: Date.now(), framesDecoded: 0, decodedAt: undefined, kickedAt: undefined, kicks: 0, playback: undefined });
 		peer.onicecandidate = event => post(port, { type: 'ice', candidate: event.candidate?.toJSON() ?? null });
+		peer.onconnectionstatechange = () => {
+			if (peer.connectionState === 'failed' && link.peer === peer) reconnect(link, peer);
+		};
 		peer.ontrack = event => {
 			const stream = event.streams[0] ?? new MediaStream([event.track]);
 			if (feeds.streams.get(link.gameId) !== stream) publish({ streams: new Map([...feeds.streams, [link.gameId, stream]]) });

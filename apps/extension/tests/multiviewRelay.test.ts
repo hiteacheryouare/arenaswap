@@ -231,6 +231,32 @@ describe('the relay in a game tab', () => {
 		expect(firstStream.tracks.every(track => track.stop.mock.calls.length === 1)).toBe(true);
 	});
 
+	test('ignores the ad video it let go of when that loads its next ad', async () => {
+		const ad = mkVideo(720);
+		const videos = [ad];
+		const { connect } = setup(videos);
+		await inject();
+		connect();
+		const game = mkVideo(1080);
+		videos.push(game);
+		jest.advanceTimersByTime(1000);
+
+		const loadTrack = (video: ReturnType<typeof mkVideo>, track: fakeTrack) => {
+			const stream = video.mozCaptureStream.mock.results[0]!.value as ReturnType<typeof mkStream>;
+			for (const [, listener] of stream.addEventListener.mock.calls) (listener as (event: { track: fakeTrack }) => void)({ track });
+		};
+		const peer = fakePeer.made[0]!;
+		const gameTracks = peer.senders.map(sender => sender.track);
+		loadTrack(ad, { kind: 'video', stop: jest.fn() });
+		loadTrack(ad, { kind: 'audio', stop: jest.fn() });
+		expect(peer.senders.map(sender => sender.track)).toEqual(gameTracks);
+		expect(peer.senders[0]!.track).toBe(gameTracks[0]);
+
+		const nextQuality = { kind: 'video', stop: jest.fn() };
+		loadTrack(game, nextQuality);
+		expect(peer.senders[0]!.track).toBe(nextQuality);
+	});
+
 	test('seeks the captured video in place when the page kicks it, but only while the tab is hidden', async () => {
 		const video = mkVideo(1080);
 		const { connect } = setup([video]);

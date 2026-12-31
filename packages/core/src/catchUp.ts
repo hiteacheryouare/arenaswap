@@ -75,6 +75,12 @@ export const longestRun = (plays: readonly CatchUpPlay[]): ScoringRun | undefine
 	return best;
 };
 
+// Quirk: Our sources fold the kick after a touchdown into the touchdown's own row, so for anyone who left
+// between the two, that row is worth only the kick.
+const isKickAfterSeenTouchdown = (play: CatchUpPlay): boolean => (
+	(play.kind === 'touchdown' || play.kind === 'pickSix') && play.points <= 2
+);
+
 const pickImportant = (plays: readonly CatchUpPlay[]): Pick<CatchUp, 'plays' | 'more'> => {
 	const shown = plays
 		.map((play, index) => ({ play, index }))
@@ -105,8 +111,8 @@ export const buildCatchUp = (
 	const from: Scoreline = { home: left.home, away: left.away };
 	const known = plays && playsReach(plays, to) ? weigh(playsSince(plays, from, to), from) : undefined;
 	if (game.sportType === 'basketball') return basketballCatchUp(game, from, to, known);
-	if (!known || known.length === 0) return { gameId: game.id, from, to, plays: [], more: 0 };
-	return { gameId: game.id, from, to, ...pickImportant(known) };
+	const unseen = known?.filter(play => !isKickAfterSeenTouchdown(play)) ?? [];
+	return { gameId: game.id, from, to, ...pickImportant(unseen) };
 };
 
 const scoringPlayKinds: readonly ScoringPlayKind[] = ['goal', 'touchdown', 'pickSix', 'fieldGoal', 'safety', 'conversion', 'runs', 'homeRun', 'basket'];

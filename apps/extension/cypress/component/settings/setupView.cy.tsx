@@ -918,6 +918,20 @@ describe('setupView favorites group', () => {
 		cy.get('[role=tab]').should('exist');
 	});
 
+	it('says when the suggested teams did not load, and lists them on Retry', () => {
+		cy.window().then(win => cy.stub(win, 'fetch').rejects(new Error('offline')));
+		cy.mount(<SetupView {...defaultProps} watchedTeams={threeNights} />);
+		openGroup('favorites');
+		cy.contains('[data-testid=watched-teams-banner] button', en.watchedTeams.bannerAction).click();
+		cy.contains(en.teamPicker.loadError).should('exist');
+		cy.get('.suggest-row').should('not.exist');
+
+		cy.window().then(win => (win.fetch as unknown as sinon.SinonStub).restore());
+		stubTeamsFetch(hawksAndCeltics);
+		cy.contains('button', en.teamPicker.retry).click();
+		cy.get('.suggest-row').should('have.length', 2);
+	});
+
 	it('leaves the Rivals tab alone, and closing the banner passes on every team in it', () => {
 		stubTeamsFetch(hawksAndCeltics);
 		cy.mount(<SetupView {...defaultProps} watchedTeams={threeNights} onPassTeams={cy.stub().as('pass')} />);

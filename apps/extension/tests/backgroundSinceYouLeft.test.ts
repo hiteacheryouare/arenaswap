@@ -28,6 +28,7 @@ let tabsUpdate: jest.Mock;
 let notify: jest.Mock;
 let runtimeSend: jest.Mock;
 let summaryFetch: jest.Mock;
+let onActivatedHandler!: (info: { tabId: number }) => unknown;
 let onMessageHandler!: (msg: unknown) => unknown;
 
 const hockey = (id: string, home: number, away: number, period: number, clockSeconds: number, status: Game['status'] = 'in'): Game => ({
@@ -76,7 +77,10 @@ const startWorker = async (prefs: Partial<UserPreferences>) => {
 
 	activeTabId = 2;
 	tabsUpdate = jest.fn().mockImplementation((tabId: number, change: { active?: boolean }) => {
-		if (change.active) activeTabId = tabId;
+		if (change.active) {
+			activeTabId = tabId;
+			onActivatedHandler({ tabId });
+		}
 		return Promise.resolve(undefined);
 	});
 	notify = jest.fn().mockResolvedValue(undefined);
@@ -102,7 +106,7 @@ const startWorker = async (prefs: Partial<UserPreferences>) => {
 			update: tabsUpdate,
 			create: jest.fn().mockResolvedValue(undefined),
 			remove: jest.fn().mockResolvedValue(undefined),
-			onActivated: { addListener: () => {} },
+			onActivated: { addListener: (h: typeof onActivatedHandler) => { onActivatedHandler = h; } },
 			onCreated: { addListener: () => {} },
 			onRemoved: { addListener: () => {} },
 			onUpdated: { addListener: () => {} },
@@ -179,6 +183,37 @@ describe('since you left, in the worker', () => {
 		expect(lastMessage()).toMatch(/Smith.*P2 15:00.*Jones.*P3 18:50/s);
 		expect(lastMessage()).not.toMatch(/Leveler|Early/);
 		expect(lastBroadcast()?.catchUp).toMatchObject({ gameId: 'left', from: { home: 1, away: 1 }, to: { home: 2, away: 2 } });
+	});
+
+	const clickTab = async (tabId: number) => {
+		activeTabId = tabId;
+		onActivatedHandler({ tabId });
+		await drain();
+	};
+
+	test('leaves out the goals you watched after going back to the game yourself', async () => {
+		await leaveForTheThriller({ ...watching, cooldownSeconds: 600 });
+		await clickTab(2);
+		serve([hockey('left', 2, 2, 3, 1000), hockey('thriller', 3, 3, 3, 50), hockey('fresh', 4, 0, 3, 900)]);
+		await advance(60_000);
+		await clickTab(1);
+		serve([hockey('left', 2, 2, 3, 900), hockey('thriller', 4, 3, 3, 0, 'post'), hockey('fresh', 4, 0, 3, 600)]);
+		await advance(11 * 60_000);
+
+		expect(activeTabId).toBe(2);
+		expect(lastMessage()).not.toMatch(/Since you left|Smith|Jones/);
+	});
+
+	test('catches you up on a game you left yourself', async () => {
+		serve([hockey('left', 1, 1, 3, 900), hockey('thriller', 1, 0, 1, 900)]);
+		await startWorker(watching);
+		await advance(20_000);
+		await clickTab(1);
+		serve([hockey('left', 2, 2, 3, 60), hockey('thriller', 1, 0, 1, 800)]);
+		await advance(60_000);
+
+		expect(activeTabId).toBe(2);
+		expect(lastMessage()).toMatch(/Smith.*Jones/s);
 	});
 
 	test('clears the detail list once you have opened it', async () => {

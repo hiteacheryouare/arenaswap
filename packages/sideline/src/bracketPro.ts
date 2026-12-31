@@ -94,16 +94,36 @@ const nhlFirstRound = (conference: StandingsConference, index: number): [NodeInp
 const nflPairs: [number, number][] = [[2, 7], [3, 6], [4, 5]];
 
 // Quirk: After the Wild Card round the NFL reseeds: the #1 seed plays the lowest seed left, and the
-// other two winners play each other. The first-round order follows that once every game is final.
-const nflFirstRound = (index: number, winnerSeedOf: (pair: [number, number]) => number | undefined): [NodeInput, NodeInput][] => {
-	const winners = nflPairs.map(pair => winnerSeedOf(pair));
-	let order = [[4, 5], [2, 7], [3, 6]] satisfies [number, number][];
-	if (winners.every(w => w !== undefined)) {
-		const decided = nflPairs.map((pair, i) => ({ pair, seed: winners[i] as number }));
-		const lowest = decided.reduce((a, b) => (b.seed > a.seed ? b : a));
-		order = [lowest, ...decided.filter(d => d !== lowest).toSorted((a, b) => a.seed - b.seed)].map(d => d.pair);
-	}
-	return [[leafOf(index, 1), byeInput], ...seedPairs(order, index)];
+// other two winners play each other. A #7 seed that wins is always the lowest, and a #6 seed is once
+// the #7 seed is out, so the matchup can be settled before every game is final.
+const topSeedOpponentPair = (seeds: readonly (number | undefined)[]): [number, number] | undefined => {
+	const [twoSeven, threeSix, fourFive] = seeds;
+	if (twoSeven === 7) return [2, 7];
+	if (twoSeven === undefined) return undefined;
+	if (threeSix === 6) return [3, 6];
+	return threeSix !== undefined && fourFive !== undefined ? [4, 5] : undefined;
+};
+
+type SeedWinner = (pair: [number, number]) => number | undefined;
+
+const nflOrder = (winnerSeedOf: SeedWinner): { pairs: [number, number][]; isSettled: boolean } => {
+	const opponent = topSeedOpponentPair(nflPairs.map(winnerSeedOf));
+	if (!opponent) return { pairs: [[4, 5], [2, 7], [3, 6]], isSettled: false };
+	const others = nflPairs
+		.filter(([top]) => top !== opponent[0])
+		.toSorted((a, b) => (winnerSeedOf(a) ?? a[0]) - (winnerSeedOf(b) ?? b[0]));
+	return { pairs: [opponent, ...others], isSettled: true };
+};
+
+const nflFirstRound = (index: number, winnerSeedOf: SeedWinner): [NodeInput, NodeInput][] => (
+	[[leafOf(index, 1), byeInput], ...seedPairs(nflOrder(winnerSeedOf).pairs, index)]
+);
+
+// Quirk: A #2 or #3 seed that wins never meets the #1 seed, so only the other winners wait for reseeding.
+const nflUndecidedFeeders = (index: number, winnerSeedOf: SeedWinner): string[] => {
+	const { pairs, isSettled } = nflOrder(winnerSeedOf);
+	if (isSettled) return [];
+	return pairs.flatMap((pair, i) => ((winnerSeedOf(pair) ?? 0) > 3 ? [`${index}:wildCard:${i + 1}`] : []));
 };
 
 const mlbFirstRound = (index: number): [NodeInput, NodeInput][] => [
@@ -166,6 +186,13 @@ export const proBracket = (kind: ProKind, allRows: BracketRow[], conferences: St
 		}
 	}
 
+	// Quirk: Until the field is set, the standings seed whoever would qualify today.
+	conferences.forEach((conference, index) => {
+		const teamIds = new Set(conference.teams.map(entry => entry.team.id));
+		if (contests.some(contest => contest.sides.some(side => side.team && teamIds.has(side.team.id)))) return;
+		for (const key of leaves.keys()) if (key.startsWith(`${index}:`)) leaves.delete(key);
+	});
+
 	const winnerSeedOf = (conference: number) => (pair: [number, number]): number | undefined => {
 		const ids = pair.map(seed => (leaves.get(`${conference}:${seed}`) as { team?: BracketTeam } | undefined)?.team?.id);
 		const contest = contests.find(c => c.stage === 'wildCard' && ids.every(id => c.sides.some(side => side.team?.id === id)));
@@ -204,7 +231,8 @@ export const proBracket = (kind: ProKind, allRows: BracketRow[], conferences: St
 	nodes.push({ id: 'final:0', stage: 'final', inputs: finalInputs });
 	layout.push({ key: 'final', nodeIds: ['final:0'] });
 
-	const resolved = resolveTree(nodes, leaves, contests, { bestOf: format.bestOf });
+	const undecidedFeeders = new Set(kind === 'nfl' ? conferences.flatMap((_, index) => nflUndecidedFeeders(index, winnerSeedOf(index))) : []);
+	const resolved = resolveTree(nodes, leaves, contests, { bestOf: format.bestOf, undecidedFeeders, projectedLeaves: true });
 	return {
 		kind,
 		title: format.title,

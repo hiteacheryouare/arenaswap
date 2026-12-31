@@ -374,7 +374,7 @@ describe('multiview', () => {
 
 		const restartedDeps = createDeps();
 		const restarted = createMultiview(restartedDeps);
-		expect(await restarted.resume(before.snapshot(), 77, 500_000)).toBe(true);
+		expect(await restarted.resume(before.snapshot(new Set(['a', 'b', 'c'])), 77, 500_000)).toBe(true);
 		expect(restartedDeps.allowFrames).toHaveBeenCalledWith(77);
 		expect(restarted.tabId()).toBe(77);
 		expect(restartedDeps.broadcast).toHaveBeenCalledWith(expect.objectContaining({ boxes: [expect.objectContaining({ gameId: 'a' }), expect.objectContaining({ gameId: 'b' })] }));
@@ -390,10 +390,10 @@ describe('multiview', () => {
 		const refused = createDeps();
 		refused.allowFrames.mockRejectedValueOnce(new Error('denied'));
 		const restarted = createMultiview(refused);
-		expect(await restarted.resume(before.snapshot(), 77, 500_000)).toBe(false);
+		expect(await restarted.resume(before.snapshot(new Set(['a', 'b', 'c'])), 77, 500_000)).toBe(false);
 		expect(restarted.tabId()).toBeNull();
 
-		expect(await before.resume(before.snapshot(), 77, 500_000)).toBe(false);
+		expect(await before.resume(before.snapshot(new Set(['a', 'b', 'c'])), 77, 500_000)).toBe(false);
 		expect(before.tabId()).toBe(multiviewTabId);
 	});
 

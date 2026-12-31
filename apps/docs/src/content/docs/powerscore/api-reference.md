@@ -26,7 +26,7 @@ The main entry point. Scores a game in a mode and returns a [`PowerScore`](/aren
 |---|---|---|
 | `game` | required | The current game state. Only `id`, `league`, `sportType`, and both scores are required. |
 | `context` | `{}` | History, win probability, the pregame line, the fantasy roster, and the rest of what the game doesn't carry. See [`ScoringContext`](/arenaswap/docs/powerscore/types/#scoringcontext). |
-| `options` | `{}` | Which mode, which signals to switch off, and the favorite, postseason, and manual boosts. See [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions). |
+| `options` | `{}` | Which mode, which signals to switch off, and the favorite, rivalry, postseason, and manual boosts. See [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions). |
 
 Never throws on a missing optional field: the part of the engine that needs it scores 0. An unrecognized `league` is scored with its sport's defaults. A non-finite value anywhere in the inputs is treated as absent, rather than propagated as `NaN`.
 
@@ -39,7 +39,7 @@ The total is built in a fixed order:
 3. The win probability modifier is added (Classic only). The result is clamped to 0 to 100.
 4. The mode's own boosts are added, within their bucket caps, and the total is capped at 100.
 5. If the mode blends with Classic (floor, mix, or boost), that happens here.
-6. The favorite and postseason boosts are added, and the total is capped at 100 again. A mode with `paysPostseason: false` skips the postseason boost.
+6. The favorite, rivalry and postseason boosts are added, and the total is capped at 100 again. A mode with `paysPostseason: false` skips the postseason boost.
 7. `gameBoost` is added last. It's the only thing allowed past 100.
 
 ```ts
@@ -126,6 +126,7 @@ The pieces the built-in modes are made of are exported too, so a custom mode can
 | `closenessSignal`, `lateGameSignal`, `momentumSignal`, `leadChangesSignal`, `comebackSignal` | Classic's five, one by one. |
 | `scoringOpportunityBoost`, `goAheadRunBoost`, `twoMinuteDrillBoost`, `noHitterBoost`, `redCardBoost`, `upsetWatchBoost`, `upsetRoutBoost`, `stakesBoost` | Each boost's `BoostDefinition`. What each one pays is in [Boosts and penalties](/arenaswap/docs/powerscore/boosts-and-penalties/). |
 | `underdogProbability(line, sportType, league)` | The underdog's chance before the game, from a `PregameLine`. `undefined` when the line can't say. |
+| `rivalryBoostShare(input)` | The share of the rivalry boost a game earns at its current margin, from 0 to 1. Takes a `SignalInput`'s `game`, `sport`, `league` and `margin`. |
 | `postseasonBoostShare(round)` | The share of the postseason boost a round earns: 1, 0.75, 0.5, 0.25, or 0 with no round. |
 | `applyProgressFloor`, `findLeadChanges` | The two helpers behind closeness and lead changes. |
 | `baseMask(baseRunners)`, `runnersOn(mask)` | The bases as a 3-bit number, first base lowest (`0b101` is runners on first and third), and how many runners that is. |

@@ -210,7 +210,7 @@ export default () => {
 			setReviewPromptState(normalizeReviewPromptState(localResult[reviewPromptStorageKey]));
 
 			const onboardingFlag = localResult.onboardingCompleted === true;
-			const releaseNotes = checkReleaseNotes(localResult[releaseNotesSeenVersionKey], currentVersion, onboardingFlag || hasStoredPrefs);
+			const releaseNotes = checkReleaseNotes(localResult[releaseNotesSeenVersionKey], currentVersion, onboardingFlag);
 			if (releaseNotes === 'show') setShowReleaseNotes(true);
 			if (releaseNotes === 'record') void browser.storage.local.set({ [releaseNotesSeenVersionKey]: currentVersion });
 
@@ -531,7 +531,10 @@ export default () => {
 	};
 
 	const unfollowCity = (marketId: string) => {
+		const listed = prefsRef.current.favoriteTeamIds;
 		persistPrefs(currentPrefs => withTeamPackUnfollowed(currentPrefs, marketId));
+		const kept = new Set(prefsRef.current.favoriteTeamIds);
+		watchedTeams.pass(listed.filter(key => !kept.has(key)));
 	};
 
 	const onSetStandbyTab = (tabId: number | null) => {
