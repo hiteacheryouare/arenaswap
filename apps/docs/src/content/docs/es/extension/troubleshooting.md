@@ -1,5 +1,5 @@
 ---
-sourceHash: 'a4bf4796d123'
+sourceHash: '73e8df6fe6da'
 title: Solución de problemas de ArenaSwap
 description: Soluciones rápidas para una lista de partidos vacía, cambios que nunca ocurren, pestañas que faltan en el menú y notificaciones que no llegan.
 section: extension
@@ -30,7 +30,7 @@ Revisa esto en orden:
 2. Al menos un partido en vivo tiene una pestaña asignada. Usa el menú **Asigna una pestaña** de su tarjeta.
 3. Tienes un segundo partido asignado. Con uno solo, ArenaSwap puede llevarte a él desde una pestaña que no es un partido, pero no tiene entre qué cambiar.
 
-¿Sigue sin pasar nada? Puede que **Sensibilidad de cambio** esté baja, o que **Tiempo de espera entre cambios** o **Retardo de cambio** sean largos. [Cómo controlar cuándo ArenaSwap cambia](/arenaswap/docs/extension/switching-and-sensitivity/) muestra qué ajustar.
+¿Sigue sin pasar nada? Puede que **Sensibilidad de cambio** esté baja, o que **Tiempo de espera entre cambios** o **Retraso de transmisión** sean largos. [Cómo controlar cuándo ArenaSwap cambia](/arenaswap/docs/extension/switching-and-sensitivity/) muestra qué ajustar.
 
 ## ArenaSwap me sacó de lo que estaba haciendo
 

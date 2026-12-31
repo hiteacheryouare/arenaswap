@@ -1,5 +1,6 @@
 import type { ExtensionMessage, MultiviewFrameStatusMessage } from '@arenaswap/core/types';
 import { browser } from 'wxt/browser';
+import { isPlaying, playingVideo } from '../utils/playingVideo';
 
 const reportIntervalMs = 1000;
 const wiggleDelayMs = 1000;
@@ -16,13 +17,6 @@ const wigglePointer = (video: HTMLVideoElement) => {
 		target.dispatchEvent(new PointerEvent('pointermove', { ...position, pointerType: 'mouse', isPrimary: true }));
 		target.dispatchEvent(new MouseEvent('mousemove', position));
 	}
-};
-
-const playingVideo = (): HTMLVideoElement | undefined => {
-	const videos = [...document.querySelectorAll('video')];
-	const playing = videos.filter(video => !video.paused && video.readyState >= 2);
-	return (playing.length > 0 ? playing : videos)
-		.toSorted((a, b) => b.videoWidth * b.videoHeight - a.videoWidth * a.videoHeight)[0];
 };
 
 export default defineUnlistedScript({
@@ -97,7 +91,7 @@ export default defineUnlistedScript({
 				name: window.name,
 				firstLevel: window.parent === window.top,
 				href: location.href,
-				playing: video !== undefined && !video.paused && video.readyState >= 2,
+				playing: isPlaying(video),
 				paused: video?.paused ?? true,
 				time: video?.currentTime ?? 0,
 			};

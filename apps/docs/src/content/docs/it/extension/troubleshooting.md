@@ -1,5 +1,5 @@
 ---
-sourceHash: 'a4bf4796d123'
+sourceHash: '73e8df6fe6da'
 title: Risolvi i problemi di ArenaSwap
 description: Rimedi rapidi per una lista di partite vuota, cambi che non avvengono mai, schede mancanti dal menu e notifiche assenti.
 section: extension
@@ -30,7 +30,7 @@ Controlla in quest'ordine:
 2. Almeno una partita in diretta ha una scheda assegnata. Usa il menu **Assegna una scheda** nella sua scheda.
 3. Hai una seconda partita assegnata. Con una sola, ArenaSwap può portarti lì da una scheda che non è una partita, ma non ha niente tra cui cambiare.
 
-Ancora niente? **Sensibilità di cambio** potrebbe essere bassa, o **Tempo di attesa tra i cambi** o **Ritardo di cambio** lunghi. [Controllare quando ArenaSwap cambia](/arenaswap/docs/extension/switching-and-sensitivity/) mostra cosa modificare.
+Ancora niente? **Sensibilità di cambio** potrebbe essere bassa, o **Tempo di attesa tra i cambi** o **Ritardo della diretta** lunghi. [Controllare quando ArenaSwap cambia](/arenaswap/docs/extension/switching-and-sensitivity/) mostra cosa modificare.
 
 ## ArenaSwap mi ha tolto da quello che stavo facendo
 

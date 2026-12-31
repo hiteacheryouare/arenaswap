@@ -38,10 +38,14 @@ export const StaleLeaguesProvider = ({ shedLeagues, lastGoodAt, stuckSince, chil
 	return <StaleLeaguesContext.Provider value={minutes}>{children}</StaleLeaguesContext.Provider>;
 };
 
+export const useStaleMinutes = (league: LeagueId | undefined, gameId?: string): number | undefined => {
+	const stale = useContext(StaleLeaguesContext);
+	return (league && stale.leagues[league]) ?? (gameId === undefined ? undefined : stale.games[gameId]);
+};
+
 export const StaleLeagueNote = ({ league, gameId }: { league: LeagueId; gameId?: string }) => {
 	const t = useT();
-	const stale = useContext(StaleLeaguesContext);
-	const minutes = stale.leagues[league] ?? (gameId === undefined ? undefined : stale.games[gameId]);
+	const minutes = useStaleMinutes(league, gameId);
 	if (minutes === undefined) return null;
 
 	return (

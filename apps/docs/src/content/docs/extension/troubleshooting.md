@@ -29,7 +29,7 @@ Check these in order:
 2. At least one live game has a tab assigned. Use the **Assign a tab** dropdown on its card.
 3. You have a second game assigned. With only one, ArenaSwap can take you to it from a tab that isn't a game, but it has nothing to switch between.
 
-Still nothing? **Switch sensitivity** may be set low, or **Switch cooldown** or **Switch delay** may be long. [Controlling when ArenaSwap switches](/arenaswap/docs/extension/switching-and-sensitivity/) shows what to change.
+Still nothing? **Switch sensitivity** may be set low, or **Switch cooldown** or **Stream delay** may be long. [Controlling when ArenaSwap switches](/arenaswap/docs/extension/switching-and-sensitivity/) shows what to change.
 
 ## ArenaSwap pulled me away from what I was doing
 

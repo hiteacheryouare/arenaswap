@@ -18,3 +18,4 @@
 - [Baseball situation timing](review_baseball_situation_timing.md) — dueUp only between half-innings, never beside atBat; End → topOfInning undefined
 - [Bracket failure map](review_bracket_failure_map.md) — TBD rows placed by date, Final Four pairing, First Four focus, jiti fixture recipe
 - [Package boundaries](review_package_boundaries.md) — core↔sideline resolution per env, turbo NONEXISTENT-task hashing, worktree recipe proving a move duplicated no module state
+- [Firefox Multiview map](review_firefox_multiview_map.md) — relay + tiled fallback seams: session-only record, buried tiles, raise boss race, FF128 optional hosts, FIREFOX=false in tests

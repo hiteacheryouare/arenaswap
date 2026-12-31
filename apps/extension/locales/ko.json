@@ -430,7 +430,7 @@
 		"searchNoResults": "\"{query}\"에 맞는 설정이 없어요",
 		"keywordsSensitivity": "격차, 기준값, 민감도, 공격적, 트리거, 미친 속도",
 		"keywordsCooldown": "대기, 연속, 전환, 빈번, 속도제한, 빈도",
-		"keywordsSwitchDelay": "지연, 버퍼, 렉, 스트림 지연, 딜레이",
+		"keywordsStreamDelay": "지연, 버퍼, 렉, 스트림 지연, 딜레이, 전환 지연, 스포일러, 점수",
 		"keywordsContentAwareSwitching": "경기 중단, 중단, 휘슬, 볼 데드, 데드볼, 플레이 도중, 끼어들기, 타석, 대기, 기다림",
 		"keywordsCloseness": "접전, 점수차, 박빙, 시그널",
 		"keywordsLateGame": "클러치, 막판, 종반, 압박감, 시그널",
@@ -506,7 +506,8 @@
 		"keywordsSituation": "판타지, 레드존, 타석, 빙판, 시그널, fantasy",
 		"keywordsProduction": "판타지, 점수, 기록, 시그널, fantasy",
 		"keywordsExposure": "판타지, 선수, 로스터, 몇 명, 시그널, fantasy",
-		"fantasyBlendExplainer": "내 선수는 경기를 끌어올릴 수만 있고, 깎지는 않아요."
+		"fantasyBlendExplainer": "내 선수는 경기를 끌어올릴 수만 있고, 깎지는 않아요.",
+		"keywordsSinceYouLeft": "따라잡기, 놓친 장면, 요약, 누가 넣었어, 득점 장면, 안 본 사이, 골, 터치다운, 득점"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -618,11 +619,14 @@
 		"getReadyFirstPitch": "곧 플레이볼",
 		"getReadyGametime": "곧 경기 시작",
 		"pregameTabExplainer": "경기가 시작되면 이 경기를 탭으로 열어요.",
-		"channelFirstAt": "{time}에 {network}",
-		"channelFirstAtAnyNetwork": "{time}에 같은 채널",
-		"channelFirstNow": "지금 {network}",
-		"channelFirstNowAnyNetwork": "지금 같은 채널",
+		"channelFirstAt": "{network} 다음 경기 · {time}",
+		"channelFirstAtAnyNetwork": "이 채널의 다음 경기 · {time}",
+		"channelFirstNow": "지금 {network}에서 방송 중",
+		"channelFirstNowAnyNetwork": "지금 이 채널에서 방송 중",
+		"channelMoves": "이 경기가 끝나면 이 탭이 그 경기로 이동해요.",
+		"channelMovesPick": "경기를 고르면, 이번 경기가 끝날 때 이 탭이 그 경기로 이동해요.",
 		"channelLaterAt": "그다음 {time}에",
+		"channelStay": "이 탭 이동 안 함",
 		"channelNextPick": "다음 경기 선택",
 		"channelSearch": "경기 검색…",
 		"channelSearchHeader": "{time} 전후의 다른 경기",
@@ -717,7 +721,8 @@
 		"venuePhotoOutside": "외부",
 		"infoSurface": "그라운드",
 		"surfaceGrass": "천연잔디",
-		"surfaceTurf": "인조잔디"
+		"surfaceTurf": "인조잔디",
+		"sinceYouLeftTitle": "안 본 사이"
 	},
 	"bracket": {
 		"open": "대진표 열기",
@@ -1590,6 +1595,12 @@
 		"permissionTitle": "브라우저가 먼저 물어봐요",
 		"askTitle": "표시되는 내용",
 		"askBody": "브라우저에 ArenaSwap이 “모든 웹사이트에 있는 전체 내 데이터 읽기 및 변경”을 할 수 있다고 표시돼요.",
+		"askBodyFirefox": "브라우저에 ArenaSwap이 “모든 웹 사이트에 대한 사용자 데이터에 접근”을 할 수 있다고 표시돼요.",
+		"firefoxTitle": "Firefox에서는 이렇게 작동해요",
+		"firefoxWindowsTitle": "유료 TV는 창으로 열려요",
+		"firefoxWindowsBody": "유료 TV 경기가 하나라도 있으면 모든 경기가 바둑판식 창으로 열리고, 소리는 그대로 가장 흥미진진한 경기만 나와요.",
+		"firefoxBrowsersTitle": "Chrome이나 Edge에서 더 좋아요",
+		"firefoxBrowsersBody": "Multiview는 Chrome이나 Edge에서 가장 잘 작동해요. 유료 TV 경기도 다른 경기와 같은 분할 화면 탭에서 재생돼요.",
 		"whyTitle": "이유",
 		"whyBody": "Multiview는 다른 웹사이트의 스트림을 한 탭에 모아 줘요. 허용하기 전에 브라우저가 먼저 물어봐요.",
 		"noTitle": "허용하지 않으면",
@@ -1667,7 +1678,9 @@
 			"rain": "우천 중단.",
 			"weather": "기상 악화로 중단.",
 			"other": "경기 중단."
-		}
+		},
+		"sinceYouLeft": "안 본 사이: {plays}.",
+		"withCatchUp": "{catchUp}\n{message}"
 	},
 	"tabAssign": {
 		"placeholder": "탭 할당",
@@ -1777,7 +1790,7 @@
 			"t5": "Standby Stream은 흥미진진한 경기가 없을 때 백업 스트림으로 전환해 줘요. 설정에서 활성화하세요.",
 			"t6": "설정에서 전환 쿨다운을 낮추면 혼전 막판에 더 빠르게 전환해요.",
 			"t7": "설정에서 응원팀 부스트를 높이면 내 팀 경기가 더 자주 전환 대상으로 뽑혀요.",
-			"t8": "설정에서 전환 지연을 늘리면 탭이 실제로 바뀌기 전에 잠깐 여유가 생겨요.",
+			"t8": "스트림이 늦나요? 설정에서 스트림 지연을 맞추면 점수와 전환이 스트림을 기다려요.",
 			"t9": "설정의 전환 민감도는 ArenaSwap이 전환하기 전에 필요한 PowerScore 격차를 정해요.",
 			"t10": "설정의 포스트시즌 부스트는 플레이오프와 챔피언십 경기에 가중치를 더해서, 가장 큰 순간이 더 많은 전환을 가져가요.",
 			"t11": "설정의 \"PowerScore 시그널\" 섹션에서 관심 없는 시그널을 꺼 보세요.",
@@ -1819,14 +1832,53 @@
 		"explainer": "두 번의 자동 전환 사이에 기다리는 최소 시간이에요.",
 		"off": "꺼짐"
 	},
-	"switchDelay": {
-		"label": "전환 지연",
-		"explainer": "전환하기 전에 이만큼 기다려요. 스트림이 점수보다 늦다면 값을 높여 보세요.",
+	"streamDelay": {
+		"label": "스트림 지연",
+		"explainer": "스트림이 얼마나 늦는지 설정하면 전환, 점수, 알림이 그만큼 기다려요. 낮은 값부터 시작하고, 점수가 여전히 플레이보다 먼저 뜨면 값을 높이세요.",
 		"off": "꺼짐"
 	},
 	"contentAwareSwitching": {
 		"label": "플레이 중단 시 전환",
-		"explainer": "보고 있는 경기에서 타석 종료, 휘슬, 플레이 종료처럼 흐름이 끊기는 순간이 올 때까지 전환을 미뤄요. 기다리는 동안 전환할 경기의 중요한 순간을 놓칠 수 있어요. 전환 지연은 그 순간 이후에 카운트다운돼요."
+		"explainer": "보고 있는 경기에서 타석 종료, 휘슬, 플레이 종료처럼 흐름이 끊기는 순간이 올 때까지 전환을 미뤄요. 기다리는 동안 전환할 경기의 중요한 순간을 놓칠 수 있어요. 스트림 지연은 그 순간 이후에 카운트다운돼요."
+	},
+	"sinceYouLeft": {
+		"label": "안 본 사이",
+		"explainer": "ArenaSwap이 보고 있던 경기로 다시 전환하면, 안 본 사이에 난 득점을 확인할 수 있어요. 알림이 꺼져 있어도 경기 상세에 표시되고, 알림이 켜져 있으면 전환 알림에도 표시돼요."
+	},
+	"catchUp": {
+		"touchdown": "{team} 터치다운",
+		"pickSix": "{team} 픽식스",
+		"fieldGoal": "{team} 필드골",
+		"safety": "{team} 세이프티",
+		"conversion": "{team} 2점 리턴",
+		"goal": "{team} 골",
+		"goalBy": "{team} 골, {scorer}",
+		"ownGoalBy": "{team} 골, {scorer} (자책)",
+		"penaltyBy": "{team} 골, {scorer} (PK)",
+		"runs": {
+			"1": "{team} 1득점",
+			"n": "{team} $1득점"
+		},
+		"homeRun": {
+			"1": "{team} 솔로 홈런",
+			"n": "{team} $1점 홈런"
+		},
+		"inningTop": "{inning}회초",
+		"inningBottom": "{inning}회말",
+		"periodClock": "{period} {clock}",
+		"playAt": "{play}, {when}",
+		"tally": "{team} {high}–{low}",
+		"tallyEven": "{first}, {second} 각 {points}점",
+		"withDetail": "{tally} · {detail}",
+		"leadChanges": {
+			"1": "리드 변화 1회",
+			"n": "리드 변화 $1회"
+		},
+		"run": "{team} {points}점 연속 득점",
+		"more": {
+			"1": "외 1건",
+			"n": "외 $1건"
+		}
 	},
 	"sensitivity": {
 		"label": "전환 민감도",

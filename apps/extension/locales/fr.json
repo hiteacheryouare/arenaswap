@@ -430,7 +430,7 @@
 		"searchNoResults": "Aucun paramètre ne correspond à « {query} »",
 		"keywordsSensitivity": "ecart, seuil, impatient, agressif, declencheur, ludicrous",
 		"keywordsCooldown": "attente, spam, sauter, va et vient, frequence, limiter",
-		"keywordsSwitchDelay": "delai, retard, lag, tampon, en retard, reporter",
+		"keywordsStreamDelay": "delai, retard, lag, tampon, en retard, reporter, delai de changement, spoiler, score",
 		"keywordsContentAwareSwitching": "pause, arret de jeu, coup de sifflet, sifflet, balle morte, ballon mort, interruption, passage au baton, au bat, attendre",
 		"keywordsCloseness": "serre, ecart, tendu, suspense, signal",
 		"keywordsLateGame": "fin de match, derniere minute, pression, decisif, signal",
@@ -506,7 +506,8 @@
 		"keywordsSituation": "fantasy, zone rouge, au baton, sur la glace, signal",
 		"keywordsProduction": "fantasy, points, statistiques, signal",
 		"keywordsExposure": "fantasy, joueurs, effectif, combien, signal",
-		"fantasyBlendExplainer": "Tes joueurs peuvent faire monter un match, jamais le couler."
+		"fantasyBlendExplainer": "Tes joueurs peuvent faire monter un match, jamais le couler.",
+		"keywordsSinceYouLeft": "rattraper, rate, resume, qui a marque, actions marquantes, pendant ton absence, buts, touchdowns, runs"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -618,11 +619,14 @@
 		"getReadyFirstPitch": "Prêt pour le premier lancer",
 		"getReadyGametime": "Prêt pour le match",
 		"pregameTabExplainer": "Ouvrir ce match dans un onglet à son coup d'envoi.",
-		"channelFirstAt": "{network} à {time}",
-		"channelFirstAtAnyNetwork": "Ensuite sur la chaîne à {time}",
-		"channelFirstNow": "Maintenant sur {network}",
-		"channelFirstNowAnyNetwork": "Maintenant sur la chaîne",
+		"channelFirstAt": "À suivre sur {network} · {time}",
+		"channelFirstAtAnyNetwork": "À suivre sur cette chaîne · {time}",
+		"channelFirstNow": "En ce moment sur {network}",
+		"channelFirstNowAnyNetwork": "En ce moment sur cette chaîne",
+		"channelMoves": "Cet onglet y passera à la fin de ce match.",
+		"channelMovesPick": "Choisis un match, et cet onglet y passera à la fin de celui-ci.",
 		"channelLaterAt": "Puis à {time}",
+		"channelStay": "Ne pas passer au suivant",
 		"channelNextPick": "Choisis le prochain match",
 		"channelSearch": "Rechercher des matchs…",
 		"channelSearchHeader": "Autres matchs vers {time}",
@@ -717,7 +721,8 @@
 		"venuePhotoOutside": "Extérieur",
 		"infoSurface": "Surface",
 		"surfaceGrass": "Gazon",
-		"surfaceTurf": "Synthétique"
+		"surfaceTurf": "Synthétique",
+		"sinceYouLeftTitle": "Pendant ton absence"
 	},
 	"bracket": {
 		"open": "Ouvrir le tableau",
@@ -1590,6 +1595,12 @@
 		"permissionTitle": "Ton navigateur te demandera d'abord",
 		"askTitle": "Ce qu'il dit",
 		"askBody": "Ton navigateur indiquera qu'ArenaSwap peut « Lire et modifier toutes vos données sur tous les sites Web ».",
+		"askBodyFirefox": "Ton navigateur indiquera qu'ArenaSwap peut « Accéder à vos données pour tous les sites web ».",
+		"firefoxTitle": "À quoi t'attendre sur Firefox",
+		"firefoxWindowsTitle": "La télé payante s'ouvre en fenêtres",
+		"firefoxWindowsBody": "Si un match passe sur une chaîne payante, tous s'ouvrent en fenêtres en mosaïque, et tu n'entends toujours que le plus palpitant.",
+		"firefoxBrowsersTitle": "Mieux sur Chrome ou Edge",
+		"firefoxBrowsersBody": "Multiview marche mieux sur Chrome ou Edge, où les matchs de la télé payante passent dans le même onglet en écran partagé que le reste.",
 		"whyTitle": "Pourquoi",
 		"whyBody": "Multiview réunit tes flux d'autres sites Web dans un seul onglet. Ton navigateur demande d'abord ton accord.",
 		"noTitle": "Si tu refuses",
@@ -1667,7 +1678,9 @@
 			"rain": "Interruption pour pluie.",
 			"weather": "Interruption météo.",
 			"other": "Match arrêté."
-		}
+		},
+		"sinceYouLeft": "Pendant ton absence : {plays}.",
+		"withCatchUp": "{catchUp}\n{message}"
 	},
 	"tabAssign": {
 		"placeholder": "Associer un onglet",
@@ -1777,7 +1790,7 @@
 			"t5": "Standby Stream bascule sur ton flux de secours quand aucun match n'est palpitant. Active-le dans Paramètres.",
 			"t6": "Baisse le délai entre les changements dans Paramètres pour basculer plus vite dans une fin de match folle.",
 			"t7": "Monte le bonus d'équipe favorite dans Paramètres et les matchs de ton équipe décrochent plus de changements.",
-			"t8": "Augmente le délai de changement dans Paramètres pour avoir un instant avant que l'onglet bascule vraiment.",
+			"t8": "Ton flux est en retard ? Règle le Décalage du flux dans Paramètres pour que les scores et les changements l’attendent.",
 			"t9": "La sensibilité de changement, dans Paramètres, fixe l'avance de PowerScore nécessaire avant qu'ArenaSwap bascule.",
 			"t10": "Le bonus de playoffs, dans Paramètres, donne plus de poids aux playoffs et aux finales, pour que les grands moments remportent plus de changements.",
 			"t11": "Utilise la section « Signaux PowerScore » dans Paramètres pour couper ceux qui ne t'intéressent pas.",
@@ -1819,14 +1832,53 @@
 		"explainer": "Le temps d'attente minimum entre deux changements automatiques.",
 		"off": "Désactivé"
 	},
-	"switchDelay": {
-		"label": "Délai de changement",
-		"explainer": "Attend ce temps avant de changer. Augmente-le si ton flux est en retard sur le score.",
+	"streamDelay": {
+		"label": "Décalage du flux",
+		"explainer": "Indique le retard de ton flux, et les changements, les scores et les notifications attendront d’autant. Commence bas et augmente si le score arrive encore avant l’action.",
 		"off": "Désactivé"
 	},
 	"contentAwareSwitching": {
 		"label": "Changement aux pauses",
-		"explainer": "Retient un changement jusqu’à ce que le match que tu regardes atteigne une pause, comme la fin d’un passage au bâton, un coup de sifflet ou la fin d’une action. Pendant l’attente, tu risques de rater un moment clé du match vers lequel tu vas changer. Le réglage Délai de changement continue de décompter après la pause."
+		"explainer": "Retient un changement jusqu’à ce que le match que tu regardes atteigne une pause, comme la fin d’un passage au bâton, un coup de sifflet ou la fin d’une action. Pendant l’attente, tu risques de rater un moment clé du match vers lequel tu vas changer. Le réglage Décalage du flux continue de décompter après la pause."
+	},
+	"sinceYouLeft": {
+		"label": "Pendant ton absence",
+		"explainer": "Quand ArenaSwap te ramène sur un match que tu regardais, vois ce qui a été marqué pendant ton absence. C'est dans les détails du match, même sans notifications, et dans la notification de changement quand elles sont activées."
+	},
+	"catchUp": {
+		"touchdown": "TD {team}",
+		"pickSix": "Pick-six {team}",
+		"fieldGoal": "Placement {team}",
+		"safety": "Safety {team}",
+		"conversion": "Retour à 2 points {team}",
+		"goal": "But {team}",
+		"goalBy": "But {team}, {scorer}",
+		"ownGoalBy": "But {team}, {scorer} (csc)",
+		"penaltyBy": "But {team}, {scorer} (pen.)",
+		"runs": {
+			"1": "1 run {team}",
+			"n": "$1 runs {team}"
+		},
+		"homeRun": {
+			"1": "Home run solo {team}",
+			"n": "Home run à $1 runs {team}"
+		},
+		"inningTop": "Haut {inning}",
+		"inningBottom": "Bas {inning}",
+		"periodClock": "{period} {clock}",
+		"playAt": "{play}, {when}",
+		"tally": "{team} {high}–{low}",
+		"tallyEven": "{first} et {second}, {points} chacun",
+		"withDetail": "{tally} · {detail}",
+		"leadChanges": {
+			"1": "1 changement de tête",
+			"n": "$1 changements de tête"
+		},
+		"run": "{team} sur une série de {points}–0",
+		"more": {
+			"1": "+1 autre",
+			"n": "+$1 autres"
+		}
 	},
 	"sensitivity": {
 		"label": "Sensibilité de changement",

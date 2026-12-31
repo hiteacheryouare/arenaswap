@@ -1,5 +1,5 @@
 ---
-sourceHash: '34ac8b1ece12'
+sourceHash: 'f596ffdd3d9b'
 title: So nutzt du Multiview
 description: Schau deine spannendsten Spiele nebeneinander in einem Browser-Tab, mit Ton vom besten. Schalte es ein und bestimme, wann es sich öffnet.
 section: extension
@@ -11,7 +11,7 @@ faq:
   - q: Funktioniert Multiview in Firefox?
     a: Nein. Multiview gibt es in den Chrome- und Edge-Versionen von ArenaSwap. Die Firefox-Version hat alles andere.
   - q: Warum hat sich Multiview nicht geöffnet?
-    a: Prüf, ob Automatisches Wechseln aktivieren an ist, ob du mindestens zwei Live-Spielen einen Tab zugewiesen hast und ob mindestens zwei davon deinen Wert bei Spannend ab erreicht haben. ArenaSwap wartet außerdem zuerst deinen Wechsel-Cooldown und deine Wechselverzögerung ab.
+    a: Prüf, ob Automatisches Wechseln aktivieren an ist, ob du mindestens zwei Live-Spielen einen Tab zugewiesen hast und ob mindestens zwei davon deinen Wert bei Spannend ab erreicht haben. ArenaSwap wartet außerdem zuerst deinen Wechsel-Cooldown und deine Stream-Verzögerung ab.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -48,7 +48,7 @@ Drei Einstellungen unter **Multiview** entscheiden darüber:
 
 <DocPhoto name='multiview-five' />
 
-Multiview öffnet sich, wenn mindestens zwei deiner Spiele deinen Wert bei **Spannend ab** erreichen. Es hält sich an deinen **Wechsel-Cooldown** und deine **Wechselverzögerung**, genau wie jeder andere Wechsel. Beides behandelt [So steuerst du, wann ArenaSwap wechselt](/arenaswap/docs/extension/switching-and-sensitivity/).
+Multiview öffnet sich, wenn mindestens zwei deiner Spiele deinen Wert bei **Spannend ab** erreichen. Es hält sich an deinen **Wechsel-Cooldown** und deine **Stream-Verzögerung**, genau wie jeder andere Wechsel. Beides behandelt [So steuerst du, wann ArenaSwap wechselt](/arenaswap/docs/extension/switching-and-sensitivity/).
 
 Sobald ein Spiel spannend ist und ein anderes höchstens 10 Punkte unter deinem Wert bei **Spannend ab** liegt, öffnet sich am Ende deiner Tab-Leiste ein stummer Multiview-Tab und beginnt, diese Spiele zu laden. Fällt das zweite Spiel zurück, bleibt der Tab 2 Minuten, falls es wiederkommt. Schließt du diesen Tab, wartet Multiview deinen Wechsel-Cooldown ab, bevor es es erneut versucht.
 

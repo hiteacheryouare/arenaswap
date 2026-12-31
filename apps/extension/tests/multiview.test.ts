@@ -1,4 +1,4 @@
-import { createMultiview, isMultiviewBuild, leftMultiviewPage, multiviewReadyTimeoutMs, multiviewRetryMs, multiviewSoloGraceMs, multiviewWarmupGraceMs } from '../utils/multiview';
+import { createMultiview, isMultiviewBuild, leftMultiviewPage, multiviewReadyTimeoutMs, multiviewRetryMs, multiviewSoloGraceMs, multiviewWarmupGraceMs, withRelayTabIds } from '../utils/multiview';
 import type { multiviewDeps, multiviewPass } from '../utils/multiview';
 
 const multiviewTabId = 50;
@@ -411,6 +411,14 @@ describe('isMultiviewBuild', () => {
 		expect(isMultiviewBuild({ permissions: ['tabs', 'declarativeNetRequestWithHostAccess'] })).toBe(true);
 		expect(isMultiviewBuild({ permissions: ['tabs'] })).toBe(false);
 		expect(isMultiviewBuild({})).toBe(false);
+	});
+});
+
+describe('withRelayTabIds', () => {
+	test('points each box at the tab its game is assigned to, and a box whose game lost its tab at none', () => {
+		const lineup = { boxes: [{ gameId: 'a', url: 'https://stream.example/a' }, { gameId: 'b', url: 'https://stream.example/b' }], featuredGameId: 'a', solo: false, games: [] };
+		const registry = [{ gameId: 'b', tabId: 7 }, { gameId: 'c', tabId: 8 }];
+		expect(withRelayTabIds(lineup, registry).boxes.map(box => [box.gameId, box.relayTabId])).toEqual([['a', undefined], ['b', 7]]);
 	});
 });
 

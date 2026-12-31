@@ -430,7 +430,7 @@
 		"searchNoResults": "Nessuna impostazione corrisponde a \"{query}\"",
 		"keywordsSensitivity": "scarto, soglia, ansioso, aggressivo, grilletto, ludicrous",
 		"keywordsCooldown": "attesa, spam, cambio, continuo, rapido, limitare, frequenza",
-		"keywordsSwitchDelay": "lag, buffer, ritardo, rinviare, ritardo diretta",
+		"keywordsStreamDelay": "lag, buffer, ritardo, rinviare, ritardo diretta, ritardo di cambio, spoiler, punteggio",
 		"keywordsContentAwareSwitching": "pausa, fischio, interruzione, palla morta, durante l'azione, turno di battuta, at-bat, attesa, aspettare",
 		"keywordsCloseness": "equilibrio, margine, punteggio, tirato, segnale",
 		"keywordsLateGame": "clutch, finale, pressione, decisivo, segnale",
@@ -506,7 +506,8 @@
 		"keywordsSituation": "fantasy, zona rossa, in battuta, sul ghiaccio, segnale",
 		"keywordsProduction": "fantasy, punti, statistiche, segnale",
 		"keywordsExposure": "fantasy, giocatori, rosa, quanti, segnale",
-		"fantasyBlendExplainer": "I tuoi giocatori possono solo far salire una partita, mai affondarla."
+		"fantasyBlendExplainer": "I tuoi giocatori possono solo far salire una partita, mai affondarla.",
+		"keywordsSinceYouLeft": "recuperare, perso, riepilogo, chi ha segnato, marcature, mentre eri via, gol, touchdown, run"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -618,11 +619,14 @@
 		"getReadyFirstPitch": "Preparati per il primo lancio",
 		"getReadyGametime": "Preparati per l'inizio della partita",
 		"pregameTabExplainer": "Apri questa partita in una scheda quando inizia.",
-		"channelFirstAt": "{network} alle {time}",
-		"channelFirstAtAnyNetwork": "Poi sul canale alle {time}",
+		"channelFirstAt": "A seguire su {network} · {time}",
+		"channelFirstAtAnyNetwork": "A seguire su questo canale · {time}",
 		"channelFirstNow": "Ora su {network}",
-		"channelFirstNowAnyNetwork": "Ora sul canale",
+		"channelFirstNowAnyNetwork": "Ora su questo canale",
+		"channelMoves": "Quando finisce questa partita, questa scheda passa a quella.",
+		"channelMovesPick": "Scegli una partita e questa scheda ci passerà quando finisce questa.",
 		"channelLaterAt": "Poi alle {time}",
+		"channelStay": "Non passare ad altro",
 		"channelNextPick": "Scegli la prossima partita",
 		"channelSearch": "Cerca partite…",
 		"channelSearchHeader": "Altre partite intorno alle {time}",
@@ -717,7 +721,8 @@
 		"venuePhotoOutside": "Fuori",
 		"infoSurface": "Terreno",
 		"surfaceGrass": "Erba",
-		"surfaceTurf": "Sintetico"
+		"surfaceTurf": "Sintetico",
+		"sinceYouLeftTitle": "Mentre eri via"
 	},
 	"bracket": {
 		"open": "Apri il tabellone",
@@ -1590,6 +1595,12 @@
 		"permissionTitle": "Prima te lo chiede il browser",
 		"askTitle": "Cosa dice",
 		"askBody": "Il browser dirà che ArenaSwap può «Leggere e modificare tutti i tuoi dati su tutti i siti web».",
+		"askBodyFirefox": "Il browser dirà che ArenaSwap può «Accedere ai dati dei siti web».",
+		"firefoxTitle": "Cosa aspettarti su Firefox",
+		"firefoxWindowsTitle": "La pay TV si apre in finestre",
+		"firefoxWindowsBody": "Se una partita è sulla pay TV, si aprono tutte in finestre affiancate, e senti sempre solo la più emozionante.",
+		"firefoxBrowsersTitle": "Meglio su Chrome o Edge",
+		"firefoxBrowsersBody": "Multiview dà il meglio su Chrome o Edge, dove le partite in pay TV stanno nella stessa scheda a schermo diviso di tutto il resto.",
 		"whyTitle": "Perché",
 		"whyBody": "Multiview mette in una scheda le tue dirette di altri siti web. Il browser chiede prima di permetterlo.",
 		"noTitle": "Se rifiuti",
@@ -1667,7 +1678,9 @@
 			"rain": "Interruzione per pioggia.",
 			"weather": "Interruzione per maltempo.",
 			"other": "Gioco fermo."
-		}
+		},
+		"sinceYouLeft": "Mentre eri via: {plays}.",
+		"withCatchUp": "{catchUp}\n{message}"
 	},
 	"tabAssign": {
 		"placeholder": "Assegna una scheda",
@@ -1777,7 +1790,7 @@
 			"t5": "Standby Stream passa al tuo stream di riserva quando nessuna partita è emozionante. Attivalo nelle Impostazioni.",
 			"t6": "Abbassa il tempo di attesa tra i cambi nelle Impostazioni per cambiare più in fretta in un finale caotico.",
 			"t7": "Alza il boost squadra preferita nelle Impostazioni e le partite della tua squadra vincono più cambi.",
-			"t8": "Alza il ritardo di cambio nelle Impostazioni per avere un attimo prima che la scheda cambi davvero.",
+			"t8": "La tua diretta è in ritardo? Imposta il Ritardo della diretta nelle Impostazioni così punteggi e cambi la aspettano.",
 			"t9": "La sensibilità di cambio, nelle Impostazioni, stabilisce quanto vantaggio di PowerScore serve prima che ArenaSwap cambi.",
 			"t10": "Il boost postseason, nelle Impostazioni, dà più peso alle partite di playoff e di campionato, così i momenti più grandi vincono più cambi.",
 			"t11": "Usa la sezione \"Segnali PowerScore\" nelle Impostazioni per spegnere i segnali che non ti interessano.",
@@ -1819,14 +1832,53 @@
 		"explainer": "L'attesa minima tra due cambi automatici.",
 		"off": "Off"
 	},
-	"switchDelay": {
-		"label": "Ritardo di cambio",
-		"explainer": "Attende questo tempo prima di cambiare. Aumentalo se la tua diretta è in ritardo rispetto al punteggio.",
+	"streamDelay": {
+		"label": "Ritardo della diretta",
+		"explainer": "Imposta di quanto è indietro la tua diretta: cambi, punteggi e notifiche aspetteranno altrettanto. Parti basso e alza se il punteggio arriva ancora prima dell'azione.",
 		"off": "Off"
 	},
 	"contentAwareSwitching": {
 		"label": "Cambio nelle pause",
-		"explainer": "Trattiene un cambio finché la partita che stai guardando non arriva a una pausa, come la fine di un turno di battuta, un fischio o la fine di un'azione. Durante l'attesa potresti perderti un momento chiave della partita a cui stai per passare. L'opzione Ritardo di cambio continua il conto alla rovescia dopo la pausa."
+		"explainer": "Trattiene un cambio finché la partita che stai guardando non arriva a una pausa, come la fine di un turno di battuta, un fischio o la fine di un'azione. Durante l'attesa potresti perderti un momento chiave della partita a cui stai per passare. L'opzione Ritardo della diretta continua il conto alla rovescia dopo la pausa."
+	},
+	"sinceYouLeft": {
+		"label": "Mentre eri via",
+		"explainer": "Quando ArenaSwap ti riporta a una partita che stavi guardando, vedi cosa è stato segnato mentre eri via. Lo trovi nei dettagli della partita, anche con le notifiche disattivate, e nella notifica di cambio quando sono attive."
+	},
+	"catchUp": {
+		"touchdown": "TD {team}",
+		"pickSix": "Pick six {team}",
+		"fieldGoal": "Field goal {team}",
+		"safety": "Safety {team}",
+		"conversion": "Ritorno da 2 punti {team}",
+		"goal": "Gol {team}",
+		"goalBy": "Gol {team}, {scorer}",
+		"ownGoalBy": "Gol {team}, {scorer} (aut.)",
+		"penaltyBy": "Gol {team}, {scorer} (rig.)",
+		"runs": {
+			"1": "1 run {team}",
+			"n": "$1 run {team}"
+		},
+		"homeRun": {
+			"1": "Fuoricampo solitario {team}",
+			"n": "Fuoricampo da $1 punti {team}"
+		},
+		"inningTop": "Alta {inning}",
+		"inningBottom": "Bassa {inning}",
+		"periodClock": "{period} {clock}",
+		"playAt": "{play}, {when}",
+		"tally": "{team} {high}–{low}",
+		"tallyEven": "{first} e {second}, {points} a testa",
+		"withDetail": "{tally} · {detail}",
+		"leadChanges": {
+			"1": "1 sorpasso",
+			"n": "$1 sorpassi"
+		},
+		"run": "{team} con un parziale di {points}–0",
+		"more": {
+			"1": "+1 altra",
+			"n": "+$1 altre"
+		}
 	},
 	"sensitivity": {
 		"label": "Sensibilità di cambio",

@@ -5,6 +5,7 @@ import {
 	defaultSwitchDelaySecs,
 	secondsSliderSteps,
 	sensitivityThresholds,
+	streamDelaySliderSteps,
 } from '@arenaswap/core/constants';
 import { demoTranslator } from './demoStrings';
 import { currentLocale } from '../../i18n/ui';
@@ -44,9 +45,9 @@ const formatSeconds = (secs: number, offKey: DemoStringKey) => {
 	return seconds > 0 ? `${minutesText} ${secondsText}` : minutesText;
 };
 
-const secondsSlider = (icon: string, labelKey: DemoStringKey, offKey: DemoStringKey, value: number): SliderView => {
-	const position = secondsSliderSteps.indexOf(value);
-	const last = secondsSliderSteps.length - 1;
+const secondsSlider = (icon: string, labelKey: DemoStringKey, offKey: DemoStringKey, value: number, steps = secondsSliderSteps): SliderView => {
+	const position = steps.indexOf(value);
+	const last = steps.length - 1;
 	return {
 		icon,
 		label: demoText(labelKey),
@@ -55,7 +56,7 @@ const secondsSlider = (icon: string, labelKey: DemoStringKey, offKey: DemoString
 		min: 0,
 		max: last,
 		position,
-		ends: [formatSeconds(secondsSliderSteps[0]!, offKey), formatSeconds(secondsSliderSteps[last]!, offKey)],
+		ends: [formatSeconds(steps[0]!, offKey), formatSeconds(steps[last]!, offKey)],
 	};
 };
 
@@ -74,7 +75,7 @@ const views: Record<SliderKind, () => SliderView> = {
 		ticks: levels.map(level => String(sensitivityThresholds[level])),
 	}),
 	cooldown: () => secondsSlider('bi-clock', 'cooldown.label', 'cooldown.off', defaultCooldownSecs),
-	delay: () => secondsSlider('bi-hourglass-split', 'switchDelay.label', 'switchDelay.off', defaultSwitchDelaySecs),
+	delay: () => secondsSlider('bi-hourglass-split', 'streamDelay.label', 'streamDelay.off', defaultSwitchDelaySecs, streamDelaySliderSteps),
 };
 
 const view = views[kind]();

@@ -183,8 +183,8 @@
 					"copy": "El tiempo mínimo entre cambios, para que nunca te cambie a media jugada."
 				},
 				{
-					"name": "Retardo de cambio",
-					"copy": "Espera antes de cambiar cuando tu transmisión va atrasada respecto al marcador en vivo."
+					"name": "Retraso de transmisión",
+					"copy": "Retiene marcadores y cambios cuando tu transmisión va atrasada."
 				},
 				{
 					"name": "Impulso de equipo favorito",
@@ -830,8 +830,8 @@
 		"cooldown": {
 			"label": "Tiempo de espera entre cambios"
 		},
-		"switchDelay": {
-			"label": "Retardo de cambio",
+		"streamDelay": {
+			"label": "Retraso de transmisión",
 			"off": "Desactivado"
 		},
 		"favoriteTeamBonus": {

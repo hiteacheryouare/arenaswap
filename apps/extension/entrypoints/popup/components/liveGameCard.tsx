@@ -20,6 +20,7 @@ const liveGameCard = ({ openTabs, registry, onRegistryChange, formatTabLabel, st
 	<LiveGameCard
 		{...rest}
 		game={game}
+		tabAssigned={registry.some(registration => registration.gameId === game?.id)}
 		tabSlot={
 			<TabAssignSelect
 				gameId={game?.id ?? ''}

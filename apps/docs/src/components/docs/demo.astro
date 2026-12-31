@@ -74,7 +74,7 @@ const sliderDescriptions: Record<SliderKind, () => string> = {
 		value: demoText('sensitivity.valueLabel', { label: demoText(`sensitivity.level.l${defaultSensitivity}`), gap: sensitivityThresholds[defaultSensitivity]! }),
 	}),
 	cooldown: () => t('docDemos.sliderCooldown', { label: demoText('cooldown.label') }),
-	delay: () => t('docDemos.sliderDelay', { label: demoText('switchDelay.label'), value: demoText('switchDelay.off') }),
+	delay: () => t('docDemos.sliderDelay', { label: demoText('streamDelay.label'), value: demoText('streamDelay.off') }),
 };
 
 const liveCardKey = favorite ? (tab ? 'liveCardFavoriteTab' : 'liveCardFavorite') : (tab ? 'liveCardTab' : 'liveCard');

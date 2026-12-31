@@ -56,7 +56,7 @@ export interface setupViewProps {
 	onClose: () => void;
 	onSensitivityChange: (val: number) => void;
 	onCooldownChange: (val: number) => void;
-	onSwitchDelayChange: (val: number) => void;
+	onStreamDelayChange: (val: number) => void;
 	onToggleContentAwareSwitching: () => void;
 	onFavoriteTeamBonusChange: (val: number) => void;
 	onToggleFavoriteTeam: (leagueId: LeagueId, teamId: string) => void;
@@ -76,6 +76,7 @@ export interface setupViewProps {
 	onUpcomingGamesDaysChange: (val: number) => void;
 	onToggleProTips: () => void;
 	onToggleNotifications: () => void;
+	onToggleSinceYouLeft: () => void;
 	bossShortcut?: string;
 	onBossDecoyChange: (url: string) => void;
 	onToggleDemo: () => void;
@@ -146,10 +147,10 @@ const pageFallback = (
 
 const setupView = ({
 	prefs, prefsLoaded, demoMode, demoSeason, leagueLogos, leagueSchedules, favoriteTeamIds, rivalTeamIds, standbyStreamTabId, standbyTabElsewhere = null, standbyOnboardingDone,
-	openTabs, registry = [], formatTabLabel, onClose, onSensitivityChange, onCooldownChange, onSwitchDelayChange, onToggleContentAwareSwitching,
+	openTabs, registry = [], formatTabLabel, onClose, onSensitivityChange, onCooldownChange, onStreamDelayChange, onToggleContentAwareSwitching,
 	onFavoriteTeamBonusChange, onToggleFavoriteTeam, onToggleRivalTeam, onFollowCity, onUnfollowCity, onToggleLeague, onToggleSport, onReorderLeague, onResetLeagueOrder, onCollegeFilterChange,
 	onToggleGroupByLeague, onToggleShowUpcoming, onToggleKeepFinalGames, onFinishedTabActionChange, onThemeChange, onUpcomingGamesDaysChange,
-	onToggleProTips, onToggleNotifications, bossShortcut, onBossDecoyChange, onToggleDemo, onDemoSeasonChange, onToggleStandbyStream, onStandbyThresholdChange,
+	onToggleProTips, onToggleNotifications, onToggleSinceYouLeft, bossShortcut, onBossDecoyChange, onToggleDemo, onDemoSeasonChange, onToggleStandbyStream, onStandbyThresholdChange,
 	onSetStandbyTab, onStandbyOnboardingDone, multiviewAvailable, multiviewOn, multiviewOnboardingDone, onMultiviewOnboardingDone,
 	onToggleMultiview, onMultiviewThresholdChange,
 	onMultiviewGamesChange, onMultiviewMaxBoxesChange, onToggleBetting, onToggleTemperatureUnit, onUnlockRomer, onToggleOpenReveal,
@@ -318,9 +319,10 @@ const setupView = ({
 				bossShortcut={bossShortcut}
 				onSensitivityChange={onSensitivityChange}
 				onCooldownChange={onCooldownChange}
-				onSwitchDelayChange={onSwitchDelayChange}
+				onStreamDelayChange={onStreamDelayChange}
 				onToggleContentAwareSwitching={onToggleContentAwareSwitching}
 				onToggleNotifications={onToggleNotifications}
+				onToggleSinceYouLeft={onToggleSinceYouLeft}
 				onFinishedTabActionChange={onFinishedTabActionChange}
 				onBossDecoyChange={onBossDecoyChange}
 				onToggleDemo={onToggleDemo}

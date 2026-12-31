@@ -183,8 +183,8 @@
 					"copy": "Il tempo minimo tra un cambio e l'altro, così non ti sposta mai nel bel mezzo di un'azione."
 				},
 				{
-					"name": "Ritardo di cambio",
-					"copy": "Aspetta prima di cambiare quando il tuo stream è in ritardo rispetto al punteggio live."
+					"name": "Ritardo della diretta",
+					"copy": "Trattiene punteggi e cambi quando la tua diretta è in ritardo."
 				},
 				{
 					"name": "Boost squadra preferita",
@@ -830,8 +830,8 @@
 		"cooldown": {
 			"label": "Tempo di attesa tra i cambi"
 		},
-		"switchDelay": {
-			"label": "Ritardo di cambio",
+		"streamDelay": {
+			"label": "Ritardo della diretta",
 			"off": "Off"
 		},
 		"favoriteTeamBonus": {

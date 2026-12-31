@@ -1,5 +1,5 @@
 ---
-sourceHash: 'a4bf4796d123'
+sourceHash: '73e8df6fe6da'
 title: Dépanner ArenaSwap
 description: Des solutions rapides pour une liste de matchs vide, des changements qui n'arrivent jamais, des onglets absents du menu et des notifications manquantes.
 section: extension
@@ -30,7 +30,7 @@ Vérifie ces points dans l'ordre :
 2. Au moins un match en direct a un onglet associé. Utilise le menu **Associer un onglet** sur sa carte.
 3. Tu as un deuxième match associé. Avec un seul, ArenaSwap peut t'y emmener depuis un onglet qui n'est pas un match, mais il n'a rien entre quoi changer.
 
-Toujours rien ? **Sensibilité de changement** est peut-être réglée bas, ou **Délai entre les changements** ou **Délai de changement** sont peut-être longs. [Contrôler quand ArenaSwap change d'onglet](/arenaswap/docs/extension/switching-and-sensitivity/) montre quoi modifier.
+Toujours rien ? **Sensibilité de changement** est peut-être réglée bas, ou **Délai entre les changements** ou **Décalage du flux** sont peut-être longs. [Contrôler quand ArenaSwap change d'onglet](/arenaswap/docs/extension/switching-and-sensitivity/) montre quoi modifier.
 
 ## ArenaSwap m'a arraché à ce que je faisais
 

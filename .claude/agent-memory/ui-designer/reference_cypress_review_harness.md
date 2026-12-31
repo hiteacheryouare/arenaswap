@@ -13,5 +13,7 @@ Built for the #278 setup review (2026-12-26). The harness lives in `temporary/on
 - **No reduced-motion emulation.** `Cypress.automation('remote:debugger:protocol', Emulation.setEmulatedMedia)` did not reach the AUT frame: matchMedia stayed false. Verify reduced motion from the stylesheet instead.
 - **Real crests need real fetches.** For leagues the stub doesn't cover, fall through to the real `fetch`. Even so, city crests came back blank, so treat the Cities page as chrome-only evidence.
 - Reuse `withLocale` / `mountPopupView` from `cypress/support/safetyNet/` and `settingsProps` from `settingsFixture.ts` for the reference screens. Main-view cards are stubbed in CT (`componentResolve.ts`), so they are poor reference shots.
+- **Keep the 2x config inside the checkout** (gitignored `temporary/`). A config in the session scratchpad fails at load: `bootstrapTokenPrefix.ts` can't `require.resolve` from there (seen 2026-12-29).
+- **Animation moments:** pause every animation with `doc.getAnimations()` and set `currentTime`, then `screenshot(name, { disableTimersAndAnimations: false })` so the scrubbed frame is what gets shot.
 
 Related: [[project-onboarding-review-278]]
