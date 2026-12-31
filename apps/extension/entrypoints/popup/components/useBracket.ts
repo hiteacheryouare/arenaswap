@@ -8,6 +8,8 @@ export type bracketLoad =
 	| { status: 'empty' }
 	| { status: 'error' };
 
+const refreshMs = 30_000;
+
 const lastBracket = new Map<string, Bracket>();
 
 const settledLoad = (gameId: string): bracketLoad => {
@@ -23,18 +25,24 @@ const useBracket = (game: BracketGame): { load: bracketLoad; retry: () => void }
 
 	useEffect(() => {
 		const controller = new AbortController();
-		fetchBracket(game, { signal: controller.signal })
+		const refresh = () => fetchBracket(game, { signal: controller.signal })
 			.then(bracket => {
 				if (controller.signal.aborted) return;
 				if (bracket) lastBracket.set(game.id, bracket);
-				setLoad({ key, value: bracket ? { status: 'ready', bracket } : { status: 'empty' } });
+				const known = lastBracket.get(game.id);
+				setLoad({ key, value: known ? { status: 'ready', bracket: known } : { status: 'empty' } });
 			})
 			.catch((error: unknown) => {
 				if (controller.signal.aborted) return;
 				logWarn(`Failed to load the bracket for ${game.id}.`, error);
 				setLoad({ key, value: lastBracket.has(game.id) ? { status: 'ready', bracket: lastBracket.get(game.id)! } : { status: 'error' } });
 			});
-		return () => controller.abort();
+		void refresh();
+		const timer = setInterval(() => void refresh(), refreshMs);
+		return () => {
+			clearInterval(timer);
+			controller.abort();
+		};
 	}, [game, key]);
 
 	return { load: current, retry: () => setAttempt(value => value + 1) };

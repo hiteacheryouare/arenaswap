@@ -121,6 +121,18 @@ describe('the College Football Playoff while it is live (2026-27)', () => {
 		expect(roundOf(bracket, 'championship')[0]?.label).toBeUndefined();
 	});
 
+	it('drops the sponsor line from a bowl\'s name', () => {
+		const rows = rowsOf('cfp2026').map(row => (/Rose Bowl/.test(row.headline ?? '') ? { ...row, headline: 'College Football Playoff Quarterfinal at the Rose Bowl Game Pres. by Prudential' } : row));
+		expect(roundOf(cfpBracket(rows), 'quarterfinal')[0]?.label).toBe('Rose Bowl');
+	});
+
+	it.each(['STATUS_POSTPONED', 'STATUS_CANCELED'])('treats a %s game as unplayed instead of a 0-0 final', name => {
+		const competitor = (id: string) => ({ id, score: '0', team: { abbreviation: id } });
+		const [row] = parseBracketRows({ events: [{ id: '1', competitions: [{ competitors: [competitor('5'), competitor('6')], status: { type: { name, state: 'post' } } }] }] });
+		expect(row?.state).toBe('pre');
+		expect(row?.sides.map(side => side.score)).toEqual([undefined, undefined]);
+	});
+
 	it('shows the semifinals and the title game as TBD placeholders that still open their game', () => {
 		for (const matchup of [...roundOf(bracket, 'semifinal'), ...roundOf(bracket, 'championship')]) {
 			expect(names(matchup)).toEqual(['tbd', 'tbd']);
@@ -190,7 +202,6 @@ describe('the NCAA men\'s tournament (2026)', () => {
 	});
 
 	it('shows an undecided First Four game as a pending slot', () => {
-		const unplayed = (row: BracketRow): BracketRow => ({ ...row, state: 'pre', sides: row.sides.map(s => ({ ...s, score: undefined, winner: false })) });
 		const placeholder = (row: BracketRow): BracketRow => ({
 			...unplayed(row),
 			sides: unplayed(row).sides.map(s => (s.team?.abbreviation === 'HOW' ? { ...s, teamId: '-1', team: undefined, rank: undefined } : s)),
@@ -257,6 +268,8 @@ describe('the NCAA women\'s tournament (2026)', () => {
 		expectFeedingRule(bracket);
 	});
 });
+
+const unplayed = (row: BracketRow): BracketRow => ({ ...row, state: 'pre', sides: row.sides.map(s => ({ ...s, score: undefined, winner: false })) });
 
 const blankTeams = (row: BracketRow): BracketRow => ({
 	...row,
@@ -356,6 +369,14 @@ describe('the NBA playoffs (2026)', () => {
 			['DET#1', 'ORL#8'], ['CLE#4', 'TOR#5'], ['NY#3', 'ATL#6'], ['BOS#2', 'PHI#7'],
 			['OKC#1', 'PHX#8'], ['LAL#4', 'HOU#5'], ['DEN#3', 'MIN#6'], ['SA#2', 'POR#7'],
 		]);
+	});
+
+	it('leaves an undecided seed TBD while its series is scheduled against nobody', () => {
+		const firstRound = rowsOf('nbaPostseason').filter(r => /1st Round/.test(r.headline ?? '')).map(unplayed);
+		const [eighth] = roundOf(proOf('nba', firstRound), 'firstRound')[0]!.slots.slice(1);
+		const eighthId = eighth?.kind === 'team' ? eighth.team.id : '';
+		const rows = firstRound.map(row => ({ ...row, sides: row.sides.map(side => (side.teamId === eighthId ? { teamId: '-1', winner: false } : side)) }));
+		expect(names(roundOf(proOf('nba', rows), 'firstRound')[0]!)[1]).toBe('tbd');
 	});
 
 	it('counts series wins, marks the clinching team and keeps every game id', () => {
@@ -499,6 +520,30 @@ describe('the NFL playoffs (2025-26)', () => {
 		expect(divisional.every(m => m.status === 'pre' && m.gameIds.length === 0)).toBe(true);
 		expect(divisional[0]?.series).toBeUndefined();
 		expectFeedingRule(early);
+	});
+
+	const playedBy = (decided: string[]) => rowsOf('nflPostseason').flatMap(row => {
+		if (!/Wild Card/.test(row.headline ?? '')) return [];
+		return row.sides.some(side => decided.includes(side.team?.abbreviation ?? '')) ? [row] : [unplayed(row)];
+	});
+	const divisionalOf = (rows: BracketRow[]) => roundOf(proOf('nfl', rows), 'divisional').map(names);
+
+	it('holds a #4 or #5 seed back while reseeding could still send another team to the #1 seed', () => {
+		expect(divisionalOf(playedBy(['LAR'])).slice(2)).toEqual([['SEA#1', 'tbd'], ['tbd', 'tbd']]);
+	});
+
+	it('settles the #1 seed\'s opponent as soon as no lower seed can be left', () => {
+		expect(divisionalOf(playedBy(['NE', 'BUF'])).slice(0, 2)).toEqual([['DEN#1', 'BUF#6'], ['NE#2', 'tbd']]);
+		expectFeedingRule(proOf('nfl', playedBy(['NE', 'BUF'])));
+	});
+
+	it('advances a #2 seed at once, since it never meets the #1 seed', () => {
+		expect(divisionalOf(playedBy(['NE'])).slice(0, 2)).toEqual([['DEN#1', 'tbd'], ['NE#2', 'tbd']]);
+	});
+
+	it('shows no teams while the field is still open, rather than today\'s standings', () => {
+		const open = proOf('nfl', playedBy([]).map(blankTeams));
+		expect(open.sections[0]?.rounds.flatMap(r => r.matchups.flatMap(m => m.slots)).some(slot => slot.kind === 'team')).toBe(false);
 	});
 
 	it('plays the Super Bowl between the conference champions, with scores', () => {

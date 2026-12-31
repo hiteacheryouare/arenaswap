@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The bracket waits for real matchups — 2026-12-31
+
+NFL, NBA and NHL brackets no longer fill a conference from the standings until one of its games has a known team, and NFL reseeding shows which winners a slot can still take. Postponed and canceled games read as not played instead of 0–0 finals, bowl sponsors come off names like "Rose Bowl Game Pres. by", and an open bracket refreshes every 30 seconds.
+
 ## A Blowouts rivalry with a side is scored like a favorite's — 2026-12-31
 
 In Blowouts, a live Rivalry Game where you picked a side now counts as having one favorite playing, and `rivalriesOnSlate` puts every other Blowouts game on the same scale. Before, the rivalry was rated on the favorite scale while its neighbors weren't, so other games can now sit up to 15 points lower while one is on.

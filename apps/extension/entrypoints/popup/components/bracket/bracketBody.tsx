@@ -53,6 +53,7 @@ const bracketBody = ({ bracket, focusGameId, games, favoriteTeamIds, league, spo
 	const fieldRef = useRef<HTMLDivElement>(null);
 	const tabsRef = useRef<HTMLDivElement>(null);
 	const rangeRef = useRef(range);
+	const hasRevealed = useRef(false);
 	const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
 	const section = bracket.sections[sectionIndex] ?? bracket.sections[0]!;
@@ -98,9 +99,10 @@ const bracketBody = ({ bracket, focusGameId, games, favoriteTeamIds, league, spo
 		const element = fieldRef.current;
 		const shell = element?.closest<HTMLElement>('.popup-container');
 		const spot = opening.spot;
-		if (!shell || !element || !spot) return;
+		if (hasRevealed.current || !shell || !element || !spot) return;
 		const box = layoutSection(bracket.sections[spot.section]!.rounds, opening.range, element.getBoundingClientRect().width, insetOf(element)).cards[spot.round]?.[spot.matchup];
 		if (!box) return;
+		hasRevealed.current = true;
 		const shellTop = shell.getBoundingClientRect().top;
 		const fieldTop = element.getBoundingClientRect().top - shellTop + shell.scrollTop;
 		const rounds = shell.querySelector<HTMLElement>('.bk-rounds');

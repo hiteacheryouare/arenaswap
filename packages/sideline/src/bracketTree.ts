@@ -37,6 +37,8 @@ export interface ResolvedNode {
 export interface ResolveOptions {
 	leafGames?: ReadonlyMap<string, string>;
 	bestOf?: (stage: string) => number | undefined;
+	undecidedFeeders?: ReadonlySet<string>;
+	projectedLeaves?: boolean;
 }
 
 interface InputInfo {
@@ -168,7 +170,7 @@ export const resolveTree = (
 		}
 		const feeder = resolved.get(input.from);
 		if (!feeder) return { slot: { kind: 'tbd' }, ids: new Set(), bye: false };
-		if (feeder.winner) {
+		if (feeder.winner && !options.undecidedFeeders?.has(input.from)) {
 			return { slot: { kind: 'team', team: feeder.winner }, ids: new Set([feeder.winner.id]), bye: false };
 		}
 		return { slot: { kind: 'tbd' }, ids: feeder.possible, bye: false };
@@ -180,9 +182,11 @@ export const resolveTree = (
 		const bestOf = a.bye || b.bye ? undefined : options.bestOf?.(node.stage);
 		const decidedSide = contest?.sides.find(side => side.winner);
 		const decided = decidedSide !== undefined;
-		const slotFor = (info: InputInfo): BracketSlot => {
+		const isProjected = options.projectedLeaves === true && contest?.sides.some(side => !side.team) === true;
+		const slotFor = (info: InputInfo, input: NodeInput): BracketSlot => {
 			const side = contest?.sides.find(s => s.team && info.ids.has(s.team.id));
-			return side?.team ? slotFromSide(side, decided) : info.slot;
+			if (side?.team) return slotFromSide(side, decided);
+			return isProjected && 'leaf' in input ? { kind: 'tbd' } : info.slot;
 		};
 		const feederGameIds = node.inputs.flatMap(input => ('leaf' in input && options.leafGames?.get(input.leaf)) || []);
 		const byeInfo = a.bye ? b : b.bye ? a : undefined;
@@ -194,7 +198,7 @@ export const resolveTree = (
 			...(contest?.startTime ? { startTime: contest.startTime } : {}),
 			...(contest?.label ? { label: contest.label } : {}),
 			...(feederGameIds.length > 0 ? { feederGameIds } : {}),
-			slots: [slotFor(a), slotFor(b)],
+			slots: [slotFor(a, node.inputs[0]), slotFor(b, node.inputs[1])],
 			...(contest?.series
 				? { series: contest.series }
 				: bestOf ? { series: { bestOf, games: [] } } : {}),

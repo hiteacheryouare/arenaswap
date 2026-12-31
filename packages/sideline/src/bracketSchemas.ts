@@ -1,5 +1,6 @@
 import * as z from 'zod/mini';
 import type { BracketTeam } from './bracket';
+import { readDisruption } from './disruption';
 import { espnNumericText } from './espnSchemas';
 import { resolveTeamColors } from './scoreboardEvent';
 
@@ -22,7 +23,7 @@ const BracketCompetitorSchema = z.object({
 
 const BracketCompetitionSchema = z.object({
 	competitors: z.array(BracketCompetitorSchema),
-	status: z.optional(z.object({ type: z.optional(z.object({ state: z.optional(z.string()) })) })),
+	status: z.optional(z.object({ type: z.optional(z.object({ name: z.optional(z.string()), state: z.optional(z.string()) })) })),
 	notes: z.optional(z.array(z.object({ type: z.optional(z.string()), headline: z.optional(z.string()) }))),
 	tournamentId: z.optional(z.catch(espnNumericText, '')),
 	series: z.catch(z.optional(z.object({
@@ -68,11 +69,11 @@ const isPlaceholderCompetitor = (id: string, abbreviation: string | undefined): 
 	id.startsWith('-') || abbreviation?.toUpperCase() === 'TBD'
 );
 
-const toRowState = (state: string | undefined): BracketRow['state'] => {
-	const normalized = state?.trim().toLowerCase();
-	if (normalized === 'in') return 'in';
-	if (normalized === 'post') return 'post';
-	return 'pre';
+const toRowState = (type: { name?: string; state?: string } | undefined): BracketRow['state'] => {
+	const normalized = type?.state?.trim().toLowerCase();
+	const state = normalized === 'in' || normalized === 'post' ? normalized : 'pre';
+	const disruption = readDisruption(type?.name, state);
+	return disruption && disruption !== 'forfeit' ? 'pre' : state;
 };
 
 const toSide = (competitor: z.infer<typeof BracketCompetitorSchema>, state: BracketRow['state']): BracketSide => {
@@ -111,7 +112,7 @@ export const parseBracketRows = (raw: unknown): BracketRow[] => {
 		const parsed = BracketEventSchema.safeParse(candidate);
 		const competition = parsed.success ? parsed.data.competitions[0] : undefined;
 		if (!parsed.success || !competition || competition.competitors.length !== 2) continue;
-		const state = toRowState(competition.status?.type?.state);
+		const state = toRowState(competition.status?.type);
 		rows.push({
 			id: parsed.data.id,
 			date: parsed.data.date,

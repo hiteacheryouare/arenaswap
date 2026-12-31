@@ -147,7 +147,9 @@ describe('live games while the bracket is open', () => {
 describe('tapping a matchup', () => {
 	it('opens the detail screen of a game the popup has', () => {
 		mountBracket({ bracket: cfpBracket, origin: fiestaPreGame, games: [fiestaPreGame, roseGame] });
-		card(cfpRoseId).should('match', 'button').and('have.attr', 'aria-label', 'Open details for TEX vs WAKE').click();
+		card(cfpRoseId).should('match', 'button').and('not.have.attr', 'aria-label');
+		card(cfpRoseId).find('.visually-hidden').should('have.text', 'Open details for TEX vs WAKE');
+		card(cfpRoseId).click();
 		cy.get('@openGame').should('have.been.calledOnceWith', cfpRoseId);
 	});
 

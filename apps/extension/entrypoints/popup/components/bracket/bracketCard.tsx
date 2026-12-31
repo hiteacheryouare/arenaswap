@@ -123,9 +123,9 @@ const bracketCard = ({ matchup, box, tier, stacked, surface, league, sportType, 
 				style={style}
 				inert={!box.onScreen}
 				data-matchup={matchup.id}
-				aria-label={i18n.t('gameCard.openDetails', { away: first, home: second })}
 				onClick={() => onOpenGame(gameId)}
 			>
+				<span className='visually-hidden'>{i18n.t('gameCard.openDetails', { away: first, home: second })}</span>
 				{body}
 			</button>
 		);
