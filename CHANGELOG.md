@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Team lists can retry, and Escape closes one thing at a time — 2026-12-31
+
+Favorites, Cities, Rivalries and the watched-teams checklist show an error with a retry button when teams don't load, where they used to look empty. In the Guide, Escape leaves the game drawer alone while a dialog is open on top of it, a rivalry name is saved if the popup closes mid-edit, and teams you unstar or unfollow aren't suggested again right away.
+
 ## Restarts, private windows and stream delay hold up in the background — 2026-12-31
 
 After a browser restart, tabs keep their games until their own league has answered, so one slow or failed league no longer drops them, pinned tabs come back too, and channel tabs roll on. Private tabs are never written to `storage.local`, a final score stays hidden until the Stream delay passes, and Since you left covers games you left by hand. A Firefox Multiview box reconnects once before the lineup tiles, and on Firefox the boss button always stops Multiview.

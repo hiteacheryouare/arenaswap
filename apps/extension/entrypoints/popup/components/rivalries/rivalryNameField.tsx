@@ -26,9 +26,9 @@ const rivalryNameField = ({ value, placeholder, onCommit }: rivalryNameFieldProp
 	};
 
 	useEffect(() => {
-		window.addEventListener('pagehide', flush);
+		window.addEventListener('pagehide', flush, { capture: true });
 		return () => {
-			window.removeEventListener('pagehide', flush);
+			window.removeEventListener('pagehide', flush, { capture: true });
 			flush();
 		};
 	}, []);

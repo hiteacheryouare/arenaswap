@@ -100,6 +100,8 @@ const rivalryPages = ({ stack, enabledLeagues, rivalries, teamLists, directory, 
 			<RivalriesPage
 				rows={rows}
 				customCount={rivalries.custom.length}
+				hasError={directory.hasError}
+				onRetry={directory.retry}
 				onOpen={push}
 				onToggle={(id, on) => onRivalriesChange(current => withRivalryOn(current, id, on))}
 				onAdd={() => push(newRivalryPage)}

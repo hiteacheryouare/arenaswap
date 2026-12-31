@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { i18n } from '#i18n';
-import type { EspnTeamEntry } from '@arenaswap/sideline';
 import { createFavoriteTeamKey, leagueLabels } from '@arenaswap/core/constants';
 import CrestDisc from '@arenaswap/ui/src/components/crestDisc';
+import LoadingMessage from '@arenaswap/ui/src/components/loadingMessage';
+import TeamsLoadError from './teamsLoadError';
+import type { teamsState } from '../useTeams';
 
 interface watchedTeamsViewProps {
 	teamKeys: readonly string[];
-	teams: readonly EspnTeamEntry[];
+	directory: teamsState;
 	onApply: (followed: string[], passed: string[]) => void;
 	onBack: () => void;
 }
 
-const watchedTeamsView = ({ teamKeys, teams, onApply, onBack }: watchedTeamsViewProps) => {
-	const byKey = new Map(teams.map(team => [createFavoriteTeamKey(team.leagueId, team.id), team]));
+const watchedTeamsView = ({ teamKeys, directory, onApply, onBack }: watchedTeamsViewProps) => {
+	const byKey = new Map(directory.teams.map(team => [createFavoriteTeamKey(team.leagueId, team.id), team]));
 	const rows = teamKeys.flatMap(key => {
 		const team = byKey.get(key);
 		return team ? [{ key, team }] : [];
@@ -33,6 +35,8 @@ const watchedTeamsView = ({ teamKeys, teams, onApply, onBack }: watchedTeamsView
 				{i18n.t('watchedTeams.header')}
 			</button>
 			<div className='settings-page-lede'>{i18n.t('watchedTeams.lede')}</div>
+			{directory.isLoading && <LoadingMessage message={i18n.t('teamPicker.loading')} label={i18n.t('teamPicker.loading')} />}
+			{directory.hasError && <TeamsLoadError onRetry={directory.retry} />}
 			<div className='suggest-list'>
 				{rows.map(({ key, team }) => (
 					<label key={key} className='suggest-row' htmlFor={`watched-${key}`}>
