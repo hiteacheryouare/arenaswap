@@ -1,6 +1,6 @@
 {
 	"name": "@arenaswap/sideline",
-	"version": "3.0.0",
+	"version": "3.0.1",
 	"description": "Fetches and parses game data from our sources for ArenaSwap: scoreboards, summaries, standings, box scores, teams and logos",
 	"private": true,
 	"exports": {
