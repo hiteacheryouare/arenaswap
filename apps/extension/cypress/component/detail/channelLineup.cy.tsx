@@ -75,15 +75,17 @@ describe('the rest of the day on the channel', () => {
 		cy.get('.gd-channel-slot').should('have.length', 2);
 		slot(0).should('contain.text', fill(en.detail.channelFirstAt, { network: 'CBS', time: timeOf(lateStart) }));
 		toggle(0).should('contain.text', 'KC vs LV').find('.team-mark-disc').should('have.length', 2);
+		slot(0).should('contain.text', en.detail.channelMoves);
 		slot(1).should('contain.text', fill(en.detail.channelLaterAt, { time: timeOf(primeStart) }));
 		toggle(1).should('contain.text', 'SF vs SEA');
 		toggle(0).click();
-		slot(0).find('.menu-item').should('have.length', 1);
+		slot(0).find('.menu-item').should('have.length', 2).last().should('have.text', en.detail.channelStay);
 	});
 
 	it('asks which regional game comes next, and saves the pick for that slot', () => {
 		const onRegistryChange = cy.stub().as('onRegistryChange');
 		mount(early, [early, kclv, pitcle, dalnyg, prime], [{ tabId: 2, gameId: 'early' }, { tabId: 3, gameId: 'dalnyg' }], onRegistryChange);
+		slot(0).should('contain.text', en.detail.channelMovesPick);
 		toggle(0).should('contain.text', en.detail.channelNextPick).choose('PIT vs CLE');
 		cy.get('@onRegistryChange').should('have.been.calledOnceWith', [{ tabId: 2, gameId: 'early', channelPicks: ['pitcle'] }, { tabId: 3, gameId: 'dalnyg' }]);
 		toggle(0).click();
@@ -110,7 +112,7 @@ describe('the rest of the day on the channel', () => {
 		mount(early, [early, kclv, pitcle, dalnyg], [{ tabId: 2, gameId: 'early' }]);
 		toggle(0).click();
 		slot(0).find('.select-dropdown-search input').type('pit');
-		slot(0).find('.menu-item').should('have.length', 2).and('contain.text', 'PIT vs CLE').and('not.contain.text', 'KC vs LV');
+		slot(0).find('.menu-item').should('have.length', 3).and('contain.text', 'PIT vs CLE').and('not.contain.text', 'KC vs LV');
 	});
 
 	it('says so when the search finds nothing', () => {
@@ -118,6 +120,26 @@ describe('the rest of the day on the channel', () => {
 		toggle(0).click();
 		slot(0).find('.select-dropdown-search input').type('zebras');
 		slot(0).find('.menu').should('contain.text', fill(en.detail.channelSearchNoMatch, { query: 'zebras', time: timeOf(lateStart) }));
+	});
+
+	it('centers the picked matchup beside its crests', () => {
+		mount(early, [early, kclv], [{ tabId: 2, gameId: 'early' }]);
+		toggle(0).then(([button]) => {
+			const middle = (element: Element) => element.getBoundingClientRect().top + element.getBoundingClientRect().height / 2;
+			expect(middle(button!.querySelector('.text-truncate')!)).to.be.closeTo(middle(button!.querySelector('.team-mark-disc')!), 1);
+		});
+	});
+
+	it('turns the move off from the dropdown and back on by picking a game', () => {
+		const onRegistryChange = cy.stub().as('onRegistryChange');
+		mount(early, [early, kclv, prime], [{ tabId: 2, gameId: 'early' }], onRegistryChange);
+		toggle(0).choose(en.detail.channelStay);
+		cy.get('@onRegistryChange').should('have.been.calledOnceWith', [{ tabId: 2, gameId: 'early', channelStopAt: lateStart }]);
+
+		mount(early, [early, kclv, prime], [{ tabId: 2, gameId: 'early', channelStopAt: lateStart }], onRegistryChange);
+		cy.get('.gd-channel-slot').should('have.length', 1).and('not.contain.text', en.detail.channelMoves);
+		toggle(0).should('contain.text', en.detail.channelStay).choose('KC vs LV');
+		cy.get('@onRegistryChange').should('have.been.calledWith', [{ tabId: 2, gameId: 'early', channelPicks: ['kclv'] }]);
 	});
 
 	it('says "now" when the next game already started because this one ran long', () => {
@@ -130,7 +152,13 @@ describe('the rest of the day on the channel', () => {
 		const after = upcoming('after', 'KC', 'LV', Date.now() + 4.4 * hour);
 		mount(pre, [pre, after], [{ tabId: 2, gameId: 'early' }]);
 		cy.get('.gd-setup .gd-setup-row').eq(0).should('contain.text', en.detail.pregameTabExplainer);
-		cy.get('.gd-setup .gd-setup-row').eq(1).should('have.class', 'gd-channel-slot').and('contain.text', 'KC vs LV');
+		cy.get('.gd-setup .gd-setup-row').eq(0).next().should('have.class', 'gd-channel-next').and('contain.text', 'KC vs LV');
+	});
+
+	it('keeps the dropdown search on the theme while the picker stays light', () => {
+		mount(early, [early, kclv], [{ tabId: 2, gameId: 'early' }]);
+		toggle(0).should('have.css', 'background-color', 'rgb(248, 249, 250)').click();
+		slot(0).find('.select-dropdown-search').should('not.have.css', 'background-color', 'rgb(248, 249, 250)');
 	});
 
 	it('stays out of the way with no tab or a streaming-only game', () => {

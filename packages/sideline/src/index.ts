@@ -34,3 +34,4 @@ export { clearSharedRequests, fetchSharedLeagueStandings, fetchSummary, prefetch
 export { standingsUrl, summaryUrl } from './endpoints';
 export { bracketKindOf, fetchBracket } from './bracket';
 export type { Bracket, BracketGame, BracketKind, BracketMatchup, BracketOutcome, BracketRound, BracketRoundKey, BracketSection, BracketSeries, BracketSeriesGame, BracketSlot, BracketTeam } from './bracket';
+export { goalEventPlays, readScoringPlays } from './scoringPlays';

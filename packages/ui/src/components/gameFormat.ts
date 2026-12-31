@@ -1,4 +1,4 @@
-import { leagueConfigMap } from '@arenaswap/core/constants';
+import { leagueConfigMap, playsOvertimeUntilAGoal } from '@arenaswap/core/constants';
 import type { Game, LeagueId, SportType } from '@arenaswap/core/types';
 import { defaultTranslate } from './defaultStrings';
 import type { Translator } from './defaultStrings';
@@ -10,15 +10,6 @@ interface PeriodSource {
 	isPostseason?: boolean;
 	postseasonLabel?: string;
 }
-
-const playoffOvertimeHockey = new Set<LeagueId>(['nhl', 'ncaamh']);
-const olympicHockey = new Set<LeagueId>(['olymih', 'olywih']);
-const medalGame = /\bmedal\b/i;
-
-export const playsOvertimeUntilAGoal = (game: Pick<PeriodSource, 'league' | 'isPostseason' | 'postseasonLabel'>): boolean => (
-	(game.isPostseason === true && playoffOvertimeHockey.has(game.league))
-	|| (olympicHockey.has(game.league) && medalGame.test(game.postseasonLabel ?? ''))
-);
 
 export const formatPeriod = (game: PeriodSource, t: Translator = defaultTranslate): string => {
 	const period = game.period ?? 1;

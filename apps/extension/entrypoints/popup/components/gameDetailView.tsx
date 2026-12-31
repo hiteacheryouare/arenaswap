@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { i18n } from '#i18n';
 import type { Browser } from 'wxt/browser';
 import { isHomeFirst, isTeamListed, leagueConfigMap, scoreMaxTotal } from '@arenaswap/core/constants';
-import type { Game, LeagueId, LiveScore, PowerScoreSnapshot, ScoreSnapshot, SignalName, TabRegistration } from '@arenaswap/core/types';
+import type { CatchUp, Game, LeagueId, LiveScore, PowerScoreSnapshot, ScoreSnapshot, SignalName, TabRegistration } from '@arenaswap/core/types';
 import { hasCommercialBreaks, type FantasyRosterEntry } from '@arenaswap/core';
 import DetailHero from '@arenaswap/ui/src/components/detailHero';
 import DetailPosterHero from './detailPosterHero';
@@ -27,6 +27,8 @@ import { lightsScoreEvent, resolveLightsMood, winnerOf } from '../../../utils/ho
 import HolidayStockings from '@arenaswap/ui/src/components/holidayStockings';
 import LastUpdatedNote from './lastUpdatedNote';
 import LatestPlayPanel from './latestPlayPanel';
+import CatchUpPanel from './catchUpPanel';
+import useHeldCatchUp from './useHeldCatchUp';
 import LineupsPanel from './lineupsPanel';
 import MatchupPanel from './matchupPanel';
 import { hasLineups, hasMatchupContent } from '@arenaswap/sideline';
@@ -93,6 +95,7 @@ interface gameDetailViewProps {
 	onBack: () => void;
 	onOpenBracket?: () => void;
 	theme?: ResolvedTheme;
+	catchUp?: CatchUp | null;
 }
 
 const noFavorites: ReadonlySet<string> = new Set();
@@ -133,7 +136,9 @@ const gameDetailView = ({
 	onBack,
 	onOpenBracket,
 	theme = 'dark',
+	catchUp,
 }: gameDetailViewProps) => {
+	const heldCatchUp = useHeldCatchUp(game.id, catchUp);
 	const orderedScoreHistory = useMemo(
 		() => chartHistory(scoreHistory.toSorted((a, b) => a.timestamp - b.timestamp), game),
 		[scoreHistory, game],
@@ -270,6 +275,7 @@ const gameDetailView = ({
 
 	const overviewPanel = (
 		<>
+		{heldCatchUp && <CatchUpPanel game={game} catchUp={heldCatchUp} awayColor={awayLineColor} homeColor={homeLineColor} />}
 		{isFinal ? (
 			<>
 				<FantasyPlayersPanel game={game} roster={fantasyRoster} boxScore={boxScore} />

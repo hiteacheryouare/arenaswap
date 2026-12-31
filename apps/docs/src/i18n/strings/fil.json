@@ -183,8 +183,8 @@
 					"copy": "Pinakamaikling pagitan ng mga paglipat, para hindi ka mapalipat sa gitna ng mainit na laro."
 				},
 				{
-					"name": "Delay ng Paglipat",
-					"copy": "Naghihintay bago maglipat kapag atrasado ang stream mo sa live score."
+					"name": "Delay ng Stream",
+					"copy": "Inaantala ang mga score at paglipat kapag atrasado ang stream mo."
 				},
 				{
 					"name": "Boost ng Paboritong Team",
@@ -830,8 +830,8 @@
 		"cooldown": {
 			"label": "Cooldown ng Paglipat"
 		},
-		"switchDelay": {
-			"label": "Delay ng Paglipat",
+		"streamDelay": {
+			"label": "Delay ng Stream",
 			"off": "Off"
 		},
 		"favoriteTeamBonus": {

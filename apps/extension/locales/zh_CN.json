@@ -430,7 +430,7 @@
 		"searchNoResults": "没有与「{query}」匹配的设置",
 		"keywordsSensitivity": "分差, 阈值, 积极, 灵敏, 触发, ludicrous",
 		"keywordsCooldown": "等待, 频繁, 来回, 间隔, 冷却, 限制",
-		"keywordsSwitchDelay": "延迟, 卡顿, 缓冲, 落后, 推迟",
+		"keywordsStreamDelay": "延迟, 卡顿, 缓冲, 落后, 推迟, 切换延迟, 剧透, 比分",
 		"keywordsContentAwareSwitching": "比赛暂停, 暂停, 哨声, 死球, 回合结束, 打断, 打席, 等待",
 		"keywordsCloseness": "胶着, 分差, 接近, 紧张, 信号",
 		"keywordsLateGame": "末段, 最后时刻, 压力, 决胜, 信号",
@@ -506,7 +506,8 @@
 		"keywordsSituation": "梦幻, 红区, 击球, 冰上, 信号, fantasy",
 		"keywordsProduction": "梦幻, 得分, 数据, 信号, fantasy",
 		"keywordsExposure": "梦幻, 球员, 阵容, 多少人, 信号, fantasy",
-		"fantasyBlendExplainer": "您的球员只会抬高一场比赛，不会拉低它。"
+		"fantasyBlendExplainer": "您的球员只会抬高一场比赛，不会拉低它。",
+		"keywordsSinceYouLeft": "补看, 错过, 回顾, 谁得分, 得分回合, 离开期间, 进球, 达阵, 得分"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -618,11 +619,14 @@
 		"getReadyFirstPitch": "即将开赛",
 		"getReadyGametime": "即将开赛",
 		"pregameTabExplainer": "比赛开始时在标签页中打开。",
-		"channelFirstAt": "{time} 在 {network}",
-		"channelFirstAtAnyNetwork": "{time} 在同一频道",
-		"channelFirstNow": "现在在 {network}",
-		"channelFirstNowAnyNetwork": "现在在同一频道",
+		"channelFirstAt": "{network} 下一场 · {time}",
+		"channelFirstAtAnyNetwork": "本频道下一场 · {time}",
+		"channelFirstNow": "{network} 正在播出",
+		"channelFirstNowAnyNetwork": "本频道正在播出",
+		"channelMoves": "本场比赛结束后，这个标签页会切换到那场比赛。",
+		"channelMovesPick": "选一场比赛，本场结束后这个标签页就会切换过去。",
 		"channelLaterAt": "然后在 {time}",
+		"channelStay": "不切换此标签页",
 		"channelNextPick": "选择下一场比赛",
 		"channelSearch": "搜索比赛……",
 		"channelSearchHeader": "{time} 前后的其他比赛",
@@ -717,7 +721,8 @@
 		"venuePhotoOutside": "场外",
 		"infoSurface": "场地",
 		"surfaceGrass": "天然草",
-		"surfaceTurf": "人造草"
+		"surfaceTurf": "人造草",
+		"sinceYouLeftTitle": "您离开期间"
 	},
 	"bracket": {
 		"open": "打开对阵表",
@@ -1590,6 +1595,12 @@
 		"permissionTitle": "浏览器会先询问您",
 		"askTitle": "提示内容",
 		"askBody": "浏览器会提示 ArenaSwap 可以“读取和更改您在所有网站上的所有数据”。",
+		"askBodyFirefox": "浏览器会提示 ArenaSwap 可以“访问您在所有网站的数据”。",
+		"firefoxTitle": "在 Firefox 中会是什么样",
+		"firefoxWindowsTitle": "付费电视会以窗口打开",
+		"firefoxWindowsBody": "只要有一场比赛在付费电视上，所有比赛都会以平铺窗口打开，您仍然只会听到最精彩的那一场。",
+		"firefoxBrowsersTitle": "在 Chrome 或 Edge 中更好用",
+		"firefoxBrowsersBody": "Multiview 在 Chrome 或 Edge 中效果最好，付费电视的比赛会和其他比赛在同一个分屏标签页中播放。",
 		"whyTitle": "原因",
 		"whyBody": "Multiview 会把您在其他网站上的直播流放进同一个标签页。允许之前，浏览器会先询问您。",
 		"noTitle": "如果您选择不允许",
@@ -1667,7 +1678,9 @@
 			"rain": "因雨中断。",
 			"weather": "因天气中断。",
 			"other": "比赛中断。"
-		}
+		},
+		"sinceYouLeft": "您离开期间：{plays}。",
+		"withCatchUp": "{catchUp}\n{message}"
 	},
 	"tabAssign": {
 		"placeholder": "分配标签页",
@@ -1777,7 +1790,7 @@
 			"t5": "没有比赛精彩时，Standby Stream 会切换到您的备用直播流。可在设置中启用。",
 			"t6": "在设置中调低切换冷却，在混乱的收尾阶段切换得更快。",
 			"t7": "在设置中调高收藏球队加成，您球队的比赛能赢得更多次切换。",
-			"t8": "在设置中调高切换延迟，在标签页真正切换前留出一点缓冲。",
+			"t8": "直播慢半拍？在设置中设定直播延迟，让比分和切换等一等它。",
 			"t9": "设置中的切换灵敏度决定 ArenaSwap 切换前需要多大的 PowerScore 领先。",
 			"t10": "设置中的季后赛加成为季后赛和冠军赛额外加权，让最重要的时刻赢得更多切换。",
 			"t11": "使用设置中的「PowerScore 信号」部分，关闭您不关心的信号。",
@@ -1819,14 +1832,53 @@
 		"explainer": "两次自动切换之间最短的等待时间。",
 		"off": "关闭"
 	},
-	"switchDelay": {
-		"label": "切换延迟",
-		"explainer": "切换前先等待这么长时间。如果您的直播流比比分慢，就调高一点。",
+	"streamDelay": {
+		"label": "直播延迟",
+		"explainer": "设定您的直播慢多少，切换、比分和通知就会等待相应时间。先从小值开始，如果比分还是抢在画面前面，就再调高。",
 		"off": "关闭"
 	},
 	"contentAwareSwitching": {
 		"label": "比赛间歇再切换",
-		"explainer": "等您正在观看的比赛出现间歇（如一个打席结束、哨声响起或一次进攻结束）后再切换。等待期间，您可能会错过即将切换到的比赛中的关键时刻。切换延迟仍会在间歇之后继续倒计时。"
+		"explainer": "等您正在观看的比赛出现间歇（如一个打席结束、哨声响起或一次进攻结束）后再切换。等待期间，您可能会错过即将切换到的比赛中的关键时刻。直播延迟仍会在间歇之后继续倒计时。"
+	},
+	"sinceYouLeft": {
+		"label": "您离开期间",
+		"explainer": "当 ArenaSwap 把您切回之前在看的比赛时，可以看到您离开期间的得分。即使通知已关闭，比赛详情里也会显示；通知开启时，切换通知里也会显示。"
+	},
+	"catchUp": {
+		"touchdown": "{team}达阵",
+		"pickSix": "{team}抄截回攻达阵",
+		"fieldGoal": "{team}射门",
+		"safety": "{team}安全分",
+		"conversion": "{team}两分回攻",
+		"goal": "{team}进球",
+		"goalBy": "{team}进球，{scorer}",
+		"ownGoalBy": "{team}进球，{scorer} (乌龙)",
+		"penaltyBy": "{team}进球，{scorer} (点球)",
+		"runs": {
+			"1": "{team}得1分",
+			"n": "{team}得$1分"
+		},
+		"homeRun": {
+			"1": "{team}阳春全垒打",
+			"n": "{team}$1分全垒打"
+		},
+		"inningTop": "{inning}局上",
+		"inningBottom": "{inning}局下",
+		"periodClock": "{period} {clock}",
+		"playAt": "{play}，{when}",
+		"tally": "{team} {high}–{low}",
+		"tallyEven": "{first}和{second}各得{points}分",
+		"withDetail": "{tally} · {detail}",
+		"leadChanges": {
+			"1": "领先权易手1次",
+			"n": "领先权易手$1次"
+		},
+		"run": "{team}打出一波{points}–0",
+		"more": {
+			"1": "另有1次得分",
+			"n": "另有$1次得分"
+		}
 	},
 	"sensitivity": {
 		"label": "切换灵敏度",

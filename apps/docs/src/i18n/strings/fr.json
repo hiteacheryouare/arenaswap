@@ -183,8 +183,8 @@
 					"copy": "Le temps minimum entre deux changements, pour ne jamais te faire basculer en pleine action."
 				},
 				{
-					"name": "Délai de changement",
-					"copy": "Attend avant de basculer quand ton stream a du retard sur le score en direct."
+					"name": "Décalage du flux",
+					"copy": "Retient les scores et les changements quand ton flux est en retard."
 				},
 				{
 					"name": "Bonus d'équipe favorite",
@@ -830,8 +830,8 @@
 		"cooldown": {
 			"label": "Délai entre les changements"
 		},
-		"switchDelay": {
-			"label": "Délai de changement",
+		"streamDelay": {
+			"label": "Décalage du flux",
 			"off": "Désactivé"
 		},
 		"favoriteTeamBonus": {

@@ -7,6 +7,30 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Smoother Firefox Multiview boxes and a Firefox guide screen — 2026-12-29
+
+The Firefox relay now sends each box at 720p at most, because Firefox's VP8 encoder can take up to a second per 1080p frame on a busy machine, which was the stutter at startup and the hitches that came back under load; boxes went from 4–14 fps to 51–60 fps with no added delay. On Firefox the Multiview guide gains a middle screen, "What to Expect in Firefox", with a tiled-windows picture that says paid TV opens as separate windows and that Multiview is better in Chrome or Edge.
+
+## A channel tab says where it's headed — 2026-12-28
+
+Game detail now heads the next game on a TV channel "Up Next on NBC · 10:30 PM", with a full-width picker and a line saying the tab moves there when this game ends. Every row's dropdown ends in "Don't move this tab", saved as `channelStopAt` so the tab follows the channel up to that slot and no further until a game is picked there again, and the dropdown search box is dark in dark mode again, because the light card's styles now reach only the closed picker, whose arrow is visible and whose text sits centered beside the crests.
+
+## Multiview comes to Firefox through a video relay — 2026-12-28
+
+Firefox builds now include Multiview, which relays each game tab's own video, found in whichever frame of the site plays it, into its box over a local WebRTC connection instead of framing the site, because Firefox enforces X-Frame-Options and frame-ancestors and AMO forbids relaxing them; this raises the Firefox floor to 128, the first to read `optional_host_permissions`. When a box's player uses EME or still shows no picture 30 s after the page is shown, the whole lineup tiles instead: each game tab moves into a window of its own laid out like the Multiview grid, only the featured game is heard, and the tiles record lives in `storage.local` so every tab still goes home after an extension reload, while a quit is left for the next startup to gather up. Chrome and Edge keep the framed Multiview, with the relay and the tiling compiled out of their builds by `import.meta.env.FIREFOX`, and the permission guide on Firefox quotes Firefox's own prompt.
+
+## Busy game cards get room to breathe — 2026-12-28
+
+A card with three or more extras (timeouts, network, odds, weather, venue) now spaces them out, moves the star beside the name and puts PowerScore in the tab picker's plate; past three, `planCard` in `packages/ui` keeps the most important three, and the rest stay on game detail. Timeouts matter most from the final period on, the network drops once a tab is assigned, and the stale note takes a spot without counting toward the three, so the layout never jumps mid-game. Team Leaders also puts stats under the full player name, long round names wrap inside the card, and dark crests show up in the dark odds table.
+
+## Since you left lists what you missed when ArenaSwap switches you back — 2026-12-28
+
+A new Switching setting, off by default. When a switch lands on a game you left, the notification and the top of that game's Overview tab list up to three scoring plays since you left, swings first, then "+N more". Basketball gets a tally with its lead changes or a named run, and a league with no play list gets the score change. "Since you left" is anything past the score at the moment you left, never a time window, so the 5–20 minute `scoreHistory` plays no part, and the play list comes from the summary the worker already fetches for win probability (#325).
+
+## Switch delay is Stream delay, and scores wait for your stream too — 2026-12-28
+
+At N seconds, the popup, the Guide, the score flash and switch notifications show each game as it stood N seconds ago, with clock, status, PowerScore and charts included, from per-poll frames that `createStreamDelay` keeps for up to 3 minutes. The stored key is still `switchDelaySeconds`, so no one's setting resets, and the slider gains 5, 10 and 20 s steps that Switch cooldown doesn't share. Play-by-play, box score and the win probability chart come from the summary fetch and stay live (#324).
+
 ## The six big bowl games dress up — 2026-12-27
 
 On game detail, long-stemmed roses, peaches, cotton bolls and oranges fall and pile up at their bowls, papel picado hangs over the Fiesta Bowl, and Mardi Gras beads hang under the Sugar Bowl. The bowl is read from `postseasonLabel`, so it follows whatever round the bowl hosts that year. Papel picado takes the December lights' place for that game, and one Bowl games switch covers all six.

@@ -2,6 +2,10 @@
 @layer custom {
 	$story-loop: 7s;
 	$grid-loop: 9s;
+	$tiles-loop: 9s;
+	$tile-gap: 2px;
+	$tile-bar: 0.7rem;
+	$tile-tab-inset: 2px;
 	$mock-page:
 		linear-gradient(100deg, transparent 22%, rgb(248 130 60 / 0.55) 30%, transparent 38%),
 		linear-gradient(78deg, transparent 52%, rgb(233 102 30 / 0.5) 62%, transparent 72%),
@@ -9,7 +13,8 @@
 		#000;
 
 	.multiview-guide-story,
-	.multiview-guide-grid {
+	.multiview-guide-grid,
+	.multiview-guide-tiles {
 		position: relative;
 		flex-shrink: 0;
 		overflow: hidden;
@@ -230,6 +235,98 @@
 		100% { left: 0; top: 0; width: 66.667%; height: 100%; opacity: 0; }
 	}
 
+	.multiview-guide-tiles {
+		aspect-ratio: 16 / 9;
+		background: var(--as-bg-1);
+	}
+
+	.multiview-guide-tile {
+		position: absolute;
+		display: flex;
+		padding: $tile-gap;
+	}
+
+	.multiview-guide-tile-a { animation: multiview-guide-tile-a $tiles-loop m.$motion-ease infinite; }
+	.multiview-guide-tile-b { animation: multiview-guide-tile-b $tiles-loop m.$motion-ease infinite; }
+	.multiview-guide-tile-c { animation: multiview-guide-tile-c $tiles-loop m.$motion-ease infinite; }
+
+	.multiview-guide-tile-face {
+		display: flex;
+		flex: 1;
+		flex-direction: column;
+		overflow: hidden;
+		border: 1px solid var(--as-border-color);
+		border-radius: 3px;
+		background: var(--guide-ground);
+	}
+
+	.multiview-guide-tile-bar {
+		display: flex;
+		height: $tile-bar;
+		flex-shrink: 0;
+		padding: $tile-tab-inset;
+		background: var(--as-bg-3);
+	}
+
+	.multiview-guide-tile-tab {
+		width: 45%;
+		max-width: 2.75rem;
+		border-radius: 2px;
+		background: light-dark(var(--as-bg-body), var(--as-bg-4));
+	}
+
+	.multiview-guide-tiles-sound {
+		position: absolute;
+		padding: $tile-gap;
+		animation: multiview-guide-tiles-sound $tiles-loop m.$motion-ease infinite;
+
+		&::before {
+			content: '';
+			position: absolute;
+			inset: $tile-gap;
+			border: 1.5px solid var(--as-primary-base);
+			border-radius: 3px;
+		}
+
+		i {
+			position: absolute;
+			top: calc(#{$tile-gap} + 1px + #{$tile-tab-inset});
+			left: calc(#{$tile-gap} + 2px + #{$tile-tab-inset} * 2);
+			color: var(--as-fg-body);
+			font-size: calc(#{$tile-bar} - #{$tile-tab-inset} * 2);
+			line-height: calc(#{$tile-bar} - #{$tile-tab-inset} * 2);
+		}
+	}
+
+	@keyframes multiview-guide-tile-a {
+		0% { left: 0; top: 0; width: 100%; height: 100%; opacity: 0; }
+		5%, 22% { left: 0; top: 0; width: 100%; height: 100%; opacity: 1; }
+		32%, 60% { left: 0; top: 0; width: 66.667%; height: 100%; opacity: 1; }
+		70%, 92% { left: 66.667%; top: 0; width: 33.333%; height: 50%; opacity: 1; }
+		100% { left: 66.667%; top: 0; width: 33.333%; height: 50%; opacity: 0; }
+	}
+
+	@keyframes multiview-guide-tile-b {
+		0%, 24% { left: 66.667%; top: 0; width: 33.333%; height: 50%; opacity: 0; transform: scale(0.9); }
+		32%, 60% { left: 66.667%; top: 0; width: 33.333%; height: 50%; opacity: 1; transform: scale(1); }
+		70%, 92% { left: 66.667%; top: 50%; width: 33.333%; height: 50%; opacity: 1; transform: scale(1); }
+		100% { left: 66.667%; top: 50%; width: 33.333%; height: 50%; opacity: 0; transform: scale(1); }
+	}
+
+	@keyframes multiview-guide-tile-c {
+		0%, 30% { left: 66.667%; top: 50%; width: 33.333%; height: 50%; opacity: 0; transform: scale(0.9); }
+		38%, 60% { left: 66.667%; top: 50%; width: 33.333%; height: 50%; opacity: 1; transform: scale(1); }
+		70%, 92% { left: 0; top: 0; width: 66.667%; height: 100%; opacity: 1; transform: scale(1); }
+		100% { left: 0; top: 0; width: 66.667%; height: 100%; opacity: 0; transform: scale(1); }
+	}
+
+	@keyframes multiview-guide-tiles-sound {
+		0% { left: 0; top: 0; width: 100%; height: 100%; opacity: 0; }
+		5%, 22% { left: 0; top: 0; width: 100%; height: 100%; opacity: 1; }
+		32%, 92% { left: 0; top: 0; width: 66.667%; height: 100%; opacity: 1; }
+		100% { left: 0; top: 0; width: 66.667%; height: 100%; opacity: 0; }
+	}
+
 	@include m.reduced-motion {
 		.multiview-guide-story-popup,
 		.multiview-guide-story-score-before,
@@ -244,6 +341,12 @@
 		.multiview-guide-box,
 		.multiview-guide-grid-sound {
 			animation-delay: calc(-0.6 * #{$grid-loop});
+			animation-play-state: paused;
+		}
+
+		.multiview-guide-tile,
+		.multiview-guide-tiles-sound {
+			animation-delay: calc(-0.5 * #{$tiles-loop});
 			animation-play-state: paused;
 		}
 	}

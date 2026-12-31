@@ -430,7 +430,7 @@
 		"searchNoResults": "Walang setting na tumutugma sa \"{query}\"",
 		"keywordsSensitivity": "gap, threshold, sabik, aggressive, trigger, ludicrous, sensitivity",
 		"keywordsCooldown": "hintay, wait, spam, flip, mabilis, throttle, frequency, cooldown",
-		"keywordsSwitchDelay": "lag, buffer, huli, delay, stream delay, antala",
+		"keywordsStreamDelay": "lag, buffer, huli, delay, stream delay, antala, delay ng paglipat, spoiler, score",
 		"keywordsContentAwareSwitching": "break sa laro, pito, whistle, tigil, stoppage, dead ball, gitna ng play, at-bat, hintay, wait, interrupt",
 		"keywordsCloseness": "close, malapit, margin, tight, kaba, signal",
 		"keywordsLateGame": "clutch, final, endgame, pressure, signal, huling saglit",
@@ -506,7 +506,8 @@
 		"keywordsSituation": "fantasy, red zone, at bat, sa yelo, signal",
 		"keywordsProduction": "fantasy, points, stats, signal, puntos, istatistika, produksyon",
 		"keywordsExposure": "fantasy, player, roster, ilan, signal",
-		"fantasyBlendExplainer": "Puwede lang iangat ng mga player mo ang isang laro, hindi ilubog."
+		"fantasyBlendExplainer": "Puwede lang iangat ng mga player mo ang isang laro, hindi ilubog.",
+		"keywordsSinceYouLeft": "habol, na-miss, recap, sino naka-score, mga score, habang wala ka, goals, touchdowns, runs"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -618,11 +619,14 @@
 		"getReadyFirstPitch": "Maghanda para sa first pitch",
 		"getReadyGametime": "Maghanda para sa game time",
 		"pregameTabExplainer": "Buksan ang larong ito sa isang tab kapag nagsimula na.",
-		"channelFirstAt": "{network} sa {time}",
-		"channelFirstAtAnyNetwork": "Susunod sa channel sa {time}",
+		"channelFirstAt": "Susunod sa {network} · {time}",
+		"channelFirstAtAnyNetwork": "Susunod sa channel na ito · {time}",
 		"channelFirstNow": "Ngayon sa {network}",
-		"channelFirstNowAnyNetwork": "Ngayon sa channel",
+		"channelFirstNowAnyNetwork": "Ngayon sa channel na ito",
+		"channelMoves": "Lilipat doon ang tab na ito pagkatapos ng larong ito.",
+		"channelMovesPick": "Pumili ng laro, at lilipat doon ang tab na ito pagkatapos ng kasalukuyang laro.",
 		"channelLaterAt": "Pagkatapos, sa {time}",
+		"channelStay": "Huwag ilipat ang tab",
 		"channelNextPick": "Piliin ang susunod na laro",
 		"channelSearch": "Maghanap ng laro…",
 		"channelSearchHeader": "Iba pang laro sa paligid ng {time}",
@@ -717,7 +721,8 @@
 		"venuePhotoOutside": "Labas",
 		"infoSurface": "Surface",
 		"surfaceGrass": "Grass",
-		"surfaceTurf": "Turf"
+		"surfaceTurf": "Turf",
+		"sinceYouLeftTitle": "Habang Wala Ka"
 	},
 	"bracket": {
 		"open": "Buksan ang bracket",
@@ -1590,6 +1595,12 @@
 		"permissionTitle": "Magtatanong Muna ang Browser Mo",
 		"askTitle": "Ano ang Sinasabi Nito",
 		"askBody": "Sasabihin ng browser mo na puwedeng “Basahin at baguhin ang lahat ng iyong data sa lahat ng website” ng ArenaSwap.",
+		"askBodyFirefox": "Sasabihin ng browser mo na puwedeng “I-access ang iyong data para sa lahat ng website” ng ArenaSwap.",
+		"firefoxTitle": "Ano ang Aasahan sa Firefox",
+		"firefoxWindowsTitle": "Sa Mga Window Bumubukas ang Paid TV",
+		"firefoxWindowsBody": "Kung may larong nasa paid TV, bubukas silang lahat bilang magkakatabing window, at ang pinakakapana-panabik pa rin ang maririnig mo.",
+		"firefoxBrowsersTitle": "Mas Maganda sa Chrome o Edge",
+		"firefoxBrowsersBody": "Pinakamaayos ang Multiview sa Chrome o Edge, kung saan nasa iisang split screen tab ang mga laro sa paid TV at lahat ng iba pa.",
 		"whyTitle": "Bakit",
 		"whyBody": "Inilalagay ng Multiview sa iisang tab ang mga stream mo mula sa ibang website. Magtatanong muna ang browser mo bago ito payagan.",
 		"noTitle": "Kapag Humindi Ka",
@@ -1667,7 +1678,9 @@
 			"rain": "Rain delay.",
 			"weather": "Weather delay.",
 			"other": "Huminto ang laro."
-		}
+		},
+		"sinceYouLeft": "Habang wala ka: {plays}.",
+		"withCatchUp": "{catchUp}\n{message}"
 	},
 	"tabAssign": {
 		"placeholder": "Mag-assign ng tab",
@@ -1777,7 +1790,7 @@
 			"t5": "Lumilipat ang Standby Stream sa backup stream mo kapag walang exciting na laro. I-enable ito sa Mga Setting.",
 			"t6": "Babaan ang Cooldown ng Paglipat sa Mga Setting para mas mabilis lumipat sa magulong finish.",
 			"t7": "Itaas ang Boost ng Paboritong Team sa Mga Setting at mas madalas manalo sa swap ang mga laro ng team mo.",
-			"t8": "Taasan ang Delay ng Paglipat sa Mga Setting para may saglit ka bago talaga magbago ang tab.",
+			"t8": "Atrasado ang stream mo? Itakda ang Delay ng Stream sa Mga Setting para hintayin ito ng mga score at paglipat.",
 			"t9": "Itinatakda ng Sensitivity ng Paglipat sa Mga Setting kung gaano kalaking PowerScore lead ang kailangan bago lumipat ang ArenaSwap.",
 			"t10": "Binibigyan ng Boost sa Postseason sa Mga Setting ng extra weight ang mga playoff at championship game, kaya mas maraming switch ang napapanalunan ng pinakamalalaking sandali.",
 			"t11": "Gamitin ang seksyon ng \"PowerScore Signals\" sa Mga Setting para i-off ang kahit anong signal na hindi mahalaga sa'yo.",
@@ -1819,14 +1832,53 @@
 		"explainer": "Pinakamaikling paghihintay sa pagitan ng dalawang awtomatikong paglipat.",
 		"off": "Off"
 	},
-	"switchDelay": {
-		"label": "Delay ng Paglipat",
-		"explainer": "Naghihintay ng ganitong katagal bago lumipat. Taasan ito kung naiiwan ang stream mo sa score.",
+	"streamDelay": {
+		"label": "Delay ng Stream",
+		"explainer": "Itakda kung gaano kahuli ang stream mo, at ganoon din katagal maghihintay ang mga paglipat, score, at notification. Magsimula sa mababa at taasan kung nauuna pa rin ang score sa play.",
 		"off": "Off"
 	},
 	"contentAwareSwitching": {
 		"label": "Paglipat sa Break ng Laro",
-		"explainer": "Pinipigilan ang paglipat hanggang magkaroon ng break sa larong pinapanood mo, gaya ng dulo ng at-bat, pito, o dulo ng play. Habang naghihintay, baka ma-miss mo ang isang mahalagang sandali sa larong lilipatan mo. Bumibilang pa rin ang Delay ng Paglipat pagkatapos ng break."
+		"explainer": "Pinipigilan ang paglipat hanggang magkaroon ng break sa larong pinapanood mo, gaya ng dulo ng at-bat, pito, o dulo ng play. Habang naghihintay, baka ma-miss mo ang isang mahalagang sandali sa larong lilipatan mo. Bumibilang pa rin ang Delay ng Stream pagkatapos ng break."
+	},
+	"sinceYouLeft": {
+		"label": "Habang wala ka",
+		"explainer": "Kapag ibinalik ka ng ArenaSwap sa larong pinanonood mo, makikita mo ang mga na-score habang wala ka. Nasa details ito ng laro kahit naka-off ang notifications, at nasa abiso sa paglipat kapag naka-on."
+	},
+	"catchUp": {
+		"touchdown": "{team} TD",
+		"pickSix": "{team} pick-six",
+		"fieldGoal": "{team} FG",
+		"safety": "{team} safety",
+		"conversion": "{team} 2-pt return",
+		"goal": "{team} goal",
+		"goalBy": "{team} goal, {scorer}",
+		"ownGoalBy": "{team} goal, {scorer} (OG)",
+		"penaltyBy": "{team} goal, {scorer} (P)",
+		"runs": {
+			"1": "{team} 1 run",
+			"n": "{team} $1 na run"
+		},
+		"homeRun": {
+			"1": "{team} solo HR",
+			"n": "{team} $1-run HR"
+		},
+		"inningTop": "Top {inning}",
+		"inningBottom": "Bot {inning}",
+		"periodClock": "{period} {clock}",
+		"playAt": "{play}, {when}",
+		"tally": "{team} {high}–{low}",
+		"tallyEven": "Tig-{points} ang {first} at {second}",
+		"withDetail": "{tally} · {detail}",
+		"leadChanges": {
+			"1": "1 palitan ng lamang",
+			"n": "$1 palitan ng lamang"
+		},
+		"run": "May {points}–0 na run ang {team}",
+		"more": {
+			"1": "+1 pa",
+			"n": "+$1 pa"
+		}
 	},
 	"sensitivity": {
 		"label": "Sensitivity ng Paglipat",

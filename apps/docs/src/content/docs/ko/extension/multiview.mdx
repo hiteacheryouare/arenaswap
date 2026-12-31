@@ -1,5 +1,5 @@
 ---
-sourceHash: '34ac8b1ece12'
+sourceHash: 'f596ffdd3d9b'
 title: Multiview 사용법
 description: 가장 흥미진진한 경기들을 한 브라우저 탭에 나란히 놓고, 가장 좋은 경기의 소리를 들으세요. 켜고 언제 열릴지 정하면 돼요.
 section: extension
@@ -11,7 +11,7 @@ faq:
   - q: Multiview는 Firefox에서 작동하나요?
     a: 아니요. Multiview는 ArenaSwap의 Chrome, Edge 버전에 있어요. Firefox 버전은 나머지 기능이 다 있어요.
   - q: Multiview가 왜 안 열렸나요?
-    a: 자동 전환 활성화가 켜져 있는지, 생중계 두 경기 이상에 탭을 할당했는지, 그중 두 경기 이상이 흥미진진 기준점에 도달했는지 확인하세요. ArenaSwap은 전환 쿨다운과 전환 지연도 먼저 기다려요.
+    a: 자동 전환 활성화가 켜져 있는지, 생중계 두 경기 이상에 탭을 할당했는지, 그중 두 경기 이상이 흥미진진 기준점에 도달했는지 확인하세요. ArenaSwap은 전환 쿨다운과 스트림 지연도 먼저 기다려요.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -48,7 +48,7 @@ Chrome과 Edge에서 쓸 수 있어요. Firefox에는 없어요.
 
 <DocPhoto name='multiview-five' />
 
-내 경기 중 두 경기 이상이 **흥미진진 기준점**에 도달하면 Multiview가 열려요. 다른 전환과 마찬가지로 **전환 쿨다운**과 **전환 지연**을 따라요. 둘 다 [ArenaSwap이 탭을 전환하는 시점 조절하기](/arenaswap/docs/extension/switching-and-sensitivity/)에 나와 있어요.
+내 경기 중 두 경기 이상이 **흥미진진 기준점**에 도달하면 Multiview가 열려요. 다른 전환과 마찬가지로 **전환 쿨다운**과 **스트림 지연**을 따라요. 둘 다 [ArenaSwap이 탭을 전환하는 시점 조절하기](/arenaswap/docs/extension/switching-and-sensitivity/)에 나와 있어요.
 
 한 경기가 흥미진진해지고 다른 경기가 **흥미진진 기준점**에서 10점 이내가 되면, 탭 줄 맨 끝에 음소거된 Multiview 탭이 열려서 그 경기들을 불러오기 시작해요. 두 번째 경기가 다시 내려가도 되살아날 때를 대비해 탭은 2분간 남아 있어요. 그 탭을 닫으면 Multiview는 **전환 쿨다운**이 지나기를 기다렸다가 다시 시도해요.
 

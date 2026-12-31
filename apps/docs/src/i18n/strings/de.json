@@ -183,8 +183,8 @@
 					"copy": "Die kürzeste Zeit zwischen zwei Wechseln, damit du nie mitten im Spielzug umgeschaltet wirst."
 				},
 				{
-					"name": "Wechselverzögerung",
-					"copy": "Wartet vor dem Wechsel, wenn dein Stream dem Live-Ergebnis hinterherhinkt."
+					"name": "Stream-Verzögerung",
+					"copy": "Hält Spielstände und Wechsel zurück, wenn dein Stream hinterherhinkt."
 				},
 				{
 					"name": "Lieblingsteam-Boost",
@@ -830,8 +830,8 @@
 		"cooldown": {
 			"label": "Wechsel-Cooldown"
 		},
-		"switchDelay": {
-			"label": "Wechselverzögerung",
+		"streamDelay": {
+			"label": "Stream-Verzögerung",
 			"off": "Aus"
 		},
 		"favoriteTeamBonus": {
