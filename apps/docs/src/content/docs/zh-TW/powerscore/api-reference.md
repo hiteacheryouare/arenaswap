@@ -1,5 +1,5 @@
 ---
-sourceHash: '647b1df69d7b'
+sourceHash: '6477640a2bcd'
 title: PowerScore API 參考
 navLabel: API 參考
 description: powerscore 匯出的每個函式和常數，附上函式簽名、參數、回傳值，以及輸入缺漏或無效時的行為。也包含已棄用的 2.x API。
@@ -27,7 +27,7 @@ function scoreGame(
 |---|---|---|
 | `game` | 必填 | 目前的比賽狀態。只有 `id`、`league`、`sportType` 和兩隊的分數是必填。 |
 | `context` | `{}` | 歷史、勝率、賽前盤口、夢幻陣容，以及其他比賽本身沒帶的資訊。見 [`ScoringContext`](/arenaswap/docs/powerscore/types/#scoringcontext)。 |
-| `options` | `{}` | 用哪個模式、關掉哪些信號，以及收藏、季後賽和手動加成。見 [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions)。 |
+| `options` | `{}` | 用哪個模式、關掉哪些信號，以及收藏、宿命對決、季後賽和手動加成。見 [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions)。 |
 
 遇到缺少的選填欄位絕不會丟出錯誤：需要它的那部分引擎得 0 分。無法辨認的 `league` 會用它那項運動的預設值評分。輸入裡任何地方出現非有限值，都當作不存在，而不是以 `NaN` 傳遞下去。
 
@@ -40,7 +40,7 @@ function scoreGame(
 3. 加上勝率修正（僅限經典）。結果限制在 0 到 100。
 4. 加上該模式自己的加成，受各組上限限制，總分上限 100。
 5. 如果該模式與經典混合（下限、混合或加成），在這一步進行。
-6. 加上收藏加成和季後賽加成，總分再次限制在 100。`paysPostseason: false` 的模式會跳過季後賽加成。
+6. 加上收藏加成、宿命對決加成和季後賽加成，總分再次限制在 100。`paysPostseason: false` 的模式會跳過季後賽加成。
 7. 最後加上 `gameBoost`。它是唯一能超過 100 的東西。
 
 ```ts
@@ -127,6 +127,7 @@ scoreGame(game, context, { mode: { ...classicMode, boosts: [] } });
 | `closenessSignal`、`lateGameSignal`、`momentumSignal`、`leadChangesSignal`、`comebackSignal` | 經典的五個信號，一個一個列出。 |
 | `scoringOpportunityBoost`、`goAheadRunBoost`、`twoMinuteDrillBoost`、`noHitterBoost`、`redCardBoost`、`upsetWatchBoost`、`upsetRoutBoost`、`stakesBoost` | 每項加成的 `BoostDefinition`。各項給多少分，見[加成與扣分](/arenaswap/docs/powerscore/boosts-and-penalties/)。 |
 | `underdogProbability(line, sportType, league)` | 開賽前弱勢方的勝算，由 `PregameLine` 算出。盤口說不出來時為 `undefined`。 |
+| `rivalryBoostShare(input)` | 一場比賽在目前分差下能拿到的宿命對決加成比例，從 0 到 1。接收 `SignalInput` 的 `game`、`sport`、`league` 和 `margin`。 |
 | `postseasonBoostShare(round)` | 一個輪次能拿到季後賽加成的比例：1、0.75、0.5、0.25，沒有輪次則為 0。 |
 | `applyProgressFloor`、`findLeadChanges` | 接近度和領先交替背後的兩個輔助函式。 |
 | `baseMask(baseRunners)`、`runnersOn(mask)` | 把壘包表示成 3 位元的數字，一壘在最低位（`0b101` 是一壘和三壘有跑者），以及那代表有幾名跑者。 |

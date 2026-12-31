@@ -1,5 +1,5 @@
 ---
-sourceHash: '647b1df69d7b'
+sourceHash: '6477640a2bcd'
 title: Referência da API do PowerScore
 navLabel: Referência da API
 description: Todas as funções e constantes que o powerscore exporta, com a assinatura, os parâmetros, o valor devolvido e o comportamento quando um valor de entrada falta ou é inválido. Inclui a API 2.x descontinuada.
@@ -27,7 +27,7 @@ O ponto de entrada principal. Pontua um jogo num modo e devolve um [`PowerScore`
 |---|---|---|
 | `game` | obrigatório | O estado atual do jogo. Só `id`, `league`, `sportType` e as duas pontuações são obrigatórios. |
 | `context` | `{}` | Histórico, probabilidade de vitória, a linha de pré-jogo, o plantel de fantasy e tudo o resto que o jogo não traz. Vê [`ScoringContext`](/arenaswap/docs/powerscore/types/#scoringcontext). |
-| `options` | `{}` | Que modo, que sinais desligar e os impulsos de favorito, de pós-temporada e manual. Vê [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions). |
+| `options` | `{}` | Que modo, que sinais desligar e os impulsos de favorito, de rivalidade, de pós-temporada e manual. Vê [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions). |
 
 Nunca lança erros por um campo opcional em falta: a parte do motor que precisa dele pontua 0. Uma `league` não reconhecida é pontuada com os valores predefinidos do seu desporto. Um valor não finito em qualquer parte dos dados de entrada é tratado como ausente, em vez de se propagar como `NaN`.
 
@@ -40,7 +40,7 @@ O total é construído por uma ordem fixa:
 3. O modificador de probabilidade de vitória é somado (só no Clássico). O resultado é limitado a 0–100.
 4. Os impulsos do próprio modo são somados, dentro dos limites dos seus grupos, e o total é limitado a 100.
 5. Se o modo se mistura com o Clássico (piso, mistura ou impulso), é aqui que acontece.
-6. Os impulsos de favorito e de pós-temporada são somados, e o total volta a ser limitado a 100. Um modo com `paysPostseason: false` salta o impulso de pós-temporada.
+6. Os impulsos de favorito, de rivalidade e de pós-temporada são somados, e o total volta a ser limitado a 100. Um modo com `paysPostseason: false` salta o impulso de pós-temporada.
 7. O `gameBoost` é somado em último. É a única coisa autorizada a passar dos 100.
 
 ```ts
@@ -127,6 +127,7 @@ As peças de que os modos incluídos são feitos também são exportadas, para u
 | `closenessSignal`, `lateGameSignal`, `momentumSignal`, `leadChangesSignal`, `comebackSignal` | Os cinco do Clássico, um a um. |
 | `scoringOpportunityBoost`, `goAheadRunBoost`, `twoMinuteDrillBoost`, `noHitterBoost`, `redCardBoost`, `upsetWatchBoost`, `upsetRoutBoost`, `stakesBoost` | O `BoostDefinition` de cada impulso. O que cada um paga está em [Impulsos e penalizações](/arenaswap/docs/powerscore/boosts-and-penalties/). |
 | `underdogProbability(line, sportType, league)` | A probabilidade do azarão antes do jogo, a partir de uma `PregameLine`. `undefined` quando a linha não consegue dizer. |
+| `rivalryBoostShare(input)` | A parte do impulso de rivalidade que um jogo ganha com a diferença atual, de 0 a 1. Recebe `game`, `sport`, `league` e `margin` de um `SignalInput`. |
 | `postseasonBoostShare(round)` | A parte do impulso de pós-temporada que uma ronda ganha: 1, 0.75, 0.5, 0.25 ou 0 sem ronda. |
 | `applyProgressFloor`, `findLeadChanges` | Os dois auxiliares por trás do equilíbrio e das mudanças de liderança. |
 | `baseMask(baseRunners)`, `runnersOn(mask)` | As bases como um número de 3 bits, com a primeira base no bit mais baixo (`0b101` são corredores na primeira e na terceira), e quantos corredores isso são. |

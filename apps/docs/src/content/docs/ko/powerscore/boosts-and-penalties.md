@@ -1,5 +1,5 @@
 ---
-sourceHash: 'c0d0b03958a8'
+sourceHash: '5cead3b73344'
 title: PowerScore 부스트와 페널티
 navLabel: 부스트와 페널티
 description: PowerScore 3가 모드의 시그널 위에 적용하는 모든 부스트와 페널티, 각각을 일으키는 조건과 최대치, 그리고 함께 쓰는 상한까지 정리했어요.
@@ -21,7 +21,7 @@ order: 4
 | 압승 | 노히터와 이변 대승, 그리고 광고 시간 감점. 플레이오프의 대패는 이미 결과가 정해졌으니 포스트시즌 부스트는 없어요. |
 | 판타지 | 없음, 광고 시간 감점도 없음 |
 
-[페이지 맨 아래](#favorite-postseason-and-manual-boosts)의 응원팀, 포스트시즌, 수동 부스트는 모든 모드에 적용돼요. 단, 압승은 포스트시즌 부스트를 건너뛰어요.
+[페이지 맨 아래](#favorite-rivalry-postseason-and-manual-boosts)의 응원팀, 라이벌전, 포스트시즌, 수동 부스트는 모든 모드에 적용돼요. 단, 압승은 포스트시즌 부스트를 건너뛰어요.
 
 ## 클래식의 순간 부스트
 
@@ -272,17 +272,18 @@ order: 4
 
 결과의 `signalsSubtotal`에는 감점 전 합계가 들어 있어서, 세부 내역에서 광고 시간 때문에 얼마를 잃었는지 보여줄 수 있어요. `scoreGame`은 광고 시간을 스스로 감지하지 않아요. 호출하는 쪽이 해요. ArenaSwap은 스코어보드 피드에서 이닝 교대, 투수 교체, TV 타임아웃을 읽어 그 답을 넘겨줘요.
 
-## 응원팀, 포스트시즌, 수동 부스트
+## 응원팀, 라이벌전, 포스트시즌, 수동 부스트
 
-이 셋은 경기가 아니라 당신에게서 오고, 모든 모드에서 작동해요. 단 하나의 예외는 포스트시즌 부스트를 절대 주지 않는 압승이에요. `options`로 넘기세요.
+이 넷은 경기가 아니라 당신에게서 오고, 모든 모드에서 작동해요. 단 하나의 예외는 포스트시즌 부스트를 절대 주지 않는 압승이에요. `options`로 넘기세요.
 
 | 옵션 | 하는 일 |
 |---|---|
 | `favoriteTeamCount`와 `favoriteBoostPoints` | 경기에 있는 응원팀마다 주는 점수예요. 응원팀 둘의 맞대결은 두 번 지급돼요. |
+| `rivalry`와 `rivalryBoostPoints` | 라이벌전 경기의 점수예요. 1스코어 이내(미식축구는 8, UFL은 9)거나 연장이면 전부 주고, 그 뒤로는 종목의 대패 기준인 `closenessMargins[2]`에서 0이 될 때까지 직선으로 줄어요. 경기에 응원팀이 있으면 둘은 더 큰 부스트에 작은 쪽의 절반을 더한 값이 돼요. |
 | `postseasonBoostPoints`와 `game.postseasonRound` | 우승을 가리는 라운드(`0`)에 주는 점수이고, 앞선 라운드에는 비율만큼이에요. `1`은 준결승 75%, `2`는 8강 50%, `3`은 그 이전 25%예요. |
 | `gameBoost` | 시청자가 경기에 설정하는 것 같은 고정 수동 부스트예요. |
 
-요청하면 `score.boosts`에 `favoriteBoost`, `postseasonBoost`, `gameBoost`로 나타나요. 응원팀과 포스트시즌 부스트는 모드 자체의 부스트와 섞인 뒤에 더해지고, 합계는 다시 100에서 잘려요. `gameBoost`는 마지막에 더해지고, 100을 넘을 수 있는 유일한 값이에요. 의도된 거예요. 시청자가 고정한 경기는 만점도 이길 수 있어야 하니까요.
+요청하면 `score.boosts`에 `favoriteBoost`, `rivalryBoost`, `postseasonBoost`, `gameBoost`로 나타나요. `rivalryBoost` 행에는 합산 값 중 라이벌전 몫만 담기고, 그 `details`는 `rivalry`(`id`, `name`), 편이 있으면 `rivalrySide`(`side`, `team`), 그리고 `rivalryClose`나 `rivalryMargin`(`margin`)을 보내요. 응원팀, 라이벌전, 포스트시즌 부스트는 모드 자체의 부스트와 섞인 뒤에 더해지고, 합계는 다시 100에서 잘려요. `gameBoost`는 마지막에 더해지고, 100을 넘을 수 있는 유일한 값이에요. 의도된 거예요. 시청자가 고정한 경기는 만점도 이길 수 있어야 하니까요.
 
 점수를 주지 않으면 어느 것도 점수를 주지 않아요. 패키지에는 어느 것의 기본값도 없어요. ArenaSwap이 시청자가 저장한 설정을 이 숫자로 바꾸는 방법은 이 패키지가 아니라 [ArenaSwap 문서](/arenaswap/docs/extension/settings/#scoring)에 있어요.
 

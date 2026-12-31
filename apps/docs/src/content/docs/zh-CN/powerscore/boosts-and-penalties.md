@@ -1,5 +1,5 @@
 ---
-sourceHash: 'c0d0b03958a8'
+sourceHash: '5cead3b73344'
 title: PowerScore 的加成与扣分
 navLabel: 加成与扣分
 description: PowerScore 3 在模式的信号之上应用的每一项加成和扣分：触发条件、最大值，以及它们共用的上限。
@@ -21,7 +21,7 @@ order: 4
 | 一边倒 | 无安打和冷门溃败，外加广告时段扣分。没有季后赛加成，因为季后赛里的一边倒，结果已经定了。 |
 | 梦幻 | 没有，也没有广告时段扣分 |
 
-[本页底部](#favorite-postseason-and-manual-boosts)的收藏球队加成、季后赛加成和手动加成，在每种模式里都适用，只是一边倒跳过季后赛加成。
+[本页底部](#favorite-rivalry-postseason-and-manual-boosts)的收藏球队加成、宿命对决加成、季后赛加成和手动加成，在每种模式里都适用，只是一边倒跳过季后赛加成。
 
 ## 经典的时刻加成
 
@@ -274,17 +274,18 @@ order: 4
 
 结果上的 `signalsSubtotal` 保存扣分之前的总和，所以详细分析可以显示广告时段花掉了多少。`scoreGame` 自己不检测广告时段，由调用方检测。ArenaSwap 从它的记分牌数据里读取局间休息、换投手和电视暂停，再把答案传进来。
 
-## 收藏球队、季后赛和手动加成
+## 收藏球队、宿命对决、季后赛和手动加成
 
-这三项来自您，不是来自比赛，它们在每种模式里都能用。唯一的例外是一边倒，它从不给季后赛加成。在 `options` 里传入它们：
+这四项来自您，不是来自比赛，它们在每种模式里都能用。唯一的例外是一边倒，它从不给季后赛加成。在 `options` 里传入它们：
 
 | 选项 | 作用 |
 |---|---|
 | `favoriteTeamCount` 和 `favoriteBoostPoints` | 比赛里每支收藏球队给的分，所以两支收藏球队的对阵，给分两次。 |
+| `rivalry` 和 `rivalryBoostPoints` | 宿命对决比赛给的分。分差在一个比分以内（美式橄榄球 8 分，UFL 9 分）或进入加时时全额给出，之后沿直线下降，到该运动的大胜分差 `closenessMargins[2]` 时为 0。比赛中有收藏球队时，两者合计为较大的加成加上较小加成的一半。 |
 | `postseasonBoostPoints` 和 `game.postseasonRound` | 决定冠军归属的轮次给的分（`0`），更早的轮次按份额给：`1` 半决赛 75%，`2` 四分之一决赛 50%，`3` 更早的任何轮次 25%。 |
 | `gameBoost` | 一个固定的手动加成，比如观众为某场比赛设置的。 |
 
-只要您要了它们，它们就以 `favoriteBoost`、`postseasonBoost` 和 `gameBoost` 出现在 `score.boosts` 里。收藏球队加成和季后赛加成是在模式自己的加成和它的混合之后加的，总分再次封顶 100。`gameBoost` 最后加，而且它是唯一允许超过 100 的东西。这是有意的：观众钉住的比赛，应该能胜过满分。
+只要您要了它们，它们就以 `favoriteBoost`、`rivalryBoost`、`postseasonBoost` 和 `gameBoost` 出现在 `score.boosts` 里。`rivalryBoost` 行只包含合计中属于宿命对决的部分，其 `details` 会发送 `rivalry`（`id`、`name`）、有立场时的 `rivalrySide`（`side`、`team`），以及 `rivalryClose` 或 `rivalryMargin`（`margin`）。收藏球队加成、宿命对决加成和季后赛加成是在模式自己的加成和它的混合之后加的，总分再次封顶 100。`gameBoost` 最后加，而且它是唯一允许超过 100 的东西。这是有意的：观众钉住的比赛，应该能胜过满分。
 
 除非您给它们分数，否则它们一分不给。这个包对它们没有任何默认值。ArenaSwap 怎么把观众保存的设置变成这些数字，在[它自己的文档](/arenaswap/docs/extension/settings/#scoring)里，不在这个包里。
 

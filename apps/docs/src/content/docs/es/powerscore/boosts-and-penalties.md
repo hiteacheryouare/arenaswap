@@ -1,5 +1,5 @@
 ---
-sourceHash: 'c0d0b03958a8'
+sourceHash: '5cead3b73344'
 title: Impulsos y penalizaciones de PowerScore
 navLabel: Impulsos y penalizaciones
 description: Cada impulso y penalización que PowerScore 3 aplica sobre las señales de un modo, con la condición que activa cada uno, su máximo y los topes que comparten.
@@ -21,7 +21,7 @@ Cada impulso que paga un modo aparece en `score.boosts` como `{ id, points, meta
 | Palizas | No-hitter y Sorpresa, más la deducción por corte comercial. Sin impulso de postemporada, porque una paliza de playoffs ya tiene decidido su resultado. |
 | Fantasy | Ninguno, y sin deducción por corte |
 
-Los impulsos de favorito, de postemporada y manual que están al [final de la página](#favorite-postseason-and-manual-boosts) aplican en todos los modos, salvo que Palizas se salta el de postemporada.
+Los impulsos de favorito, de rivalidad, de postemporada y manual que están al [final de la página](#favorite-rivalry-postseason-and-manual-boosts) aplican en todos los modos, salvo que Palizas se salta el de postemporada.
 
 ## Los impulsos de momento de Clásico
 
@@ -274,17 +274,18 @@ Se resta después de las señales y antes del modificador de probabilidad de vic
 
 `signalsSubtotal` en el resultado guarda la suma previa a la deducción, para que un desglose pueda mostrar lo que costó el corte. `scoreGame` no detecta cortes por sí mismo. Lo hace quien llama. ArenaSwap lee los cortes entre entradas, los cambios de pitcher y los tiempos fuera de TV de su feed de marcadores y pasa la respuesta.
 
-## Impulsos de favorito, de postemporada y manual
+## Impulsos de favorito, de rivalidad, de postemporada y manual
 
-Estos tres vienen de ti, no del partido, y funcionan en todos los modos. La única excepción es Palizas, que nunca paga el impulso de postemporada. Pásalos en `options`:
+Estos cuatro vienen de ti, no del partido, y funcionan en todos los modos. La única excepción es Palizas, que nunca paga el impulso de postemporada. Pásalos en `options`:
 
 | Opción | Qué hace |
 |---|---|
 | `favoriteTeamCount` y `favoriteBoostPoints` | Puntos por cada equipo favorito en el partido, así que un duelo de dos favoritos paga dos veces. |
+| `rivalry` y `rivalryBoostPoints` | Puntos de un partido de rivalidad, completos dentro de una anotación (8 en futbol americano, 9 en la UFL) o en tiempo extra, y luego en línea recta hasta 0 en el margen de paliza del deporte, `closenessMargins[2]`. Con un favorito en el partido, los dos se suman como el impulso mayor más la mitad del menor. |
 | `postseasonBoostPoints` y `game.postseasonRound` | Puntos por una ronda que define el título (`0`), con una parte para las anteriores: `1` semifinal 75%, `2` cuartos de final 50%, `3` cualquier ronda anterior 25%. |
 | `gameBoost` | Un impulso manual fijo, como el que un espectador define en un partido. |
 
-Aparecen en `score.boosts` como `favoriteBoost`, `postseasonBoost` y `gameBoost`, una vez que los pides. Los impulsos de favorito y de postemporada se suman después de los impulsos propios del modo y de su mezcla, y el total se vuelve a limitar a 100. `gameBoost` se suma al final, y es lo único que puede pasar de 100. Es a propósito: un partido que un espectador fija debe poder superar una puntuación perfecta.
+Aparecen en `score.boosts` como `favoriteBoost`, `rivalryBoost`, `postseasonBoost` y `gameBoost`, una vez que los pides. La fila `rivalryBoost` contiene solo la parte de la rivalidad de un total combinado, y sus `details` mandan `rivalry` (`id`, `name`), `rivalrySide` (`side`, `team`) cuando hay un bando, y `rivalryClose` o `rivalryMargin` (`margin`). Los impulsos de favorito, de rivalidad y de postemporada se suman después de los impulsos propios del modo y de su mezcla, y el total se vuelve a limitar a 100. `gameBoost` se suma al final, y es lo único que puede pasar de 100. Es a propósito: un partido que un espectador fija debe poder superar una puntuación perfecta.
 
 Ninguno paga nada a menos que les des puntos. El paquete no trae un valor predeterminado para ninguno. Cómo convierte ArenaSwap los ajustes guardados de un espectador en estos números está en [sus propios documentos](/arenaswap/docs/extension/settings/#scoring), no en este paquete.
 

@@ -1,5 +1,5 @@
 ---
-sourceHash: '647b1df69d7b'
+sourceHash: '6477640a2bcd'
 title: Riferimento API di PowerScore
 navLabel: Riferimento API
 description: Ogni funzione e costante esportata da powerscore, con firma, parametri, valore restituito e comportamento quando un input manca o non è valido. Include l'API 2.x deprecata.
@@ -27,7 +27,7 @@ Il punto d'ingresso principale. Valuta una partita in una modalità e restituisc
 |---|---|---|
 | `game` | obbligatorio | Lo stato attuale della partita. Servono solo `id`, `league`, `sportType` e i due punteggi. |
 | `context` | `{}` | Storico, probabilità di vittoria, la linea pre-partita, la rosa fantasy e tutto il resto che la partita non porta con sé. Vedi [`ScoringContext`](/arenaswap/docs/powerscore/types/#scoringcontext). |
-| `options` | `{}` | Quale modalità, quali segnali disattivare e i boost preferita, postseason e manuale. Vedi [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions). |
+| `options` | `{}` | Quale modalità, quali segnali disattivare e i boost preferita, rivalità, postseason e manuale. Vedi [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions). |
 
 Non lancia mai un errore per un campo facoltativo mancante: la parte del motore che ne ha bisogno vale 0. Una `league` non riconosciuta viene valutata con i valori predefiniti del suo sport. Un valore non finito in qualsiasi input è trattato come assente, invece di propagarsi come `NaN`.
 
@@ -40,7 +40,7 @@ Il totale si costruisce in un ordine fisso:
 3. Si aggiunge il modificatore della probabilità di vittoria (solo Classica). Il risultato è limitato tra 0 e 100.
 4. Si aggiungono i boost propri della modalità, entro i limiti dei loro gruppi, e il totale è limitato a 100.
 5. Se la modalità si combina con Classica (floor, mix o boost), succede qui.
-6. Si aggiungono i boost preferita e postseason, e il totale è di nuovo limitato a 100. Una modalità con `paysPostseason: false` salta il boost postseason.
+6. Si aggiungono i boost preferita, rivalità e postseason, e il totale è di nuovo limitato a 100. Una modalità con `paysPostseason: false` salta il boost postseason.
 7. `gameBoost` si aggiunge per ultimo. È l'unica cosa a cui è permesso superare 100.
 
 ```ts
@@ -127,6 +127,7 @@ Anche i pezzi di cui sono fatte le modalità integrate sono esportati, così una
 | `closenessSignal`, `lateGameSignal`, `momentumSignal`, `leadChangesSignal`, `comebackSignal` | I cinque di Classica, uno per uno. |
 | `scoringOpportunityBoost`, `goAheadRunBoost`, `twoMinuteDrillBoost`, `noHitterBoost`, `redCardBoost`, `upsetWatchBoost`, `upsetRoutBoost`, `stakesBoost` | Il `BoostDefinition` di ogni boost. Cosa paga ognuno è in [Boost e penalità](/arenaswap/docs/powerscore/boosts-and-penalties/). |
 | `underdogProbability(line, sportType, league)` | La probabilità dell'underdog prima della partita, da una `PregameLine`. `undefined` quando la linea non può dirlo. |
+| `rivalryBoostShare(input)` | La quota del boost rivalità che una partita guadagna con il suo scarto attuale, da 0 a 1. Prende `game`, `sport`, `league` e `margin` di un `SignalInput`. |
 | `postseasonBoostShare(round)` | La quota del boost postseason che vale un turno: 1, 0.75, 0.5, 0.25 o 0 senza turno. |
 | `applyProgressFloor`, `findLeadChanges` | I due helper dietro equilibrio e sorpassi. |
 | `baseMask(baseRunners)`, `runnersOn(mask)` | Le basi come numero a 3 bit, con la prima base al bit più basso (`0b101` è corridori in prima e in terza), e quanti corridori sono. |

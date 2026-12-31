@@ -1,5 +1,5 @@
 ---
-sourceHash: 'c0d0b03958a8'
+sourceHash: '5cead3b73344'
 title: Boost e penalità di PowerScore
 navLabel: Boost e penalità
 description: Ogni boost e penalità che PowerScore 3 applica sopra i segnali di una modalità, con la condizione che attiva ciascuno, il suo massimo e i limiti che condividono.
@@ -21,7 +21,7 @@ Ogni boost che una modalità paga compare in `score.boosts` come `{ id, points, 
 | Senso unico | No-hitter e Sorpresa a senso unico, più la detrazione per la pausa pubblicitaria. Nessun boost postseason, dato che una batosta di playoff ha già deciso il suo risultato. |
 | Fantasy | Nessuno, e nessuna detrazione per le pause |
 
-I boost preferita, postseason e manuale [in fondo alla pagina](#favorite-postseason-and-manual-boosts) valgono in ogni modalità, tranne che Senso unico salta il boost postseason.
+I boost preferita, rivalità, postseason e manuale [in fondo alla pagina](#favorite-rivalry-postseason-and-manual-boosts) valgono in ogni modalità, tranne che Senso unico salta il boost postseason.
 
 ## I boost dei momenti di Classica
 
@@ -274,17 +274,18 @@ Viene tolta dopo i segnali e prima del modificatore di probabilità di vittoria,
 
 `signalsSubtotal` sul risultato contiene la somma prima della detrazione, così un dettaglio può mostrare quanto è costata la pausa. `scoreGame` non rileva le pause da solo. Lo fa chi chiama. ArenaSwap legge le pause tra gli inning, i cambi di lanciatore e i timeout TV dal suo feed del tabellone e passa la risposta.
 
-## Boost preferita, postseason e manuale
+## Boost preferita, rivalità, postseason e manuale
 
-Questi tre vengono da te, non dalla partita, e valgono in ogni modalità. L'unica eccezione è Senso unico, che non paga mai il boost postseason. Passali in `options`:
+Questi quattro vengono da te, non dalla partita, e valgono in ogni modalità. L'unica eccezione è Senso unico, che non paga mai il boost postseason. Passali in `options`:
 
 | Opzione | Cosa fa |
 |---|---|
 | `favoriteTeamCount` e `favoriteBoostPoints` | Punti per ogni squadra preferita nella partita, quindi una sfida tra due preferite paga due volte. |
+| `rivalry` e `rivalryBoostPoints` | Punti per una partita di rivalità, per intero entro uno score (8 nel football americano, 9 nella UFL) o ai supplementari, poi in linea retta fino a 0 allo scarto da goleada dello sport, `closenessMargins[2]`. Con una preferita in campo, i due si sommano come il boost più grande più metà del più piccolo. |
 | `postseasonBoostPoints` e `game.postseasonRound` | Punti per un turno che decide il titolo (`0`), con una quota per i precedenti: `1` semifinale 75%, `2` quarti di finale 50%, `3` qualsiasi turno precedente 25%. |
 | `gameBoost` | Un boost manuale fisso, come quello che uno spettatore imposta su una partita. |
 
-Compaiono in `score.boosts` come `favoriteBoost`, `postseasonBoost` e `gameBoost`, una volta che li hai richiesti. I boost preferita e postseason si aggiungono dopo i boost propri della modalità e la sua combinazione, e il totale viene di nuovo limitato a 100. `gameBoost` si aggiunge per ultimo, ed è l'unica cosa a cui è permesso superare 100. È voluto: una partita fissata da uno spettatore deve poter battere un punteggio perfetto.
+Compaiono in `score.boosts` come `favoriteBoost`, `rivalryBoost`, `postseasonBoost` e `gameBoost`, una volta che li hai richiesti. La riga `rivalryBoost` contiene solo la quota della rivalità in un totale combinato, e i suoi `details` inviano `rivalry` (`id`, `name`), `rivalrySide` (`side`, `team`) quando c'è una parte, e `rivalryClose` o `rivalryMargin` (`margin`). I boost preferita, rivalità e postseason si aggiungono dopo i boost propri della modalità e la sua combinazione, e il totale viene di nuovo limitato a 100. `gameBoost` si aggiunge per ultimo, ed è l'unica cosa a cui è permesso superare 100. È voluto: una partita fissata da uno spettatore deve poter battere un punteggio perfetto.
 
 Nessuno paga niente se non gli dai dei punti. Il pacchetto non ha un valore predefinito per nessuno. Come ArenaSwap trasforma le impostazioni salvate di uno spettatore in questi numeri è spiegato [nella sua documentazione](/arenaswap/docs/extension/settings/#scoring), non in questo pacchetto.
 

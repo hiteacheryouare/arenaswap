@@ -12,7 +12,7 @@ faq:
   - q: Why didn't my team's game switch my tab?
     a: A game that's paused, like halftime, an intermission, or a delay, scores zero until play picks back up, so a star can't win it a switch. It stays at the top of the list.
   - q: Do rivals do anything outside Blowouts?
-    a: No. In Classic and Fantasy, a rival's games are scored like any other game.
+    a: Yes. A rival playing one of your favorites is a rivalry game in every scoring mode, and it gets your Rivalry boost while it's close. Otherwise, Classic and Fantasy score a rival's games like any other.
 ---
 
 import Demo from '../../../components/docs/demo.astro';
@@ -25,7 +25,7 @@ You can star teams while setting up, on **Pick Your Teams**. After that, star or
 
 - The star next to a team's name on a game card.
 - The star next to a team's crest on an upcoming game's detail screen.
-- Settings, under **Favorite Teams**, where you can search every team in your leagues.
+- Settings, under **Favorite Teams**, where you can search every team in your leagues, or open **Cities** to follow a whole city's teams.
 
 <Demo name='live-card' favorite />
 
@@ -41,9 +41,15 @@ To change how big the bump is, adjust **Favorite team boost** under Scoring in S
 
 Some teams you watch to see win. Others, you watch to see lose. In Settings under **Favorite Teams**, open the **Rivals** tab and tap any team you can't stand.
 
-Rivals count in the Blowouts [scoring mode](/arenaswap/docs/extension/scoring-modes/). There, a game where a rival is down by more than two scores goes above every other game. ArenaSwap switches to it the way it switches to any game, once it clears your Sensitivity gap. A game a rival is winning drops further the bigger its lead.
+Rivals count most in the Blowouts [scoring mode](/arenaswap/docs/extension/scoring-modes/). There, a game where a rival is down by more than two scores goes above every other game. ArenaSwap switches to it the way it switches to any game, once it clears your Sensitivity gap. A game a rival is winning drops further the bigger its lead.
 
 A team can be a favorite or a rival, not both. Picking one on the other list moves it over.
+
+## Rivalry Games
+
+Open **Rivalry Games** on the **Rivals** tab to see the matchups ArenaSwap counts as rivalries. Close games in them rank higher. Uncheck any you don't care about, or add your own. One of your favorites against one of your rivals is added for you.
+
+In each rivalry you can pick a side, and that team is treated like a favorite and the other like a rival. If only one of the two is a favorite of yours, it's your side unless you say otherwise. **Rivalry boost** under Scoring sets the most a close rivalry game can add, and 0 turns it off.
 
 ## Related
 

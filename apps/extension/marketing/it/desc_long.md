@@ -26,7 +26,7 @@ Una partita davvero avvincente sale verso l'80-90. Nella modalità Classica pred
 
 Le partite che vanno in pubblicità (pause tra gli inning, cambi di lanciatore, timeout TV) ricevono una penalità e l'intervallo di metà partita vale zero punti, così non vieni mai spostato in una pausa pubblicitaria.
 
-Ogni scheda nel popup mostra una barra PowerScore con codice colore, così vedi il livello di tensione a colpo d'occhio. Apri qualsiasi partita per il dettaglio completo: valori dei segnali dal vivo, PowerScore nel tempo, punteggi nel tempo, probabilità di vittoria e grafici del contributo di ogni componente, più il boxscore e la classifica.
+Ogni scheda nel popup mostra una barra PowerScore con codice colore, così vedi il livello di tensione a colpo d'occhio. Apri qualsiasi partita per il dettaglio completo: valori dei segnali dal vivo, PowerScore nel tempo, punteggi nel tempo, probabilità di vittoria e grafici del contributo di ogni componente, più il boxscore e la classifica. Nei playoff, apri il tabellone di NFL, NBA, NHL, MLB, College Football Playoff o March Madness.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 LEGHE SUPPORTATE (31)
@@ -51,8 +51,12 @@ SINTONIZZATO SU DI TE
 
 - Sensibilità (1–7): quanto deve essere più emozionante un'altra partita prima che ArenaSwap cambi scheda. Più alta, più cambi.
 - Tempo di attesa tra i cambi: tempo minimo tra un cambio e l'altro, così non vieni mai spostato a metà di un'azione.
-- Ritardo di cambio: margine per quando la tua diretta è in ritardo rispetto ai dati in tempo reale.
+- Ritardo della diretta: imposta di quanto è indietro il tuo streaming, e cambi, punteggi e notifiche aspettano quel tempo.
 - Bonus squadra preferita: peso extra per le partite con le squadre che ti stanno a cuore. Supportato un preferito per lega.
+- Città: segui una città e aggiungi le sue squadre in un colpo solo.
+- Partite di rivalità: le partite di rivalità punto a punto salgono in classifica. Parti dall'elenco incluso, aggiungine di tue e scegli da che parte stare.
+- Mentre eri via: quando torni su una partita, vedi cosa è stato segnato mentre eri via. Disattivato di default.
+- Canali TV: quando finisce una partita su un canale TV, la sua scheda segue il canale alla successiva.
 - Boost partita: alza manualmente il PowerScore di una partita per tenerla a schermo più a lungo.
 - Consigli: suggerimenti opzionali nell'app per sfruttare al meglio l'estensione.
 - Notifiche di cambio: notifiche del browser ogni volta che ArenaSwap fa un cambio.
@@ -78,7 +82,7 @@ Quando due o più delle tue partite sono emozionanti nello stesso momento, Arena
 - Mostra: le partite emozionanti, oppure tutte le partite a cui hai assegnato una scheda.
 - Massimo di riquadri: quante partite si dividono lo schermo, da 2 a 8 (4 di default).
 
-Multiview resta disattivato finché non lo attivi nelle impostazioni, e il browser chiede prima il permesso. Disponibile su Chrome e Edge.
+Multiview resta disattivato finché non lo attivi nelle impostazioni, e il browser chiede prima il permesso. Funziona su Chrome, Edge e Firefox 128 o successivo. Su Firefox le partite della TV a pagamento si aprono in finestre affiancate invece di condividere una scheda, quindi per quelle Chrome o Edge sono la scelta migliore.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━

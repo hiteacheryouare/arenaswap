@@ -26,7 +26,7 @@ Un match vraiment captivant grimpe dans les 80 et 90. Dans le mode Classique par
 
 Les matchs qui passent à la pub (pauses entre manches, changements de lanceur, temps morts TV) reçoivent une pénalité, et les mi-temps ne rapportent rien, pour que tu ne sois jamais basculé en pleine pub.
 
-Chaque carte du popup affiche une barre de PowerScore avec un code couleur pour que tu voies le niveau d'intensité en un coup d'œil. Ouvre n'importe quel match pour voir le détail complet : valeurs des signaux en direct, PowerScore dans le temps, scores dans le temps, probabilité de victoire et graphiques de contribution de chaque composant, plus le boxscore et le classement.
+Chaque carte du popup affiche une barre de PowerScore avec un code couleur pour que tu voies le niveau d'intensité en un coup d'œil. Ouvre n'importe quel match pour voir le détail complet : valeurs des signaux en direct, PowerScore dans le temps, scores dans le temps, probabilité de victoire et graphiques de contribution de chaque composant, plus le boxscore et le classement. Pendant les playoffs, ouvre le tableau de la NFL, de la NBA, de la NHL, de la MLB, du College Football Playoff ou de March Madness.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 LIGUES PRISES EN CHARGE (31)
@@ -51,8 +51,12 @@ RÉGLÉ SUR TOI
 
 - Sensibilité (1–7) : à quel point un autre match doit être plus captivant avant qu'ArenaSwap ne bascule. Plus c'est haut, plus il bascule.
 - Délai entre les changements : temps minimum entre deux changements, pour que tu ne sois jamais basculé en pleine possession.
-- Délai de changement : marge pour quand ton flux prend du retard sur les données en direct.
+- Décalage du flux : indique de combien ton flux est en retard, et les changements, les scores et les notifications attendent ce temps-là.
 - Bonus d'équipe favorite : un poids supplémentaire pour les matchs impliquant les équipes qui te tiennent à cœur. Un favori par ligue est pris en charge.
+- Villes : suis une ville et ajoute ses équipes d'un coup.
+- Matchs de rivalité : les matchs de rivalité serrés montent dans le classement. Pars de la liste intégrée, ajoutes-en et choisis un camp.
+- Pendant ton absence : quand tu reviens sur un match, vois ce qui a été marqué pendant ton absence. Désactivé par défaut.
+- Chaînes télé : quand un match sur une chaîne télé se termine, son onglet suit la chaîne jusqu'au suivant.
 - Coup de boost : augmente manuellement le PowerScore d'un match pour le garder à l'écran plus longtemps.
 - Conseils : des astuces optionnelles dans l'appli pour tirer le meilleur de l'extension.
 - Notifications de changement : une notification du navigateur à chaque changement d'ArenaSwap.
@@ -78,7 +82,7 @@ Quand deux matchs ou plus sont palpitants en même temps, ArenaSwap peut les aff
 - Afficher : les matchs palpitants, ou tous les matchs auxquels tu as associé un onglet.
 - Max de cases : combien de matchs se partagent l'écran, de 2 à 8 (4 par défaut).
 
-Multiview est désactivé tant que tu ne l'actives pas dans les réglages, et ton navigateur demande d'abord ton autorisation. Disponible sur Chrome et Edge.
+Multiview est désactivé tant que tu ne l'actives pas dans les réglages, et ton navigateur demande d'abord ton autorisation. Il fonctionne sur Chrome, Edge et Firefox 128 ou plus récent. Sur Firefox, les matchs de la télé payante s'ouvrent dans des fenêtres en mosaïque au lieu de partager un onglet, donc Chrome ou Edge est le meilleur choix pour ceux-là.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━

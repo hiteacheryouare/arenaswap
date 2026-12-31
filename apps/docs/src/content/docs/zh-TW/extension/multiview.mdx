@@ -1,5 +1,5 @@
 ---
-sourceHash: 'f596ffdd3d9b'
+sourceHash: '9d9db10dafd3'
 title: 如何使用 Multiview
 description: 在同一個瀏覽器分頁並排觀看最精彩的比賽，聲音來自最好看的那一場。開啟它，並選擇何時啟動。
 section: extension
@@ -9,7 +9,7 @@ faq:
   - q: 怎麼在瀏覽器的同一個畫面看多場比賽？
     a: 在 ArenaSwap 設定中開啟 Multiview，然後為你正在串流的每場比賽指派分頁。當其中兩場以上同時變精彩，ArenaSwap 會開啟分割畫面，每場精彩的比賽各占一格。
   - q: Multiview 能在 Firefox 上使用嗎？
-    a: 不行。Multiview 只在 Chrome 和 Edge 版的 ArenaSwap 提供。Firefox 版有其他所有功能。
+    a: 可以，需要 Firefox 128 以上版本。付費電視的比賽會以並排視窗開啟，而不是合在一個分頁裡，所以如果你主要看這類比賽，Chrome 或 Edge 是比較好的選擇。
   - q: 為什麼 Multiview 沒有開啟？
     a: 檢查 啟用自動切換 是否開著、是否已為至少兩場進行中的比賽指派分頁，以及其中至少兩場是否達到你設定的「精彩度達到」分數。ArenaSwap 也會先等完你的切換冷卻和直播延遲。
 ---
@@ -19,18 +19,22 @@ import DocPhoto from '../../../../components/docs/docPhoto.astro';
 
 Multiview 把你的精彩比賽放在同一個畫面，你不用再在它們之間做選擇。最精彩的比賽拿到最大的格子，也拿到聲音。
 
-它支援 Chrome 和 Edge，Firefox 沒有。
+它支援 Chrome、Edge 和 Firefox，不過 [Firefox 處理付費電視的方式不同](#multiview-in-firefox)。
 
 ## 開啟
 
 1. 打開設定，選擇 **Multiview**。
 2. 開啟 **啟用 Multiview**。
-3. 一份簡短的導覽會說明接下來會發生什麼。點 **下一步**，再點 **繼續**。
-4. 瀏覽器會問 ArenaSwap 能否「讀取及變更您在所有網站上的資料」。請允許。這樣你的串流才能一起顯示在同一個分頁裡。
+3. 一份簡短的導覽會說明接下來會發生什麼。一直點 **下一步** 直到出現 **繼續**，再點它。
+4. 瀏覽器會要求存取你的網站。Chrome 和 Edge 會說 ArenaSwap 可以「讀取及變更您在所有網站上的資料」，Firefox 會說它可以「存取您所有網站中的資料」。請允許。這樣你的串流才能一起顯示。
 
 如果你點 **暫不**，或在瀏覽器上選擇拒絕，Multiview 會維持關閉。其他功能都照常運作。
 
 <Demo name='multiview' />
+
+## Firefox 中的 Multiview
+
+需要 Firefox 128 以上版本。當每場比賽的影片都能顯示在分割畫面分頁時，Firefox 和其他瀏覽器一樣。付費電視做不到，所以只要有一場比賽在付費電視上，每場比賽都會在各自的視窗開啟、並排排列，聲音仍然只來自最精彩的那一場。如果某場比賽過了約 30 秒還沒有畫面，也是如此。Multiview 結束後，分頁會回到原本的位置。Chrome 和 Edge 會把付費電視留在分割畫面分頁裡，所以看付費電視用它們比較好。
 
 ## 為每場比賽指派一個分頁
 

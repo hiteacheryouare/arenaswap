@@ -1,5 +1,5 @@
 ---
-sourceHash: 'c0d0b03958a8'
+sourceHash: '5cead3b73344'
 title: PowerScore-Boosts und -Strafen
 navLabel: Boosts und Strafen
 description: Jeder Boost und jede Strafe, die PowerScore 3 auf die Signale eines Modus legt, mit der Bedingung, die sie auslöst, ihrem Maximum und den Obergrenzen, die sie sich teilen.
@@ -21,7 +21,7 @@ Jeder Boost, den ein Modus auszahlt, erscheint in `score.boosts` als `{ id, poin
 | Kantersiege | No-Hitter und Upset-Klatsche, dazu der Abzug für die Werbepause. Kein Postseason-Boost, denn ein Playoff-Kantersieg hat sein Ergebnis schon entschieden. |
 | Fantasy | Keine, und kein Pausenabzug |
 
-Die Boosts für Favoriten, Postseason und von Hand [unten auf der Seite](#favorite-postseason-and-manual-boosts) gelten in jedem Modus, nur dass Kantersiege den Postseason-Boost überspringt.
+Die Boosts für Favoriten, Rivalität, Postseason und von Hand [unten auf der Seite](#favorite-rivalry-postseason-and-manual-boosts) gelten in jedem Modus, nur dass Kantersiege den Postseason-Boost überspringt.
 
 ## Die Momentboosts von Klassisch
 
@@ -274,17 +274,18 @@ Er wird nach den Signalen und vor dem Modifikator für die Siegwahrscheinlichkei
 
 `signalsSubtotal` im Ergebnis enthält die Summe vor dem Abzug, sodass eine Aufschlüsselung zeigen kann, was die Pause gekostet hat. `scoreGame` erkennt Pausen nicht selbst. Das macht der Aufrufer. ArenaSwap liest Inning-Pausen, Pitcherwechsel und TV-Auszeiten aus seinem Anzeigetafel-Feed und gibt die Antwort weiter.
 
-## Favoriten-, Postseason- und manuelle Boosts
+## Boosts für Favoriten, Rivalität, Postseason und von Hand
 
-Diese drei kommen von dir, nicht vom Spiel, und sie funktionieren in jedem Modus. Die einzige Ausnahme ist Kantersiege, das den Postseason-Boost nie zahlt. Übergib sie in `options`:
+Diese vier kommen von dir, nicht vom Spiel, und sie funktionieren in jedem Modus. Die einzige Ausnahme ist Kantersiege, das den Postseason-Boost nie zahlt. Übergib sie in `options`:
 
 | Option | Was sie tut |
 |---|---|
 | `favoriteTeamCount` und `favoriteBoostPoints` | Punkte für jedes Lieblingsteam im Spiel, ein Matchup zweier Favoriten zahlt also doppelt. |
+| `rivalry` und `rivalryBoostPoints` | Punkte für ein Rivalitätsspiel, voll innerhalb eines Scores (8 im American Football, 9 in der UFL) oder in der Verlängerung, danach linear bis 0 beim Kantersieg-Abstand der Sportart, `closenessMargins[2]`. Ist ein Favorit im Spiel, ergeben beide zusammen den größeren Boost plus die Hälfte des kleineren. |
 | `postseasonBoostPoints` und `game.postseasonRound` | Punkte für eine titelentscheidende Runde (`0`), mit einem Anteil für frühere: `1` Halbfinale 75 %, `2` Viertelfinale 50 %, `3` alles Frühere 25 %. |
 | `gameBoost` | Ein pauschaler manueller Boost, etwa einer, den ein Zuschauer bei einem Spiel setzt. |
 
-Sie erscheinen in `score.boosts` als `favoriteBoost`, `postseasonBoost` und `gameBoost`, sobald du sie angefordert hast. Der Favoriten- und der Postseason-Boost werden nach den eigenen Boosts des Modus und seiner Mischung addiert, und die Summe wird wieder bei 100 gekappt. `gameBoost` kommt zuletzt, und er ist das Einzige, was über 100 hinaus darf. Das ist Absicht: Ein Spiel, das ein Zuschauer anpinnt, soll einen perfekten Wert schlagen können.
+Sie erscheinen in `score.boosts` als `favoriteBoost`, `rivalryBoost`, `postseasonBoost` und `gameBoost`, sobald du sie angefordert hast. Die Zeile `rivalryBoost` enthält nur den Anteil der Rivalität an einer kombinierten Summe, und ihre `details` liefern `rivalry` (`id`, `name`), `rivalrySide` (`side`, `team`), wenn es eine Seite gibt, und `rivalryClose` oder `rivalryMargin` (`margin`). Die Boosts für Favoriten, Rivalität und Postseason werden nach den eigenen Boosts des Modus und seiner Mischung addiert, und die Summe wird wieder bei 100 gekappt. `gameBoost` kommt zuletzt, und er ist das Einzige, was über 100 hinaus darf. Das ist Absicht: Ein Spiel, das ein Zuschauer anpinnt, soll einen perfekten Wert schlagen können.
 
 Keiner von ihnen zahlt etwas, solange du ihnen keine Punkte gibst. Das Paket hat für keinen einen Standardwert. Wie ArenaSwap die gespeicherten Einstellungen eines Zuschauers in diese Zahlen umsetzt, steht in [seinen eigenen Docs](/arenaswap/docs/extension/settings/#scoring), nicht in diesem Paket.
 

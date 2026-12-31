@@ -1,5 +1,5 @@
 ---
-sourceHash: 'f596ffdd3d9b'
+sourceHash: '9d9db10dafd3'
 title: Come usare Multiview
 description: Guarda le partite più emozionanti affiancate in una sola scheda del browser, con l'audio della migliore. Attivalo e scegli quando si apre.
 section: extension
@@ -9,7 +9,7 @@ faq:
   - q: Come guardo più partite su uno schermo nel browser?
     a: Attiva Multiview nelle impostazioni di ArenaSwap, poi assegna una scheda a ogni partita che stai guardando in streaming. Quando due o più di quelle partite si fanno emozionanti insieme, ArenaSwap apre uno schermo diviso con ogni partita emozionante nel suo riquadro.
   - q: Multiview funziona su Firefox?
-    a: No. Multiview c'è nelle versioni di ArenaSwap per Chrome ed Edge. La versione per Firefox ha tutto il resto.
+    a: Sì, da Firefox 128 in poi. Le partite sulla TV a pagamento si aprono in finestre affiancate invece di condividere una scheda, quindi Chrome o Edge sono la scelta migliore se è quello che guardi di più.
   - q: Perché Multiview non si è aperto?
     a: Controlla che Attiva il cambio automatico sia attivo, di aver assegnato le schede ad almeno due partite in diretta e che almeno due di loro abbiano raggiunto il tuo punteggio Emozionante da. ArenaSwap aspetta anche prima il tuo Tempo di attesa tra i cambi e il Ritardo della diretta.
 ---
@@ -19,18 +19,22 @@ import DocPhoto from '../../../../components/docs/docPhoto.astro';
 
 Multiview mette le tue partite emozionanti su un solo schermo, così non devi più scegliere tra loro. La partita più emozionante ha il riquadro più grande e l'audio.
 
-C'è su Chrome ed Edge. Firefox non ce l'ha.
+Funziona su Chrome, Edge e Firefox, anche se [Firefox gestisce diversamente la TV a pagamento](#multiview-in-firefox).
 
 ## Attivalo
 
 1. Apri le Impostazioni e scegli **Multiview**.
 2. Attiva **Attiva Multiview**.
-3. Una breve guida spiega cosa aspettarti. Clicca **Avanti**, poi **Continua**.
-4. Il browser chiede se ArenaSwap può «Leggere e modificare tutti i tuoi dati su tutti i siti web». Consenti. È così che i tuoi streaming compaiono insieme in una scheda.
+3. Una breve guida spiega cosa aspettarti. Clicca **Avanti** finché non arrivi a **Continua**, e cliccalo.
+4. Il browser chiede l'accesso ai tuoi siti web. Chrome ed Edge dicono che ArenaSwap può «Leggere e modificare tutti i tuoi dati su tutti i siti web», e Firefox che può «Accedere ai dati dei siti web». Consenti. È così che i tuoi streaming compaiono insieme.
 
 Se clicchi **Non ora** o dici di no al browser, Multiview resta spento. Tutto il resto funziona allo stesso modo.
 
 <Demo name='multiview' />
+
+## Multiview su Firefox
+
+Ti serve Firefox 128 o successivo. Quando il video di ogni partita può essere mostrato nella scheda a schermo diviso, Firefox funziona come gli altri. La TV a pagamento no, quindi se una partita è sulla TV a pagamento, ogni partita si apre in una finestra propria, affiancate una all'altra, e continui a sentire solo la più emozionante. Succede lo stesso se una partita non ha immagine dopo circa 30 secondi. Le schede tornano dov'erano quando Multiview finisce. Chrome ed Edge tengono la TV a pagamento nella scheda a schermo diviso, quindi per quella sono la scelta migliore.
 
 ## Dai una scheda a ogni partita
 

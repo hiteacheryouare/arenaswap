@@ -1,5 +1,5 @@
 ---
-sourceHash: 'f596ffdd3d9b'
+sourceHash: '9d9db10dafd3'
 title: Como usar o Multiview
 description: Assista aos seus jogos mais emocionantes lado a lado em uma só aba do navegador, com o som do melhor deles. Ative e escolha quando ele abre.
 section: extension
@@ -9,7 +9,7 @@ faq:
   - q: Como assisto a vários jogos em uma tela só no navegador?
     a: Ative o Multiview nas configurações do ArenaSwap e atribua uma aba a cada jogo que você estiver transmitindo. Quando dois ou mais desses jogos ficam emocionantes ao mesmo tempo, o ArenaSwap abre uma tela dividida com cada jogo emocionante no seu quadro.
   - q: O Multiview funciona no Firefox?
-    a: Não. O Multiview está nas versões do ArenaSwap para Chrome e Edge. A versão para Firefox tem todo o resto.
+    a: Sim, no Firefox 128 ou mais recente. Jogos da TV paga abrem em janelas lado a lado em vez de dividir uma aba, então o Chrome ou o Edge são a melhor pedida se é isso que você mais assiste.
   - q: Por que o Multiview não abriu?
     a: Confira se Ativar troca automática está ligado, se você atribuiu abas a pelo menos dois jogos ao vivo e se pelo menos dois deles chegaram ao seu valor de Emocionante a partir de. O ArenaSwap também espera passar o seu Cooldown entre trocas e o Atraso do stream antes.
 ---
@@ -19,18 +19,22 @@ import DocPhoto from '../../../../components/docs/docPhoto.astro';
 
 O Multiview coloca seus jogos emocionantes em uma tela só, para você parar de escolher entre eles. O jogo mais emocionante ganha o maior quadro e o som.
 
-Ele está no Chrome e no Edge. O Firefox não tem.
+Funciona no Chrome, no Edge e no Firefox, mas [o Firefox lida com a TV paga de outro jeito](#multiview-in-firefox).
 
 ## Ative
 
 1. Abra as Configurações e escolha **Multiview**.
 2. Ative **Ativar Multiview**.
-3. Um guia rápido explica o que esperar. Clique em **Próximo** e depois em **Continuar**.
-4. Seu navegador pergunta se o ArenaSwap pode "Ler e mudar seus dados em qualquer site". Permita. É assim que suas transmissões aparecem juntas em uma aba.
+3. Um guia rápido explica o que esperar. Clique em **Próximo** até chegar em **Continuar**, e clique nele.
+4. Seu navegador pede acesso aos seus sites. O Chrome e o Edge dizem que o ArenaSwap pode "Ler e mudar seus dados em qualquer site", e o Firefox diz que ele pode "Acessar seus dados em todos os sites visitados". Permita. É assim que suas transmissões aparecem juntas.
 
 Se você clicar em **Agora não** ou disser não ao navegador, o Multiview fica desativado. O resto funciona do mesmo jeito.
 
 <Demo name='multiview' />
+
+## Multiview no Firefox
+
+Você precisa do Firefox 128 ou mais recente. Quando o vídeo de todos os jogos pode aparecer na aba de tela dividida, o Firefox funciona como os outros. A TV paga não pode, então se algum jogo estiver na TV paga, cada jogo abre em uma janela própria, lado a lado, e você continua ouvindo só o mais emocionante. O mesmo acontece se um jogo ficar sem imagem depois de uns 30 segundos. Suas abas voltam para onde estavam quando o Multiview termina. O Chrome e o Edge mantêm a TV paga na aba de tela dividida, então são a melhor pedida para ela.
 
 ## Dê uma aba a cada jogo
 

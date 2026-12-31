@@ -1,5 +1,5 @@
 ---
-sourceHash: 'd57399994418'
+sourceHash: 'c1b4e5e3741a'
 title: PowerScore 的 TypeScript 类型
 description: Game、ScoringContext、ScoreOptions、PowerScore 以及模式和配置类型上的每个字段，哪些是可选的，以及可选字段缺失时会发生什么。
 section: powerscore
@@ -214,9 +214,23 @@ interface FantasyPlayerState {
 | `favoriteTeamCount?` | `number` | 比赛里有多少支收藏球队。 |
 | `favoriteBoostPoints?` | `number` | 每支收藏球队给的分。 |
 | `postseasonBoostPoints?` | `number` | 决定冠军的比赛给的分。更早的轮次拿到一个份额。 |
+| `rivalry?` | [`RivalryMatchup`](#rivalrymatchup) | 将比赛标记为宿命对决。 |
+| `rivalryBoostPoints?` | `number` | 宿命对决比赛给的分。分差在一个比分以内或进入加时时全额给出，分差越大给得越少。不提供则没有宿命对决这一行。 |
 | `gameBoost?` | `number` | 一个手动加成。唯一允许把总分推过 100 的东西。 |
 | `sport?` | `Partial<SportTypeConfig>` | 用于内置表不匹配的运动，或用来调校它们。 |
 | `league?` | `Partial<LeagueConfig>` | 用于内置表不认识的联赛。设置 `regularPeriods` 和 `periodDurationSecs`。 |
+
+### RivalryMatchup
+
+```ts
+interface RivalryMatchup {
+	id: string;
+	name?: string;
+	side?: 'home' | 'away';
+}
+```
+
+`id` 和 `name` 会在 `rivalry` 原因片段中返回，`name` 也可能出现在 `reason` 中。`side` 是观众支持的球队。`scoreGame` 不会替您把它算作收藏球队，如果需要，请把它计入 `favoriteTeamCount`。
 
 ## PowerScore
 
@@ -258,7 +272,7 @@ interface PowerScore {
 | `baseTotal` | 信号减去广告时段扣分再加上修正，0 到 100，在任何加成之前。 |
 | `classicTotal?` | 当模式与经典混合时，经典自己的总分。 |
 | `blend?` | 混合模式是怎么得出它的总分的。见 [`BlendResult`](#blendresult)。 |
-| `boosts` | 该模式给出的每一项加成，没有给分时为 0。加上您要了之后的 `favoriteBoost`、`postseasonBoost` 和 `gameBoost`。 |
+| `boosts` | 该模式给出的每一项加成，没有给分时为 0。加上您要了之后的 `favoriteBoost`、`rivalryBoost`、`postseasonBoost` 和 `gameBoost`。 |
 | `reasons` | 最多三句平实的事实，作为可以直接翻译的片段：此刻在发生什么，刚刚发生了什么，比分和时间，以及什么悬而未决。每个键见 [README 的原因表](https://github.com/hiteacheryouare/arenaswap/blob/mega/packages/powerscore/README.md#reasons)。 |
 | `reason` | 同样的内容，用英文，写成句子。是显示文本，不是 API：不同版本之间，措辞可能变化。不要拿它来匹配。 |
 

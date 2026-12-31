@@ -1,5 +1,5 @@
 ---
-sourceHash: 'd57399994418'
+sourceHash: 'c1b4e5e3741a'
 title: Tipos TypeScript do PowerScore
 description: Todo campo de Game, ScoringContext, ScoreOptions, PowerScore e dos tipos de modo e de configuração, quais são opcionais e o que acontece quando um opcional falta.
 section: powerscore
@@ -214,9 +214,23 @@ Como pontuar. Todo campo é opcional, e o `scoreGame` recebe o objeto como terce
 | `favoriteTeamCount?` | `number` | Quantos times favoritos estão no jogo. |
 | `favoriteBoostPoints?` | `number` | Pontos por time favorito. |
 | `postseasonBoostPoints?` | `number` | Pontos para um jogo que decide o título. As fases anteriores recebem uma parte. |
+| `rivalry?` | [`RivalryMatchup`](#rivalrymatchup) | Marca o jogo como uma rivalidade. |
+| `rivalryBoostPoints?` | `number` | Pontos para um jogo de rivalidade, pagos por inteiro dentro de um score ou na prorrogação, e menos conforme a diferença cresce. Sem ele, não há linha de rivalidade. |
 | `gameBoost?` | `number` | Um impulso manual. A única coisa que pode empurrar o total além de 100. |
 | `sport?` | `Partial<SportTypeConfig>` | Para esportes que as tabelas embutidas não cobrem, ou para ajustá-las. |
 | `league?` | `Partial<LeagueConfig>` | Para ligas que a tabela embutida não conhece. Defina `regularPeriods` e `periodDurationSecs`. |
+
+### RivalryMatchup
+
+```ts
+interface RivalryMatchup {
+	id: string;
+	name?: string;
+	side?: 'home' | 'away';
+}
+```
+
+`id` e `name` voltam no fragmento de motivo `rivalry`, e um `name` também pode aparecer em `reason`. `side` é o time para quem o espectador torce. O `scoreGame` não o conta como favorito por você, então inclua-o em `favoriteTeamCount` se quiser isso.
 
 ## PowerScore
 
@@ -258,7 +272,7 @@ interface PowerScore {
 | `baseTotal` | Os sinais menos o desconto por intervalo mais o modificador, de 0 a 100, antes de qualquer impulso. |
 | `classicTotal?` | O total do próprio Clássico, quando o modo se mistura com ele. |
 | `blend?` | Como um modo misturado chegou ao total. Veja [`BlendResult`](#blendresult). |
-| `boosts` | Todo impulso que o modo paga, em 0 quando não está pagando. Mais `favoriteBoost`, `postseasonBoost` e `gameBoost` depois que você os pede. |
+| `boosts` | Todo impulso que o modo paga, em 0 quando não está pagando. Mais `favoriteBoost`, `rivalryBoost`, `postseasonBoost` e `gameBoost` depois que você os pede. |
 | `reasons` | Até três frases de fatos simples, como trechos prontos para traduzir: o que está acontecendo agora, o que acabou de acontecer, o placar e a hora, e o que está em jogo. Veja a [tabela de motivos do README](https://github.com/hiteacheryouare/arenaswap/blob/mega/packages/powerscore/README.md#reasons) para todas as chaves. |
 | `reason` | O mesmo em inglês, como frases. Texto de exibição, não uma API: o texto pode mudar entre versões. Não compare com ele. |
 

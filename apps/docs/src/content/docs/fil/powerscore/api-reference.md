@@ -1,5 +1,5 @@
 ---
-sourceHash: '647b1df69d7b'
+sourceHash: '6477640a2bcd'
 title: API reference ng PowerScore
 navLabel: API reference
 description: Bawat function at constant na ine-export ng powerscore, kasama ang signature, mga parameter, ibinabalik na value, at kung ano ang nangyayari kapag nawawala o hindi valid ang isang input. Kasama ang deprecated na 2.x API.
@@ -27,7 +27,7 @@ Ang pangunahing entry point. Ini-score ang laro sa isang mode at nagbabalik ng [
 |---|---|---|
 | `game` | kailangan | Ang kasalukuyang game state. `id`, `league`, `sportType` at ang dalawang score lang ang kailangan. |
 | `context` | `{}` | History, win probability, ang pregame line, ang fantasy roster, at lahat ng iba pang hindi dala ng laro. Tingnan ang [`ScoringContext`](/arenaswap/docs/powerscore/types/#scoringcontext). |
-| `options` | `{}` | Aling mode, aling signal ang io-off, at ang mga favorite, postseason at manual na boost. Tingnan ang [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions). |
+| `options` | `{}` | Aling mode, aling signal ang io-off, at ang mga favorite, rivalry, postseason at manual na boost. Tingnan ang [`ScoreOptions`](/arenaswap/docs/powerscore/types/#scoreoptions). |
 
 Hindi nagta-throw kapag may nawawalang optional na field: 0 ang score ng bahagi ng engine na nangangailangan nito. Ang `league` na hindi kilala ay iso-score gamit ang default ng sport nito. Ang non-finite na value saanman sa mga input ay itinuturing na wala, sa halip na ipasa bilang `NaN`.
 
@@ -40,7 +40,7 @@ Binubuo ang total sa nakatakdang pagkakasunod-sunod:
 3. Idinadagdag ang win probability modifier (Classic lang). Iki-clamp ang resulta sa 0 hanggang 100.
 4. Idinadagdag ang sariling mga boost ng mode, sa loob ng mga cap ng bucket, at naka-cap sa 100 ang total.
 5. Kung hinahalo ang mode sa Classic (floor, mix o boost), dito iyon nangyayari.
-6. Idinadagdag ang favorite at postseason boost, at naka-cap ulit sa 100 ang total. Nilalaktawan ng mode na may `paysPostseason: false` ang postseason boost.
+6. Idinadagdag ang favorite, rivalry at postseason boost, at naka-cap ulit sa 100 ang total. Nilalaktawan ng mode na may `paysPostseason: false` ang postseason boost.
 7. Huling idinadagdag ang `gameBoost`. Ito lang ang pinapayagang lumampas sa 100.
 
 ```ts
@@ -127,6 +127,7 @@ Ine-export din ang mga piyesang bumubuo sa mga built-in na mode, para magamit ul
 | `closenessSignal`, `lateGameSignal`, `momentumSignal`, `leadChangesSignal`, `comebackSignal` | Ang limang signal ng Classic, isa-isa. |
 | `scoringOpportunityBoost`, `goAheadRunBoost`, `twoMinuteDrillBoost`, `noHitterBoost`, `redCardBoost`, `upsetWatchBoost`, `upsetRoutBoost`, `stakesBoost` | Ang `BoostDefinition` ng bawat boost. Nasa [Mga boost at penalty](/arenaswap/docs/powerscore/boosts-and-penalties/) kung magkano ang binabayaran ng bawat isa. |
 | `underdogProbability(line, sportType, league)` | Ang tsansa ng underdog bago ang laro, mula sa isang `PregameLine`. `undefined` kapag hindi masabi ng line. |
+| `rivalryBoostShare(input)` | Ang bahagi ng rivalry boost na kinikita ng laro sa kasalukuyang lamang nito, mula 0 hanggang 1. Tinatanggap ang `game`, `sport`, `league` at `margin` ng `SignalInput`. |
 | `postseasonBoostShare(round)` | Ang bahagi ng postseason boost na kinikita ng isang round: 1, 0.75, 0.5, 0.25, o 0 kapag walang round. |
 | `applyProgressFloor`, `findLeadChanges` | Ang dalawang helper sa likod ng closeness at lead changes. |
 | `baseMask(baseRunners)`, `runnersOn(mask)` | Ang mga base bilang 3-bit na number, pinakamababa ang first base (`0b101` ay mga runner sa first at third), at kung ilang runner iyon. |

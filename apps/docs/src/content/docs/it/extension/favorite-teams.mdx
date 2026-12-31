@@ -1,5 +1,5 @@
 ---
-sourceHash: '4e37bdc9bf89'
+sourceHash: '5536dec7ac50'
 title: Come impostare le squadre preferite in ArenaSwap
 description: Metti la stella alle tue squadre e le loro partite ricevono una spinta verso il tuo schermo e un posto in cima alla lista. Tutte le altre restano dove sono.
 section: extension
@@ -13,7 +13,7 @@ faq:
   - q: Perché la partita della mia squadra non mi ha cambiato scheda?
     a: Una partita in pausa, come l'intervallo, una pausa tra i tempi o un'interruzione, vale zero finché il gioco non riparte, quindi la stella non può farle vincere un cambio. Resta comunque in cima alla lista.
   - q: I rivali fanno qualcosa fuori da Senso unico?
-    a: No. In Classica e Fantasy, le partite di un rivale vengono valutate come tutte le altre.
+    a: Sì. Un rivale che gioca contro una delle tue preferite è una partita di rivalità in ogni modalità di punteggio, e riceve il tuo Boost rivalità finché è punto a punto. Altrimenti, Classica e Fantasy valutano le partite di un rivale come tutte le altre.
 ---
 
 import Demo from '../../../../components/docs/demo.astro';
@@ -26,7 +26,7 @@ Puoi mettere le stelle durante la configurazione, in **Scegli le tue squadre**. 
 
 - La stella accanto al nome di una squadra nella scheda di una partita.
 - La stella accanto allo stemma di una squadra nella schermata di dettaglio di una partita in arrivo.
-- Le Impostazioni, sotto **Squadre preferite**, dove puoi cercare tra tutte le squadre delle tue leghe.
+- Le Impostazioni, sotto **Squadre preferite**, dove puoi cercare tra tutte le squadre delle tue leghe, oppure aprire **Città** per seguire tutte le squadre di una città.
 
 <Demo name='live-card' favorite />
 
@@ -42,9 +42,15 @@ Per cambiare l'entità della spinta, regola **Boost squadra preferita** sotto Pu
 
 Ci sono squadre che guardi per vederle vincere. Altre, per vederle perdere. Nelle Impostazioni, sotto **Squadre preferite**, apri la scheda **Rivali** e tocca ogni squadra che non sopporti.
 
-I rivali contano nella [modalità di punteggio](/arenaswap/docs/extension/scoring-modes/) Senso unico. Lì, una partita in cui un rivale è sotto di più di due score passa davanti a tutte le altre. ArenaSwap ci passa come per qualsiasi partita, appena supera il tuo scarto di **Sensibilità di cambio**. Una partita che un rivale sta vincendo scende tanto più in basso quanto più è largo il suo vantaggio.
+I rivali contano soprattutto nella [modalità di punteggio](/arenaswap/docs/extension/scoring-modes/) Senso unico. Lì, una partita in cui un rivale è sotto di più di due score passa davanti a tutte le altre. ArenaSwap ci passa come per qualsiasi partita, appena supera il tuo scarto di **Sensibilità di cambio**. Una partita che un rivale sta vincendo scende tanto più in basso quanto più è largo il suo vantaggio.
 
 Una squadra può essere preferita o rivale, non entrambe. Sceglierla nell'altra lista la sposta lì.
+
+## Partite di rivalità
+
+Apri **Partite di rivalità** nella scheda **Rivali** per vedere gli incroci che ArenaSwap considera rivalità. Le partite punto a punto tra loro salgono in classifica. Deseleziona quelle che non ti interessano o aggiungine di tue. Una delle tue preferite contro uno dei tuoi rivali viene aggiunta per te.
+
+In ogni rivalità puoi scegliere da che parte stare: quella squadra viene trattata come una preferita e l'altra come una rivale. Se solo una delle due è tra le tue preferite, è la tua parte a meno che tu non dica diversamente. **Boost rivalità**, sotto Punteggio, stabilisce il massimo che una partita di rivalità punto a punto può aggiungere, e 0 lo disattiva.
 
 ## Argomenti correlati
 

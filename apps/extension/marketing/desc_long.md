@@ -26,7 +26,7 @@ A genuinely exciting game climbs into the 80s and 90s. In the default Classic mo
 
 Games that cut to commercial (inning breaks, pitching changes, TV timeouts) take a penalty, and halftimes score nothing, so you're never switched into an ad.
 
-Every card in the popup shows a color-coded PowerScore bar so you can see the excitement level at a glance. Open any game for the full breakdown: live signal values, PowerScore over time, team scores over time, win probability, and component contribution charts, plus the box score and standings.
+Every card in the popup shows a color-coded PowerScore bar so you can see the excitement level at a glance. Open any game for the full breakdown: live signal values, PowerScore over time, team scores over time, win probability, and component contribution charts, plus the box score and standings. In the playoffs, open the bracket for the NFL, NBA, NHL, MLB, College Football Playoff or March Madness.
 
 ━━━━━━━━━━━━━━━━━━━━━━
 SUPPORTED LEAGUES (31)
@@ -52,8 +52,12 @@ TUNED IN TO YOU
 
 - Sensitivity (1–7): how much more exciting another game has to be before ArenaSwap switches. Higher means more switches.
 - Switch Cooldown: minimum time between switches, so you're never tab-flipped mid-possession.
-- Switch Delay: buffer for when your stream lags behind live data.
+- Stream delay: set how far behind your stream runs, and switches, scores and notifications wait that long.
 - Favorite Team Bonus: extra weight for games involving teams you care about. Per-league favorites supported.
+- Cities: follow a city and add its teams in one go.
+- Rivalry Games: close rivalry games rank higher. Start from the built-in list, add your own and pick a side.
+- Since you left: when you're switched back to a game, see what was scored while you were away. Off by default.
+- TV channels: when a game on a TV channel ends, its tab follows the channel to the next one.
 - Game Boost: manually raise any game's PowerScore to keep it on screen longer.
 - Pro tips: optional in-app hints to help you get the most out of the extension.
 - Switch notifications: browser notifications every time ArenaSwap makes a switch.
@@ -79,7 +83,7 @@ When two or more of your games are exciting at once, ArenaSwap can show them tog
 - Show: exciting games, or every game you've assigned a tab to.
 - Most boxes: how many games share the screen, from 2 to 8 (4 by default).
 
-Multiview is off until you turn it on in settings, and your browser asks permission first. Available on Chrome and Edge.
+Multiview is off until you turn it on in settings, and your browser asks permission first. It works on Chrome, Edge and Firefox 128 or later. On Firefox, paid TV games open as tiled windows instead of sharing one tab, so Chrome or Edge is the better pick for those.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━

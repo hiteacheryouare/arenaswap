@@ -1,5 +1,5 @@
 ---
-sourceHash: 'c0d0b03958a8'
+sourceHash: '5cead3b73344'
 title: Impulsos e penalidades do PowerScore
 navLabel: Impulsos e penalidades
 description: Todo impulso e toda penalidade que o PowerScore 3 aplica por cima dos sinais de um modo, com a condição que dispara cada um, o máximo e os tetos que eles dividem.
@@ -21,7 +21,7 @@ Todo impulso que um modo paga aparece em `score.boosts` como `{ id, points, meta
 | Atropelos | No-hitter e Zebra, mais o desconto por intervalo comercial. Sem impulso de pós-temporada, porque um massacre de playoff já tem o resultado decidido. |
 | Fantasy | Nenhum, e sem desconto por intervalo |
 
-Os impulsos de favorito, de pós-temporada e manual, no [fim da página](#favorite-postseason-and-manual-boosts), valem em todos os modos, só que o Atropelos pula o de pós-temporada.
+Os impulsos de favorito, de rivalidade, de pós-temporada e manual, no [fim da página](#favorite-rivalry-postseason-and-manual-boosts), valem em todos os modos, só que o Atropelos pula o de pós-temporada.
 
 ## Os impulsos de momento do Clássico
 
@@ -272,17 +272,18 @@ Ele sai depois dos sinais e antes do modificador de probabilidade de vitória, e
 
 O `signalsSubtotal` do resultado guarda a soma antes do desconto, para uma análise poder mostrar quanto o intervalo custou. O `scoreGame` não detecta intervalos sozinho. Quem chama detecta. O ArenaSwap lê pausas entre entradas, trocas de arremessador e pedidos de tempo de TV no feed do placar e passa a resposta.
 
-## Impulsos de favorito, de pós-temporada e manuais
+## Impulsos de favorito, de rivalidade, de pós-temporada e manual
 
-Estes três vêm de você, não do jogo, e funcionam em todos os modos. A única exceção é o Atropelos, que nunca paga o impulso de pós-temporada. Passe-os em `options`:
+Estes quatro vêm de você, não do jogo, e funcionam em todos os modos. A única exceção é o Atropelos, que nunca paga o impulso de pós-temporada. Passe-os em `options`:
 
 | Opção | O que faz |
 |---|---|
 | `favoriteTeamCount` e `favoriteBoostPoints` | Pontos para cada time favorito no jogo, então um confronto de dois favoritos paga duas vezes. |
+| `rivalry` e `rivalryBoostPoints` | Pontos para um jogo de rivalidade, por inteiro dentro de um score (8 no futebol americano, 9 na UFL) ou na prorrogação, e depois em linha reta até 0 na margem de atropelo do esporte, `closenessMargins[2]`. Com um favorito no jogo, os dois somam o impulso maior mais metade do menor. |
 | `postseasonBoostPoints` e `game.postseasonRound` | Pontos para uma fase que decide o título (`0`), com uma parte para as anteriores: `1` semifinal 75%, `2` quartas de final 50%, `3` qualquer fase anterior 25%. |
 | `gameBoost` | Um impulso manual fixo, como o que quem assiste define num jogo. |
 
-Eles aparecem em `score.boosts` como `favoriteBoost`, `postseasonBoost` e `gameBoost`, depois que você os pede. Os impulsos de favorito e de pós-temporada são somados depois dos impulsos do próprio modo e da sua mistura, e o total é limitado a 100 de novo. O `gameBoost` é somado por último e é a única coisa que pode passar de 100. É de propósito: um jogo fixado por quem assiste deve poder superar uma pontuação perfeita.
+Eles aparecem em `score.boosts` como `favoriteBoost`, `rivalryBoost`, `postseasonBoost` e `gameBoost`, depois que você os pede. A linha `rivalryBoost` guarda só a parte da rivalidade de um total combinado, e seus `details` enviam `rivalry` (`id`, `name`), `rivalrySide` (`side`, `team`) quando há um lado, e `rivalryClose` ou `rivalryMargin` (`margin`). Os impulsos de favorito, de rivalidade e de pós-temporada são somados depois dos impulsos do próprio modo e da sua mistura, e o total é limitado a 100 de novo. O `gameBoost` é somado por último e é a única coisa que pode passar de 100. É de propósito: um jogo fixado por quem assiste deve poder superar uma pontuação perfeita.
 
 Nenhum deles paga nada se você não der pontos. O pacote não tem padrão para nenhum. Como o ArenaSwap transforma as configurações salvas de quem assiste nesses números está [na própria documentação dele](/arenaswap/docs/extension/settings/#scoring), não neste pacote.
 
