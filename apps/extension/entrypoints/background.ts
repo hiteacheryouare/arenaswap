@@ -1,6 +1,6 @@
 import { i18n } from '#i18n';
 import { randomInRange } from '@porkyproductions/hat';
-import { computeGameProgress, createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, normalizeMissingTabs, channelPrefsOf, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, liveScoreFor, compileRivalryIndex, createEmptyRivalries, rivalriesStorageKey, toScoreSnapshot, clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId, createStreamDelay, historyUpTo } from '@arenaswap/core';
+import { computeGameProgress, createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, normalizeMissingTabs, channelPrefsOf, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, liveScoreFor, compileRivalryIndex, rivalriesOnSlate, createEmptyRivalries, rivalriesStorageKey, toScoreSnapshot, clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId, createStreamDelay, historyUpTo } from '@arenaswap/core';
 import { fetchGamesWithLeagueLogos, fetchGameDurationMins, fetchTeamMonoLogos, fetchWinProbability, fetchNextScheduledStart, scoreboardRefreshMs, createLiveExtras, fetchCompetitionSituation, fetchLeagueStandings, fetchesLeagueStandings, fetchSummary } from '@arenaswap/sideline';
 import type { CommercialBreakEntry, HeldSwitch, PlayBreakSport, StoredRivalries, WinProbabilityReading } from '@arenaswap/core';
 import { describeDelayLeft, findDelayedGameLeft } from '../utils/delayNotice';
@@ -23,21 +23,22 @@ import { bossCommandName, bossHushedKey, createBossMode } from '../utils/bossMod
 import { createMultiview, isMultiviewBuild, leftMultiviewPage, multiviewFrameScriptId, multiviewFrameScriptPath, multiviewPagePath, multiviewPermissions, multiviewStateKey, withRelayTabIds } from '../utils/multiview';
 import type { multiviewOutcome } from '../utils/multiview';
 import { createFrameCookies } from '../utils/multiviewCookies';
-import { createMultiviewTiling, multiviewTilesKey, tileCloseGraceMs } from '../utils/multiviewTiling';
+import { createMultiviewTiling, multiviewTilesKey, strandedTilesKey, tileCloseGraceMs } from '../utils/multiviewTiling';
+import { withoutPrivateTiles } from '../utils/multiviewTilingLogic';
 import { loadStoredUserPreferences, persistStoredUserPreferences } from '../utils/prefsStorage';
 import { loadFantasyRoster } from '../utils/fantasyRosterStorage';
 import { loadRivalries } from '../utils/rivalriesStorage';
 import { activeProfileSyncKey, followSyncedProfile } from '../utils/profiles';
 import { newlyAssignedGames } from '../utils/watchedTeams';
 import { recordWatchedGames } from '../utils/watchedTeamsStorage';
-import { claimLateTab, missingTabsKey, planRestore, readTabMemory, rememberTabs, restoredTabsNoticeKey, sessionAliveKey, stillMissing, tabMemoryKey } from '../utils/tabMemory';
+import { claimLateTab, missingTabsKey, planRestore, readTabMemory, rememberTabs, restoredTabsNoticeKey, sessionAliveKey, stillMissing, tabMemoryKey, withHeldTabs, withoutHeldTab } from '../utils/tabMemory';
 import type { OpenTab, TabMemory } from '../utils/tabMemory';
 import { capitalizeReason, speakReason } from '../utils/powerScoreReason';
 import { createSinceYouLeft, sinceYouLeftKey } from '../utils/sinceYouLeft';
 import { describeCatchUp } from '../utils/catchUpLines';
 import { displayLocale } from '../utils/displayLocale';
 import type { guideSlateOutcome } from '../utils/slateMerge';
-import { guideSlateTtlMs, keepRefusedLeagues, resolveGuideSlate, resolveGuideSlateFailure, slateRefreshMs } from '../utils/slateMerge';
+import { guideSlateRetryMs, guideSlateTtlMs, keepRefusedLeagues, resolveGuideSlate, resolveGuideSlateFailure, slateRefreshMs } from '../utils/slateMerge';
 import {
 	normalizeReviewPromptState,
 	recordSuccessfulReviewPromptSwitch,
@@ -157,7 +158,7 @@ const activeTabIdsOf = ({ allTabs, activeTabId }: tabSnapshot): Set<number> => n
 
 const openTabsOf = (tabs: readonly Browser.tabs.Tab[]): OpenTab[] => tabs.flatMap(tab => {
 	const url = tab.url || tab.pendingUrl;
-	return tab.id === undefined || !url ? [] : [{ id: tab.id, url, muted: Boolean(tab.mutedInfo?.muted) }];
+	return tab.id === undefined || !url || tab.incognito ? [] : [{ id: tab.id, url, muted: Boolean(tab.mutedInfo?.muted) }];
 });
 
 const registrationFor = (tabId: number, tab: MissingTab & { gameId: string }): TabRegistration => (
@@ -184,6 +185,12 @@ const recordFinishedTabNotice = async (freed: number, closed: number) => {
 	} catch (err) {
 		logWarn('Failed to record which tabs were handed back.', err);
 	}
+};
+
+const countRestoredTabs = async (restored: number) => {
+	if (restored === 0) return;
+	const stored = (await browser.storage.session.get({ [restoredTabsNoticeKey]: 0 }))[restoredTabsNoticeKey];
+	await browser.storage.session.set({ [restoredTabsNoticeKey]: restored + (typeof stored === 'number' ? stored : 0) });
 };
 
 const describeOpenWindows = (allTabs: { id?: number; windowId?: number }[]) => {
@@ -213,6 +220,7 @@ export default defineBackground(() => {
 	let upcomingGames: Game[] = [];
 	let retainedFinalGames: Game[] = [];
 	let slateFetchedAt = 0;
+	let slateMisses = 0;
 	let guideSlate: Game[] = [];
 	let guideSlateAt = 0;
 	let guideSlateHoldMs = guideSlateTtlMs;
@@ -359,6 +367,9 @@ export default defineBackground(() => {
 	let standbyStreamTabId: number | null = null;
 	let onStandbyStream = false;
 	let rememberedTabs: TabMemory | null = null;
+	const polledFinals = new Map<LeagueId, Game[]>();
+	const wideSlateLeagues = new Set<LeagueId>();
+	const leagueByGameId = new Map<string, LeagueId>();
 	let sessionWasWiped = false;
 	let rememberingTabs = false;
 	let rememberTimer: ReturnType<typeof setTimeout> | null = null;
@@ -488,7 +499,14 @@ export default defineBackground(() => {
 		const withTimeouts = games.map(liveExtras.withTimeouts);
 		const cutoff = streamCutoff();
 		if (cutoff === null) return { games: withTimeouts, scores: currentScores, scoreHistory: serializeScoreHistory(), powerScoreHistory: serializePowerScoreHistory() };
-		return { ...streamDelay.slateAt(withTimeouts, cutoff), scoreHistory: historyUpTo(history, cutoff), powerScoreHistory: historyUpTo(powerScoreHistory, cutoff) };
+		const airing = [...withTimeouts, ...keepInScope(streamDelay.finalsYetToAir(withTimeouts, cutoff))];
+		return { ...streamDelay.slateAt(airing, cutoff), scoreHistory: historyUpTo(history, cutoff), powerScoreHistory: historyUpTo(powerScoreHistory, cutoff) };
+	};
+
+	const guideOnStream = (slate: GuideSlate): GuideSlate => {
+		const cutoff = streamCutoff();
+		if (cutoff === null) return slate;
+		return { ...slate, games: slate.games.map(game => streamDelay.frameFor(game.id, cutoff)?.game ?? game) };
 	};
 
 	const buildBackgroundState = () => ({
@@ -532,7 +550,7 @@ export default defineBackground(() => {
 			prefs = { ...prefs, enabled: false };
 			setLastSwitchTime(0);
 			clearPendingSwitch();
-			if (import.meta.env.FIREFOX && await tiling?.active()) await multiview.stop();
+			if (import.meta.env.FIREFOX) await multiview.stop();
 			const stored = await loadStoredUserPreferences().catch(() => prefs);
 			await persistStoredUserPreferences({ ...stored, enabled: false });
 		},
@@ -656,6 +674,7 @@ export default defineBackground(() => {
 			await tiling?.drop(tabId);
 		}
 		if (await multiview.forget(tabId, Date.now())) await syncManagedTabMuteState(prefs.enabled);
+		if (rememberedTabs && !windowClosing) rememberedTabs = withoutHeldTab(rememberedTabs, tabId);
 		const hadRegistration = tabRegistry.some(reg => reg.tabId === tabId);
 		const wasStandby = standbyStreamTabId === tabId;
 		const wasMuted = mutedTabIds.delete(tabId);
@@ -728,6 +747,7 @@ export default defineBackground(() => {
 		});
 	};
 
+	let landing = false;
 	const landOnTab = async (tabId: number): Promise<boolean> => {
 		if (await getActiveTabId() === tabId) return false;
 
@@ -735,11 +755,17 @@ export default defineBackground(() => {
 		const targetTab = allTabs.find(tab => tab.id === tabId);
 		if (!targetTab || !prefs.enabled) return false;
 
+		const leftTabId = sinceYouLeft.watchedTabId();
+		sinceYouLeft.switchTo(tabId);
+		landing = true;
 		try {
 			await browser.tabs.update(tabId, { active: true });
 		} catch (err) {
+			sinceYouLeft.switchTo(leftTabId);
 			logWarn(`Failed to switch to tab ${tabId}.`, err);
 			return false;
+		} finally {
+			landing = false;
 		}
 		if (targetTab.windowId !== undefined) {
 			try {
@@ -764,6 +790,12 @@ export default defineBackground(() => {
 		const catchUp = await sinceYouLeft.arrive(gameId ? shownTarget(gameId).game : undefined);
 		broadcastScoresUpdated();
 		return catchUp;
+	};
+
+	const noteWatchedTab = async (tabId: number) => {
+		if (!prefs.sinceYouLeft) return;
+		const seenTabId = import.meta.env.FIREFOX ? await tiling?.seenAs(tabId) ?? tabId : tabId;
+		await sinceYouLeft.lookAt(seenTabId, gamesShownOn);
 	};
 
 	const executeSwitch = async (tabId: number, gameId?: string, reason?: string, waitedFor?: PlayBreakSport): Promise<boolean> => {
@@ -828,11 +860,19 @@ export default defineBackground(() => {
 	};
 
 	const tiling = import.meta.env.FIREFOX ? createMultiviewTiling({
-		load: async () => (await browser.storage.local.get({ [multiviewTilesKey]: null }))[multiviewTilesKey],
-		save: async record => browser.storage.local.set({ [multiviewTilesKey]: record }),
+		load: async () => (await browser.storage.session.get({ [multiviewTilesKey]: null }))[multiviewTilesKey]
+			?? (await browser.storage.local.get({ [multiviewTilesKey]: null }))[multiviewTilesKey],
+		save: async record => {
+			await Promise.all([
+				browser.storage.session.set({ [multiviewTilesKey]: record }),
+				browser.storage.local.set({ [multiviewTilesKey]: record && withoutPrivateTiles(record) }),
+			]);
+		},
+		loadStranded: async () => (await browser.storage.session.get({ [strandedTilesKey]: null }))[strandedTilesKey],
+		saveStranded: async stranded => browser.storage.session.set({ [strandedTilesKey]: stranded }),
 		placeOf: async tabId => {
-			const { windowId, index, url } = await browser.tabs.get(tabId);
-			return windowId === undefined ? null : { windowId, index, url };
+			const { windowId, index, url, pinned, incognito } = await browser.tabs.get(tabId);
+			return windowId === undefined ? null : { windowId, index, url, pinned, incognito };
 		},
 		boundsOf: async windowId => {
 			const { left, top, width, height } = await browser.windows.get(windowId);
@@ -843,10 +883,17 @@ export default defineBackground(() => {
 		placeWindow: async (windowId, rect) => {
 			await browser.windows.update(windowId, rect);
 		},
-		moveHome: async (tabId, { windowId, index }) => {
+		// Quirk: Firefox unpins a tab that changes window, and ignores a move that would mix pinned and unpinned
+		// tabs while still reporting success.
+		moveHome: async (tabId, { windowId, index, pinned }) => {
 			try {
-				await browser.tabs.move(tabId, { windowId, index });
-				return true;
+				if (pinned) {
+					await browser.tabs.move(tabId, { windowId, index: -1 });
+					await browser.tabs.update(tabId, { pinned: true });
+				}
+				const pinnedCount = pinned ? 0 : (await browser.tabs.query({ windowId, pinned: true })).length;
+				await browser.tabs.move(tabId, { windowId, index: Math.max(index, pinnedCount) });
+				return (await browser.tabs.get(tabId)).windowId === windowId;
 			} catch {
 				return browser.tabs.get(tabId).then(() => false, () => true);
 			}
@@ -854,8 +901,14 @@ export default defineBackground(() => {
 		gather: async tabIds => {
 			// Quirk: Firefox ignores windowTypes in windows.getLastFocused and would hand back a tiled window.
 			const normal = await browser.windows.getAll({ windowTypes: ['normal'] }).catch(() => []);
-			const windowId = (normal.find(window => window.focused) ?? normal[0])?.id ?? (await browser.windows.create({ tabId: tabIds[0] }))?.id;
-			if (windowId !== undefined) await browser.tabs.move(tabIds, { windowId, index: -1 });
+			const tabs = await Promise.all(tabIds.map(tabId => browser.tabs.get(tabId).catch(() => null)));
+			for (const isPrivate of [false, true]) {
+				const alike = tabs.flatMap(tab => (tab?.id !== undefined && Boolean(tab.incognito) === isPrivate ? [tab.id] : []));
+				if (alike.length === 0) continue;
+				const homes = normal.filter(window => Boolean(window.incognito) === isPrivate);
+				const windowId = (homes.find(window => window.focused) ?? homes[0])?.id ?? (await browser.windows.create({ tabId: alike[0] }))?.id;
+				if (windowId !== undefined) await browser.tabs.move(alike, { windowId, index: -1 });
+			}
 		},
 		findTile: async ({ tabId, windowId, url }) => {
 			const popups = await browser.windows.getAll({ populate: true, windowTypes: ['popup'] });
@@ -935,6 +988,7 @@ export default defineBackground(() => {
 		reveal: async (tabId, lineup) => {
 			const leaving = prefs.sinceYouLeft ? gamesShownOn(await getActiveTabId()) : [];
 			if (!await (import.meta.env.FIREFOX && await tiling?.active() ? prefs.enabled && tiling?.raise() : landOnTab(tabId))) return false;
+			sinceYouLeft.switchTo(tabId);
 			setLastSwitchTime(Date.now());
 			await syncManagedTabMuteState(prefs.enabled, undefined, true);
 			if (prefs.sinceYouLeft) {
@@ -973,15 +1027,20 @@ export default defineBackground(() => {
 	const rememberTabsNow = async () => {
 		rememberTimer = null;
 		const now = Date.now();
+		const tabs = openTabsOf(await browser.tabs.query({}));
+		const tabIds = new Set(tabs.map(tab => tab.id));
+		const gameIds = new Set(tabRegistry.filter(reg => tabIds.has(reg.tabId)).map(reg => reg.gameId));
+		for (const { id, league } of knownGames()) if (gameIds.has(id)) leagueByGameId.set(id, league);
 		const multiviewTabId = multiview.tabId();
-		const memory = rememberTabs({
+		const memory = withHeldTabs(rememberTabs({
 			registry: tabRegistry,
 			standbyTabId: standbyStreamTabId,
-			multiview: multiviewTabId === null ? null : { tabId: multiviewTabId, stored: multiview.snapshot() },
+			multiview: multiviewTabId === null ? null : { tabId: multiviewTabId, stored: multiview.snapshot(gameIds) },
 			mutedTabIds,
-			tabs: openTabsOf(await browser.tabs.query({})),
+			tabs,
+			leagueOf: gameId => leagueByGameId.get(gameId),
 			now,
-		});
+		}), rememberedTabs);
 		const record = JSON.stringify({ ...memory, seenAt: 0 });
 		if (record === rememberedRecord && now - rememberedAt < rememberHeartbeatMs) return;
 		await browser.storage.local.set({ [tabMemoryKey]: memory });
@@ -1011,35 +1070,53 @@ export default defineBackground(() => {
 		broadcastScoresUpdated();
 	};
 
+	const hasAnswered = (league?: LeagueId): boolean => prefs.enabledLeagues
+		.filter(id => league === undefined || id === league)
+		.every(id => polledFinals.has(id) && wideSlateLeagues.has(id));
+
+	const settleRestore = async () => {
+		if (rememberedTabs) return;
+		await browser.storage.session.set({ [sessionAliveKey]: true }).catch(() => {});
+	};
+
 	const restoreRememberedTabs = async () => {
-		if (!sessionWasWiped || !rememberedTabs || demoMode) return;
+		if (!rememberedTabs || demoMode) return;
+		const slate = await channelSlate();
+		const open = openTabsOf(await browser.tabs.query({}));
+		if (!rememberedTabs) return;
 		const plan = planRestore({
 			memory: rememberedTabs,
-			open: openTabsOf(await browser.tabs.query({})),
-			games: await channelSlate(),
+			open,
+			games: [...slate, ...[...polledFinals.values()].flat()],
 			registry: tabRegistry,
 			standbyTabId: standbyStreamTabId,
+			multiviewTabId: multiview.tabId(),
+			hasAnswered,
 			now: Date.now(),
 		});
+		rememberedTabs = plan.held;
 		tabRegistry = [...tabRegistry, ...plan.registry];
 		if (plan.standbyTabId !== null) standbyStreamTabId = plan.standbyTabId;
 		for (const tabId of plan.mutedTabIds) {
 			appliedMute.set(tabId, true);
 			mutedTabIds.add(tabId);
 		}
-		missingTabs = plan.missing;
+		missingTabs = [...missingTabs, ...plan.missing];
 		if (plan.multiview) {
 			const resumed = await multiviewReady() && await multiview.resume(plan.multiview.stored, plan.multiview.tabId, Date.now());
 			if (!resumed) await browser.tabs.remove(plan.multiview.tabId).catch(() => {});
 		}
 		const restored = plan.registry.length + (plan.standbyTabId === null ? 0 : 1);
-		if (restored > 0) await browser.storage.session.set({ [restoredTabsNoticeKey]: restored });
+		if (restored === 0 && plan.missing.length === 0 && plan.held) return;
+		await countRestoredTabs(restored);
 		await settleTabChange();
+		await settleRestore();
 	};
 
 	const claimRestoredTab = async (tab: OpenTab) => {
+		await tabsRestored;
 		if (missingTabs.length === 0 || standbyStreamTabId === tab.id || tabRegistry.some(reg => reg.tabId === tab.id)) return;
-		missingTabs = stillMissing(missingTabs, knownGames(), tabRegistry, Date.now());
+		missingTabs = stillMissing(missingTabs, knownGames(), tabRegistry, Date.now(), hasAnswered());
 		const claim = claimLateTab(missingTabs, tab);
 		if (!claim) return;
 		missingTabs = claim.rest;
@@ -1053,8 +1130,9 @@ export default defineBackground(() => {
 	};
 
 	const reopenMissingTabs = async () => {
+		await tabsRestored;
 		const reopening = stillMissing(missingTabs, knownGames(), tabRegistry, Date.now());
-		missingTabs = [];
+		missingTabs = stillMissing(missingTabs, knownGames(), tabRegistry, Date.now(), hasAnswered()).filter(entry => !reopening.includes(entry));
 		for (const entry of reopening) {
 			const tab = await browser.tabs.create({ url: entry.url, active: false }).catch(err => {
 				logWarn(`Failed to reopen ${entry.url}.`, err);
@@ -1218,7 +1296,18 @@ export default defineBackground(() => {
 		return { ...result, games: paintOnColorLogos(painted, monoLogos) };
 	};
 
+	const noteWideSlate = (shedLeagues: readonly LeagueId[]) => {
+		for (const id of prefs.enabledLeagues) if (!shedLeagues.includes(id)) wideSlateLeagues.add(id);
+	};
+
 	const refreshSlate = async () => {
+		await loadSlate();
+		const isWaiting = prefs.showUpcomingGames && prefs.enabledLeagues.some(id => !wideSlateLeagues.has(id));
+		slateMisses = isWaiting ? slateMisses + 1 : 0;
+		if (isWaiting) slateFetchedAt = Date.now() - slateRefreshMs + Math.min(guideSlateRetryMs * 2 ** (slateMisses - 1), guideSlateTtlMs);
+	};
+
+	const loadSlate = async () => {
 		slateFetchedAt = Date.now();
 		if (!prefs.showUpcomingGames && !prefs.keepFinalGames) {
 			upcomingGames = [];
@@ -1238,6 +1327,7 @@ export default defineBackground(() => {
 				return;
 			}
 			const heldFor = (list: Game[]): Game[] => keepRefusedLeagues(list, result.shedLeagues);
+			if (prefs.showUpcomingGames) noteWideSlate(result.shedLeagues);
 
 			upcomingGames = prefs.showUpcomingGames
 				? [...heldFor(upcomingGames).filter(g => !hasMissedItsWindow(g)), ...result.games.filter(g => g.status === 'pre')]
@@ -1283,6 +1373,7 @@ export default defineBackground(() => {
 			if (fetchScopeKey() !== askedFor) return await fetchGuideSlate();
 			const outcome = resolveGuideSlate(guideSlate, result.games, prefs.enabledLeagues, result.shedLeagues);
 			holdGuideSlate(outcome);
+			noteWideSlate(result.shedLeagues);
 			noteGameEnds(result.games);
 			void fillMissingDurations(result.games);
 			return {
@@ -1325,7 +1416,7 @@ export default defineBackground(() => {
 
 	const channelSlate = async (): Promise<Game[]> => {
 		const guideHeld = guideSlateAt !== 0 && Date.now() - guideSlateAt < guideSlateHoldMs;
-		if (!prefs.showUpcomingGames && !guideHeld) {
+		if (!prefs.showUpcomingGames && !guideHeld && Date.now() >= guideRetryAfter) {
 			guideSlateRequest ??= fetchGuideSlate().finally(() => { guideSlateRequest = null; });
 			await guideSlateRequest;
 		}
@@ -1348,10 +1439,11 @@ export default defineBackground(() => {
 		const registeredIds = new Set(tabRegistry.map(reg => reg.gameId));
 		if (!finishedGames.some(game => registeredIds.has(game.id) && game.tvNetworks?.length)) return;
 
+		const slate = await channelSlate();
 		const rollovers = resolveChannelRollovers({
 			registry: tabRegistry,
 			finishedGames,
-			games: await channelSlate(),
+			games: slate,
 			openTabIds,
 			now: Date.now(),
 		});
@@ -1366,13 +1458,17 @@ export default defineBackground(() => {
 			logWarn('Failed to persist the registry after moving channel tabs.', err);
 		}
 		rememberSoon();
-		for (const rollover of rollovers) {
-			try {
-				await announceChannelRollover(rollover);
-			} catch (err) {
-				logWarn(`Failed to announce the channel move for tab ${rollover.tabId}.`, err);
+		const announce = async () => {
+			for (const rollover of rollovers) {
+				try {
+					await announceChannelRollover(rollover);
+				} catch (err) {
+					logWarn(`Failed to announce the channel move for tab ${rollover.tabId}.`, err);
+				}
 			}
-		}
+		};
+		if (prefs.switchDelaySeconds > 0) setTimeout(() => void announce(), prefs.switchDelaySeconds * 1000);
+		else await announce();
 	};
 
 	const nudgeChannelPicks = async (liveGames: Game[]) => {
@@ -1449,6 +1545,10 @@ export default defineBackground(() => {
 		await recordFinishedTabNotice(resolutions.length - closed, closed);
 	};
 
+	const notePolledFinals = (leagueIds: readonly LeagueId[], finals: readonly Game[]) => {
+		for (const leagueId of leagueIds) polledFinals.set(leagueId, finals.filter(game => game.league === leagueId));
+	};
+
 	const absorbFinalGames = (fresh: Game[]) => {
 		if (!prefs.keepFinalGames) return;
 		const byId = new Map(retainedFinalGames.map(game => [game.id, game]));
@@ -1470,6 +1570,7 @@ export default defineBackground(() => {
 
 		liveExtras.setFantasyScoring(prefs.fantasyScoring);
 		winProbTracker.record(freshGames);
+		const slateRivalries = rivalriesOnSlate(liveGames, prefs, rivalryIndex);
 		const scores = liveGames.map(g => liveScoreFor(
 			{
 				game: g,
@@ -1482,17 +1583,25 @@ export default defineBackground(() => {
 			prefs,
 			gameBoosts[g.id] ?? 0,
 			rivalryIndex.favorites,
-			rivalryIndex,
+			slateRivalries,
 		));
+		const hasJustEnded = finishedGames.some(game => currentScores.some(score => score.gameId === game.id));
 		currentScores = scores;
-		streamDelay.record(games.map(liveExtras.withTimeouts), scores, now);
+		streamDelay.record(games.map(liveExtras.withTimeouts), scores, now, finishedGames);
+		if (hasJustEnded && prefs.switchDelaySeconds > 0) setTimeout(broadcastScoresUpdated, prefs.switchDelaySeconds * 1000);
 		gameProgress = trackProgress(gameProgress, liveGames, now);
 		stuckSince = stuckSinceOf(liveGames, gameProgress, now);
 		updateHistory(freshGames);
 		updatePowerScoreHistory(liveGames, scores, changedLeagueId);
 		const pruned = pruneStaleHistory(now);
 
+		if (rememberingTabs) {
+			await restoreRememberedTabs().catch(err => {
+				logWarn('Failed to give restored tabs their games back.', err);
+			});
+		}
 		const tabs = getManagedTabIds().length > 0 || mutedTabIds.size > 0 ? await readTabs() : undefined;
+		if (tabs?.activeTabId !== undefined && !landing) await noteWatchedTab(tabs.activeTabId);
 		if (tabs) await settleFinishedTabs(finishedGames, tabs);
 		await nudgeChannelPicks(liveGames);
 		const switched = await evaluateSwitch({ liveGames, scores: switchableScores(scores), freshGames, now, allowTabSwitch, tabs });
@@ -1630,6 +1739,7 @@ export default defineBackground(() => {
 			noteGameEnds(fetched);
 			mergeGuideSlate(fetched);
 			finishedGames = fetched.filter(g => g.status === 'post');
+			notePolledFinals(enabledLeagues.filter(id => !slateShedLeagues.includes(id)), finishedGames);
 			const heldLive = games.filter(g => slateShedLeagues.includes(g.league) && g.status === 'in');
 			games = displayableGames(fetched);
 			games = [...games, ...heldLive, ...slateBeside([...fetched, ...heldLive], [...upcomingGames, ...liveRetainedFinals()])];
@@ -1650,6 +1760,7 @@ export default defineBackground(() => {
 			noteGameEnds(fetchResult.games);
 			mergeGuideSlate(fetchResult.games);
 			finishedGames = fetchResult.games.filter(g => g.status === 'post');
+			notePolledFinals([leagueId], finishedGames);
 			const freshGameIds = new Set(fetchResult.games.map(g => g.id));
 			const otherGames = games.filter(g => g.league !== leagueId && g.status !== 'post');
 			const leagueUpcoming = upcomingGames.filter(g => g.league === leagueId && !freshGameIds.has(g.id) && !hasMissedItsWindow(g));
@@ -1884,7 +1995,9 @@ export default defineBackground(() => {
 		sessionWasWiped = sessionResult[sessionAliveKey] !== true;
 		missingTabs = normalizeMissingTabs(sessionResult[missingTabsKey]);
 		sinceYouLeft.restore(sessionResult[sinceYouLeftKey]);
-		rememberedTabs = readTabMemory(demoResult[tabMemoryKey]);
+		const memory = readTabMemory(demoResult[tabMemoryKey]);
+		for (const { gameId, league } of memory?.games ?? []) if (league) leagueByGameId.set(gameId, league);
+		if (sessionWasWiped) rememberedTabs = memory;
 		lastSwitchTime = readStoredSwitchTime(sessionResult.lastSwitchTime, Date.now());
 		bossMode.restore(sessionResult[bossHushedKey]);
 		multiview.restore(sessionResult[multiviewStateKey]);
@@ -1912,11 +2025,11 @@ export default defineBackground(() => {
 		logError('Failed to load persisted state; falling back to defaults.', err);
 	});
 
-	stateReady.then(async () => {
+	const tabsRestored = stateReady.then(async () => {
 		await reconcileClosedTabs().catch(err => {
 			logWarn('Failed to reconcile the tab registry against open tabs.', err);
 		});
-		if (import.meta.env.FIREFOX) await tiling?.settle(sessionWasWiped ? null : multiview.tabId());
+		if (import.meta.env.FIREFOX) await tiling?.settle(multiview.tabId(), sessionWasWiped);
 		await warmCollegeDirectories();
 		await refreshSlate().catch(() => {});
 		await refreshScores(false).catch(err => {
@@ -1925,10 +2038,12 @@ export default defineBackground(() => {
 		await restoreRememberedTabs().catch(err => {
 			logWarn('Failed to give restored tabs their games back.', err);
 		});
-		await browser.storage.session.set({ [sessionAliveKey]: true }).catch(() => {});
+		await settleRestore();
 		rememberingTabs = true;
 		await rememberTabsNow().catch(err => logWarn('Failed to remember which tabs ArenaSwap manages.', err));
+	});
 
+	tabsRestored.then(async () => {
 		if (demoMode) {
 			if (!demoTimer) {
 				demoTimer = setInterval(() => void refreshScores(true), pollIntervalMs);
@@ -2051,7 +2166,7 @@ export default defineBackground(() => {
 			const tabId = sender.tab?.id;
 			if (tabId === undefined) return;
 			return stateReady.then(async () => {
-				const lineup = multiview.lineupFor(tabId);
+				const lineup = prefs.enabled ? multiview.lineupFor(tabId) : null;
 				if (!lineup || !await tiling?.start(tabId, withRelayTabIds(lineup, tabRegistry))) return;
 				browser.runtime.sendMessage({ type: 'MULTIVIEW_UPDATED', tabId, ...lineup } satisfies ExtensionMessage).catch(() => {});
 				await multiview.markReady(tabId, lineup.boxes.map(box => box.gameId));
@@ -2090,10 +2205,13 @@ export default defineBackground(() => {
 		}
 		if (msg.type === 'UPDATE_REGISTRY') {
 			return stateReady.then(async () => {
-				const openTabIds = await getOpenTabIds();
+				const tabs = await browser.tabs.query({});
+				const openTabIds = new Set(tabs.map(tab => tab.id));
+				const privateTabIds = new Set(tabs.filter(tab => tab.incognito).map(tab => tab.id));
+				const outsidePrivate = (registry: TabRegistration[]) => registry.filter(reg => !privateTabIds.has(reg.tabId));
 				const previous = tabRegistry;
 				tabRegistry = msg.tabRegistry.filter(reg => openTabIds.has(reg.tabId));
-				void recordWatchedGames(newlyAssignedGames(previous, tabRegistry, games));
+				void recordWatchedGames(newlyAssignedGames(outsidePrivate(previous), outsidePrivate(tabRegistry), games));
 				clearPendingSwitch();
 				await browser.storage.session.set({ tabRegistry });
 				await syncManagedTabMuteState(prefs.enabled);
@@ -2117,6 +2235,7 @@ export default defineBackground(() => {
 			return stateReady.then(async () => {
 				clearPendingSwitch();
 				demoMode = msg.enabled;
+				streamDelay.clear();
 				if (demoMode) {
 					simulator = new MockGameSimulator();
 					stopLeaguePolling();
@@ -2144,9 +2263,11 @@ export default defineBackground(() => {
 				clearPendingSwitch();
 				standbyStreamTabId = msg.tabId;
 				onStandbyStream = false;
-				await browser.storage.session.set({ standbyStreamTabId });
+				if (msg.tabId !== null) missingTabs = missingTabs.filter(entry => entry.gameId !== undefined);
+				await browser.storage.session.set({ standbyStreamTabId, [missingTabsKey]: missingTabs });
 				await syncManagedTabMuteState(prefs.enabled);
 				rememberSoon();
+				broadcastScoresUpdated();
 			});
 		}
 		if (msg.type === 'REOPEN_MISSING_TABS') return stateReady.then(reopenMissingTabs);
@@ -2199,7 +2320,7 @@ export default defineBackground(() => {
 		}
 
 		if (msg.type === 'GET_GUIDE_SLATE') {
-			return stateReady.then(async (): Promise<GuideSlate> => {
+			const readGuideSlate = async (): Promise<GuideSlate> => {
 				if (demoMode && simulator) return { games, leagueLogos, monoLogos: {}, gameBoosts, endTimes: {} };
 
 				if (guideSlateRequest) return guideSlateRequest;
@@ -2212,7 +2333,8 @@ export default defineBackground(() => {
 
 				guideSlateRequest ??= fetchGuideSlate().finally(() => { guideSlateRequest = null; });
 				return guideSlateRequest;
-			});
+			};
+			return stateReady.then(readGuideSlate).then(guideOnStream);
 		}
 	});
 
@@ -2228,18 +2350,25 @@ export default defineBackground(() => {
 		void stateReady.then(() => bossMode.press()).catch(err => logWarn('The boss button hit a snag.', err));
 	});
 
+	const noteActivatedTab = async (tabId: number) => {
+		if (!prefs.sinceYouLeft || landing || await getActiveTabId() !== tabId) return;
+		await noteWatchedTab(tabId);
+	};
+
 	browser.tabs.onActivated.addListener(({ tabId }) => {
 		if (import.meta.env.FIREFOX) {
 			void stateReady.then(async () => {
 				if (await tiling?.holds(tabId)) return syncManagedTabMuteState(prefs.enabled);
 				if (prefs.enabled) await tiling?.raiseFor(tabId);
 				if (tabRegistry.some(reg => reg.tabId === tabId)) setLastSwitchTime(Date.now());
+				await noteActivatedTab(tabId);
 				return syncManagedTabMuteState(prefs.enabled);
 			}).catch(err => logWarn('Failed to settle mute state after a tab switch.', err));
 			return;
 		}
-		void stateReady.then(() => {
+		void stateReady.then(async () => {
 			if (tabRegistry.some(reg => reg.tabId === tabId)) setLastSwitchTime(Date.now());
+			await noteActivatedTab(tabId);
 			return syncManagedTabMuteState(prefs.enabled);
 		}).catch(err => logWarn('Failed to settle mute state after a tab switch.', err));
 	});
@@ -2258,8 +2387,9 @@ export default defineBackground(() => {
 		const { url } = changeInfo;
 		if (!url) return;
 		void stateReady.then(async () => {
+			if (import.meta.env.FIREFOX) await tiling?.gatherLate(url);
 			if (getManagedTabIds().includes(tabId)) rememberSoon();
-			else await claimRestoredTab({ id: tabId, url, muted: Boolean(tab?.mutedInfo?.muted) });
+			else if (!tab?.incognito) void claimRestoredTab({ id: tabId, url, muted: Boolean(tab?.mutedInfo?.muted) }).catch(err => logWarn('Failed to match a restored tab.', err));
 			if (multiview.tabId() !== tabId || !leftMultiviewPage(url, browser.runtime.getURL(multiviewPagePath))) return;
 			if (!await multiview.hijacked(tabId, Date.now())) return;
 			await syncManagedTabMuteState(prefs.enabled);
@@ -2290,6 +2420,9 @@ export default defineBackground(() => {
 	browser.tabs.onCreated.addListener(tab => {
 		const [opened] = openTabsOf([tab]);
 		if (!opened) return;
-		void stateReady.then(() => claimRestoredTab(opened)).catch(err => logWarn('Failed to match a restored tab.', err));
+		void stateReady.then(async () => {
+			if (import.meta.env.FIREFOX) await tiling?.gatherLate(opened.url);
+			await claimRestoredTab(opened);
+		}).catch(err => logWarn('Failed to match a restored tab.', err));
 	});
 }) as unknown;

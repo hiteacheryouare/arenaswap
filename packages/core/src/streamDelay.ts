@@ -39,7 +39,19 @@ const trimToHorizon = (frames: StreamFrame[], horizon: number): StreamFrame[] =>
 export const createStreamDelay = () => {
 	const framesByGame = new Map<string, StreamFrame[]>();
 
-	const record = (games: readonly Game[], scores: readonly LiveScore[], now: number) => {
+	const recordFinals = (finals: readonly Game[], now: number) => {
+		for (const game of finals) {
+			const frames = framesByGame.get(game.id);
+			if (frames && frames[frames.length - 1]?.game.status !== 'post') frames.push({ at: now, game });
+		}
+	};
+
+	const isFinalInReach = (frames: readonly StreamFrame[], now: number): boolean => {
+		const last = frames[frames.length - 1];
+		return last?.game.status === 'post' && last.at >= now - streamDelayHorizonMs;
+	};
+
+	const record = (games: readonly Game[], scores: readonly LiveScore[], now: number, finals: readonly Game[] = []) => {
 		const scoreById = new Map(scores.map(score => [score.gameId, score]));
 		const present = new Set<string>();
 		for (const game of games) {
@@ -51,7 +63,10 @@ export const createStreamDelay = () => {
 			frames.push({ at: now, game, score });
 			framesByGame.set(game.id, trimToHorizon(frames, now - streamDelayHorizonMs));
 		}
-		for (const gameId of framesByGame.keys()) if (!present.has(gameId)) framesByGame.delete(gameId);
+		recordFinals(finals.filter(game => !present.has(game.id)), now);
+		for (const [gameId, frames] of framesByGame) {
+			if (!present.has(gameId) && !isFinalInReach(frames, now)) framesByGame.delete(gameId);
+		}
 	};
 
 	const frameFor = (gameId: string, cutoff: number): StreamFrame | undefined => (
@@ -70,7 +85,16 @@ export const createStreamDelay = () => {
 		return { games: shownGames, scores: shownScores };
 	};
 
-	return { record, frameFor, slateAt };
+	const finalsYetToAir = (games: readonly Game[], cutoff: number): Game[] => {
+		const listed = new Set(games.map(game => game.id));
+		return [...framesByGame].flatMap(([gameId, frames]) => {
+			const last = frames[frames.length - 1];
+			const isWaiting = !listed.has(gameId) && last?.game.status === 'post' && frameAt(frames, cutoff)?.game.status !== 'post';
+			return isWaiting ? [last.game] : [];
+		});
+	};
+
+	return { record, frameFor, slateAt, finalsYetToAir, clear: () => framesByGame.clear() };
 };
 
 export type StreamDelay = ReturnType<typeof createStreamDelay>;

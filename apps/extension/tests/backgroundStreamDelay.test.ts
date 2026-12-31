@@ -1,5 +1,5 @@
 import { createDefaultUserPreferences, normalizeUserPreferences } from '@arenaswap/core/constants';
-import type { BackgroundState, Game, LeagueId, TabRegistration, UserPreferences } from '@arenaswap/core/types';
+import type { BackgroundState, Game, GuideSlate, LeagueId, TabRegistration, UserPreferences } from '@arenaswap/core/types';
 
 jest.mock('@porkyproductions/hat', () => ({
 	randomInRange: jest.fn().mockImplementation((_min: number, max: number) => max),
@@ -25,6 +25,7 @@ const registry: TabRegistration[] = [{ gameId: 'watched', tabId: 2 }, { gameId: 
 
 let tabsUpdate: jest.Mock;
 let notify: jest.Mock;
+let runtimeSend: jest.Mock;
 let onMessageHandler!: (msg: unknown) => unknown;
 
 const nba = (id: string, home: number, away: number, period: number, clockSeconds: number): Game => ({
@@ -64,12 +65,28 @@ const store = (initial: Record<string, unknown>) => ({
 	}),
 });
 
+const finalAt = bootAt + 60_000;
+
+const serveAFinish = () => {
+	const fetchMock = (require('@arenaswap/sideline') as { fetchGamesWithLeagueLogos: jest.Mock }).fetchGamesWithLeagueLogos;
+	fetchMock.mockImplementation((_leagues: LeagueId[], { includeFinal }: { includeFinal: boolean }) => {
+		const isOver = Date.now() >= finalAt;
+		const other = nba('other', 100, isOver ? 101 : 99, 4, isOver ? 0 : 20);
+		return Promise.resolve({
+			games: [nba('watched', 40, 38, 2, 600), ...(isOver ? (includeFinal ? [{ ...other, status: 'post' as const }] : []) : [other])],
+			leagueLogos: {},
+			shedLeagues: [],
+		});
+	});
+};
+
 const startWorker = async (prefs: Partial<UserPreferences>) => {
 	jest.resetModules();
 	jest.useFakeTimers({ doNotFake: ['setImmediate'] });
 	jest.setSystemTime(bootAt);
 
 	tabsUpdate = jest.fn().mockResolvedValue(undefined);
+	runtimeSend = jest.fn().mockResolvedValue(undefined);
 	notify = jest.fn().mockResolvedValue(undefined);
 
 	(globalThis as { defineBackground?: unknown }).defineBackground = (fn: () => void) => fn();
@@ -82,7 +99,7 @@ const startWorker = async (prefs: Partial<UserPreferences>) => {
 		},
 		runtime: {
 			getPlatformInfo: jest.fn().mockResolvedValue({}),
-			sendMessage: jest.fn().mockResolvedValue(undefined),
+			sendMessage: runtimeSend,
 			onStartup: { addListener: () => {} },
 			onMessage: { addListener: (h: (msg: unknown) => unknown) => { onMessageHandler = h; } },
 		},
@@ -169,6 +186,31 @@ describe('a stream 30 seconds behind', () => {
 		expect(switchedToOther()).toBe(true);
 		expect(Date.now()).toBeGreaterThan(awayScoresAt + 10_000);
 		expect(switchTitle()).toBe('Switched → AWY 99–100 HOM');
+	});
+});
+
+describe('a game that ends while a stream is 180 seconds behind', () => {
+	const farBehind = { ...switching, enabled: false, switchDelaySeconds: 180, keepFinalGames: false };
+	const guideSlate = async () => {
+		const slate = onMessageHandler({ type: 'GET_GUIDE_SLATE' }) as Promise<GuideSlate>;
+		await drain();
+		return (await slate).games.find(game => game.id === 'other');
+	};
+	const lastBroadcast = (): BackgroundState => runtimeSend.mock.calls.map(([msg]) => msg).filter(msg => msg.type === 'SCORES_UPDATED').at(-1);
+
+	test('stays live in the popup and the Guide until the final reaches the stream, then leaves', async () => {
+		await startWorker(farBehind);
+		serveAFinish();
+		await guideSlate();
+		await advanceTo(finalAt + 60_000);
+		expect(otherGame(await popupState())).toMatchObject({ status: 'in', awayTeam: { score: 99 } });
+		expect((await popupState()).scores.some(score => score.gameId === 'other')).toBe(true);
+		expect(await guideSlate()).toMatchObject({ status: 'in', awayTeam: { score: 99 } });
+
+		await advanceTo(finalAt + 180_000 + 25_000);
+		expect(otherGame(await popupState())).toBeUndefined();
+		expect(otherGame(lastBroadcast())).toBeUndefined();
+		expect(await guideSlate()).toMatchObject({ status: 'post', awayTeam: { score: 101 } });
 	});
 });
 

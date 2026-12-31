@@ -11,6 +11,7 @@ export interface tileRect {
 export interface tileHome {
 	windowId: number;
 	index: number;
+	pinned?: boolean;
 }
 
 export interface tileTarget {
@@ -23,6 +24,7 @@ export interface tile extends tileTarget {
 	rect: tileRect;
 	home: tileHome;
 	url?: string;
+	incognito?: boolean;
 }
 
 export interface tilesRecord {
@@ -98,6 +100,18 @@ export const withoutTile = (tiles: readonly tile[], gone: tile): tile[] => tiles
 		? { ...current, home: { ...current.home, index: current.home.index - 1 } }
 		: current));
 
+export const withoutPrivateTiles = (record: tilesRecord): tilesRecord | null => {
+	const tiles = record.tiles.filter(current => !current.incognito);
+	if (tiles.length === 0) return null;
+	const isKept = (gameId: string | null) => tiles.some(current => current.gameId === gameId);
+	return {
+		...record,
+		tiles,
+		wanted: record.wanted.filter(target => isKept(target.gameId)),
+		featuredGameId: isKept(record.featuredGameId) ? record.featuredGameId : null,
+	};
+};
+
 const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
 
 const isRect = (value: unknown): value is tileRect => {
@@ -118,6 +132,16 @@ const isTile = (value: unknown): value is tile => {
 		&& isRect(candidate.rect)
 		&& isHome(candidate.home)
 		&& (candidate.url === undefined || typeof candidate.url === 'string');
+};
+
+export interface strandedTiles {
+	tiles: tile[];
+	until: number;
+}
+
+export const readStrandedTiles = (stored: unknown): strandedTiles | null => {
+	const stranded = stored as Partial<strandedTiles> | null;
+	return stranded && Array.isArray(stranded.tiles) && isNumber(stranded.until) ? { tiles: stranded.tiles.filter(isTile), until: stranded.until } : null;
 };
 
 export const readTilesRecord = (stored: unknown): tilesRecord | null => {

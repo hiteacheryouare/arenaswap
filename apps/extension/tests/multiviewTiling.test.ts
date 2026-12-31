@@ -1,8 +1,8 @@
 import type { MultiviewLineup } from '@arenaswap/core/types';
-import { createMultiviewTiling } from '../utils/multiviewTiling';
+import { createMultiviewTiling, lateTileMs } from '../utils/multiviewTiling';
 import type { tilingDeps } from '../utils/multiviewTiling';
-import { homeWithEveryTabBack, indexWithTabsOut, planTiles, readTilesRecord, tileRects, wantedTiles } from '../utils/multiviewTilingLogic';
-import type { tile, tileRect, tilesRecord } from '../utils/multiviewTilingLogic';
+import { homeWithEveryTabBack, indexWithTabsOut, planTiles, readTilesRecord, tileRects, wantedTiles, withoutPrivateTiles } from '../utils/multiviewTilingLogic';
+import type { strandedTiles, tile, tileRect, tilesRecord } from '../utils/multiviewTilingLogic';
 
 const area: tileRect = { left: 0, top: 25, width: 1440, height: 875 };
 
@@ -94,10 +94,24 @@ describe('readTilesRecord', () => {
 	});
 });
 
+describe('withoutPrivateTiles', () => {
+	const at = (gameId: string, tabId: number, incognito?: boolean): tile => ({ gameId, tabId, windowId: 100 + tabId, rect: area, home: { windowId: 1, index: 0 }, url: `https://example.com/${gameId}`, incognito });
+	const record: tilesRecord = {
+		anchorTabId: 99, anchorHome: { windowId: 1, index: 0 }, area, featuredGameId: 'b',
+		wanted: [{ gameId: 'a', tabId: 1 }, { gameId: 'b', tabId: 2 }], tiles: [at('a', 1), at('b', 2, true)],
+	};
+
+	it('keeps nothing of a private tab, and no record at all when every tile is private', () => {
+		expect(withoutPrivateTiles(record)).toEqual({ ...record, featuredGameId: null, wanted: [{ gameId: 'a', tabId: 1 }], tiles: [at('a', 1)] });
+		expect(withoutPrivateTiles({ ...record, tiles: [at('b', 2, true)] })).toBeNull();
+	});
+});
+
 class fakeBrowser {
 	windows = new Map<number, { tabs: number[]; rect: tileRect; popup: boolean }>();
 	created: { tabId: number; windowId: number }[] = [];
 	saved: tilesRecord | null = null;
+	stranded: strandedTiles | null = null;
 	watched: number | undefined = 99;
 	urls = new Map<number, string>();
 	private nextWindowId = 100;
@@ -123,6 +137,8 @@ class fakeBrowser {
 	deps = (stored: unknown = null): tilingDeps => ({
 		load: async () => stored,
 		save: async record => { this.saved = record && structuredClone(record); },
+		loadStranded: async () => this.stranded,
+		saveStranded: async stranded => { this.stranded = stranded && structuredClone(stranded); },
 		placeOf: async tabId => {
 			const windowId = this.windowOf(tabId);
 			return windowId === undefined ? null : { windowId, index: this.windows.get(windowId)!.tabs.indexOf(tabId), url: this.urlOf(tabId) };
@@ -331,6 +347,48 @@ describe('createMultiviewTiling', () => {
 		expect(restored.saved).toBeNull();
 		expect(popups(restored).map(window => window.tabs)).toEqual([[32, 33]]);
 		expect([...restored.windows.values()].filter(window => !window.popup).map(window => window.tabs)).toEqual([[40, 41], [31, 30]]);
+	});
+
+	describe('when the browser brings the tiled windows back after it has started', () => {
+		const quitWhileTiled = async () => {
+			const before = new fakeBrowser({ 1: [10, 11, 99] });
+			await createMultiviewTiling(before.deps()).start(99, lineupOf(['a', 'b'], 'a'));
+			const restarted = new fakeBrowser({ 3: [40] });
+			await createMultiviewTiling(restarted.deps(before.saved)).settle(null, true);
+			expect(restarted.saved).toBeNull();
+			return restarted;
+		};
+		const bringBack = (browser: fakeBrowser, windowId: number, tabId: number, url: string, popup = true) => {
+			browser.windows.set(windowId, { tabs: [tabId], rect: area, popup });
+			browser.urls.set(tabId, url);
+		};
+		const url = 'https://example.com/tab/10';
+
+		it('gathers them as they turn up, even once the background has restarted', async () => {
+			const browser = await quitWhileTiled();
+			const tiling = createMultiviewTiling(browser.deps());
+			await tiling.gatherLate('https://example.com/elsewhere');
+			expect(browser.stranded?.tiles).toHaveLength(2);
+			bringBack(browser, 7, 30, url);
+			await tiling.gatherLate(url);
+			expect(popups(browser)).toEqual([]);
+			expect(browser.stranded?.tiles.map(current => current.gameId)).toEqual(['b']);
+		});
+
+		it('leaves the same address alone in an ordinary window, and any window once enough time has passed', async () => {
+			const browser = await quitWhileTiled();
+			const tiling = createMultiviewTiling(browser.deps());
+			bringBack(browser, 6, 29, url, false);
+			await tiling.gatherLate(url);
+			expect(browser.stranded?.tiles).toHaveLength(2);
+
+			bringBack(browser, 7, 30, url);
+			const now = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + lateTileMs + 1);
+			await tiling.gatherLate(url);
+			now.mockRestore();
+			expect(popups(browser)).toHaveLength(1);
+			expect(browser.stranded).toBeNull();
+		});
 	});
 
 	it('gives up tiling when no window would open', async () => {

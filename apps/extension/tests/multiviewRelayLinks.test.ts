@@ -24,6 +24,8 @@ class fakePort {
 class fakePeer {
 	framesDecoded = 0;
 	closed = false;
+	connectionState: RTCPeerConnectionState = 'connected';
+	onconnectionstatechange: (() => void) | null = null;
 	localDescription: { toJSON: () => RTCSessionDescriptionInit } | null = null;
 	onicecandidate: ((event: { candidate: { toJSON: () => RTCIceCandidateInit } | null }) => void) | null = null;
 	ontrack: ((event: { streams: unknown[]; track: unknown }) => void) | null = null;
@@ -34,6 +36,10 @@ class fakePeer {
 		this.localDescription = { toJSON: () => description };
 	});
 	close = () => { this.closed = true; };
+	fail = () => {
+		this.connectionState = 'failed';
+		this.onconnectionstatechange?.();
+	};
 	getReceivers = () => [{
 		track: { kind: 'video' },
 		getStats: async () => new Map([['inbound', { type: 'inbound-rtp', framesDecoded: this.framesDecoded }]]),
@@ -131,17 +137,17 @@ describe('a relayed box', () => {
 		links.sync(new Map([['g1', 11]]));
 		await drain();
 		await status({ time: 1, frames: 10 });
-		for (let time = 2; time <= 40; time++) {
+		for (let waited = 1; waited <= 40; waited++) {
 			await tick(1000);
-			await status({ time, frames: 10 });
+			await status({ time: 1, frames: 10 });
 		}
 		expect(kicks()).toBe(relayKickLimit);
 
 		await tick(1000);
 		await status({ time: 41, frames: 20 });
-		for (let time = 42; time <= 48; time++) {
+		for (let waited = 1; waited <= 7; waited++) {
 			await tick(1000);
-			await status({ time, frames: 20 });
+			await status({ time: 41, frames: 20 });
 		}
 		expect(kicks()).toBe(relayKickLimit + 1);
 	});
@@ -344,6 +350,62 @@ describe('a relay that loses its game tab', () => {
 		await tick(relayReconnectMs);
 		expect(ports).toHaveLength(2);
 		expect(jest.getTimerCount()).toBe(0);
+	});
+});
+
+describe('a relay whose connection dies while the game plays on in its tab', () => {
+	const playing = async () => {
+		const relay = setup();
+		relay.links.sync(new Map([['g1', 11]]));
+		await drain();
+		relay.links.show();
+		await relay.status({ time: 1, frames: 10 });
+		await relay.tick(1000);
+		await relay.status({ time: 2, frames: 20 });
+		expect(relay.feeds().onAirIds.has('g1')).toBe(true);
+		return relay;
+	};
+
+	test('connects again, and tiles the games if the new connection fails before a picture arrives', async () => {
+		const { ports, peers, tick, feeds } = await playing();
+		peers[0]!.fail();
+		expect(ports[0]!.disconnected).toBe(true);
+		expect(peers[0]!.closed).toBe(true);
+		await tick(relayReconnectMs);
+		expect(ports).toHaveLength(2);
+		expect(feeds().tile).toBe(false);
+
+		peers[1]!.fail();
+		expect(feeds().tile).toBe(true);
+	});
+
+	test('gets another reconnect once the picture has come back', async () => {
+		const { peers, status, tick, feeds } = await playing();
+		peers[0]!.fail();
+		await tick(relayReconnectMs);
+		await status({ time: 5, frames: 30 });
+		peers[1]!.fail();
+		expect(feeds().tile).toBe(false);
+		await tick(relayReconnectMs);
+		expect(peers).toHaveLength(3);
+	});
+
+	test('connects again when kicking the capture brings no picture back', async () => {
+		const { ports, status, tick, feeds } = await playing();
+		let time = 3;
+		const playWithoutPicture = async (seconds: number) => {
+			for (let second = 0; second < seconds; second++) {
+				await tick(1000);
+				await status({ time: time++, frames: 0 });
+			}
+		};
+		const untilGivenUp = ((relayKickLimit + 1) * (relayKickAfterMs + 1000)) / 1000;
+		await playWithoutPicture(untilGivenUp);
+		expect(ports[0]!.disconnected).toBe(true);
+		expect(feeds().tile).toBe(false);
+
+		await playWithoutPicture(untilGivenUp + (relayReconnectMs / 1000));
+		expect(feeds().tile).toBe(true);
 	});
 });
 

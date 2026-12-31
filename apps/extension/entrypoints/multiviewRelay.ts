@@ -100,7 +100,10 @@ const relay = (port: relayPort<pageMessage, relayMessage>) => {
 		captured = video;
 		stream = next;
 		for (const track of next.getTracks()) send(track, next);
-		next.addEventListener('addtrack', event => send((event as MediaStreamTrackEvent).track, next));
+		// Quirk: A capture outlives the switch to another video and gains tracks whenever its own loads something new.
+		next.addEventListener('addtrack', event => {
+			if (stream === next) send((event as MediaStreamTrackEvent).track, next);
+		});
 	};
 
 	const report = () => {

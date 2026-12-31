@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Restarts, private windows and stream delay hold up in the background — 2026-12-31
+
+After a browser restart, tabs keep their games until their own league has answered, so one slow or failed league no longer drops them, pinned tabs come back too, and channel tabs roll on. Private tabs are never written to `storage.local`, a final score stays hidden until the Stream delay passes, and Since you left covers games you left by hand. A Firefox Multiview box reconnects once before the lineup tiles, and on Firefox the boss button always stops Multiview.
+
 ## The bracket waits for real matchups — 2026-12-31
 
 NFL, NBA and NHL brackets no longer fill a conference from the standings until one of its games has a known team, and NFL reseeding shows which winners a slot can still take. Postponed and canceled games read as not played instead of 0–0 finals, bowl sponsors come off names like "Rose Bowl Game Pres. by", and an open bracket refreshes every 30 seconds.

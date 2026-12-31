@@ -207,3 +207,33 @@ describe('the tabs that did not come back', () => {
 		]);
 	});
 });
+
+describe('tabs held for a league that has not answered', () => {
+	const held = memory({
+		games: [{ tabId: 4, url: espn, gameId: 'live', league: 'nba' }, { tabId: 5, url: yttv, gameId: 'unknown', league: 'nhl' }],
+		multiview: { tabId: 7, url: multiviewUrl, stored: {} },
+		muted: [{ tabId: 4, url: espn }, { tabId: 5, url: yttv }],
+	});
+	const tabs = [open(40, espn, true), open(41, yttv, true), open(42, multiviewUrl)];
+
+	test('keep their game, their mute and the Multiview that may need them until it does', () => {
+		const plan = restore({ memory: held, open: tabs, hasAnswered: league => league === 'nba' });
+		expect(plan).toMatchObject({ registry: [{ tabId: 40, gameId: 'live' }], mutedTabIds: [40], multiview: null, missing: [] });
+		expect(plan.held).toEqual({ ...held, games: [{ ...held.games[1], matchedTabId: 41 }], muted: [held.muted[1]] });
+
+		const moved = [open(40, espn, true), open(41, 'https://tv.youtube.com/signin', true), open(42, multiviewUrl)];
+		const later = restore({ memory: plan.held!, open: moved, games: [live, makeGame('unknown')], registry: plan.registry });
+		expect(later).toMatchObject({ registry: [{ tabId: 41, gameId: 'unknown' }], mutedTabIds: [41], multiview: { tabId: 42 }, held: null });
+	});
+
+	test('are let go once the league answers without their game', () => {
+		expect(restore({ memory: held, open: tabs })).toMatchObject({ registry: [{ tabId: 40, gameId: 'live' }], held: null });
+	});
+
+	test('wait for every league when an ended channel game may roll over into any of them', () => {
+		const channel = memory({ games: [{ tabId: 5, url: yttv, gameId: 'early', league: 'nfl' }] });
+		const plan = restore({ memory: channel, open: tabs, games: [earlyCbs], hasAnswered: league => league === 'nfl' });
+		expect(plan.held?.games.map(entry => entry.gameId)).toEqual(['early']);
+		expect(restore({ memory: plan.held!, open: tabs, games: [earlyCbs, lateCbs] }).registry).toEqual([{ tabId: 41, gameId: 'late' }]);
+	});
+});

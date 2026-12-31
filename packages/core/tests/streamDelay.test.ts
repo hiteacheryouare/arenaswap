@@ -67,6 +67,30 @@ describe('a stream that runs 30 seconds behind', () => {
 		expect(ended.scores).toEqual([]);
 	});
 
+	test('holds on to a final the slate has already dropped until it reaches the stream', () => {
+		const stream = createStreamDelay();
+		const live = game({}, 24, 27);
+		const final = game({ status: 'post', clockSeconds: 0 }, 24, 30);
+		const endedAt = kickoff + (10 * second);
+		stream.record([live], [liveScore(live.id, 90, 'late')], kickoff);
+		stream.record([], [], endedAt, [final]);
+		stream.record([], [], endedAt + (15 * second), [{ ...final }]);
+
+		const before = endedAt + (29 * second) - delay;
+		expect(stream.slateAt(stream.finalsYetToAir([], before), before)).toEqual({ games: [live], scores: [expect.objectContaining({ total: 90 })] });
+		expect(stream.finalsYetToAir([final], before)).toEqual([]);
+		expect(stream.finalsYetToAir([], endedAt + (30 * second) - delay)).toEqual([]);
+
+		stream.record([], [], endedAt + streamDelayHorizonMs + second, [{ ...final }]);
+		expect(stream.frameFor(final.id, endedAt)).toBeUndefined();
+	});
+
+	test('never brings back a game that was over before it was first seen', () => {
+		const stream = createStreamDelay();
+		stream.record([], [], kickoff, [game({ status: 'post' })]);
+		expect(stream.finalsYetToAir([], kickoff - delay)).toEqual([]);
+	});
+
 	test('holds a game at pregame until kickoff reaches the stream', () => {
 		const stream = createStreamDelay();
 		const pregame = game({ status: 'pre', period: 0 });

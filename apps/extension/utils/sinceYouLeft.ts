@@ -9,6 +9,7 @@ export const summaryWaitMs = 2500;
 interface StoredSinceYouLeft {
 	left: Record<string, LeftGame>;
 	catchUp: CatchUp | null;
+	watchedTabId: number | null;
 }
 
 interface SinceYouLeftDeps {
@@ -28,14 +29,16 @@ export const createSinceYouLeft = ({ fetchSummary, save, now = Date.now, waitMs 
 	const left = new Map<string, LeftGame>();
 	const plays = new Map<string, ScoringPlay[]>();
 	let catchUp: CatchUp | null = null;
+	let watchedTabId: number | null = null;
 
-	const persist = () => save({ left: Object.fromEntries(left), catchUp });
+	const persist = () => save({ left: Object.fromEntries(left), catchUp, watchedTabId });
 
 	const restore = (stored: unknown) => {
 		const record = stored as Partial<StoredSinceYouLeft> | null | undefined;
 		left.clear();
 		for (const [gameId, entry] of Object.entries(normalizeLeftGames(record?.left))) left.set(gameId, entry);
 		catchUp = normalizeCatchUp(record?.catchUp);
+		watchedTabId = typeof record?.watchedTabId === 'number' ? record.watchedTabId : null;
 	};
 
 	const leave = async (games: readonly Game[]) => {
@@ -73,6 +76,16 @@ export const createSinceYouLeft = ({ fetchSummary, save, now = Date.now, waitMs 
 		await persist();
 	};
 
+	const lookAt = async (tabId: number, gamesOn: (tabId: number) => Game[]) => {
+		if (tabId === watchedTabId) return;
+		const onScreen = new Set(gamesOn(tabId).map(game => game.id));
+		const leaving = watchedTabId === null ? [] : gamesOn(watchedTabId);
+		watchedTabId = tabId;
+		for (const gameId of onScreen) left.delete(gameId);
+		for (const game of leaving) if (game.status === 'in' && !onScreen.has(game.id)) left.set(game.id, leaveGame(game, now()));
+		await persist();
+	};
+
 	const seen = async (gameId: string) => {
 		if (catchUp?.gameId !== gameId) return;
 		catchUp = null;
@@ -98,10 +111,13 @@ export const createSinceYouLeft = ({ fetchSummary, save, now = Date.now, waitMs 
 		left.clear();
 		plays.clear();
 		catchUp = null;
+		watchedTabId = null;
 		await persist();
 	};
 
-	return { restore, leave, watch, ingestSummary, arrive, seen, retainOnly, forgetAll, current: () => catchUp };
+	const switchTo = (tabId: number | null) => { watchedTabId = tabId; };
+
+	return { restore, leave, watch, lookAt, switchTo, watchedTabId: () => watchedTabId, ingestSummary, arrive, seen, retainOnly, forgetAll, current: () => catchUp };
 };
 
 export type SinceYouLeft = ReturnType<typeof createSinceYouLeft>;

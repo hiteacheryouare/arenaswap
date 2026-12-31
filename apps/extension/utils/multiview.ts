@@ -332,7 +332,15 @@ export const createMultiview = (deps: multiviewDeps) => {
 			deps.broadcast(lineup());
 			return true;
 		}),
-		snapshot: (): unknown => ({ session, holds: hijackHolds }),
+		snapshot: (gameIds: ReadonlySet<string>): unknown => ({
+			session: session && {
+				...session,
+				boxes: session.boxes.filter(box => gameIds.has(box.gameId)),
+				featuredGameId: session.featuredGameId !== null && gameIds.has(session.featuredGameId) ? session.featuredGameId : null,
+				readyGameIds: session.readyGameIds.filter(gameId => gameIds.has(gameId)),
+			},
+			holds: Object.fromEntries(Object.entries(hijackHolds).filter(([gameId]) => gameIds.has(gameId))),
+		}),
 		tabId: (): number | null => session?.tabId ?? null,
 		restore: (stored: unknown) => {
 			session = readSession(stored);
