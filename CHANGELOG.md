@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Detail page tabs hold their own content — 2027-01-01
+
+Each tab on the detail page is now one entry with its label, when it shows and what it draws, replacing a tab list and a separate chain of conditions that had to agree.
+
 ## The tour is a list of steps — 2027-01-01
 
 The walkthrough's nine steps are now one list in `walkthroughView.tsx`, and each step is told its number instead of spelling it out. Adding or moving a step is one line, and the step markers follow.

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { i18n } from '#i18n';
 import type { Browser } from 'wxt/browser';
 import { isHomeFirst, isTeamListed, leagueConfigMap, scoreMaxTotal } from '@arenaswap/core/constants';
@@ -86,6 +86,11 @@ interface gameDetailViewProps {
 	onOpenBracket?: () => void;
 	theme?: ResolvedTheme;
 	catchUp?: CatchUp | null;
+}
+
+interface detailPane extends DetailTab {
+	shown: boolean;
+	content: ReactNode;
 }
 
 const noFavorites: ReadonlySet<string> = new Set();
@@ -333,32 +338,17 @@ const gameDetailView = ({
 		</>
 	);
 
-	const tabs: DetailTab[] = [
-		{ id: 'overview', label: i18n.t('detail.tabOverview') },
-		...(isPreGame && hasMatchupContent(matchup)
-			? [{ id: 'matchup' as const, label: i18n.t('detail.tabMatchup') }]
-			: []),
-		...(hasLineups(lineups)
-			? [{ id: 'lineups' as const, label: i18n.t('detail.tabLineups') }]
-			: []),
-		...(!isPreGame && hasBoxScoreContent(game.sportType, boxScore)
-			? [{ id: 'box' as const, label: i18n.t('box.heading') }]
-			: []),
-		...(standings.length > 0
-			? [{ id: 'standings' as const, label: i18n.t('detail.tabStandings') }]
-			: []),
+	const detailPanes: detailPane[] = [
+		{ id: 'overview', label: i18n.t('detail.tabOverview'), shown: true, content: overviewPanel },
+		{ id: 'matchup', label: i18n.t('detail.tabMatchup'), shown: isPreGame && hasMatchupContent(matchup), content: <MatchupPanel game={game} matchup={matchup} /> },
+		{ id: 'lineups', label: i18n.t('detail.tabLineups'), shown: hasLineups(lineups), content: <LineupsPanel game={game} lineups={lineups} awayColor={awayAccent} homeColor={homeAccent} /> },
+		{ id: 'box', label: i18n.t('box.heading'), shown: !isPreGame && hasBoxScoreContent(game.sportType, boxScore), content: <BoxScore game={game} boxScore={boxScore} /> },
+		{ id: 'standings', label: i18n.t('detail.tabStandings'), shown: standings.length > 0, content: <StandingsTable game={game} standings={standings} /> },
 	];
+	const tabs = detailPanes.filter(pane => pane.shown);
 	const tabId = (id: DetailTabId) => `gd-tab-${game.id}-${id}`;
 	const paneId = (id: DetailTabId) => `gd-pane-${game.id}-${id}`;
 	const tabbed = tabs.length > 1;
-
-	const paneFor = (id: DetailTabId) => (
-		id === 'standings' ? <StandingsTable game={game} standings={standings} />
-			: id === 'lineups' ? <LineupsPanel game={game} lineups={lineups} awayColor={awayAccent} homeColor={homeAccent} />
-			: id === 'box' ? <BoxScore game={game} boxScore={boxScore} />
-				: id === 'matchup' ? <MatchupPanel game={game} matchup={matchup} />
-					: overviewPanel
-	);
 
 	return (
 		<div className='popup-container game-detail-shell' ref={shellRef}>
@@ -420,7 +410,7 @@ const gameDetailView = ({
 						aria-labelledby={tabbed ? tabId(tab.id) : undefined}
 						tabIndex={tabbed ? 0 : undefined}
 					>
-						{paneFor(tab.id)}
+						{tab.content}
 					</div>
 				))}
 			</div>
