@@ -2,7 +2,7 @@ import { createReadStream, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { constants as zlibConstants, createGunzip } from 'node:zlib';
-import type { Game, LeagueId, WinProbabilityReading } from '@arenaswap/core';
+import type { Game, LeagueId, RecordedGamesLine, RecordedStateLine, WinProbabilityReading } from '@arenaswap/core';
 import { parseScoreboardEvents, parseWinProbabilityReadings } from '@arenaswap/sideline';
 
 export interface RawEvent {
@@ -12,6 +12,8 @@ export interface RawEvent {
 
 export type RecordedLine =
 	| { t: 'meta'; ts: number; gitSha?: string }
+	| RecordedGamesLine
+	| RecordedStateLine
 	| { t: 'scoreboard'; ts: number; league: LeagueId; events: RawEvent[]; unchanged: string[] }
 	| { t: 'summary'; ts: number; league: LeagueId; gameId: string; raw: Record<string, unknown> }
 	| { t: 'situation'; ts: number; league: LeagueId; gameId: string; raw: Record<string, unknown> }
@@ -48,27 +50,31 @@ export const readRecordedLines = async function* (file: string): AsyncGenerator<
 };
 
 export const readRecording = async function* (files: string[], until?: number, leagues?: ReadonlySet<LeagueId>): AsyncGenerator<ReplayEvent> {
-	const lastRawById = new Map<string, { raw: RawEvent; parsed: Game | null }>();
+	const lastById = new Map<string, Game | null>();
+	const liveAmong = (ids: string[]): Game[] => ids
+		.map(id => lastById.get(id))
+		.filter((game): game is Game => game != null && game.status === 'in');
 	let lastTs = 0;
 	for (const file of files) {
 		for await (const line of readRecordedLines(file)) {
 			if (until !== undefined && line.ts > until) return;
 			if (line.ts < lastTs - 5_000) throw new Error(`${file} goes back in time at ${new Date(line.ts).toISOString()}: were two recorders running?`);
 			lastTs = Math.max(lastTs, line.ts);
-			if (leagues && line.t !== 'meta' && !leagues.has(line.league)) continue;
+			if (line.t === 'meta' || line.t === 'state') continue;
+			if (leagues && !leagues.has(line.league)) continue;
 			if (line.t === 'scoreboard') {
 				for (const raw of line.events) {
 					if (!raw.id) continue;
-					lastRawById.set(raw.id, { raw, parsed: parseScoreboardEvents({ events: [raw] }, line.league)[0] ?? null });
+					lastById.set(raw.id, parseScoreboardEvents({ events: [raw] }, line.league)[0] ?? null);
 				}
 				const liveIds = [
 					...line.events.filter(raw => raw.status?.type?.state === 'in').map(raw => raw.id!),
 					...line.unchanged,
 				];
-				const live = liveIds
-					.map(id => lastRawById.get(id)?.parsed)
-					.filter((game): game is Game => game != null && game.status === 'in');
-				yield { kind: 'poll', ts: line.ts, league: line.league, live };
+				yield { kind: 'poll', ts: line.ts, league: line.league, live: liveAmong(liveIds) };
+			} else if (line.t === 'games') {
+				for (const game of line.games) lastById.set(game.id, game);
+				yield { kind: 'poll', ts: line.ts, league: line.league, live: liveAmong([...line.games.map(game => game.id), ...line.unchanged]) };
 			} else if (line.t === 'summary') {
 				yield { kind: 'summary', ts: line.ts, league: line.league, gameId: line.gameId, winProbability: parseWinProbabilityReadings(line.raw, line.league), raw: line.raw };
 			} else if (line.t === 'situation') {

@@ -1,4 +1,5 @@
 import { pollWinProbabilityMs } from '@arenaswap/core';
+import { gunzipSync } from 'node:zlib';
 import { gameEndTimesKey } from '../utils/gameEndTimes';
 import { slateRefreshMs } from '../utils/slateMerge';
 import { monoLogoCacheKey, monoLogoCacheTtlMs, monoLogoCacheVersion } from '../utils/monoLogoCache';
@@ -21,6 +22,11 @@ jest.mock('@arenaswap/sideline', () => ({
 	fetchTeamMonoLogos: jest.fn().mockResolvedValue({}),
 	fetchGameDurationMins: jest.fn().mockResolvedValue(null),
 	fetchConferenceDirectory: jest.fn().mockRejectedValue(new Error('offline')),
+}));
+
+jest.mock('../utils/recordingStore', () => ({
+	appendRecordedLine: jest.fn().mockResolvedValue(undefined),
+	clearRecordedLines: jest.fn().mockResolvedValue(undefined),
 }));
 
 const flushPromises = () => new Promise<void>(r => setImmediate(r));
@@ -3416,5 +3422,41 @@ describe('rivalries', () => {
 		for (const handler of onStorageChangedHandlers) handler({ rivalries: { newValue: {} } });
 		await drain();
 		expect((await scoreOf())?.breakdown?.boosts.some(boost => boost.id === 'rivalryBoost')).toBe(false);
+	});
+});
+
+describe('recording the session', () => {
+	test('a recording that was on before the worker started keeps taking polls until it is turned off', async () => {
+		const liveGame: Game = {
+			id: 'recorded',
+			league: 'nba' as LeagueId,
+			sportType: 'basketball',
+			status: 'in',
+			homeTeam: { id: 'h', name: 'Home', abbreviation: 'HOM', score: 50 },
+			awayTeam: { id: 'a', name: 'Away', abbreviation: 'AWY', score: 48 },
+			period: 4,
+			clockSeconds: 120,
+		};
+		await loadBackground({
+			prefs: { enabledLeagues: ['nba' as LeagueId] },
+			fetchReturnValue: { games: [liveGame], leagueLogos: {}, shedLeagues: [] },
+			initialSystemTime: 1_000_000,
+			storedLocal: { sessionRecording: { startedAt: 900_000, stoppedAt: null } },
+		});
+		const append = (require('../utils/recordingStore') as { appendRecordedLine: jest.Mock }).appendRecordedLine;
+		jest.advanceTimersByTime(pollIntervalMs + 2000);
+		await drain(40);
+
+		const lines = append.mock.calls.map(([line]) => JSON.parse(gunzipSync(line as Uint8Array).toString()));
+		expect(lines).toContainEqual(expect.objectContaining({ t: 'games', league: 'nba', games: [expect.objectContaining({ id: 'recorded' })] }));
+
+		await sendMessage({ type: 'SET_SESSION_RECORDING', enabled: false });
+		append.mockClear();
+		jest.advanceTimersByTime(10 * 60_000);
+		await drain(40);
+		expect(append).not.toHaveBeenCalled();
+		const { recording } = await sendMessage({ type: 'GET_DEBUG_STATE' }) as { recording: { startedAt: number; stoppedAt: number } };
+		expect(recording.startedAt).toBe(900_000);
+		expect(recording.stoppedAt).toBeGreaterThan(1_000_000);
 	});
 });

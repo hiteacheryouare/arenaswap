@@ -580,6 +580,16 @@ export interface GuideSlateUpdatedMessage {
 	type: 'GUIDE_SLATE_UPDATED';
 }
 
+export interface SetSessionRecordingMessage {
+	type: 'SET_SESSION_RECORDING';
+	enabled: boolean;
+}
+
+export interface SessionRecording {
+	startedAt: number;
+	stoppedAt: number | null;
+}
+
 export interface DebugState {
 	pollModes: Record<string, PollMode>;
 	leagueIntervals: Record<string, number>;
@@ -604,6 +614,7 @@ export interface DebugState {
 	workerStartedAt: number;
 	leagueLastGoodAt: LeagueLastGoodAt;
 	leagueFailures: Partial<Record<LeagueId, number>>;
+	recording: SessionRecording | null;
 }
 
 export type ExtensionMessage =
@@ -620,6 +631,7 @@ export type ExtensionMessage =
 	| BossButtonMessage
 	| GetDebugStateMessage
 	| RefreshScoreboardsMessage
+	| SetSessionRecordingMessage
 	| GetGuideSlateMessage
 	| GuideSlateUpdatedMessage
 	| GetMultiviewMessage

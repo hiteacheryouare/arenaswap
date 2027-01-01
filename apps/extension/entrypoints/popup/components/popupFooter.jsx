@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { sensitivityThresholds } from '@arenaswap/core/constants';
 import { i18n } from '#i18n';
 import { isMultiviewBuild, multiviewPermissions } from '../../../utils/multiview';
+import { openSessionExport } from '../../../utils/sessionExport';
+import ToggleSwitch from '@arenaswap/ui/src/components/toggleSwitch';
 import { powerScoreColor } from './gameCardShared';
 
 const fmtSpan = (secs) => {
@@ -24,6 +26,12 @@ const fmtBuiltAt = ({ builtAt, timeZone }) => new Date(builtAt).toLocaleString(u
 	minute: '2-digit',
 	timeZoneName: 'short',
 });
+
+const recordingText = (recording) => {
+	if (!recording) return 'Off';
+	const span = fmtSpan(Math.floor(((recording.stoppedAt ?? Date.now()) - recording.startedAt) / 1000));
+	return recording.stoppedAt === null ? `On for ${span}` : `Off, ${span} kept`;
+};
 
 const attempt = (read, fallback) => Promise.resolve().then(read).catch(() => fallback);
 
@@ -168,6 +176,11 @@ const popupFooter = ({ ready = true, holdMs = 0, entrance = 'fade' }) => {
 		setRefreshing(false);
 	};
 
+	const setRecording = async (enabled) => {
+		await attempt(() => browser.runtime.sendMessage({ type: 'SET_SESSION_RECORDING', enabled }), null);
+		await loadDebug();
+	};
+
 	useEffect(() => () => {
 		clearTimeout(heartTimer.current);
 		clearTimeout(copyTimer.current);
@@ -210,6 +223,16 @@ const popupFooter = ({ ready = true, holdMs = 0, entrance = 'fade' }) => {
 
 					{bg ? (
 						<>
+							<Section title='Session' icon='record-circle'>
+								<div className='debug-row'>
+									<label className='debug-label' htmlFor='sessionRecordingToggle' title='Turning this on replaces the last recording. It stops by itself after 24 hours.'>Record this session</label>
+									<span className='debug-value d-flex align-items-center gap-3'>
+										{recordingText(bg.recording)}
+										<ToggleSwitch id='sessionRecordingToggle' checked={Boolean(bg.recording) && bg.recording.stoppedAt === null} onChange={event => setRecording(event.target.checked)} />
+									</span>
+								</div>
+							</Section>
+
 							<Section
 								title='Polling'
 								icon='arrow-repeat'
@@ -326,6 +349,10 @@ const popupFooter = ({ ready = true, holdMs = 0, entrance = 'fade' }) => {
 						Refreshes every 5s · last at {new Date(debug.loadedAt).toLocaleTimeString()} ·{' '}
 						<button type='button' className='btn btn-link p-0 fg-secondary align-baseline debug-copy' onClick={copyDebug}>
 							{copyLabel}
+						</button>
+						{' · '}
+						<button type='button' className='btn btn-link p-0 fg-secondary align-baseline debug-copy' onClick={openSessionExport}>
+							Export session
 						</button>
 					</div>
 				</div>

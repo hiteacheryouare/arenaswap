@@ -7,6 +7,7 @@ These scripts decide PowerScore tuning, and their failure modes can move the hea
 ## Where the data is
 
 - Raw recordings are gitignored: `packages/powerscore-tools/recordings/` (the tool default) and `scripts/powerscore/recordings/`. As of 2026-12-06 only the second exists, holding one dated folder (`2026-10-09`) plus `recorder.log`. Pass `--recording scripts/powerscore/recordings` (a folder, a day folder or one file). Recordings are gzipped JSONL.
+- The extension's debug panel exports a session as one `.jsonl.gz` that `--recording` accepts. Its `games` lines hold parsed `Game` objects, so parser changes don't show up in a replay of one. The last line, `state`, holds the debug state and settings; the reader skips it.
 - Fixtures: `packages/powerscore-tools/fixtures/{labels,playByPlay}`. The cached play-by-play wallclocks behind the break measurements came from `temporary/commercials/pbp` (gitignored; may be gone).
 - Labelled moments (blind labels) are UTC ISO strings with exact frame timestamps, so the 90 s window and time zones weren't the problem. The first 20 min after a recorder start are cold (no history), and slate "a" labels start 40 s in.
 

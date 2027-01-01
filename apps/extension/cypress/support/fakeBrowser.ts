@@ -142,6 +142,7 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 
 			case 'BOSS_BUTTON':
 			case 'REFRESH_SCOREBOARDS':
+			case 'SET_SESSION_RECORDING':
 			case 'SCORES_UPDATED':
 			case 'GUIDE_SLATE_UPDATED':
 			case 'MULTIVIEW_UPDATED':

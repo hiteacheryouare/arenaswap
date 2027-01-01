@@ -1,7 +1,9 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { constants as zlibConstants, createGzip } from 'node:zlib';
+import { constants as zlibConstants, createGzip, gzipSync } from 'node:zlib';
+import type { RecordedGamesLine } from '@arenaswap/core';
+import { parseScoreboardEvents } from '@arenaswap/sideline';
 import { listRecordingFiles, readRecording, unreadableLines, type ReplayEvent } from '../src/replay/recording';
 
 const liveEvent = (JSON.parse(readFileSync(join(__dirname, '../../sideline/tests/fixtures/scoreboards/nhlTiedThirdPeriod.json'), 'utf8')) as { event: Record<string, any> }).event;
@@ -113,4 +115,20 @@ test('lists hours in order across days and recorder restarts, and ignores everyt
 		'2026-10-04/21-1791164676576.jsonl.gz',
 		'2026-10-05/00-1791164676576.jsonl.gz',
 	]);
+});
+
+test('reads a session exported from the extension, where every line is compressed on its own', async () => {
+	const parsed = (state: 'in' | 'post', clock: string) => parseScoreboardEvents({ events: [withState(state, clock)] }, 'nhl')[0]!;
+	const games = (ts: number, full: RecordedGamesLine['games'], unchanged: string[] = []): RecordedGamesLine => ({ t: 'games', ts, league: 'nhl', games: full, unchanged });
+	const file = join(dir, 'arenaswap-session.jsonl.gz');
+	writeFileSync(file, Buffer.concat([
+		{ t: 'meta', ts: 1_000 },
+		games(1_000, [parsed('in', '5:49')]),
+		games(2_000, [], [gameId]),
+		games(3_000, [parsed('post', '0:00')]),
+		{ t: 'state', ts: 4_000 },
+	].map(line => gzipSync(`${JSON.stringify(line)}\n`))));
+
+	expect(livePolls(await readAll([file], undefined, new Set(['nhl'])))).toEqual([[`${gameId}@349`], [`${gameId}@349`], []]);
+	expect(unreadableLines.size).toBe(0);
 });

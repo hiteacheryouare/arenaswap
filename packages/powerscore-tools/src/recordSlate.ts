@@ -4,6 +4,7 @@ import { constants as zlibConstants, createGzip, type Gzip } from 'node:zlib';
 import { execSync, spawn } from 'node:child_process';
 import { allLeagueIds, leagueConfigMap, type LeagueId } from 'powerscore';
 import { collegeDivisions } from '@arenaswap/core';
+import { recordedSummaryOf } from '@arenaswap/sideline';
 
 const siteBase = 'https://site.api.espn.com/apis/site/v2/sports';
 const standingsBase = 'https://site.api.espn.com/apis/v2/sports';
@@ -167,9 +168,8 @@ const scoreboardUrls = (league: LeagueId): string[] => {
 
 const recordSummary = async (league: LeagueId, eventId: string): Promise<void> => {
 	const config = leagueConfigMap[league]!;
-	const raw = await getJson(`${siteBase}/${config.espnPath}/summary?event=${encodeURIComponent(eventId)}`) as Record<string, unknown>;
-	const { winprobability, pickcenter, boxscore, predictor, header, injuries } = raw;
-	write({ t: 'summary', ts: Date.now(), league, gameId: eventId, raw: { winprobability, pickcenter, boxscore, predictor, header, injuries } });
+	const raw = await getJson(`${siteBase}/${config.espnPath}/summary?event=${encodeURIComponent(eventId)}`);
+	write({ t: 'summary', ts: Date.now(), league, gameId: eventId, raw: recordedSummaryOf(raw) });
 	stats.summaries++;
 };
 

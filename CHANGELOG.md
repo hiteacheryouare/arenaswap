@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Record a session and export it — 2027-01-01
+
+The hidden debug panel has a "Record this session" switch, off by default, and an "Export session" link that saves the recording, the debug state and stored settings as one `.jsonl.gz` file. `powerscore:replay` and `powerscore:breaks` read it like any other recording. Web addresses are cut to the site name, and private windows and the boss button page are left out.
+
 ## One state for everything the game summary returns — 2027-01-01
 
 `useSummaryData` now keeps its eleven values in one object that starts from and resets to `emptySummary`, so a new value cannot be left over from the previous game because someone forgot to clear it.

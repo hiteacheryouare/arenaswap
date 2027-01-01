@@ -1,7 +1,9 @@
-import type { DebugState } from '@arenaswap/core/types';
+import type { DebugState, SessionRecording } from '@arenaswap/core/types';
 import PopupFooter from '../../../entrypoints/popup/components/popupFooter';
 
 const minute = 60_000;
+
+let recording: SessionRecording | null = null;
 
 const debugState = (now: number): DebugState => ({
 	pollModes: { nba: 'eager', nhl: 'dormant' },
@@ -27,28 +29,39 @@ const debugState = (now: number): DebugState => ({
 	workerStartedAt: now - 90 * minute,
 	leagueLastGoodAt: { nba: now - 4_000 },
 	leagueFailures: { nhl: 2 },
+	recording,
 });
 
 const emptyArea = { get: () => Promise.resolve({}) };
 
 let sentTypes: string[] = [];
+let openedPages: string[] = [];
 let finishRefresh: () => void = () => {};
 
-const answer = ({ type }: { type: string }) => {
+const answer = ({ type, enabled }: { type: string; enabled?: boolean }) => {
 	sentTypes.push(type);
+	if (type === 'SET_SESSION_RECORDING') {
+		const now = Date.now();
+		recording = enabled ? { startedAt: now, stoppedAt: null } : { startedAt: now - 125 * minute, stoppedAt: now };
+		return Promise.resolve();
+	}
 	if (type === 'REFRESH_SCOREBOARDS') return new Promise<void>(resolve => { finishRefresh = resolve; });
 	return Promise.resolve(debugState(Date.now()));
 };
 
 const installBrowser = () => {
 	sentTypes = [];
+	openedPages = [];
+	recording = null;
 	(window as unknown as Record<string, unknown>).browser = {
 		runtime: {
 			id: 'arenaswap-test',
 			getManifest: () => ({ version: '3.0.0', manifest_version: 3, permissions: ['tabs', 'declarativeNetRequestWithHostAccess'] }),
 			sendMessage: answer,
+			getURL: (path: string) => path,
 			getPlatformInfo: () => Promise.resolve({ os: 'mac', arch: 'arm' }),
 		},
+		tabs: { create: ({ url }: { url: string }) => { openedPages.push(url); return Promise.resolve(); } },
 		storage: { sync: emptyArea, local: emptyArea, session: emptyArea },
 		permissions: { contains: () => Promise.resolve(true) },
 		notifications: { getPermissionLevel: () => Promise.resolve('granted') },
@@ -107,5 +120,17 @@ describe('the debug panel', () => {
 				expect(types.filter(type => type === 'GET_DEBUG_STATE').length).to.be.greaterThan(loadsBefore);
 			});
 		});
+	});
+
+	it('turns the session recording on and off, and exports from its own tab', () => {
+		openPanel();
+		row('Record this session').should('have.text', 'Off');
+		cy.get('#sessionRecordingToggle').click();
+		row('Record this session').should('contain.text', 'On for');
+		cy.get('#sessionRecordingToggle').should('be.checked').click();
+		row('Record this session').should('have.text', 'Off, 2h 5m kept');
+		cy.get('#sessionRecordingToggle').should('not.be.checked');
+		cy.contains('button', 'Export session').click();
+		cy.wrap(openedPages).should('deep.equal', ['/sessionExport.html']);
 	});
 });
