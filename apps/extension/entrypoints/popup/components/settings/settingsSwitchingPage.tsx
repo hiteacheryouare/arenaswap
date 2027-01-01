@@ -7,8 +7,17 @@ import SensitivitySlider from '../sensitivitySlider';
 import SettingTooltipIcon from '../settingTooltipIcon';
 import StreamDelaySlider from '../streamDelaySlider';
 import SelectDropdown from '../selectDropdown';
-import type { demoSeason } from '../../../../utils/holidayDecorations';
+import { demoSeasons, type demoSeason } from '../../../../utils/holidayDecorations';
 import type { setupViewProps } from '../setupView';
+
+const seasonLabels: Record<demoSeason, () => string> = {
+	real: () => i18n.t('setup.demoSeasonReal'),
+	thanksgiving: () => i18n.t('setup.demoSeasonThanksgiving'),
+	december: () => i18n.t('setup.demoSeasonDecember'),
+	christmas: () => i18n.t('setup.demoSeasonChristmas'),
+	boxingDay: () => i18n.t('setup.demoSeasonBoxingDay'),
+	julyFourth: () => i18n.t('setup.demoSeasonJulyFourth'),
+};
 
 interface settingsSwitchingPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'demoMode' | 'demoSeason' | 'bossShortcut' | 'onSensitivityChange' | 'onCooldownChange' | 'onStreamDelayChange' | 'onToggleContentAwareSwitching' | 'onToggleNotifications' | 'onToggleSinceYouLeft' | 'onFinishedTabActionChange' | 'onBossDecoyChange' | 'onToggleDemo' | 'onDemoSeasonChange'> {
 	finishedTabExplainer: string;
@@ -94,14 +103,7 @@ const settingsSwitchingPage = ({
 					labelId='demoSeasonSelectLabel'
 					value={demoSeason}
 					onChange={onDemoSeasonChange}
-					options={[
-						{ value: 'real', label: i18n.t('setup.demoSeasonReal') },
-						{ value: 'thanksgiving', label: i18n.t('setup.demoSeasonThanksgiving') },
-						{ value: 'december', label: i18n.t('setup.demoSeasonDecember') },
-						{ value: 'christmas', label: i18n.t('setup.demoSeasonChristmas') },
-						{ value: 'boxingDay', label: i18n.t('setup.demoSeasonBoxingDay') },
-						{ value: 'julyFourth', label: i18n.t('setup.demoSeasonJulyFourth') },
-					]}
+					options={demoSeasons.map(season => ({ value: season, label: seasonLabels[season]() }))}
 				/>
 			</div>
 		)}

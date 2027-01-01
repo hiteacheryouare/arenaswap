@@ -16,6 +16,7 @@ import ptBR from '../../../locales/pt_BR.json';
 import ptPT from '../../../locales/pt_PT.json';
 import zhCN from '../../../locales/zh_CN.json';
 import zhTW from '../../../locales/zh_TW.json';
+import { decorationsOff } from '../../support/safetyNet/decorationPrefs';
 
 const locales = { de, en, es, fil, fr, it: itLocale, ja, ko, pt_BR: ptBR, pt_PT: ptPT, zh_CN: zhCN, zh_TW: zhTW };
 const labelKeys = ['infoWatch', 'infoVenue', 'infoWeather', 'infoLine', 'infoAttendance', 'infoEnded', 'infoSurface', 'infoTickets'] as const;
@@ -78,7 +79,7 @@ const mountDetail = (game: Game, bettingEnabled = true) => {
 			gameBoosts={{}}
 			bettingPrefs={{ bettingEnabled }}
 			weatherPrefs={{ temperatureUnit: 'F' }}
-			decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false, holidayBowlsEnabled: false }}
+			decorationPrefs={decorationsOff}
 			onSetGameBoost={() => {}}
 			onBack={() => {}}
 		/>,

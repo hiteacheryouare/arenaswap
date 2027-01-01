@@ -7,6 +7,7 @@ import { MockGameSimulator, pollWinProbabilityMs } from '@arenaswap/core';
 import type { Game } from '@arenaswap/core/types';
 import { mockBoxScorePayloads } from '@arenaswap/sideline/mockBoxScores';
 import en from '../../../locales/en.json';
+import { decorationsOff } from '../../support/safetyNet/decorationPrefs';
 
 const seededGames = new MockGameSimulator().seed();
 const demoGame = (id: string): Game => ({ ...seededGames.find(candidate => candidate.id === id)!, id: '401000005' });
@@ -33,7 +34,7 @@ const detail = (game: Game) => (
 		gameBoosts={{}}
 		bettingPrefs={{ bettingEnabled: false }}
 		weatherPrefs={{ temperatureUnit: 'F' }}
-		decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false, holidayBowlsEnabled: false }}
+		decorationPrefs={decorationsOff}
 		favoriteTeamIds={new Set<string>()}
 		openTabs={[] as never}
 		registry={[]}

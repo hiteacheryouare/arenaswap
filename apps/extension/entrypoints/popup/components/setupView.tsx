@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 import { i18n } from '#i18n';
 import { leagueConfigMap, parseFavoriteTeamKey, resolveCollegeFilter, teamMarketMap } from '@arenaswap/core/constants';
 import { modesInUse } from '@arenaswap/core';
-import type { FantasyRosterEntry, StoredRivalries } from '@arenaswap/core';
+import type { DecorationPrefs, FantasyRosterEntry, StoredRivalries } from '@arenaswap/core';
 import type { BuiltInModeId, CollegeFilter, CollegeLeagueId, FinishedTabAction, LeagueId, LeagueLogoMap, LeagueScheduleMap, ScoringModeChoice, SignalName, SportType, TabRegistration, TeamPackList, ThemePreference, UserPreferences } from '@arenaswap/core/types';
 import { fantasySportOf, type FantasySport } from 'powerscore';
 import type { Browser } from 'wxt/browser';
@@ -97,14 +97,7 @@ export interface setupViewProps {
 	onToggleTemperatureUnit: () => void;
 	onUnlockRomer: () => void;
 	onToggleOpenReveal: () => void;
-	onToggleHolidayDecorations: () => void;
-	onToggleHolidaySnow: () => void;
-	onToggleHolidayLights: () => void;
-	onToggleHolidayLeaves: () => void;
-	onToggleHolidayChristmas: () => void;
-	onToggleHolidayBunting: () => void;
-	onToggleHolidayFireworks: () => void;
-	onToggleHolidayBowls: () => void;
+	onToggleDecoration: (key: keyof DecorationPrefs) => void;
 	onPostseasonBoostChange: (val: number) => void;
 	onRivalryBoostChange: (val: number) => void;
 	rivalries: StoredRivalries;
@@ -155,8 +148,7 @@ const setupView = ({
 	onToggleMultiview, onMultiviewThresholdChange,
 	onMultiviewGamesChange, onMultiviewMaxBoxesChange, onToggleBetting, onToggleTemperatureUnit, onUnlockRomer, onToggleOpenReveal,
 	onPostseasonBoostChange, onRivalryBoostChange, rivalries, onRivalriesChange,
-	onToggleHolidayDecorations, onToggleHolidaySnow, onToggleHolidayLights, onToggleHolidayLeaves,
-	onToggleHolidayChristmas, onToggleHolidayBunting, onToggleHolidayFireworks, onToggleHolidayBowls,
+	onToggleDecoration,
 	onToggleSignal, onToggleModeSignal, onScoringModeChange, onLeagueModeChange, onFantasyBlendChange, onFantasyRuleChange,
 	onFantasyRulesReset, fantasyRoster, onFantasyRosterChange, profiles, profilesBusy, profileActions, onLeaveReview,
 	watchedTeams: watched = nothingWatched, onPassTeams: passTeams = ignorePass,
@@ -399,14 +391,7 @@ const setupView = ({
 				onToggleTemperatureUnit={onToggleTemperatureUnit}
 				onUnlockRomer={onUnlockRomer}
 				onToggleOpenReveal={onToggleOpenReveal}
-				onToggleHolidayDecorations={onToggleHolidayDecorations}
-				onToggleHolidaySnow={onToggleHolidaySnow}
-				onToggleHolidayLights={onToggleHolidayLights}
-				onToggleHolidayLeaves={onToggleHolidayLeaves}
-				onToggleHolidayChristmas={onToggleHolidayChristmas}
-				onToggleHolidayBunting={onToggleHolidayBunting}
-				onToggleHolidayFireworks={onToggleHolidayFireworks}
-				onToggleHolidayBowls={onToggleHolidayBowls}
+				onToggleDecoration={onToggleDecoration}
 			/>
 		),
 		standby: () => (

@@ -2,6 +2,7 @@ import GameCard from '../../../entrypoints/popup/components/gameCard';
 import GameDetailView from '../../../entrypoints/popup/components/gameDetailView';
 import type { Game } from '@arenaswap/core/types';
 import en from '../../../locales/en.json';
+import { decorationsOff } from '../../support/safetyNet/decorationPrefs';
 
 const scheduled = new Date(Date.now() - (2 * 60 * 60 * 1000)).toISOString();
 
@@ -80,7 +81,7 @@ describe('games that are over for today without an ordinary result', () => {
 				gameBoosts={{}}
 				bettingPrefs={{ bettingEnabled: false }}
 				weatherPrefs={{ temperatureUnit: 'F' }}
-				decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false, holidayBowlsEnabled: false }}
+				decorationPrefs={decorationsOff}
 				onSetGameBoost={() => {}}
 				onBack={() => {}}
 			/>,

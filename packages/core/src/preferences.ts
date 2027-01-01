@@ -1,6 +1,7 @@
 import { allLeagueIds, builtInModes, defaultFantasyScoring, scoreMaxTotal } from 'powerscore';
 import type { FantasyRule, FantasySport } from 'powerscore';
 import { normalizeCollegeFilters } from './college';
+import { normalizeDecorationPrefs } from './decorationPrefs';
 import { createFavoriteTeamKey, isLeagueId, isTeamListed, parseFavoriteTeamKey } from './leagues';
 import { normalizeTeamPacks, reconcileTeamPacks } from './teamPacks';
 import type { BuiltInModeId, FinishedTabAction, ScoringModeChoice, SignalName, ThemePreference, UserPreferences } from './types';
@@ -133,14 +134,7 @@ export const createDefaultUserPreferences = (locale?: string): UserPreferences =
 	romerUnlocked: false,
 	openRevealEnabled: true,
 	theme: 'dark' as const,
-	holidayDecorationsEnabled: true,
-	holidaySnowEnabled: true,
-	holidayLightsEnabled: true,
-	holidayLeavesEnabled: true,
-	holidayChristmasEnabled: true,
-	holidayBuntingEnabled: true,
-	holidayFireworksEnabled: true,
-	holidayBowlsEnabled: true,
+	...normalizeDecorationPrefs(),
 	postseasonBoostPoints: defaultPostseasonBoostPoints,
 	rivalryBoostPoints: defaultRivalryBoostPoints,
 	upcomingGamesDays: defaultUpcomingGamesDays,
@@ -252,14 +246,7 @@ export const normalizeUserPreferences = (storedPrefs: unknown, locale?: string):
 		romerUnlocked: candidate.romerUnlocked === true || candidate.temperatureUnit === 'Ro',
 		openRevealEnabled: typeof candidate.openRevealEnabled === 'boolean' ? candidate.openRevealEnabled : defaults.openRevealEnabled,
 		theme: normalizeTheme(candidate.theme, defaults.theme),
-		holidayDecorationsEnabled: typeof candidate.holidayDecorationsEnabled === 'boolean' ? candidate.holidayDecorationsEnabled : defaults.holidayDecorationsEnabled,
-		holidaySnowEnabled: typeof candidate.holidaySnowEnabled === 'boolean' ? candidate.holidaySnowEnabled : defaults.holidaySnowEnabled,
-		holidayLightsEnabled: typeof candidate.holidayLightsEnabled === 'boolean' ? candidate.holidayLightsEnabled : defaults.holidayLightsEnabled,
-		holidayLeavesEnabled: typeof candidate.holidayLeavesEnabled === 'boolean' ? candidate.holidayLeavesEnabled : defaults.holidayLeavesEnabled,
-		holidayChristmasEnabled: typeof candidate.holidayChristmasEnabled === 'boolean' ? candidate.holidayChristmasEnabled : defaults.holidayChristmasEnabled,
-		holidayBuntingEnabled: typeof candidate.holidayBuntingEnabled === 'boolean' ? candidate.holidayBuntingEnabled : defaults.holidayBuntingEnabled,
-		holidayFireworksEnabled: typeof candidate.holidayFireworksEnabled === 'boolean' ? candidate.holidayFireworksEnabled : defaults.holidayFireworksEnabled,
-		holidayBowlsEnabled: typeof candidate.holidayBowlsEnabled === 'boolean' ? candidate.holidayBowlsEnabled : defaults.holidayBowlsEnabled,
+		...normalizeDecorationPrefs(candidate),
 		postseasonBoostPoints: normalizeBoostPreference(candidate.postseasonBoostPoints, defaults.postseasonBoostPoints),
 		rivalryBoostPoints: normalizeBoostPreference(candidate.rivalryBoostPoints, defaults.rivalryBoostPoints),
 		upcomingGamesDays: typeof candidate.upcomingGamesDays === 'number' && Number.isFinite(candidate.upcomingGamesDays)

@@ -5,7 +5,7 @@ import SetupView from '../../../entrypoints/popup/components/setupView';
 import { useState } from 'react';
 import type { Game, PowerScoreSnapshot, UserPreferences } from '@arenaswap/core/types';
 import { resolveDecorationDate } from '../../../utils/holidayDecorations';
-import { createDefaultUserPreferences } from '@arenaswap/core/constants';
+import { createDefaultUserPreferences, createFavoriteTeamKey } from '@arenaswap/core/constants';
 import de from '../../../locales/de.json';
 import en from '../../../locales/en.json';
 import es from '../../../locales/es.json';
@@ -18,6 +18,7 @@ import ptBR from '../../../locales/pt_BR.json';
 import ptPT from '../../../locales/pt_PT.json';
 import zhCN from '../../../locales/zh_CN.json';
 import zhTW from '../../../locales/zh_TW.json';
+import { decorationsOn } from '../../support/safetyNet/decorationPrefs';
 
 const currentLayer = '.holiday-lights-layer:not(.is-leaving)';
 const currentBulbs = `${currentLayer} .holiday-bulb`;
@@ -31,14 +32,7 @@ const august = new Date('2026-08-14T20:00:00.000Z');
 const allOn = {
 	openRevealEnabled: true,
 	theme: 'dark',
-	holidayDecorationsEnabled: true,
-	holidaySnowEnabled: true,
-	holidayLightsEnabled: true,
-	holidayLeavesEnabled: true,
-	holidayChristmasEnabled: true,
-	holidayBuntingEnabled: true,
-	holidayFireworksEnabled: true,
-	holidayBowlsEnabled: true,
+	...decorationsOn,
 };
 
 const game = (over: Partial<Game> = {}): Game => ({
@@ -278,14 +272,7 @@ const setupProps = {
 	onToggleTemperatureUnit: () => {},
 	onUnlockRomer: () => {},
 	onToggleOpenReveal: () => {},
-	onToggleHolidayDecorations: () => {},
-	onToggleHolidaySnow: () => {},
-	onToggleHolidayLights: () => {},
-	onToggleHolidayLeaves: () => {},
-	onToggleHolidayChristmas: () => {},
-	onToggleHolidayBunting: () => {},
-	onToggleHolidayFireworks: () => {},
-	onToggleHolidayBowls: () => {},
+	onToggleDecoration: () => {},
 	onPostseasonBoostChange: () => {},
 	onRivalryBoostChange: () => {},
 	rivalries: createEmptyRivalries(),
@@ -479,6 +466,60 @@ describe('fireworks on the detail screen', () => {
 
 		mountDetail(baseball(), new Date('2026-07-05T23:00:00.000Z'));
 		cy.get('.holiday-fireworks').should('not.exist');
+	});
+});
+
+const ScoringDetail = ({ subject, now, favorites }: { subject: Game; now: Date; favorites: ReadonlySet<string> }) => {
+	const [current, setCurrent] = useState(subject);
+	return (
+		<>
+			<button type='button' id='homeScores' onClick={() => setCurrent(last => withScores(last, last.homeTeam.score + 1, last.awayTeam.score))}>score</button>
+			<GameDetailView
+				game={current}
+				excitementResult={undefined}
+				scoreHistory={[]}
+				powerScoreHistory={[]}
+				proTipsEnabled={false}
+				gameBoosts={{}}
+				bettingPrefs={{ bettingEnabled: false }}
+				weatherPrefs={{ temperatureUnit: 'F' }}
+				decorationPrefs={decorationsOn}
+				decorationDate={now}
+				favoriteTeamIds={favorites}
+				onSetGameBoost={() => {}}
+				onBack={() => {}}
+			/>
+		</>
+	);
+};
+
+const nobody: ReadonlySet<string> = new Set();
+const billsFan: ReadonlySet<string> = new Set([createFavoriteTeamKey('nfl', 'h')]);
+
+describe('decorations reacting to a score on the detail screen', () => {
+	beforeEach(() => cy.viewport(320, 560));
+
+	it('sends a wave down the lights for any score, and celebrates a favourite\'s', () => {
+		cy.mount(<ScoringDetail subject={clear} now={december} favorites={nobody} />);
+		cy.get(currentLayer).should('have.class', 'is-resting');
+		cy.get('#homeScores').click({ force: true });
+		cy.get(currentLayer).should('have.class', 'is-scoring');
+
+		cy.mount(<ScoringDetail key='fan' subject={clear} now={december} favorites={billsFan} />);
+		cy.get(currentLayer).should('have.class', 'is-resting');
+		cy.get('#homeScores').click({ force: true });
+		cy.get(currentLayer).should('have.class', 'is-celebrating');
+		cy.get(currentLayer, { timeout: 7000 }).should('not.have.class', 'is-celebrating');
+	});
+
+	it('launches fireworks on a run, and not before one', () => {
+		const painted = (canvas: HTMLCanvasElement) => (
+			canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data.some(channel => channel > 0)
+		);
+		cy.mount(<ScoringDetail subject={baseball()} now={julyFourth} favorites={nobody} />);
+		cy.get<HTMLCanvasElement>('.holiday-fireworks').should(([canvas]) => expect(painted(canvas!)).to.equal(false));
+		cy.get('#homeScores').click({ force: true });
+		cy.get<HTMLCanvasElement>('.holiday-fireworks').should(([canvas]) => expect(painted(canvas!)).to.equal(true));
 	});
 });
 

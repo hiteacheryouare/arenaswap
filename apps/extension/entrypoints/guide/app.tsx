@@ -328,16 +328,7 @@ const App = () => {
 						gameBoosts={live?.gameBoosts ?? slate?.gameBoosts ?? {}}
 						bettingPrefs={{ bettingEnabled: prefs.bettingEnabled }}
 						weatherPrefs={{ temperatureUnit: prefs.temperatureUnit }}
-						decorationPrefs={{
-							holidayDecorationsEnabled: prefs.holidayDecorationsEnabled,
-							holidaySnowEnabled: prefs.holidaySnowEnabled,
-							holidayLightsEnabled: prefs.holidayLightsEnabled,
-							holidayLeavesEnabled: prefs.holidayLeavesEnabled,
-							holidayChristmasEnabled: prefs.holidayChristmasEnabled,
-							holidayBuntingEnabled: prefs.holidayBuntingEnabled,
-							holidayFireworksEnabled: prefs.holidayFireworksEnabled,
-							holidayBowlsEnabled: prefs.holidayBowlsEnabled,
-						}}
+						decorationPrefs={prefs}
 						decorationDate={resolveDecorationDate(new Date(now), 'real')}
 						lastUpdatedAt={live?.leagueLastGoodAt[selectedGame.league]}
 						disabledSignals={prefs.disabledSignals}

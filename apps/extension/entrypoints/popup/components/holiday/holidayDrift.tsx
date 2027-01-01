@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
-import type { bowlFallKind, fallingKind } from '../../../../utils/holidayDecorations';
 import type { ResolvedTheme } from '@arenaswap/core/types';
-import { bowlFalls, drawArtPiece } from '../bowlArt';
+import { drawArtPiece, fallingArt, type drawnFallKind, type fallingKind } from '../fallingArt';
 import { drawLeaf, leafPalette, leafShadow, leafShapeCount, leafSunlight, mixColor } from '../leafArt';
 
 interface holidayDriftProps {
@@ -137,8 +136,8 @@ const drawLeafDrift = (ctx: CanvasRenderingContext2D, width: number, height: num
 
 const pileRowPx = 15;
 
-const drawBowlPile = (ctx: CanvasRenderingContext2D, kind: bowlFallKind, width: number, height: number, driftHeight: number) => {
-	const { pieces, scale, pileStep } = bowlFalls[kind];
+const drawArtPile = (ctx: CanvasRenderingContext2D, kind: drawnFallKind, width: number, height: number, driftHeight: number) => {
+	const { pieces, scale, pileStep } = fallingArt[kind];
 	const wholePieces = pieces.filter((piece, i) => pieces.indexOf(piece) === i && piece.length > 2);
 	const surfaceAt = (x: number) => driftHeight * (0.26 + 0.58 * Math.exp(-(((x / width - 0.56) / 0.28) ** 2)));
 	const rows = Math.ceil(driftHeight / pileRowPx);
@@ -176,7 +175,7 @@ const holidayDrift = ({ kind, depth, theme = 'dark' }: holidayDriftProps) => {
 		const driftHeight = maxDriftPx * depth;
 		if (driftHeight <= 0) return;
 		if (kind === 'snow') drawSnowDrift(ctx, width, height, driftHeight, theme);
-		else if (kind !== 'leaves') drawBowlPile(ctx, kind, width, height, driftHeight);
+		else if (kind !== 'leaves') drawArtPile(ctx, kind, width, height, driftHeight);
 		else drawLeafDrift(ctx, width, height, driftHeight);
 	}, [kind, depth, theme]);
 

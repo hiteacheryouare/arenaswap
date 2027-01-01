@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import MainView from '../../../entrypoints/popup/components/mainView';
 import { revealCutTotalMs } from '../../../entrypoints/popup/cardReveal';
 import type { MissingTab, UserPreferences } from '@arenaswap/core/types';
+import { decorationsOn } from '../../support/safetyNet/decorationPrefs';
 
 const defaultPrefs: UserPreferences = {
 	enabled: true,
@@ -34,14 +35,7 @@ const defaultPrefs: UserPreferences = {
 	romerUnlocked: false,
 	openRevealEnabled: true,
 	theme: 'dark',
-	holidayDecorationsEnabled: true,
-	holidaySnowEnabled: true,
-	holidayLightsEnabled: true,
-	holidayLeavesEnabled: true,
-	holidayChristmasEnabled: true,
-	holidayBuntingEnabled: true,
-	holidayFireworksEnabled: true,
-	holidayBowlsEnabled: true,
+	...decorationsOn,
 	postseasonBoostPoints: 0,
 	rivalryBoostPoints: 0,
 	upcomingGamesDays: 14,

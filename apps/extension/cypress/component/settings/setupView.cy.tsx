@@ -15,6 +15,7 @@ import ptBR from '../../../locales/pt_BR.json';
 import ptPT from '../../../locales/pt_PT.json';
 import zhCN from '../../../locales/zh_CN.json';
 import zhTW from '../../../locales/zh_TW.json';
+import { decorationsOn } from '../../support/safetyNet/decorationPrefs';
 
 const locales = { de, en, es, fil, fr, it: itLocale, ja, ko, pt_BR: ptBR, pt_PT: ptPT, zh_CN: zhCN, zh_TW: zhTW };
 
@@ -48,14 +49,7 @@ const defaultPrefs: UserPreferences = {
 	romerUnlocked: false,
 	openRevealEnabled: true,
 	theme: 'dark',
-	holidayDecorationsEnabled: true,
-	holidaySnowEnabled: true,
-	holidayLightsEnabled: true,
-	holidayLeavesEnabled: true,
-	holidayChristmasEnabled: true,
-	holidayBuntingEnabled: true,
-	holidayFireworksEnabled: true,
-	holidayBowlsEnabled: true,
+	...decorationsOn,
 	postseasonBoostPoints: 0,
 	rivalryBoostPoints: 0,
 	upcomingGamesDays: 7,
@@ -125,14 +119,7 @@ const defaultProps = {
 	onToggleTemperatureUnit: () => {},
 	onUnlockRomer: () => {},
 	onToggleOpenReveal: () => {},
-	onToggleHolidayDecorations: () => {},
-	onToggleHolidaySnow: () => {},
-	onToggleHolidayLights: () => {},
-	onToggleHolidayLeaves: () => {},
-	onToggleHolidayChristmas: () => {},
-	onToggleHolidayBunting: () => {},
-	onToggleHolidayFireworks: () => {},
-	onToggleHolidayBowls: () => {},
+	onToggleDecoration: () => {},
 	onPostseasonBoostChange: () => {},
 	onRivalryBoostChange: () => {},
 	rivalries: createEmptyRivalries(),

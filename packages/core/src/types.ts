@@ -1,3 +1,4 @@
+import type { DecorationPrefs } from './decorationPrefs';
 import type {
 	SportType,
 	LeagueId,
@@ -293,7 +294,7 @@ export interface TeamPack {
 	own: string[];
 }
 
-export interface UserPreferences {
+export interface UserPreferences extends DecorationPrefs {
 	sensitivity: 1 | 2 | 3 | 4 | 5 | 6 | 7;
 	cooldownSeconds: number;
 	switchDelaySeconds: number;
@@ -323,14 +324,6 @@ export interface UserPreferences {
 	romerUnlocked: boolean;
 	openRevealEnabled: boolean;
 	theme: ThemePreference;
-	holidayDecorationsEnabled: boolean;
-	holidaySnowEnabled: boolean;
-	holidayLightsEnabled: boolean;
-	holidayLeavesEnabled: boolean;
-	holidayChristmasEnabled: boolean;
-	holidayBuntingEnabled: boolean;
-	holidayFireworksEnabled: boolean;
-	holidayBowlsEnabled: boolean;
 	postseasonBoostPoints: number;
 	rivalryBoostPoints: number;
 	upcomingGamesDays: number;

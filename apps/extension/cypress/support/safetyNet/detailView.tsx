@@ -4,6 +4,7 @@ import type { Game, LiveScore, PowerScoreSnapshot, ScoreSnapshot } from '@arenas
 import { makeScore } from '../fixtures';
 import { english, withLocale, type shippedLocale } from './locales';
 import { popupViewport } from './mountInPopup';
+import { decorationsOff } from './decorationPrefs';
 
 export const mountDetailView = (node: ReactNode, locale: shippedLocale = english) => {
 	cy.viewport(popupViewport.width, popupViewport.height);
@@ -61,7 +62,7 @@ export const detailView = (game: Game, extras: detailViewExtras = {}) => (
 		gameBoosts={{}}
 		bettingPrefs={{ bettingEnabled: extras.bettingEnabled ?? true }}
 		weatherPrefs={{ temperatureUnit: 'F' }}
-		decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false, holidayBowlsEnabled: false }}
+		decorationPrefs={decorationsOff}
 		onSetGameBoost={() => {}}
 		onBack={() => {}}
 	/>

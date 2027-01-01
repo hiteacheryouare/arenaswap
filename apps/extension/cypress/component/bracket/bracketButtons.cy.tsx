@@ -1,8 +1,7 @@
 import type { Game } from '@arenaswap/core/types';
 import GameDetailView from '../../../entrypoints/popup/components/gameDetailView';
 import { fiestaLiveGame, fiestaPreGame } from '../../fixtures/brackets';
-
-const decorationsOff = { holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false, holidayBowlsEnabled: false };
+import { decorationsOff } from '../../support/safetyNet/decorationPrefs';
 
 const mountDetail = (game: Game, withBracket: boolean) => {
 	const onOpenBracket = cy.stub().as('openBracket');

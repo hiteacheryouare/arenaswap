@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import GameDetailView from '../../../entrypoints/popup/components/gameDetailView';
 import type { CatchUp, CatchUpPlay, Game } from '@arenaswap/core/types';
+import { decorationsOff } from '../../support/safetyNet/decorationPrefs';
 
 const hockey = (overrides: Partial<Game> = {}): Game => ({
 	id: 'tor-bos',
@@ -40,7 +41,7 @@ const detail = (game: Game, catchUp: CatchUp | null) => (
 		gameBoosts={{}}
 		bettingPrefs={{ bettingEnabled: false }}
 		weatherPrefs={{ temperatureUnit: 'F' }}
-		decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false, holidayBowlsEnabled: false }}
+		decorationPrefs={decorationsOff}
 		onSetGameBoost={() => {}}
 		onBack={() => {}}
 		catchUp={catchUp}

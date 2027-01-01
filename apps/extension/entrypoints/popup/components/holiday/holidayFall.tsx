@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
-import type { fallingKind } from '../../../../utils/holidayDecorations';
 import type { ResolvedTheme } from '@arenaswap/core/types';
-import { bowlFalls, drawArtPiece } from '../bowlArt';
+import { drawArtPiece, fallingArt, type fallingKind } from '../fallingArt';
 import { drawLeaf, leafPalette, leafShadow, leafShapeCount, mixColor, type rgbColor } from '../leafArt';
 
 interface holidayFallProps {
@@ -36,7 +35,7 @@ const settings = {
 
 const settingsFor = (kind: fallingKind) => {
 	if (kind === 'snow' || kind === 'leaves') return { ...settings[kind], reach: 1 };
-	const { count, scale, speed, swayRange, reach } = bowlFalls[kind];
+	const { count, scale, speed, swayRange, reach } = fallingArt[kind];
 	return { count, minSize: scale[0], maxSize: scale[1], minSpeed: speed[0], maxSpeed: speed[1], swayRange, reach };
 };
 
@@ -113,7 +112,7 @@ const holidayFall = ({ kind, theme = 'dark' }: holidayFallProps) => {
 						ctx.stroke();
 					}
 				} else if (kind !== 'leaves') {
-					const { pieces } = bowlFalls[kind];
+					const { pieces } = fallingArt[kind];
 					drawArtPiece(ctx, pieces[p.shape % pieces.length]!, x, p.y, p.size, p.angle);
 				} else {
 					ctx.globalAlpha = 0.9;

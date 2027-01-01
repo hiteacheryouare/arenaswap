@@ -2,6 +2,7 @@ import GameDetailView from '../../../entrypoints/popup/components/gameDetailView
 import type { Game, TabRegistration } from '@arenaswap/core/types';
 import en from '../../../locales/en.json';
 import { makeGame } from '../../support/fixtures';
+import { decorationsOff } from '../../support/safetyNet/decorationPrefs';
 
 const hour = 3_600_000;
 const earlyStart = Date.now() - 2 * hour;
@@ -53,7 +54,7 @@ const mount = (game: Game, games: Game[], registry: TabRegistration[], onRegistr
 			gameBoosts={{}}
 			bettingPrefs={{ bettingEnabled: false }}
 			weatherPrefs={{ temperatureUnit: 'F' }}
-			decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false, holidayBowlsEnabled: false }}
+			decorationPrefs={decorationsOff}
 			openTabs={openTabs}
 			registry={registry}
 			onRegistryChange={onRegistryChange}

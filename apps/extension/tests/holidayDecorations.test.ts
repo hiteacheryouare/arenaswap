@@ -10,25 +10,18 @@ import {
 	isSnowing,
 	isHomeOpenerSeries,
 	isThanksgivingWeek,
-	noDecorations,
 	inningProgress,
 	periodProgress,
 	resolveDecorationDate,
-	resolveDecorations,
 	stockingFills,
 	thanksgivingDate,
 } from '../utils/holidayDecorations';
+import { decorationSwitches, normalizeDecorationPrefs, type DecorationPrefs } from '@arenaswap/core';
+import { decorationCatalog, resolveDecorations, type decoration } from '../entrypoints/popup/components/holiday/decorationCatalog';
 
-const allOn = {
-	holidayDecorationsEnabled: true,
-	holidaySnowEnabled: true,
-	holidayLightsEnabled: true,
-	holidayLeavesEnabled: true,
-	holidayChristmasEnabled: true,
-	holidayBuntingEnabled: true,
-	holidayFireworksEnabled: true,
-	holidayBowlsEnabled: true,
-};
+const allOn = normalizeDecorationPrefs();
+
+const shown = (game: Game, now: Date, prefs: DecorationPrefs = allOn): string[] => resolveDecorations(game, now, prefs).map(({ id }) => id);
 
 const football = (over: Partial<Game> = {}): Game => ({
 	id: 'g',
@@ -151,31 +144,45 @@ describe('resolveDecorations', () => {
 	const august = new Date(2026, 7, 14, 13);
 	const snowy = football({ period: 4, clockSeconds: 0, weather: { temperatureF: 24, conditionLabel: 'Snow' } });
 
-	test('the parent switch turns off all three', () => {
-		expect(resolveDecorations(snowy, december, { ...allOn, holidayDecorationsEnabled: false }))
-			.toEqual(noDecorations);
+	test('the parent switch turns everything off', () => {
+		expect(shown(snowy, december)).toEqual(['snow', 'lights']);
+		expect(shown(snowy, december, { ...allOn, holidayDecorationsEnabled: false })).toEqual([]);
 	});
 
 	test('lights hang all December regardless of the weather or the sport', () => {
-		expect(resolveDecorations(football(), december, allOn).lights).toBe(true);
-		expect(resolveDecorations(football(), august, allOn).lights).toBe(false);
-		expect(resolveDecorations(football(), december, { ...allOn, holidayLightsEnabled: false }).lights).toBe(false);
+		expect(shown(football(), december)).toEqual(['lights']);
+		expect(shown(football(), august)).toEqual([]);
+		expect(shown(football(), december, { ...allOn, holidayLightsEnabled: false })).toEqual([]);
 	});
 
-	test('snow falls whenever it is snowing, and depth is only reported while something falls', () => {
-		expect(resolveDecorations(snowy, august, allOn).falling).toBe('snow');
-		expect(resolveDecorations(football(), august, allOn).falling).toBe(null);
-		expect(resolveDecorations(snowy, august, { ...allOn, holidaySnowEnabled: false }).falling).toBe(null);
-		expect(resolveDecorations(snowy, december, allOn).depth).toBe(1);
-		expect(resolveDecorations(football({ period: 4, clockSeconds: 0 }), december, allOn).depth).toBe(0);
+	test('snow falls whenever it is snowing', () => {
+		expect(shown(snowy, august)).toEqual(['snow']);
+		expect(shown(snowy, august, { ...allOn, holidaySnowEnabled: false })).toEqual([]);
 	});
 
 	test('leaves take the Thanksgiving week off snow for football only, and turning them off gives it back', () => {
-		expect(resolveDecorations(snowy, thanksgivingWeek, allOn).falling).toBe('leaves');
-		expect(resolveDecorations(snowy, december, allOn).falling).toBe('snow');
+		expect(shown(snowy, thanksgivingWeek)).toEqual(['leaves']);
 		const hockey = football({ league: 'nhl', sportType: 'hockey', weather: { temperatureF: 24, conditionLabel: 'Snow' } });
-		expect(resolveDecorations(hockey, thanksgivingWeek, allOn).falling).toBe('snow');
-		expect(resolveDecorations(snowy, thanksgivingWeek, { ...allOn, holidayLeavesEnabled: false }).falling).toBe('snow');
+		expect(shown(hockey, thanksgivingWeek)).toEqual(['snow']);
+		expect(shown(snowy, thanksgivingWeek, { ...allOn, holidayLeavesEnabled: false })).toEqual(['snow']);
+	});
+
+	test('gives a contested spot to the first match and lets everything else share', () => {
+		const entry = (id: string, over: Partial<decoration> = {}): decoration => ({ id, setting: 'holidaySnowEnabled', appliesTo: () => true, draw: {}, ...over });
+		const catalog = [
+			entry('wrong day', { onlyOne: 'falling', appliesTo: () => false }),
+			entry('first', { onlyOne: 'falling' }),
+			entry('second', { onlyOne: 'falling' }),
+			entry('elsewhere', { onlyOne: 'overhead' }),
+			entry('free'),
+			entry('also free'),
+		];
+		expect(resolveDecorations(football(), august, allOn, catalog).map(({ id }) => id)).toEqual(['first', 'elsewhere', 'free', 'also free']);
+	});
+
+	test('every switch in settings controls something, and no two decorations share a name', () => {
+		expect(new Set(decorationCatalog.map(({ setting }) => setting))).toEqual(new Set(decorationSwitches));
+		expect(new Set(decorationCatalog.map(({ id }) => id)).size).toBe(decorationCatalog.length);
 	});
 });
 
@@ -199,10 +206,9 @@ describe('demo season', () => {
 	test('borrowed dates decorate the same snowy game: lights in December, leaves at Thanksgiving', () => {
 		const snowy = football({ period: 4, clockSeconds: 0, weather: { temperatureF: 26, conditionLabel: 'Snow' } });
 		const december = resolveDecorationDate(september, 'december');
-		expect(resolveDecorations(snowy, december, allOn)).toEqual({ ...noDecorations, lights: true, falling: 'snow', depth: 1 });
+		expect(shown(snowy, december)).toEqual(['snow', 'lights']);
 		const thanksgiving = resolveDecorationDate(september, 'thanksgiving');
-		expect(resolveDecorations(snowy, thanksgiving, allOn).falling).toBe('leaves');
-		expect(resolveDecorations(snowy, thanksgiving, allOn).lights).toBe(false);
+		expect(shown(snowy, thanksgiving)).toEqual(['leaves']);
 	});
 });
 
@@ -219,12 +225,12 @@ describe('snow is a weather rule, not a sport rule', () => {
 		];
 		for (const sport of sports) {
 			const game = football({ ...sport, weather: snowyWeather });
-			expect(resolveDecorations(game, august, allOn).falling).toBe('snow');
+			expect(shown(game, august)).toEqual(['snow']);
 		}
 		const quietSports = ['football', 'soccer', 'baseball', 'hockey'] as const;
 		for (const sportType of quietSports) {
 			const game = football({ sportType, weather: { temperatureF: 21, conditionLabel: 'Cloudy' } });
-			expect(resolveDecorations(game, august, allOn).falling).toBe(null);
+			expect(shown(game, august)).toEqual([]);
 		}
 	});
 });
@@ -274,15 +280,14 @@ describe('a dome game and the snow decoration, end to end', () => {
 		expect(game.venueName).toBe('U.S. Bank Stadium');
 		expect(game.weather).toBeUndefined();
 		expect(isSnowing(game)).toBe(false);
-		expect(resolveDecorations(game, december, allOn).falling).toBe(null);
-		expect(resolveDecorations(game, december, allOn).depth).toBe(0);
+		expect(shown(game, december)).not.toContain('snow');
 	});
 
 	test('the same reading outdoors still snows', async () => {
 		const game = await parseThroughFetch(openAirEvent);
 		expect(game.weather).toEqual({ temperatureF: 19, conditionLabel: 'Snow', conditionCode: 22 });
 		expect(isSnowing(game)).toBe(true);
-		expect(resolveDecorations(game, december, allOn).falling).toBe('snow');
+		expect(shown(game, december)).toContain('snow');
 	});
 });
 
@@ -328,10 +333,8 @@ describe('Christmas', () => {
 	});
 
 	test('has its own switch, apart from the December lights', () => {
-		const lightsOff = resolveDecorations(basketball(), christmas, { ...allOn, holidayLightsEnabled: false });
-		expect(lightsOff.christmas).toBe(true);
-		expect(lightsOff.lights).toBe(false);
-		expect(resolveDecorations(basketball(), christmas, { ...allOn, holidayChristmasEnabled: false }).christmas).toBe(false);
+		expect(shown(basketball(), christmas, { ...allOn, holidayLightsEnabled: false })).toEqual(['christmas']);
+		expect(shown(basketball(), christmas, { ...allOn, holidayChristmasEnabled: false })).toEqual(['lights']);
 	});
 });
 
@@ -382,8 +385,8 @@ describe('bunting', () => {
 
 	test('has its own switch', () => {
 		const opener = mlbGame({}, '0-0');
-		expect(resolveDecorations(opener, new Date(2026, 3, 2), allOn).bunting).toBe(true);
-		expect(resolveDecorations(opener, new Date(2026, 3, 2), { ...allOn, holidayBuntingEnabled: false }).bunting).toBe(false);
+		expect(shown(opener, new Date(2026, 3, 2))).toEqual(['bunting']);
+		expect(shown(opener, new Date(2026, 3, 2), { ...allOn, holidayBuntingEnabled: false })).toEqual([]);
 	});
 });
 
@@ -399,7 +402,8 @@ describe('fireworks', () => {
 		expect(hasFireworks(mlbGame(), new Date(2026, 6, 5, 19))).toBe(false);
 		expect(hasFireworks(blueJays, canadaDay)).toBe(true);
 		expect(hasFireworks(mlbGame(), canadaDay)).toBe(false);
-		expect(resolveDecorations(mlbGame(), julyFourth, { ...allOn, holidayFireworksEnabled: false }).fireworks).toBe(false);
+		expect(shown(mlbGame(), julyFourth)).toEqual(['fireworks']);
+		expect(shown(mlbGame(), julyFourth, { ...allOn, holidayFireworksEnabled: false })).toEqual([]);
 	});
 
 	test('can be borrowed in demo mode', () => {
@@ -430,21 +434,18 @@ describe('bowl games', () => {
 		expect(bowlGameOf(football({ league: 'ncaaf', isPostseason: true }))).toBeNull();
 	});
 
-	test('drop their own thing, ahead of any snow, and pile it up as the game goes on', () => {
-		const falling = (label: string) => resolveDecorations(bowl(label, { weather: { temperatureF: 24, conditionLabel: 'Snow' } }), newYearsDay, allOn).falling;
-		expect(['Rose Bowl', 'Peach Bowl', 'Cotton Bowl', 'Orange Bowl'].map(falling)).toEqual(['roses', 'peaches', 'cotton', 'oranges']);
-		expect(resolveDecorations(bowl('Rose Bowl', { status: 'post' }), newYearsDay, allOn).depth).toBe(1);
+	test('drop their own thing, ahead of any snow', () => {
+		const falling = (label: string) => shown(bowl(label, { weather: { temperatureF: 24, conditionLabel: 'Snow' } }), newYearsDay);
+		expect(['Rose Bowl', 'Peach Bowl', 'Cotton Bowl', 'Orange Bowl'].map(falling)).toEqual([['roses'], ['peaches'], ['cotton'], ['oranges']]);
 	});
 
 	test('hang papel picado in place of the December lights, and beads at the Sugar Bowl', () => {
-		const fiesta = resolveDecorations(bowl('Fiesta Bowl'), new Date(2026, 11, 30, 19), allOn);
-		expect(fiesta).toMatchObject({ papelPicado: true, lights: false, beads: false, falling: null });
-		expect(resolveDecorations(bowl('Sugar Bowl'), newYearsDay, allOn)).toMatchObject({ papelPicado: false, beads: true, falling: null });
+		expect(shown(bowl('Fiesta Bowl'), new Date(2026, 11, 30, 19))).toEqual(['papelPicado']);
+		expect(shown(bowl('Sugar Bowl'), newYearsDay)).toEqual(['beads']);
 	});
 
 	test('have their own switch, which gives the lights back', () => {
-		const off = resolveDecorations(bowl('Fiesta Bowl'), new Date(2026, 11, 30, 19), { ...allOn, holidayBowlsEnabled: false });
-		expect(off).toMatchObject({ papelPicado: false, lights: true });
-		expect(resolveDecorations(bowl('Rose Bowl'), newYearsDay, { ...allOn, holidayBowlsEnabled: false }).falling).toBeNull();
+		expect(shown(bowl('Fiesta Bowl'), new Date(2026, 11, 30, 19), { ...allOn, holidayBowlsEnabled: false })).toEqual(['lights']);
+		expect(shown(bowl('Rose Bowl'), newYearsDay, { ...allOn, holidayBowlsEnabled: false })).toEqual([]);
 	});
 });

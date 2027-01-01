@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { i18n } from '#i18n';
 import type { Browser } from 'wxt/browser';
 import { isHomeFirst, isTeamListed, leagueConfigMap, scoreMaxTotal } from '@arenaswap/core/constants';
 import type { CatchUp, Game, LeagueId, LiveScore, PowerScoreSnapshot, ScoreSnapshot, SignalName, TabRegistration } from '@arenaswap/core/types';
-import { hasCommercialBreaks, type FantasyRosterEntry } from '@arenaswap/core';
+import { hasCommercialBreaks, type DecorationPrefs, type FantasyRosterEntry } from '@arenaswap/core';
 import DetailHero from '@arenaswap/ui/src/components/detailHero';
 import DetailPosterHero from './detailPosterHero';
 import DetailStickyBar from './detailStickyBar';
@@ -16,15 +16,7 @@ import { hasBoxScoreContent } from './boxScoreColumns';
 import GameDetailChart from './gameDetailChart';
 import GameBoostInput from './gameBoostInput';
 import GameInfoPanel from './gameInfoPanel';
-import HolidayBeads from './holiday/holidayBeads';
-import HolidayBunting from './holiday/holidayBunting';
-import HolidayDrift from './holiday/holidayDrift';
-import HolidayFall from './holiday/holidayFall';
-import HolidayFireworks, { type fireworkVolley } from './holiday/holidayFireworks';
-import HolidayPapelPicado from './holiday/holidayPapelPicado';
-import HolidayLights, { type lightsScoreCue } from './holiday/holidayLights';
-import { lightsScoreEvent, resolveLightsMood, winnerOf } from '../../../utils/holidayLightsMood';
-import HolidayStockings from '@arenaswap/ui/src/components/holidayStockings';
+import { resolveDecorations, type decorationPlace, type decorationScene } from './holiday/decorationCatalog';
 import LastUpdatedNote from './lastUpdatedNote';
 import LatestPlayPanel from './latestPlayPanel';
 import CatchUpPanel from './catchUpPanel';
@@ -61,8 +53,6 @@ import { signalLabel } from './factorLabels';
 import useBasketballSituation from './useBasketballSituation';
 import useSummaryData from './useSummaryData';
 import { chartHistory, coversWholeGame } from './wrapCoverage';
-import { resolveDecorations, type holidayDecorationPrefs } from '../../../utils/holidayDecorations';
-import { favoriteScoreFlashColors, scoringBursts, scorelineOf, type gameScoreline } from '../../../utils/favoriteScoreFlash';
 import { capitalizeReason, speakReason } from '../../../utils/powerScoreReason';
 import type { BettingDisplayPrefs, WeatherDisplayPrefs } from './gameCardTypes';
 import type { ResolvedTheme } from '@arenaswap/core/types';
@@ -76,7 +66,7 @@ interface gameDetailViewProps {
 	gameBoosts: Record<string, number>;
 	bettingPrefs: BettingDisplayPrefs;
 	weatherPrefs: WeatherDisplayPrefs;
-	decorationPrefs: holidayDecorationPrefs;
+	decorationPrefs: DecorationPrefs;
 	decorationDate?: Date;
 	lastUpdatedAt?: number;
 	disabledSignals?: readonly SignalName[];
@@ -101,8 +91,6 @@ interface gameDetailViewProps {
 const noFavorites: ReadonlySet<string> = new Set();
 const noRoster: readonly FantasyRosterEntry[] = [];
 const noGames: readonly Game[] = [];
-
-const favoriteFlashMs = 5000;
 
 const describeLead = (team: string | undefined, margin: number): string => (
 	team === undefined || margin === 0 ? i18n.t('detail.leadTied') : i18n.t('detail.leadBy', { team, margin })
@@ -164,35 +152,6 @@ const gameDetailView = ({
 		.filter(team => isTeamListed(favoriteTeamIds, game.league, team.id))
 		.map(team => team.abbreviation);
 	const decorations = resolveDecorations(game, decorationDate ?? new Date(), decorationPrefs);
-
-	const [scoreFlash, setScoreFlash] = useState<string[] | null>(null);
-	const [fireworkVolley, setFireworkVolley] = useState<fireworkVolley | null>(null);
-	const previousScoreline = useRef<gameScoreline | null>(null);
-	const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-	const fireworksArmed = decorations.fireworks;
-	const lightsArmed = decorations.lights;
-	const [lightsScore, setLightsScore] = useState<lightsScoreCue | null>(null);
-	const heroClassName = [
-		decorations.fireworks && 'holiday-fireworks-stage',
-		(decorations.christmas || decorations.bunting || decorations.beads) && 'holiday-hang-from',
-	].filter(Boolean).join(' ') || undefined;
-
-	useEffect(() => {
-		const colors = favoriteScoreFlashColors(previousScoreline.current, game, favoriteTeamIds);
-		const bursts = fireworksArmed ? scoringBursts(previousScoreline.current, game) : [];
-		const scored = lightsScoreEvent(previousScoreline.current, game);
-		previousScoreline.current = scorelineOf(game);
-		if (bursts.length > 0) setFireworkVolley(volley => ({ id: (volley?.id ?? 0) + 1, bursts }));
-		if (!colors) {
-			if (lightsArmed && scored) setLightsScore(cue => ({ id: (cue?.id ?? 0) + 1, ...scored }));
-			return;
-		}
-		setScoreFlash(colors);
-		clearTimeout(flashTimer.current);
-		flashTimer.current = setTimeout(() => setScoreFlash(null), favoriteFlashMs);
-	}, [game, favoriteTeamIds, fireworksArmed, lightsArmed]);
-
-	useEffect(() => () => clearTimeout(flashTimer.current), []);
 	const currentBoost = gameBoosts[game.id] ?? 0;
 	const appliedBoost = activePowerScore?.gameBoost ?? currentBoost;
 	const scoringOpportunityBoost = activePowerScore?.scoringOpportunityBoost ?? 0;
@@ -244,6 +203,15 @@ const gameDetailView = ({
 	const chartsCoverGame = !isFinal
 		|| (coversWholeGame(orderedPowerScoreHistory, game) && coversWholeGame(orderedScoreHistory, game));
 	const [awayAccent, homeAccent] = resolveTeamColorPair(game.awayTeam, game.homeTeam, '#2274A5', '#F75C03');
+	const scene: decorationScene = { game, theme, awayColor: awayAccent, homeColor: homeAccent, favoriteTeamIds, lateGame, breakPenalty, showsPoster };
+	const isDecorated = (place: decorationPlace) => decorations.some(({ draw }) => draw[place]);
+	const decorationsAt = (place: decorationPlace) => decorations.map(({ id, draw }) => (
+		<Fragment key={id}>{draw[place]?.(scene)}</Fragment>
+	));
+	const heroClassName = [
+		isDecorated('overHero') && 'holiday-fireworks-stage',
+		isDecorated('underHero') && 'holiday-hang-from',
+	].filter(Boolean).join(' ') || undefined;
 	const heroStyle = isHomeFirst(game)
 		? matchupSurfaceStyle(homeAccent, awayAccent, isDelayed)
 		: matchupSurfaceStyle(awayAccent, homeAccent, isDelayed);
@@ -394,21 +362,9 @@ const gameDetailView = ({
 
 	return (
 		<div className='popup-container game-detail-shell' ref={shellRef}>
-			{decorations.falling && <HolidayFall kind={decorations.falling} theme={theme} />}
+			{decorationsAt('backdrop')}
 			<DetailStickyBar game={game} status={status} compact={heroScrolledAway} monoLogos={monoLogos} dismiss={dismiss} onBack={onBack} theme={theme} morphGameId={barMorphId} onOpenBracket={onOpenBracket} />
-			{decorations.lights && (
-				<HolidayLights
-					flashColors={scoreFlash}
-					mood={resolveLightsMood(game, lateGame, breakPenalty)}
-					score={lightsScore}
-					awayColor={awayAccent}
-					homeColor={homeAccent}
-					homeFirst={isHomeFirst(game)}
-					winner={winnerOf(game)}
-				/>
-			)}
-
-			{decorations.papelPicado && <HolidayPapelPicado />}
+			{decorationsAt('aboveHero')}
 
 			<div ref={heroRef} className={heroClassName}>
 				{showsPoster ? (
@@ -445,11 +401,9 @@ const gameDetailView = ({
 						onOpenBracket={onOpenBracket}
 					/>
 				)}
-				{decorations.fireworks && <HolidayFireworks volley={fireworkVolley} />}
+				{decorationsAt('overHero')}
 			</div>
-			{decorations.christmas && <HolidayStockings game={game} awayColor={awayAccent} homeColor={homeAccent} posterDivider={showsPoster ? i18n.t('gameCard.vs') : undefined} />}
-			{decorations.bunting && <HolidayBunting />}
-			{decorations.beads && <HolidayBeads />}
+			{decorationsAt('underHero')}
 
 			{tabbed && <DetailTabs tabs={tabs} tabId={tabId} paneId={paneId} />}
 			{/* Quirk: Bootstrap 6 fades a pane in from nothing unless it is `tab-pane-instant`, which shows
@@ -473,7 +427,7 @@ const gameDetailView = ({
 
 			<LastUpdatedNote updatedAt={lastUpdatedAt} />
 
-			{decorations.falling && <HolidayDrift kind={decorations.falling} depth={decorations.depth} theme={theme} />}
+			{decorationsAt('pageFoot')}
 		</div>
 	);
 };

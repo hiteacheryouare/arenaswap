@@ -4,33 +4,7 @@ import { primaryCondition } from '@arenaswap/ui/src/components/weatherUtils';
 
 export { maxTreats, stockingFills, type stockingFill } from '@arenaswap/ui/src/components/stockingFills';
 
-export type bowlFallKind = 'roses' | 'peaches' | 'cotton' | 'oranges';
-export type fallingKind = 'snow' | 'leaves' | bowlFallKind;
 export type bowlGame = 'rose' | 'peach' | 'cotton' | 'orange' | 'fiesta' | 'sugar';
-
-export interface holidayDecorationPrefs {
-	holidayDecorationsEnabled: boolean;
-	holidaySnowEnabled: boolean;
-	holidayLightsEnabled: boolean;
-	holidayLeavesEnabled: boolean;
-	holidayChristmasEnabled: boolean;
-	holidayBuntingEnabled: boolean;
-	holidayFireworksEnabled: boolean;
-	holidayBowlsEnabled: boolean;
-}
-
-export interface decorationState {
-	lights: boolean;
-	christmas: boolean;
-	bunting: boolean;
-	fireworks: boolean;
-	papelPicado: boolean;
-	beads: boolean;
-	falling: fallingKind | null;
-	depth: number;
-}
-
-export const noDecorations: decorationState = { lights: false, christmas: false, bunting: false, fireworks: false, papelPicado: false, beads: false, falling: null, depth: 0 };
 
 const clamp01 = (value: number): number => Math.max(0, Math.min(1, value));
 
@@ -116,23 +90,24 @@ export const bowlGameOf = (game: Game): bowlGame | null => {
 	return name ? name.toLowerCase() as bowlGame : null;
 };
 
-const bowlFalls: Partial<Record<bowlGame, bowlFallKind>> = { rose: 'roses', peach: 'peaches', cotton: 'cotton', orange: 'oranges' };
+const seasonDates = {
+	thanksgiving: thanksgivingDate,
+	december: year => new Date(year, 11, 14, 12),
+	christmas: year => new Date(year, 11, 25, 12),
+	boxingDay: year => new Date(year, 11, 26, 12),
+	julyFourth: year => new Date(year, 6, 4, 12),
+} satisfies Record<string, (year: number) => Date>;
 
-export type demoSeason = 'real' | 'thanksgiving' | 'december' | 'christmas' | 'boxingDay' | 'julyFourth';
+export type demoSeason = 'real' | keyof typeof seasonDates;
 
-export const demoSeasons: readonly demoSeason[] = ['real', 'thanksgiving', 'december', 'christmas', 'boxingDay', 'julyFourth'];
+export const demoSeasons: readonly demoSeason[] = ['real', ...Object.keys(seasonDates) as (keyof typeof seasonDates)[]];
 
 export const isDemoSeason = (value: unknown): value is demoSeason =>
 	demoSeasons.includes(value as demoSeason);
 
-export const resolveDecorationDate = (now: Date, season: demoSeason): Date => {
-	if (season === 'thanksgiving') return thanksgivingDate(now.getFullYear());
-	if (season === 'december') return new Date(now.getFullYear(), 11, 14, 12);
-	if (season === 'christmas') return new Date(now.getFullYear(), 11, 25, 12);
-	if (season === 'boxingDay') return new Date(now.getFullYear(), 11, 26, 12);
-	if (season === 'julyFourth') return new Date(now.getFullYear(), 6, 4, 12);
-	return now;
-};
+export const resolveDecorationDate = (now: Date, season: demoSeason): Date => (
+	season === 'real' ? now : seasonDates[season](now.getFullYear())
+);
 
 // Quirk: Soccer's clock is total elapsed rather than per-half, so the second half runs 45:00 to 90:00.
 export const periodProgress = (game: Game): number => {
@@ -162,26 +137,4 @@ export const accumulationDepth = (game: Game): number => {
 	if (!league) return 0;
 	const ceiling = clamp01(Math.max(1, game.period) / league.regularPeriods);
 	return clamp01(periodProgress(game) * ceiling);
-};
-
-export const resolveDecorations = (game: Game, now: Date, prefs: holidayDecorationPrefs): decorationState => {
-	if (!prefs.holidayDecorationsEnabled) return noDecorations;
-
-	const leaves = prefs.holidayLeavesEnabled && game.sportType === 'football' && isThanksgivingWeek(now);
-	const snow = prefs.holidaySnowEnabled && isSnowing(game);
-	const bowl = prefs.holidayBowlsEnabled ? bowlGameOf(game) : null;
-	const papelPicado = bowl === 'fiesta';
-	const bowlFall = bowl ? bowlFalls[bowl] : undefined;
-	const falling: fallingKind | null = bowlFall ?? (leaves ? 'leaves' : snow ? 'snow' : null);
-
-	return {
-		lights: prefs.holidayLightsEnabled && isDecember(now) && !papelPicado,
-		christmas: prefs.holidayChristmasEnabled && isChristmasGame(game, now),
-		bunting: prefs.holidayBuntingEnabled && hasBunting(game),
-		fireworks: prefs.holidayFireworksEnabled && hasFireworks(game, now),
-		papelPicado,
-		beads: bowl === 'sugar',
-		falling,
-		depth: falling ? accumulationDepth(game) : 0,
-	};
 };

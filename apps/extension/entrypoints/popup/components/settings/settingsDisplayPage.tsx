@@ -7,16 +7,16 @@ import LeagueOrderList from '../leagueOrderList';
 import SettingTooltipIcon from '../settingTooltipIcon';
 import TemperatureUnitToggle from '../temperatureUnitToggle';
 import SelectDropdown from '../selectDropdown';
+import DecorationSettings from './decorationSettings';
 import type { setupViewProps } from '../setupView';
 
-interface settingsDisplayPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'leagueLogos' | 'onToggleShowUpcoming' | 'onUpcomingGamesDaysChange' | 'onToggleKeepFinalGames' | 'onToggleBetting' | 'onToggleProTips' | 'onToggleGroupByLeague' | 'onReorderLeague' | 'onResetLeagueOrder' | 'onThemeChange' | 'onToggleTemperatureUnit' | 'onUnlockRomer' | 'onToggleOpenReveal' | 'onToggleHolidayDecorations' | 'onToggleHolidaySnow' | 'onToggleHolidayLights' | 'onToggleHolidayLeaves' | 'onToggleHolidayChristmas' | 'onToggleHolidayBunting' | 'onToggleHolidayFireworks' | 'onToggleHolidayBowls'> {
+interface settingsDisplayPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'leagueLogos' | 'onToggleShowUpcoming' | 'onUpcomingGamesDaysChange' | 'onToggleKeepFinalGames' | 'onToggleBetting' | 'onToggleProTips' | 'onToggleGroupByLeague' | 'onReorderLeague' | 'onResetLeagueOrder' | 'onThemeChange' | 'onToggleTemperatureUnit' | 'onUnlockRomer' | 'onToggleOpenReveal' | 'onToggleDecoration'> {
 }
 
 const settingsDisplayPage = ({
 	prefs, prefsLoaded, leagueLogos, onToggleShowUpcoming, onUpcomingGamesDaysChange, onToggleKeepFinalGames,
 	onToggleBetting, onToggleProTips, onToggleGroupByLeague, onReorderLeague, onResetLeagueOrder, onThemeChange,
-	onToggleTemperatureUnit, onUnlockRomer, onToggleOpenReveal, onToggleHolidayDecorations, onToggleHolidaySnow, onToggleHolidayLights,
-	onToggleHolidayLeaves, onToggleHolidayChristmas, onToggleHolidayBunting, onToggleHolidayFireworks, onToggleHolidayBowls,
+	onToggleTemperatureUnit, onUnlockRomer, onToggleOpenReveal, onToggleDecoration,
 }: settingsDisplayPageProps) => (
 	<>
 		<div className='fw-bold popup-section-label'><i className='bi bi-list-ul' />{i18n.t('setup.gameListSection')}</div>
@@ -126,52 +126,7 @@ const settingsDisplayPage = ({
 			<ToggleSwitch id='openRevealToggle' checked={prefs.openRevealEnabled} onChange={onToggleOpenReveal} disabled={!prefsLoaded} />
 		</div>
 
-		<div className='d-flex justify-content-between align-items-center mt-3'>
-			<div className='d-flex align-items-center gap-1'>
-				<label className='fg-secondary setting-toggle-label' htmlFor='holidayDecorationsToggle'>{i18n.t('setup.holidayDecorations')}</label>
-				<SettingTooltipIcon text={i18n.t('setup.holidayDecorationsExplainer')} label={i18n.t('setup.holidayDecorations')} />
-			</div>
-			<ToggleSwitch id='holidayDecorationsToggle' checked={prefs.holidayDecorationsEnabled} onChange={onToggleHolidayDecorations} disabled={!prefsLoaded} />
-		</div>
-
-		{prefs.holidayDecorationsEnabled && (
-			<div className='ms-5'>
-				<div className='d-flex justify-content-between align-items-center mt-3'>
-					<label className='fg-secondary setting-toggle-label' htmlFor='holidaySnowToggle'>{i18n.t('setup.holidaySnow')}</label>
-					<ToggleSwitch id='holidaySnowToggle' checked={prefs.holidaySnowEnabled} onChange={onToggleHolidaySnow} disabled={!prefsLoaded} />
-				</div>
-
-				<div className='d-flex justify-content-between align-items-center mt-3'>
-					<label className='fg-secondary setting-toggle-label' htmlFor='holidayLightsToggle'>{i18n.t('setup.holidayLights')}</label>
-					<ToggleSwitch id='holidayLightsToggle' checked={prefs.holidayLightsEnabled} onChange={onToggleHolidayLights} disabled={!prefsLoaded} />
-				</div>
-
-				<div className='d-flex justify-content-between align-items-center mt-3'>
-					<label className='fg-secondary setting-toggle-label' htmlFor='holidayLeavesToggle'>{i18n.t('setup.holidayLeaves')}</label>
-					<ToggleSwitch id='holidayLeavesToggle' checked={prefs.holidayLeavesEnabled} onChange={onToggleHolidayLeaves} disabled={!prefsLoaded} />
-				</div>
-
-				<div className='d-flex justify-content-between align-items-center mt-3'>
-					<label className='fg-secondary setting-toggle-label' htmlFor='holidayChristmasToggle'>{i18n.t('setup.holidayChristmas')}</label>
-					<ToggleSwitch id='holidayChristmasToggle' checked={prefs.holidayChristmasEnabled} onChange={onToggleHolidayChristmas} disabled={!prefsLoaded} />
-				</div>
-
-				<div className='d-flex justify-content-between align-items-center mt-3'>
-					<label className='fg-secondary setting-toggle-label' htmlFor='holidayBuntingToggle'>{i18n.t('setup.holidayBunting')}</label>
-					<ToggleSwitch id='holidayBuntingToggle' checked={prefs.holidayBuntingEnabled} onChange={onToggleHolidayBunting} disabled={!prefsLoaded} />
-				</div>
-
-				<div className='d-flex justify-content-between align-items-center mt-3'>
-					<label className='fg-secondary setting-toggle-label' htmlFor='holidayFireworksToggle'>{i18n.t('setup.holidayFireworks')}</label>
-					<ToggleSwitch id='holidayFireworksToggle' checked={prefs.holidayFireworksEnabled} onChange={onToggleHolidayFireworks} disabled={!prefsLoaded} />
-				</div>
-
-				<div className='d-flex justify-content-between align-items-center mt-3'>
-					<label className='fg-secondary setting-toggle-label' htmlFor='holidayBowlsToggle'>{i18n.t('setup.holidayBowls')}</label>
-					<ToggleSwitch id='holidayBowlsToggle' checked={prefs.holidayBowlsEnabled} onChange={onToggleHolidayBowls} disabled={!prefsLoaded} />
-				</div>
-			</div>
-		)}
+		<DecorationSettings prefs={prefs} prefsLoaded={prefsLoaded} onToggleDecoration={onToggleDecoration} />
 	</>
 );
 

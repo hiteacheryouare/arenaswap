@@ -13,6 +13,7 @@ import ptBR from '../../../locales/pt_BR.json';
 import ptPT from '../../../locales/pt_PT.json';
 import zhCN from '../../../locales/zh_CN.json';
 import zhTW from '../../../locales/zh_TW.json';
+import { decorationsOff } from '../../support/safetyNet/decorationPrefs';
 
 const shot = (id: string) => `https://a.espncdn.com/i/headshots/mlb/players/full/${id}.png`;
 
@@ -61,7 +62,7 @@ const mountPre = (game: Game, options: MountOptions = {}) => {
 			gameBoosts={{ [game.id]: 10 }}
 			bettingPrefs={{ bettingEnabled: true }}
 			weatherPrefs={{ temperatureUnit: 'F' }}
-			decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false, holidayBowlsEnabled: false }}
+			decorationPrefs={decorationsOff}
 			favoriteTeamIds={new Set(options.favorites ?? [])}
 			openTabs={openTabs}
 			registry={[{ tabId: 2, gameId: game.id }]}

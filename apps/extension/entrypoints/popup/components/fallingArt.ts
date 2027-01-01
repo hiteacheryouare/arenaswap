@@ -1,5 +1,3 @@
-import type { bowlFallKind } from '../../../utils/holidayDecorations';
-
 interface artShape {
 	d: string;
 	fill?: string;
@@ -11,7 +9,7 @@ interface artShape {
 
 export type artPiece = readonly artShape[];
 
-interface bowlFallArt {
+interface fallingArtwork {
 	pieces: readonly artPiece[];
 	count: number;
 	scale: [number, number];
@@ -93,12 +91,15 @@ const cottonBoll: artPiece = [
 	{ d: 'M-3 7C-2.5 3.5 -1.5 2 0 .8C1.5 2 2.5 3.5 3 7C1.5 8.2 -1.5 8.2 -3 7Z', fill: '#a06c40', stroke: '#5e3a1e', width: 0.5 },
 ];
 
-export const bowlFalls: Record<bowlFallKind, bowlFallArt> = {
+export const fallingArt = {
 	roses: { pieces: [rose, rose, petal('#c4183a'), rose, petal('#d92a4a')], count: 15, scale: [0.82, 1.05], speed: [0.35, 0.85], swayRange: 18, reach: 23, pileStep: 13 },
 	peaches: { pieces: [peach], count: 14, scale: [0.86, 1.14], speed: [0.5, 1.05], swayRange: 8, reach: 12, pileStep: 15 },
 	cotton: { pieces: [cottonBoll], count: 13, scale: [0.86, 1.14], speed: [0.2, 0.5], swayRange: 26, reach: 14, pileStep: 15 },
 	oranges: { pieces: [orange, orange, orangeSlice, orange], count: 14, scale: [0.86, 1.14], speed: [0.5, 1.05], swayRange: 8, reach: 12, pileStep: 15 },
-};
+} satisfies Record<string, fallingArtwork>;
+
+export type drawnFallKind = keyof typeof fallingArt;
+export type fallingKind = 'snow' | 'leaves' | drawnFallKind;
 
 const outlines = new Map<string, Path2D>();
 const outlineOf = (d: string): Path2D => {

@@ -765,14 +765,7 @@ export default () => {
 							onToggleTemperatureUnit={() => persistPrefs(currentPrefs => ({ ...currentPrefs, temperatureUnit: nextTemperatureUnit(currentPrefs.temperatureUnit, currentPrefs.romerUnlocked) }))}
 							onUnlockRomer={() => persistPrefs(currentPrefs => ({ ...currentPrefs, romerUnlocked: true, temperatureUnit: 'Ro' }))}
 							onToggleOpenReveal={() => persistPrefs(currentPrefs => ({ ...currentPrefs, openRevealEnabled: !currentPrefs.openRevealEnabled }))}
-							onToggleHolidayDecorations={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayDecorationsEnabled: !currentPrefs.holidayDecorationsEnabled }))}
-							onToggleHolidaySnow={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidaySnowEnabled: !currentPrefs.holidaySnowEnabled }))}
-							onToggleHolidayLights={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayLightsEnabled: !currentPrefs.holidayLightsEnabled }))}
-							onToggleHolidayLeaves={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayLeavesEnabled: !currentPrefs.holidayLeavesEnabled }))}
-							onToggleHolidayChristmas={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayChristmasEnabled: !currentPrefs.holidayChristmasEnabled }))}
-							onToggleHolidayBunting={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayBuntingEnabled: !currentPrefs.holidayBuntingEnabled }))}
-							onToggleHolidayFireworks={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayFireworksEnabled: !currentPrefs.holidayFireworksEnabled }))}
-							onToggleHolidayBowls={() => persistPrefs(currentPrefs => ({ ...currentPrefs, holidayBowlsEnabled: !currentPrefs.holidayBowlsEnabled }))}
+							onToggleDecoration={key => persistPrefs(currentPrefs => ({ ...currentPrefs, [key]: !currentPrefs[key] }))}
 							onPostseasonBoostChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, postseasonBoostPoints: val }))}
 							onRivalryBoostChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, rivalryBoostPoints: val }))}
 							rivalries={rivalries}
@@ -866,16 +859,7 @@ export default () => {
 							weatherPrefs={{
 								temperatureUnit: prefs.temperatureUnit,
 							}}
-							decorationPrefs={{
-								holidayDecorationsEnabled: prefs.holidayDecorationsEnabled,
-								holidaySnowEnabled: prefs.holidaySnowEnabled,
-								holidayLightsEnabled: prefs.holidayLightsEnabled,
-								holidayLeavesEnabled: prefs.holidayLeavesEnabled,
-								holidayChristmasEnabled: prefs.holidayChristmasEnabled,
-								holidayBuntingEnabled: prefs.holidayBuntingEnabled,
-								holidayFireworksEnabled: prefs.holidayFireworksEnabled,
-								holidayBowlsEnabled: prefs.holidayBowlsEnabled,
-							}}
+							decorationPrefs={prefs}
 							decorationDate={resolveDecorationDate(new Date(), demoMode ? demoSeason : 'real')}
 							lastUpdatedAt={data?.leagueLastGoodAt[selectedGame.league]}
 							disabledSignals={prefs.disabledSignals}

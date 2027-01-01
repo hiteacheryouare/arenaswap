@@ -6,6 +6,7 @@ import rosters from '../../../../../packages/sideline/tests/fixtures/lineups/ros
 import { makeGame } from '../../support/fixtures';
 import { inEveryLocale } from '../../support/safetyNet/locales';
 import { mountInPopup, popupSurface } from '../../support/safetyNet/mountInPopup';
+import { decorationsOff } from '../../support/safetyNet/decorationPrefs';
 
 const game: Game = makeGame('401879999', {
 	league: 'epl',
@@ -79,7 +80,7 @@ describe('lineups tab', () => {
 			gameBoosts={{}}
 			bettingPrefs={{ bettingEnabled: false }}
 			weatherPrefs={{ temperatureUnit: 'F' }}
-			decorationPrefs={{ holidayDecorationsEnabled: false, holidaySnowEnabled: false, holidayLightsEnabled: false, holidayLeavesEnabled: false, holidayChristmasEnabled: false, holidayBuntingEnabled: false, holidayFireworksEnabled: false, holidayBowlsEnabled: false }}
+			decorationPrefs={decorationsOff}
 			favoriteTeamIds={new Set<string>()}
 			onSetGameBoost={() => {}}
 			onBack={() => {}}
