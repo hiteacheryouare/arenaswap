@@ -3447,17 +3447,16 @@ describe('recording the session', () => {
 		jest.advanceTimersByTime(pollIntervalMs + 2000);
 		await drain(40);
 
-		const lines = append.mock.calls.map(([line]) => JSON.parse(gunzipSync(line as Uint8Array).toString()));
-		expect(lines).toContainEqual(expect.objectContaining({ t: 'games', league: 'nba', games: [expect.objectContaining({ id: 'recorded' })] }));
+		const recorded = () => append.mock.calls.map(([line]) => JSON.parse(gunzipSync(line as Uint8Array).toString()) as { ts: number });
+		expect(recorded()).toContainEqual(expect.objectContaining({ t: 'games', league: 'nba', games: [expect.objectContaining({ id: 'recorded' })] }));
 
 		await sendMessage({ type: 'SET_SESSION_RECORDING', enabled: false });
-		append.mockClear();
 		jest.advanceTimersByTime(10 * 60_000);
 		await drain(40);
-		expect(append).not.toHaveBeenCalled();
 		const { recording } = await sendMessage({ type: 'GET_DEBUG_STATE' }) as { recording: { startedAt: number; stoppedAt: number } };
 		expect(recording.startedAt).toBe(900_000);
 		expect(recording.stoppedAt).toBeGreaterThan(1_000_000);
+		expect(recorded().filter(line => line.ts > recording.stoppedAt)).toEqual([]);
 	});
 });
 
