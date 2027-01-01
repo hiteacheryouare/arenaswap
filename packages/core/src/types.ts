@@ -280,6 +280,7 @@ export interface Game {
 	neutralSite?: boolean;
 	conference?: GameConference;
 	scoreHidden?: boolean;
+	dvr?: 'saved';
 	wholeGameScore?: number;
 }
 
@@ -593,6 +594,16 @@ export interface ShowScoreMessage {
 	gameId: string;
 }
 
+export interface StartDvrMessage {
+	type: 'START_DVR';
+	gameId: string;
+}
+
+export interface CancelDvrMessage {
+	type: 'CANCEL_DVR';
+	gameId: string;
+}
+
 export interface SetSessionRecordingMessage {
 	type: 'SET_SESSION_RECORDING';
 	enabled: boolean;
@@ -646,6 +657,8 @@ export type ExtensionMessage =
 	| RefreshScoreboardsMessage
 	| SetSessionRecordingMessage
 	| ShowScoreMessage
+	| StartDvrMessage
+	| CancelDvrMessage
 	| GetGuideSlateMessage
 	| GuideSlateUpdatedMessage
 	| GetMultiviewMessage

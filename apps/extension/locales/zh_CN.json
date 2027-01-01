@@ -978,7 +978,8 @@
 		"forfeitWinner": "对手弃权，{team}获胜",
 		"doubleheaderGame": "第{game}场，共2场",
 		"doubleheaderMakeup": "第{game}场，共2场 · 补赛",
-		"resumedFrom": "延续{date}的比赛"
+		"resumedFrom": "延续{date}的比赛",
+		"dvr": "DVR"
 	},
 	"field": {
 		"possession": "{team}持球进攻",
@@ -2169,6 +2170,21 @@
 	"dvr": {
 		"showScore": "直接告诉我比分",
 		"hiddenHeading": "比分已隐藏",
-		"hiddenExplainer": "最终比分我们先保密，等您想看时再揭晓。"
+		"hiddenExplainer": "最终比分我们先保密，等您想看时再揭晓。",
+		"start": "启动 DVR",
+		"startExplainer": "没法看直播？我们会先藏好比分，等您有空再看。",
+		"cancel": "取消 DVR",
+		"onExplainer": "DVR 已开启，在您准备好观看之前，不会看到这场比赛的比分。"
+	},
+	"dvrGuide": {
+		"subtitle": "晚点再看，也像正在直播一样。",
+		"spoilersTitle": "没有剧透",
+		"spoilersBody": "在您准备好观看之前，ArenaSwap 的任何地方都不会显示比分。",
+		"playTitle": "和录像同时播放",
+		"playBody": "告诉我们屏幕上的比赛时间，比分和 PowerScore 就会跟上您的录像。",
+		"mixTitle": "与直播比赛一起看",
+		"mixBody": "ArenaSwap 会在您的 DVR 比赛和直播比赛之间切换，哪场更精彩就看哪场。",
+		"recordingTitle": "您需要自备录像",
+		"recordingBody": "ArenaSwap 只保存比分，不保存比赛画面，所以请用您的电视服务录下来，或在网上找完整回放。"
 	}
 }

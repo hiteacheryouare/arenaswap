@@ -176,7 +176,7 @@ describe('settings backup', () => {
 		expect(profile.prefs.enabledLeagues).toEqual(['nba']);
 		expect(profile.prefs.theme).toBe(createDefaultUserPreferences().theme);
 		expect(profile.fantasyRoster).toEqual([]);
-		expect(profile.device).toEqual({ onboardingCompleted: false, standbyOnboardingDone: false, multiviewOnboardingDone: false, demoMode: false, demoSeason: 'real', breakdownCollapsed: ['sport'] });
+		expect(profile.device).toEqual({ onboardingCompleted: false, standbyOnboardingDone: false, multiviewOnboardingDone: false, dvrOnboardingDone: false, demoMode: false, demoSeason: 'real', breakdownCollapsed: ['sport'] });
 	});
 
 	test('a file from before rivalries imports with every starter on and nothing custom', () => {

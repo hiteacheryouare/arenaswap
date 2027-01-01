@@ -1,4 +1,5 @@
 import { wholeGamePowerScore } from '@arenaswap/core';
+import type { PowerScoreSample } from '@arenaswap/core';
 import type { Game, PowerScoreSnapshot } from '@arenaswap/core/types';
 
 export const finalScoresKey = 'arenaswap.finalScores';
@@ -7,11 +8,14 @@ export const finalScoreRetentionMs = 15 * 24 * 60 * 60 * 1000;
 
 const lateStartMs = 45 * 60_000;
 const missedEndingMs = 10 * 60_000;
+const mostMisses = 3;
+const missRetryMs = 15 * 60_000;
 
 export interface finalScoreRecord {
 	at: number;
 	seen?: boolean;
 	total?: number;
+	misses?: number;
 }
 
 type finalScoreRecords = Record<string, finalScoreRecord>;
@@ -24,6 +28,7 @@ const readRecords = (stored: unknown): finalScoreRecords => {
 			at: record.at,
 			...(record.seen === true ? { seen: true } : {}),
 			...(typeof record.total === 'number' && Number.isFinite(record.total) ? { total: record.total } : {}),
+			...(typeof record.misses === 'number' ? { misses: record.misses } : {}),
 		}]];
 	}));
 };
@@ -57,6 +62,14 @@ export const createFinalScores = ({ save }: { save: (records: finalScoreRecords)
 			if (!hasFinalScore(game) || game.disruption || records[game.id]?.total !== undefined || !sawStartAndEnd(game, samples, now)) return;
 			const total = wholeGamePowerScore(samples);
 			if (total !== null) await write(game.id, { total }, now);
+		},
+		needsRating: (game: Game, now: number): boolean => {
+			const { total, misses = 0, at = 0 } = records[game.id] ?? {};
+			return hasFinalScore(game) && !game.disruption && total === undefined && misses < mostMisses && (misses === 0 || now - at >= missRetryMs);
+		},
+		rateRebuilt: async (gameId: string, samples: readonly PowerScoreSample[], now: number) => {
+			const total = wholeGamePowerScore(samples);
+			await write(gameId, total === null ? { misses: (records[gameId]?.misses ?? 0) + 1 } : { total }, now);
 		},
 		withRating: (game: Game): Game => {
 			const total = game.status === 'post' ? records[game.id]?.total : undefined;

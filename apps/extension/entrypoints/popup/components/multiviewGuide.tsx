@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import { i18n } from '#i18n';
 import FlowStepper from './flowStepper';
+import GuideRow from './guideRow';
 import focusStepTitle from './stepTitleFocus';
 
 interface multiviewGuideProps {
@@ -50,16 +51,6 @@ const GridMockup = () => (
 	</div>
 );
 
-const Row = ({ icon, title, body }: { icon: string; title: string; body: string }) => (
-	<div className='d-flex gap-5 align-items-start'>
-		<i className={`bi bi-${icon} fs-lg fg-primary flex-shrink-0 mt-1`} />
-		<div>
-			<div className='fw-semibold fg-body lh-xs small'>{title}</div>
-			<div className='setting-explainer mt-1'>{body}</div>
-		</div>
-	</div>
-);
-
 const TiledMockup = () => (
 	<div className='multiview-guide-tiles' aria-hidden='true'>
 		{(['a', 'b', 'c'] as const).map(matchup => (
@@ -94,9 +85,9 @@ const multiviewGuide = ({ onAllow, onNotNow }: multiviewGuideProps) => {
 						<div className='fg-secondary fs-md text-center mb-5 lh-md'>{i18n.t('multiviewGuide.subtitle')}</div>
 						<StoryMockup />
 						<div className='d-flex flex-column gap-5 mt-5 mb-5'>
-							<Row icon='grid-1x2' title={i18n.t('multiviewGuide.oneScreenTitle')} body={i18n.t('multiviewGuide.oneScreenBody')} />
-							<Row icon='volume-up' title={i18n.t('multiviewGuide.soundTitle')} body={i18n.t('multiviewGuide.soundBody')} />
-							<Row icon='arrow-return-left' title={i18n.t('multiviewGuide.backTitle')} body={i18n.t('multiviewGuide.backBody')} />
+							<GuideRow icon='grid-1x2' title={i18n.t('multiviewGuide.oneScreenTitle')} body={i18n.t('multiviewGuide.oneScreenBody')} />
+							<GuideRow icon='volume-up' title={i18n.t('multiviewGuide.soundTitle')} body={i18n.t('multiviewGuide.soundBody')} />
+							<GuideRow icon='arrow-return-left' title={i18n.t('multiviewGuide.backTitle')} body={i18n.t('multiviewGuide.backBody')} />
 						</div>
 						<button type='button' className='btn btn-solid theme-primary w-100 mt-auto' onClick={() => setStep(2)}>
 							{i18n.t('multiviewGuide.next')} <i className='bi bi-arrow-right' />
@@ -109,8 +100,8 @@ const multiviewGuide = ({ onAllow, onNotNow }: multiviewGuideProps) => {
 						<div className='fw-bold lh-xs mb-5 fs-lg text-center popup-step-title' role='heading' aria-level={1} tabIndex={-1} ref={focusStepTitle} data-step-title>{i18n.t('multiviewGuide.firefoxTitle')}</div>
 						<TiledMockup />
 						<div className='d-flex flex-column gap-5 mt-5 mb-5'>
-							<Row icon='columns-gap' title={i18n.t('multiviewGuide.firefoxWindowsTitle')} body={i18n.t('multiviewGuide.firefoxWindowsBody')} />
-							<Row icon='hand-thumbs-up' title={i18n.t('multiviewGuide.firefoxBrowsersTitle')} body={i18n.t('multiviewGuide.firefoxBrowsersBody')} />
+							<GuideRow icon='columns-gap' title={i18n.t('multiviewGuide.firefoxWindowsTitle')} body={i18n.t('multiviewGuide.firefoxWindowsBody')} />
+							<GuideRow icon='hand-thumbs-up' title={i18n.t('multiviewGuide.firefoxBrowsersTitle')} body={i18n.t('multiviewGuide.firefoxBrowsersBody')} />
 						</div>
 						<div className='d-flex gap-3 mt-auto'>
 							<button type='button' className='btn btn-solid theme-accent' onClick={() => setStep(1)} aria-label={i18n.t('multiviewGuide.back')}>
@@ -128,9 +119,9 @@ const multiviewGuide = ({ onAllow, onNotNow }: multiviewGuideProps) => {
 						<div className='fw-bold lh-xs mb-5 fs-lg text-center popup-step-title' role='heading' aria-level={1} tabIndex={-1} ref={focusStepTitle} data-step-title>{i18n.t('multiviewGuide.permissionTitle')}</div>
 						<GridMockup />
 						<div className='d-flex flex-column gap-5 mt-5 mb-5'>
-							<Row icon='chat-square-text' title={i18n.t('multiviewGuide.askTitle')} body={import.meta.env.FIREFOX ? i18n.t('multiviewGuide.askBodyFirefox') : i18n.t('multiviewGuide.askBody')} />
-							<Row icon='window-stack' title={i18n.t('multiviewGuide.whyTitle')} body={i18n.t('multiviewGuide.whyBody')} />
-							<Row icon='x-circle' title={i18n.t('multiviewGuide.noTitle')} body={i18n.t('multiviewGuide.noBody')} />
+							<GuideRow icon='chat-square-text' title={i18n.t('multiviewGuide.askTitle')} body={import.meta.env.FIREFOX ? i18n.t('multiviewGuide.askBodyFirefox') : i18n.t('multiviewGuide.askBody')} />
+							<GuideRow icon='window-stack' title={i18n.t('multiviewGuide.whyTitle')} body={i18n.t('multiviewGuide.whyBody')} />
+							<GuideRow icon='x-circle' title={i18n.t('multiviewGuide.noTitle')} body={i18n.t('multiviewGuide.noBody')} />
 						</div>
 						<div className='d-flex gap-3 mt-auto'>
 							<button type='button' className='btn btn-solid theme-accent' onClick={() => setStep(accessStep - 1)} aria-label={i18n.t('multiviewGuide.back')}>

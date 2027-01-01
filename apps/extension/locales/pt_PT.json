@@ -978,7 +978,8 @@
 		"forfeitWinner": "{team} vence por W.O.",
 		"doubleheaderGame": "Jogo {game} de 2",
 		"doubleheaderMakeup": "Jogo {game} de 2 · Recuperação",
-		"resumedFrom": "Retomado de {date}"
+		"resumedFrom": "Retomado de {date}",
+		"dvr": "DVR"
 	},
 	"field": {
 		"possession": "{team} tem a bola",
@@ -2169,6 +2170,21 @@
 	"dvr": {
 		"showScore": "Mostra-me só o resultado",
 		"hiddenHeading": "Resultado oculto",
-		"hiddenExplainer": "Guardamos o resultado final para nós até o pedires."
+		"hiddenExplainer": "Guardamos o resultado final para nós até o pedires.",
+		"start": "Ativar DVR",
+		"startExplainer": "Não podes ver em direto? Escondemos o resultado até poderes.",
+		"cancel": "Cancelar DVR",
+		"onExplainer": "O DVR está ativo, por isso só vais ver o resultado deste jogo quando quiseres assistir."
+	},
+	"dvrGuide": {
+		"subtitle": "Vê um jogo mais tarde como se fosse agora.",
+		"spoilersTitle": "Sem spoilers",
+		"spoilersBody": "Escondemos o resultado em todo o ArenaSwap até quereres ver o jogo.",
+		"playTitle": "Carrega no play ao mesmo tempo",
+		"playBody": "Diz-nos o que marca o relógio no teu ecrã, e o resultado e o PowerScore acompanham a tua gravação.",
+		"mixTitle": "Mistura com jogos em direto",
+		"mixBody": "ArenaSwap muda entre os teus jogos no DVR e os jogos em direto, conforme o que estiver melhor.",
+		"recordingTitle": "Vais precisar da gravação",
+		"recordingBody": "ArenaSwap guarda o resultado, mas não o jogo em si, por isso grava-o no teu serviço de televisão ou encontra a repetição completa online."
 	}
 }

@@ -978,7 +978,8 @@
 		"forfeitWinner": "Panalo ang {team} sa forfeit",
 		"doubleheaderGame": "Game {game} ng 2",
 		"doubleheaderMakeup": "Game {game} ng 2 · Makeup",
-		"resumedFrom": "Itinuloy mula {date}"
+		"resumedFrom": "Itinuloy mula {date}",
+		"dvr": "DVR"
 	},
 	"field": {
 		"possession": "Nasa {team} ang bola",
@@ -2169,6 +2170,21 @@
 	"dvr": {
 		"showScore": "Ipakita na lang ang score",
 		"hiddenHeading": "Nakatago ang Score",
-		"hiddenExplainer": "Sa amin muna ang final score hangga't hindi mo hinihingi."
+		"hiddenExplainer": "Sa amin muna ang final score hangga't hindi mo hinihingi.",
+		"start": "I-start ang DVR",
+		"startExplainer": "Hindi mo mapapanood nang live? Itatago namin ang score hanggang sa makapanood ka.",
+		"cancel": "I-cancel ang DVR",
+		"onExplainer": "Naka-on ang DVR, kaya hindi mo makikita ang score ng larong ito hangga't hindi ka pa handang manood."
+	},
+	"dvrGuide": {
+		"subtitle": "Panoorin ang laro mamaya na parang ngayon ito nangyayari.",
+		"spoilersTitle": "Walang Spoiler",
+		"spoilersBody": "Itinatago namin ang score saanman sa ArenaSwap hanggang sa handa ka nang manood.",
+		"playTitle": "Sabayan ang Pag-play",
+		"playBody": "Sabihin sa amin ang orasan sa screen mo, at sasabay ang score at PowerScore sa recording mo.",
+		"mixTitle": "Isabay sa mga Live na Laro",
+		"mixBody": "Lumilipat ang ArenaSwap sa pagitan ng mga laro mo sa DVR at mga live na laro, kung alin ang mas maganda.",
+		"recordingTitle": "Kakailanganin Mo ang Recording",
+		"recordingBody": "Score ang itinatabi ng ArenaSwap, hindi ang mismong laro, kaya i-record ito sa TV service mo o hanapin ang buong replay online."
 	}
 }

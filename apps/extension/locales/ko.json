@@ -978,7 +978,8 @@
 		"forfeitWinner": "{team} 몰수승",
 		"doubleheaderGame": "더블헤더 {game}차전",
 		"doubleheaderMakeup": "더블헤더 {game}차전 · 재편성",
-		"resumedFrom": "{date}부터 재개"
+		"resumedFrom": "{date}부터 재개",
+		"dvr": "DVR"
 	},
 	"field": {
 		"possession": "{team} 공격권",
@@ -2169,6 +2170,21 @@
 	"dvr": {
 		"showScore": "그냥 점수 볼래요",
 		"hiddenHeading": "점수 숨김",
-		"hiddenExplainer": "최종 점수는 물어보실 때까지 비밀로 할게요."
+		"hiddenExplainer": "최종 점수는 물어보실 때까지 비밀로 할게요.",
+		"start": "DVR 시작",
+		"startExplainer": "라이브로 못 보나요? 볼 수 있을 때까지 점수를 숨겨 둘게요.",
+		"cancel": "DVR 취소",
+		"onExplainer": "DVR이 켜져 있어서 볼 준비가 될 때까지 이 경기의 점수가 보이지 않아요."
+	},
+	"dvrGuide": {
+		"subtitle": "나중에 봐도 지금 열리는 경기처럼 즐길 수 있어요.",
+		"spoilersTitle": "스포일러 없이",
+		"spoilersBody": "볼 준비가 될 때까지 ArenaSwap 어디에서도 점수를 보여 주지 않아요.",
+		"playTitle": "영상과 함께 재생하기",
+		"playBody": "화면 속 시계를 알려 주면 점수와 PowerScore가 녹화 영상에 맞춰 움직여요.",
+		"mixTitle": "라이브 경기와 함께 보기",
+		"mixBody": "ArenaSwap이 DVR 경기와 라이브 경기 중 더 재미있는 쪽으로 전환해요.",
+		"recordingTitle": "녹화 영상은 따로 필요해요",
+		"recordingBody": "ArenaSwap은 점수만 저장하고 경기 영상은 저장하지 않아요. TV 서비스에서 녹화하거나 온라인에서 전체 다시보기를 찾아 주세요."
 	}
 }

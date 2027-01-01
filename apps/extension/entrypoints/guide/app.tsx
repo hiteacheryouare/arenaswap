@@ -10,6 +10,8 @@ import { resolveDecorationDate } from '../../utils/holidayDecorations';
 import { isSameLocalDay } from '../../utils/localDay';
 import GameDetailView from '../popup/components/gameDetailView';
 import HiddenGameView from '../popup/components/hiddenGameView';
+import DvrGuide from '../popup/components/dvrGuide';
+import useStartDvr from '../popup/useStartDvr';
 import GameListHeader from '../popup/components/gameListHeader';
 import NoGamesMessage from '@arenaswap/ui/src/components/noGamesMessage';
 import UpcomingDayPager from '../popup/components/upcomingDayPager';
@@ -135,6 +137,8 @@ const App = () => {
 		document.title = `${i18n.t('main.guideButton')} \u00b7 ArenaSwap`;
 		document.documentElement.lang = displayLocale();
 	}, []);
+
+	const { guidedGameId, startDvr, finishGuide } = useStartDvr();
 
 	const openGame = (gameId: string) => {
 		setClosingDrawer(false);
@@ -318,7 +322,7 @@ const App = () => {
 						finishClosingDrawer();
 					}}
 				>
-					{selectedGame.scoreHidden ? (
+					{guidedGameId === selectedGame.id ? <DvrGuide onStart={finishGuide} /> : selectedGame.scoreHidden ? (
 						<HiddenGameView
 							key={selectedGame.id}
 							game={selectedGame}
@@ -337,6 +341,7 @@ const App = () => {
 							excitementResult={live?.scores.find(score => score.gameId === selectedGame.id)}
 							catchUp={live?.catchUp}
 							hiddenTeamKeys={live?.hiddenResults.teamKeys}
+							onStartDvr={startDvr}
 							scoreHistory={live?.scoreHistory[selectedGame.id] ?? noSnapshots}
 							powerScoreHistory={live?.powerScoreHistory[selectedGame.id] ?? noPowerScoreSnapshots}
 							proTipsEnabled={prefs.proTipsEnabled}

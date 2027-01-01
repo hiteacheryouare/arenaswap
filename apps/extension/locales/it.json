@@ -978,7 +978,8 @@
 		"forfeitWinner": "{team} vince a tavolino",
 		"doubleheaderGame": "Gara {game} di 2",
 		"doubleheaderMakeup": "Gara {game} di 2 · Recupero",
-		"resumedFrom": "Ripresa dal {date}"
+		"resumedFrom": "Ripresa dal {date}",
+		"dvr": "DVR"
 	},
 	"field": {
 		"possession": "{team} ha la palla",
@@ -2169,6 +2170,21 @@
 	"dvr": {
 		"showScore": "Mostrami solo il punteggio",
 		"hiddenHeading": "Punteggio nascosto",
-		"hiddenExplainer": "Ci teniamo il punteggio finale finché non ce lo chiedi."
+		"hiddenExplainer": "Ci teniamo il punteggio finale finché non ce lo chiedi.",
+		"start": "Attiva DVR",
+		"startExplainer": "Non puoi vederla in diretta? Nascondiamo il punteggio finché non potrai.",
+		"cancel": "Annulla DVR",
+		"onExplainer": "Il DVR è attivo, quindi non vedrai il punteggio di questa partita finché non vorrai guardarla."
+	},
+	"dvrGuide": {
+		"subtitle": "Guarda una partita più tardi come se si giocasse adesso.",
+		"spoilersTitle": "Niente spoiler",
+		"spoilersBody": "Nascondiamo il punteggio ovunque in ArenaSwap finché non vuoi guardare la partita.",
+		"playTitle": "Premi play insieme al video",
+		"playBody": "Dicci cosa segna il cronometro sullo schermo, e il punteggio e PowerScore seguono la tua registrazione.",
+		"mixTitle": "Insieme alle partite in diretta",
+		"mixBody": "ArenaSwap passa dalle tue partite in DVR a quelle in diretta e viceversa, scegliendo la migliore.",
+		"recordingTitle": "Ti serve la registrazione",
+		"recordingBody": "ArenaSwap conserva il punteggio, ma non la partita, quindi registrala con il tuo servizio TV o cerca la replica integrale online."
 	}
 }

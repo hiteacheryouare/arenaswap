@@ -1,6 +1,9 @@
 import { pollWinProbabilityMs } from '@arenaswap/core';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { setTimeout as realDelay } from 'timers/promises';
+import { missedGameGapMs } from '../utils/missedGames';
 import { gameEndTimesKey } from '../utils/gameEndTimes';
 import { slateRefreshMs } from '../utils/slateMerge';
 import { monoLogoCacheKey, monoLogoCacheTtlMs, monoLogoCacheVersion } from '../utils/monoLogoCache';
@@ -22,12 +25,19 @@ jest.mock('@arenaswap/sideline', () => ({
 	fetchLeagueStandings: jest.fn().mockResolvedValue({}),
 	fetchTeamMonoLogos: jest.fn().mockResolvedValue({}),
 	fetchGameDurationMins: jest.fn().mockResolvedValue(null),
+	fetchSummary: jest.fn().mockRejectedValue(new Error('offline')),
+	fetchGameAgain: jest.fn().mockResolvedValue(undefined),
 	fetchConferenceDirectory: jest.fn().mockRejectedValue(new Error('offline')),
 }));
 
 jest.mock('../utils/recordingStore', () => ({
 	appendRecordedLine: jest.fn().mockResolvedValue(undefined),
 	clearRecordedLines: jest.fn().mockResolvedValue(undefined),
+}));
+
+jest.mock('../utils/tapeStore', () => ({
+	addTapeFrame: jest.fn().mockResolvedValue(undefined),
+	deleteTape: jest.fn().mockResolvedValue(undefined),
 }));
 
 const flushPromises = () => new Promise<void>(r => setImmediate(r));
@@ -3520,6 +3530,93 @@ describe('hiding final scores', () => {
 		expect(final).toMatchObject({ homeTeam: { score: 112 }, wholeGameScore: expect.any(Number) });
 		expect(final.scoreHidden).toBeUndefined();
 	});
+});
+
+describe('a game with DVR started', () => {
+	const startMs = Date.UTC(2026, 8, 7, 23, 0, 0);
+	const nba = { enabledLeagues: ['nba' as LeagueId], showUpcomingGames: true };
+	const answer = (...games: Game[]) => ({ games, leagueLogos: {}, shedLeagues: [] });
+	const onePointGame: Game = { ...gameAt(startMs, 'in'), period: 4, clockSeconds: 30, awayTeam: { ...gameAt(startMs, 'in').awayTeam, score: 111 } };
+	interface shownState { games: Game[]; scores: { gameId: string }[]; scoreHistory: object; hiddenResults: { gameIds: string[] } }
+	const state = async () => await sendMessage({ type: 'GET_STATE' }) as shownState;
+	const wrapper = async () => (await state()).games.find(each => each.id === 'wrapper');
+	const sideline = () => require('@arenaswap/sideline') as Record<'fetchSummary' | 'fetchGameAgain', jest.Mock>;
+
+	test('hides the score while it is live and after it ends, and keeps it in the list', async () => {
+		await loadBackground({ prefs: { ...nba, keepFinalGames: false, hideFinalScores: false }, initialSystemTime: startMs, fetchReturnValue: answer(onePointGame) });
+		await sendMessage({ type: 'START_DVR', gameId: 'wrapper' });
+		const live = await state();
+		expect(live.games[0]).toMatchObject({ status: 'in', period: 0, dvr: 'saved', scoreHidden: true, homeTeam: { score: 0 } });
+		expect(live.scores).toEqual([]);
+		expect(live.scoreHistory).not.toHaveProperty('wrapper');
+
+		fetchMock.mockResolvedValue(answer(gameAt(startMs, 'post')));
+		await sendMessage({ type: 'GET_STATE', forceRefresh: true });
+		fetchMock.mockResolvedValue(answer());
+		jest.setSystemTime(startMs + 5 * 24 * 60 * 60 * 1000);
+		await sendMessage({ type: 'GET_STATE', forceRefresh: true });
+		expect(await wrapper()).toMatchObject({ status: 'post', scoreHidden: true, homeTeam: { score: 0 } });
+	});
+
+	test('shows the live score again once canceled', async () => {
+		await loadBackground({ prefs: nba, initialSystemTime: startMs, fetchReturnValue: answer(onePointGame) });
+		await sendMessage({ type: 'START_DVR', gameId: 'wrapper' });
+		await sendMessage({ type: 'CANCEL_DVR', gameId: 'wrapper' });
+		const shown = await wrapper();
+		expect(shown?.homeTeam.score).toBe(112);
+		expect(shown?.dvr).toBeUndefined();
+	});
+
+	test('is never switched to, however close it gets', async () => {
+		const setUp = async () => {
+			await loadBackground({
+				prefs: { ...nba, cooldownSeconds: 0, sensitivity: 7, switchDelaySeconds: 0, notificationsEnabled: false },
+				tabRegistry: [{ gameId: 'wrapper', tabId: 2 }], openTabIds: [1, 2], activeTabId: 1, initialSystemTime: startMs, fetchReturnValue: answer(onePointGame),
+			});
+		};
+		const poll = async () => {
+			jest.advanceTimersByTime(pollMaxEagerMs + 2000);
+			await drain(12);
+		};
+		await setUp();
+		await sendMessage({ type: 'START_DVR', gameId: 'wrapper' });
+		tabsUpdate.mockClear();
+		await poll();
+		expect(tabsUpdate).not.toHaveBeenCalledWith(2, { active: true });
+
+		await sendMessage({ type: 'CANCEL_DVR', gameId: 'wrapper' });
+		await poll();
+		expect(tabsUpdate).toHaveBeenCalledWith(2, { active: true });
+	});
+
+	test('is asked for again when it ended while the browser was closed', async () => {
+		const stored = { 'arenaswap.dvr': { wrapper: { game: gameAt(startMs, 'pre'), startedAt: startMs - 1000 } } };
+		await loadBackground({ prefs: nba, storedLocal: stored, initialSystemTime: startMs + 3 * 24 * 60 * 60 * 1000, fetchReturnValue: answer() });
+		sideline().fetchGameAgain.mockResolvedValue(gameAt(startMs, 'post'));
+		jest.advanceTimersByTime(missedGameGapMs);
+		await drain(12);
+		expect(await wrapper()).toMatchObject({ status: 'post', scoreHidden: true });
+	});
+});
+
+test('a finished game that was never on screen still gets a PowerScore', async () => {
+	const { event, summary: fullSummary } = JSON.parse(readFileSync(join(__dirname, '../../../packages/sideline/tests/fixtures/rebuild/nba.json'), 'utf8')) as { event: object; summary: object };
+	const sideline = require('@arenaswap/sideline') as { parseScoreboardEvents: (slate: { events: object[] }, league: LeagueId) => Game[] };
+	const [finished] = sideline.parseScoreboardEvents({ events: [event] }, 'nba');
+	await loadBackground({
+		prefs: { enabledLeagues: ['nba'], keepFinalGames: true },
+		initialSystemTime: new Date(finished!.startTime!).getTime() + 5 * 60 * 60 * 1000,
+		fetchReturnValue: { games: [finished!], leagueLogos: {}, shedLeagues: [] },
+	});
+	const { fetchSummary } = require('@arenaswap/sideline') as { fetchSummary: jest.Mock };
+	fetchSummary.mockClear().mockResolvedValue(fullSummary);
+	for (let gap = 0; gap < 3; gap++) {
+		jest.advanceTimersByTime(missedGameGapMs);
+		await drain(12);
+	}
+	const { games } = await sendMessage({ type: 'GET_STATE' }) as { games: Game[] };
+	expect(games[0]?.wholeGameScore).toEqual(expect.any(Number));
+	expect(fetchSummary).toHaveBeenCalledTimes(1);
 });
 
 test('changing what the list shows keeps the finished and upcoming games in demo mode', async () => {

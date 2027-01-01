@@ -978,7 +978,8 @@
 		"forfeitWinner": "{team} vence por W.O.",
 		"doubleheaderGame": "Jogo {game} de 2",
 		"doubleheaderMakeup": "Jogo {game} de 2 · Reposição",
-		"resumedFrom": "Retomado de {date}"
+		"resumedFrom": "Retomado de {date}",
+		"dvr": "DVR"
 	},
 	"field": {
 		"possession": "{team} está com a bola",
@@ -2169,6 +2170,21 @@
 	"dvr": {
 		"showScore": "Só me mostra o placar",
 		"hiddenHeading": "Placar oculto",
-		"hiddenExplainer": "Vamos guardar o placar final até você pedir."
+		"hiddenExplainer": "Vamos guardar o placar final até você pedir.",
+		"start": "Ativar DVR",
+		"startExplainer": "Não dá pra ver ao vivo? A gente esconde o placar até você poder.",
+		"cancel": "Cancelar DVR",
+		"onExplainer": "O DVR está ativado, então você só vai ver o placar deste jogo quando quiser assistir."
+	},
+	"dvrGuide": {
+		"subtitle": "Assista a um jogo depois como se fosse agora.",
+		"spoilersTitle": "Sem spoilers",
+		"spoilersBody": "Escondemos o placar em todo o ArenaSwap até você querer assistir.",
+		"playTitle": "Dê play ao mesmo tempo",
+		"playBody": "Diga o que o relógio marca na sua tela, e o placar e o PowerScore acompanham sua gravação.",
+		"mixTitle": "Misture com jogos ao vivo",
+		"mixBody": "ArenaSwap troca entre seus jogos no DVR e os jogos ao vivo, conforme o que estiver melhor.",
+		"recordingTitle": "Você vai precisar da gravação",
+		"recordingBody": "ArenaSwap guarda o placar, mas não o jogo em si, então grave no seu serviço de TV ou encontre a reprise completa na internet."
 	}
 }

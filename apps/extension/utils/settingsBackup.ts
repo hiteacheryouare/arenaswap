@@ -25,6 +25,7 @@ export interface deviceSettings {
 	onboardingCompleted: boolean;
 	standbyOnboardingDone: boolean;
 	multiviewOnboardingDone: boolean;
+	dvrOnboardingDone: boolean;
 	demoMode: boolean;
 	demoSeason: demoSeason;
 	breakdownCollapsed: breakdownSectionId[];
@@ -62,6 +63,7 @@ const normalizeDeviceSettings = (value: unknown): deviceSettings => {
 		onboardingCompleted: device.onboardingCompleted === true,
 		standbyOnboardingDone: device.standbyOnboardingDone === true,
 		multiviewOnboardingDone: device.multiviewOnboardingDone === true,
+		dvrOnboardingDone: device.dvrOnboardingDone === true,
 		demoMode: device.demoMode === true,
 		demoSeason: isDemoSeason(device.demoSeason) ? device.demoSeason : 'real',
 		breakdownCollapsed: normalizeBreakdownCollapsed(device.breakdownCollapsed),
@@ -192,6 +194,7 @@ export const applySettingsProfile = async (profile: settingsProfile): Promise<pr
 		onboardingCompleted: device.onboardingCompleted,
 		standbyOnboardingDone: device.standbyOnboardingDone,
 		multiviewOnboardingDone: device.multiviewOnboardingDone,
+		dvrOnboardingDone: device.dvrOnboardingDone,
 		demoSeason: device.demoSeason,
 	});
 	globalThis.localStorage?.setItem(breakdownFoldsKey, JSON.stringify(device.breakdownCollapsed));

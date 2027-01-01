@@ -978,7 +978,8 @@
 		"forfeitWinner": "{team} gagne par forfait",
 		"doubleheaderGame": "Match {game} sur 2",
 		"doubleheaderMakeup": "Match {game} sur 2 · Rattrapage",
-		"resumedFrom": "Reprise du {date}"
+		"resumedFrom": "Reprise du {date}",
+		"dvr": "DVR"
 	},
 	"field": {
 		"possession": "{team} a le ballon",
@@ -2169,6 +2170,21 @@
 	"dvr": {
 		"showScore": "Montre-moi juste le score",
 		"hiddenHeading": "Score masqué",
-		"hiddenExplainer": "On garde le score final pour nous jusqu'à ce que tu le demandes."
+		"hiddenExplainer": "On garde le score final pour nous jusqu'à ce que tu le demandes.",
+		"start": "Activer le DVR",
+		"startExplainer": "Tu ne peux pas le voir en direct ? On masque le score en attendant.",
+		"cancel": "Annuler le DVR",
+		"onExplainer": "Le DVR est activé, donc tu ne verras pas le score de ce match avant de le regarder."
+	},
+	"dvrGuide": {
+		"subtitle": "Regarde un match plus tard comme s'il se jouait maintenant.",
+		"spoilersTitle": "Aucun spoiler",
+		"spoilersBody": "On masque le score partout dans ArenaSwap jusqu'à ce que tu regardes le match.",
+		"playTitle": "Lance la lecture en même temps",
+		"playBody": "Donne-nous le chrono affiché sur ton écran, et le score et le PowerScore suivent ton enregistrement.",
+		"mixTitle": "Mélange-le aux matchs en direct",
+		"mixBody": "ArenaSwap passe de tes matchs en DVR aux matchs en direct, selon le meilleur du moment.",
+		"recordingTitle": "Il te faut l'enregistrement",
+		"recordingBody": "ArenaSwap garde le score, mais pas le match lui-même, alors enregistre-le avec ton service télé ou trouve la rediffusion complète en ligne."
 	}
 }

@@ -978,7 +978,8 @@
 		"forfeitWinner": "{team}が没収試合で勝利",
 		"doubleheaderGame": "第{game}試合/全2試合",
 		"doubleheaderMakeup": "第{game}試合/全2試合 · 振替",
-		"resumedFrom": "{date}からの再開"
+		"resumedFrom": "{date}からの再開",
+		"dvr": "DVR"
 	},
 	"field": {
 		"possession": "{team}がボールを保持",
@@ -2169,6 +2170,21 @@
 	"dvr": {
 		"showScore": "スコアだけ見る",
 		"hiddenHeading": "スコアは非表示です",
-		"hiddenExplainer": "最終スコアは、見たいと言われるまで内緒にしておきます。"
+		"hiddenExplainer": "最終スコアは、見たいと言われるまで内緒にしておきます。",
+		"start": "DVRを開始",
+		"startExplainer": "ライブで観られませんか？観られるときまでスコアを隠しておきます。",
+		"cancel": "DVRをキャンセル",
+		"onExplainer": "DVRがオンなので、観る準備ができるまでこの試合のスコアは表示されません。"
+	},
+	"dvrGuide": {
+		"subtitle": "あとから観る試合も、今まさに行われているように楽しめます。",
+		"spoilersTitle": "ネタバレなし",
+		"spoilersBody": "観る準備ができるまで、ArenaSwapのどの画面でもスコアを隠します。",
+		"playTitle": "録画と同時に再生",
+		"playBody": "画面の時計を入力すると、スコアとPowerScoreが録画に合わせて進みます。",
+		"mixTitle": "ライブの試合と一緒に",
+		"mixBody": "ArenaSwapが、DVRの試合とライブの試合のうち、より盛り上がっているほうに切り替えます。",
+		"recordingTitle": "録画は別に必要です",
+		"recordingBody": "ArenaSwapが残すのはスコアだけで、試合の映像は残りません。テレビサービスで録画するか、ネットでフル配信を探してください。"
 	}
 }

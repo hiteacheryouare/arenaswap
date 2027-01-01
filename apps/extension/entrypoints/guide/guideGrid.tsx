@@ -65,6 +65,7 @@ const BarStatus = ({ game, startMs }: { game: Game; startMs: number }) => {
 		const label = formatDisruption(game, i18n.t) ?? (game.finalPeriodSuffix ? `${final}/${game.finalPeriodSuffix}` : final);
 		return <span className='guide-bar-status'>{label}</span>;
 	}
+	if (game.scoreHidden) return <span className='guide-bar-status'><i className='bi bi-rewind-fill' aria-hidden='true' /> {i18n.t('gameCard.dvr')}</span>;
 	const isInningSport = leagueConfigMap[game.league]?.periodFormat === 'innings';
 	const status = resolveStatus(game, isInningSport, i18n.t);
 	return (
