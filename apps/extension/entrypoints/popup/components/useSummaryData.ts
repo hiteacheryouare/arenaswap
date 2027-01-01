@@ -41,6 +41,20 @@ interface summaryDataResult {
 	lineups: Lineups;
 }
 
+const emptySummary: summaryDataResult = {
+	winProbability: [],
+	seriesInfo: null,
+	records: emptyTeamRecords,
+	monoLogos: emptyMonoLogos,
+	boxScore: emptyBoxScore,
+	standings: emptyStandings,
+	gameDurationMins: null,
+	matchup: emptyMatchup,
+	tickets: null,
+	venue: null,
+	lineups: emptyLineups,
+};
+
 type SummaryGameArg = Pick<Game, 'id' | 'league' | 'status' | 'sportType'> & {
 	homeTeam: Pick<Game['homeTeam'], 'id' | 'score' | 'record' | 'abbreviation'>;
 	awayTeam: Pick<Game['awayTeam'], 'id' | 'score' | 'record' | 'abbreviation'>;
@@ -48,20 +62,10 @@ type SummaryGameArg = Pick<Game, 'id' | 'league' | 'status' | 'sportType'> & {
 
 const useSummaryData = (game: SummaryGameArg): summaryDataResult => {
 	const { id: gameId, league, status } = game;
-	const [winProbability, setWinProbability] = useState<number[]>([]);
-	const [seriesInfo, setSeriesInfo] = useState<SeriesInfo | null>(null);
-	const [records, setRecords] = useState<TeamRecords>(emptyTeamRecords);
-	const [monoLogos, setMonoLogos] = useState<MonoLogos>(emptyMonoLogos);
-	const [boxScore, setBoxScore] = useState<BoxScore>(emptyBoxScore);
-	const [standings, setStandings] = useState<StandingsGroup[]>(emptyStandings);
-	const [gameDurationMins, setGameDurationMins] = useState<number | null>(null);
-	const [matchup, setMatchup] = useState<Matchup>(emptyMatchup);
-	const [tickets, setTickets] = useState<TicketLink | null>(null);
-	const [venue, setVenue] = useState<VenueDetails | null>(null);
-	const [lineups, setLineups] = useState<Lineups>(emptyLineups);
+	const [summary, setSummary] = useState(emptySummary);
 	const resolvedRecords: TeamRecords = {
-		home: game.homeTeam.record ?? records.home,
-		away: game.awayTeam.record ?? records.away,
+		home: game.homeTeam.record ?? summary.records.home,
+		away: game.awayTeam.record ?? summary.records.away,
 	};
 	const teamIdsRef = useRef({ home: game.homeTeam.id, away: game.awayTeam.id });
 	const abbreviationsRef = useRef({ home: game.homeTeam.abbreviation, away: game.awayTeam.abbreviation });
@@ -78,52 +82,45 @@ const useSummaryData = (game: SummaryGameArg): summaryDataResult => {
 	useEffect(() => {
 		const sameGame = lastGameIdRef.current === gameId;
 		lastGameIdRef.current = gameId;
+		const update = (changes: Partial<summaryDataResult>) => setSummary(previous => ({ ...previous, ...changes }));
 
 		if (!sameGame) {
 			// oxlint-disable-next-line react/set-state-in-effect
-			setWinProbability([]);
-			setSeriesInfo(null);
-			setRecords(emptyTeamRecords);
-			setMonoLogos(emptyMonoLogos);
-			setBoxScore(emptyBoxScore);
-			setStandings(emptyStandings);
-			setGameDurationMins(null);
-			setMatchup(emptyMatchup);
-			setTickets(null);
-			setVenue(null);
-			setLineups(emptyLineups);
+			setSummary(emptySummary);
 		}
 
 		if (gameId.startsWith('mock-')) {
-			// oxlint-disable-next-line react/set-state-in-effect
-			setRecords(mockRecordsMap[gameId] ?? emptyTeamRecords);
-			setGameDurationMins(mockGameDurationMins[gameId] ?? null);
 			const canned = mockStandingsPayloads[gameId];
-			setStandings(usesFullLeagueStandings(league)
-				? standingsForMatchup(parseLeagueStandings(canned, gameRef.current.sportType), league, teamIdsRef.current.home, teamIdsRef.current.away)
-				: parseStandings(canned, gameRef.current.sportType, teamIdsRef.current.home, teamIdsRef.current.away));
+			update({
+				records: mockRecordsMap[gameId] ?? emptyTeamRecords,
+				gameDurationMins: mockGameDurationMins[gameId] ?? null,
+				standings: usesFullLeagueStandings(league)
+					? standingsForMatchup(parseLeagueStandings(canned, gameRef.current.sportType), league, teamIdsRef.current.home, teamIdsRef.current.away)
+					: parseStandings(canned, gameRef.current.sportType, teamIdsRef.current.home, teamIdsRef.current.away),
+			});
 			if (status === 'pre') {
 				let cancelled = false;
 				import('@arenaswap/sideline/mockMatchup').then(({ mockMatchupPayloads }) => {
 					const payload = mockMatchupPayloads[gameId];
 					if (cancelled || !payload) return;
-					setMatchup(parseMatchup(payload, gameRef.current.sportType, teamIdsRef.current));
-					setTickets(parseTickets(payload));
+					update({ matchup: parseMatchup(payload, gameRef.current.sportType, teamIdsRef.current), tickets: parseTickets(payload) });
 				}).catch(err => logWarn(`Failed to load demo matchup for ${gameId}.`, err));
 				return () => { cancelled = true; };
 			}
-			setWinProbability(generateMockWinProbs(gameId, scoreRef.current.home, scoreRef.current.away));
-			setSeriesInfo(mockSeriesMap[gameId] ?? null);
+			update({
+				winProbability: generateMockWinProbs(gameId, scoreRef.current.home, scoreRef.current.away),
+				seriesInfo: mockSeriesMap[gameId] ?? null,
+			});
 			let cancelled = false;
 			import('@arenaswap/sideline/mockBoxScores').then(({ mockBoxScorePayloads }) => {
 				if (cancelled) return;
-				setBoxScore(parseBoxScore(
+				update({ boxScore: parseBoxScore(
 					mockBoxScorePayloads[gameId],
 					teamIdsRef.current.home,
 					teamIdsRef.current.away,
 					abbreviationsRef.current.home,
 					abbreviationsRef.current.away,
-				));
+				) });
 			}).catch(err => logWarn(`Failed to load demo box score for ${gameId}.`, err));
 			return () => { cancelled = true; };
 		}
@@ -138,16 +135,16 @@ const useSummaryData = (game: SummaryGameArg): summaryDataResult => {
 			// Quirk: The feed returns [] during rain delays and brief interruptions even when earlier play
 			// produced data, which would clear the chart mid-game and desync it from the score.
 			if (Array.isArray(wp) && wp.length > 0) {
-				setWinProbability(wp.map((p: { homeWinPercentage?: number }) => p.homeWinPercentage ?? 0.5));
+				update({ winProbability: wp.map((p: { homeWinPercentage?: number }) => p.homeWinPercentage ?? 0.5) });
 			}
-			setSeriesInfo(pickSeriesEntry(data?.seasonseries as SeriesInfo[] | undefined));
-			setRecords(parseTeamRecords(data, teamIdsRef.current.home, teamIdsRef.current.away));
-			setMonoLogos(parseMonoLogos(data, teamIdsRef.current.home, teamIdsRef.current.away));
-			setGameDurationMins(parseGameDurationMins(data));
-			setVenue(parseVenueDetails(data, gameRef.current.sportType));
+			update({ seriesInfo: pickSeriesEntry(data?.seasonseries as SeriesInfo[] | undefined) });
+			update({ records: parseTeamRecords(data, teamIdsRef.current.home, teamIdsRef.current.away) });
+			update({ monoLogos: parseMonoLogos(data, teamIdsRef.current.home, teamIdsRef.current.away) });
+			update({ gameDurationMins: parseGameDurationMins(data) });
+			update({ venue: parseVenueDetails(data, gameRef.current.sportType) });
 			if (gameRef.current.sportType === 'soccer') {
 				const nextLineups = parseLineups(data, teamIdsRef.current);
-				setLineups(previous => (nextLineups.away || nextLineups.home ? nextLineups : previous));
+				if (nextLineups.away || nextLineups.home) update({ lineups: nextLineups });
 			}
 			if (!usesFullLeagueStandings(league)) {
 				const nextStandings = parseStandings(
@@ -156,7 +153,7 @@ const useSummaryData = (game: SummaryGameArg): summaryDataResult => {
 					teamIdsRef.current.home,
 					teamIdsRef.current.away,
 				);
-				setStandings(previous => (nextStandings.length > 0 ? nextStandings : previous));
+				if (nextStandings.length > 0) update({ standings: nextStandings });
 			}
 			const nextBoxScore = parseBoxScore(
 				data,
@@ -165,14 +162,14 @@ const useSummaryData = (game: SummaryGameArg): summaryDataResult => {
 				abbreviationsRef.current.home,
 				abbreviationsRef.current.away,
 			);
-			setBoxScore(previous => (
-				hasBoxScoreContent(gameRef.current.sportType, nextBoxScore) || !hasBoxScoreContent(gameRef.current.sportType, previous)
-					? nextBoxScore
+			setSummary(previous => (
+				hasBoxScoreContent(gameRef.current.sportType, nextBoxScore) || !hasBoxScoreContent(gameRef.current.sportType, previous.boxScore)
+					? { ...previous, boxScore: nextBoxScore }
 					: previous
 			));
 			if (status === 'pre') {
-				setMatchup(parseMatchup(data, gameRef.current.sportType, teamIdsRef.current));
-				setTickets(parseTickets(data));
+				update({ matchup: parseMatchup(data, gameRef.current.sportType, teamIdsRef.current) });
+				update({ tickets: parseTickets(data) });
 			}
 		};
 		const loadSummary = () => {
@@ -194,12 +191,12 @@ const useSummaryData = (game: SummaryGameArg): summaryDataResult => {
 		if (usesFullLeagueStandings(league)) {
 			fetchSharedLeagueStandings(config.espnPath)
 				.then(data => {
-					if (!cancelled) setStandings(standingsForMatchup(
+					if (!cancelled) update({ standings: standingsForMatchup(
 						parseLeagueStandings(data, gameRef.current.sportType),
 						league,
 						teamIdsRef.current.home,
 						teamIdsRef.current.away,
-					));
+					) });
 				})
 				.catch(err => {
 					if (!cancelled) logWarn(`Failed to load standings for ${league}.`, err);
@@ -212,7 +209,7 @@ const useSummaryData = (game: SummaryGameArg): summaryDataResult => {
 		};
 	}, [gameId, league, status]);
 
-	return { winProbability, seriesInfo, records: resolvedRecords, monoLogos, boxScore, standings, gameDurationMins, matchup, tickets, venue, lineups };
+	return { ...summary, records: resolvedRecords };
 };
 
 export default useSummaryData;

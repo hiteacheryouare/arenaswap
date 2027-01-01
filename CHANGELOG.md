@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## One state for everything the game summary returns — 2027-01-01
+
+`useSummaryData` now keeps its eleven values in one object that starts from and resets to `emptySummary`, so a new value cannot be left over from the previous game because someone forgot to clear it.
+
 ## Detail page tabs hold their own content — 2027-01-01
 
 Each tab on the detail page is now one entry with its label, when it shows and what it draws, replacing a tab list and a separate chain of conditions that had to agree.
