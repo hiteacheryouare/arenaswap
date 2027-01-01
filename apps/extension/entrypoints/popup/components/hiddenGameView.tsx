@@ -2,10 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { i18n } from '#i18n';
 import { resolveTeamColorPair } from '@arenaswap/chromatic';
 import { isHomeFirst } from '@arenaswap/core/constants';
-import type { ExtensionMessage, Game, LeagueId, ResolvedTheme } from '@arenaswap/core/types';
+import type { Game, LeagueId, ResolvedTheme } from '@arenaswap/core/types';
 import { emptyTeamRecords } from '@arenaswap/ui/src/components/detailSummary';
 import { matchupSurfaceStyle } from '@arenaswap/ui/src/components/gameCardShared';
 import PowerScoreRow from '@arenaswap/ui/src/components/powerScoreRow';
+import { canPlayDvr } from '../../../utils/dvr';
+import { showScore } from '../../../utils/dvrMessages';
+import PlayDvrPanel from './playDvrPanel';
+import type { dvrTabs } from './playDvrPanel';
 import StartDvrRow from './startDvrRow';
 import DetailPosterHero from './detailPosterHero';
 import DetailStickyBar from './detailStickyBar';
@@ -23,13 +27,10 @@ interface hiddenGameViewProps {
 	onBack: () => void;
 	onOpenBracket?: () => void;
 	theme?: ResolvedTheme;
+	dvrTabs?: dvrTabs;
 }
 
-const showScore = (gameId: string) => {
-	void browser.runtime.sendMessage({ type: 'SHOW_SCORE', gameId } satisfies ExtensionMessage).catch(() => {});
-};
-
-const hiddenGameView = ({ game, favoriteTeamIds, onToggleFavoriteTeam, bettingPrefs, weatherPrefs, dismiss = 'back', onBack, onOpenBracket, theme = 'dark' }: hiddenGameViewProps) => {
+const hiddenGameView = ({ game, favoriteTeamIds, onToggleFavoriteTeam, bettingPrefs, weatherPrefs, dismiss = 'back', onBack, onOpenBracket, theme = 'dark', dvrTabs: tabs }: hiddenGameViewProps) => {
 	const shellRef = useRef<HTMLDivElement>(null);
 	const heroRef = useRef<HTMLDivElement>(null);
 	const [heroScrolledAway, setHeroScrolledAway] = useState(false);
@@ -79,11 +80,11 @@ const hiddenGameView = ({ game, favoriteTeamIds, onToggleFavoriteTeam, bettingPr
 					<div className='gd-setup-heading'>{i18n.t('setup.groupDvr')}</div>
 					<StartDvrRow game={game} />
 				</section>
-			) : (
+			) : canPlayDvr(game) ? <PlayDvrPanel game={game} tabs={tabs} /> : (
 				<section className='gd-setup'>
 					<div className='gd-setup-heading'>{i18n.t('dvr.hiddenHeading')}</div>
 					<div className='gd-setup-row'><span className='gd-setup-explainer'>{i18n.t('dvr.hiddenExplainer')}</span></div>
-					<button type='button' className='btn btn-link gd-show-score' onClick={() => showScore(game.id)}>{i18n.t('dvr.showScore')}</button>
+					<button type='button' className='btn btn-link gd-show-score' onClick={() => void showScore(game.id)}>{i18n.t('dvr.showScore')}</button>
 				</section>
 			)}
 

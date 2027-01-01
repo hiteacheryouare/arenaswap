@@ -1,7 +1,7 @@
-import { logWarn } from '@arenaswap/core';
+import { logWarn, missedStart, momentOf } from '@arenaswap/core';
 import { estimatedWrapMs } from '@arenaswap/core/constants';
 import type { TapeFrame } from '@arenaswap/core';
-import type { DvrStage, Game } from '@arenaswap/core/types';
+import type { DvrMoment, DvrStage, Game } from '@arenaswap/core/types';
 import { rebuildableLeagues } from '@arenaswap/sideline';
 
 export const dvrKey = 'arenaswap.dvr';
@@ -10,10 +10,18 @@ export const dvrRetentionMs = 14 * 24 * 60 * 60 * 1000;
 const watchedRetentionMs = 24 * 60 * 60 * 1000;
 const lostAfterMs = 60 * 60 * 1000;
 
+export interface dvrPlace {
+	tapeAt: number;
+	realAt: number;
+	paused: boolean;
+}
+
 interface dvrEntry {
 	game: Game;
 	startedAt: number;
 	watchedAt?: number;
+	recordedFrom?: DvrMoment;
+	place?: dvrPlace;
 }
 
 interface dvrDeps {
@@ -22,19 +30,41 @@ interface dvrDeps {
 	deleteTape: (gameId: string) => Promise<void>;
 }
 
-const isDemoGame = (game: Game): boolean => game.id.startsWith('mock-');
+export const isDemoGame = (game: Game): boolean => game.id.startsWith('mock-');
 
 const needsRecorder = (game: Game): boolean => isDemoGame(game) || !rebuildableLeagues.has(game.league);
 
+const recordingStart = (game: Game): Pick<dvrEntry, 'recordedFrom'> => (
+	game.status === 'in' && needsRecorder(game) ? { recordedFrom: momentOf(game) } : {}
+);
+
 const isCalledOff = (game: Game): boolean => game.disruption === 'postponed' || game.disruption === 'canceled';
+
+export const canPlayDvr = (game: Game): boolean => (
+	game.status === 'post' && !game.disruption && (game.dvr === 'saved' || !needsRecorder(game))
+);
+
+const isPlace = (place: Partial<dvrPlace> | undefined): place is dvrPlace => (
+	typeof place?.tapeAt === 'number' && typeof place.realAt === 'number' && typeof place.paused === 'boolean'
+);
+
+const readEntry = ({ game, startedAt, watchedAt, recordedFrom, place }: Partial<dvrEntry>, id: string): dvrEntry | null => {
+	if (game?.id !== id || !game.homeTeam || !game.awayTeam || typeof startedAt !== 'number') return null;
+	return {
+		game,
+		startedAt,
+		...(typeof watchedAt === 'number' ? { watchedAt } : {}),
+		...(typeof recordedFrom?.period === 'number' ? { recordedFrom } : {}),
+		...(isPlace(place) ? { place } : {}),
+	};
+};
 
 const readEntries = (stored: unknown): Map<string, dvrEntry> => {
 	if (typeof stored !== 'object' || stored === null) return new Map();
-	return new Map(Object.entries(stored as Record<string, Partial<dvrEntry> | null>).flatMap(([id, entry]) => (
-		entry?.game?.id === id && entry.game.homeTeam && entry.game.awayTeam && typeof entry.startedAt === 'number'
-			? [[id, { game: entry.game, startedAt: entry.startedAt, ...(typeof entry.watchedAt === 'number' ? { watchedAt: entry.watchedAt } : {}) }] as const]
-			: []
-	)));
+	return new Map(Object.entries(stored as Record<string, Partial<dvrEntry> | null>).flatMap(([id, candidate]) => {
+		const entry = candidate && readEntry(candidate, id);
+		return entry ? [[id, entry] as const] : [];
+	}));
 };
 
 export const createDvr = ({ save, addFrame, deleteTape }: dvrDeps) => {
@@ -73,13 +103,28 @@ export const createDvr = ({ save, addFrame, deleteTape }: dvrDeps) => {
 	return {
 		restore: (stored: unknown) => { entries = readEntries(stored); },
 		isOn,
-		stageOf: (gameId: string): DvrStage | undefined => {
-			const entry = entries.get(gameId);
-			return entry && (entry.watchedAt === undefined ? 'saved' : 'watched');
+		label: (game: Game): Game => {
+			const entry = entries.get(game.id);
+			if (!entry) return game;
+			const { watchedAt, recordedFrom } = entry;
+			const dvrFrom = recordedFrom && missedStart(game, recordedFrom) ? { dvrFrom: recordedFrom } : {};
+			const stage: DvrStage = watchedAt === undefined ? 'saved' : 'watched';
+			return { ...game, dvr: stage, ...dvrFrom };
 		},
+		placeOf: (gameId: string): dvrPlace | undefined => entries.get(gameId)?.place,
+		place: async (gameId: string, place: dvrPlace | undefined) => {
+			const entry = entries.get(gameId);
+			if (!entry) return;
+			if (place) entry.place = place;
+			else delete entry.place;
+			await persist();
+		},
+		playing: (demo: boolean): { game: Game; place: dvrPlace }[] => [...entries.values()].flatMap(({ game, place }) => (
+			place && isDemoGame(game) === demo ? [{ game, place }] : []
+		)),
 		start: async (game: Game, now: number) => {
 			if (isOn(game.id)) return;
-			entries.set(game.id, { game, startedAt: now });
+			entries.set(game.id, { game, startedAt: now, ...recordingStart(game) });
 			await persist();
 			await recordFrame(game, now);
 		},
@@ -92,6 +137,7 @@ export const createDvr = ({ save, addFrame, deleteTape }: dvrDeps) => {
 			const entry = entries.get(gameId);
 			if (!entry || entry.watchedAt !== undefined) return;
 			forgetTape(gameId);
+			delete entry.place;
 			if (entry.game.status === 'post') entry.watchedAt = now;
 			else entries.delete(gameId);
 			await persist();
@@ -100,13 +146,17 @@ export const createDvr = ({ save, addFrame, deleteTape }: dvrDeps) => {
 			let changed = false;
 			for (const game of games) {
 				const entry = entries.get(game.id);
-				if (!entry || (entry.game.status === 'post' && game.status === 'post')) continue;
+				if (!entry || (entry.game.status === 'post' && (game.status === 'post' || isDemoGame(game)))) continue;
 				if (isCalledOff(game)) {
 					drop(game.id);
 					changed = true;
 					continue;
 				}
 				if (entry.game.status !== game.status) changed = true;
+				if (!entry.recordedFrom && game.status === 'in' && needsRecorder(game)) {
+					Object.assign(entry, recordingStart(game));
+					changed = true;
+				}
 				entry.game = game;
 				await recordFrame(game, now);
 			}

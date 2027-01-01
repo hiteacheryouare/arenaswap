@@ -144,6 +144,8 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 			case 'SHOW_SCORE':
 			case 'START_DVR':
 			case 'CANCEL_DVR':
+			case 'PLAY_DVR':
+			case 'MOVE_DVR':
 			case 'BOSS_BUTTON':
 			case 'REFRESH_SCOREBOARDS':
 			case 'SET_SESSION_RECORDING':

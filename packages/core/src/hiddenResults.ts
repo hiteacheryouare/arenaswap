@@ -48,6 +48,7 @@ export const withoutResult = (game: Game): Game => ({
 	conference: game.conference,
 	wholeGameScore: game.wholeGameScore,
 	dvr: game.dvr,
+	dvrFrom: game.dvrFrom,
 	scoreHidden: true,
 });
 
@@ -63,7 +64,7 @@ export const hiddenResultsIn = (games: readonly Game[], isHidden: (game: Game) =
 };
 
 export const withholdResults = (games: readonly Game[], { gameIds, teamKeys }: HiddenResults): Game[] => {
-	if (gameIds.length === 0) return [...games];
+	if (gameIds.length === 0 && teamKeys.length === 0) return [...games];
 	const hiddenIds = new Set(gameIds);
 	const hiddenTeams = new Set(teamKeys);
 	return games.map(game => {

@@ -5,7 +5,7 @@ const day = 24 * 60 * 60 * 1000;
 const startMs = Date.UTC(2027, 0, 1, 18);
 
 const gameOf = (overrides: Partial<Game> = {}): Game => ({
-	id: 'g', league: 'eng.1', sportType: 'soccer', status: 'pre', period: 0, clockSeconds: 0, startTime: new Date(startMs).toISOString(),
+	id: 'g', league: 'epl', sportType: 'soccer', status: 'pre', period: 0, clockSeconds: 0, startTime: new Date(startMs).toISOString(),
 	homeTeam: { id: 'h', name: 'Home', abbreviation: 'HOM', score: 0 }, awayTeam: { id: 'a', name: 'Away', abbreviation: 'AWY', score: 0 },
 	...overrides,
 });

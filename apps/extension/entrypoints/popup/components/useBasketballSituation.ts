@@ -10,9 +10,9 @@ interface loadedSituation {
 	situation: BasketballSituation | null;
 }
 
-const useBasketballSituation = (game: Pick<Game, 'id' | 'league' | 'sportType' | 'status'>): BasketballSituation | null => {
+const useBasketballSituation = (game: Pick<Game, 'id' | 'league' | 'sportType' | 'status' | 'dvr'>): BasketballSituation | null => {
 	const { id, league, sportType, status } = game;
-	const live = sportType === 'basketball' && status === 'in' && !id.startsWith('mock-');
+	const live = sportType === 'basketball' && status === 'in' && game.dvr !== 'playing' && !id.startsWith('mock-');
 	const [loaded, setLoaded] = useState<loadedSituation | null>(null);
 
 	useEffect(() => {

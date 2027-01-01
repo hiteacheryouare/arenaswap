@@ -197,6 +197,7 @@ const App = () => {
 
 	const bars = useMemo(() => (
 		(selectedDay?.games ?? [])
+			.map(game => (game.dvr === 'playing' ? slate?.games.find(({ id }) => id === game.id) ?? game : game))
 			.map(game => buildBar(game, isFavoriteTeamGame(game, favoriteTeamIds), now, slate?.endTimes?.[game.id]))
 			.filter((bar): bar is NonNullable<typeof bar> => bar !== null)
 	), [selectedDay, favoriteTeamIds, now, slate]);

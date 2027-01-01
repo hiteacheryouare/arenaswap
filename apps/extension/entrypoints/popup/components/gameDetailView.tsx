@@ -27,6 +27,9 @@ import { hasLineups, hasMatchupContent } from '@arenaswap/sideline';
 import PowerScoreBreakdown from './powerScoreBreakdown';
 import PregameSetup from './pregameSetup';
 import StartDvrRow from './startDvrRow';
+import DvrControls from './dvrControls';
+import PlayDvrPanel from './playDvrPanel';
+import { canPlayDvr } from '../../../utils/dvr';
 import ChannelLineup from './channelLineup';
 import { channelArrivals, channelLineup } from '../../../utils/channelRollover';
 import PregameStats from './pregameStats';
@@ -139,13 +142,15 @@ const gameDetailView = ({
 	onStartDvr = () => {},
 }: gameDetailViewProps) => {
 	const heldCatchUp = useHeldCatchUp(game.id, catchUp);
+	const isPlayingDvr = game.dvr === 'playing';
+	const watchedUpTo = isPlayingDvr ? scoreHistory.at(-1)?.timestamp : undefined;
 	const orderedScoreHistory = useMemo(
-		() => chartHistory(scoreHistory.toSorted((a, b) => a.timestamp - b.timestamp), game),
-		[scoreHistory, game],
+		() => chartHistory(scoreHistory.toSorted((a, b) => a.timestamp - b.timestamp), game, watchedUpTo),
+		[scoreHistory, game, watchedUpTo],
 	);
 	const orderedPowerScoreHistory = useMemo(
-		() => chartHistory(powerScoreHistory.toSorted((a, b) => a.timestamp - b.timestamp), game),
-		[powerScoreHistory, game],
+		() => chartHistory(powerScoreHistory.toSorted((a, b) => a.timestamp - b.timestamp), game, watchedUpTo),
+		[powerScoreHistory, game, watchedUpTo],
 	);
 	const fallbackPowerScore = orderedPowerScoreHistory[orderedPowerScoreHistory.length - 1];
 	const activePowerScore = excitementResult ?? fallbackPowerScore;
@@ -255,10 +260,14 @@ const gameDetailView = ({
 
 	const overviewPanel = (
 		<>
+		{isPlayingDvr && <DvrControls game={game} />}
 		{heldCatchUp && <CatchUpPanel game={game} catchUp={heldCatchUp} awayColor={awayLineColor} homeColor={homeLineColor} />}
 		{isFinal ? (
 			<>
 				<FantasyPlayersPanel game={game} roster={fantasyRoster} boxScore={boxScore} />
+				{canPlayDvr(game) && (
+					<PlayDvrPanel game={game} tabs={tabAssignEnabled ? { openTabs, registry, standbyStreamTabId, onRegistryChange, formatTabLabel } : undefined} />
+				)}
 				{proTipsEnabled && <ProTip context='detail' />}
 				<GameInfoPanel game={game} bettingPrefs={bettingPrefs} weatherPrefs={weatherPrefs} gameDurationMins={gameDurationMins} venue={venue} />
 			</>
@@ -318,10 +327,12 @@ const gameDetailView = ({
 				/>
 
 				<GameBoostInput gameId={game.id} currentBoost={currentBoost} onSetGameBoost={onSetGameBoost} />
-				<section className='gd-setup'>
-					<div className='gd-setup-heading'>{i18n.t('setup.groupDvr')}</div>
-					<StartDvrRow game={game} onStart={onStartDvr} />
-				</section>
+				{!isPlayingDvr && (
+					<section className='gd-setup'>
+						<div className='gd-setup-heading'>{i18n.t('setup.groupDvr')}</div>
+						<StartDvrRow game={game} onStart={onStartDvr} />
+					</section>
+				)}
 
 				{proTipsEnabled && <ProTip context='detail' />}
 				<GameInfoPanel game={game} bettingPrefs={bettingPrefs} weatherPrefs={weatherPrefs} venue={venue} />
@@ -427,7 +438,7 @@ const gameDetailView = ({
 				))}
 			</div>
 
-			<LastUpdatedNote updatedAt={lastUpdatedAt} />
+			{!isPlayingDvr && <LastUpdatedNote updatedAt={lastUpdatedAt} />}
 
 			{decorationsAt('pageFoot')}
 		</div>

@@ -17,6 +17,7 @@ interface tabAssignSelectProps {
 	standbyStreamTabId?: number | null;
 	arrivals?: readonly ChannelArrival[];
 	games?: readonly Game[];
+	unassignedLabel?: string;
 }
 
 const unassignedValue = '';
@@ -34,7 +35,7 @@ const arrivalLabel = (tab: string, arrival: ChannelArrival): string => {
 };
 
 const tabAssignSelect = ({
-	gameId, matchup, openTabs, registry, onChange, formatTabLabel, standbyStreamTabId = null, arrivals = noArrivals, games = noGames,
+	gameId, matchup, openTabs, registry, onChange, formatTabLabel, standbyStreamTabId = null, arrivals = noArrivals, games = noGames, unassignedLabel = i18n.t('tabAssign.placeholder'),
 }: tabAssignSelectProps) => {
 	const ownTabId = registry.find(r => r.gameId === gameId)?.tabId;
 	const arrivalByTabId = new Map(arrivals.map(arrival => [arrival.tabId, arrival]));
@@ -65,7 +66,7 @@ const tabAssignSelect = ({
 				onChange={onSelect}
 				ariaLabel={matchup ?? i18n.t('tabAssign.placeholder')}
 				options={[
-					{ value: unassignedValue, label: i18n.t('tabAssign.placeholder') },
+					{ value: unassignedValue, label: unassignedLabel },
 					...openTabs.filter(tab => tab.id !== undefined).map(tab => {
 						const arrival = ownTabId === undefined ? arrivalByTabId.get(tab.id!) : undefined;
 						const inUse = assignedTabIds.has(tab.id!) && !arrival;

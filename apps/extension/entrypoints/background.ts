@@ -38,9 +38,12 @@ import { appendRecordedLine, clearRecordedLines } from '../utils/recordingStore'
 import { createSessionRecorder, sessionRecordingKey } from '../utils/sessionRecorder';
 import { gzipLine } from '../utils/gzipLine';
 import { createFinalScores, finalScoresKey } from '../utils/finalScores';
-import { createDvr, dvrKey } from '../utils/dvr';
+import { createDvr, dvrKey, isDemoGame } from '../utils/dvr';
+import { createDvrPlayer, positionOf } from '../utils/dvrPlayer';
+import type { playingGame } from '../utils/dvrPlayer';
+import { toPowerScoreSnapshot } from '../utils/powerScoreSnapshot';
 import { createMissedGames } from '../utils/missedGames';
-import { addTapeFrame, deleteTape } from '../utils/tapeStore';
+import { addTapeFrame, deleteTape, readTape, saveTape } from '../utils/tapeStore';
 import { createSinceYouLeft, sinceYouLeftKey } from '../utils/sinceYouLeft';
 import { describeCatchUp } from '../utils/catchUpLines';
 import { displayLocale } from '../utils/displayLocale';
@@ -79,6 +82,8 @@ import type {
 	ConferenceDirectory,
 	DebugState,
 	ExtensionMessage,
+	DvrMoment,
+	DvrMove,
 	Game,
 	GuideSlate,
 	LeagueId,
@@ -125,6 +130,7 @@ const situationWaitMs = 2_000;
 const pollJitterAtSlowestBeatMs = 2_000;
 const retryJitterMs = 2_000;
 
+const dvrBeatMs = 5_000;
 const lostGameRetryMs = 6 * 60 * 60 * 1000;
 
 const jitteredBeatMs = (beatMs: number, feedCacheMs: number) => {
@@ -217,6 +223,12 @@ const matchupOf = (game: Game): string => {
 	const [first, second] = teamsInOrder(game);
 	return `${first.abbreviation} ${i18n.t('gameCard.vs')} ${second.abbreviation}`;
 };
+
+const rebuildFinished = async (game: Game): Promise<TapeFrame[] | null> => (
+	rebuildableLeagues.has(game.league) && !isDemoGame(game)
+		? rebuildGame(game, await fetchSummary(leagueConfigMap[game.league].espnPath, game.id, game.status))
+		: null
+);
 
 const slateBeside = (onScreen: Game[], slate: Game[]): Game[] => {
 	const shownIds = new Set(onScreen.map(g => g.id));
@@ -349,7 +361,8 @@ export default defineBackground(() => {
 	const leagueTimers = new Map<string, ReturnType<typeof setTimeout>>();
 	const leagueWakeAt = new Map<LeagueId, number>();
 	const keepAwake = createKeepAwake({ beat: () => browser.runtime.getPlatformInfo(), alarms: browser.alarms });
-	const refreshKeepAwake = () => keepAwake(leagueWakeAt.size > 0 ? Math.min(...leagueWakeAt.values()) : null, demoMode);
+	let dvrTimer: ReturnType<typeof setInterval> | null = null;
+	const refreshKeepAwake = () => keepAwake(leagueWakeAt.size > 0 ? Math.min(...leagueWakeAt.values()) : null, demoMode || dvrTimer !== null);
 	const leagueFailureCounts = new Map<LeagueId, number>();
 	const leagueHealthyIntervalMs = new Map<LeagueId, number>();
 	const leagueNextIntervalMs = new Map<string, number>();
@@ -372,6 +385,11 @@ export default defineBackground(() => {
 		deleteTape,
 	});
 	const withoutDvr = (list: readonly Game[]): Game[] => list.filter(game => !dvr.isOn(game.id));
+	const dvrPlayer = createDvrPlayer({ readTape, saveTape, scoreTape: tape => scoreRecording(tape) });
+	const playingOnDvr = (now = Date.now()): playingGame[] => dvr.playing(demoMode).flatMap(({ game, place }) => dvrPlayer.shownAt(game.id, place, now) ?? []);
+	const dvrScores = (activeTabId: number | undefined): LiveScore[] => playingOnDvr().flatMap(({ game, score }) => (
+		score && (!game.dvrPaused || tabRegistry.some(reg => reg.tabId === activeTabId && reg.gameId === game.id)) ? [score] : []
+	));
 	const askedAgainAt = new Map<string, number>();
 	const summaryFetchedAt = new Map<string, number>();
 	const situationPlayIds = new Map<string, string>();
@@ -472,31 +490,7 @@ export default defineBackground(() => {
 			if (changedLeagueId !== null && game.league !== changedLeagueId) return;
 
 			const snapshots = powerScoreHistory.get(score.gameId) ?? [];
-			snapshots.push({
-				gameId: score.gameId,
-				timestamp: now,
-				total: score.total,
-				closeness: score.closeness,
-				lateGame: score.lateGame,
-				momentum: score.momentum,
-				leadChanges: score.leadChanges,
-				comeback: score.comeback,
-				...(score.winProbabilityVariance !== undefined ? { winProbabilityVariance: score.winProbabilityVariance } : {}),
-				signalsSubtotal: score.signalsSubtotal ?? score.total,
-				favoriteBonus: score.favoriteBonus ?? 0,
-				favoriteTeamCount: score.favoriteTeamCount ?? 0,
-				gameBoost: score.gameBoost ?? 0,
-				scoringOpportunityBoost: score.scoringOpportunityBoost ?? 0,
-				postseasonBoost: score.postseasonBoost ?? 0,
-				onBreak: score.onBreak ?? false,
-				reason: score.reason,
-				...(score.breakdown ? {
-					modeId: score.breakdown.modeId,
-					...(score.breakdown.modeId === 'classic' ? {} : { signals: Object.fromEntries(score.breakdown.signals.map(signal => [signal.id, signal.points])) }),
-					boosts: Object.fromEntries(score.breakdown.boosts.filter(boost => boost.points > 0).map(boost => [boost.id, boost.points])),
-					reasons: score.breakdown.reasons,
-				} : {}),
-			});
+			snapshots.push(toPowerScoreSnapshot(score, now));
 			const previous = snapshots[snapshots.length - 2];
 			if (previous?.reasons) delete previous.reasons;
 			powerScoreHistory.set(score.gameId, retainSnapshots(snapshots, now - getHistoryWindowMsForGame(game), ratesFinishedGames()));
@@ -531,11 +525,7 @@ export default defineBackground(() => {
 		dvr.isOn(game.id) ? game.status !== 'pre' : prefs.hideFinalScores && finalScores.isHidden(game)
 	);
 
-	const withDvr = (game: Game): Game => {
-		const stage = dvr.stageOf(game.id);
-		return stage ? { ...game, dvr: stage } : game;
-	};
-	const labeled = (game: Game): Game => withDvr(finalScores.withRating(game));
+	const labeled = (game: Game): Game => dvr.label(finalScores.withRating(game));
 
 	const hiddenResultsBeside = (shown: readonly Game[]) => {
 		const shownIds = new Set(shown.map(game => game.id));
@@ -544,18 +534,25 @@ export default defineBackground(() => {
 	};
 
 	const withholdFrom = (shown: ReturnType<typeof shownOnStream>) => {
+		const finishedOnDvr = new Map(dvr.finishedGames(demoMode).map(game => [game.id, game]));
 		const listedIds = new Set(shown.games.map(game => game.id));
-		const listed = [...shown.games, ...dvr.finishedGames(demoMode).filter(game => !listedIds.has(game.id))];
+		const listed = [
+			...shown.games.map(game => (game.status === 'post' ? game : finishedOnDvr.get(game.id) ?? game)),
+			...[...finishedOnDvr.values()].filter(game => !listedIds.has(game.id)),
+		];
 		const hiddenResults = hiddenResultsBeside(listed);
 		const hiddenIds = new Set(hiddenResults.gameIds);
+		const playing = playingOnDvr();
+		const playingById = new Map(playing.map(({ game }) => [game.id, game]));
+		const withheld = { ...hiddenResults, gameIds: hiddenResults.gameIds.filter(gameId => !playingById.has(gameId)) };
 		const withoutHidden = <T,>(byGame: Record<string, T>): Record<string, T> => (
 			hiddenIds.size === 0 ? byGame : Object.fromEntries(Object.entries(byGame).filter(([gameId]) => !hiddenIds.has(gameId)))
 		);
 		return {
-			games: withholdResults(listed.map(labeled), hiddenResults),
-			scores: shown.scores.filter(score => !hiddenIds.has(score.gameId)),
-			scoreHistory: withoutHidden(shown.scoreHistory),
-			powerScoreHistory: withoutHidden(shown.powerScoreHistory),
+			games: withholdResults(listed.map(game => playingById.get(game.id) ?? labeled(game)), withheld),
+			scores: [...shown.scores.filter(score => !hiddenIds.has(score.gameId)), ...playing.flatMap(({ score }) => score ?? [])],
+			scoreHistory: { ...withoutHidden(shown.scoreHistory), ...Object.fromEntries(playing.map(({ game, scoreHistory }) => [game.id, scoreHistory])) },
+			powerScoreHistory: { ...withoutHidden(shown.powerScoreHistory), ...Object.fromEntries(playing.map(entry => [entry.game.id, entry.powerScoreHistory])) },
 			hiddenResults,
 		};
 	};
@@ -588,7 +585,7 @@ export default defineBackground(() => {
 		leagueLastGoodAt,
 		stuckSince,
 		heldSwitch: heldSwitch && { gameId: heldSwitch.gameId, sport: heldSwitch.sport },
-		missingTabs: stillMissing(missingTabs, knownGames(), tabRegistry, Date.now()),
+		missingTabs: stillMissing(missingTabs, watchableGames(), tabRegistry, Date.now()),
 		catchUp: catchUpToShow(),
 	});
 
@@ -785,6 +782,8 @@ export default defineBackground(() => {
 	};
 
 	const shownTarget = (gameId: string, reason?: string) => {
+		const onDvr = playingOnDvr().find(({ game }) => game.id === gameId);
+		if (onDvr) return { game: onDvr.game, reason: onDvr.score?.reason, current: onDvr.score };
 		const cutoff = streamCutoff();
 		const liveGame = games.find(g => g.id === gameId);
 		if (cutoff === null) return { game: liveGame, reason, current: currentScores.find(live => live.gameId === gameId && live.reason === reason) };
@@ -856,7 +855,7 @@ export default defineBackground(() => {
 	const catchUpOnArrival = async (leaving: Game[], gameId: string | undefined) => {
 		if (!prefs.sinceYouLeft) return null;
 		await sinceYouLeft.leave(leaving.filter(game => game.id !== gameId));
-		const catchUp = await sinceYouLeft.arrive(gameId ? shownTarget(gameId).game : undefined);
+		const catchUp = await sinceYouLeft.arrive(gameId && !dvr.isOn(gameId) ? shownTarget(gameId).game : undefined);
 		broadcastScoresUpdated();
 		return catchUp;
 	};
@@ -1156,7 +1155,7 @@ export default defineBackground(() => {
 		const plan = planRestore({
 			memory: rememberedTabs,
 			open,
-			games: [...slate, ...[...polledFinals.values()].flat()],
+			games: [...slate, ...[...polledFinals.values()].flat(), ...playingOnDvr().map(({ game }) => game)],
 			registry: tabRegistry,
 			standbyTabId: standbyStreamTabId,
 			multiviewTabId: multiview.tabId(),
@@ -1185,7 +1184,7 @@ export default defineBackground(() => {
 	const claimRestoredTab = async (tab: OpenTab) => {
 		await tabsRestored;
 		if (missingTabs.length === 0 || standbyStreamTabId === tab.id || tabRegistry.some(reg => reg.tabId === tab.id)) return;
-		missingTabs = stillMissing(missingTabs, knownGames(), tabRegistry, Date.now(), hasAnswered());
+		missingTabs = stillMissing(missingTabs, watchableGames(), tabRegistry, Date.now(), hasAnswered());
 		const claim = claimLateTab(missingTabs, tab);
 		if (!claim) return;
 		missingTabs = claim.rest;
@@ -1200,8 +1199,8 @@ export default defineBackground(() => {
 
 	const reopenMissingTabs = async () => {
 		await tabsRestored;
-		const reopening = stillMissing(missingTabs, knownGames(), tabRegistry, Date.now());
-		missingTabs = stillMissing(missingTabs, knownGames(), tabRegistry, Date.now(), hasAnswered()).filter(entry => !reopening.includes(entry));
+		const reopening = stillMissing(missingTabs, watchableGames(), tabRegistry, Date.now());
+		missingTabs = stillMissing(missingTabs, watchableGames(), tabRegistry, Date.now(), hasAnswered()).filter(entry => !reopening.includes(entry));
 		for (const entry of reopening) {
 			const tab = await browser.tabs.create({ url: entry.url, active: false }).catch(err => {
 				logWarn(`Failed to reopen ${entry.url}.`, err);
@@ -1228,10 +1227,10 @@ export default defineBackground(() => {
 		const multiviewBefore = multiview.tabId();
 		const outcome = await multiview.update({
 			candidates: tabRegistry
-				.filter(reg => openTabIds.has(reg.tabId))
+				.filter(reg => openTabIds.has(reg.tabId) && !dvr.isOn(reg.gameId))
 				.map(reg => ({ ...reg, url: tabsById.get(reg.tabId)?.url })),
-			scores: pass.scores,
-			games: pass.liveGames,
+			scores: switchableScores(pass.scores),
+			games: withoutDvr(pass.liveGames),
 			prefs,
 			activeTabId,
 			besideTab: watched && watched.id !== multiview.tabId() ? { windowId: watched.windowId, index: watched.index } : undefined,
@@ -1249,7 +1248,7 @@ export default defineBackground(() => {
 
 	const resolveSwitchTarget = (openTabIds: Set<number>, activeTabId: number) => {
 		const leavingStandby = prefs.standbyStreamEnabled && activeTabId === usableStandbyTabId(standbyStreamTabId, openTabIds, tabRegistry);
-		const scores = switchableScores(currentScores);
+		const scores = [...switchableScores(currentScores), ...dvrScores(activeTabId)];
 		return chooseSwitchTarget({
 			registry: tabRegistry.filter(reg => openTabIds.has(reg.tabId)),
 			scores: leavingStandby ? scores.filter(score => clearsStandby(score, prefs.standbyStreamThreshold)) : scores,
@@ -1276,7 +1275,7 @@ export default defineBackground(() => {
 			const registeredGameIds = new Set(
 				tabRegistry.filter(reg => openTabIds.has(reg.tabId)).map(reg => reg.gameId)
 			);
-			const registeredScores = switchableScores(currentScores).filter(s => registeredGameIds.has(s.gameId));
+			const registeredScores = [...switchableScores(currentScores), ...dvrScores(activeTabId)].filter(s => registeredGameIds.has(s.gameId));
 			if (registeredScores.length > 0 && everyGameBelowStandby(registeredScores, prefs.standbyStreamThreshold)) return;
 		}
 
@@ -1483,6 +1482,8 @@ export default defineBackground(() => {
 		return [...byId.values()];
 	};
 
+	const watchableGames = (): Game[] => [...knownGames(), ...playingOnDvr().map(({ game }) => game)];
+
 	const channelSlate = async (): Promise<Game[]> => {
 		const guideHeld = guideSlateAt !== 0 && Date.now() - guideSlateAt < guideSlateHoldMs;
 		if (!prefs.showUpcomingGames && !guideHeld && Date.now() >= guideRetryAfter) {
@@ -1577,15 +1578,17 @@ export default defineBackground(() => {
 		const finishedGameIds = new Set(finishedGames.map(game => game.id));
 		if (!tabRegistry.some(reg => finishedGameIds.has(reg.gameId))) return;
 
-		const openTabIds = tabIdsOf(tabs);
-		await rollChannelTabs(finishedGames, openTabIds);
-		if (prefs.finishedTabAction === 'keep') return;
+		await rollChannelTabs(finishedGames, tabIdsOf(tabs));
+		await releaseFinishedTabs(finishedGames, tabs);
+	};
 
+	const releaseFinishedTabs = async (finishedGames: Game[], tabs: tabSnapshot) => {
+		if (demoMode || prefs.finishedTabAction === 'keep') return;
 		const resolutions = resolveFinishedTabs({
 			registry: tabRegistry,
 			action: prefs.finishedTabAction,
-			finishedGameIds,
-			openTabIds,
+			finishedGameIds: new Set(finishedGames.map(game => game.id)),
+			openTabIds: tabIdsOf(tabs),
 			activeTabIds: activeTabIdsOf(tabs),
 			...describeOpenWindows(tabs.allTabs),
 		});
@@ -1620,10 +1623,103 @@ export default defineBackground(() => {
 	};
 
 	const rateMissedGame = async (game: Game) => {
-		const tape = rebuildGame(game, await fetchSummary(leagueConfigMap[game.league].espnPath, game.id, game.status)) ?? [];
+		const tape = await rebuildFinished(game) ?? [];
 		const samples = scoreRecording(tape).flatMap(({ at, score }) => (score ? [{ timestamp: at, total: score.total }] : []));
 		await finalScores.rateRebuilt(game.id, samples, Date.now());
 		announceHidingChange();
+	};
+
+	const findFinished = (gameId: string): Game | undefined => (
+		[...dvr.finishedGames(demoMode), ...games, ...retainedFinalGames, ...guideSlate, ...[...polledFinals.values()].flat()]
+			.find(game => game.id === gameId && game.status === 'post')
+	);
+
+	const settleDvrChange = async () => {
+		const isRunning = dvr.playing(demoMode).some(({ place }) => !place.paused);
+		if (isRunning && dvrTimer === null) dvrTimer = setInterval(() => void advanceDvr().catch(err => logWarn('The DVR games hit a snag.', err)), dvrBeatMs);
+		if (!isRunning && dvrTimer !== null) {
+			clearInterval(dvrTimer);
+			dvrTimer = null;
+		}
+		refreshKeepAwake();
+		announceHidingChange();
+		await syncManagedTabMuteState(prefs.enabled);
+	};
+
+	const loadPlayingTapes = async () => {
+		for (const { game } of dvr.playing(demoMode)) {
+			const loaded = await dvrPlayer.load(game.id, () => rebuildFinished(game)).catch(err => {
+				logWarn(`Failed to load the DVR recording of ${game.id}.`, err);
+				return false;
+			});
+			if (!loaded) await dvr.place(game.id, undefined);
+		}
+		await settleDvrChange();
+	};
+
+	const pauseTabGames = async () => {
+		const now = Date.now();
+		for (const { gameId } of rememberedTabs?.games ?? []) {
+			const place = dvr.placeOf(gameId);
+			if (place) await dvr.place(gameId, { tapeAt: positionOf(place, rememberedTabs!.seenAt), realAt: now, paused: true });
+		}
+	};
+
+	const playDvr = async (gameId: string, moment: DvrMoment): Promise<boolean> => {
+		const game = findFinished(gameId);
+		if (!game) return false;
+		const loaded = await dvrPlayer.load(gameId, () => rebuildFinished(game)).catch(err => {
+			logWarn(`Failed to put ${gameId} back together for DVR.`, err);
+			return false;
+		});
+		const tapeAt = loaded ? dvrPlayer.timeAt(gameId, moment) : null;
+		if (tapeAt === null) return false;
+		const now = Date.now();
+		await dvr.start(game, now);
+		await dvr.place(gameId, { tapeAt, realAt: now, paused: false });
+		clearPendingSwitch();
+		await settleDvrChange();
+		return true;
+	};
+
+	const moveDvr = async (gameId: string, move: DvrMove) => {
+		const place = dvr.placeOf(gameId);
+		if (!place) return;
+		const now = Date.now();
+		const position = positionOf(place, now);
+		const tapeAt = 'moment' in move ? dvrPlayer.timeAt(gameId, move.moment) ?? position
+			: 'seekSeconds' in move ? dvrPlayer.clampTo(gameId, position + move.seekSeconds * 1000)
+				: position;
+		await dvr.place(gameId, { tapeAt, realAt: now, paused: 'paused' in move ? move.paused : place.paused });
+		await settleDvrChange();
+	};
+
+	const showScore = async (gameId: string) => {
+		dvrPlayer.forget(gameId);
+		await dvr.markWatched(gameId, Date.now());
+		await finalScores.markSeen(gameId, Date.now());
+		await settleDvrChange();
+	};
+
+	const finishDvrGames = async (now: number) => {
+		const finished = dvr.playing(demoMode).filter(({ game, place }) => dvrPlayer.isOver(game.id, place, now)).map(({ game }) => game);
+		if (finished.length === 0) return;
+		for (const game of finished) await showScore(game.id);
+		await releaseFinishedTabs(finished, await readTabs());
+	};
+
+	let shownDvrFrames = '';
+	const advanceDvr = async () => {
+		const now = Date.now();
+		await finishDvrGames(now);
+		const shown = JSON.stringify(playingOnDvr(now).map(({ game, score }) => [game, score?.total]));
+		if (shown === shownDvrFrames) return;
+		shownDvrFrames = shown;
+		const tabs = getManagedTabIds().length > 0 ? await readTabs() : undefined;
+		const openGames = withoutDvr(games.filter(game => game.status === 'in'));
+		const switched = await evaluateSwitch({ ...withPlayingOnDvr(openGames, switchableScores(currentScores), tabs), freshGames: [], now, allowTabSwitch: true, tabs });
+		broadcastScoresUpdated();
+		if (!switched) await syncManagedTabMuteState(prefs.enabled, tabs);
 	};
 
 	const findLostGame = async (game: Game) => {
@@ -1715,7 +1811,7 @@ export default defineBackground(() => {
 		}
 		const openGames = withoutDvr(liveGames);
 		await nudgeChannelPicks(openGames);
-		const switched = await evaluateSwitch({ liveGames: openGames, scores: switchableScores(scores), freshGames, now, allowTabSwitch, tabs });
+		const switched = await evaluateSwitch({ ...withPlayingOnDvr(openGames, switchableScores(scores), tabs), freshGames, now, allowTabSwitch, tabs });
 
 		if (changedLeagueId === null || freshGames.length > 0 || pruned) persistHistoryToSession();
 		broadcastScoresUpdated();
@@ -1731,6 +1827,11 @@ export default defineBackground(() => {
 		allowTabSwitch: boolean;
 		tabs: tabSnapshot | undefined;
 	}
+
+	const withPlayingOnDvr = (liveGames: Game[], scores: LiveScore[], tabs: tabSnapshot | undefined): Pick<switchPass, 'liveGames' | 'scores'> => ({
+		liveGames: [...liveGames, ...playingOnDvr().map(({ game }) => game)],
+		scores: [...scores, ...dvrScores(tabs?.activeTabId)],
+	});
 
 	const evaluateSwitch = async (pass: switchPass): Promise<boolean> => {
 		const { liveGames, scores, freshGames, now, allowTabSwitch, tabs } = pass;
@@ -1801,7 +1902,7 @@ export default defineBackground(() => {
 		const target = resolveSwitchTarget(openTabIds, activeTabId);
 		if (!target) return false;
 
-		const leaving = prefs.contentAwareSwitching && !demoMode ? liveGames.find(g => g.id === watchedGameId) : undefined;
+		const leaving = prefs.contentAwareSwitching && !demoMode && !(watchedGameId && dvr.isOn(watchedGameId)) ? liveGames.find(g => g.id === watchedGameId) : undefined;
 		const held = leaving ? holdSwitch(target, leaving, commercialBreaks.get(leaving.id), now, liveGames.find(g => g.id === target.gameId)) : null;
 		if (held) {
 			heldSwitch = held;
@@ -1810,7 +1911,7 @@ export default defineBackground(() => {
 			return false;
 		}
 
-		if (prefs.switchDelaySeconds > 0) {
+		if (prefs.switchDelaySeconds > 0 && !dvr.isOn(target.gameId)) {
 			queuePendingSwitch(target.gameId, target.tabId, target.reason);
 			return false;
 		}
@@ -2150,6 +2251,8 @@ export default defineBackground(() => {
 			logWarn('Failed to reconcile the tab registry against open tabs.', err);
 		});
 		if (import.meta.env.FIREFOX) await tiling?.settle(multiview.tabId(), sessionWasWiped);
+		if (sessionWasWiped) await pauseTabGames();
+		await loadPlayingTapes().catch(err => logWarn('Failed to pick the DVR games back up.', err));
 		await warmCollegeDirectories();
 		await refreshSlate().catch(() => {});
 		await refreshScores(false).catch(err => {
@@ -2186,6 +2289,7 @@ export default defineBackground(() => {
 
 	const adoptPrefs = (next: UserPreferences): prefsChange => {
 		const previous = prefs;
+		dvrPlayer.rescore();
 		const previousCollegeKey = collegeFetchKey();
 		prefs = next;
 		rebuildRivalryIndex();
@@ -2272,6 +2376,7 @@ export default defineBackground(() => {
 		void stateReady.then(async () => {
 			storedRivalries = await loadRivalries();
 			rebuildRivalryIndex();
+			dvrPlayer.rescore();
 		}).catch(err => logWarn('Could not load the rivalries.', err));
 	});
 
@@ -2357,6 +2462,7 @@ export default defineBackground(() => {
 					gameBoosts[msg.gameId] = boost;
 				}
 				await browser.storage.session.set({ gameBoosts });
+				dvrPlayer.rescore();
 				await afterFetch(null, false, [], false);
 			});
 		}
@@ -2384,6 +2490,7 @@ export default defineBackground(() => {
 				}
 				await browser.storage.local.set({ demoMode });
 				await refreshScores(false);
+				await loadPlayingTapes();
 			});
 		}
 		if (msg.type === 'SET_STANDBY_STREAM_TAB') {
@@ -2402,11 +2509,7 @@ export default defineBackground(() => {
 		if (msg.type === 'REOPEN_MISSING_TABS') return stateReady.then(reopenMissingTabs);
 		if (msg.type === 'CATCH_UP_SEEN') return stateReady.then(() => sinceYouLeft.seen(msg.gameId));
 		if (msg.type === 'SHOW_SCORE') {
-			return stateReady.then(async () => {
-				await dvr.markWatched(msg.gameId, Date.now());
-				await finalScores.markSeen(msg.gameId, Date.now());
-				announceHidingChange();
-			});
+			return stateReady.then(() => showScore(msg.gameId));
 		}
 		if (msg.type === 'START_DVR') {
 			return stateReady.then(async () => {
@@ -2419,10 +2522,13 @@ export default defineBackground(() => {
 		}
 		if (msg.type === 'CANCEL_DVR') {
 			return stateReady.then(async () => {
+				dvrPlayer.forget(msg.gameId);
 				await dvr.stop(msg.gameId);
 				announceHidingChange();
 			});
 		}
+		if (msg.type === 'PLAY_DVR') return stateReady.then(() => playDvr(msg.gameId, msg.moment));
+		if (msg.type === 'MOVE_DVR') return stateReady.then(() => moveDvr(msg.gameId, msg.move));
 		if (msg.type === 'DISMISS_MISSING_TABS') {
 			return stateReady.then(async () => {
 				missingTabs = [];

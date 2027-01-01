@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Play a finished game back on DVR — 2027-01-01
+
+Press Play DVR on a finished game, set the clock to match your screen once, and its score and PowerScore unfold as you watch, in the same list as live games and in the running for switches if it has a tab. The position is stored as "this point in the game at this real time" instead of being counted, so the background worker can stop and restart without losing it. The tape is the one recorded while DVR was on, or is rebuilt from the play-by-play on the spot, and overtime is never offered as a choice until you reach it.
+
 ## Start DVR on a game you can't watch live — 2027-01-01
 
 Start DVR, on a game's screen before or during play, withholds its score in the background worker, takes the game out of switching and Multiview, and keeps it in the list for 14 days after it ends. Leagues whose play-by-play can't be turned back into a game are recorded to IndexedDB as they're polled; the other six need no recording. Finished games ArenaSwap never saw are now rebuilt and rated too, one every 30 seconds so our sources aren't flooded.

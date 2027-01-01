@@ -14,6 +14,14 @@ jest.mock('@arenaswap/sideline', () => ({
 	fetchTeamMonoLogos: jest.fn().mockResolvedValue({}),
 }));
 
+let mockStoredTape: { at: number; game: Game }[] = [];
+jest.mock('../utils/tapeStore', () => ({
+	addTapeFrame: jest.fn().mockResolvedValue(undefined),
+	saveTape: jest.fn().mockResolvedValue(undefined),
+	deleteTape: jest.fn().mockResolvedValue(undefined),
+	readTape: jest.fn(() => Promise.resolve(mockStoredTape)),
+}));
+
 const flushPromises = () => new Promise<void>(r => setImmediate(r));
 const drain = async (rounds = 16) => {
 	for (let i = 0; i < rounds; i++) await flushPromises();
@@ -214,6 +222,27 @@ describe('a browser restart', () => {
 		await startWorker([nba('g1'), nba('g2', { status: 'post' })], evening + 60 * 60 * 1000);
 
 		expect(sessionStore.tabRegistry).toEqual([{ tabId: 12, gameId: 'g1' }]);
+	});
+
+	test('gives a DVR game its tab back, paused where the fan left it', async () => {
+		const hour = 60 * 60 * 1000;
+		const final = nba('g1', { status: 'post', period: 4, clockSeconds: 0 });
+		mockStoredTape = [
+			...[0, 20, 40, 60, 80, 100].map(minutes => ({ at: evening - 24 * hour + minutes * 60_000, game: nba('g1', { period: 1, clockSeconds: 720 - minutes, homeTeam: { ...final.homeTeam, score: minutes } }) })),
+			{ at: evening - 22 * hour, game: final },
+		];
+		await watchTwoGamesWithStandby([final, nba('g2')]);
+		await send({ type: 'PLAY_DVR', gameId: 'g1', moment: { period: 1, clockSeconds: 720 } });
+		await send({ type: 'UPDATE_REGISTRY', tabRegistry: [{ tabId: 2, gameId: 'g1' }] });
+		await nextPolls(45 * 60_000);
+		const shownGame = async () => (await send({ type: 'GET_STATE' }) as BackgroundState).games.find(game => game.id === 'g1');
+		expect(await shownGame()).toMatchObject({ dvr: 'playing', homeTeam: { score: 40 } });
+
+		quitBrowser([{ id: 12, url: espn }]);
+		await startWorker([nba('g2')], evening + 6 * hour);
+		expect(sessionStore.tabRegistry).toEqual([{ tabId: 12, gameId: 'g1' }]);
+		expect(await shownGame()).toMatchObject({ dvr: 'playing', dvrPaused: true, homeTeam: { score: 40 } });
+		mockStoredTape = [];
 	});
 
 	test('offers to reopen what did not come back, and reopens it in the background', async () => {
