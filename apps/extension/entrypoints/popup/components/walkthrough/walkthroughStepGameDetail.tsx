@@ -11,28 +11,23 @@ import GameBoostInput from '../gameBoostInput';
 import PowerScoreBreakdown from '../powerScoreBreakdown';
 import focusStepTitle from '../stepTitleFocus';
 import { detailFrame, mainGameState } from './walkthroughDemoState';
-
-interface walkthroughStepGameDetailProps {
-	onNext: () => void;
-	onBack: () => void;
-}
+import type { walkthroughStepProps } from './walkthroughStepProps';
 
 const noop = () => {};
 const noFavorites = new Set<string>();
 const noLeagueLogos = {} as Record<LeagueId, string>;
 const bettingOff = { bettingEnabled: false };
 
-const walkthroughStepGameDetail = ({ onNext, onBack }: walkthroughStepGameDetailProps) => {
+const walkthroughStepGameDetail = ({ step, total, onNext, onBack }: walkthroughStepProps) => {
 	const [opened, setOpened] = useState(false);
 	const [boost, setBoost] = useState(0);
 	const locale = useDisplayLocale();
 	const { game, result } = useMemo(() => mainGameState(detailFrame, boost), [boost]);
-	const total = result.total;
 	const spoken = speakReason(result, i18n.t, locale ?? 'en');
 
 	return (
 		<div className='popup-container d-flex flex-column'>
-			<FlowStepper step={6} total={9} className='pt-5 pb-3' />
+			<FlowStepper step={step} total={total} className='pt-5 pb-3' />
 
 			<div className='fw-bold fs-lg text-center mb-1 popup-step-title' role='heading' aria-level={1} tabIndex={-1} ref={focusStepTitle} data-step-title>{i18n.t('stepGameDetail.title')}</div>
 			<div className='fg-secondary small text-center mb-5 lh-md'>
@@ -65,7 +60,7 @@ const walkthroughStepGameDetail = ({ onNext, onBack }: walkthroughStepGameDetail
 						currentBoost={result.gameBoost ?? boost}
 						scoringOpportunityBoost={result.scoringOpportunityBoost ?? 0}
 						postseasonBoost={result.postseasonBoost ?? 0}
-						totalLabel={i18n.t('detail.totalLabel', { total, max: scoreMaxTotal })}
+						totalLabel={i18n.t('detail.totalLabel', { total: result.total, max: scoreMaxTotal })}
 						reason={spoken ? capitalizeReason(spoken, locale ?? 'en') : undefined}
 						breakdown={result.breakdown}
 						sportType={game.sportType}

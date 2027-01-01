@@ -7,7 +7,7 @@ const cooldown = 'input#cooldown-range';
 
 describe('walkthroughStepSettings practice controls', () => {
 	beforeEach(() => {
-		cy.mount(<WalkthroughStepSettings onNext={() => {}} onBack={() => {}} leagues={['nba', 'nfl', 'epl']} />);
+		cy.mount(<WalkthroughStepSettings step={7} total={9} onNext={() => {}} onBack={() => {}} leagues={['nba', 'nfl', 'epl']} />);
 	});
 
 	it('moves the sensitivity and cooldown labels with their sliders', () => {

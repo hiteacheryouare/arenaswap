@@ -9,7 +9,7 @@ const emulateReducedMotion = (on: boolean) => cy.wrap(Cypress.automation('remote
 const mountStep = () => {
 	cy.mount(
 		<div className='popup-root'>
-			<WalkthroughStepAutoSwitch onNext={cy.stub().as('next')} onBack={cy.stub().as('back')} />
+			<WalkthroughStepAutoSwitch step={5} total={9} onNext={cy.stub().as('next')} onBack={cy.stub().as('back')} />
 		</div>,
 	);
 };

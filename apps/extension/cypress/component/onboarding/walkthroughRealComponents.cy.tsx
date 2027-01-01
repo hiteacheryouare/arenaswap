@@ -9,7 +9,7 @@ const noop = () => {};
 
 describe('walkthroughStepTabAssign real card', () => {
 	beforeEach(() => {
-		cy.mount(<WalkthroughStepTabAssign onNext={noop} onBack={noop} />);
+		cy.mount(<WalkthroughStepTabAssign step={4} total={9} onNext={noop} onBack={noop} />);
 	});
 
 	it('shows the Spurs at Nuggets card scored, with demo tabs the reader can pick', () => {
@@ -28,7 +28,7 @@ describe('walkthroughStepTabAssign real card', () => {
 
 describe('walkthroughStepGameDetail real breakdown', () => {
 	beforeEach(() => {
-		cy.mount(<WalkthroughStepGameDetail onNext={noop} onBack={noop} />);
+		cy.mount(<WalkthroughStepGameDetail step={6} total={9} onNext={noop} onBack={noop} />);
 	});
 
 	it('opens the breakdown on click, matches the card total, and rises with a boost', () => {
@@ -52,7 +52,7 @@ describe('walkthroughStepGameDetail real breakdown', () => {
 describe('walkthroughStepFullScreen mini window', () => {
 	it('switches from one game to another, stays full screen, and shows the real shortcut keys', () => {
 		cy.clock();
-		cy.mount(<WalkthroughStepFullScreen onNext={noop} onBack={noop} />);
+		cy.mount(<WalkthroughStepFullScreen step={8} total={9} onNext={noop} onBack={noop} />);
 		cy.get('kbd').then(keys => [...keys].map(key => key.textContent)).should('deep.equal', fullScreenKeys());
 		cy.get('.walkthrough-window').should('have.length', 1);
 		cy.get('.walkthrough-window-feed.is-active').should('contain.text', 'SA');
@@ -64,7 +64,7 @@ describe('walkthroughStepFullScreen mini window', () => {
 
 describe('walkthroughStepReAccess real header', () => {
 	it('makes the tour button stand out from the dimmed header buttons', () => {
-		cy.mount(<WalkthroughStepReAccess onNext={noop} onBack={noop} />);
+		cy.mount(<WalkthroughStepReAccess step={9} total={9} onNext={noop} onBack={noop} />);
 		cy.get('.popup-header .popup-settings-button').should(buttons => {
 			const opacityOf = (button: HTMLElement) => Number(getComputedStyle(button).opacity);
 			const [tour, ...others] = [...buttons].toSorted((first, second) => opacityOf(second) - opacityOf(first));

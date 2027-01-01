@@ -23,7 +23,7 @@ const mountStep = (props: Partial<Parameters<typeof WalkthroughStepPowerScore>[0
 	cy.mount(
 		<div className='popup-root'>
 			<div className='popup-view-shell'>
-				<WalkthroughStepPowerScore onNext={onNext} onBack={onBack} {...props} />
+				<WalkthroughStepPowerScore step={2} total={9} onNext={onNext} onBack={onBack} {...props} />
 			</div>
 		</div>,
 	);
@@ -51,7 +51,7 @@ const LeavingHarness = () => {
 		<div className='popup-root'>
 			<button type='button' className='leave' onClick={() => setShown(false)}>leave</button>
 			<div className='popup-view-shell'>
-				{shown && <WalkthroughStepPowerScore onNext={() => {}} onBack={() => {}} initialSubStep={1} />}
+				{shown && <WalkthroughStepPowerScore step={2} total={9} onNext={() => {}} onBack={() => {}} initialSubStep={1} />}
 			</div>
 		</div>
 	);
@@ -140,7 +140,7 @@ describe('walkthroughStepPowerScore', () => {
 		cy.viewport(320, 560);
 		cy.document().its('fonts').invoke('load', '750 30px "DM Sans"');
 		filmSignals.forEach((signal, k) => {
-			cy.mount(withLocale(locale, <div className='popup-root'><div className='popup-view-shell'><WalkthroughStepPowerScore onNext={() => {}} onBack={() => {}} initialSubStep={k + 1} /></div></div>));
+			cy.mount(withLocale(locale, <div className='popup-root'><div className='popup-view-shell'><WalkthroughStepPowerScore step={2} total={9} onNext={() => {}} onBack={() => {}} initialSubStep={k + 1} /></div></div>));
 			card(signal.id).should('be.visible').then($card => {
 				const text = $card[0]!.getBoundingClientRect();
 				const name = $card.find('h2')[0]!;

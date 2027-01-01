@@ -21,10 +21,9 @@ import {
 	type FilmCue,
 	type filmSignalId,
 } from './walkthroughFilm';
+import type { walkthroughStepProps } from './walkthroughStepProps';
 
-interface walkthroughStepPowerScoreProps {
-	onNext: () => void;
-	onBack: () => void;
+interface walkthroughStepPowerScoreProps extends walkthroughStepProps {
 	initialSubStep?: number;
 	modeId?: BuiltInModeId;
 }
@@ -72,7 +71,7 @@ const paintTone = (shell: HTMLElement, part: 'buttons' | 'stepper', signal: numb
 	setVar(shell, `--film-${part}-ink`, tone?.ink ?? null);
 };
 
-const walkthroughStepPowerScore = ({ onNext, onBack, initialSubStep = 0, modeId = 'classic' }: walkthroughStepPowerScoreProps) => {
+const walkthroughStepPowerScore = ({ step, total, onNext, onBack, initialSubStep = 0, modeId = 'classic' }: walkthroughStepPowerScoreProps) => {
 	const startAt = Math.min(Math.max(initialSubStep, 0), lastPowerScoreSubStep);
 	const [subStep, setSubStep] = useState(startAt);
 	const still = prefersReducedMotion();
@@ -196,7 +195,7 @@ const walkthroughStepPowerScore = ({ onNext, onBack, initialSubStep = 0, modeId 
 	return (
 		<div className='popup-container d-flex flex-column walkthrough-film' ref={stageRef} data-sub-step={subStep}>
 			<canvas ref={canvasRef} className='walkthrough-film-canvas walkthrough-film-layer' aria-hidden='true' />
-			<FlowStepper step={2} total={9} className='pt-5 pb-3 walkthrough-film-chrome' />
+			<FlowStepper step={step} total={total} className='pt-5 pb-3 walkthrough-film-chrome' />
 			<div
 				ref={titleCallback}
 				className='fw-bold fs-lg text-center mb-3 popup-step-title walkthrough-film-chrome'

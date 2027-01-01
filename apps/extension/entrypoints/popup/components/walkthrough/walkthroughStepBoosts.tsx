@@ -8,10 +8,9 @@ import FlowStepper from '../flowStepper';
 import { translate, type plainMessageKey } from '../settingsCatalog';
 import focusStepTitle from '../stepTitleFocus';
 import { boostDemoIds, buildBoostDemos, type BoostDemo, type boostDemoId, type DemoMoment } from './walkthroughBoostDemos';
+import type { walkthroughStepProps } from './walkthroughStepProps';
 
-interface walkthroughStepBoostsProps {
-	onNext: () => void;
-	onBack: () => void;
+interface walkthroughStepBoostsProps extends walkthroughStepProps {
 	initialSubStep?: number;
 }
 
@@ -109,7 +108,7 @@ const BoostSummary = () => (
 	</>
 );
 
-const walkthroughStepBoosts = ({ onNext, onBack, initialSubStep = 0 }: walkthroughStepBoostsProps) => {
+const walkthroughStepBoosts = ({ step, total, onNext, onBack, initialSubStep = 0 }: walkthroughStepBoostsProps) => {
 	const [subStep, setSubStep] = useState(Math.min(Math.max(initialSubStep, 0), lastBoostsSubStep));
 	const [appliedStep, setAppliedStep] = useState<number | null>(null);
 	const demo = boostDemos()[subStep];
@@ -125,7 +124,7 @@ const walkthroughStepBoosts = ({ onNext, onBack, initialSubStep = 0 }: walkthrou
 
 	return (
 		<div className='popup-container d-flex flex-column walkthrough-step-boosts'>
-			<FlowStepper step={3} total={9} className='pt-5 pb-3' />
+			<FlowStepper step={step} total={total} className='pt-5 pb-3' />
 			<div className='fw-bold fs-lg text-center mb-3 popup-step-title' role='heading' aria-level={1} tabIndex={-1} ref={focusStepTitle} data-step-title>
 				{i18n.t(demo ? 'stepBoosts.title' : 'stepBoosts.summaryTitle')}
 			</div>

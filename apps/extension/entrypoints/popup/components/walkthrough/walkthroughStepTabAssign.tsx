@@ -9,11 +9,7 @@ import SelectDropdown from '../selectDropdown';
 import { matchupLabel } from '../tabAssignSelect';
 import focusStepTitle from '../stepTitleFocus';
 import { demoTabs, mainGameState, tabAssignFrame } from './walkthroughDemoState';
-
-interface walkthroughStepTabAssignProps {
-	onNext: () => void;
-	onBack: () => void;
-}
+import type { walkthroughStepProps } from './walkthroughStepProps';
 
 const noop = () => {};
 const noFavorites = new Set<string>();
@@ -21,13 +17,13 @@ const noLeagueLogos = {} as Record<LeagueId, string>;
 const bettingOff = { bettingEnabled: false };
 const unassigned = '';
 
-const walkthroughStepTabAssign = ({ onNext, onBack }: walkthroughStepTabAssignProps) => {
+const walkthroughStepTabAssign = ({ step, total, onNext, onBack }: walkthroughStepProps) => {
 	const [tab, setTab] = useState(unassigned);
 	const { game, result } = useMemo(() => mainGameState(tabAssignFrame), []);
 
 	return (
 		<div className='popup-container d-flex flex-column'>
-			<FlowStepper step={4} total={9} className='pt-5 pb-3' />
+			<FlowStepper step={step} total={total} className='pt-5 pb-3' />
 
 			<div className='fw-bold fs-lg text-center mb-1 popup-step-title' role='heading' aria-level={1} tabIndex={-1} ref={focusStepTitle} data-step-title>{i18n.t('stepTabAssign.title')}</div>
 			<div className='fg-secondary small text-center mb-5 lh-md'>

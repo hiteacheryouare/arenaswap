@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, type ComponentType } from 'react';
 import { i18n } from '#i18n';
-import type { LeagueId, ScoringModeChoice } from '@arenaswap/core/types';
+import type { BuiltInModeId, LeagueId, ScoringModeChoice } from '@arenaswap/core/types';
 import { displayModeOf } from '@arenaswap/ui/src/components/scoringModeMeta';
 import WalkthroughStepToggle from './walkthroughStepToggle';
 import WalkthroughStepPowerScore, { lastPowerScoreSubStep } from './walkthroughStepPowerScore';
@@ -11,9 +11,31 @@ import WalkthroughStepFullScreen from './walkthroughStepFullScreen';
 import WalkthroughStepSettings from './walkthroughStepSettings';
 import WalkthroughStepGameDetail from './walkthroughStepGameDetail';
 import WalkthroughStepReAccess from './walkthroughStepReAccess';
+import type { walkthroughStepProps } from './walkthroughStepProps';
 import celebrate from '../../celebrate';
 
-type walkthroughStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+interface tourStepProps extends walkthroughStepProps {
+	initialSubStep: number;
+	modeId: BuiltInModeId;
+	leagues?: readonly LeagueId[];
+}
+
+interface tourStep {
+	Step: ComponentType<tourStepProps>;
+	lastSubStep?: number;
+}
+
+const tourSteps: readonly tourStep[] = [
+	{ Step: WalkthroughStepToggle },
+	{ Step: WalkthroughStepPowerScore, lastSubStep: lastPowerScoreSubStep },
+	{ Step: WalkthroughStepBoosts, lastSubStep: lastBoostsSubStep },
+	{ Step: WalkthroughStepTabAssign },
+	{ Step: WalkthroughStepAutoSwitch },
+	{ Step: WalkthroughStepGameDetail },
+	{ Step: WalkthroughStepSettings },
+	{ Step: WalkthroughStepFullScreen },
+	{ Step: WalkthroughStepReAccess },
+];
 
 interface walkthroughViewProps {
 	onComplete: () => void;
@@ -23,24 +45,25 @@ interface walkthroughViewProps {
 
 const walkthroughView = ({ onComplete, leagues, scoringMode }: walkthroughViewProps) => {
 	const modeId = displayModeOf(scoringMode);
-	const [step, setStep] = useState<walkthroughStep>(1);
-	const [initialSubStep, setInitialSubStep] = useState<number>(0);
+	const [index, setIndex] = useState(0);
+	const [initialSubStep, setInitialSubStep] = useState(0);
+	const { Step } = tourSteps[index]!;
 
 	const next = () => {
+		if (index === tourSteps.length - 1) {
+			void celebrate();
+			onComplete();
+			return;
+		}
 		setInitialSubStep(0);
-		setStep(prev => Math.min(prev + 1, 9) as walkthroughStep);
+		setIndex(index + 1);
 	};
 
-	const finish = () => {
-		void celebrate();
-		onComplete();
-	};
-
-	const back = (from: walkthroughStep) => {
-		if (from === 1) return;
-		if (from === 3) setInitialSubStep(lastPowerScoreSubStep);
-		if (from === 4) setInitialSubStep(lastBoostsSubStep);
-		setStep((from - 1) as walkthroughStep);
+	const back = () => {
+		const previous = tourSteps[index - 1];
+		if (!previous) return;
+		setInitialSubStep(previous.lastSubStep ?? 0);
+		setIndex(index - 1);
 	};
 
 	return (
@@ -49,15 +72,16 @@ const walkthroughView = ({ onComplete, leagues, scoringMode }: walkthroughViewPr
 				<button type='button' className='btn btn-link btn-sm walkthrough-skip' onClick={onComplete}>
 					{i18n.t('walkthrough.skipTour')}
 				</button>
-				{step === 1 && <WalkthroughStepToggle onNext={next} />}
-				{step === 2 && <WalkthroughStepPowerScore key={`step2-${initialSubStep}`} onNext={next} onBack={() => back(2)} initialSubStep={initialSubStep} modeId={modeId} />}
-				{step === 3 && <WalkthroughStepBoosts key={`step3-${initialSubStep}`} onNext={next} onBack={() => back(3)} initialSubStep={initialSubStep} />}
-				{step === 4 && <WalkthroughStepTabAssign onNext={next} onBack={() => back(4)} />}
-				{step === 5 && <WalkthroughStepAutoSwitch onNext={next} onBack={() => back(5)} />}
-				{step === 6 && <WalkthroughStepGameDetail onNext={next} onBack={() => back(6)} />}
-				{step === 7 && <WalkthroughStepSettings onNext={next} onBack={() => back(7)} leagues={leagues} />}
-				{step === 8 && <WalkthroughStepFullScreen onNext={next} onBack={() => back(8)} />}
-				{step === 9 && <WalkthroughStepReAccess onNext={finish} onBack={() => back(9)} />}
+				<Step
+					key={index}
+					step={index + 1}
+					total={tourSteps.length}
+					onNext={next}
+					onBack={back}
+					initialSubStep={initialSubStep}
+					modeId={modeId}
+					leagues={leagues}
+				/>
 			</div>
 		</div>
 	);

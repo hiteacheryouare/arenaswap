@@ -14,7 +14,7 @@ const demos = buildBoostDemos();
 const mountStep = (initialSubStep?: number) => {
 	cy.mount(
 		<div className='popup-root'>
-			<WalkthroughStepBoosts onNext={cy.stub().as('next')} onBack={cy.stub().as('back')} initialSubStep={initialSubStep} />
+			<WalkthroughStepBoosts step={3} total={9} onNext={cy.stub().as('next')} onBack={cy.stub().as('back')} initialSubStep={initialSubStep} />
 		</div>,
 	);
 };

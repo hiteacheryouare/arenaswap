@@ -12,10 +12,9 @@ import SensitivitySlider from '../sensitivitySlider';
 import TeamPickerRow from '../teamPickerRow';
 import focusStepTitle from '../stepTitleFocus';
 import { demoFavoriteTeams } from './walkthroughDemoState';
+import type { walkthroughStepProps } from './walkthroughStepProps';
 
-interface walkthroughStepSettingsProps {
-	onNext: () => void;
-	onBack: () => void;
+interface walkthroughStepSettingsProps extends walkthroughStepProps {
 	leagues?: readonly LeagueId[];
 }
 
@@ -23,7 +22,7 @@ const fallbackLeagues: readonly LeagueId[] = ['nfl', 'nba', 'nhl', 'mlb'];
 const previewLeagueCount = 4;
 const noLogos = {};
 
-const walkthroughStepSettings = ({ onNext, onBack, leagues = fallbackLeagues }: walkthroughStepSettingsProps) => {
+const walkthroughStepSettings = ({ step, total, onNext, onBack, leagues = fallbackLeagues }: walkthroughStepSettingsProps) => {
 	const shownLeagues = (leagues.length > 0 ? leagues : fallbackLeagues).slice(0, previewLeagueCount);
 	const [sensitivity, setSensitivity] = useState(4);
 	const [cooldown, setCooldown] = useState(defaultCooldownSecs);
@@ -43,7 +42,7 @@ const walkthroughStepSettings = ({ onNext, onBack, leagues = fallbackLeagues }: 
 
 	return (
 		<div className='popup-container d-flex flex-column'>
-			<FlowStepper step={7} total={9} className='pt-5 pb-3' />
+			<FlowStepper step={step} total={total} className='pt-5 pb-3' />
 
 			<div className='fw-bold fs-lg text-center mb-1 popup-step-title' role='heading' aria-level={1} tabIndex={-1} ref={focusStepTitle} data-step-title>{i18n.t('stepSettings.title')}</div>
 			<div className='fg-secondary small text-center mb-5 lh-md'>

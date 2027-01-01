@@ -3,19 +3,16 @@ import { i18n } from '#i18n';
 import { PopupHeader } from '@arenaswap/ui/src/components/popupChrome';
 import FlowStepper from '../flowStepper';
 import focusStepTitle from '../stepTitleFocus';
-
-interface walkthroughStepToggleProps {
-	onNext: () => void;
-}
+import type { walkthroughStepProps } from './walkthroughStepProps';
 
 const noop = () => {};
 
-const walkthroughStepToggle = ({ onNext }: walkthroughStepToggleProps) => {
+const walkthroughStepToggle = ({ step, total, onNext }: walkthroughStepProps) => {
 	const [enabled, setEnabled] = useState(true);
 
 	return (
 		<div className='popup-container d-flex flex-column'>
-			<FlowStepper step={1} total={9} className='pt-5 pb-3' />
+			<FlowStepper step={step} total={total} className='pt-5 pb-3' />
 
 			<div className='fw-bold fs-lg text-center mb-1 popup-step-title' role='heading' aria-level={1} tabIndex={-1} ref={focusStepTitle} data-step-title>{i18n.t('stepToggle.title')}</div>
 			<div className='fg-secondary small text-center mb-5 lh-md'>

@@ -5,11 +5,7 @@ import { prefersReducedMotion } from '@arenaswap/ui/src/motion';
 import FlowStepper from '../flowStepper';
 import focusStepTitle from '../stepTitleFocus';
 import { buildSwitchReplay, gameAt, resultAt, type SwitchReplay } from './walkthroughSwitchReplay';
-
-interface walkthroughStepAutoSwitchProps {
-	onNext: () => void;
-	onBack: () => void;
-}
+import type { walkthroughStepProps } from './walkthroughStepProps';
 
 export const switchPlayMs = 7000;
 const watchOutset = 3;
@@ -31,7 +27,7 @@ interface Outline {
 	height: number;
 }
 
-const walkthroughStepAutoSwitch = ({ onNext, onBack }: walkthroughStepAutoSwitchProps) => {
+const walkthroughStepAutoSwitch = ({ step, total, onNext, onBack }: walkthroughStepProps) => {
 	const { game, frames, rival, rivalFrames } = switchReplay();
 	const last = frames.length - 1;
 	const [position, setPosition] = useState(() => (prefersReducedMotion() ? last : 0));
@@ -44,13 +40,13 @@ const walkthroughStepAutoSwitch = ({ onNext, onBack }: walkthroughStepAutoSwitch
 		if (prefersReducedMotion()) return;
 		let frame = 0;
 		let start: number | null = null;
-		const step = (now: number) => {
+		const advance = (now: number) => {
 			start ??= now;
 			const progress = Math.min((now - start) / switchPlayMs, 1);
 			setPosition(last * easeInOut(progress));
-			if (progress < 1) frame = requestAnimationFrame(step);
+			if (progress < 1) frame = requestAnimationFrame(advance);
 		};
-		frame = requestAnimationFrame(step);
+		frame = requestAnimationFrame(advance);
 		return () => cancelAnimationFrame(frame);
 	}, [last]);
 
@@ -63,7 +59,7 @@ const walkthroughStepAutoSwitch = ({ onNext, onBack }: walkthroughStepAutoSwitch
 
 	return (
 		<div className='popup-container d-flex flex-column walkthrough-step-switch'>
-			<FlowStepper step={5} total={9} className='pt-5 pb-3' />
+			<FlowStepper step={step} total={total} className='pt-5 pb-3' />
 			<div className='fw-bold fs-lg text-center mb-3 popup-step-title' role='heading' aria-level={1} tabIndex={-1} ref={focusStepTitle} data-step-title>
 				{i18n.t('stepAutoSwitch.title')}
 			</div>

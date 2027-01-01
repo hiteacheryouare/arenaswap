@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## The tour is a list of steps — 2027-01-01
+
+The walkthrough's nine steps are now one list in `walkthroughView.tsx`, and each step is told its number instead of spelling it out. Adding or moving a step is one line, and the step markers follow.
+
 ## Settings pages share two callbacks — 2027-01-01
 
 Every settings control now calls `onTogglePref` or `onSetPref` with the preference it changes, instead of having its own callback threaded from the popup through each page. Controls that do more than store a value, such as Multiview's permission request, keep their own.
