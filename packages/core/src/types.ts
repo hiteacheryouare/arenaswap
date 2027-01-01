@@ -1,4 +1,5 @@
 import type { DecorationPrefs } from './decorationPrefs';
+import type { SwitchPrefs } from './switchPrefs';
 import type {
 	SportType,
 	LeagueId,
@@ -294,35 +295,23 @@ export interface TeamPack {
 	own: string[];
 }
 
-export interface UserPreferences extends DecorationPrefs {
+export interface UserPreferences extends SwitchPrefs, DecorationPrefs {
 	sensitivity: 1 | 2 | 3 | 4 | 5 | 6 | 7;
 	cooldownSeconds: number;
 	switchDelaySeconds: number;
-	contentAwareSwitching: boolean;
-	enabled: boolean;
 	enabledLeagues: LeagueId[];
 	favoriteTeamIds: string[];
 	favoriteTeamBonusPoints: number;
 	rivalTeamIds: string[];
 	teamPacks: TeamPack[];
-	showUpcomingGames: boolean;
-	groupByLeague: boolean;
-	keepFinalGames: boolean;
 	finishedTabAction: FinishedTabAction;
-	proTipsEnabled: boolean;
-	notificationsEnabled: boolean;
-	sinceYouLeft: boolean;
 	bossDecoyUrl: string;
-	standbyStreamEnabled: boolean;
 	standbyStreamThreshold: number;
-	multiviewEnabled: boolean;
 	multiviewThreshold: number;
 	multiviewGames: 'hot' | 'all';
 	multiviewMaxBoxes: number;
-	bettingEnabled: boolean;
 	temperatureUnit: 'F' | 'C' | 'Ro';
 	romerUnlocked: boolean;
-	openRevealEnabled: boolean;
 	theme: ThemePreference;
 	postseasonBoostPoints: number;
 	rivalryBoostPoints: number;

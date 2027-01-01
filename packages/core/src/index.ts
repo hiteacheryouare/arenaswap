@@ -32,6 +32,7 @@ export type { PollMode, PollModeTracker } from './pollModeTracker';
 export * from './types';
 export * from './constants';
 export * from './decorationPrefs';
+export * from './switchPrefs';
 export * from './rivalries';
 export * from './typeGuards';
 export { BackgroundStateSchema } from './backgroundSchema';

@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## One list for every on/off setting — 2027-01-01
+
+The plain on/off preferences and their defaults now live in `switchPrefs.ts`, and the type, the defaults and the check on saved settings all read that list. Saved settings load exactly as before. `groupByLeague` keeps its exception: off for a new install, on for anyone whose saved settings predate it.
+
 ## One catalog for every decoration — 2027-01-01
 
 Snow, lights, bunting, bowl games and the rest are now entries in `decorationCatalog.tsx`, each holding its own condition, switch and drawing, and the detail screen draws whatever the list returns. Nothing looks or behaves differently. The order of the list decides which decoration wins when two want the same spot.
