@@ -10,19 +10,18 @@ import SelectDropdown from '../selectDropdown';
 import DecorationSettings from './decorationSettings';
 import type { setupViewProps } from '../setupView';
 
-interface settingsDisplayPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'leagueLogos' | 'onToggleShowUpcoming' | 'onUpcomingGamesDaysChange' | 'onToggleKeepFinalGames' | 'onToggleBetting' | 'onToggleProTips' | 'onToggleGroupByLeague' | 'onReorderLeague' | 'onResetLeagueOrder' | 'onThemeChange' | 'onToggleTemperatureUnit' | 'onUnlockRomer' | 'onToggleOpenReveal' | 'onToggleDecoration'> {
+interface settingsDisplayPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'onTogglePref' | 'onSetPref' | 'leagueLogos' | 'onReorderLeague' | 'onResetLeagueOrder' | 'onToggleTemperatureUnit' | 'onUnlockRomer'> {
 }
 
 const settingsDisplayPage = ({
-	prefs, prefsLoaded, leagueLogos, onToggleShowUpcoming, onUpcomingGamesDaysChange, onToggleKeepFinalGames,
-	onToggleBetting, onToggleProTips, onToggleGroupByLeague, onReorderLeague, onResetLeagueOrder, onThemeChange,
-	onToggleTemperatureUnit, onUnlockRomer, onToggleOpenReveal, onToggleDecoration,
+	prefs, prefsLoaded, onTogglePref, onSetPref, leagueLogos,
+	onReorderLeague, onResetLeagueOrder, onToggleTemperatureUnit, onUnlockRomer,
 }: settingsDisplayPageProps) => (
 	<>
 		<div className='fw-bold popup-section-label'><i className='bi bi-list-ul' />{i18n.t('setup.gameListSection')}</div>
 		<div className='d-flex justify-content-between align-items-center'>
 			<label className='fg-secondary setting-toggle-label' htmlFor='upcomingToggle'>{i18n.t('setup.showUpcoming')}</label>
-			<ToggleSwitch id='upcomingToggle' checked={prefs.showUpcomingGames} onChange={onToggleShowUpcoming} disabled={!prefsLoaded} />
+			<ToggleSwitch id='upcomingToggle' checked={prefs.showUpcomingGames} onChange={() => onTogglePref('showUpcomingGames')} disabled={!prefsLoaded} />
 		</div>
 
 		{prefs.showUpcomingGames && (
@@ -39,7 +38,7 @@ const settingsDisplayPage = ({
 					max={upcomingGamesDaysMax}
 					step={1}
 					value={prefs.upcomingGamesDays}
-					onChange={e => onUpcomingGamesDaysChange(Number(e.target.value))}
+					onChange={e => onSetPref('upcomingGamesDays', Number(e.target.value))}
 					disabled={!prefsLoaded}
 				/>
 				<div className='d-flex justify-content-between'>
@@ -54,17 +53,17 @@ const settingsDisplayPage = ({
 				<label className='fg-secondary setting-toggle-label' htmlFor='keepFinalToggle'>{i18n.t('setup.keepFinalGames')}</label>
 				<SettingTooltipIcon text={i18n.t('setup.keepFinalGamesExplainer')} label={i18n.t('setup.keepFinalGames')} />
 			</div>
-			<ToggleSwitch id='keepFinalToggle' checked={prefs.keepFinalGames} onChange={onToggleKeepFinalGames} disabled={!prefsLoaded} />
+			<ToggleSwitch id='keepFinalToggle' checked={prefs.keepFinalGames} onChange={() => onTogglePref('keepFinalGames')} disabled={!prefsLoaded} />
 		</div>
 
 		<div className='d-flex justify-content-between align-items-center mt-3'>
 			<label className='fg-secondary setting-toggle-label' htmlFor='bettingToggle'>{i18n.t('setup.showBetting')}</label>
-			<ToggleSwitch id='bettingToggle' checked={prefs.bettingEnabled} onChange={onToggleBetting} disabled={!prefsLoaded} />
+			<ToggleSwitch id='bettingToggle' checked={prefs.bettingEnabled} onChange={() => onTogglePref('bettingEnabled')} disabled={!prefsLoaded} />
 		</div>
 
 		<div className='d-flex justify-content-between align-items-center mt-3'>
 			<label className='fg-secondary setting-toggle-label' htmlFor='proTipsToggle'>{i18n.t('setup.proTips')}</label>
-			<ToggleSwitch id='proTipsToggle' checked={prefs.proTipsEnabled} onChange={onToggleProTips} disabled={!prefsLoaded} />
+			<ToggleSwitch id='proTipsToggle' checked={prefs.proTipsEnabled} onChange={() => onTogglePref('proTipsEnabled')} disabled={!prefsLoaded} />
 		</div>
 
 		<div className='d-flex justify-content-between align-items-center mt-3'>
@@ -72,7 +71,7 @@ const settingsDisplayPage = ({
 				<label className='fg-secondary setting-toggle-label' htmlFor='groupByLeagueToggle'>{i18n.t('setup.groupByLeague')}</label>
 				<SettingTooltipIcon text={i18n.t('setup.groupByLeagueExplainer')} label={i18n.t('setup.groupByLeague')} />
 			</div>
-			<ToggleSwitch id='groupByLeagueToggle' checked={prefs.groupByLeague} onChange={onToggleGroupByLeague} disabled={!prefsLoaded} />
+			<ToggleSwitch id='groupByLeagueToggle' checked={prefs.groupByLeague} onChange={() => onTogglePref('groupByLeague')} disabled={!prefsLoaded} />
 		</div>
 		{prefs.groupByLeague && prefs.enabledLeagues.length > 1 && (
 			<>
@@ -100,7 +99,7 @@ const settingsDisplayPage = ({
 				id='themeSelect'
 				labelId='themeSelectLabel'
 				value={prefs.theme}
-				onChange={onThemeChange}
+				onChange={theme => onSetPref('theme', theme)}
 				disabled={!prefsLoaded}
 				options={[
 					{ value: 'light', label: i18n.t('setup.themeLight'), icon: 'bi-sun' },
@@ -123,10 +122,10 @@ const settingsDisplayPage = ({
 				<label className='fg-secondary setting-toggle-label' htmlFor='openRevealToggle'>{i18n.t('setup.openReveal')}</label>
 				<SettingTooltipIcon text={i18n.t('setup.openRevealExplainer')} label={i18n.t('setup.openReveal')} />
 			</div>
-			<ToggleSwitch id='openRevealToggle' checked={prefs.openRevealEnabled} onChange={onToggleOpenReveal} disabled={!prefsLoaded} />
+			<ToggleSwitch id='openRevealToggle' checked={prefs.openRevealEnabled} onChange={() => onTogglePref('openRevealEnabled')} disabled={!prefsLoaded} />
 		</div>
 
-		<DecorationSettings prefs={prefs} prefsLoaded={prefsLoaded} onToggleDecoration={onToggleDecoration} />
+		<DecorationSettings prefs={prefs} prefsLoaded={prefsLoaded} onTogglePref={onTogglePref} />
 	</>
 );
 

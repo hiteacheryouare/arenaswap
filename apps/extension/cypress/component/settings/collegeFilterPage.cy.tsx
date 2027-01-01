@@ -17,6 +17,7 @@ import ptBR from '../../../locales/pt_BR.json';
 import ptPT from '../../../locales/pt_PT.json';
 import zhCN from '../../../locales/zh_CN.json';
 import zhTW from '../../../locales/zh_TW.json';
+import { settingsProps } from '../../support/safetyNet/settingsFixture';
 
 const locales = { de, en, es, fil, fr, it: itLocale, ja, ko, pt_BR: ptBR, pt_PT: ptPT, zh_CN: zhCN, zh_TW: zhTW };
 
@@ -189,27 +190,15 @@ describe('college leagues on the Leagues page', () => {
 		collegeFilters: { ncaab: { divisions: [], conferences: ['23'], ranked: false, titleRounds: true } },
 	};
 
-	const handlerNames = ['onClose','onSensitivityChange','onCooldownChange','onStreamDelayChange','onToggleContentAwareSwitching','onFavoriteTeamBonusChange','onToggleFavoriteTeam','onToggleLeague','onToggleSport','onReorderLeague','onResetLeagueOrder','onCollegeFilterChange','onToggleGroupByLeague','onToggleShowUpcoming','onToggleKeepFinalGames','onFinishedTabActionChange','onThemeChange','onUpcomingGamesDaysChange','onToggleProTips','onToggleNotifications','onToggleSinceYouLeft','onToggleDemo','onDemoSeasonChange','onToggleStandbyStream','onStandbyThresholdChange','onSetStandbyTab','onStandbyOnboardingDone','onToggleBetting','onToggleTemperatureUnit','onUnlockRomer','onToggleOpenReveal','onToggleDecoration','onPostseasonBoostChange','onToggleSignal'] as const;
-	const handlers = (overrides: Record<string, unknown> = {}) => ({
-		...Object.fromEntries(handlerNames.map(name => [name, () => {}])),
-		...overrides,
-	}) as unknown as Parameters<typeof SetupView>[0];
-
-	const mountSetup = (overrides: Record<string, unknown> = {}) => {
+	const mountSetup = (overrides: Partial<Parameters<typeof SetupView>[0]> = {}) => {
 		cy.mount(
 			<SetupView
-				{...handlers(overrides)}
+				{...settingsProps}
 				prefs={prefs}
-				prefsLoaded
-				demoMode={false}
-				demoSeason='real'
-				leagueLogos={{}}
-				leagueSchedules={{}}
 				favoriteTeamIds={new Set()}
 				standbyStreamTabId={null}
-				standbyOnboardingDone
 				openTabs={[]}
-				formatTabLabel={() => ''}
+				{...overrides}
 			/>,
 		);
 	};

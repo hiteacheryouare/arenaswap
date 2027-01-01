@@ -1,5 +1,4 @@
 import GameDetailView from '../../../entrypoints/popup/components/gameDetailView';
-import { createEmptyRivalries } from '@arenaswap/core';
 import HolidayLights, { leadHoldMs, scoreWaveMs, type lightsScoreCue } from '../../../entrypoints/popup/components/holiday/holidayLights';
 import SetupView from '../../../entrypoints/popup/components/setupView';
 import { useState } from 'react';
@@ -19,6 +18,7 @@ import ptPT from '../../../locales/pt_PT.json';
 import zhCN from '../../../locales/zh_CN.json';
 import zhTW from '../../../locales/zh_TW.json';
 import { decorationsOn } from '../../support/safetyNet/decorationPrefs';
+import { settingsProps } from '../../support/safetyNet/settingsFixture';
 
 const currentLayer = '.holiday-lights-layer:not(.is-leaving)';
 const currentBulbs = `${currentLayer} .holiday-bulb`;
@@ -217,79 +217,13 @@ describe('bowl game decorations on the detail screen', () => {
 const defaultPrefs: UserPreferences = createDefaultUserPreferences();
 
 const setupProps = {
+	...settingsProps,
 	prefs: defaultPrefs,
-	prefsLoaded: true,
-	demoMode: false,
-	demoSeason: 'real' as const,
-	leagueLogos: {},
-	leagueSchedules: {},
 	favoriteTeamIds: new Set<string>(),
 	standbyStreamTabId: null,
-	standbyOnboardingDone: true,
 	openTabs: [],
 	formatTabLabel: () => 'Tab',
-	onClose: () => {},
-	onSensitivityChange: () => {},
-	onCooldownChange: () => {},
-	onStreamDelayChange: () => {},
-	onToggleContentAwareSwitching: () => {},
-	onFavoriteTeamBonusChange: () => {},
-	onToggleFavoriteTeam: () => {},
-	rivalTeamIds: new Set<string>(),
-	onToggleRivalTeam: () => {},
-	onFollowCity: () => {},
-	onUnfollowCity: () => {},
-	onToggleLeague: () => {},
-	onToggleSport: () => {},
-	onReorderLeague: () => {},
-	onResetLeagueOrder: () => {},
-	onCollegeFilterChange: () => {},
-	onToggleShowUpcoming: () => {},
-	onToggleKeepFinalGames: () => {},
-	onToggleGroupByLeague: () => {},
-	onFinishedTabActionChange: () => {},
-	onThemeChange: () => {},
-	onUpcomingGamesDaysChange: () => {},
-	onToggleProTips: () => {},
-	onToggleNotifications: () => {},
-	onToggleSinceYouLeft: () => {},
-	onBossDecoyChange: () => {},
-	onToggleDemo: () => {},
-	onDemoSeasonChange: () => {},
-	onToggleStandbyStream: () => {},
-	onStandbyThresholdChange: () => {},
-	onSetStandbyTab: () => {},
-	onStandbyOnboardingDone: () => {},
-	multiviewOnboardingDone: true,
-	onMultiviewOnboardingDone: () => {},
-	multiviewAvailable: true,
 	multiviewOn: false,
-	onToggleMultiview: () => {},
-	onMultiviewThresholdChange: () => {},
-	onMultiviewGamesChange: () => {},
-	onMultiviewMaxBoxesChange: () => {},
-	onToggleBetting: () => {},
-	onToggleTemperatureUnit: () => {},
-	onUnlockRomer: () => {},
-	onToggleOpenReveal: () => {},
-	onToggleDecoration: () => {},
-	onPostseasonBoostChange: () => {},
-	onRivalryBoostChange: () => {},
-	rivalries: createEmptyRivalries(),
-	onRivalriesChange: () => {},
-	onToggleSignal: () => {},
-	onToggleModeSignal: () => {},
-	onScoringModeChange: () => {},
-	onLeagueModeChange: () => {},
-	onFantasyBlendChange: () => {},
-	onFantasyRuleChange: () => {},
-	onFantasyRulesReset: () => {},
-	fantasyRoster: [],
-	onFantasyRosterChange: () => {},
-	profiles: { profiles: [{ id: 'main', name: 'main' }], activeId: 'main' },
-	profilesBusy: false,
-	profileActions: { onSwitch: () => {}, onCreate: () => {}, onRename: () => {}, onDelete: () => {} },
-	onLeaveReview: () => {},
 };
 
 const christmasDay = new Date('2026-12-25T20:00:00.000Z');

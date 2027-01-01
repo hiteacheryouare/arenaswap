@@ -14,16 +14,16 @@ const switchRows: Record<DecorationSwitch, { controlId: string; label: () => str
 	holidayBowlsEnabled: { controlId: 'holidayBowlsToggle', label: () => i18n.t('setup.holidayBowls') },
 };
 
-type decorationSettingsProps = Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'onToggleDecoration'>;
+type decorationSettingsProps = Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'onTogglePref'>;
 
-const decorationSettings = ({ prefs, prefsLoaded, onToggleDecoration }: decorationSettingsProps) => (
+const decorationSettings = ({ prefs, prefsLoaded, onTogglePref }: decorationSettingsProps) => (
 	<>
 		<div className='d-flex justify-content-between align-items-center mt-3'>
 			<div className='d-flex align-items-center gap-1'>
 				<label className='fg-secondary setting-toggle-label' htmlFor='holidayDecorationsToggle'>{i18n.t('setup.holidayDecorations')}</label>
 				<SettingTooltipIcon text={i18n.t('setup.holidayDecorationsExplainer')} label={i18n.t('setup.holidayDecorations')} />
 			</div>
-			<ToggleSwitch id='holidayDecorationsToggle' checked={prefs.holidayDecorationsEnabled} onChange={() => onToggleDecoration('holidayDecorationsEnabled')} disabled={!prefsLoaded} />
+			<ToggleSwitch id='holidayDecorationsToggle' checked={prefs.holidayDecorationsEnabled} onChange={() => onTogglePref('holidayDecorationsEnabled')} disabled={!prefsLoaded} />
 		</div>
 
 		{prefs.holidayDecorationsEnabled && (
@@ -33,7 +33,7 @@ const decorationSettings = ({ prefs, prefsLoaded, onToggleDecoration }: decorati
 					return (
 						<div key={key} className='d-flex justify-content-between align-items-center mt-3'>
 							<label className='fg-secondary setting-toggle-label' htmlFor={controlId}>{label()}</label>
-							<ToggleSwitch id={controlId} checked={prefs[key]} onChange={() => onToggleDecoration(key)} disabled={!prefsLoaded} />
+							<ToggleSwitch id={controlId} checked={prefs[key]} onChange={() => onTogglePref(key)} disabled={!prefsLoaded} />
 						</div>
 					);
 				})}

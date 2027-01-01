@@ -6,12 +6,12 @@ import FormRange from '../formRange';
 import SelectDropdown from '../selectDropdown';
 import type { setupViewProps } from '../setupView';
 
-interface settingsStandbyPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'standbyStreamTabId' | 'openTabs' | 'formatTabLabel' | 'onStandbyThresholdChange' | 'onSetStandbyTab'>, Required<Pick<setupViewProps, 'registry' | 'standbyTabElsewhere'>> {
+interface settingsStandbyPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'onSetPref' | 'standbyStreamTabId' | 'openTabs' | 'formatTabLabel' | 'onSetStandbyTab'>, Required<Pick<setupViewProps, 'registry' | 'standbyTabElsewhere'>> {
 	handleToggleStandbyStream: () => void;
 }
 
 const settingsStandbyPage = ({
-	prefs, prefsLoaded, standbyStreamTabId, openTabs, formatTabLabel, onStandbyThresholdChange,
+	prefs, prefsLoaded, onSetPref, standbyStreamTabId, openTabs, formatTabLabel,
 	onSetStandbyTab, registry, standbyTabElsewhere, handleToggleStandbyStream,
 }: settingsStandbyPageProps) => (
 	<>
@@ -35,7 +35,7 @@ const settingsStandbyPage = ({
 						max={100}
 						step={scoreThresholdStep}
 						value={prefs.standbyStreamThreshold}
-						onChange={e => onStandbyThresholdChange(Number(e.target.value))}
+						onChange={e => onSetPref('standbyStreamThreshold', Number(e.target.value))}
 						disabled={!prefsLoaded}
 					/>
 					<div className='d-flex justify-content-between'>

@@ -5,12 +5,12 @@ import FormRange from '../formRange';
 import SelectDropdown from '../selectDropdown';
 import type { setupViewProps } from '../setupView';
 
-interface settingsMultiviewPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'multiviewOn' | 'onMultiviewThresholdChange' | 'onMultiviewGamesChange' | 'onMultiviewMaxBoxesChange'> {
+interface settingsMultiviewPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'onSetPref' | 'multiviewOn'> {
 	handleToggleMultiview: () => void;
 }
 
 const settingsMultiviewPage = ({
-	prefs, prefsLoaded, multiviewOn, onMultiviewThresholdChange, onMultiviewGamesChange, onMultiviewMaxBoxesChange,
+	prefs, prefsLoaded, onSetPref, multiviewOn,
 	handleToggleMultiview,
 }: settingsMultiviewPageProps) => (
 	<>
@@ -34,7 +34,7 @@ const settingsMultiviewPage = ({
 						max={100}
 						step={scoreThresholdStep}
 						value={prefs.multiviewThreshold}
-						onChange={e => onMultiviewThresholdChange(Number(e.target.value))}
+						onChange={e => onSetPref('multiviewThreshold', Number(e.target.value))}
 						disabled={!prefsLoaded}
 					/>
 					<div className='d-flex justify-content-between'>
@@ -48,7 +48,7 @@ const settingsMultiviewPage = ({
 					<SelectDropdown
 						id='multiviewGamesSelect'
 						value={prefs.multiviewGames}
-						onChange={value => onMultiviewGamesChange(value === 'all' ? 'all' : 'hot')}
+						onChange={value => onSetPref('multiviewGames', value === 'all' ? 'all' : 'hot')}
 						disabled={!prefsLoaded}
 						ariaLabel={i18n.t('setup.multiviewGames')}
 						options={[
@@ -71,7 +71,7 @@ const settingsMultiviewPage = ({
 						max={multiviewMaxBoxesMax}
 						step={1}
 						value={prefs.multiviewMaxBoxes}
-						onChange={e => onMultiviewMaxBoxesChange(Number(e.target.value))}
+						onChange={e => onSetPref('multiviewMaxBoxes', Number(e.target.value))}
 						disabled={!prefsLoaded}
 					/>
 				</div>

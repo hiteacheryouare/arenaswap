@@ -1,5 +1,4 @@
 import SetupView from '../../../entrypoints/popup/components/setupView';
-import { createEmptyRivalries } from '@arenaswap/core';
 import { keepCountTogether } from '../../../entrypoints/popup/components/leagueOffseasonLabel';
 import { settingsEntries } from '../../../entrypoints/popup/components/settingsCatalog';
 import type { UserPreferences } from '@arenaswap/core/types';
@@ -16,6 +15,7 @@ import ptPT from '../../../locales/pt_PT.json';
 import zhCN from '../../../locales/zh_CN.json';
 import zhTW from '../../../locales/zh_TW.json';
 import { decorationsOn } from '../../support/safetyNet/decorationPrefs';
+import { settingsProps } from '../../support/safetyNet/settingsFixture';
 
 const locales = { de, en, es, fil, fr, it: itLocale, ja, ko, pt_BR: ptBR, pt_PT: ptPT, zh_CN: zhCN, zh_TW: zhTW };
 
@@ -63,80 +63,15 @@ const defaultPrefs: UserPreferences = {
 };
 
 const defaultProps = {
+	...settingsProps,
 	prefs: defaultPrefs,
-	prefsLoaded: true,
-	demoMode: false,
-	demoSeason: 'real' as const,
-	leagueLogos: {},
-	leagueSchedules: {},
 	favoriteTeamIds: new Set<string>(),
 	standbyStreamTabId: null,
-	standbyOnboardingDone: true,
 	openTabs: [],
-	registry: [],
 	formatTabLabel: () => 'Tab',
-	onClose: () => {},
-	onSensitivityChange: () => {},
-	onCooldownChange: () => {},
-	onStreamDelayChange: () => {},
-	onToggleContentAwareSwitching: () => {},
-	onFavoriteTeamBonusChange: () => {},
-	onToggleFavoriteTeam: () => {},
-	rivalTeamIds: new Set<string>(),
-	onToggleRivalTeam: () => {},
-	onFollowCity: () => {},
-	onUnfollowCity: () => {},
-	onToggleLeague: () => {},
-	onToggleSport: () => {},
-	onReorderLeague: () => {},
-	onResetLeagueOrder: () => {},
-	onCollegeFilterChange: () => {},
-	onToggleShowUpcoming: () => {},
-	onToggleKeepFinalGames: () => {},
-	onToggleGroupByLeague: () => {},
-	onFinishedTabActionChange: () => {},
-	onThemeChange: () => {},
-	onUpcomingGamesDaysChange: () => {},
-	onToggleProTips: () => {},
-	onToggleNotifications: () => {},
-	onToggleSinceYouLeft: () => {},
-	onBossDecoyChange: () => {},
-	onToggleDemo: () => {},
-	onDemoSeasonChange: () => {},
-	onToggleStandbyStream: () => {},
-	onStandbyThresholdChange: () => {},
-	onSetStandbyTab: () => {},
-	onStandbyOnboardingDone: () => {},
-	multiviewOnboardingDone: true,
-	onMultiviewOnboardingDone: () => {},
-	multiviewAvailable: true,
+	bossShortcut: undefined,
 	multiviewOn: false,
-	onToggleMultiview: () => {},
-	onMultiviewThresholdChange: () => {},
-	onMultiviewGamesChange: () => {},
-	onMultiviewMaxBoxesChange: () => {},
-	onToggleBetting: () => {},
-	onToggleTemperatureUnit: () => {},
-	onUnlockRomer: () => {},
-	onToggleOpenReveal: () => {},
-	onToggleDecoration: () => {},
-	onPostseasonBoostChange: () => {},
-	onRivalryBoostChange: () => {},
-	rivalries: createEmptyRivalries(),
-	onRivalriesChange: () => {},
-	onToggleSignal: () => {},
-	onToggleModeSignal: () => {},
-	onScoringModeChange: () => {},
-	onLeagueModeChange: () => {},
-	onFantasyBlendChange: () => {},
-	onFantasyRuleChange: () => {},
-	onFantasyRulesReset: () => {},
-	fantasyRoster: [],
-	onFantasyRosterChange: () => {},
 	profiles: { profiles: [{ id: 'main', name: 'main' }], activeId: 'main' },
-	profilesBusy: false,
-	profileActions: { onSwitch: () => {}, onCreate: () => {}, onRename: () => {}, onDelete: () => {} },
-	onLeaveReview: () => {},
 };
 
 const openGroup = (id: string) => cy.get(`#settingsGroup-${id}`).click();
@@ -344,11 +279,10 @@ describe('setupView switching group', () => {
 describe('setupView cooldown slider', () => {
 
 	it('reaches Off at the bottom of the cooldown range and keeps every locale\'s Off on one line', () => {
-		const onCooldownChange = cy.spy().as('onCooldownChange');
-		cy.mount(<SetupView {...defaultProps} onCooldownChange={onCooldownChange} />);
+		cy.mount(<SetupView {...defaultProps} onSetPref={cy.spy().as('onSetPref')} />);
 		openGroup('switching');
 		dragRangeTo('#cooldown-range', 0);
-		cy.get('@onCooldownChange').should('have.been.calledWith', 0);
+		cy.get('@onSetPref').should('have.been.calledWith', 'cooldownSeconds', 0);
 
 		cy.viewport(320, 560);
 		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, cooldownSeconds: 0 }} />);
@@ -368,21 +302,14 @@ describe('setupView cooldown slider', () => {
 });
 
 describe('setupView display group', () => {
-	it('switches and sliders show the stored prefs, and each fires its own handler', () => {
-		const spies = {
-			onToggleContentAwareSwitching: cy.spy().as('contentAware'),
-			onToggleSinceYouLeft: cy.spy().as('sinceYouLeft'),
-			onToggleKeepFinalGames: cy.spy().as('keepFinal'),
-			onToggleOpenReveal: cy.spy().as('openReveal'),
-			onToggleGroupByLeague: cy.spy().as('groupByLeague'),
-			onUpcomingGamesDaysChange: cy.spy().as('upcomingDays'),
-		};
+	it('switches and sliders show the stored prefs, and each changes its own pref', () => {
+		const spies = { onTogglePref: cy.spy().as('onTogglePref'), onSetPref: cy.spy().as('onSetPref') };
 		cy.mount(<SetupView {...defaultProps} {...spies} prefs={{ ...defaultPrefs, upcomingGamesDays: 10 }} />);
 		openGroup('switching');
 		cy.get('#contentAwareSwitchingToggle').should('be.checked').click();
-		cy.get('@contentAware').should('have.been.calledOnce');
+		cy.get('@onTogglePref').its('lastCall.args').should('deep.equal', ['contentAwareSwitching']);
 		cy.get('#sinceYouLeftToggle').should('not.be.checked').click();
-		cy.get('@sinceYouLeft').should('have.been.calledOnce');
+		cy.get('@onTogglePref').its('lastCall.args').should('deep.equal', ['sinceYouLeft']);
 		cy.get('#demoToggle').should('exist').and('not.be.checked');
 		cy.get('button.setup-header').click();
 		openGroup('display');
@@ -393,13 +320,14 @@ describe('setupView display group', () => {
 			setter.call($el[0], 3);
 			$el[0].dispatchEvent(new Event('input', { bubbles: true }));
 		});
-		cy.get('@upcomingDays').should('have.been.called');
+		cy.get('@onSetPref').should('have.been.calledWith', 'upcomingGamesDays', 3);
 		cy.get('#keepFinalToggle').should('exist').and('not.be.checked').click();
-		cy.get('@keepFinal').should('have.been.calledOnce');
+		cy.get('@onTogglePref').its('lastCall.args').should('deep.equal', ['keepFinalGames']);
 		cy.get('#openRevealToggle').should('be.checked').click();
-		cy.get('@openReveal').should('have.been.calledOnce');
+		cy.get('@onTogglePref').its('lastCall.args').should('deep.equal', ['openRevealEnabled']);
 		cy.get('#groupByLeagueToggle').should('be.checked').click();
-		cy.get('@groupByLeague').should('have.been.calledOnce');
+		cy.get('@onTogglePref').its('lastCall.args').should('deep.equal', ['groupByLeague']);
+		cy.get('@onTogglePref').should('have.callCount', 5);
 
 		cy.mount(<SetupView {...defaultProps} demoMode prefs={{ ...defaultPrefs, showUpcomingGames: false, keepFinalGames: true, openRevealEnabled: false, groupByLeague: false }} />);
 		openGroup('display');
@@ -507,18 +435,16 @@ describe('setupView multiview', () => {
 	});
 
 	it('hands back the games choice, the threshold and the box cap', () => {
-		const onMultiviewGamesChange = cy.stub().as('games');
-		const onMultiviewMaxBoxesChange = cy.stub().as('boxes');
-		cy.mount(<SetupView {...defaultProps} multiviewOn onMultiviewGamesChange={onMultiviewGamesChange} onMultiviewMaxBoxesChange={onMultiviewMaxBoxesChange} />);
+		cy.mount(<SetupView {...defaultProps} multiviewOn onSetPref={cy.stub().as('onSetPref')} />);
 		openGroup('multiview');
 		cy.get('#multiviewGamesSelect').choose('All my games');
-		cy.get('@games').should('have.been.calledWith', 'all');
+		cy.get('@onSetPref').should('have.been.calledWith', 'multiviewGames', 'all');
 		cy.get('#multiviewMaxBoxesSlider').then($input => {
 			const input = $input[0] as HTMLInputElement;
 			Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, '6');
 			input.dispatchEvent(new Event('input', { bubbles: true }));
 		});
-		cy.get('@boxes').should('have.been.calledWith', 6);
+		cy.get('@onSetPref').should('have.been.calledWith', 'multiviewMaxBoxes', 6);
 	});
 
 	it('asks to turn on from the toggle once the guide has been seen', () => {
@@ -686,14 +612,14 @@ describe('setupView scoring mode', () => {
 	beforeEach(() => cy.viewport(320, 560));
 
 	it('opens on Classic, offers all four modes, reports the pick', () => {
-		const spy = cy.spy().as('onScoringModeChange');
-		cy.mount(<SetupView {...defaultProps} onScoringModeChange={spy} />);
+		const spy = cy.spy().as('onSetPref');
+		cy.mount(<SetupView {...defaultProps} onSetPref={spy} />);
 		openGroup('scoring');
 		cy.get('#scoringModeSelect').should('contain.text', 'Classic');
 		cy.get('#scoringModeSelect').click();
 		cy.get('.menu.show .menu-item').should('have.length', 4).first().should('contain.text', 'Classic');
 		cy.contains('.menu.show .menu-item', 'Blowouts').click();
-		cy.get('@onScoringModeChange').should('have.been.calledOnceWith', 'blowouts');
+		cy.get('@onSetPref').should('have.been.calledOnceWith', 'scoringMode', 'blowouts');
 	});
 
 	it('shows Blowouts with Classic\'s switches and hands a Blowouts switch back with its mode', () => {
@@ -759,13 +685,13 @@ describe('setupView scoring mode', () => {
 	});
 
 	it('shows Fantasy\'s blend and pages only while Fantasy is in use', () => {
-		const spy = cy.spy().as('onFantasyBlendChange');
-		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, scoringMode: 'fantasy' }} onFantasyBlendChange={spy} fantasyRoster={[]} />);
+		const spy = cy.spy().as('onSetPref');
+		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, scoringMode: 'fantasy' }} onSetPref={spy} fantasyRoster={[]} />);
 		openGroup('scoring');
 		cy.get('#fantasyBlendSlider').should('have.value', '60');
 		cy.contains('.setting-value-label', '60%').should('exist');
 		dragRangeTo('#fantasyBlendSlider', 80);
-		cy.get('@onFantasyBlendChange').should('have.been.calledWith', 80);
+		cy.get('@onSetPref').should('have.been.calledWith', 'fantasyBlend', 80);
 		cy.get('#fantasyRosterOpen').should('contain.text', en.setup.fantasyRosterEmpty);
 		cy.get('#fantasyRulesOpen').should('contain.text', en.setup.fantasyRulesDefault);
 		expectNoSideways();
@@ -1084,14 +1010,14 @@ describe('the theme setting', () => {
 	};
 
 	it('theme picker: opens on the stored choice, lists three, reports the pick and closes', () => {
-		const spy = cy.spy().as('onThemeChange');
-		openDisplay(defaultPrefs, { onThemeChange: spy });
+		const spy = cy.spy().as('onSetPref');
+		openDisplay(defaultPrefs, { onSetPref: spy });
 		cy.get('#themeSelect').should('contain.text', 'Dark');
 		cy.get('#themeSelect').click();
 		cy.get('.menu.show .menu-item').should('have.length', 3);
 		cy.get('.menu.show [aria-current="true"]').should('have.length', 1).and('contain.text', 'Dark');
 		cy.contains('.menu.show .menu-item', 'Light').click();
-		cy.get('@onThemeChange').should('have.been.calledOnceWith', 'light');
+		cy.get('@onSetPref').should('have.been.calledOnceWith', 'theme', 'light');
 		cy.get('.menu.show').should('not.exist');
 		openDisplay({ ...defaultPrefs, theme: 'system' });
 		cy.get('#themeSelect').should('contain.text', 'Match my system');
@@ -1118,12 +1044,12 @@ describe('what happens to a tab once its game finishes', () => {
 	};
 
 	it('finished-tab select: default, stored choice, reports the pick', () => {
-		const spy = cy.spy().as('onFinishedTabActionChange');
-		openSwitching(defaultPrefs, { onFinishedTabActionChange: spy });
+		const spy = cy.spy().as('onSetPref');
+		openSwitching(defaultPrefs, { onSetPref: spy });
 		cy.get('#finishedTabSelect').should('contain.text', 'Leave the tab alone');
 		cy.get('#finishedTabSelect').parent().find('.menu-item').should('have.length', 3);
 		cy.get('#finishedTabSelect').choose('Free it from ArenaSwap');
-		cy.get('@onFinishedTabActionChange').should('have.been.calledOnceWith', 'free');
+		cy.get('@onSetPref').should('have.been.calledOnceWith', 'finishedTabAction', 'free');
 		openSwitching({ ...defaultPrefs, finishedTabAction: 'close' });
 		cy.get('#finishedTabSelect').should('contain.text', 'Close the tab');
 	});

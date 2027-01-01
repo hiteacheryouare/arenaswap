@@ -8,14 +8,14 @@ import ScoringModeSection from '../scoringModeSection';
 import { changedFantasyRuleCount } from '../../../../utils/scoringPrefs';
 import type { setupViewProps, scoringSubPage } from '../setupView';
 
-interface settingsScoringIndexPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'leagueLogos' | 'fantasyRoster' | 'onScoringModeChange' | 'onLeagueModeChange' | 'onFantasyBlendChange' | 'onToggleSignal' | 'onToggleModeSignal' | 'onPostseasonBoostChange' | 'onFavoriteTeamBonusChange' | 'onRivalryBoostChange'> {
+interface settingsScoringIndexPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'onSetPref' | 'leagueLogos' | 'fantasyRoster' | 'onLeagueModeChange' | 'onToggleSignal' | 'onToggleModeSignal'> {
 	fantasyInUse: boolean;
 	openScoringPage: (subPage: scoringSubPage) => void;
 }
 
 const settingsScoringIndexPage = ({
-	prefs, prefsLoaded, leagueLogos, fantasyRoster, onScoringModeChange, onLeagueModeChange,
-	onFantasyBlendChange, onToggleSignal, onToggleModeSignal, onPostseasonBoostChange, onFavoriteTeamBonusChange, onRivalryBoostChange, fantasyInUse,
+	prefs, prefsLoaded, onSetPref, leagueLogos, fantasyRoster, onLeagueModeChange,
+	onToggleSignal, onToggleModeSignal, fantasyInUse,
 	openScoringPage,
 }: settingsScoringIndexPageProps) => (
 	<>
@@ -23,7 +23,7 @@ const settingsScoringIndexPage = ({
 			prefs={prefs}
 			leagueLogos={leagueLogos}
 			disabled={!prefsLoaded}
-			onScoringModeChange={onScoringModeChange}
+			onScoringModeChange={mode => onSetPref('scoringMode', mode)}
 			onLeagueModeChange={onLeagueModeChange}
 		/>
 
@@ -33,7 +33,7 @@ const settingsScoringIndexPage = ({
 				rosterSize={fantasyRoster.length}
 				changedRules={changedFantasyRuleCount(prefs.fantasyScoring)}
 				disabled={!prefsLoaded}
-				onBlendChange={onFantasyBlendChange}
+				onBlendChange={value => onSetPref('fantasyBlend', value)}
 				onOpenRoster={() => openScoringPage('roster')}
 				onOpenRules={() => openScoringPage('rules')}
 			/>
@@ -48,9 +48,9 @@ const settingsScoringIndexPage = ({
 
 		<div className='fw-bold popup-section-label mt-5'><i className='bi bi-plus-slash-minus' />{i18n.t('setup.bonusesSection')}</div>
 		<div className='settings-stack'>
-			<PostseasonBoostInput value={prefs.postseasonBoostPoints} onChange={onPostseasonBoostChange} />
-			<FavoriteTeamBonusInput value={prefs.favoriteTeamBonusPoints} onChange={onFavoriteTeamBonusChange} />
-			<RivalryBoostInput value={prefs.rivalryBoostPoints} onChange={onRivalryBoostChange} />
+			<PostseasonBoostInput value={prefs.postseasonBoostPoints} onChange={points => onSetPref('postseasonBoostPoints', points)} />
+			<FavoriteTeamBonusInput value={prefs.favoriteTeamBonusPoints} onChange={points => onSetPref('favoriteTeamBonusPoints', points)} />
+			<RivalryBoostInput value={prefs.rivalryBoostPoints} onChange={points => onSetPref('rivalryBoostPoints', points)} />
 		</div>
 	</>
 );

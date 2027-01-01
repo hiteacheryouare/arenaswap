@@ -10,7 +10,7 @@ import GameDetailView from './components/gameDetailView';
 import BracketView from './components/bracket/bracketView';
 import MainView from './components/mainView';
 import OnboardingView from './components/onboarding/onboardingView';
-import SetupView from './components/setupView';
+import SetupView, { type setupViewProps } from './components/setupView';
 import WalkthroughView from './components/walkthrough/walkthroughView';
 import ToastContainer from './components/toastContainer';
 import { formatTabLabel, popupView } from './popupHelpers';
@@ -317,10 +317,13 @@ export default () => {
 		void syncPromise.catch(() => {});
 	};
 
+	const togglePref: setupViewProps['onTogglePref'] = key => persistPrefs(currentPrefs => ({ ...currentPrefs, [key]: !currentPrefs[key] }));
+	const setPref: setupViewProps['onSetPref'] = (key, value) => persistPrefs(currentPrefs => ({ ...currentPrefs, [key]: value }));
+
 	const watchedTeams = useWatchedTeams();
 	const multiviewToggle = useMultiviewToggle(
 		prefs.multiviewEnabled,
-		enabled => persistPrefs(currentPrefs => ({ ...currentPrefs, multiviewEnabled: enabled })),
+		enabled => setPref('multiviewEnabled', enabled),
 	);
 
 	const pressBossButton = () => {
@@ -714,11 +717,8 @@ export default () => {
 							registry={registry}
 							formatTabLabel={tab => formatTabLabel(tab, openTabs)}
 							onClose={closeSetup}
-							onSensitivityChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, sensitivity: val as UserPreferences['sensitivity'] }))}
-							onCooldownChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, cooldownSeconds: val }))}
-							onStreamDelayChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, switchDelaySeconds: val }))}
-							onToggleContentAwareSwitching={() => persistPrefs(currentPrefs => ({ ...currentPrefs, contentAwareSwitching: !currentPrefs.contentAwareSwitching }))}
-							onFavoriteTeamBonusChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, favoriteTeamBonusPoints: val }))}
+							onTogglePref={togglePref}
+							onSetPref={setPref}
 							onToggleFavoriteTeam={toggleFavoriteTeam}
 							rivalTeamIds={rivalTeamIds}
 							onToggleRivalTeam={toggleRivalTeam}
@@ -729,17 +729,7 @@ export default () => {
 							onReorderLeague={onReorderLeague}
 							onResetLeagueOrder={onResetLeagueOrder}
 							onCollegeFilterChange={onCollegeFilterChange}
-							onToggleGroupByLeague={() => persistPrefs(currentPrefs => ({ ...currentPrefs, groupByLeague: !currentPrefs.groupByLeague }))}
-							onToggleShowUpcoming={() => persistPrefs(currentPrefs => ({ ...currentPrefs, showUpcomingGames: !currentPrefs.showUpcomingGames }))}
-							onToggleKeepFinalGames={() => persistPrefs(currentPrefs => ({ ...currentPrefs, keepFinalGames: !currentPrefs.keepFinalGames }))}
-							onFinishedTabActionChange={action => persistPrefs(currentPrefs => ({ ...currentPrefs, finishedTabAction: action }))}
-							onThemeChange={choice => persistPrefs(currentPrefs => ({ ...currentPrefs, theme: choice }))}
-							onUpcomingGamesDaysChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, upcomingGamesDays: val }))}
-							onToggleProTips={() => persistPrefs(currentPrefs => ({ ...currentPrefs, proTipsEnabled: !currentPrefs.proTipsEnabled }))}
-							onToggleNotifications={() => persistPrefs(currentPrefs => ({ ...currentPrefs, notificationsEnabled: !currentPrefs.notificationsEnabled }))}
-							onToggleSinceYouLeft={() => persistPrefs(currentPrefs => ({ ...currentPrefs, sinceYouLeft: !currentPrefs.sinceYouLeft }))}
 							bossShortcut={bossShortcut}
-							onBossDecoyChange={url => persistPrefs(currentPrefs => ({ ...currentPrefs, bossDecoyUrl: url }))}
 							onToggleDemo={() => {
 								const next = !demoMode;
 								setDemoMode(next);
@@ -749,8 +739,6 @@ export default () => {
 								setDemoSeason(season);
 								void browser.storage.local.set({ demoSeason: season });
 							}}
-							onToggleStandbyStream={() => persistPrefs(currentPrefs => ({ ...currentPrefs, standbyStreamEnabled: !currentPrefs.standbyStreamEnabled }))}
-							onStandbyThresholdChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, standbyStreamThreshold: val }))}
 							onSetStandbyTab={onSetStandbyTab}
 							onStandbyOnboardingDone={onStandbyOnboardingDone}
 							multiviewAvailable={multiviewToggle.available}
@@ -758,23 +746,13 @@ export default () => {
 							multiviewOnboardingDone={multiviewOnboardingDone}
 							onMultiviewOnboardingDone={onMultiviewOnboardingDone}
 							onToggleMultiview={multiviewToggle.toggle}
-							onMultiviewThresholdChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, multiviewThreshold: val }))}
-							onMultiviewGamesChange={choice => persistPrefs(currentPrefs => ({ ...currentPrefs, multiviewGames: choice }))}
-							onMultiviewMaxBoxesChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, multiviewMaxBoxes: val }))}
-							onToggleBetting={() => persistPrefs(currentPrefs => ({ ...currentPrefs, bettingEnabled: !currentPrefs.bettingEnabled }))}
 							onToggleTemperatureUnit={() => persistPrefs(currentPrefs => ({ ...currentPrefs, temperatureUnit: nextTemperatureUnit(currentPrefs.temperatureUnit, currentPrefs.romerUnlocked) }))}
 							onUnlockRomer={() => persistPrefs(currentPrefs => ({ ...currentPrefs, romerUnlocked: true, temperatureUnit: 'Ro' }))}
-							onToggleOpenReveal={() => persistPrefs(currentPrefs => ({ ...currentPrefs, openRevealEnabled: !currentPrefs.openRevealEnabled }))}
-							onToggleDecoration={key => persistPrefs(currentPrefs => ({ ...currentPrefs, [key]: !currentPrefs[key] }))}
-							onPostseasonBoostChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, postseasonBoostPoints: val }))}
-							onRivalryBoostChange={val => persistPrefs(currentPrefs => ({ ...currentPrefs, rivalryBoostPoints: val }))}
 							rivalries={rivalries}
 							onRivalriesChange={onRivalriesChange}
 							onToggleSignal={onToggleSignal}
 							onToggleModeSignal={(mode, signal) => persistPrefs(currentPrefs => toggleModeSignal(currentPrefs, mode, signal))}
-							onScoringModeChange={mode => persistPrefs(currentPrefs => ({ ...currentPrefs, scoringMode: mode }))}
 							onLeagueModeChange={(league, mode) => persistPrefs(currentPrefs => ({ ...currentPrefs, leagueModes: withLeagueMode(currentPrefs.leagueModes, league, mode) }))}
-							onFantasyBlendChange={value => persistPrefs(currentPrefs => ({ ...currentPrefs, fantasyBlend: value }))}
 							onFantasyRuleChange={(sport, rule, points) => persistPrefs(currentPrefs => ({ ...currentPrefs, fantasyScoring: withFantasyRule(currentPrefs.fantasyScoring, sport, rule, points) }))}
 							onFantasyRulesReset={sport => persistPrefs(currentPrefs => ({ ...currentPrefs, fantasyScoring: withoutFantasySport(currentPrefs.fantasyScoring, sport) }))}
 							fantasyRoster={fantasyRoster}
@@ -811,7 +789,7 @@ export default () => {
 							onStartWalkthrough={() => setWalkthroughActive(true)}
 							onOpenGuide={openGuide}
 							showReviewPrompt={shouldShowReviewPrompt(reviewPromptState)}
-							onToggleEnabled={() => persistPrefs(currentPrefs => ({ ...currentPrefs, enabled: !currentPrefs.enabled }))}
+							onToggleEnabled={() => togglePref('enabled')}
 							onBossButton={pressBossButton}
 							bossShortcut={bossShortcut}
 							onDismissReviewPrompt={dismissReviewPrompt}

@@ -2,8 +2,8 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, 
 import { i18n } from '#i18n';
 import { leagueConfigMap, parseFavoriteTeamKey, resolveCollegeFilter, teamMarketMap } from '@arenaswap/core/constants';
 import { modesInUse } from '@arenaswap/core';
-import type { DecorationPrefs, FantasyRosterEntry, StoredRivalries } from '@arenaswap/core';
-import type { BuiltInModeId, CollegeFilter, CollegeLeagueId, FinishedTabAction, LeagueId, LeagueLogoMap, LeagueScheduleMap, ScoringModeChoice, SignalName, SportType, TabRegistration, TeamPackList, ThemePreference, UserPreferences } from '@arenaswap/core/types';
+import type { DecorationPrefs, FantasyRosterEntry, StoredRivalries, SwitchPref } from '@arenaswap/core';
+import type { BuiltInModeId, CollegeFilter, CollegeLeagueId, LeagueId, LeagueLogoMap, LeagueScheduleMap, ScoringModeChoice, SignalName, SportType, TabRegistration, TeamPackList, UserPreferences } from '@arenaswap/core/types';
 import { fantasySportOf, type FantasySport } from 'powerscore';
 import type { Browser } from 'wxt/browser';
 import CollegeFilterPage from './collegeFilterPage';
@@ -54,11 +54,8 @@ export interface setupViewProps {
 	registry?: TabRegistration[];
 	formatTabLabel: (tab: Browser.tabs.Tab) => string;
 	onClose: () => void;
-	onSensitivityChange: (val: number) => void;
-	onCooldownChange: (val: number) => void;
-	onStreamDelayChange: (val: number) => void;
-	onToggleContentAwareSwitching: () => void;
-	onFavoriteTeamBonusChange: (val: number) => void;
+	onTogglePref: (key: SwitchPref | keyof DecorationPrefs) => void;
+	onSetPref: <Key extends keyof UserPreferences>(key: Key, value: UserPreferences[Key]) => void;
 	onToggleFavoriteTeam: (leagueId: LeagueId, teamId: string) => void;
 	onToggleRivalTeam: (leagueId: LeagueId, teamId: string) => void;
 	onFollowCity: (list: TeamPackList, marketId: string) => void;
@@ -68,21 +65,9 @@ export interface setupViewProps {
 	onReorderLeague: (fromIndex: number, toIndex: number) => void;
 	onResetLeagueOrder: () => void;
 	onCollegeFilterChange: (leagueId: CollegeLeagueId, filter: CollegeFilter) => void;
-	onToggleGroupByLeague: () => void;
-	onToggleShowUpcoming: () => void;
-	onToggleKeepFinalGames: () => void;
-	onFinishedTabActionChange: (action: FinishedTabAction) => void;
-	onThemeChange: (theme: ThemePreference) => void;
-	onUpcomingGamesDaysChange: (val: number) => void;
-	onToggleProTips: () => void;
-	onToggleNotifications: () => void;
-	onToggleSinceYouLeft: () => void;
 	bossShortcut?: string;
-	onBossDecoyChange: (url: string) => void;
 	onToggleDemo: () => void;
 	onDemoSeasonChange: (season: demoSeason) => void;
-	onToggleStandbyStream: () => void;
-	onStandbyThresholdChange: (val: number) => void;
 	onSetStandbyTab: (tabId: number | null) => void;
 	onStandbyOnboardingDone: () => void;
 	multiviewAvailable: boolean;
@@ -90,23 +75,13 @@ export interface setupViewProps {
 	multiviewOnboardingDone: boolean;
 	onMultiviewOnboardingDone: () => void;
 	onToggleMultiview: () => void;
-	onMultiviewThresholdChange: (val: number) => void;
-	onMultiviewGamesChange: (games: UserPreferences['multiviewGames']) => void;
-	onMultiviewMaxBoxesChange: (val: number) => void;
-	onToggleBetting: () => void;
 	onToggleTemperatureUnit: () => void;
 	onUnlockRomer: () => void;
-	onToggleOpenReveal: () => void;
-	onToggleDecoration: (key: keyof DecorationPrefs) => void;
-	onPostseasonBoostChange: (val: number) => void;
-	onRivalryBoostChange: (val: number) => void;
 	rivalries: StoredRivalries;
 	onRivalriesChange: rivalriesUpdate;
 	onToggleSignal: (signal: SignalName) => void;
 	onToggleModeSignal: (mode: BuiltInModeId, signal: string) => void;
-	onScoringModeChange: (mode: ScoringModeChoice) => void;
 	onLeagueModeChange: (league: LeagueId, mode: BuiltInModeId) => void;
-	onFantasyBlendChange: (value: number) => void;
 	onFantasyRuleChange: (sport: FantasySport, rule: string, points: number) => void;
 	onFantasyRulesReset: (sport: FantasySport) => void;
 	fantasyRoster: readonly FantasyRosterEntry[];
@@ -140,16 +115,10 @@ const pageFallback = (
 
 const setupView = ({
 	prefs, prefsLoaded, demoMode, demoSeason, leagueLogos, leagueSchedules, favoriteTeamIds, rivalTeamIds, standbyStreamTabId, standbyTabElsewhere = null, standbyOnboardingDone,
-	openTabs, registry = [], formatTabLabel, onClose, onSensitivityChange, onCooldownChange, onStreamDelayChange, onToggleContentAwareSwitching,
-	onFavoriteTeamBonusChange, onToggleFavoriteTeam, onToggleRivalTeam, onFollowCity, onUnfollowCity, onToggleLeague, onToggleSport, onReorderLeague, onResetLeagueOrder, onCollegeFilterChange,
-	onToggleGroupByLeague, onToggleShowUpcoming, onToggleKeepFinalGames, onFinishedTabActionChange, onThemeChange, onUpcomingGamesDaysChange,
-	onToggleProTips, onToggleNotifications, onToggleSinceYouLeft, bossShortcut, onBossDecoyChange, onToggleDemo, onDemoSeasonChange, onToggleStandbyStream, onStandbyThresholdChange,
-	onSetStandbyTab, onStandbyOnboardingDone, multiviewAvailable, multiviewOn, multiviewOnboardingDone, onMultiviewOnboardingDone,
-	onToggleMultiview, onMultiviewThresholdChange,
-	onMultiviewGamesChange, onMultiviewMaxBoxesChange, onToggleBetting, onToggleTemperatureUnit, onUnlockRomer, onToggleOpenReveal,
-	onPostseasonBoostChange, onRivalryBoostChange, rivalries, onRivalriesChange,
-	onToggleDecoration,
-	onToggleSignal, onToggleModeSignal, onScoringModeChange, onLeagueModeChange, onFantasyBlendChange, onFantasyRuleChange,
+	openTabs, registry = [], formatTabLabel, onClose, onTogglePref, onSetPref,
+	onToggleFavoriteTeam, onToggleRivalTeam, onFollowCity, onUnfollowCity, onToggleLeague, onToggleSport, onReorderLeague, onResetLeagueOrder, onCollegeFilterChange,
+	bossShortcut, onToggleDemo, onDemoSeasonChange, onSetStandbyTab, onStandbyOnboardingDone, multiviewAvailable, multiviewOn, multiviewOnboardingDone, onMultiviewOnboardingDone,
+	onToggleMultiview, onToggleTemperatureUnit, onUnlockRomer, rivalries, onRivalriesChange, onToggleSignal, onToggleModeSignal, onLeagueModeChange, onFantasyRuleChange,
 	onFantasyRulesReset, fantasyRoster, onFantasyRosterChange, profiles, profilesBusy, profileActions, onLeaveReview,
 	watchedTeams: watched = nothingWatched, onPassTeams: passTeams = ignorePass,
 }: setupViewProps) => {
@@ -260,7 +229,7 @@ const setupView = ({
 		if (!prefs.standbyStreamEnabled && !standbyOnboardingDone) {
 			setShowStandbyGuide(true);
 		}
-		onToggleStandbyStream();
+		onTogglePref('standbyStreamEnabled');
 	};
 
 	const handleStandbyGuideDone = () => {
@@ -306,17 +275,11 @@ const setupView = ({
 			<SettingsSwitchingPage
 				prefs={prefs}
 				prefsLoaded={prefsLoaded}
+				onTogglePref={onTogglePref}
+				onSetPref={onSetPref}
 				demoMode={demoMode}
 				demoSeason={demoSeason}
 				bossShortcut={bossShortcut}
-				onSensitivityChange={onSensitivityChange}
-				onCooldownChange={onCooldownChange}
-				onStreamDelayChange={onStreamDelayChange}
-				onToggleContentAwareSwitching={onToggleContentAwareSwitching}
-				onToggleNotifications={onToggleNotifications}
-				onToggleSinceYouLeft={onToggleSinceYouLeft}
-				onFinishedTabActionChange={onFinishedTabActionChange}
-				onBossDecoyChange={onBossDecoyChange}
 				onToggleDemo={onToggleDemo}
 				onDemoSeasonChange={onDemoSeasonChange}
 				finishedTabExplainer={finishedTabExplainer}
@@ -326,16 +289,12 @@ const setupView = ({
 			<SettingsScoringIndexPage
 				prefs={prefs}
 				prefsLoaded={prefsLoaded}
+				onSetPref={onSetPref}
 				leagueLogos={leagueLogos}
 				fantasyRoster={fantasyRoster}
-				onScoringModeChange={onScoringModeChange}
 				onLeagueModeChange={onLeagueModeChange}
-				onFantasyBlendChange={onFantasyBlendChange}
 				onToggleSignal={onToggleSignal}
 				onToggleModeSignal={onToggleModeSignal}
-				onPostseasonBoostChange={onPostseasonBoostChange}
-				onFavoriteTeamBonusChange={onFavoriteTeamBonusChange}
-				onRivalryBoostChange={onRivalryBoostChange}
 				fantasyInUse={fantasyInUse}
 				openScoringPage={openScoringPage}
 			/>
@@ -378,32 +337,25 @@ const setupView = ({
 			<SettingsDisplayPage
 				prefs={prefs}
 				prefsLoaded={prefsLoaded}
+				onTogglePref={onTogglePref}
+				onSetPref={onSetPref}
 				leagueLogos={leagueLogos}
-				onToggleShowUpcoming={onToggleShowUpcoming}
-				onUpcomingGamesDaysChange={onUpcomingGamesDaysChange}
-				onToggleKeepFinalGames={onToggleKeepFinalGames}
-				onToggleBetting={onToggleBetting}
-				onToggleProTips={onToggleProTips}
-				onToggleGroupByLeague={onToggleGroupByLeague}
 				onReorderLeague={onReorderLeague}
 				onResetLeagueOrder={onResetLeagueOrder}
-				onThemeChange={onThemeChange}
 				onToggleTemperatureUnit={onToggleTemperatureUnit}
 				onUnlockRomer={onUnlockRomer}
-				onToggleOpenReveal={onToggleOpenReveal}
-				onToggleDecoration={onToggleDecoration}
 			/>
 		),
 		standby: () => (
 			<SettingsStandbyPage
 				prefs={prefs}
 				prefsLoaded={prefsLoaded}
+				onSetPref={onSetPref}
 				standbyStreamTabId={standbyStreamTabId}
 				standbyTabElsewhere={standbyTabElsewhere}
 				openTabs={openTabs}
 				registry={registry}
 				formatTabLabel={formatTabLabel}
-				onStandbyThresholdChange={onStandbyThresholdChange}
 				onSetStandbyTab={onSetStandbyTab}
 				handleToggleStandbyStream={handleToggleStandbyStream}
 			/>
@@ -412,10 +364,8 @@ const setupView = ({
 			<SettingsMultiviewPage
 				prefs={prefs}
 				prefsLoaded={prefsLoaded}
+				onSetPref={onSetPref}
 				multiviewOn={multiviewOn}
-				onMultiviewThresholdChange={onMultiviewThresholdChange}
-				onMultiviewGamesChange={onMultiviewGamesChange}
-				onMultiviewMaxBoxesChange={onMultiviewMaxBoxesChange}
 				handleToggleMultiview={handleToggleMultiview}
 			/>
 		),

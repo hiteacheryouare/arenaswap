@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Settings pages share two callbacks — 2027-01-01
+
+Every settings control now calls `onTogglePref` or `onSetPref` with the preference it changes, instead of having its own callback threaded from the popup through each page. Controls that do more than store a value, such as Multiview's permission request, keep their own.
+
 ## One list for every on/off setting — 2027-01-01
 
 The plain on/off preferences and their defaults now live in `switchPrefs.ts`, and the type, the defaults and the check on saved settings all read that list. Saved settings load exactly as before. `groupByLeague` keeps its exception: off for a new install, on for anyone whose saved settings predate it.

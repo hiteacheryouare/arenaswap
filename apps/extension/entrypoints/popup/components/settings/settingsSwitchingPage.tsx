@@ -1,5 +1,5 @@
 import { i18n } from '#i18n';
-import type { FinishedTabAction } from '@arenaswap/core/types';
+import type { FinishedTabAction, UserPreferences } from '@arenaswap/core/types';
 import ToggleSwitch from '@arenaswap/ui/src/components/toggleSwitch';
 import BossDecoyInput from '../bossDecoyInput';
 import CooldownSlider from '../cooldownSlider';
@@ -19,27 +19,26 @@ const seasonLabels: Record<demoSeason, () => string> = {
 	julyFourth: () => i18n.t('setup.demoSeasonJulyFourth'),
 };
 
-interface settingsSwitchingPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'demoMode' | 'demoSeason' | 'bossShortcut' | 'onSensitivityChange' | 'onCooldownChange' | 'onStreamDelayChange' | 'onToggleContentAwareSwitching' | 'onToggleNotifications' | 'onToggleSinceYouLeft' | 'onFinishedTabActionChange' | 'onBossDecoyChange' | 'onToggleDemo' | 'onDemoSeasonChange'> {
+interface settingsSwitchingPageProps extends Pick<setupViewProps, 'prefs' | 'prefsLoaded' | 'onTogglePref' | 'onSetPref' | 'demoMode' | 'demoSeason' | 'bossShortcut' | 'onToggleDemo' | 'onDemoSeasonChange'> {
 	finishedTabExplainer: string;
 }
 
 const settingsSwitchingPage = ({
-	prefs, prefsLoaded, demoMode, demoSeason, bossShortcut, onSensitivityChange,
-	onCooldownChange, onStreamDelayChange, onToggleContentAwareSwitching, onToggleNotifications, onToggleSinceYouLeft, onFinishedTabActionChange, onBossDecoyChange,
+	prefs, prefsLoaded, onTogglePref, onSetPref, demoMode, demoSeason, bossShortcut,
 	onToggleDemo, onDemoSeasonChange, finishedTabExplainer,
 }: settingsSwitchingPageProps) => (
 	<>
 		<div className='fw-bold popup-section-label'><i className='bi bi-speedometer2' />{i18n.t('setup.whenToSwitchSection')}</div>
 		<div className='settings-stack'>
-			<SensitivitySlider value={prefs.sensitivity} onChange={onSensitivityChange} />
-			<CooldownSlider value={prefs.cooldownSeconds} onChange={onCooldownChange} />
-			<StreamDelaySlider value={prefs.switchDelaySeconds} onChange={onStreamDelayChange} />
+			<SensitivitySlider value={prefs.sensitivity} onChange={value => onSetPref('sensitivity', value as UserPreferences['sensitivity'])} />
+			<CooldownSlider value={prefs.cooldownSeconds} onChange={value => onSetPref('cooldownSeconds', value)} />
+			<StreamDelaySlider value={prefs.switchDelaySeconds} onChange={value => onSetPref('switchDelaySeconds', value)} />
 			<div className='d-flex justify-content-between align-items-center'>
 				<div className='d-flex align-items-center gap-1'>
 					<label className='fg-secondary setting-toggle-label' htmlFor='contentAwareSwitchingToggle'><i className='bi bi-pause-circle me-1 fg-primary' />{i18n.t('contentAwareSwitching.label')}</label>
 					<SettingTooltipIcon text={i18n.t('contentAwareSwitching.explainer')} label={i18n.t('contentAwareSwitching.label')} />
 				</div>
-				<ToggleSwitch id='contentAwareSwitchingToggle' checked={prefs.contentAwareSwitching} onChange={onToggleContentAwareSwitching} disabled={!prefsLoaded} />
+				<ToggleSwitch id='contentAwareSwitchingToggle' checked={prefs.contentAwareSwitching} onChange={() => onTogglePref('contentAwareSwitching')} disabled={!prefsLoaded} />
 			</div>
 		</div>
 
@@ -47,14 +46,14 @@ const settingsSwitchingPage = ({
 		<div className='settings-stack'>
 			<div className='d-flex justify-content-between align-items-center'>
 				<label className='fg-secondary setting-toggle-label' htmlFor='notificationsToggle'>{i18n.t('setup.switchNotifications')}</label>
-				<ToggleSwitch id='notificationsToggle' checked={prefs.notificationsEnabled} onChange={onToggleNotifications} disabled={!prefsLoaded} />
+				<ToggleSwitch id='notificationsToggle' checked={prefs.notificationsEnabled} onChange={() => onTogglePref('notificationsEnabled')} disabled={!prefsLoaded} />
 			</div>
 			<div className='d-flex justify-content-between align-items-center'>
 				<div className='d-flex align-items-center gap-1'>
 					<label className='fg-secondary setting-toggle-label' htmlFor='sinceYouLeftToggle'>{i18n.t('sinceYouLeft.label')}</label>
 					<SettingTooltipIcon text={i18n.t('sinceYouLeft.explainer')} label={i18n.t('sinceYouLeft.label')} />
 				</div>
-				<ToggleSwitch id='sinceYouLeftToggle' checked={prefs.sinceYouLeft} onChange={onToggleSinceYouLeft} disabled={!prefsLoaded} />
+				<ToggleSwitch id='sinceYouLeftToggle' checked={prefs.sinceYouLeft} onChange={() => onTogglePref('sinceYouLeft')} disabled={!prefsLoaded} />
 			</div>
 		</div>
 
@@ -69,7 +68,7 @@ const settingsSwitchingPage = ({
 				id='finishedTabSelect'
 				labelId='finishedTabSelectLabel'
 				value={prefs.finishedTabAction}
-				onChange={onFinishedTabActionChange}
+				onChange={action => onSetPref('finishedTabAction', action)}
 				disabled={!prefsLoaded}
 				options={[
 					{ value: 'keep', label: i18n.t('setup.finishedTabKeep') },
@@ -80,7 +79,7 @@ const settingsSwitchingPage = ({
 		</div>
 
 		<div className='mt-5'>
-			<BossDecoyInput value={prefs.bossDecoyUrl} shortcut={bossShortcut} disabled={!prefsLoaded} onChange={onBossDecoyChange} />
+			<BossDecoyInput value={prefs.bossDecoyUrl} shortcut={bossShortcut} disabled={!prefsLoaded} onChange={url => onSetPref('bossDecoyUrl', url)} />
 		</div>
 
 		<div className='fw-bold popup-section-label mt-5'><i className='bi bi-joystick' />{i18n.t('setup.demoSection')}</div>

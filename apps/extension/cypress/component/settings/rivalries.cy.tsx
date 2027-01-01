@@ -50,7 +50,7 @@ const Harness = ({ initialPrefs, initialRivalries }: harnessProps) => {
 				rivalTeamIds={new Set(prefs.rivalTeamIds)}
 				onToggleFavoriteTeam={(leagueId, teamId) => update(current => withFavoriteTeamToggled(current, leagueId, teamId))}
 				onToggleRivalTeam={(leagueId, teamId) => update(current => withRivalTeamToggled(current, leagueId, teamId))}
-				onRivalryBoostChange={points => update(current => ({ ...current, rivalryBoostPoints: points }))}
+				onSetPref={(key, value) => update(current => ({ ...current, [key]: value }))}
 				rivalries={rivalries}
 				onRivalriesChange={change => setRivalries(current => normalizeRivalries(change(current)))}
 			/>
