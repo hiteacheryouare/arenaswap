@@ -34,6 +34,9 @@ import { recordWatchedGames } from '../utils/watchedTeamsStorage';
 import { claimLateTab, missingTabsKey, planRestore, readTabMemory, rememberTabs, restoredTabsNoticeKey, sessionAliveKey, stillMissing, tabMemoryKey, withHeldTabs, withoutHeldTab } from '../utils/tabMemory';
 import type { OpenTab, TabMemory } from '../utils/tabMemory';
 import { capitalizeReason, speakReason } from '../utils/powerScoreReason';
+import { appendRecordedLine, clearRecordedLines } from '../utils/recordingStore';
+import { createSessionRecorder, sessionRecordingKey } from '../utils/sessionRecorder';
+import { gzipLine } from '../utils/gzipLine';
 import { createSinceYouLeft, sinceYouLeftKey } from '../utils/sinceYouLeft';
 import { describeCatchUp } from '../utils/catchUpLines';
 import { displayLocale } from '../utils/displayLocale';
@@ -350,6 +353,11 @@ export default defineBackground(() => {
 	const sinceYouLeft = createSinceYouLeft({
 		fetchSummary: game => fetchSummary(leagueConfigMap[game.league].espnPath, game.id, game.status),
 		save: stored => browser.storage.session.set({ [sinceYouLeftKey]: stored }),
+	});
+	const sessionRecorder = createSessionRecorder({
+		append: async line => appendRecordedLine(await gzipLine(line)),
+		clear: clearRecordedLines,
+		save: recording => browser.storage.local.set({ [sessionRecordingKey]: recording }),
 	});
 	const summaryFetchedAt = new Map<string, number>();
 	const situationPlayIds = new Map<string, string>();
@@ -1560,6 +1568,8 @@ export default defineBackground(() => {
 		const liveGames = games.filter(g => g.status === 'in');
 		const freshGames = !observed ? [] : changedLeagueId ? liveGames.filter(g => g.league === changedLeagueId) : liveGames;
 
+		if (observed) sessionRecorder.recordPoll({ polledLeague: changedLeagueId, enabledLeagues: prefs.enabledLeagues, games, finals: finishedGames });
+
 		const now = Date.now();
 		if (now - rememberedAt > rememberHeartbeatMs) rememberSoon();
 		for (const game of freshGames) {
@@ -1881,6 +1891,7 @@ export default defineBackground(() => {
 		const replies = Promise.all(wanted.map(game => fetchCompetitionSituation(game)
 			.then(situation => {
 				liveExtras.ingestSituation(game.id, situation, askedAt);
+				sessionRecorder.recordSituation(game, situation);
 				if (game.lastPlayId !== undefined) situationPlayIds.set(game.id, game.lastPlayId);
 			})
 			.catch((err: unknown) => logWarn(`Failed to fetch the situation for ${game.id}.`, err))));
@@ -1896,7 +1907,10 @@ export default defineBackground(() => {
 			if (now - (standingsFetchedAt.get(league) ?? 0) < standingsRefreshMs) continue;
 			standingsFetchedAt.set(league, now);
 			fetchLeagueStandings(league)
-				.then(standings => liveExtras.ingestStandings(league, leagueConfigMap[league].sportType, standings))
+				.then(standings => {
+					liveExtras.ingestStandings(league, leagueConfigMap[league].sportType, standings);
+					sessionRecorder.recordStandings(league, standings);
+				})
 				.catch((err: unknown) => logWarn(`Failed to fetch ${league} standings.`, err));
 		}
 	};
@@ -1944,6 +1958,7 @@ export default defineBackground(() => {
 				const line = await fetchWinProbability(game, { onSummary: summary => {
 					liveExtras.ingestSummary(game, summary, Date.now());
 					sinceYouLeft.ingestSummary(game, summary);
+					sessionRecorder.recordSummary(game, summary);
 				} });
 				if (line.length > 0) {
 					if (game.lastPlayId !== undefined) summaryPlayIds.set(game.id, game.lastPlayId);
@@ -1982,7 +1997,7 @@ export default defineBackground(() => {
 	const stateReady = followSyncedProfile().catch(() => {}).then(() => Promise.all([
 		loadStoredUserPreferences(),
 		browser.storage.session.get({ tabRegistry: [], standbyStreamTabId: null, lastSwitchTime: 0, [bossHushedKey]: false, [multiviewStateKey]: null, [sessionAliveKey]: false, [missingTabsKey]: [], [sinceYouLeftKey]: null, ...historyStorageDefaults }),
-		browser.storage.local.get({ demoMode: false, [gameEndTimesKey]: {}, [tabMemoryKey]: null }),
+		browser.storage.local.get({ demoMode: false, [gameEndTimesKey]: {}, [tabMemoryKey]: null, [sessionRecordingKey]: null }),
 		loadFantasyRoster().catch(() => []),
 		loadRivalries().catch(() => createEmptyRivalries()),
 	])).then(([storedPrefs, sessionResult, demoResult, roster, rivalries]) => {
@@ -2020,6 +2035,7 @@ export default defineBackground(() => {
 		winProbTracker.hydrate(sessionResult.scoreboardWinProbHistory);
 		demoMode = demoResult.demoMode as boolean;
 		endRecords = readGameEndRecords(demoResult[gameEndTimesKey]);
+		sessionRecorder.restore(demoResult[sessionRecordingKey]);
 		if (demoMode) simulator = new MockGameSimulator();
 	}).catch(err => {
 		logError('Failed to load persisted state; falling back to defaults.', err);
@@ -2311,8 +2327,13 @@ export default defineBackground(() => {
 					workerStartedAt,
 					leagueLastGoodAt,
 					leagueFailures: Object.fromEntries(leagueFailureCounts),
+					recording: sessionRecorder.current(),
 				};
 			});
+		}
+
+		if (msg.type === 'SET_SESSION_RECORDING') {
+			return stateReady.then(() => (msg.enabled ? sessionRecorder.start() : sessionRecorder.stop()));
 		}
 
 		if (msg.type === 'REFRESH_SCOREBOARDS') {

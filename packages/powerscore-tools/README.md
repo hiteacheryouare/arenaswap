@@ -95,6 +95,16 @@ npm run powerscore:breaks -- [options]
 
 `packages/powerscore-tools/recordings/<YYYY-MM-DD>/<HH>-<process start>.jsonl.gz`, one file per hour and a new file for every run. The folder is gitignored, and a full day is large: the October 3, 2026 slate came to 180 MB.
 
+### Recordings from the extension
+
+The extension can record what it saw during a real session. Tap the heart in the popup's footer ten times to open the debug panel, turn on "Record this session", and use "Export session" when you're done. Pass the saved file to `--recording`:
+
+```
+npm run powerscore:replay -- --recording ~/Downloads/arenaswap-session-<time>.jsonl.gz
+```
+
+An exported session holds the games as the extension parsed them, so replaying one tests the scorer but not the scoreboard parser. Its last line has the extension's state and settings, which the replay skips. Recording stops by itself after 24 hours, and turning it on again replaces the last one.
+
 Every file opens with each live game in full, so any single hour replays on its own.
 
 ## Other files

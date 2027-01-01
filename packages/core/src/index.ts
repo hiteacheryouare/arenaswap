@@ -36,3 +36,4 @@ export * from './switchPrefs';
 export * from './rivalries';
 export * from './typeGuards';
 export { BackgroundStateSchema } from './backgroundSchema';
+export type { RecordedGamesLine, RecordedStateLine } from './sessionRecording';
