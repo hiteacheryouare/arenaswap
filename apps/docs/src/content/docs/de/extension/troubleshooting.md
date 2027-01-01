@@ -1,5 +1,5 @@
 ---
-sourceHash: '73e8df6fe6da'
+sourceHash: '3258be3736d5'
 title: ArenaSwap-Fehlerbehebung
 description: Schnelle Hilfe bei leerer Spieleliste, Wechseln, die nie passieren, Tabs, die im Dropdown fehlen, und ausbleibenden Benachrichtigungen.
 section: extension
@@ -53,6 +53,14 @@ Das hat deine Einstellung **Wenn ein Spiel endet** getan. Du findest sie in den 
 ## Ich habe eine Benachrichtigung „Als Nächstes“ bekommen, aber keinen Wechsel
 
 **Wechsel bei Spielpause** wartet auf eine Spielunterbrechung, etwa einen Pfiff oder das Ende eines At-Bats. Die Benachrichtigung sagt, worauf es wartet. ArenaSwap wechselt, wenn das Spiel stoppt, oder nach kurzer Wartezeit. Um sofort zu wechseln, schalte in den Einstellungen **Wechsel bei Spielpause** aus. Mehr dazu unter [Nicht mitten im Spielzug abgeschnitten werden](/arenaswap/docs/extension/switching-and-sensitivity/#dont-get-cut-off-mid-play).
+
+## Der Spielstand eines Spiels ist verborgen
+
+Entweder hast du bei diesem Spiel **DVR starten** genutzt, oder in den Einstellungen ist unter **DVR** die Option **Endstände verbergen** an. Um den Spielstand eines beendeten Spiels zu sehen, öffne es und klick auf **Zeig mir einfach den Spielstand**. Läuft das Spiel noch, klick auf **DVR abbrechen**.
+
+## Der Spielstand passt nicht zu meiner Aufnahme
+
+Öffne das Spiel, klick auf **Uhr stellen** und gib ein, was auf deinem Bildschirm steht. Mehr dazu unter [Den Spielstand selbst synchron halten](/arenaswap/docs/extension/dvr/#keep-the-score-matched-yourself).
 
 ## Multiview hat sich nicht geöffnet
 

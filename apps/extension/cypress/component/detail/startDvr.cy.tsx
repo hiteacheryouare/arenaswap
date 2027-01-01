@@ -26,8 +26,12 @@ describe('Start DVR in every language', () => {
 	});
 
 	inEveryLocale('explains itself without running off the screen', locale => {
-		mountInPopup(<DvrGuide onStart={() => {}} />, locale);
+		mountInPopup(<DvrGuide needsAccess={false} onStart={() => {}} onAllow={() => {}} />, locale);
 		expectNothingCutOff('.standby-guide-content, .game-card, #dvrGuideStart');
+
+		mountInPopup(<DvrGuide needsAccess onStart={() => {}} onAllow={() => {}} />, locale);
+		cy.get('#dvrGuideNext').click();
+		expectNothingCutOff('.standby-guide-content, #dvrGuideNotNow, #dvrGuideAllow');
 	});
 });
 
@@ -52,6 +56,10 @@ describe('playing a game on DVR in every language', () => {
 		expectNothingCutOff('.gd-setup, .gd-setup-button');
 		expectReadableRows();
 		cy.get('.gd-setup-button').each($button => { expect($button.outerHeight()).to.be.lessThan(36); });
+
+		mountInPopup(<DvrControls game={makeGame('g1', { dvr: 'playing', dvrFollowing: true, period: 2, clockSeconds: 300 })} />, locale);
+		expectNothingCutOff('.gd-setup, .gd-setup-button, .gd-setup-explainer');
+		cy.get('.gd-setup-button').should('have.length', 1);
 	});
 });
 

@@ -513,7 +513,10 @@
 		"groupDvrDesc": "Jogos encerrados, placares ocultos e jogos pra ver depois.",
 		"hideFinalScores": "Ocultar placares finais",
 		"hideFinalScoresExplainer": "Veja se um jogo foi bom sem descobrir quem ganhou.",
-		"keywordsHideFinal": "spoilers, ocultar, esconder, resultados, placares, final, encerrado, ranking, melhores, depois"
+		"keywordsHideFinal": "spoilers, ocultar, esconder, resultados, placares, final, encerrado, ranking, melhores, depois",
+		"followVideo": "Acompanhar o vídeo",
+		"followVideoExplainer": "Pause, volte ou pule os anúncios, e o placar continua igual ao da sua tela.",
+		"keywordsFollowVideo": "dvr, gravacao, gravar, reprise, replay, sincronizar, pausar, voltar, retroceder, pular, anuncios, comerciais, video, permissao"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2195,7 +2198,8 @@
 		"pause": "Pausar",
 		"resume": "Retomar",
 		"lostPlace": "Se perdeu?",
-		"setClock": "Ajustar relógio"
+		"setClock": "Ajustar relógio",
+		"followingExplainer": "Estamos acompanhando seu vídeo, então pause, volte e pule o quanto quiser."
 	},
 	"dvrGuide": {
 		"subtitle": "Assista a um jogo depois como se fosse agora.",
@@ -2206,6 +2210,8 @@
 		"mixTitle": "Misture com jogos ao vivo",
 		"mixBody": "ArenaSwap troca entre seus jogos no DVR e os jogos ao vivo, conforme o que estiver melhor.",
 		"recordingTitle": "Você vai precisar da gravação",
-		"recordingBody": "ArenaSwap guarda o placar, mas não o jogo em si, então grave no seu serviço de TV ou encontre a reprise completa na internet."
+		"recordingBody": "ArenaSwap guarda o placar, mas não o jogo em si, então grave no seu serviço de TV ou encontre a reprise completa na internet.",
+		"whyBody": "Isso deixa o DVR ver em que ponto está seu vídeo, então tudo continua certinho quando você pausa, volta ou pula anúncios.",
+		"noBody": "O DVR ainda funciona. Você só ajusta o relógio por conta própria quando pausar ou pular."
 	}
 }

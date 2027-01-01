@@ -1,4 +1,5 @@
-import { expectHealthyBackground, openPopup, play, startExtension, world } from '../../support/liveExtension';
+import { expectHealthyBackground, extensionUrl, openPage, openPopup, play, startExtension, world } from '../../support/liveExtension';
+import type { liveWorld } from '../../support/liveExtension';
 import { gameIds, slate, storedPrefs } from '../../support/liveGames';
 import nhlFinished from '../../../../../packages/sideline/tests/fixtures/rebuild/nhl.json';
 import en from '../../../locales/en.json';
@@ -31,7 +32,9 @@ describe('starting DVR on a live game', () => {
 		openNhlGame();
 		cy.contains('button', en.dvr.start).click();
 		cy.contains('[data-step-title]', en.setup.groupDvr);
-		cy.get('#dvrGuideStart').click();
+		cy.get('#dvrGuideNext').click();
+		cy.contains('[data-step-title]', en.multiviewGuide.permissionTitle);
+		cy.get('#dvrGuideAllow').click();
 
 		cy.contains('button', en.dvr.cancel).should('be.visible');
 		cy.get('.game-detail-score-value, .gd-bar-score').should('not.exist');
@@ -90,6 +93,73 @@ describe('playing a finished game on DVR', () => {
 		play(3 * 60 * 60 * 1000);
 		cy.contains('button', en.dvr.setClock).should('not.exist');
 		expectScores(scores => expect(scores).to.deep.equal([4, 3]));
+	});
+
+	const replaySeconds = 9_000;
+	const startAtTheThird = (options: { multiview: boolean }) => {
+		cy.intercept({ hostname: 'stream-two.test' }, { headers: { 'content-type': 'text/html' }, body: '<body></body>' });
+		cy.intercept({ hostname: 'news.test' }, { headers: { 'content-type': 'text/html' }, body: '<body></body>' });
+		startExtension({
+			tabs,
+			local: { onboardingCompleted: true, multiviewOnboardingDone: true },
+			sync: storedPrefs({ enabledLeagues: ['nhl', 'wnba'], openRevealEnabled: false, keepFinalGames: true, hideFinalScores: true, multiviewEnabled: options.multiview, multiviewThreshold: 5, cooldownSeconds: 0 }),
+			session: { tabRegistry: [{ tabId: nhlTab, gameId: nhlFinished.event.id }, ...(options.multiview ? [{ tabId: news, gameId: gameIds.wnba }] : [])] },
+			events: { ...(options.multiview ? slate({ wnba: { home: 79, away: 79 } }) : {}), nhl: [finishedGame()] },
+			permissionsGranted: true,
+		});
+		cy.intercept({ hostname: 'site.api.espn.com', pathname: /\/summary$/ }, { statusCode: 200, body: nhlFinished.summary });
+		world().then(live => { live.videos.set(nhlTab, { time: 6_000, duration: replaySeconds, paused: false }); });
+		openPopup();
+		openFinishedGame();
+		pickFrom(en.dvr.periodOnScreen, 'P3');
+		cy.contains('button', en.dvr.play).click();
+	};
+	const onDvr = (live: liveWorld) => live.state!.games.find(({ id }) => id === nhlFinished.event.id)!;
+
+	it('follows the video through a pause and a skip, with no buttons to press', () => {
+		startAtTheThird({ multiview: false });
+		cy.contains(en.dvr.followingExplainer).should('be.visible');
+		cy.get(`button[aria-label="${en.dvr.pause}"]`).should('not.exist');
+
+		world().then(live => { live.videos.get(nhlTab)!.paused = true; });
+		play(5_000);
+		world().should(live => expect(onDvr(live).dvrPaused).to.equal(true)).then(live => {
+			const clock = onDvr(live).clockSeconds;
+			play(10 * 60 * 1000);
+			world().should(later => expect(onDvr(later).clockSeconds).to.equal(clock));
+		});
+
+		world().then(live => { live.videos.set(nhlTab, { time: 8_000, duration: replaySeconds, paused: false }); });
+		play(5_000);
+		world().should(live => {
+			expect(onDvr(live).dvrPaused).to.equal(undefined);
+			expect(onDvr(live).clockSeconds).to.be.lessThan(900);
+		});
+	});
+
+	it('takes its place into a Multiview box, follows the box, and hands the place back to its tab', () => {
+		startAtTheThird({ multiview: true });
+		const multiviewTab = (live: liveWorld) => live.created.find(tab => tab.url === extensionUrl('/multiview.html'))?.id;
+		play(30_000);
+		world().should(live => expect(live.activeTabId()).to.equal(multiviewTab(live)));
+		world().then(live => openPage('/multiview.html', multiviewTab(live)));
+		cy.get(`iframe[name="${nhlFinished.event.id}"]`).should('exist');
+
+		const report = (time: number, paused = false) => world().then(live => (
+			live.frameReport(multiviewTab(live)!, 21, { name: nhlFinished.event.id, href: 'https://stream-two.test/nhl', playing: !paused, paused, time, duration: replaySeconds })
+		));
+		report(3).should(reply => expect((reply as { seekTo: number }).seekTo).to.be.within(5_960, 6_100)).then(reply => {
+			const { seekTo } = reply as { seekTo: number };
+			report(seekTo);
+			report(seekTo + 1);
+			cy.get(`[data-game-id="${nhlFinished.event.id}"]`).should('have.attr', 'data-on-air', 'true');
+			report(8_000);
+			world().should(live => expect(onDvr(live).clockSeconds).to.be.lessThan(900));
+		});
+
+		world().then(live => { live.userCloses(multiviewTab(live)!); });
+		play(30_000);
+		world().should(live => expect(live.videos.get(nhlTab)!.time).to.be.within(8_000, 8_100));
 	});
 });
 

@@ -40,6 +40,10 @@ declare const browser: {
 			addListener: (listener: (...args: unknown[]) => unknown) => void;
 		};
 	};
+	permissions: {
+		contains: (permissions: unknown) => Promise<boolean>;
+		request: (permissions: unknown) => Promise<boolean>;
+	};
 	notifications: {
 		create: (options: unknown) => Promise<string>;
 	};

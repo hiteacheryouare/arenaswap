@@ -154,6 +154,8 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 			case 'MULTIVIEW_UPDATED':
 			case 'MULTIVIEW_READY':
 			case 'MULTIVIEW_FRAME_STATUS':
+			case 'DVR_BOX_VIDEO':
+			case 'DVR_BOX_STUCK':
 			case 'MULTIVIEW_MUTE':
 			case 'MULTIVIEW_TILE':
 				return undefined;
@@ -204,6 +206,7 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 			},
 		},
 		commands: { getAll: () => Promise.resolve([]) },
+		permissions: { contains: () => Promise.resolve(false), request: () => Promise.resolve(false) },
 		i18n: {
 			getUILanguage: () => 'en-US',
 			getMessage: (key: string, substitutions?: string | string[]) =>

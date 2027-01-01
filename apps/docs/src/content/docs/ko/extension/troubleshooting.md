@@ -1,5 +1,5 @@
 ---
-sourceHash: '73e8df6fe6da'
+sourceHash: '3258be3736d5'
 title: ArenaSwap 문제 해결
 description: 빈 경기 목록, 전환이 안 될 때, 드롭다운에서 탭이 사라졌을 때, 알림이 안 올 때의 빠른 해결법이에요.
 section: extension
@@ -53,6 +53,14 @@ faq:
 ## "다음 경기" 알림은 왔는데 전환이 안 됐어요
 
 **플레이 중단 시 전환**이 휘슬이나 타석 종료 같은 플레이 중단을 기다리고 있는 거예요. 알림에 뭘 기다리는지 나와요. 플레이가 멈추거나 잠깐 기다린 뒤에 ArenaSwap이 전환해요. 바로 전환하려면 설정에서 **플레이 중단 시 전환**을 끄세요. 더 자세한 건 [플레이 도중에 끊기지 않기](/arenaswap/docs/extension/switching-and-sensitivity/#dont-get-cut-off-mid-play)에 있어요.
+
+## 경기 점수가 숨겨져 있어요
+
+그 경기에 **DVR 시작**을 썼거나, 설정의 **DVR**에서 **최종 점수 숨기기**가 켜져 있어요. 종료된 경기의 점수를 보려면 경기를 열고 **그냥 점수 볼래요**를 클릭하세요. 경기가 아직 진행 중이라면 **DVR 취소**를 클릭하세요.
+
+## 점수가 녹화 영상과 안 맞아요
+
+경기를 열고 **시계 맞추기**를 클릭한 뒤 화면에 보이는 내용을 입력하세요. 자세한 건 [직접 점수 맞추기](/arenaswap/docs/extension/dvr/#keep-the-score-matched-yourself)에 있어요.
 
 ## Multiview가 안 열렸어요
 

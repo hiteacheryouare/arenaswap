@@ -1,5 +1,5 @@
 ---
-sourceHash: '73e8df6fe6da'
+sourceHash: '3258be3736d5'
 title: Resolução de problemas do ArenaSwap
 description: Soluções rápidas para uma lista de jogos vazia, mudanças que nunca acontecem, separadores em falta no menu e notificações que não chegam.
 section: extension
@@ -53,6 +53,14 @@ Foi a tua definição **Quando um jogo termina**. Encontras em Definições, em 
 ## Recebi uma notificação "A seguir", mas não houve mudança
 
 A **Mudança nas pausas** está à espera de uma pausa no jogo, como um apito ou o fim de uma vez de bater. A notificação diz o que está à espera. O ArenaSwap muda quando o jogo pára, ou após uma espera curta. Para mudar logo, desativa a **Mudança nas pausas** nas Definições. [Não ser cortado a meio da jogada](/arenaswap/docs/extension/switching-and-sensitivity/#dont-get-cut-off-mid-play) tem mais.
+
+## O resultado de um jogo está oculto
+
+Ou usaste **Ativar DVR** nesse jogo, ou **Ocultar resultados finais** está ativo nas Definições, em **DVR**. Para veres o resultado de um jogo terminado, abre-o e clica em **Mostra-me só o resultado**. Se o jogo ainda decorre, clica em **Cancelar DVR**.
+
+## O resultado não bate certo com a minha gravação
+
+Abre o jogo, clica em **Acertar relógio** e indica o que está no teu ecrã. [Manter tu o resultado certo](/arenaswap/docs/extension/dvr/#keep-the-score-matched-yourself) tem mais.
 
 ## O Multiview não abriu
 

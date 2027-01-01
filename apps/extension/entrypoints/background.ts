@@ -39,6 +39,8 @@ import { createSessionRecorder, sessionRecordingKey } from '../utils/sessionReco
 import { gzipLine } from '../utils/gzipLine';
 import { createFinalScores, finalScoresKey } from '../utils/finalScores';
 import { createDvr, dvrKey, isDemoGame } from '../utils/dvr';
+import { createDvrFollower } from '../utils/dvrFollower';
+import { followPermissions } from '../utils/followPermissions';
 import { createDvrPlayer, positionOf } from '../utils/dvrPlayer';
 import type { playingGame } from '../utils/dvrPlayer';
 import { toPowerScoreSnapshot } from '../utils/powerScoreSnapshot';
@@ -92,6 +94,7 @@ import type {
 	MissingTab,
 	PowerScoreSnapshot,
 	LeagueLogoMap,
+	MultiviewLineup,
 	TeamMonoLogoMap,
 	PowerScoreHistoryMap,
 	ScoreSnapshot,
@@ -386,9 +389,16 @@ export default defineBackground(() => {
 	});
 	const withoutDvr = (list: readonly Game[]): Game[] => list.filter(game => !dvr.isOn(game.id));
 	const dvrPlayer = createDvrPlayer({ readTape, saveTape, scoreTape: tape => scoreRecording(tape) });
+	const dvrFollower = createDvrFollower({
+		dvr,
+		isAllowed: async () => prefs.followVideo && await browser.permissions.contains(followPermissions).catch(() => false),
+		tabOf: gameId => tabRegistry.find(reg => reg.gameId === gameId)?.tabId,
+		isBoxed: gameId => multiview.boxes().some(box => box.gameId === gameId),
+		relaysBoxes: import.meta.env.FIREFOX,
+	});
 	const playingOnDvr = (now = Date.now()): playingGame[] => dvr.playing(demoMode).flatMap(({ game, place }) => dvrPlayer.shownAt(game.id, place, now) ?? []);
 	const dvrScores = (activeTabId: number | undefined): LiveScore[] => playingOnDvr().flatMap(({ game, score }) => (
-		score && (!game.dvrPaused || tabRegistry.some(reg => reg.tabId === activeTabId && reg.gameId === game.id)) ? [score] : []
+		score && (!game.dvrPaused || gameIdsOn(activeTabId).includes(game.id)) ? [score] : []
 	));
 	const askedAgainAt = new Map<string, number>();
 	const summaryFetchedAt = new Map<string, number>();
@@ -845,12 +855,11 @@ export default defineBackground(() => {
 		return true;
 	};
 
-	const gamesShownOn = (tabId: number | undefined): Game[] => {
-		if (tabId === undefined) return [];
-		const gameIds = multiview.lineupFor(tabId)?.boxes.map(box => box.gameId)
-			?? tabRegistry.filter(reg => reg.tabId === tabId).map(reg => reg.gameId);
-		return withoutDvr(gameIds.flatMap(id => shownTarget(id).game ?? []));
-	};
+	const gameIdsOn = (tabId: number | undefined): string[] => (
+		multiview.lineupFor(tabId)?.boxes.map(box => box.gameId) ?? tabRegistry.filter(reg => reg.tabId === tabId).map(reg => reg.gameId)
+	);
+
+	const gamesShownOn = (tabId: number | undefined): Game[] => withoutDvr(gameIdsOn(tabId).flatMap(id => shownTarget(id).game ?? []));
 
 	const catchUpOnArrival = async (leaving: Game[], gameId: string | undefined) => {
 		if (!prefs.sinceYouLeft) return null;
@@ -1038,7 +1047,8 @@ export default defineBackground(() => {
 			await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [tabId] });
 			await browser.scripting.unregisterContentScripts({ ids: [multiviewFrameScriptId] }).catch(() => {});
 		},
-		broadcast: lineup => {
+		broadcast: bare => {
+			const lineup = withDvrTargets(bare);
 			const tabId = multiview.tabId();
 			if (tabId === null) return;
 			if (import.meta.env.FIREFOX) {
@@ -1081,8 +1091,19 @@ export default defineBackground(() => {
 				await tiling?.release();
 				return executeSwitch(tabId, gameId, currentScores.find(score => score.gameId === gameId)?.reason);
 			}
-			: (tabId, gameId) => executeSwitch(tabId, gameId, currentScores.find(score => score.gameId === gameId)?.reason),
+			: async (tabId, gameId) => {
+				await dvrFollower.giveBack(gameId);
+				return executeSwitch(tabId, gameId, currentScores.find(score => score.gameId === gameId)?.reason);
+			},
 		save: stored => browser.storage.session.set({ [multiviewStateKey]: stored }),
+	});
+
+	const withDvrTargets = (lineup: MultiviewLineup): MultiviewLineup => (import.meta.env.FIREFOX ? lineup : {
+		...lineup,
+		boxes: lineup.boxes.map(box => {
+			const dvrTarget = dvrFollower.targetOf(box.gameId);
+			return dvrTarget ? { ...box, dvrTarget } : box;
+		}),
 	});
 
 	const multiviewReady = async (): Promise<boolean> => {
@@ -1217,6 +1238,8 @@ export default defineBackground(() => {
 		await settleTabChange();
 	};
 
+	const canBox = (gameId: string): boolean => !dvr.isOn(gameId) || dvrFollower.canBox(gameId);
+
 	const runMultiview = async (pass: switchPass, activeTabId: number, openTabIds: Set<number>): Promise<multiviewOutcome> => {
 		if (!await multiviewReady()) {
 			if (multiview.tabId() !== null) await multiview.stop();
@@ -1227,10 +1250,10 @@ export default defineBackground(() => {
 		const multiviewBefore = multiview.tabId();
 		const outcome = await multiview.update({
 			candidates: tabRegistry
-				.filter(reg => openTabIds.has(reg.tabId) && !dvr.isOn(reg.gameId))
+				.filter(reg => openTabIds.has(reg.tabId) && canBox(reg.gameId))
 				.map(reg => ({ ...reg, url: tabsById.get(reg.tabId)?.url })),
-			scores: switchableScores(pass.scores),
-			games: withoutDvr(pass.liveGames),
+			scores: pass.scores.filter(({ gameId }) => stuckSince[gameId] === undefined && canBox(gameId)),
+			games: pass.liveGames.filter(({ id }) => canBox(id)),
 			prefs,
 			activeTabId,
 			besideTab: watched && watched.id !== multiview.tabId() ? { windowId: watched.windowId, index: watched.index } : undefined,
@@ -1634,14 +1657,22 @@ export default defineBackground(() => {
 			.find(game => game.id === gameId && game.status === 'post')
 	);
 
-	const settleDvrChange = async () => {
-		const isRunning = dvr.playing(demoMode).some(({ place }) => !place.paused);
+	const keepDvrTime = () => {
+		const now = Date.now();
+		const isRunning = dvr.playing(demoMode).some(({ game, place }) => !place.paused || dvrFollower.mayResume(game.id, now));
 		if (isRunning && dvrTimer === null) dvrTimer = setInterval(() => void advanceDvr().catch(err => logWarn('The DVR games hit a snag.', err)), dvrBeatMs);
 		if (!isRunning && dvrTimer !== null) {
 			clearInterval(dvrTimer);
 			dvrTimer = null;
 		}
 		refreshKeepAwake();
+	};
+
+	const followVideos = () => dvrFollower.followAll(dvr.playing(demoMode).map(({ game }) => game.id));
+
+	const settleDvrChange = async () => {
+		await followVideos();
+		keepDvrTime();
 		announceHidingChange();
 		await syncManagedTabMuteState(prefs.enabled);
 	};
@@ -1687,14 +1718,16 @@ export default defineBackground(() => {
 		if (!place) return;
 		const now = Date.now();
 		const position = positionOf(place, now);
+		const { video, ...unanchored } = place;
 		const tapeAt = 'moment' in move ? dvrPlayer.timeAt(gameId, move.moment) ?? position
 			: 'seekSeconds' in move ? dvrPlayer.clampTo(gameId, position + move.seekSeconds * 1000)
 				: position;
-		await dvr.place(gameId, { tapeAt, realAt: now, paused: 'paused' in move ? move.paused : place.paused });
+		await dvr.place(gameId, { ...unanchored, ...('moment' in move ? {} : { video }), tapeAt, realAt: now, paused: 'paused' in move ? move.paused : place.paused });
 		await settleDvrChange();
 	};
 
 	const showScore = async (gameId: string) => {
+		dvrFollower.forget(gameId);
 		dvrPlayer.forget(gameId);
 		await dvr.markWatched(gameId, Date.now());
 		await finalScores.markSeen(gameId, Date.now());
@@ -1710,11 +1743,18 @@ export default defineBackground(() => {
 
 	let shownDvrFrames = '';
 	const advanceDvr = async () => {
+		await followVideos();
+		keepDvrTime();
 		const now = Date.now();
 		await finishDvrGames(now);
 		const shown = JSON.stringify(playingOnDvr(now).map(({ game, score }) => [game, score?.total]));
 		if (shown === shownDvrFrames) return;
 		shownDvrFrames = shown;
+		await reconsider();
+	};
+
+	const reconsider = async () => {
+		const now = Date.now();
 		const tabs = getManagedTabIds().length > 0 ? await readTabs() : undefined;
 		const openGames = withoutDvr(games.filter(game => game.status === 'in'));
 		const switched = await evaluateSwitch({ ...withPlayingOnDvr(openGames, switchableScores(currentScores), tabs), freshGames: [], now, allowTabSwitch: true, tabs });
@@ -2382,6 +2422,19 @@ export default defineBackground(() => {
 
 	browser.runtime.onMessage.addListener((msg: ExtensionMessage, sender: { tab?: { id?: number } }) => {
 		if (msg.type === 'MULTIVIEW_FRAME_STATUS') return;
+		if (msg.type === 'DVR_BOX_VIDEO') {
+			const { gameId, time, duration, paused } = msg;
+			return stateReady.then(async () => {
+				if (!multiview.lineupFor(sender.tab?.id)?.boxes.some(box => box.gameId === gameId)) return;
+				if (await dvrFollower.noteBoxVideo(gameId, { src: '', time, duration, paused })) await advanceDvr();
+			});
+		}
+		if (msg.type === 'DVR_BOX_STUCK') {
+			return stateReady.then(async () => {
+				dvrFollower.noteStuck(msg.gameId);
+				await reconsider();
+			});
+		}
 		if (import.meta.env.FIREFOX && msg.type === 'GET_MULTIVIEW') {
 			return stateReady.then(async () => {
 				const lineup = multiview.lineupFor(sender.tab?.id);
@@ -2407,7 +2460,12 @@ export default defineBackground(() => {
 				await syncManagedTabMuteState(prefs.enabled);
 			});
 		}
-		if (msg.type === 'GET_MULTIVIEW') return stateReady.then(() => multiview.lineupFor(sender.tab?.id));
+		if (msg.type === 'GET_MULTIVIEW') {
+			return stateReady.then(() => {
+				const lineup = multiview.lineupFor(sender.tab?.id);
+				return lineup && withDvrTargets(lineup);
+			});
+		}
 		if (msg.type === 'MULTIVIEW_READY') {
 			const tabId = sender.tab?.id;
 			if (tabId === undefined) return;
@@ -2450,6 +2508,7 @@ export default defineBackground(() => {
 				await browser.storage.session.set({ tabRegistry });
 				await syncManagedTabMuteState(prefs.enabled);
 				rememberSoon();
+				if (dvr.playing(demoMode).length > 0) await settleDvrChange();
 			});
 		}
 		if (msg.type === 'BOSS_BUTTON') return stateReady.then(() => bossMode.press());

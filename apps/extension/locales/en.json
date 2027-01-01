@@ -513,7 +513,10 @@
 		"groupDvrDesc": "Finished games, hidden scores and watching later.",
 		"hideFinalScores": "Hide final scores",
 		"hideFinalScoresExplainer": "See how good a game was without finding out who won.",
-		"keywordsHideFinal": "spoilers, hide, results, scores, final, finished, rank, best, later"
+		"keywordsHideFinal": "spoilers, hide, results, scores, final, finished, rank, best, later",
+		"followVideo": "Follow the video",
+		"followVideoExplainer": "Pause, rewind or skip the ads, and the score stays matched to your screen.",
+		"keywordsFollowVideo": "dvr, recording, replay, sync, pause, rewind, skip, ads, video, permission"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2195,7 +2198,8 @@
 		"pause": "Pause",
 		"resume": "Resume",
 		"lostPlace": "Lost your place?",
-		"setClock": "Set the clock"
+		"setClock": "Set the clock",
+		"followingExplainer": "We're following your video, so pause, rewind and skip all you like."
 	},
 	"dvrGuide": {
 		"subtitle": "Watch a game later like it's happening now.",
@@ -2206,6 +2210,8 @@
 		"mixTitle": "Mix It With Live Games",
 		"mixBody": "ArenaSwap switches between your DVR games and live ones, whichever is better.",
 		"recordingTitle": "You'll Need the Recording",
-		"recordingBody": "ArenaSwap keeps the score, but not the game itself, so record it on your TV service or find the full replay online."
+		"recordingBody": "ArenaSwap keeps the score, but not the game itself, so record it on your TV service or find the full replay online.",
+		"whyBody": "It lets DVR see where your video is, so pausing, rewinding and skipping ads all stay matched.",
+		"noBody": "DVR still works. You'll set the clock yourself when you pause or skip."
 	}
 }

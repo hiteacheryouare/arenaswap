@@ -138,7 +138,7 @@ const App = () => {
 		document.documentElement.lang = displayLocale();
 	}, []);
 
-	const { guidedGameId, startDvr, finishGuide } = useStartDvr();
+	const { guidedGameId, needsAccess, startDvr, finishGuide, allowAndFinish } = useStartDvr();
 
 	const openGame = (gameId: string) => {
 		setClosingDrawer(false);
@@ -323,7 +323,7 @@ const App = () => {
 						finishClosingDrawer();
 					}}
 				>
-					{guidedGameId === selectedGame.id ? <DvrGuide onStart={finishGuide} /> : selectedGame.scoreHidden ? (
+					{guidedGameId === selectedGame.id ? <DvrGuide needsAccess={needsAccess} onStart={finishGuide} onAllow={allowAndFinish} /> : selectedGame.scoreHidden ? (
 						<HiddenGameView
 							key={selectedGame.id}
 							game={selectedGame}

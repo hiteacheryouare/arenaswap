@@ -1,5 +1,5 @@
 ---
-sourceHash: 'd9ed0c81f292'
+sourceHash: 'fa6481a5205c'
 title: ArenaSwap 设置参考
 description: ArenaSwap 的每项设置改变什么，按弹窗里的分组方式排列，并附上各自的默认值。
 section: extension
@@ -9,7 +9,7 @@ navLabel: 设置
 
 import Demo from '../../../../components/docs/demo.astro';
 
-点击弹窗顶部栏里的齿轮，打开设置。用顶部的搜索框，可以按名称或按您想达到的效果查找设置。设置分为切换、评分、收藏球队、联赛、显示、Standby Stream、Multiview，以及个人资料与备份。
+点击弹窗顶部栏里的齿轮，打开设置。用顶部的搜索框，可以按名称或按您想达到的效果查找设置。设置分为切换、评分、收藏球队、联赛、显示、DVR、Standby Stream、Multiview，以及个人资料与备份。
 
 ## 切换
 
@@ -57,7 +57,6 @@ import Demo from '../../../../components/docs/demo.astro';
 
 - **显示即将开赛的比赛**（开启）：为还没开始的比赛增加一个即将开赛分区，这样您可以提前分配标签页。
 - **提前天数**（7）：即将开赛分区向后看多远，范围是 1 到 14 天。
-- **保留已结束的比赛**（关闭）：比赛结束后，在已结束分区里保留它 24 小时。您可以查看数据统计，但不能给它分配标签页。
 - **达人技巧**（开启）：主界面上的简短提示。
 - **显示投注与赔率**（关闭）：在比赛卡片和详情页上显示投注盘口。
 - **温度单位**（°F）：比赛详情页上天气用 **°F** 还是 **°C**。
@@ -66,6 +65,14 @@ import Demo from '../../../../components/docs/demo.astro';
 - **节日装饰**（开启）：在一年中合适的时候出现的雪、彩灯和落叶，圣诞节比赛的袜子，MLB 主场揭幕系列赛和季后赛的彩旗，7月4日每次得分时的烟花，以及玫瑰碗、桃子碗、棉花碗、嘉年华碗、橙子碗和糖碗的**碗赛**装扮。每一种都有自己的开关。
 - **按联赛分组比赛**（新安装时关闭）：把比赛放在各联赛的标题下，而不是一个列表里。无论开关，您收藏的球队都排在最上面。
 - **显示顺序**：选择**按联赛分组比赛**后出现。拖动联赛，或用箭头，设定哪个联赛排在最前。
+
+## DVR
+
+- **保留已结束的比赛**（关闭）：比赛结束后，在**已结束**分区里保留它 24 小时。您用过**启动 DVR** 的比赛，无论这项开还是关，都会一直保留到您看过比分为止，最多 14 天。
+- **隐藏最终比分**（关闭）：显示一场已结束的比赛有多精彩，但不透露谁赢了。已结束的比赛按 PowerScore 从高到低排序，每场的比分在您要求查看前一直隐藏。请同时打开**保留已结束的比赛**，这样才有比赛可排。
+- **跟随视频**（允许后开启）：当您暂停、倒回或跳过时，让 DVR 比赛的比分与视频保持一致。它会向浏览器请求读取和更改所有网站的权限。即使您拒绝，DVR 仍可使用，比分由您自己对齐。
+
+更多内容见[如何晚点观看比赛而不被剧透](/arenaswap/docs/extension/dvr/)。
 
 ## Standby Stream
 
@@ -97,6 +104,7 @@ import Demo from '../../../../components/docs/demo.astro';
 - [如何改变 ArenaSwap 在比赛里找什么](/arenaswap/docs/extension/scoring-modes/)
 - [如何在 ArenaSwap 中设置收藏球队](/arenaswap/docs/extension/favorite-teams/)
 - [如何设置 Standby Stream](/arenaswap/docs/extension/standby-stream/)
+- [如何晚点观看比赛而不被剧透](/arenaswap/docs/extension/dvr/)
 - [节目表](/arenaswap/docs/extension/guide/)
 - [比赛详情](/arenaswap/docs/extension/game-details/)
 - [用演示模式试用 ArenaSwap](/arenaswap/docs/extension/demo-mode/)

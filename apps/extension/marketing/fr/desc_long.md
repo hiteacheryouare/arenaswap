@@ -86,6 +86,16 @@ Multiview est désactivé tant que tu ne l'actives pas dans les réglages, et to
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
+DVR
+━━━━━━━━━━━━━━━━━━━━━━
+
+Tu ne peux pas regarder un match en direct ? Active le DVR et ArenaSwap masque le score tant que tu n'es pas prêt. Lance la lecture en même temps que ton propre enregistrement ou une rediffusion complète, et le score et le PowerScore se dévoilent au fil du match. ArenaSwap passe même de tes matchs en DVR aux matchs en direct.
+
+- Suivre la vidéo : mets en pause, reviens en arrière et avance, et le score reste calé. Ton navigateur demande d'abord ton autorisation.
+- Masquer les scores finaux : vois quels matchs terminés valaient le coup sans découvrir qui a gagné.
+
+
+━━━━━━━━━━━━━━━━━━━━━━
 MODES DE SCORE
 ━━━━━━━━━━━━━━━━━━━━━━
 

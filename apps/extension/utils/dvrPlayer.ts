@@ -22,8 +22,8 @@ interface dvrPlayerDeps {
 	scoreTape: (tape: readonly TapeFrame[]) => StreamFrame[];
 }
 
-export const positionOf = ({ tapeAt, realAt, paused }: dvrPlace, now: number): number => (
-	paused ? tapeAt : tapeAt + Math.max(0, now - realAt)
+export const positionOf = ({ tapeAt, realAt, paused, held }: dvrPlace, now: number): number => (
+	paused || held ? tapeAt : tapeAt + Math.max(0, now - realAt)
 );
 
 const historiesAt = (frames: readonly StreamFrame[], { at, game }: StreamFrame): Pick<playingGame, 'scoreHistory' | 'powerScoreHistory'> => {
@@ -80,7 +80,7 @@ export const createDvrPlayer = ({ readTape, saveTape, scoreTape }: dvrPlayerDeps
 			if (!tape || !frame) return undefined;
 			if (tape.shown?.frame !== frame) tape.shown = { frame, histories: historiesAt(tape.frames, frame) };
 			return {
-				game: { ...frame.game, dvr: 'playing', ...(place.paused ? { dvrPaused: true } : {}) },
+				game: { ...frame.game, dvr: 'playing', ...(place.paused ? { dvrPaused: true } : {}), ...(place.following ? { dvrFollowing: true } : {}) },
 				score: frame.score,
 				...tape.shown.histories,
 			};

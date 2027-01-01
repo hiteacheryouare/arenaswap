@@ -29,6 +29,15 @@ test('DVR stays on after the browser restarts', async () => {
 	expect(restarted.isOn('g')).toBe(false);
 });
 
+test('the address of the video being followed is never stored', async () => {
+	const { save, dvr } = setUp();
+	await dvr.start(final({ league: 'nba', sportType: 'basketball' }), startMs);
+	const place = { tapeAt: startMs, realAt: startMs, paused: false, following: true, video: { src: 'https://private.test/watch', duration: 9_000, at: 10, tapeAt: startMs } };
+	await dvr.place('g', place);
+	expect(JSON.stringify(save.mock.lastCall)).not.toContain('private.test');
+	expect(dvr.placeOf('g')).toEqual(place);
+});
+
 test('a league we cannot rebuild is recorded from kickoff to the final, once per change', async () => {
 	const { addFrame, dvr } = setUp();
 	await dvr.start(gameOf(), startMs - day);

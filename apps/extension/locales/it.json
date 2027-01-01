@@ -513,7 +513,10 @@
 		"groupDvrDesc": "Partite terminate, punteggi nascosti e partite da vedere dopo.",
 		"hideFinalScores": "Nascondi i punteggi finali",
 		"hideFinalScoresExplainer": "Scopri quanto è stata bella una partita senza sapere chi ha vinto.",
-		"keywordsHideFinal": "spoiler, nascondere, risultati, punteggi, finale, terminata, finita, classifica, migliori, dopo"
+		"keywordsHideFinal": "spoiler, nascondere, risultati, punteggi, finale, terminata, finita, classifica, migliori, dopo",
+		"followVideo": "Segui il video",
+		"followVideoExplainer": "Metti in pausa, torna indietro o salta la pubblicità, e il punteggio resta allineato al tuo schermo.",
+		"keywordsFollowVideo": "dvr, registrazione, registrare, replica, replay, sincronizzare, pausa, riavvolgere, indietro, saltare, pubblicita, video, permesso, autorizzazione"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2195,7 +2198,8 @@
 		"pause": "Pausa",
 		"resume": "Riprendi",
 		"lostPlace": "Hai perso il segno?",
-		"setClock": "Imposta cronometro"
+		"setClock": "Imposta cronometro",
+		"followingExplainer": "Stiamo seguendo il tuo video, quindi metti in pausa, torna indietro e salta quanto vuoi."
 	},
 	"dvrGuide": {
 		"subtitle": "Guarda una partita più tardi come se si giocasse adesso.",
@@ -2206,6 +2210,8 @@
 		"mixTitle": "Insieme alle partite in diretta",
 		"mixBody": "ArenaSwap passa dalle tue partite in DVR a quelle in diretta e viceversa, scegliendo la migliore.",
 		"recordingTitle": "Ti serve la registrazione",
-		"recordingBody": "ArenaSwap conserva il punteggio, ma non la partita, quindi registrala con il tuo servizio TV o cerca la replica integrale online."
+		"recordingBody": "ArenaSwap conserva il punteggio, ma non la partita, quindi registrala con il tuo servizio TV o cerca la replica integrale online.",
+		"whyBody": "Permette al DVR di vedere a che punto è il tuo video, così tutto resta allineato quando metti in pausa, torni indietro o salti la pubblicità.",
+		"noBody": "Il DVR funziona lo stesso. Imposterai tu il cronometro quando metti in pausa o salti."
 	}
 }

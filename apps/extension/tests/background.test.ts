@@ -226,6 +226,7 @@ const loadBackground = async (options: LoadOptions = {}) => {
 		notifications: { create: notificationsCreate, onClicked: { addListener: notificationClicked } },
 		windows: { update: windowsUpdate, get: windowsGet, getLastFocused: windowsGetLastFocused },
 		commands: { onCommand: { addListener: jest.fn() } },
+		permissions: { contains: jest.fn().mockResolvedValue(false) },
 		alarms: { create: jest.fn(), clear: jest.fn(), onAlarm: { addListener: () => {} } },
 		i18n: { getUILanguage: () => 'en-US' },
 	};

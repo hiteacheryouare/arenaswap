@@ -53,6 +53,14 @@ Your **When a game finishes** setting did it. You'll find it in Settings under *
 
 **Content-aware switching** is waiting for a break in play, like a whistle or the end of an at-bat. The notification says what it's waiting for. ArenaSwap switches when play stops, or after a short wait. To switch right away, turn off **Content-aware switching** in Settings. [Don't get cut off mid-play](/arenaswap/docs/extension/switching-and-sensitivity/#dont-get-cut-off-mid-play) has more.
 
+## A game's score is hidden
+
+Either you used **Start DVR** on that game, or **Hide final scores** is on in Settings, under **DVR**. To see the score of a finished game, open it and click **Just show me the score**. If the game is still on, click **Cancel DVR**.
+
+## The score doesn't match my recording
+
+Open the game and click **Set the clock**, then enter what's on your screen. [Keep the score matched yourself](/arenaswap/docs/extension/dvr/#keep-the-score-matched-yourself) has more.
+
 ## Multiview didn't open
 
 The [Multiview page](/arenaswap/docs/extension/multiview/) has the checklist.

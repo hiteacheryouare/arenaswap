@@ -1,5 +1,5 @@
 import { leagueConfigMap, pollIntervalMs } from '@arenaswap/core/constants';
-import type { ExtensionMessage, LeagueId } from '@arenaswap/core/types';
+import type { ExtensionMessage, Game, LeagueId } from '@arenaswap/core/types';
 
 const randomAtTop = 0.999;
 
@@ -55,7 +55,8 @@ export interface liveWorld {
 	frameMutes: { tabId: number; frameId: number; muted: boolean }[];
 	storage: Record<'local' | 'session' | 'sync', Map<string, unknown>>;
 	errors: string[];
-	state: { scores: { gameId: string; total: number; reason?: string }[]; onStandbyStream: boolean } | null;
+	state: { games: Game[]; scores: { gameId: string; total: number; reason?: string }[]; onStandbyStream: boolean } | null;
+	videos: Map<number, { time: number; duration: number; paused: boolean }>;
 	broadcasts: number;
 	events: Partial<Record<LeagueId, unknown[]>>;
 	advanceClock: (ms: number) => void;
@@ -63,7 +64,7 @@ export interface liveWorld {
 	userActivates: (tabId: number) => void;
 	userCloses: (tabId: number) => void;
 	pressCommand: (name: string) => void;
-	frameReport: (tabId: number, frameId: number, status: { name: string; href: string; playing: boolean; paused: boolean; time: number }) => Promise<unknown>;
+	frameReport: (tabId: number, frameId: number, status: { name: string; href: string; playing: boolean; paused: boolean; time: number; duration?: number }) => Promise<unknown>;
 	attach: (win: Window, tabId?: number) => void;
 }
 
@@ -330,6 +331,11 @@ const createWorld = (options: liveExtensionOptions, manifest: unknown, messages:
 			getSessionRules: () => Promise.resolve([]),
 		},
 		scripting: {
+			executeScript: ({ target, args }: { target: { tabId: number }; args?: [number] }) => {
+				const video = world.videos.get(target.tabId);
+				if (video && args) video.time = args[0];
+				return Promise.resolve([{ frameId: 0, result: video && !args ? { playing: !video.paused, area: 1, video: { src: 'blob:game', ...video } } : null }]);
+			},
 			getRegisteredContentScripts: ({ ids }: { ids?: string[] } = {}) => Promise.resolve(registeredScripts.filter(script => !ids || ids.includes(script.id))),
 			registerContentScripts: (scripts: { id: string }[]) => { registeredScripts.push(...scripts); return Promise.resolve(); },
 			unregisterContentScripts: ({ ids }: { ids?: string[] } = {}) => {
@@ -352,6 +358,7 @@ const createWorld = (options: liveExtensionOptions, manifest: unknown, messages:
 		created: [],
 		notifications: [],
 		frameMutes: [],
+		videos: new Map(),
 		storage,
 		errors: [],
 		events: options.events ?? {},

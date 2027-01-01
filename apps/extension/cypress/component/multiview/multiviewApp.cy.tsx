@@ -47,7 +47,7 @@ const lineupOnSites = (urls: string[]): MultiviewLineup => {
 };
 
 interface multiviewHandle {
-	report: (gameId: string, frameId: number, time: number, playing?: boolean, paused?: boolean) => Promise<unknown>;
+	report: (gameId: string, frameId: number, time: number, playing?: boolean, paused?: boolean, duration?: number | null) => Promise<unknown>;
 	land: (gameId: string, frameId: number, href: string) => Promise<unknown>;
 	update: (lineup: MultiviewLineup) => void;
 	sent: { type: string;[key: string]: unknown }[];
@@ -96,8 +96,8 @@ const mountMultiview = (lineup: MultiviewLineup | null) => {
 	))).then(replies => replies.find(reply => reply !== undefined));
 
 	return cy.wrap<multiviewHandle>({
-		report: (gameId, frameId, time, playing = true, paused = !playing) => report({ name: gameId, href: '', playing, paused, time }, frameId),
-		land: (gameId, frameId, href) => report({ name: gameId, href, playing: false, paused: true, time: 0 }, frameId),
+		report: (gameId, frameId, time, playing = true, paused = !playing, duration = null) => report({ name: gameId, href: '', playing, paused, time, duration }, frameId),
+		land: (gameId, frameId, href) => report({ name: gameId, href, playing: false, paused: true, time: 0, duration: null }, frameId),
 		update: next => listeners.forEach(listener => listener({ type: 'MULTIVIEW_UPDATED', tabId: multiviewTabId, ...next }, {})),
 		sent,
 		mutes,

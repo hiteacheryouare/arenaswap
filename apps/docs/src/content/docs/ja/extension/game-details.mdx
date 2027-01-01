@@ -1,5 +1,5 @@
 ---
-sourceHash: '865593e99dba'
+sourceHash: 'd6f2d0e128c8'
 title: ArenaSwap の試合詳細画面の見方
 description: 試合をクリックすると、その順位の理由、ここまでの展開、出場選手、視聴先が分かります。ゲームブーストで1試合を押し上げることもできます。
 section: extension
@@ -40,7 +40,9 @@ import Demo from '../../../../components/docs/demo.astro';
 
 <Demo name='breakdown' />
 
-**ハーフタイム**、**インターバル**、中断で止まっている試合は、プレーが再開するまで0と表示されます。終了した試合には PowerScore が付きません。何を評価するかの変え方は[スコアリングモード](/arenaswap/docs/extension/scoring-modes/)にあります。
+**ハーフタイム**、**インターバル**、中断で止まっている試合は、プレーが再開するまで0と表示されます。何を評価するかの変え方は[スコアリングモード](/arenaswap/docs/extension/scoring-modes/)にあります。
+
+終了した試合の PowerScore は試合全体を評価するので、どの試合が振り返る価値があるかがわかります。ArenaSwap が評価できなかった試合には表示されません。
 
 ## 試合の流れを追う
 
@@ -60,6 +62,10 @@ import Demo from '../../../../components/docs/demo.astro';
 
 **ボックススコア**には、観ている競技に合わせて、ピリオドごとのスコア、チームの成績、選手ごとの記録が載っています。**順位表**には、リーグの順位表が表示され、この2チームが強調されます。
 
+## あとから試合を観る
+
+ライブで観られませんか？試合の前か試合中に **DVRを開始**をクリックすると、ArenaSwap は準備ができるまでスコアを隠します。終了した試合では、**DVRを再生**でスコアを録画と一緒に再生できます。スコアを隠している試合には、対戦カード、PowerScore、**試合情報**だけが表示されます。手順は[ネタバレなしであとから試合を観る方法](/arenaswap/docs/extension/dvr/)にあります。
+
 ## 視聴先を探す
 
 **試合情報**には、放送局や配信サービス、会場、天気が載っています。終了した試合には観客数も表示されます。これからの試合には**チケット**へのリンクが付くことがあります。
@@ -77,6 +83,7 @@ import Demo from '../../../../components/docs/demo.astro';
 ## 関連ページ
 
 - [番組表で観戦計画を立てる方法](/arenaswap/docs/extension/guide/)では、タイムラインからこの画面を開きます。
+- [ネタバレなしであとから試合を観る方法](/arenaswap/docs/extension/dvr/)では、DVRを開始とDVRを再生を説明しています。
 - [スコアリングモード](/arenaswap/docs/extension/scoring-modes/)では、各モードが何を重視するかを説明しています。
 - [ArenaSwap でお気に入りチームを設定する方法](/arenaswap/docs/extension/favorite-teams/)では、スターとお気に入りチームブーストを説明しています。
 - [ArenaSwap 設定リファレンス](/arenaswap/docs/extension/settings/)には、ベッティング & オッズを表示と温度単位が載っています。

@@ -1,5 +1,5 @@
 ---
-sourceHash: 'd9ed0c81f292'
+sourceHash: 'fa6481a5205c'
 title: Referência das configurações do ArenaSwap
 description: O que cada configuração do ArenaSwap muda, agrupadas como o popup as agrupa, com o padrão de cada uma.
 section: extension
@@ -9,7 +9,7 @@ navLabel: Configurações
 
 import Demo from '../../../../components/docs/demo.astro';
 
-Toque na engrenagem na barra superior do popup para abrir as Configurações. Use a caixa de busca no topo para achar uma configuração pelo nome ou pelo que você quer que ela faça. As configurações são agrupadas em Trocas, Pontuação, Times favoritos, Ligas, Exibição, Standby Stream, Multiview e Perfis e backup.
+Toque na engrenagem na barra superior do popup para abrir as Configurações. Use a caixa de busca no topo para achar uma configuração pelo nome ou pelo que você quer que ela faça. As configurações são agrupadas em Trocas, Pontuação, Times favoritos, Ligas, Exibição, DVR, Standby Stream, Multiview e Perfis e backup.
 
 ## Trocas
 
@@ -57,7 +57,6 @@ Mais sobre isso em [como mudar o que o ArenaSwap procura em um jogo](/arenaswap/
 
 - **Mostrar jogos futuros** (Ativado): adiciona uma seção A seguir para jogos que ainda não começaram, para você atribuir abas antes.
 - **Dias de antecedência** (7): até onde a seção A seguir olha, de 1 a 14 dias.
-- **Manter jogos encerrados** (Desativado): mantém um jogo por 24 horas depois que ele acaba, em uma seção Encerrados. Dá para ler o boxscore, mas não dá para atribuir uma aba a ele.
 - **Dicas** (Ativado): dicas curtas na tela principal.
 - **Mostrar apostas e odds** (Desativado): mostra as linhas de apostas nos cards dos jogos e na tela de detalhes.
 - **Unidade de temperatura** (°F): **°F** ou **°C** para o clima na tela de detalhes de um jogo.
@@ -66,6 +65,14 @@ Mais sobre isso em [como mudar o que o ArenaSwap procura em um jogo](/arenaswap/
 - **Decoração de fim de ano** (Ativado): neve, luzes e folhas nas épocas certas do ano, meias nos jogos de Natal, bandeirolas nas estreias em casa e na pós-temporada da MLB, fogos de artifício a cada ponto no 4 de Julho e visuais de **Jogos de bowl** para o Rose, Peach, Cotton, Fiesta, Orange e Sugar Bowl. Cada uma tem a sua chave.
 - **Agrupar jogos por liga** (Desativado em instalações novas): coloca os jogos sob um cabeçalho para cada liga, em vez de uma lista só. Seus times favoritos ficam no topo de qualquer jeito.
 - **Ordem de exibição**: aparece com **Agrupar jogos por liga**. Arraste as ligas, ou use as setas, para definir qual liga vem primeiro.
+
+## DVR
+
+- **Manter jogos encerrados** (Desativado): mantém um jogo na lista por 24 horas depois que ele acaba, na seção **Encerrados**. Jogos em que você usou **Ativar DVR** ficam até você ver o placar, por até 14 dias, com essa opção ligada ou não.
+- **Ocultar placares finais** (Desativado): mostra o quanto um jogo encerrado foi bom sem mostrar quem ganhou. Os jogos encerrados são ordenados pelo PowerScore, o melhor primeiro, e cada placar fica oculto até você pedir. Ative também **Manter jogos encerrados**, para ter jogos para ordenar.
+- **Acompanhar o vídeo** (Ativado, depois que você permitir): mantém o placar de um jogo do DVR no ritmo do seu vídeo quando você pausa, volta ou pula. Pede ao navegador permissão para ler e mudar todos os sites. Se você recusar, o DVR ainda funciona, e você mantém o placar certinho.
+
+Mais em [como ver um jogo depois sem spoilers](/arenaswap/docs/extension/dvr/).
 
 ## Standby Stream
 
@@ -97,6 +104,7 @@ Veja [como usar perfis e fazer backup das suas configurações](/arenaswap/docs/
 - [Como mudar o que o ArenaSwap procura em um jogo](/arenaswap/docs/extension/scoring-modes/)
 - [Como definir times favoritos no ArenaSwap](/arenaswap/docs/extension/favorite-teams/)
 - [Como configurar o Standby Stream](/arenaswap/docs/extension/standby-stream/)
+- [Como ver um jogo depois sem spoilers](/arenaswap/docs/extension/dvr/)
 - [O Guia](/arenaswap/docs/extension/guide/)
 - [Detalhes do jogo](/arenaswap/docs/extension/game-details/)
 - [Experimente o ArenaSwap com o Modo demonstração](/arenaswap/docs/extension/demo-mode/)

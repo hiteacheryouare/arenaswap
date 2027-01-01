@@ -113,6 +113,7 @@ const startWorker = async (games: Game[], atMs: number) => {
 			getLastFocused: jest.fn().mockResolvedValue({ id: 1, state: 'normal' }),
 		},
 		commands: { onCommand: { addListener: () => {} } },
+		permissions: { contains: () => Promise.resolve(false) },
 		alarms: { create: jest.fn(), clear: jest.fn(), onAlarm: { addListener: () => {} } },
 		notifications: { onClicked: { addListener: jest.fn() }, create: notify },
 		i18n: { getUILanguage: () => 'en' },

@@ -86,6 +86,16 @@ Multiview ist aus, bis du es in den Einstellungen einschaltest, und dein Browser
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
+DVR
+━━━━━━━━━━━━━━━━━━━━━━
+
+Keine Zeit, ein Spiel live zu schauen? Starte DVR, und ArenaSwap verbirgt den Spielstand, bis du so weit bist. Drück gleichzeitig auf Play bei deiner eigenen Aufnahme oder einer kompletten Wiederholung, und Spielstand und PowerScore entfalten sich, während du schaust. ArenaSwap wechselt sogar zwischen deinen DVR-Spielen und Live-Spielen.
+
+- Dem Video folgen: pausieren, zurückspulen und vorspringen, und der Spielstand bleibt passend. Dein Browser fragt vorher um Erlaubnis.
+- Endstände verbergen: sieh, welche beendeten Spiele sich gelohnt haben, ohne zu erfahren, wer gewonnen hat.
+
+
+━━━━━━━━━━━━━━━━━━━━━━
 WERTUNGSMODI
 ━━━━━━━━━━━━━━━━━━━━━━
 

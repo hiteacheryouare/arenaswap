@@ -1,4 +1,4 @@
-import type { ExtensionMessage, MultiviewFrameStatusMessage } from '@arenaswap/core/types';
+import type { ExtensionMessage, MultiviewFrameReply, MultiviewFrameStatusMessage } from '@arenaswap/core/types';
 import { browser } from 'wxt/browser';
 import { isPlaying, playingVideo } from '../utils/playingVideo';
 
@@ -94,17 +94,19 @@ export default defineUnlistedScript({
 				playing: isPlaying(video),
 				paused: video?.paused ?? true,
 				time: video?.currentTime ?? 0,
+				duration: video && Number.isFinite(video.duration) ? video.duration : null,
 			};
 			reportedAdvancing = status.playing && reportedTime !== undefined && status.time > reportedTime;
 			reportedTime = status.time;
 			try {
-				const reply = await browser.runtime.sendMessage(status) as { muted?: boolean } | undefined;
+				const reply = await browser.runtime.sendMessage(status) as MultiviewFrameReply | undefined;
 				if (reply) answered = true;
 				if (typeof reply?.muted === 'boolean') {
 					listenForMedia();
 					setMuted(reply.muted);
 					enforceMute();
 				}
+				if (video && reply?.seekTo !== undefined) video.currentTime = reply.seekTo;
 			} catch {}
 			reporting = false;
 			if (unsure && !answered) clearInterval(timer);

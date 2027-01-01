@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import type { boxFeeds } from './boxFeeds';
 import useBoxFrames from './useBoxFrames';
 import useBoxQueue from './useBoxQueue';
+import usePageShown from './usePageShown';
 
 const frameAllow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
 
@@ -24,7 +25,7 @@ const BoxFrame = ({ box, title, stray }: { box: MultiviewBox; title: string; str
 };
 
 export default (tabId: number | null, boxes: readonly MultiviewBox[], featuredId: string | null): boxFeeds => {
-	const { readyIds, onAirIds, hrefs, setAudible } = useBoxFrames(tabId, boxes.map(box => box.gameId));
+	const { readyIds, onAirIds, hrefs, setAudible } = useBoxFrames(tabId, boxes, usePageShown());
 	const startedIds = useBoxQueue(boxes, readyIds);
 	useEffect(() => setAudible(featuredId), [featuredId, setAudible]);
 	const isStray = (gameId: string) => {

@@ -86,6 +86,16 @@ O Multiview fica desativado até você ativá-lo nas configurações, e o navega
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
+DVR
+━━━━━━━━━━━━━━━━━━━━━━
+
+Não dá para ver um jogo ao vivo? Ative o DVR e o ArenaSwap esconde o placar até você querer ver. Dê play junto com a sua própria gravação ou uma reprise completa, e o placar e o PowerScore se revelam enquanto você assiste. O ArenaSwap até troca entre os jogos do DVR e os ao vivo.
+
+- Acompanhar o vídeo: pause, volte e avance, e o placar continua certinho. O navegador pede permissão antes.
+- Ocultar placares finais: veja quais jogos encerrados valeram a pena sem descobrir quem ganhou.
+
+
+━━━━━━━━━━━━━━━━━━━━━━
 MODOS DE PONTUAÇÃO
 ━━━━━━━━━━━━━━━━━━━━━━
 

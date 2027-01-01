@@ -513,7 +513,10 @@
 		"groupDvrDesc": "終了した試合、スコアの非表示、あとから観る試合の設定です。",
 		"hideFinalScores": "最終スコアを隠す",
 		"hideFinalScoresExplainer": "どちらが勝ったかを知らずに、どれだけ良い試合だったかがわかります。",
-		"keywordsHideFinal": "ネタバレ, 隠す, 非表示, 結果, スコア, 最終, 終了, ランキング, おすすめ, あとで"
+		"keywordsHideFinal": "ネタバレ, 隠す, 非表示, 結果, スコア, 最終, 終了, ランキング, おすすめ, あとで",
+		"followVideo": "動画に合わせる",
+		"followVideoExplainer": "一時停止、巻き戻し、CMスキップをしても、スコアは画面に合ったままです。",
+		"keywordsFollowVideo": "dvr, 録画, 見逃し, リプレイ, 同期, 一時停止, 巻き戻し, スキップ, cm, 広告, 動画, 許可, 権限"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2195,7 +2198,8 @@
 		"pause": "一時停止",
 		"resume": "再開",
 		"lostPlace": "ずれてしまったら",
-		"setClock": "時計を合わせる"
+		"setClock": "時計を合わせる",
+		"followingExplainer": "動画に合わせて進むので、一時停止も巻き戻しもスキップも自由にどうぞ。"
 	},
 	"dvrGuide": {
 		"subtitle": "あとから観る試合も、今まさに行われているように楽しめます。",
@@ -2206,6 +2210,8 @@
 		"mixTitle": "ライブの試合と一緒に",
 		"mixBody": "ArenaSwapが、DVRの試合とライブの試合のうち、より盛り上がっているほうに切り替えます。",
 		"recordingTitle": "録画は別に必要です",
-		"recordingBody": "ArenaSwapが残すのはスコアだけで、試合の映像は残りません。テレビサービスで録画するか、ネットでフル配信を探してください。"
+		"recordingBody": "ArenaSwapが残すのはスコアだけで、試合の映像は残りません。テレビサービスで録画するか、ネットでフル配信を探してください。",
+		"whyBody": "DVRが動画の再生位置を確認できるので、一時停止、巻き戻し、CMスキップをしてもずれません。",
+		"noBody": "DVRは使えます。一時停止やスキップをしたときは、自分で時計を合わせてください。"
 	}
 }

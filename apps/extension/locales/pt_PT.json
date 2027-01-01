@@ -513,7 +513,10 @@
 		"groupDvrDesc": "Jogos terminados, resultados ocultos e jogos para ver mais tarde.",
 		"hideFinalScores": "Ocultar resultados finais",
 		"hideFinalScoresExplainer": "Vê se um jogo foi bom sem descobrires quem ganhou.",
-		"keywordsHideFinal": "spoilers, ocultar, esconder, resultados, marcador, final, terminado, classificacao, melhores, mais tarde"
+		"keywordsHideFinal": "spoilers, ocultar, esconder, resultados, marcador, final, terminado, classificacao, melhores, mais tarde",
+		"followVideo": "Acompanhar o vídeo",
+		"followVideoExplainer": "Põe em pausa, anda para trás ou salta os anúncios, e o resultado continua certo com o teu ecrã.",
+		"keywordsFollowVideo": "dvr, gravacao, gravar, gravacoes, repeticao, sincronizar, pausa, recuar, andar para tras, saltar, anuncios, publicidade, video, permissao"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2195,7 +2198,8 @@
 		"pause": "Pausa",
 		"resume": "Retomar",
 		"lostPlace": "Perdeste-te?",
-		"setClock": "Acertar relógio"
+		"setClock": "Acertar relógio",
+		"followingExplainer": "Estamos a acompanhar o teu vídeo, por isso põe em pausa, anda para trás e salta à vontade."
 	},
 	"dvrGuide": {
 		"subtitle": "Vê um jogo mais tarde como se fosse agora.",
@@ -2206,6 +2210,8 @@
 		"mixTitle": "Mistura com jogos em direto",
 		"mixBody": "ArenaSwap muda entre os teus jogos no DVR e os jogos em direto, conforme o que estiver melhor.",
 		"recordingTitle": "Vais precisar da gravação",
-		"recordingBody": "ArenaSwap guarda o resultado, mas não o jogo em si, por isso grava-o no teu serviço de televisão ou encontra a repetição completa online."
+		"recordingBody": "ArenaSwap guarda o resultado, mas não o jogo em si, por isso grava-o no teu serviço de televisão ou encontra a repetição completa online.",
+		"whyBody": "Permite ao DVR ver em que ponto está o teu vídeo, por isso tudo continua certo quando pões em pausa, andas para trás ou saltas anúncios.",
+		"noBody": "O DVR funciona à mesma. Só tens de acertar o relógio quando puseres em pausa ou saltares."
 	}
 }

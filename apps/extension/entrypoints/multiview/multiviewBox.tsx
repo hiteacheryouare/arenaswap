@@ -80,7 +80,7 @@ const MultiviewBox = ({ box, game, placement, hidden, onAir, played, audible, st
 		const timer = setTimeout(() => setWaitedOut(true), neverPlayedMs);
 		return () => clearTimeout(timer);
 	}, [started, pageShown]);
-	const showPicture = onAir || (waitedOut && !played);
+	const showPicture = onAir || (waitedOut && !played && !box.dvrTarget);
 
 	return (
 		<section

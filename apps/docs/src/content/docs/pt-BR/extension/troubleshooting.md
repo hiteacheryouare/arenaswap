@@ -1,5 +1,5 @@
 ---
-sourceHash: '73e8df6fe6da'
+sourceHash: '3258be3736d5'
 title: Solução de problemas do ArenaSwap
 description: Soluções rápidas para uma lista de jogos vazia, trocas que nunca acontecem, abas faltando no menu e notificações que não chegam.
 section: extension
@@ -53,6 +53,14 @@ Foi a sua configuração **Quando um jogo termina**. Você a encontra nas Config
 ## Recebi uma notificação "A seguir", mas nenhuma troca
 
 A **Troca nas pausas** está esperando uma pausa no jogo, como um apito ou o fim de uma vez no bastão. A notificação diz o que ela está esperando. O ArenaSwap troca quando o jogo para, ou depois de uma espera curta. Para trocar na hora, desligue **Troca nas pausas** nas Configurações. [Não seja cortado no meio da jogada](/arenaswap/docs/extension/switching-and-sensitivity/#dont-get-cut-off-mid-play) tem mais detalhes.
+
+## O placar de um jogo está oculto
+
+Ou você usou **Ativar DVR** nesse jogo, ou **Ocultar placares finais** está ativado nas configurações, em **DVR**. Para ver o placar de um jogo encerrado, abra-o e clique em **Só me mostra o placar**. Se o jogo ainda está rolando, clique em **Cancelar DVR**.
+
+## O placar não bate com a minha gravação
+
+Abra o jogo, clique em **Ajustar relógio** e informe o que está na sua tela. [Mantenha o placar certinho você mesmo](/arenaswap/docs/extension/dvr/#keep-the-score-matched-yourself) tem mais.
 
 ## O Multiview não abriu
 
