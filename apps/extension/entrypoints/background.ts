@@ -531,7 +531,10 @@ export default defineBackground(() => {
 		dvr.isOn(game.id) ? game.status !== 'pre' : prefs.hideFinalScores && finalScores.isHidden(game)
 	);
 
-	const withDvr = (game: Game): Game => (dvr.isOn(game.id) ? { ...game, dvr: 'saved' } : game);
+	const withDvr = (game: Game): Game => {
+		const stage = dvr.stageOf(game.id);
+		return stage ? { ...game, dvr: stage } : game;
+	};
 	const labeled = (game: Game): Game => withDvr(finalScores.withRating(game));
 
 	const hiddenResultsBeside = (shown: readonly Game[]) => {
@@ -2400,7 +2403,7 @@ export default defineBackground(() => {
 		if (msg.type === 'CATCH_UP_SEEN') return stateReady.then(() => sinceYouLeft.seen(msg.gameId));
 		if (msg.type === 'SHOW_SCORE') {
 			return stateReady.then(async () => {
-				await dvr.stop(msg.gameId);
+				await dvr.markWatched(msg.gameId, Date.now());
 				await finalScores.markSeen(msg.gameId, Date.now());
 				announceHidingChange();
 			});

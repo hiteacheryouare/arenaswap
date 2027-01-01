@@ -387,6 +387,9 @@ describe('a finished game', () => {
 			cy.get('.popup-section-title').should('not.exist');
 			cy.get('[data-testid="game-card-final-1"]').should('not.exist');
 
+			cy.mount(<StatefulMainView games={[{ ...finalGame, dvr: 'saved' }]} prefs={{ ...listPrefs, keepFinalGames: false }} />);
+			cy.get('[data-testid="game-card-final-1"]').should('exist');
+
 			cy.mount(<StatefulMainView games={[finalGame]} prefs={{ ...listPrefs, showUpcomingGames: false }} />);
 			cy.get('[data-testid="empty-no-games"]').should('not.exist');
 			cy.get('[data-testid="game-card-final-1"]').should('exist');

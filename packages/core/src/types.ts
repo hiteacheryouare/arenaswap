@@ -280,9 +280,11 @@ export interface Game {
 	neutralSite?: boolean;
 	conference?: GameConference;
 	scoreHidden?: boolean;
-	dvr?: 'saved';
+	dvr?: DvrStage;
 	wholeGameScore?: number;
 }
+
+export type DvrStage = 'saved' | 'watched';
 
 export type FinishedTabAction = 'keep' | 'free' | 'close';
 

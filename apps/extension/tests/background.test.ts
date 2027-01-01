@@ -3556,6 +3556,12 @@ describe('a game with DVR started', () => {
 		jest.setSystemTime(startMs + 5 * 24 * 60 * 60 * 1000);
 		await sendMessage({ type: 'GET_STATE', forceRefresh: true });
 		expect(await wrapper()).toMatchObject({ status: 'post', scoreHidden: true, homeTeam: { score: 0 } });
+
+		await sendMessage({ type: 'SHOW_SCORE', gameId: 'wrapper' });
+		expect(await wrapper()).toMatchObject({ dvr: 'watched', homeTeam: { score: 112 } });
+		jest.setSystemTime(startMs + 7 * 24 * 60 * 60 * 1000);
+		await sendMessage({ type: 'GET_STATE', forceRefresh: true });
+		expect(await wrapper()).toBeUndefined();
 	});
 
 	test('shows the live score again once canceled', async () => {
