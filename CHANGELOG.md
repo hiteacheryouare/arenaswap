@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Dependencies up to date for the new year — 2027-01-01
+
+Astro, `@astrojs/react`, turbo, the four CJK Fontsource packages and the glob/minimatch/tar overrides moved to their latest patches, and the lockfile was regenerated from scratch so transitive packages moved with them. `satteri` stays on 0.11 because `@astrojs/markdown-satteri` still requires `^0.11.7`.
+
 ## One state for everything the game summary returns — 2027-01-01
 
 `useSummaryData` now keeps its eleven values in one object that starts from and resets to `emptySummary`, so a new value cannot be left over from the previous game because someone forgot to clear it.
