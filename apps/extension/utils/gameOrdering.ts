@@ -46,6 +46,7 @@ const favoritesFirst = (favoriteTeamIds: Set<string>): gameComparator => (a, b) 
 const highestScoreFirst = (scoreByGameId: Map<string, number>): gameComparator => (a, b) => (
 	(scoreByGameId.get(b.id) ?? 0) - (scoreByGameId.get(a.id) ?? 0)
 );
+const bestWholeGameFirst: gameComparator = (a, b) => (b.wholeGameScore ?? -1) - (a.wholeGameScore ?? -1);
 const earliestStartFirst: gameComparator = (a, b) => ascending(startMs(a), startMs(b));
 const earliestDayFirst: gameComparator = (a, b) => ascending(dayStart(a), dayStart(b));
 const byId: gameComparator = (a, b) => a.id.localeCompare(b.id);
@@ -81,10 +82,12 @@ export const buildFinalComparator = (
 	leagueRank: Record<LeagueId, number>,
 	favoriteTeamIds: Set<string>,
 	grouped: boolean,
+	bestFirst = false,
 ) => {
 	const now = Date.now();
 	return firstDifference(
 		grouped && byLeagueRank(leagueRank),
+		bestFirst && bestWholeGameFirst,
 		favoritesFirst(favoriteTeamIds),
 		(a, b) => estimatedWrapMs(b, now) - estimatedWrapMs(a, now),
 		byLeagueRank(leagueRank),

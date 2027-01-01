@@ -32,6 +32,7 @@ const defaultPrefs: UserPreferences = {
 	teamPacks: [],
 	showUpcomingGames: true,
 	keepFinalGames: false,
+	hideFinalScores: false,
 	groupByLeague: true,
 	finishedTabAction: 'keep',
 	proTipsEnabled: true,
@@ -321,19 +322,16 @@ describe('setupView display group', () => {
 			$el[0].dispatchEvent(new Event('input', { bubbles: true }));
 		});
 		cy.get('@onSetPref').should('have.been.calledWith', 'upcomingGamesDays', 3);
-		cy.get('#keepFinalToggle').should('exist').and('not.be.checked').click();
-		cy.get('@onTogglePref').its('lastCall.args').should('deep.equal', ['keepFinalGames']);
 		cy.get('#openRevealToggle').should('be.checked').click();
 		cy.get('@onTogglePref').its('lastCall.args').should('deep.equal', ['openRevealEnabled']);
 		cy.get('#groupByLeagueToggle').should('be.checked').click();
 		cy.get('@onTogglePref').its('lastCall.args').should('deep.equal', ['groupByLeague']);
-		cy.get('@onTogglePref').should('have.callCount', 5);
+		cy.get('@onTogglePref').should('have.callCount', 4);
 
-		cy.mount(<SetupView {...defaultProps} demoMode prefs={{ ...defaultPrefs, showUpcomingGames: false, keepFinalGames: true, openRevealEnabled: false, groupByLeague: false }} />);
+		cy.mount(<SetupView {...defaultProps} demoMode prefs={{ ...defaultPrefs, showUpcomingGames: false, openRevealEnabled: false, groupByLeague: false }} />);
 		openGroup('display');
 		cy.get('#upcomingToggle').should('not.be.checked');
 		cy.get('#upcomingDaysSlider').should('not.exist');
-		cy.get('#keepFinalToggle').should('be.checked');
 		cy.get('#openRevealToggle').should('not.be.checked');
 		cy.get('#groupByLeagueToggle').should('not.be.checked');
 		cy.get('button.setup-header').click();
@@ -341,10 +339,24 @@ describe('setupView display group', () => {
 		cy.get('#demoToggle').should('be.checked');
 	});
 
+	it('keeps finished games and hides final scores from the DVR page', () => {
+		cy.mount(<SetupView {...defaultProps} onTogglePref={cy.stub().as('onTogglePref')} />);
+		openGroup('dvr');
+		cy.get('#keepFinalToggle').should('not.be.checked').click();
+		cy.get('@onTogglePref').its('lastCall.args').should('deep.equal', ['keepFinalGames']);
+		cy.get('#hideFinalScoresToggle').should('not.be.checked').click();
+		cy.get('@onTogglePref').its('lastCall.args').should('deep.equal', ['hideFinalScores']);
+
+		cy.mount(<SetupView {...defaultProps} prefs={{ ...defaultPrefs, keepFinalGames: true, hideFinalScores: true }} />);
+		openGroup('dvr');
+		cy.get('#keepFinalToggle').should('be.checked');
+		cy.get('#hideFinalScoresToggle').should('be.checked');
+	});
+
 	it('keeps the Keep-finished and Opening-animation labels beside their switches on one line in every locale', () => {
 		cy.mount(<SetupView {...defaultProps} />);
-		openGroup('display');
-		for (const [toggle, key] of [['keepFinalToggle', 'keepFinalGames'], ['openRevealToggle', 'openReveal']] as const) {
+		for (const [group, toggle, key] of [['dvr', 'keepFinalToggle', 'keepFinalGames'], ['dvr', 'hideFinalScoresToggle', 'hideFinalScores'], ['display', 'openRevealToggle', 'openReveal']] as const) {
+			openGroup(group);
 			cy.get(`label[for="${toggle}"]`).then(([label]: JQuery<HTMLElement>) => {
 				const oneLine = label.getBoundingClientRect().height;
 				for (const [name, locale] of Object.entries(locales)) {
@@ -353,6 +365,7 @@ describe('setupView display group', () => {
 						.to.be.at.most(oneLine + 1);
 				}
 			});
+			cy.get('button.setup-header').click();
 		}
 	});
 

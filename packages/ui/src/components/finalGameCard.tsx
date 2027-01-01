@@ -5,6 +5,7 @@ import type { GameCardDisplayProps } from './gameCardTypes';
 import { buildCardShellProps, CardDetailsButton, CardStatusRow, ConferenceMark, formatCalendarDay, formatPeriod, GameMeta, SeasonLabel, TeamColumn } from './gameCardShared';
 import { formatDisruption, formatGameClock, wasNotPlayed } from './gameFormat';
 import { useDisplayLocale, useT } from './i18nContext';
+import PowerScoreRow from './powerScoreRow';
 
 const finalGameCard = ({ game, favoriteTeamIds, onToggleFavoriteTeam, onOpenGameDetail, leagueSlot, interactive = true }: GameCardDisplayProps) => {
 	const t = useT();
@@ -86,6 +87,7 @@ const finalGameCard = ({ game, favoriteTeamIds, onToggleFavoriteTeam, onOpenGame
 				</div>
 
 				<GameMeta game={game} hideBroadcasts interactive={interactive} />
+				{game.wholeGameScore !== undefined && <PowerScoreRow total={game.wholeGameScore} />}
 			</div>
 		</GameMorph>
 	);

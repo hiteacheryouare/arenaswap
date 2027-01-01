@@ -14,6 +14,7 @@ import SettingsSwitchingPage from './settings/settingsSwitchingPage';
 import SettingsScoringIndexPage from './settings/settingsScoringIndexPage';
 import SettingsFavoritesPage from './settings/settingsFavoritesPage';
 import SettingsDisplayPage from './settings/settingsDisplayPage';
+import SettingsDvrPage from './settings/settingsDvrPage';
 import SettingsStandbyPage from './settings/settingsStandbyPage';
 import SettingsMultiviewPage from './settings/settingsMultiviewPage';
 import SettingsLeaguesPage from './settings/settingsLeaguesPage';
@@ -346,6 +347,7 @@ const setupView = ({
 				onUnlockRomer={onUnlockRomer}
 			/>
 		),
+		dvr: () => <SettingsDvrPage prefs={prefs} prefsLoaded={prefsLoaded} onTogglePref={onTogglePref} />,
 		standby: () => (
 			<SettingsStandbyPage
 				prefs={prefs}

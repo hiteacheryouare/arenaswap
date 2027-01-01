@@ -508,7 +508,12 @@
 		"keywordsProduction": "ファンタジー, ポイント, スタッツ, シグナル, fantasy",
 		"keywordsExposure": "ファンタジー, 選手, ロスター, 何人, シグナル, fantasy",
 		"fantasyBlendExplainer": "あなたの選手は試合を押し上げることはあっても、下げることはありません。",
-		"keywordsSinceYouLeft": "追いつく, 見逃し, まとめ, 誰が決めた, 得点シーン, 見ていない間, ゴール, タッチダウン, 得点"
+		"keywordsSinceYouLeft": "追いつく, 見逃し, まとめ, 誰が決めた, 得点シーン, 見ていない間, ゴール, タッチダウン, 得点",
+		"groupDvr": "DVR",
+		"groupDvrDesc": "終了した試合、スコアの非表示、あとから観る試合の設定です。",
+		"hideFinalScores": "最終スコアを隠す",
+		"hideFinalScoresExplainer": "どちらが勝ったかを知らずに、どれだけ良い試合だったかがわかります。",
+		"keywordsHideFinal": "ネタバレ, 隠す, 非表示, 結果, スコア, 最終, 終了, ランキング, おすすめ, あとで"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2160,5 +2165,10 @@
 		"cancel": "キャンセル",
 		"switchedToast": "{name}に切り替えました。",
 		"changeFailed": "保存できませんでした。もう一度試してみてください。"
+	},
+	"dvr": {
+		"showScore": "スコアだけ見る",
+		"hiddenHeading": "スコアは非表示です",
+		"hiddenExplainer": "最終スコアは、見たいと言われるまで内緒にしておきます。"
 	}
 }

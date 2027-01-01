@@ -241,7 +241,7 @@ describe('Game search across sections', () => {
 		cy.get('[data-testid="game-search-input"]').type('celtics');
 		heading('Live Games').should('not.exist');
 		heading('Up Next').should('exist');
-		heading('Final').should('exist');
+		heading('Finished').should('exist');
 		cy.get('[data-testid="game-card-bos-ny"]').should('exist');
 		cy.get('[data-testid="game-card-final-ny-bos"]').should('exist');
 		cards().should('have.length', 2);

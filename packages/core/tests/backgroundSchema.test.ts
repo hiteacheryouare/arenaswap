@@ -15,6 +15,7 @@ const empty = {
 	heldSwitch: null,
 	missingTabs: [],
 	catchUp: null,
+	hiddenResults: { gameIds: [], teamKeys: [] },
 };
 
 describe('BackgroundStateSchema', () => {

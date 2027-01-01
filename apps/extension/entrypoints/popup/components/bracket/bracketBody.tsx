@@ -18,12 +18,13 @@ import {
 	trackLineCount,
 	type bracketWindow,
 } from '../../../../utils/bracketLayout';
-import { withLiveGames } from '../../../../utils/bracketLive';
+import { withHiddenGames, withLiveGames } from '../../../../utils/bracketLive';
 
 interface bracketBodyProps {
 	bracket: Bracket;
 	focusGameId: string;
 	games: readonly Game[];
+	hiddenGameIds?: readonly string[];
 	favoriteTeamIds: ReadonlySet<string>;
 	league: LeagueId;
 	sportType: SportType;
@@ -33,13 +34,14 @@ interface bracketBodyProps {
 
 const cardSurface: Record<ResolvedTheme, string> = { dark: '#161b22', light: '#f3f5f8' };
 const popupWidth = 320;
+const noHiddenGames: readonly string[] = [];
 const settleMs = motionDuration.base + 30;
 const tabId = (id: string) => `bk-tab-${id}`;
 const paneId = (id: string) => `bk-pane-${id}`;
 
 const insetOf = (field: HTMLElement) => -Number.parseFloat(getComputedStyle(field).marginLeft) || 12;
 
-const bracketBody = ({ bracket, focusGameId, games, favoriteTeamIds, league, sportType, theme, onOpenGame }: bracketBodyProps) => {
+const bracketBody = ({ bracket, focusGameId, games, hiddenGameIds = noHiddenGames, favoriteTeamIds, league, sportType, theme, onOpenGame }: bracketBodyProps) => {
 	const [opening] = useState(() => {
 		const spot = findGameSpot(bracket, focusGameId);
 		const section = spot?.section ?? 0;
@@ -58,7 +60,10 @@ const bracketBody = ({ bracket, focusGameId, games, favoriteTeamIds, league, spo
 
 	const section = bracket.sections[sectionIndex] ?? bracket.sections[0]!;
 	const roundCount = section.rounds.length;
-	const liveBracket = useMemo(() => withLiveGames(bracket, games), [bracket, games]);
+	const liveBracket = useMemo(
+		() => withHiddenGames(withLiveGames(bracket, games), new Set(hiddenGameIds)),
+		[bracket, games, hiddenGameIds],
+	);
 	const liveSection = liveBracket.sections[sectionIndex] ?? liveBracket.sections[0]!;
 	const layout = layoutSection(liveSection.rounds, range, field.width, field.inset);
 	const knownGameIds = useMemo(() => new Set(games.map(game => game.id)), [games]);

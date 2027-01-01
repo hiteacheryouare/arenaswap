@@ -279,6 +279,8 @@ export interface Game {
 	broadcastLogos?: Record<string, BroadcastLogo>;
 	neutralSite?: boolean;
 	conference?: GameConference;
+	scoreHidden?: boolean;
+	wholeGameScore?: number;
 }
 
 export type FinishedTabAction = 'keep' | 'free' | 'close';
@@ -453,6 +455,12 @@ export interface BackgroundState {
 	heldSwitch: { gameId: string; sport: PlayBreakSport } | null;
 	missingTabs: MissingTab[];
 	catchUp: CatchUp | null;
+	hiddenResults: HiddenResults;
+}
+
+export interface HiddenResults {
+	gameIds: string[];
+	teamKeys: string[];
 }
 
 export interface ScoresUpdatedMessage extends BackgroundState {
@@ -580,6 +588,11 @@ export interface GuideSlateUpdatedMessage {
 	type: 'GUIDE_SLATE_UPDATED';
 }
 
+export interface ShowScoreMessage {
+	type: 'SHOW_SCORE';
+	gameId: string;
+}
+
 export interface SetSessionRecordingMessage {
 	type: 'SET_SESSION_RECORDING';
 	enabled: boolean;
@@ -632,6 +645,7 @@ export type ExtensionMessage =
 	| GetDebugStateMessage
 	| RefreshScoreboardsMessage
 	| SetSessionRecordingMessage
+	| ShowScoreMessage
 	| GetGuideSlateMessage
 	| GuideSlateUpdatedMessage
 	| GetMultiviewMessage

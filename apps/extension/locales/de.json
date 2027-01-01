@@ -508,7 +508,12 @@
 		"keywordsProduction": "fantasy, punkte, statistiken, signal",
 		"keywordsExposure": "fantasy, spieler, kader, wie viele, signal",
 		"fantasyBlendExplainer": "Deine Spieler können ein Spiel nur anheben, nie versenken.",
-		"keywordsSinceYouLeft": "nachholen, verpasst, zusammenfassung, wer hat getroffen, punkte, wahrend du weg warst, tore, torschutzen, touchdowns, runs"
+		"keywordsSinceYouLeft": "nachholen, verpasst, zusammenfassung, wer hat getroffen, punkte, wahrend du weg warst, tore, torschutzen, touchdowns, runs",
+		"groupDvr": "DVR",
+		"groupDvrDesc": "Beendete Spiele, versteckte Spielstände und späteres Anschauen.",
+		"hideFinalScores": "Endstände verbergen",
+		"hideFinalScoresExplainer": "Sieh, wie gut ein Spiel war, ohne zu erfahren, wer gewonnen hat.",
+		"keywordsHideFinal": "spoiler, verbergen, verstecken, ergebnisse, endstand, spielstand, beendet, rangliste, beste, spater"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2160,5 +2165,10 @@
 		"cancel": "Abbrechen",
 		"switchedToast": "Zu {name} gewechselt.",
 		"changeFailed": "Das wurde nicht gespeichert. Versuch es gleich nochmal."
+	},
+	"dvr": {
+		"showScore": "Zeig mir einfach den Spielstand",
+		"hiddenHeading": "Spielstand verborgen",
+		"hiddenExplainer": "Wir behalten den Endstand für uns, bis du danach fragst."
 	}
 }

@@ -4,6 +4,7 @@ export const defaultSwitchPrefs = {
 	showUpcomingGames: true,
 	groupByLeague: false,
 	keepFinalGames: false,
+	hideFinalScores: false,
 	proTipsEnabled: true,
 	notificationsEnabled: true,
 	sinceYouLeft: false,

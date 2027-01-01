@@ -77,7 +77,7 @@ const confettiColors = (team: Team): string[] => {
 export const buildLiveGameSnapshots = (games: Game[]): Map<string, liveGameSnapshot> => {
 	const snapshots = new Map<string, liveGameSnapshot>();
 	for (const game of games) {
-		if (game.status !== 'in') continue;
+		if (game.status !== 'in' || game.scoreHidden) continue;
 		snapshots.set(game.id, {
 			league: game.league,
 			period: game.period,

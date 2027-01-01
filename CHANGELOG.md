@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Hide final scores, and rate finished games — 2027-01-01
+
+Finished games now carry a PowerScore for the whole game: the average over the most exciting tenth, with later moments counting up to three times as much. The new DVR settings page has Hide final scores, off by default, which sorts finished games by that PowerScore and withholds the result in the background worker, so the popup, Guide and bracket never receive it. Keep finished games moved there from Display.
+
 ## Record a session and export it — 2027-01-01
 
 The hidden debug panel has a "Record this session" switch, off by default, and an "Export session" link that saves the recording, the debug state and stored settings as one `.jsonl.gz` file. `powerscore:replay` and `powerscore:breaks` read it like any other recording. Web addresses are cut to the site name, and private windows and the boss button page are left out.

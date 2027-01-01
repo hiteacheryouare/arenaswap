@@ -2,7 +2,6 @@ import {
 	isTeamListed,
 	isHomeFirst,
 	leagueConfigMap,
-	scoreMaxTotal,
 	sportTypeConfigMap,
 } from '@arenaswap/core/constants';
 import BaseDiamond from './baseDiamond';
@@ -11,10 +10,11 @@ import FlipScore from './flipScore';
 import GameMorph from './gameMorph';
 import InningHalfIcon from './inningHalfIcon';
 import type { GameCardDisplayProps } from './gameCardTypes';
-import { buildCardShellProps, buildGameCardSurface, CardDetailsButton, CardStatusRow, ConferenceMark, formatBreak, formatGameClock, formatPeriod, GameMeta, SeasonLabel, powerScoreColor, TeamColumn } from './gameCardShared';
+import { buildCardShellProps, buildGameCardSurface, CardDetailsButton, CardStatusRow, ConferenceMark, formatBreak, formatGameClock, formatPeriod, GameMeta, SeasonLabel, TeamColumn } from './gameCardShared';
 import { useT } from './i18nContext';
 import useCountTo from './useCountTo';
 import { planCard } from './cardPlan';
+import PowerScoreRow from './powerScoreRow';
 import { StaleLeagueNote, useStaleMinutes } from './staleLeagueNote';
 import useSwitchCrest from './useSwitchCrest';
 import { timeoutAllotment } from './timeoutDots';
@@ -43,8 +43,6 @@ const liveGameCard = ({ game, excitementResult, favoriteTeamIds, onToggleFavorit
 		? t('gameCard.downDistanceAt', { downDistance: game.downDistance, fieldPosition: game.fieldPosition })
 		: game.downDistance;
 	const onBreak = !isInningSport && game.intermission === true;
-	const psBarPercent = Math.min((totalPowerScore / scoreMaxTotal) * 100, 100);
-	const psColor = powerScoreColor(totalPowerScore, scoreMaxTotal);
 	const shellProps = buildCardShellProps(game, t, onOpenGameDetail, interactive);
 	const surface = buildGameCardSurface(game, isDelayed);
 	const timeoutsMax = timeoutAllotment(game);
@@ -55,25 +53,7 @@ const liveGameCard = ({ game, excitementResult, favoriteTeamIds, onToggleFavorit
 	const awayColumn = <TeamColumn leagueId={game.league} seeded={game.collegeSeeded} team={game.awayTeam} isFavorited={awayFavorited} onToggleFavoriteTeam={onToggleFavoriteTeam} side='away' surface={surface.awayColor} timeoutsMax={timeoutsMax} interactive={interactive} morphGameId={morphGameId} starRow={plan.starRow} hideTimeouts={!plan.shows('timeouts')} />;
 	const homeColumn = <TeamColumn leagueId={game.league} seeded={game.collegeSeeded} team={game.homeTeam} isFavorited={homeFavorited} onToggleFavoriteTeam={onToggleFavoriteTeam} side='home' surface={surface.homeColor} timeoutsMax={timeoutsMax} interactive={interactive} morphGameId={morphGameId} starRow={plan.starRow} hideTimeouts={!plan.shows('timeouts')} />;
 
-	const powerScoreRow = excitementResult && (
-		<div className='d-flex align-items-center gap-3 game-card-ps-bar-row'>
-			<span className='game-card-ps-label'>{t('gameCard.powerScore')}</span>
-			<div className='progress flex-grow-1 game-card-ps-progress'>
-				<div
-					className='progress-bar'
-					role='progressbar'
-					aria-label={t('gameCard.powerScore')}
-					style={{ width: `${psBarPercent}%`, backgroundColor: psColor }}
-					aria-valuenow={totalPowerScore}
-					aria-valuemin={0}
-					aria-valuemax={scoreMaxTotal}
-				/>
-			</div>
-			<span className='game-card-ps-score'>
-				{shownPowerScore} / {scoreMaxTotal}
-			</span>
-		</div>
-	);
+	const powerScoreRow = excitementResult && <PowerScoreRow total={totalPowerScore} shownTotal={shownPowerScore} />;
 
 	return (
 		<GameMorph gameId={morphGameId} part='surface'>

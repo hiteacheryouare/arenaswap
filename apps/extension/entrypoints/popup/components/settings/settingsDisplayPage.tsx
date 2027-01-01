@@ -49,14 +49,6 @@ const settingsDisplayPage = ({
 		)}
 
 		<div className='d-flex justify-content-between align-items-center mt-3'>
-			<div className='d-flex align-items-center gap-1'>
-				<label className='fg-secondary setting-toggle-label' htmlFor='keepFinalToggle'>{i18n.t('setup.keepFinalGames')}</label>
-				<SettingTooltipIcon text={i18n.t('setup.keepFinalGamesExplainer')} label={i18n.t('setup.keepFinalGames')} />
-			</div>
-			<ToggleSwitch id='keepFinalToggle' checked={prefs.keepFinalGames} onChange={() => onTogglePref('keepFinalGames')} disabled={!prefsLoaded} />
-		</div>
-
-		<div className='d-flex justify-content-between align-items-center mt-3'>
 			<label className='fg-secondary setting-toggle-label' htmlFor='bettingToggle'>{i18n.t('setup.showBetting')}</label>
 			<ToggleSwitch id='bettingToggle' checked={prefs.bettingEnabled} onChange={() => onTogglePref('bettingEnabled')} disabled={!prefsLoaded} />
 		</div>

@@ -508,7 +508,12 @@
 		"keywordsProduction": "fantasy, pontos, estatisticas, sinal",
 		"keywordsExposure": "fantasy, jogadores, elenco, quantos, sinal",
 		"fantasyBlendExplainer": "Seus jogadores só podem elevar um jogo, nunca afundá-lo.",
-		"keywordsSinceYouLeft": "se atualizar, perdi, resumo, quem marcou, lances de pontuacao, enquanto voce estava fora, gols, touchdowns, corridas"
+		"keywordsSinceYouLeft": "se atualizar, perdi, resumo, quem marcou, lances de pontuacao, enquanto voce estava fora, gols, touchdowns, corridas",
+		"groupDvr": "DVR",
+		"groupDvrDesc": "Jogos encerrados, placares ocultos e jogos pra ver depois.",
+		"hideFinalScores": "Ocultar placares finais",
+		"hideFinalScoresExplainer": "Veja se um jogo foi bom sem descobrir quem ganhou.",
+		"keywordsHideFinal": "spoilers, ocultar, esconder, resultados, placares, final, encerrado, ranking, melhores, depois"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2160,5 +2165,10 @@
 		"cancel": "Cancelar",
 		"switchedToast": "Você mudou para {name}.",
 		"changeFailed": "Isso não foi salvo. Tente de novo."
+	},
+	"dvr": {
+		"showScore": "Só me mostra o placar",
+		"hiddenHeading": "Placar oculto",
+		"hiddenExplainer": "Vamos guardar o placar final até você pedir."
 	}
 }

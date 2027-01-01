@@ -508,7 +508,12 @@
 		"keywordsProduction": "梦幻, 得分, 数据, 信号, fantasy",
 		"keywordsExposure": "梦幻, 球员, 阵容, 多少人, 信号, fantasy",
 		"fantasyBlendExplainer": "您的球员只会抬高一场比赛，不会拉低它。",
-		"keywordsSinceYouLeft": "补看, 错过, 回顾, 谁得分, 得分回合, 离开期间, 进球, 达阵, 得分"
+		"keywordsSinceYouLeft": "补看, 错过, 回顾, 谁得分, 得分回合, 离开期间, 进球, 达阵, 得分",
+		"groupDvr": "DVR",
+		"groupDvrDesc": "已结束的比赛、隐藏比分和稍后观看。",
+		"hideFinalScores": "隐藏最终比分",
+		"hideFinalScoresExplainer": "不用知道谁赢了，也能看出一场比赛有多精彩。",
+		"keywordsHideFinal": "剧透, 防剧透, 隐藏, 结果, 赛果, 比分, 终场, 已结束, 排名, 最佳, 稍后"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2160,5 +2165,10 @@
 		"cancel": "取消",
 		"switchedToast": "已切换到 {name}。",
 		"changeFailed": "没能保存成功，请再试一次。"
+	},
+	"dvr": {
+		"showScore": "直接告诉我比分",
+		"hiddenHeading": "比分已隐藏",
+		"hiddenExplainer": "最终比分我们先保密，等您想看时再揭晓。"
 	}
 }

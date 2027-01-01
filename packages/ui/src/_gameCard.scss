@@ -63,6 +63,9 @@ $crest-plate-share: 75%;
 		&.is-final {
 			background:    #f4f6f8;
 			border-color:  #d7dde3;
+
+			.game-card-ps-score { color: #4b5563; }
+			.game-card-ps-progress { background-color: #d7dde3; }
 		}
 
 		&.is-delayed {

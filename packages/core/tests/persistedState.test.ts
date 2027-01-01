@@ -56,6 +56,7 @@ describe('a worker restart with everything intact', () => {
 			stuckSince: { 'game-1': 1_760_000_000_000 },
 			heldSwitch: { gameId: 'game-1', sport: 'basketball' },
 			missingTabs: [{ url: 'https://standby.example/' }, { url: 'https://stream.example/1', gameId: 'game-1' }],
+			hiddenResults: { gameIds: ['game-2'], teamKeys: ['nba:7'] },
 			catchUp: {
 				gameId: 'game-1',
 				from: { home: 80, away: 81 },

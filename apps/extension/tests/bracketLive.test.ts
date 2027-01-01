@@ -1,6 +1,6 @@
 import type { Team } from '@arenaswap/core/types';
 import type { Bracket, BracketMatchup, BracketSlot } from '@arenaswap/sideline';
-import { withLiveGames, type bracketLiveGame } from '../utils/bracketLive';
+import { withHiddenGames, withLiveGames, type bracketLiveGame } from '../utils/bracketLive';
 
 const slot = (id: string, extra: Partial<Extract<BracketSlot, { kind: 'team' }>> = {}): BracketSlot => ({
 	kind: 'team',
@@ -75,5 +75,36 @@ describe('live scores on an open bracket', () => {
 		const pre = matchupOf(withLiveGames(bracket, [game('qf', 'pre', side('mia', 0), side('uta', 0))]));
 		expect(pre.slots).toEqual([slot('mia'), slot('uta')]);
 		expect(pre.startTime).toBe('2026-01-01T18:00:00Z');
+	});
+});
+
+describe('hidden results in a bracket', () => {
+	const semifinal = (bracket: Bracket) => bracket.sections[0]!.rounds[1]!.matchups[0]!;
+	const played = bracketOf(single('qf', [slot('mia', { score: 24, outcome: 'won' }), slot('uta', { score: 21, outcome: 'lost' })], { status: 'post', startTime: '2026-01-01T18:00:00Z' }));
+	const advanced: Bracket = {
+		...played,
+		sections: [{ id: 'all', rounds: [played.sections[0]!.rounds[0]!, { key: 'semifinal', matchups: [single('sf', [slot('mia'), slot('osu')], { startTime: '2026-01-08T18:00:00Z' })] }] }],
+	};
+
+	it('takes off the score and the winner, and names both teams in the next round', () => {
+		const shown = withHiddenGames(advanced, new Set(['qf']));
+		expect(matchupOf(shown).slots).toEqual([slot('mia'), slot('uta')]);
+		expect(semifinal(shown).slots).toEqual([{ kind: 'pending', teams: [expect.objectContaining({ id: 'mia' }), expect.objectContaining({ id: 'uta' })] }, slot('osu')]);
+	});
+
+	it('leaves the round before a hidden game alone', () => {
+		const shown = withHiddenGames(advanced, new Set(['sf']));
+		expect(matchupOf(shown)).toEqual(matchupOf(advanced));
+	});
+
+	it('drops only the hidden game from a series, along with the running count', () => {
+		const series = { bestOf: 7, games: [{ gameId: 'g1', winnerTeamId: 'x' }, { gameId: 'g2', winnerTeamId: 'y' }] };
+		const shown = matchupOf(withHiddenGames(bracketOf(single('s', [slot('x', { seriesWins: 1 }), slot('y', { seriesWins: 1 })], { gameIds: ['g1', 'g2'], series })), new Set(['g2'])));
+		expect(shown.series!.games).toEqual([{ gameId: 'g1', winnerTeamId: 'x' }, { gameId: 'g2' }]);
+		expect(shown.slots).toEqual([slot('x'), slot('y')]);
+	});
+
+	it('hands back the same bracket when nothing in it is hidden', () => {
+		expect(withHiddenGames(advanced, new Set(['elsewhere']))).toBe(advanced);
 	});
 });

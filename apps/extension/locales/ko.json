@@ -508,7 +508,12 @@
 		"keywordsProduction": "판타지, 점수, 기록, 시그널, fantasy",
 		"keywordsExposure": "판타지, 선수, 로스터, 몇 명, 시그널, fantasy",
 		"fantasyBlendExplainer": "내 선수는 경기를 끌어올릴 수만 있고, 깎지는 않아요.",
-		"keywordsSinceYouLeft": "따라잡기, 놓친 장면, 요약, 누가 넣었어, 득점 장면, 안 본 사이, 골, 터치다운, 득점"
+		"keywordsSinceYouLeft": "따라잡기, 놓친 장면, 요약, 누가 넣었어, 득점 장면, 안 본 사이, 골, 터치다운, 득점",
+		"groupDvr": "DVR",
+		"groupDvrDesc": "종료된 경기, 숨긴 점수, 나중에 보기 설정이에요.",
+		"hideFinalScores": "최종 점수 숨기기",
+		"hideFinalScoresExplainer": "누가 이겼는지 모른 채 얼마나 재미있는 경기였는지 볼 수 있어요.",
+		"keywordsHideFinal": "스포일러, 스포, 숨기기, 결과, 점수, 스코어, 최종, 종료, 순위, 명경기, 나중에"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2160,5 +2165,10 @@
 		"cancel": "취소",
 		"switchedToast": "{name} 프로필로 전환했어요.",
 		"changeFailed": "저장하지 못했어요. 다시 한번 해 보세요."
+	},
+	"dvr": {
+		"showScore": "그냥 점수 볼래요",
+		"hiddenHeading": "점수 숨김",
+		"hiddenExplainer": "최종 점수는 물어보실 때까지 비밀로 할게요."
 	}
 }
