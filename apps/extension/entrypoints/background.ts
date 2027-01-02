@@ -1,6 +1,6 @@
 import { i18n } from '#i18n';
 import { randomInRange } from '@porkyproductions/hat';
-import { computeGameProgress, createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, normalizeMissingTabs, channelPrefsOf, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, liveScoreFor, compileRivalryIndex, rivalriesOnSlate, createEmptyRivalries, rivalriesStorageKey, toScoreSnapshot, clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId, createStreamDelay, historyUpTo } from '@arenaswap/core';
+import { computeGameProgress, createWinProbabilityTracker, summaryStillNeeded, hasMissedItsWindow, isWithinFinalRetention, MockGameSimulator, createPollModeTracker, isObjectRecord, isScoreSnapshotLike, isPowerScoreSnapshotLike, normalizeGameBoosts, normalizeMissingTabs, channelPrefsOf, computeLeagueIntervalMs, computeHebetudinousIntervalMs, earliestUpcomingStartMs, computeRetryDelayMs, pollWinProbabilityMs as winProbPollIntervalMs, logWarn, logError, isPlayFrozen, chooseSwitchTarget, getHistoryWindowMsForGame, stuckSinceOf, trackProgress, maxSnapshotsPerGame, nextCommercialBreak, checkHeldSwitch, holdSwitch, retainSnapshots, liveScoreFor, compileRivalryIndex, rivalriesOnSlate, createEmptyRivalries, rivalriesStorageKey, toScoreSnapshot, clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId, createStreamDelay, historyUpTo, hiddenResultsIn, withholdResults } from '@arenaswap/core';
 import { fetchGamesWithLeagueLogos, fetchGameDurationMins, fetchTeamMonoLogos, fetchWinProbability, fetchNextScheduledStart, scoreboardRefreshMs, createLiveExtras, fetchCompetitionSituation, fetchLeagueStandings, fetchesLeagueStandings, fetchSummary } from '@arenaswap/sideline';
 import type { CommercialBreakEntry, HeldSwitch, PlayBreakSport, StoredRivalries, WinProbabilityReading } from '@arenaswap/core';
 import { describeDelayLeft, findDelayedGameLeft } from '../utils/delayNotice';
@@ -37,6 +37,7 @@ import { capitalizeReason, speakReason } from '../utils/powerScoreReason';
 import { appendRecordedLine, clearRecordedLines } from '../utils/recordingStore';
 import { createSessionRecorder, sessionRecordingKey } from '../utils/sessionRecorder';
 import { gzipLine } from '../utils/gzipLine';
+import { createFinalScores, finalScoresKey } from '../utils/finalScores';
 import { createSinceYouLeft, sinceYouLeftKey } from '../utils/sinceYouLeft';
 import { describeCatchUp } from '../utils/catchUpLines';
 import { displayLocale } from '../utils/displayLocale';
@@ -359,6 +360,7 @@ export default defineBackground(() => {
 		clear: clearRecordedLines,
 		save: recording => browser.storage.local.set({ [sessionRecordingKey]: recording }),
 	});
+	const finalScores = createFinalScores({ save: stored => browser.storage.local.set({ [finalScoresKey]: stored }) });
 	const summaryFetchedAt = new Map<string, number>();
 	const situationPlayIds = new Map<string, string>();
 	const summaryPlayIds = new Map<string, string>();
@@ -438,12 +440,14 @@ export default defineBackground(() => {
 		return pruned;
 	};
 
+	const ratesFinishedGames = () => prefs.keepFinalGames || prefs.hideFinalScores;
+
 	const updateHistory = (currentGames: Game[]) => {
 		const now = Date.now();
 		currentGames.forEach(game => {
 			const snapshots = history.get(game.id) ?? [];
 			snapshots.push(toScoreSnapshot(game, now));
-			history.set(game.id, retainSnapshots(snapshots, now - getHistoryWindowMsForGame(game), prefs.keepFinalGames));
+			history.set(game.id, retainSnapshots(snapshots, now - getHistoryWindowMsForGame(game), ratesFinishedGames()));
 		});
 	};
 
@@ -483,7 +487,7 @@ export default defineBackground(() => {
 			});
 			const previous = snapshots[snapshots.length - 2];
 			if (previous?.reasons) delete previous.reasons;
-			powerScoreHistory.set(score.gameId, retainSnapshots(snapshots, now - getHistoryWindowMsForGame(game), prefs.keepFinalGames));
+			powerScoreHistory.set(score.gameId, retainSnapshots(snapshots, now - getHistoryWindowMsForGame(game), ratesFinishedGames()));
 		});
 	};
 
@@ -511,14 +515,49 @@ export default defineBackground(() => {
 		return { ...streamDelay.slateAt(airing, cutoff), scoreHistory: historyUpTo(history, cutoff), powerScoreHistory: historyUpTo(powerScoreHistory, cutoff) };
 	};
 
+	const isResultHidden = (game: Game): boolean => prefs.hideFinalScores && finalScores.isHidden(game);
+
+	const hiddenResultsBeside = (shown: readonly Game[]) => {
+		const shownIds = new Set(shown.map(game => game.id));
+		const elsewhere = [...knownGames(), ...[...polledFinals.values()].flat()].filter(game => !shownIds.has(game.id));
+		return hiddenResultsIn([...shown, ...elsewhere], isResultHidden);
+	};
+
+	const withholdFrom = (shown: ReturnType<typeof shownOnStream>) => {
+		const hiddenResults = hiddenResultsBeside(shown.games);
+		const hiddenIds = new Set(hiddenResults.gameIds);
+		const withoutHidden = <T,>(byGame: Record<string, T>): Record<string, T> => (
+			hiddenIds.size === 0 ? byGame : Object.fromEntries(Object.entries(byGame).filter(([gameId]) => !hiddenIds.has(gameId)))
+		);
+		return {
+			games: withholdResults(shown.games.map(finalScores.withRating), hiddenResults),
+			scores: shown.scores.filter(score => !hiddenIds.has(score.gameId)),
+			scoreHistory: withoutHidden(shown.scoreHistory),
+			powerScoreHistory: withoutHidden(shown.powerScoreHistory),
+			hiddenResults,
+		};
+	};
+
 	const guideOnStream = (slate: GuideSlate): GuideSlate => {
 		const cutoff = streamCutoff();
-		if (cutoff === null) return slate;
-		return { ...slate, games: slate.games.map(game => streamDelay.frameFor(game.id, cutoff)?.game ?? game) };
+		const aired = cutoff === null ? slate.games : slate.games.map(game => streamDelay.frameFor(game.id, cutoff)?.game ?? game);
+		const hiddenResults = hiddenResultsBeside(aired);
+		const hiddenIds = new Set(hiddenResults.gameIds);
+		return {
+			...slate,
+			games: withholdResults(aired.map(finalScores.withRating), hiddenResults),
+			endTimes: slate.endTimes && Object.fromEntries(Object.entries(slate.endTimes).filter(([gameId]) => !hiddenIds.has(gameId))),
+		};
+	};
+
+	const catchUpToShow = () => {
+		const catchUp = prefs.sinceYouLeft ? sinceYouLeft.current() : null;
+		const left = catchUp && games.find(game => game.id === catchUp.gameId);
+		return left && isResultHidden(left) ? null : catchUp;
 	};
 
 	const buildBackgroundState = () => ({
-		...shownOnStream(),
+		...withholdFrom(shownOnStream()),
 		leagueLogos,
 		gameBoosts,
 		onStandbyStream,
@@ -528,7 +567,7 @@ export default defineBackground(() => {
 		stuckSince,
 		heldSwitch: heldSwitch && { gameId: heldSwitch.gameId, sport: heldSwitch.sport },
 		missingTabs: stillMissing(missingTabs, knownGames(), tabRegistry, Date.now()),
-		catchUp: prefs.sinceYouLeft ? sinceYouLeft.current() : null,
+		catchUp: catchUpToShow(),
 	});
 
 	const broadcastScoresUpdated = () => {
@@ -1595,14 +1634,15 @@ export default defineBackground(() => {
 			rivalryIndex.favorites,
 			slateRivalries,
 		));
-		const hasJustEnded = finishedGames.some(game => currentScores.some(score => score.gameId === game.id));
+		const justEnded = finishedGames.filter(game => currentScores.some(score => score.gameId === game.id));
 		currentScores = scores;
 		streamDelay.record(games.map(liveExtras.withTimeouts), scores, now, finishedGames);
-		if (hasJustEnded && prefs.switchDelaySeconds > 0) setTimeout(broadcastScoresUpdated, prefs.switchDelaySeconds * 1000);
+		if (justEnded.length > 0 && prefs.switchDelaySeconds > 0) setTimeout(broadcastScoresUpdated, prefs.switchDelaySeconds * 1000);
 		gameProgress = trackProgress(gameProgress, liveGames, now);
 		stuckSince = stuckSinceOf(liveGames, gameProgress, now);
 		updateHistory(freshGames);
 		updatePowerScoreHistory(liveGames, scores, changedLeagueId);
+		for (const game of finishedGames) await finalScores.rate(game, powerScoreHistory.get(game.id) ?? [], now).catch(err => logWarn('Failed to store a whole-game PowerScore.', err));
 		const pruned = pruneStaleHistory(now);
 
 		if (rememberingTabs) {
@@ -1612,7 +1652,11 @@ export default defineBackground(() => {
 		}
 		const tabs = getManagedTabIds().length > 0 || mutedTabIds.size > 0 ? await readTabs() : undefined;
 		if (tabs?.activeTabId !== undefined && !landing) await noteWatchedTab(tabs.activeTabId);
-		if (tabs) await settleFinishedTabs(finishedGames, tabs);
+		if (tabs) {
+			const watched = new Set(gamesShownOn(tabs.activeTabId).map(game => game.id));
+			for (const game of justEnded) if (watched.has(game.id)) await finalScores.markSeen(game.id, now).catch(err => logWarn('Failed to remember a score was seen.', err));
+			await settleFinishedTabs(finishedGames, tabs);
+		}
 		await nudgeChannelPicks(liveGames);
 		const switched = await evaluateSwitch({ liveGames, scores: switchableScores(scores), freshGames, now, allowTabSwitch, tabs });
 
@@ -1997,7 +2041,7 @@ export default defineBackground(() => {
 	const stateReady = followSyncedProfile().catch(() => {}).then(() => Promise.all([
 		loadStoredUserPreferences(),
 		browser.storage.session.get({ tabRegistry: [], standbyStreamTabId: null, lastSwitchTime: 0, [bossHushedKey]: false, [multiviewStateKey]: null, [sessionAliveKey]: false, [missingTabsKey]: [], [sinceYouLeftKey]: null, ...historyStorageDefaults }),
-		browser.storage.local.get({ demoMode: false, [gameEndTimesKey]: {}, [tabMemoryKey]: null, [sessionRecordingKey]: null }),
+		browser.storage.local.get({ demoMode: false, [gameEndTimesKey]: {}, [tabMemoryKey]: null, [sessionRecordingKey]: null, [finalScoresKey]: null }),
 		loadFantasyRoster().catch(() => []),
 		loadRivalries().catch(() => createEmptyRivalries()),
 	])).then(([storedPrefs, sessionResult, demoResult, roster, rivalries]) => {
@@ -2036,6 +2080,7 @@ export default defineBackground(() => {
 		demoMode = demoResult.demoMode as boolean;
 		endRecords = readGameEndRecords(demoResult[gameEndTimesKey]);
 		sessionRecorder.restore(demoResult[sessionRecordingKey]);
+		finalScores.restore(demoResult[finalScoresKey]);
 		if (demoMode) simulator = new MockGameSimulator();
 	}).catch(err => {
 		logError('Failed to load persisted state; falling back to defaults.', err);
@@ -2076,6 +2121,7 @@ export default defineBackground(() => {
 
 	interface prefsChange {
 		slateChanged: boolean;
+		hidingChanged: boolean;
 		fetchScopeChanged: boolean;
 	}
 
@@ -2095,12 +2141,20 @@ export default defineBackground(() => {
 			slateChanged: prefs.showUpcomingGames !== previous.showUpcomingGames ||
 				prefs.keepFinalGames !== previous.keepFinalGames ||
 				(prefs.showUpcomingGames && prefs.upcomingGamesDays !== previous.upcomingGamesDays),
+			hidingChanged: prefs.hideFinalScores !== previous.hideFinalScores,
 			fetchScopeChanged: (leaguesChanged || collegeFetchKey() !== previousCollegeKey) && !demoMode,
 		};
 	};
 
-	const applyPrefsChange = async ({ slateChanged, fetchScopeChanged }: prefsChange) => {
+	const announceHidingChange = () => {
+		broadcastScoresUpdated();
+		browser.runtime.sendMessage({ type: 'GUIDE_SLATE_UPDATED' } satisfies ExtensionMessage).catch(() => {});
+	};
+
+	const applyPrefsChange = async ({ slateChanged, hidingChanged, fetchScopeChanged }: prefsChange) => {
+		if (hidingChanged) announceHidingChange();
 		if (!slateChanged && !fetchScopeChanged) return;
+		if (demoMode) return refreshScores(false);
 		if (fetchScopeChanged) {
 			await warmCollegeDirectories();
 			guideSlate = keepInScope(guideSlate);
@@ -2288,6 +2342,12 @@ export default defineBackground(() => {
 		}
 		if (msg.type === 'REOPEN_MISSING_TABS') return stateReady.then(reopenMissingTabs);
 		if (msg.type === 'CATCH_UP_SEEN') return stateReady.then(() => sinceYouLeft.seen(msg.gameId));
+		if (msg.type === 'SHOW_SCORE') {
+			return stateReady.then(async () => {
+				await finalScores.markSeen(msg.gameId, Date.now());
+				announceHidingChange();
+			});
+		}
 		if (msg.type === 'DISMISS_MISSING_TABS') {
 			return stateReady.then(async () => {
 				missingTabs = [];

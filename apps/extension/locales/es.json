@@ -508,7 +508,12 @@
 		"keywordsProduction": "fantasy, puntos, estadisticas, senal",
 		"keywordsExposure": "fantasy, jugadores, plantilla, cuantos, senal",
 		"fantasyBlendExplainer": "Tus jugadores solo pueden subir un partido, nunca hundirlo.",
-		"keywordsSinceYouLeft": "ponerte al dia, te perdiste, resumen, quien anoto, anotaciones, mientras no estabas, goles, touchdowns, carreras"
+		"keywordsSinceYouLeft": "ponerte al dia, te perdiste, resumen, quien anoto, anotaciones, mientras no estabas, goles, touchdowns, carreras",
+		"groupDvr": "DVR",
+		"groupDvrDesc": "Partidos finalizados, marcadores ocultos y partidos para ver después.",
+		"hideFinalScores": "Ocultar marcadores finales",
+		"hideFinalScoresExplainer": "Descubre qué tan bueno fue un partido sin enterarte de quién ganó.",
+		"keywordsHideFinal": "spoilers, ocultar, esconder, resultados, marcadores, final, finalizado, ranking, mejores, despues"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2160,5 +2165,10 @@
 		"cancel": "Cancelar",
 		"switchedToast": "Cambiaste a {name}.",
 		"changeFailed": "Eso no se ha guardado. Inténtalo otra vez."
+	},
+	"dvr": {
+		"showScore": "Solo muéstrame el marcador",
+		"hiddenHeading": "Marcador oculto",
+		"hiddenExplainer": "Nos guardamos el marcador final hasta que nos lo pidas."
 	}
 }

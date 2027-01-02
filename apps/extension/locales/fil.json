@@ -508,7 +508,12 @@
 		"keywordsProduction": "fantasy, points, stats, signal, puntos, istatistika, produksyon",
 		"keywordsExposure": "fantasy, player, roster, ilan, signal",
 		"fantasyBlendExplainer": "Puwede lang iangat ng mga player mo ang isang laro, hindi ilubog.",
-		"keywordsSinceYouLeft": "habol, na-miss, recap, sino naka-score, mga score, habang wala ka, goals, touchdowns, runs"
+		"keywordsSinceYouLeft": "habol, na-miss, recap, sino naka-score, mga score, habang wala ka, goals, touchdowns, runs",
+		"groupDvr": "DVR",
+		"groupDvrDesc": "Mga tapos nang laro, nakatagong score, at panonood sa ibang oras.",
+		"hideFinalScores": "Itago ang mga final score",
+		"hideFinalScoresExplainer": "Alamin kung gaano kaganda ang laro nang hindi nalalaman kung sino ang nanalo.",
+		"keywordsHideFinal": "spoiler, itago, resulta, score, final, tapos, ranking, pinakamaganda, mamaya"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2160,5 +2165,10 @@
 		"cancel": "Kanselahin",
 		"switchedToast": "Lumipat sa {name}.",
 		"changeFailed": "Hindi ito na-save. Subukan ulit."
+	},
+	"dvr": {
+		"showScore": "Ipakita na lang ang score",
+		"hiddenHeading": "Nakatago ang Score",
+		"hiddenExplainer": "Sa amin muna ang final score hangga't hindi mo hinihingi."
 	}
 }

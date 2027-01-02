@@ -16,6 +16,7 @@ interface bracketViewProps {
 	game: bracketOrigin;
 	focusGameId: string;
 	games: readonly Game[];
+	hiddenGameIds?: readonly string[];
 	favoriteTeamIds: ReadonlySet<string>;
 	leagueLogos: LeagueLogoMap;
 	theme: ResolvedTheme;
@@ -28,7 +29,7 @@ interface bracketScreenProps extends bracketViewProps {
 	onRetry: () => void;
 }
 
-export const BracketScreen = ({ game, focusGameId, games, favoriteTeamIds, leagueLogos, theme, onOpenGame, onClose, load, onRetry }: bracketScreenProps) => {
+export const BracketScreen = ({ game, focusGameId, games, hiddenGameIds, favoriteTeamIds, leagueLogos, theme, onOpenGame, onClose, load, onRetry }: bracketScreenProps) => {
 	const shellRef = useRef<HTMLDivElement>(null);
 	const headingRef = useRef<HTMLDivElement>(null);
 	const [headingAway, setHeadingAway] = useState(false);
@@ -87,6 +88,7 @@ export const BracketScreen = ({ game, focusGameId, games, favoriteTeamIds, leagu
 						bracket={bracket}
 						focusGameId={focusGameId}
 						games={games}
+						hiddenGameIds={hiddenGameIds}
 						favoriteTeamIds={favoriteTeamIds}
 						league={game.league}
 						sportType={game.sportType}

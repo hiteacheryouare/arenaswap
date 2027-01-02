@@ -508,7 +508,12 @@
 		"keywordsProduction": "fantasy, punti, statistiche, segnale",
 		"keywordsExposure": "fantasy, giocatori, rosa, quanti, segnale",
 		"fantasyBlendExplainer": "I tuoi giocatori possono solo far salire una partita, mai affondarla.",
-		"keywordsSinceYouLeft": "recuperare, perso, riepilogo, chi ha segnato, marcature, mentre eri via, gol, touchdown, run"
+		"keywordsSinceYouLeft": "recuperare, perso, riepilogo, chi ha segnato, marcature, mentre eri via, gol, touchdown, run",
+		"groupDvr": "DVR",
+		"groupDvrDesc": "Partite terminate, punteggi nascosti e partite da vedere dopo.",
+		"hideFinalScores": "Nascondi i punteggi finali",
+		"hideFinalScoresExplainer": "Scopri quanto è stata bella una partita senza sapere chi ha vinto.",
+		"keywordsHideFinal": "spoiler, nascondere, risultati, punteggi, finale, terminata, finita, classifica, migliori, dopo"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2160,5 +2165,10 @@
 		"cancel": "Annulla",
 		"switchedToast": "Passato a {name}.",
 		"changeFailed": "Non è stato salvato. Riprova."
+	},
+	"dvr": {
+		"showScore": "Mostrami solo il punteggio",
+		"hiddenHeading": "Punteggio nascosto",
+		"hiddenExplainer": "Ci teniamo il punteggio finale finché non ce lo chiedi."
 	}
 }

@@ -508,7 +508,12 @@
 		"keywordsProduction": "夢幻, 得分, 數據, 信號, fantasy",
 		"keywordsExposure": "夢幻, 球員, 陣容, 幾個人, 信號, fantasy",
 		"fantasyBlendExplainer": "你的球員只會抬高一場比賽，不會拉低它。",
-		"keywordsSinceYouLeft": "補看, 錯過, 回顧, 誰得分, 得分紀錄, 離開期間, 進球, 達陣, 得分"
+		"keywordsSinceYouLeft": "補看, 錯過, 回顧, 誰得分, 得分紀錄, 離開期間, 進球, 達陣, 得分",
+		"groupDvr": "DVR",
+		"groupDvrDesc": "已結束的比賽、隱藏比分和稍後觀看。",
+		"hideFinalScores": "隱藏最終比分",
+		"hideFinalScoresExplainer": "不用知道誰贏了，也能看出一場比賽有多精彩。",
+		"keywordsHideFinal": "劇透, 爆雷, 防雷, 隱藏, 結果, 賽果, 比分, 終場, 已結束, 排名, 最佳, 稍後"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2160,5 +2165,10 @@
 		"cancel": "取消",
 		"switchedToast": "已切換到 {name}。",
 		"changeFailed": "沒能儲存成功，請再試一次。"
+	},
+	"dvr": {
+		"showScore": "直接告訴我比分",
+		"hiddenHeading": "比分已隱藏",
+		"hiddenExplainer": "最終比分我們先保密，等你想看時再揭曉。"
 	}
 }

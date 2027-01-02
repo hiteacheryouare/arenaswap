@@ -7,6 +7,7 @@ import type { CollegeFilter, CollegeLeagueId, ExtensionMessage, Game, LeagueId, 
 import type { Browser } from 'wxt/browser';
 import { bracketKindOf } from '@arenaswap/sideline';
 import GameDetailView from './components/gameDetailView';
+import HiddenGameView from './components/hiddenGameView';
 import BracketView from './components/bracket/bracketView';
 import MainView from './components/mainView';
 import OnboardingView from './components/onboarding/onboardingView';
@@ -823,7 +824,19 @@ export default () => {
 							onBack={() => setView('main')}
 						/>
 					)}
-					{view === 'detail' && selectedGame && (
+					{view === 'detail' && selectedGame?.scoreHidden && (
+						<HiddenGameView
+							game={selectedGame}
+							favoriteTeamIds={favoriteTeamIds}
+							onToggleFavoriteTeam={toggleFavoriteTeam}
+							bettingPrefs={{ bettingEnabled: prefs.bettingEnabled }}
+							weatherPrefs={{ temperatureUnit: prefs.temperatureUnit }}
+							onBack={closeGameDetail}
+							onOpenBracket={selectedHasBracket ? () => openBracket(selectedGame) : undefined}
+							theme={theme}
+						/>
+					)}
+					{view === 'detail' && selectedGame && !selectedGame.scoreHidden && (
 						<GameDetailView
 							game={selectedGame}
 							excitementResult={selectedScore}
@@ -855,6 +868,7 @@ export default () => {
 							onOpenBracket={selectedHasBracket ? () => openBracket(selectedGame) : undefined}
 							theme={theme}
 							catchUp={data?.catchUp}
+							hiddenTeamKeys={data?.hiddenResults.teamKeys}
 						/>
 					)}
 					{view === 'bracket' && bracketOrigin && (
@@ -862,6 +876,7 @@ export default () => {
 							game={bracketOrigin.game}
 							focusGameId={bracketOrigin.focusGameId}
 							games={games}
+							hiddenGameIds={data?.hiddenResults.gameIds}
 							favoriteTeamIds={favoriteTeamIds}
 							leagueLogos={leagueLogos}
 							theme={theme}

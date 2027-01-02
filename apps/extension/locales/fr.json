@@ -508,7 +508,12 @@
 		"keywordsProduction": "fantasy, points, statistiques, signal",
 		"keywordsExposure": "fantasy, joueurs, effectif, combien, signal",
 		"fantasyBlendExplainer": "Tes joueurs peuvent faire monter un match, jamais le couler.",
-		"keywordsSinceYouLeft": "rattraper, rate, resume, qui a marque, actions marquantes, pendant ton absence, buts, touchdowns, runs"
+		"keywordsSinceYouLeft": "rattraper, rate, resume, qui a marque, actions marquantes, pendant ton absence, buts, touchdowns, runs",
+		"groupDvr": "DVR",
+		"groupDvrDesc": "Matchs terminés, scores masqués et matchs à regarder plus tard.",
+		"hideFinalScores": "Masquer les scores finaux",
+		"hideFinalScoresExplainer": "Découvre si un match valait le coup sans savoir qui a gagné.",
+		"keywordsHideFinal": "spoilers, masquer, cacher, resultats, scores, final, termine, classement, meilleurs, plus tard"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2160,5 +2165,10 @@
 		"cancel": "Annuler",
 		"switchedToast": "Passage à {name}.",
 		"changeFailed": "Ça ne s'est pas enregistré. Réessaie."
+	},
+	"dvr": {
+		"showScore": "Montre-moi juste le score",
+		"hiddenHeading": "Score masqué",
+		"hiddenExplainer": "On garde le score final pour nous jusqu'à ce que tu le demandes."
 	}
 }

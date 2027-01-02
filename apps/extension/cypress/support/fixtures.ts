@@ -66,6 +66,7 @@ export const liveState = (): BackgroundState => ({
 	heldSwitch: null,
 	missingTabs: [],
 	catchUp: null,
+	hiddenResults: { gameIds: [], teamKeys: [] },
 });
 
 export const openTabs: fakeTab[] = [

@@ -13,6 +13,7 @@ import {
 	normalizeStuckSince,
 } from './typeGuards';
 import { normalizeCatchUp } from './catchUp';
+import { noHiddenResults, normalizeHiddenResults } from './hiddenResults';
 import type { PlayBreakSport } from './playBreaks';
 import type { BackgroundState, LeagueId } from './types';
 
@@ -31,6 +32,7 @@ const defaultState = (): BackgroundState => ({
 	heldSwitch: null,
 	missingTabs: [],
 	catchUp: null,
+	hiddenResults: noHiddenResults,
 });
 
 // Quirk: zod/mini has no method chain, so a defaulted-then-normalized field is a pipe rather than
@@ -61,4 +63,5 @@ export const BackgroundStateSchema = z.catch(z.object({
 	heldSwitch:         normalized(null, normalizeHeldSwitch),
 	missingTabs:        normalized([], normalizeMissingTabs),
 	catchUp:            normalized(null, normalizeCatchUp),
+	hiddenResults:      normalized(noHiddenResults, normalizeHiddenResults),
 }), defaultState);

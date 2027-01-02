@@ -301,8 +301,8 @@ const mainView = ({
 		[leagueRank, favoriteTeamIds, grouped],
 	);
 	const sortFinalGames = useMemo(
-		() => buildFinalComparator(leagueRank, favoriteTeamIds, grouped),
-		[leagueRank, favoriteTeamIds, grouped],
+		() => buildFinalComparator(leagueRank, favoriteTeamIds, grouped, prefs.hideFinalScores),
+		[leagueRank, favoriteTeamIds, grouped, prefs.hideFinalScores],
 	);
 	const openedAt = useMemo(() => new Date(), []);
 	const liveGames = useMemo(() => games.filter(g => g.status === 'in'), [games]);

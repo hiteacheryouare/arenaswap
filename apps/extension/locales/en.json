@@ -508,7 +508,12 @@
 		"keywordsProduction": "fantasy, points, stats, signal",
 		"keywordsExposure": "fantasy, players, roster, how many, signal",
 		"fantasyBlendExplainer": "Your players can only lift a game, never sink it.",
-		"keywordsSinceYouLeft": "catch up, missed, recap, who scored, scoring plays, while you were away, goals, touchdowns, runs"
+		"keywordsSinceYouLeft": "catch up, missed, recap, who scored, scoring plays, while you were away, goals, touchdowns, runs",
+		"groupDvr": "DVR",
+		"groupDvrDesc": "Finished games, hidden scores and watching later.",
+		"hideFinalScores": "Hide final scores",
+		"hideFinalScoresExplainer": "See how good a game was without finding out who won.",
+		"keywordsHideFinal": "spoilers, hide, results, scores, final, finished, rank, best, later"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -536,7 +541,7 @@
 		"sectionActiveLiveTabs": "Active Tabs",
 		"sectionOtherLiveGames": "Live Games",
 		"sectionUpNext": "Up Next",
-		"sectionFinal": "Final",
+		"sectionFinal": "Finished",
 		"upcomingDayNavLabel": "Upcoming games by day",
 		"upcomingPreviousDay": "Previous day",
 		"upcomingNextDay": "Next day",
@@ -2160,5 +2165,10 @@
 		"cancel": "Cancel",
 		"switchedToast": "Switched to {name}.",
 		"changeFailed": "That didn't save. Give it another go."
+	},
+	"dvr": {
+		"showScore": "Just show me the score",
+		"hiddenHeading": "Score Hidden",
+		"hiddenExplainer": "We're keeping the final score to ourselves until you ask for it."
 	}
 }

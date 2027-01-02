@@ -42,6 +42,7 @@ const emptyState = (): BackgroundState => ({
 	heldSwitch: null,
 	missingTabs: [],
 	catchUp: null,
+	hiddenResults: { gameIds: [], teamKeys: [] },
 });
 
 // Quirk: browser.storage.*.get takes either null (everything) or a defaults object, and resolves the
@@ -140,6 +141,7 @@ export const installFakeBrowser = (win: Window, options: fakeBrowserOptions): fa
 			case 'GET_MULTIVIEW':
 				return null;
 
+			case 'SHOW_SCORE':
 			case 'BOSS_BUTTON':
 			case 'REFRESH_SCOREBOARDS':
 			case 'SET_SESSION_RECORDING':

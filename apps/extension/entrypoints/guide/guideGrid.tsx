@@ -92,8 +92,8 @@ const GuideBar = ({ bar, toPx, top, height, selected, onOpen, mono, theme }: gui
 	const left = toPx(bar.startMs);
 	const width = Math.max(toPx(bar.endMs) - left, 24);
 	const { awayTeam: away, homeTeam: home } = game;
-	const scored = game.status !== 'pre' && !wasNotPlayed(game);
-	const decided = game.status === 'post' && !game.disruption && away.score !== home.score;
+	const scored = game.status !== 'pre' && !wasNotPlayed(game) && !game.scoreHidden;
+	const decided = scored && game.status === 'post' && !game.disruption && away.score !== home.score;
 	const network = game.status === 'pre' ? game.broadcasts?.[0] : undefined;
 	const homeFirst = isHomeFirst(game);
 	const awayTeam = <BarTeam team={away} side='away' mono={mono?.[away.id]} score={scored ? away.score : undefined} lost={decided && away.score < home.score} theme={theme} />;
@@ -117,7 +117,7 @@ const GuideBar = ({ bar, toPx, top, height, selected, onOpen, mono, theme }: gui
 				{!scored && <span className='guide-bar-at'>{i18n.t(homeFirst ? 'gameCard.vs' : 'guide.at')}</span>}
 				{homeFirst ? awayTeam : homeTeam}
 				{bar.isFavorite && <i className='bi bi-star-fill guide-bar-star' aria-label={i18n.t('guide.favoriteGame')} role='img' />}
-				{scored && <BarStatus game={game} startMs={bar.startMs} />}
+				{(scored || game.scoreHidden) && <BarStatus game={game} startMs={bar.startMs} />}
 				{network && (
 					<span className='guide-bar-network' title={network}>
 						<span className='guide-bar-network-name'>

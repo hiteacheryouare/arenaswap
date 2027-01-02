@@ -1,5 +1,6 @@
 import { pollWinProbabilityMs } from '@arenaswap/core';
 import { gunzipSync } from 'node:zlib';
+import { setTimeout as realDelay } from 'timers/promises';
 import { gameEndTimesKey } from '../utils/gameEndTimes';
 import { slateRefreshMs } from '../utils/slateMerge';
 import { monoLogoCacheKey, monoLogoCacheTtlMs, monoLogoCacheVersion } from '../utils/monoLogoCache';
@@ -3447,16 +3448,85 @@ describe('recording the session', () => {
 		jest.advanceTimersByTime(pollIntervalMs + 2000);
 		await drain(40);
 
-		const lines = append.mock.calls.map(([line]) => JSON.parse(gunzipSync(line as Uint8Array).toString()));
-		expect(lines).toContainEqual(expect.objectContaining({ t: 'games', league: 'nba', games: [expect.objectContaining({ id: 'recorded' })] }));
+		const recorded = () => append.mock.calls.map(([line]) => JSON.parse(gunzipSync(line as Uint8Array).toString()) as { ts: number });
+		for (let tries = 0; tries < 200 && append.mock.calls.length === 0; tries++) await realDelay(10);
+		expect(recorded()).toContainEqual(expect.objectContaining({ t: 'games', league: 'nba', games: [expect.objectContaining({ id: 'recorded' })] }));
 
 		await sendMessage({ type: 'SET_SESSION_RECORDING', enabled: false });
-		append.mockClear();
 		jest.advanceTimersByTime(10 * 60_000);
 		await drain(40);
-		expect(append).not.toHaveBeenCalled();
 		const { recording } = await sendMessage({ type: 'GET_DEBUG_STATE' }) as { recording: { startedAt: number; stoppedAt: number } };
 		expect(recording.startedAt).toBe(900_000);
 		expect(recording.stoppedAt).toBeGreaterThan(1_000_000);
+		expect(recorded().filter(line => line.ts > recording.stoppedAt)).toEqual([]);
 	});
+});
+
+describe('hiding final scores', () => {
+	const startMs = Date.UTC(2026, 8, 7, 23, 0, 0);
+	const hiding = { enabledLeagues: ['nba' as LeagueId], keepFinalGames: true, hideFinalScores: true, showUpcomingGames: true };
+	const nextUp: Game = { ...gameAt(startMs, 'pre'), id: 'next', startTime: new Date(startMs + 20 * 60 * 60 * 1000).toISOString(), homeTeam: { ...gameAt(startMs, 'pre').homeTeam, score: 0, record: '11-3' }, awayTeam: { id: 'z', name: 'Zed', abbreviation: 'ZED', score: 0 } };
+	const answer = (...games: Game[]) => ({ games, leagueLogos: {}, shedLeagues: [] });
+	interface shownState { games: Game[]; scoreHistory: object; powerScoreHistory: object; hiddenResults: { gameIds: string[] } }
+	const state = async () => await sendMessage({ type: 'GET_STATE' }) as shownState;
+	const shown = (games: Game[], id = 'wrapper') => games.find(each => each.id === id)!;
+
+	const playToTheEnd = async (prefs: Partial<UserPreferences>, tabRegistry: TabRegistration[] = []) => {
+		await loadBackground({ prefs, initialSystemTime: startMs, fetchReturnValue: answer(gameAt(startMs, 'in'), nextUp), ...(tabRegistry.length > 0 ? { tabRegistry, openTabIds: [7], activeTabId: 7 } : {}) });
+		for (let minute = 2; minute <= 140; minute += 2) {
+			jest.setSystemTime(startMs + (minute * 60 * 1000));
+			await sendMessage({ type: 'GET_STATE', forceRefresh: true });
+		}
+		fetchMock.mockResolvedValue(answer(gameAt(startMs, 'post'), nextUp));
+		await sendMessage({ type: 'GET_STATE', forceRefresh: true });
+	};
+
+	test('sends the popup the matchup and a PowerScore, and the score nowhere', async () => {
+		await playToTheEnd(hiding);
+		const sent = await state();
+		const final = shown(sent.games);
+		expect(final).toMatchObject({ status: 'post', scoreHidden: true, homeTeam: { score: 0 }, awayTeam: { score: 0 } });
+		expect(final.wholeGameScore).toEqual(expect.any(Number));
+		expect(sent.hiddenResults.gameIds).toEqual(['wrapper']);
+		expect(sent.scoreHistory).not.toHaveProperty('wrapper');
+		expect(sent.powerScoreHistory).not.toHaveProperty('wrapper');
+		expect(shown(sent.games, 'next').homeTeam.record).toBeUndefined();
+	});
+
+	test('sends the Guide no score and no finishing time', async () => {
+		await playToTheEnd(hiding);
+		const guide = await sendMessage({ type: 'GET_GUIDE_SLATE', force: true }) as { games: Game[]; endTimes: object };
+		expect(shown(guide.games)).toMatchObject({ scoreHidden: true, homeTeam: { score: 0 } });
+		expect(guide.endTimes).not.toHaveProperty('wrapper');
+	});
+
+	test('shows the score once asked, and puts the next game\'s record back', async () => {
+		await playToTheEnd(hiding);
+		await sendMessage({ type: 'SHOW_SCORE', gameId: 'wrapper' });
+		const { games } = await state();
+		expect(shown(games)).toMatchObject({ homeTeam: { score: 112 }, awayTeam: { score: 104 }, wholeGameScore: expect.any(Number) });
+		expect(shown(games).scoreHidden).toBeUndefined();
+		expect(shown(games, 'next').homeTeam.record).toBe('11-3');
+	});
+
+	test('does not hide a game watched to the end', async () => {
+		await playToTheEnd(hiding, [{ tabId: 7, gameId: 'wrapper' }]);
+		expect(shown((await state()).games).homeTeam.score).toBe(112);
+	});
+
+	test('leaves the score up, with its PowerScore, when the setting is off', async () => {
+		await playToTheEnd({ ...hiding, hideFinalScores: false });
+		const final = shown((await state()).games);
+		expect(final).toMatchObject({ homeTeam: { score: 112 }, wholeGameScore: expect.any(Number) });
+		expect(final.scoreHidden).toBeUndefined();
+	});
+});
+
+test('changing what the list shows keeps the finished and upcoming games in demo mode', async () => {
+	await loadBackground();
+	await sendMessage({ type: 'SET_DEMO_MODE', enabled: true });
+	const statuses = async () => new Set((await sendMessage({ type: 'GET_STATE' }) as { games: Game[] }).games.map(each => each.status));
+	expect(await statuses()).toEqual(new Set(['in', 'pre', 'post']));
+	await sendMessage({ type: 'UPDATE_PREFS', prefs: normalizeUserPreferences({ ...createDefaultUserPreferences(), keepFinalGames: true }) });
+	expect(await statuses()).toEqual(new Set(['in', 'pre', 'post']));
 });

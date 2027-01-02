@@ -9,6 +9,7 @@ import { browser } from 'wxt/browser';
 import { resolveDecorationDate } from '../../utils/holidayDecorations';
 import { isSameLocalDay } from '../../utils/localDay';
 import GameDetailView from '../popup/components/gameDetailView';
+import HiddenGameView from '../popup/components/hiddenGameView';
 import GameListHeader from '../popup/components/gameListHeader';
 import NoGamesMessage from '@arenaswap/ui/src/components/noGamesMessage';
 import UpcomingDayPager from '../popup/components/upcomingDayPager';
@@ -317,29 +318,44 @@ const App = () => {
 						finishClosingDrawer();
 					}}
 				>
-					<GameDetailView
-						key={selectedGame.id}
-						game={selectedGame}
-						excitementResult={live?.scores.find(score => score.gameId === selectedGame.id)}
-						catchUp={live?.catchUp}
-						scoreHistory={live?.scoreHistory[selectedGame.id] ?? noSnapshots}
-						powerScoreHistory={live?.powerScoreHistory[selectedGame.id] ?? noPowerScoreSnapshots}
-						proTipsEnabled={prefs.proTipsEnabled}
-						gameBoosts={live?.gameBoosts ?? slate?.gameBoosts ?? {}}
-						bettingPrefs={{ bettingEnabled: prefs.bettingEnabled }}
-						weatherPrefs={{ temperatureUnit: prefs.temperatureUnit }}
-						decorationPrefs={prefs}
-						decorationDate={resolveDecorationDate(new Date(now), 'real')}
-						lastUpdatedAt={live?.leagueLastGoodAt[selectedGame.league]}
-						disabledSignals={prefs.disabledSignals}
-						favoriteTeamIds={favoriteTeamIds}
-						onToggleFavoriteTeam={toggleFavoriteTeam}
-						tabAssignEnabled={false}
-						dismiss='close'
-						onSetGameBoost={setGameBoost}
-						onBack={closeDrawer}
-						theme={theme}
-					/>
+					{selectedGame.scoreHidden ? (
+						<HiddenGameView
+							key={selectedGame.id}
+							game={selectedGame}
+							favoriteTeamIds={favoriteTeamIds}
+							onToggleFavoriteTeam={toggleFavoriteTeam}
+							bettingPrefs={{ bettingEnabled: prefs.bettingEnabled }}
+							weatherPrefs={{ temperatureUnit: prefs.temperatureUnit }}
+							dismiss='close'
+							onBack={closeDrawer}
+							theme={theme}
+						/>
+					) : (
+						<GameDetailView
+							key={selectedGame.id}
+							game={selectedGame}
+							excitementResult={live?.scores.find(score => score.gameId === selectedGame.id)}
+							catchUp={live?.catchUp}
+							hiddenTeamKeys={live?.hiddenResults.teamKeys}
+							scoreHistory={live?.scoreHistory[selectedGame.id] ?? noSnapshots}
+							powerScoreHistory={live?.powerScoreHistory[selectedGame.id] ?? noPowerScoreSnapshots}
+							proTipsEnabled={prefs.proTipsEnabled}
+							gameBoosts={live?.gameBoosts ?? slate?.gameBoosts ?? {}}
+							bettingPrefs={{ bettingEnabled: prefs.bettingEnabled }}
+							weatherPrefs={{ temperatureUnit: prefs.temperatureUnit }}
+							decorationPrefs={prefs}
+							decorationDate={resolveDecorationDate(new Date(now), 'real')}
+							lastUpdatedAt={live?.leagueLastGoodAt[selectedGame.league]}
+							disabledSignals={prefs.disabledSignals}
+							favoriteTeamIds={favoriteTeamIds}
+							onToggleFavoriteTeam={toggleFavoriteTeam}
+							tabAssignEnabled={false}
+							dismiss='close'
+							onSetGameBoost={setGameBoost}
+							onBack={closeDrawer}
+							theme={theme}
+						/>
+					)}
 				</dialog>
 			)}
 			</div>

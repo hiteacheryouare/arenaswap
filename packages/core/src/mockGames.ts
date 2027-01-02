@@ -384,7 +384,7 @@ export class MockGameSimulator {
 				awayTeam: { id: '21', name: 'New York Mets', abbreviation: 'NYM', score: 2, logo: `${espnCdn}/mlb/500/nym.png`, color: '#002D72', record: '74-70' },
 				venueName: 'Citizens Bank Park',
 				venueLocation: 'Philadelphia, Pennsylvania',
-				period: 10, clockSeconds: 0, status: 'post',
+				period: 10, clockSeconds: 0, status: 'post', wholeGameScore: 84,
 				startTime: new Date(Date.now() - 4 * 60 * 60 * 1000).toISOString(),
 				attendance: 38416,
 				broadcasts: ['NBCSP'],

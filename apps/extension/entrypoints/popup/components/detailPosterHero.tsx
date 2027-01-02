@@ -7,7 +7,7 @@ import HeroBracketButton from '@arenaswap/ui/src/components/heroBracketButton';
 import OnColorCrest from '@arenaswap/ui/src/components/onColorCrest';
 import SeriesDots from '@arenaswap/ui/src/components/seriesDots';
 import StartCountdownDisplay from './startCountdownDisplay';
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { SeriesInfo, TeamRecords } from '@arenaswap/ui/src/components/detailSummary';
 
 interface detailPosterHeroProps {
@@ -22,6 +22,7 @@ interface detailPosterHeroProps {
 	onToggleFavoriteTeam: (leagueId: LeagueId, teamId: string) => void;
 	morphGameId?: string;
 	onOpenBracket?: () => void;
+	children?: ReactNode;
 }
 
 const PosterTeam = ({
@@ -68,7 +69,7 @@ const PosterTeam = ({
 	</div>
 );
 
-const detailPosterHero = ({ game, seriesInfo, records, statusText, heroStyle, awayColor, homeColor, favoriteTeamIds, onToggleFavoriteTeam, morphGameId, onOpenBracket }: detailPosterHeroProps) => {
+const detailPosterHero = ({ game, seriesInfo, records, statusText, heroStyle, awayColor, homeColor, favoriteTeamIds, onToggleFavoriteTeam, morphGameId, onOpenBracket, children }: detailPosterHeroProps) => {
 	const awayFavorited = isTeamListed(favoriteTeamIds, game.league, game.awayTeam.id);
 	const homeFavorited = isTeamListed(favoriteTeamIds, game.league, game.homeTeam.id);
 
@@ -94,6 +95,8 @@ const detailPosterHero = ({ game, seriesInfo, records, statusText, heroStyle, aw
 				{seriesInfo && <SeriesDots info={seriesInfo} game={game} />}
 
 				{onOpenBracket && <HeroBracketButton game={game} onOpen={onOpenBracket} />}
+
+				{children}
 			</div>
 		</GameMorph>
 	);

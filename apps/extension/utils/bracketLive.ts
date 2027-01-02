@@ -1,5 +1,5 @@
 import type { Game } from '@arenaswap/core/types';
-import type { Bracket, BracketMatchup, BracketSlot } from '@arenaswap/sideline';
+import type { Bracket, BracketMatchup, BracketSlot, BracketTeam } from '@arenaswap/sideline';
 
 export type bracketLiveGame = Pick<Game, 'id' | 'status' | 'startTime' | 'homeTeam' | 'awayTeam' | 'disruption' | 'forfeitWinnerId'>;
 
@@ -39,17 +39,55 @@ const liveMatchup = (matchup: BracketMatchup, gamesById: ReadonlyMap<string, bra
 	};
 };
 
+const mapMatchups = (bracket: Bracket, change: (matchup: BracketMatchup) => BracketMatchup): Bracket => ({
+	...bracket,
+	sections: bracket.sections.map(section => ({
+		...section,
+		rounds: section.rounds.map(round => ({ ...round, matchups: round.matchups.map(change) })),
+	})),
+});
+
 export const withLiveGames = (bracket: Bracket, games: readonly bracketLiveGame[]): Bracket => {
 	const gamesById = new Map(games.map(game => [game.id, game]));
 	if (!bracket.sections.some(section => section.rounds.some(round => round.matchups.some(matchup => matchup.gameIds.some(id => gamesById.has(id)))))) return bracket;
-	return {
-		...bracket,
-		sections: bracket.sections.map(section => ({
-			...section,
-			rounds: section.rounds.map(round => ({
-				...round,
-				matchups: round.matchups.map(matchup => liveMatchup(matchup, gamesById)),
-			})),
-		})),
-	};
+	return mapMatchups(bracket, matchup => liveMatchup(matchup, gamesById));
+};
+
+interface hiddenPairing {
+	matchupId: string;
+	startTime: string | undefined;
+	teams: [BracketTeam, BracketTeam];
+}
+
+const withoutOutcome = (slot: BracketSlot): BracketSlot => (slot.kind === 'team' ? { kind: 'team', team: slot.team } : slot);
+
+const withoutHiddenWinners = ({ series, ...matchup }: BracketMatchup, hiddenIds: ReadonlySet<string>): BracketMatchup => ({
+	...matchup,
+	slots: [withoutOutcome(matchup.slots[0]), withoutOutcome(matchup.slots[1])],
+	...(series ? { series: { ...series, games: series.games.map(game => (hiddenIds.has(game.gameId) ? { gameId: game.gameId } : game)) } } : {}),
+});
+
+const isPlayedAfter = (matchup: BracketMatchup, { matchupId, startTime }: hiddenPairing): boolean => (
+	matchup.id !== matchupId && (!startTime || !matchup.startTime || matchup.startTime > startTime)
+);
+
+// Quirk: A team turning up in a later round says it won the earlier one, so its slot goes back to
+// naming both teams until the hidden result has been seen.
+const withUnknownTeam = (slot: BracketSlot, matchup: BracketMatchup, pairings: readonly hiddenPairing[]): BracketSlot => {
+	if (slot.kind !== 'team') return slot;
+	const pairing = pairings.find(candidate => isPlayedAfter(matchup, candidate) && candidate.teams.some(team => team.id === slot.team.id));
+	return pairing ? { kind: 'pending', teams: pairing.teams } : slot;
+};
+
+export const withHiddenGames = (bracket: Bracket, hiddenIds: ReadonlySet<string>): Bracket => {
+	const isHidden = (matchup: BracketMatchup) => matchup.gameIds.some(id => hiddenIds.has(id));
+	const hidden = bracket.sections.flatMap(section => section.rounds.flatMap(round => round.matchups.filter(isHidden)));
+	if (hidden.length === 0) return bracket;
+	const pairings = hidden.flatMap<hiddenPairing>(({ id, startTime, slots: [first, second] }) => (
+		first.kind === 'team' && second.kind === 'team' ? [{ matchupId: id, startTime, teams: [first.team, second.team] }] : []
+	));
+	return mapMatchups(bracket, matchup => {
+		const shown = isHidden(matchup) ? withoutHiddenWinners(matchup, hiddenIds) : matchup;
+		return { ...shown, slots: [withUnknownTeam(shown.slots[0], shown, pairings), withUnknownTeam(shown.slots[1], shown, pairings)] };
+	});
 };

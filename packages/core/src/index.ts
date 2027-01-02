@@ -37,3 +37,5 @@ export * from './rivalries';
 export * from './typeGuards';
 export { BackgroundStateSchema } from './backgroundSchema';
 export type { RecordedGamesLine, RecordedStateLine } from './sessionRecording';
+export { hiddenResultsIn, involvesHiddenTeam, noHiddenResults, withholdResults } from './hiddenResults';
+export { wholeGamePowerScore } from './wholeGameScore';

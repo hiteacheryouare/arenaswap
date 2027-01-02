@@ -62,7 +62,7 @@ interface detailStickyBarProps {
 }
 
 const detailStickyBar = ({ game, status, compact, monoLogos, dismiss = 'back', onBack, theme = 'dark', morphGameId, onOpenBracket }: detailStickyBarProps) => {
-	const showScores = game.status !== 'pre' && !wasNotPlayed(game);
+	const showScores = game.status !== 'pre' && !wasNotPlayed(game) && !game.scoreHidden;
 	const away = { team: game.awayTeam, marks: monoLogos.away, side: 'away' } as const;
 	const home = { team: game.homeTeam, marks: monoLogos.home, side: 'home' } as const;
 	const [left, right] = isHomeFirst(game) ? [home, away] : [away, home];

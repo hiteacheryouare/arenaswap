@@ -138,6 +138,7 @@ const listPrefs: UserPreferences = {
 	contentAwareSwitching: true,
 	showUpcomingGames: true,
 	keepFinalGames: true,
+	hideFinalScores: false,
 	groupByLeague: false,
 	finishedTabAction: 'keep' as const,
 	proTipsEnabled: false,

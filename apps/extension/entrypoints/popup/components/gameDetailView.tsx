@@ -53,6 +53,7 @@ import { signalLabel } from './factorLabels';
 import useBasketballSituation from './useBasketballSituation';
 import useSummaryData from './useSummaryData';
 import { chartHistory, coversWholeGame } from './wrapCoverage';
+import { withoutHiddenResults } from '../../../utils/hiddenSummary';
 import { capitalizeReason, speakReason } from '../../../utils/powerScoreReason';
 import type { BettingDisplayPrefs, WeatherDisplayPrefs } from './gameCardTypes';
 import type { ResolvedTheme } from '@arenaswap/core/types';
@@ -86,6 +87,7 @@ interface gameDetailViewProps {
 	onOpenBracket?: () => void;
 	theme?: ResolvedTheme;
 	catchUp?: CatchUp | null;
+	hiddenTeamKeys?: readonly string[];
 }
 
 interface detailPane extends DetailTab {
@@ -96,6 +98,7 @@ interface detailPane extends DetailTab {
 const noFavorites: ReadonlySet<string> = new Set();
 const noRoster: readonly FantasyRosterEntry[] = [];
 const noGames: readonly Game[] = [];
+const noHiddenTeams: readonly string[] = [];
 
 const describeLead = (team: string | undefined, margin: number): string => (
 	team === undefined || margin === 0 ? i18n.t('detail.leadTied') : i18n.t('detail.leadBy', { team, margin })
@@ -130,6 +133,7 @@ const gameDetailView = ({
 	onOpenBracket,
 	theme = 'dark',
 	catchUp,
+	hiddenTeamKeys = noHiddenTeams,
 }: gameDetailViewProps) => {
 	const heldCatchUp = useHeldCatchUp(game.id, catchUp);
 	const orderedScoreHistory = useMemo(
@@ -184,7 +188,7 @@ const gameDetailView = ({
 	const leadTrackerOption = useMemo(() => (
 		scoredModeId === 'blowouts' ? buildLeadTrackerOption(orderedScoreHistory, game, chartPalette, [awayLineColor, homeLineColor], locale, describeLead) : undefined
 	), [scoredModeId, orderedScoreHistory, game, chartPalette, awayLineColor, homeLineColor, locale]);
-	const { winProbability, seriesInfo, records, monoLogos, boxScore, standings, gameDurationMins, matchup, tickets, venue, lineups } = useSummaryData(game);
+	const { winProbability, seriesInfo, records, monoLogos, boxScore, standings, gameDurationMins, matchup, tickets, venue, lineups } = withoutHiddenResults(useSummaryData(game), game, new Set(hiddenTeamKeys));
 	const basketballSituation = useBasketballSituation(game);
 	const possession = useBasketballPossession(game);
 	const winProbabilityOption = useMemo(() => (

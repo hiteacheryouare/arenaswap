@@ -2,7 +2,7 @@ import { i18n, type GeneratedI18nStructure } from '#i18n';
 import type { ScoringModeChoice } from '@arenaswap/core/types';
 import { foldForSearch } from '../../../utils/searchText';
 
-export type settingsGroupId = 'switching' | 'scoring' | 'favorites' | 'leagues' | 'display' | 'standby' | 'multiview' | 'backup' | 'about';
+export type settingsGroupId = 'switching' | 'scoring' | 'favorites' | 'leagues' | 'display' | 'dvr' | 'standby' | 'multiview' | 'backup' | 'about';
 
 // Quirk: i18n.t is overloaded, so Parameters<> on it collapses to never. Narrowing the generated
 // structure gives the catalog a real key type. Named substitutions are reported alongside
@@ -37,6 +37,7 @@ export const settingsGroups: readonly settingsGroup[] = [
 	{ id: 'favorites', icon: 'star', labelKey: 'setup.groupFavorites', descriptionKey: 'setup.groupFavoritesDesc' },
 	{ id: 'leagues', icon: 'trophy', labelKey: 'setup.groupLeagues', descriptionKey: 'setup.groupLeaguesDesc' },
 	{ id: 'display', icon: 'eye', labelKey: 'setup.groupDisplay', descriptionKey: 'setup.groupDisplayDesc' },
+	{ id: 'dvr', icon: 'rewind', labelKey: 'setup.groupDvr', descriptionKey: 'setup.groupDvrDesc' },
 	{ id: 'standby', icon: 'broadcast', labelKey: 'setup.groupStandby', descriptionKey: 'setup.groupStandbyDesc' },
 	{ id: 'multiview', icon: 'grid-1x2', labelKey: 'setup.groupMultiview', descriptionKey: 'setup.groupMultiviewDesc' },
 	{ id: 'backup', icon: 'people', labelKey: 'setup.groupBackup', descriptionKey: 'setup.groupBackupDesc' },
@@ -79,7 +80,6 @@ export const settingsEntries: readonly settingsEntry[] = [
 	{ group: 'leagues', labelKey: 'collegeFilter.searchLabel', keywordsKey: 'collegeFilter.keywords', controlId: 'college-league-ncaab' },
 	{ group: 'display', labelKey: 'setup.showUpcoming', keywordsKey: 'setup.keywordsUpcoming', controlId: 'upcomingToggle' },
 	{ group: 'display', labelKey: 'setup.upcomingDaysLabel', keywordsKey: 'setup.keywordsUpcomingDays', controlId: 'upcomingDaysSlider', needs: 'upcoming' },
-	{ group: 'display', labelKey: 'setup.keepFinalGames', keywordsKey: 'setup.keywordsKeepFinal', controlId: 'keepFinalToggle' },
 	{ group: 'display', labelKey: 'setup.showBetting', keywordsKey: 'setup.keywordsBetting', controlId: 'bettingToggle' },
 	{ group: 'display', labelKey: 'setup.proTips', keywordsKey: 'setup.keywordsProTips', controlId: 'proTipsToggle' },
 	{ group: 'display', labelKey: 'setup.groupByLeague', keywordsKey: 'setup.keywordsGroupByLeague', controlId: 'groupByLeagueToggle' },
@@ -88,6 +88,8 @@ export const settingsEntries: readonly settingsEntry[] = [
 	{ group: 'display', labelKey: 'setup.temperatureUnit', keywordsKey: 'setup.keywordsTemperature', controlId: 'temperatureUnitToggle' },
 	{ group: 'display', labelKey: 'setup.openReveal', keywordsKey: 'setup.keywordsOpenReveal', controlId: 'openRevealToggle' },
 	{ group: 'display', labelKey: 'setup.holidayDecorations', keywordsKey: 'setup.keywordsHoliday', controlId: 'holidayDecorationsToggle' },
+	{ group: 'dvr', labelKey: 'setup.keepFinalGames', keywordsKey: 'setup.keywordsKeepFinal', controlId: 'keepFinalToggle' },
+	{ group: 'dvr', labelKey: 'setup.hideFinalScores', keywordsKey: 'setup.keywordsHideFinal', controlId: 'hideFinalScoresToggle' },
 	{ group: 'standby', labelKey: 'setup.enableStandby', keywordsKey: 'setup.keywordsStandby', controlId: 'standbyStreamToggle' },
 	{ group: 'standby', labelKey: 'setup.standbyBelow', keywordsKey: 'setup.keywordsStandbyThreshold', controlId: 'standbyThresholdSlider', needs: 'standby' },
 	{ group: 'standby', labelKey: 'setup.standbyTab', keywordsKey: 'setup.keywordsStandbyTab', controlId: 'standbyTabSelect', needs: 'standby' },
