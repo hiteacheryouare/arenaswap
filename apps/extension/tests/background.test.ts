@@ -1,5 +1,6 @@
 import { pollWinProbabilityMs } from '@arenaswap/core';
 import { gunzipSync } from 'node:zlib';
+import { setTimeout as realDelay } from 'timers/promises';
 import { gameEndTimesKey } from '../utils/gameEndTimes';
 import { slateRefreshMs } from '../utils/slateMerge';
 import { monoLogoCacheKey, monoLogoCacheTtlMs, monoLogoCacheVersion } from '../utils/monoLogoCache';
@@ -3448,6 +3449,7 @@ describe('recording the session', () => {
 		await drain(40);
 
 		const recorded = () => append.mock.calls.map(([line]) => JSON.parse(gunzipSync(line as Uint8Array).toString()) as { ts: number });
+		for (let tries = 0; tries < 200 && append.mock.calls.length === 0; tries++) await realDelay(10);
 		expect(recorded()).toContainEqual(expect.objectContaining({ t: 'games', league: 'nba', games: [expect.objectContaining({ id: 'recorded' })] }));
 
 		await sendMessage({ type: 'SET_SESSION_RECORDING', enabled: false });
