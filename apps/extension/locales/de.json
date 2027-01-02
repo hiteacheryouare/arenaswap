@@ -2178,7 +2178,7 @@
 		"startExplainer": "Keine Zeit, live zu schauen? Wir verbergen den Spielstand, bis du so weit bist.",
 		"cancel": "DVR abbrechen",
 		"onExplainer": "DVR ist an. Du siehst den Spielstand dieses Spiels also erst, wenn du bereit zum Schauen bist.",
-		"readyHeading": "Bereit zum Schauen?",
+		"waitingExplainer": "DVR ist an und startet mit dem Spiel. Den Spielstand verbergen wir, bis du bereit zum Schauen bist.",
 		"where": "Wo es läuft",
 		"onTv": "Auf einem Fernseher",
 		"quarterOnScreen": "Viertel auf dem Bildschirm",

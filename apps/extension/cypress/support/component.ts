@@ -16,7 +16,10 @@ Cypress.on('uncaught:exception', error => !error.message.includes('ResizeObserve
 beforeEach(resetSharedModules);
 
 beforeEach(() => {
-	(window as unknown as Record<string, unknown>).browser = { permissions: { contains: () => Promise.resolve(false) } };
+	(window as unknown as Record<string, unknown>).browser = {
+		permissions: { contains: () => Promise.resolve(false) },
+		runtime: { sendMessage: () => Promise.resolve() },
+	};
 });
 
 declare global {

@@ -37,6 +37,7 @@ const historiesAt = (frames: readonly StreamFrame[], { at, game }: StreamFrame):
 
 export const createDvrPlayer = ({ readTape, saveTape, scoreTape }: dvrPlayerDeps) => {
 	const tapes = new Map<string, TapeFrame[]>();
+	const playable = new Set<string>();
 	const scored = new Map<string, scoredTape>();
 
 	const scoredTapeOf = (gameId: string): scoredTape | undefined => {
@@ -47,24 +48,36 @@ export const createDvrPlayer = ({ readTape, saveTape, scoreTape }: dvrPlayerDeps
 		return ready;
 	};
 
+	const findTape = async (gameId: string, rebuild: () => Promise<TapeFrame[] | null>): Promise<{ tape: TapeFrame[]; isRecorded: boolean } | null> => {
+		const recorded = await readTape(gameId);
+		const isRecorded = recorded.some(frame => frame.game.status === 'in');
+		const tape = isRecorded ? recorded : await rebuild();
+		return tape && tape.length > 0 ? { tape, isRecorded } : null;
+	};
+
 	const clampTo = (gameId: string, at: number): number => {
 		const tape = tapes.get(gameId);
 		return tape ? Math.min(Math.max(at, tape[0]!.at), tape.at(-1)!.at) : at;
 	};
 
 	return {
+		canPlay: async (gameId: string, rebuild: () => Promise<TapeFrame[] | null>): Promise<boolean> => {
+			if (tapes.has(gameId) || playable.has(gameId)) return true;
+			const isPlayable = await findTape(gameId, rebuild) !== null;
+			if (isPlayable) playable.add(gameId);
+			return isPlayable;
+		},
 		load: async (gameId: string, rebuild: () => Promise<TapeFrame[] | null>): Promise<boolean> => {
 			if (tapes.has(gameId)) return true;
-			const recorded = await readTape(gameId);
-			const isRecorded = recorded.some(frame => frame.game.status === 'in');
-			const tape = isRecorded ? recorded : await rebuild();
-			if (!tape || tape.length === 0) return false;
-			if (!isRecorded) await saveTape(gameId, tape);
-			tapes.set(gameId, tape);
+			const found = await findTape(gameId, rebuild);
+			if (!found) return false;
+			if (!found.isRecorded) await saveTape(gameId, found.tape);
+			tapes.set(gameId, found.tape);
 			return true;
 		},
 		forget: (gameId: string) => {
 			tapes.delete(gameId);
+			playable.delete(gameId);
 			scored.delete(gameId);
 		},
 		rescore: () => scored.clear(),

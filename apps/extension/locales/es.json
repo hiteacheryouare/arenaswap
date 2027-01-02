@@ -2178,7 +2178,7 @@
 		"startExplainer": "¿No puedes verlo en vivo? Ocultamos el marcador hasta que puedas.",
 		"cancel": "Cancelar DVR",
 		"onExplainer": "El DVR está activado, así que no verás el marcador de este partido hasta que estés listo para verlo.",
-		"readyHeading": "¿Listo para verlo?",
+		"waitingExplainer": "El DVR está activado y arranca con el partido. Ocultamos el marcador hasta que estés listo para verlo.",
 		"where": "Dónde lo estás viendo",
 		"onTv": "En una tele",
 		"quarterOnScreen": "Cuarto en tu pantalla",

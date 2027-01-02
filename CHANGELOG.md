@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## DVR has its own section, and only offers games it can play — 2027-01-01
+
+Upcoming and finished games now keep DVR in its own section, like live ones, and an upcoming game says DVR is on and starts when the game does. Play DVR only appears once the background worker has confirmed it can put the game back together. Starting or playing a game the worker forgot while it was asleep now looks the game up again instead of doing nothing.
+
 ## DVR follows your video, in a tab or in Multiview — 2027-01-01
 
 Pause, rewind, skip or sit through an ad, and a DVR game's score stays matched to the video in its tab, once you've allowed site access from the DVR guide or the new Follow the video setting. DVR games can now join Multiview too: a box in Chrome and Edge is a second copy of the page, so it is moved to your place first, leads from then on, and hands the place back to the tab, and a game whose site won't allow that stays out. The video's address is never stored, only its length, which is also how a reloaded page finds its place again.

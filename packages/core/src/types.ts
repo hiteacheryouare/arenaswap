@@ -632,9 +632,11 @@ export interface ShowScoreMessage {
 	gameId: string;
 }
 
+export type GameLookup = Pick<Game, 'id' | 'league' | 'startTime'>;
+
 export interface StartDvrMessage {
 	type: 'START_DVR';
-	gameId: string;
+	game: GameLookup;
 }
 
 export interface CancelDvrMessage {
@@ -642,9 +644,14 @@ export interface CancelDvrMessage {
 	gameId: string;
 }
 
+export interface CheckDvrMessage {
+	type: 'CHECK_DVR';
+	game: GameLookup;
+}
+
 export interface PlayDvrMessage {
 	type: 'PLAY_DVR';
-	gameId: string;
+	game: GameLookup;
 	moment: DvrMoment;
 }
 
@@ -711,6 +718,7 @@ export type ExtensionMessage =
 	| ShowScoreMessage
 	| StartDvrMessage
 	| CancelDvrMessage
+	| CheckDvrMessage
 	| PlayDvrMessage
 	| MoveDvrMessage
 	| GetGuideSlateMessage

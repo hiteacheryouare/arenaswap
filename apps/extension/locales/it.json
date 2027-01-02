@@ -2178,7 +2178,7 @@
 		"startExplainer": "Non puoi vederla in diretta? Nascondiamo il punteggio finché non potrai.",
 		"cancel": "Annulla DVR",
 		"onExplainer": "Il DVR è attivo, quindi non vedrai il punteggio di questa partita finché non vorrai guardarla.",
-		"readyHeading": "Vuoi guardarla ora?",
+		"waitingExplainer": "Il DVR è attivo e parte con la partita. Nascondiamo il punteggio finché non vorrai guardarla.",
 		"where": "Dove la guardi",
 		"onTv": "Su una TV",
 		"quarterOnScreen": "Quarto sullo schermo",

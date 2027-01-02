@@ -2178,7 +2178,7 @@
 		"startExplainer": "Can't watch it live? We'll hide the score until you can.",
 		"cancel": "Cancel DVR",
 		"onExplainer": "DVR is on, so you won't see this game's score until you're ready to watch.",
-		"readyHeading": "Ready to Watch?",
+		"waitingExplainer": "DVR is on and starts when the game does. We'll keep the score hidden until you're ready to watch.",
 		"where": "Where it's playing",
 		"onTv": "On a TV",
 		"quarterOnScreen": "Quarter on your screen",

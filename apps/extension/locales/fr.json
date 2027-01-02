@@ -2178,7 +2178,7 @@
 		"startExplainer": "Tu ne peux pas le voir en direct ? On masque le score en attendant.",
 		"cancel": "Annuler le DVR",
 		"onExplainer": "Le DVR est activé, donc tu ne verras pas le score de ce match avant de le regarder.",
-		"readyHeading": "On regarde le match ?",
+		"waitingExplainer": "Le DVR est activé et démarre avec le match. On masque le score jusqu'à ce que tu regardes le match.",
 		"where": "Où tu le regardes",
 		"onTv": "Sur une télé",
 		"quarterOnScreen": "Quart-temps à l'écran",

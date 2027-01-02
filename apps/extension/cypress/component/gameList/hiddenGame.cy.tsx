@@ -41,7 +41,7 @@ describe('a finished game whose score is hidden', () => {
 		cy.get('.gd-poster').should('contain.text', en.detail.final).and('contain.text', '91 / 100');
 		cy.get('.gd-bar-score').should('not.exist');
 		cy.contains('button', en.dvr.showScore).click();
-		cy.get('@send').should('have.been.calledOnceWith', { type: 'SHOW_SCORE', gameId: 'h1' });
+		cy.get('@send').should('have.been.calledWithExactly', { type: 'SHOW_SCORE', gameId: 'h1' });
 		cy.contains('button', en.detail.back).click();
 		cy.get('@back').should('have.been.calledOnce');
 	});

@@ -2178,7 +2178,7 @@
 		"startExplainer": "沒辦法看直播？我們會先藏好比分，等你有空再看。",
 		"cancel": "取消 DVR",
 		"onExplainer": "DVR 已開啟，在你準備好觀看之前，不會看到這場比賽的比分。",
-		"readyHeading": "準備好觀看了嗎？",
+		"waitingExplainer": "DVR 已開啟，比賽一開始就啟動。在你準備好觀看之前，我們會一直藏好比分。",
 		"where": "在哪裡播放",
 		"onTv": "在電視上",
 		"quarterOnScreen": "畫面上的節數",

@@ -6,11 +6,9 @@ import type { Game, LeagueId, ResolvedTheme } from '@arenaswap/core/types';
 import { emptyTeamRecords } from '@arenaswap/ui/src/components/detailSummary';
 import { matchupSurfaceStyle } from '@arenaswap/ui/src/components/gameCardShared';
 import PowerScoreRow from '@arenaswap/ui/src/components/powerScoreRow';
-import { canPlayDvr } from '../../../utils/dvr';
-import { showScore } from '../../../utils/dvrMessages';
 import PlayDvrPanel from './playDvrPanel';
 import type { dvrTabs } from './playDvrPanel';
-import StartDvrRow from './startDvrRow';
+import StartDvrPanel from './startDvrPanel';
 import DetailPosterHero from './detailPosterHero';
 import DetailStickyBar from './detailStickyBar';
 import GameInfoPanel from './gameInfoPanel';
@@ -75,18 +73,7 @@ const hiddenGameView = ({ game, favoriteTeamIds, onToggleFavoriteTeam, bettingPr
 				</DetailPosterHero>
 			</div>
 
-			{isLive ? (
-				<section className='gd-setup'>
-					<div className='gd-setup-heading'>{i18n.t('setup.groupDvr')}</div>
-					<StartDvrRow game={game} />
-				</section>
-			) : canPlayDvr(game) ? <PlayDvrPanel game={game} tabs={tabs} /> : (
-				<section className='gd-setup'>
-					<div className='gd-setup-heading'>{i18n.t('dvr.hiddenHeading')}</div>
-					<div className='gd-setup-row'><span className='gd-setup-explainer'>{i18n.t('dvr.hiddenExplainer')}</span></div>
-					<button type='button' className='btn btn-link gd-show-score' onClick={() => void showScore(game.id)}>{i18n.t('dvr.showScore')}</button>
-				</section>
-			)}
+			{isLive ? <StartDvrPanel game={game} /> : <PlayDvrPanel game={game} tabs={tabs} />}
 
 			<GameInfoPanel game={game} bettingPrefs={bettingPrefs} weatherPrefs={weatherPrefs} />
 		</div>

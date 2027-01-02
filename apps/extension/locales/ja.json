@@ -2178,7 +2178,7 @@
 		"startExplainer": "ライブで観られませんか？観られるときまでスコアを隠しておきます。",
 		"cancel": "DVRをキャンセル",
 		"onExplainer": "DVRがオンなので、観る準備ができるまでこの試合のスコアは表示されません。",
-		"readyHeading": "観る準備はできましたか？",
+		"waitingExplainer": "DVRはオンで、試合開始と同時に始まります。観る準備ができるまで、スコアは隠しておきます。",
 		"where": "再生する場所",
 		"onTv": "テレビ",
 		"quarterOnScreen": "画面のクォーター",

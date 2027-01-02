@@ -2178,7 +2178,7 @@
 		"startExplainer": "Não dá pra ver ao vivo? A gente esconde o placar até você poder.",
 		"cancel": "Cancelar DVR",
 		"onExplainer": "O DVR está ativado, então você só vai ver o placar deste jogo quando quiser assistir.",
-		"readyHeading": "Vamos assistir?",
+		"waitingExplainer": "O DVR está ativado e começa junto com o jogo. A gente esconde o placar até você querer assistir.",
 		"where": "Onde está passando",
 		"onTv": "Em uma TV",
 		"quarterOnScreen": "Quarto na sua tela",

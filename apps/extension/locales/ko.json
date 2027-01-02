@@ -2178,7 +2178,7 @@
 		"startExplainer": "라이브로 못 보나요? 볼 수 있을 때까지 점수를 숨겨 둘게요.",
 		"cancel": "DVR 취소",
 		"onExplainer": "DVR이 켜져 있어서 볼 준비가 될 때까지 이 경기의 점수가 보이지 않아요.",
-		"readyHeading": "볼 준비 됐나요?",
+		"waitingExplainer": "DVR이 켜져 있고 경기가 시작되면 함께 시작돼요. 볼 준비가 될 때까지 점수는 숨겨 둘게요.",
 		"where": "재생하는 곳",
 		"onTv": "TV에서",
 		"quarterOnScreen": "화면 속 쿼터",

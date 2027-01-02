@@ -2178,7 +2178,7 @@
 		"startExplainer": "Não podes ver em direto? Escondemos o resultado até poderes.",
 		"cancel": "Cancelar DVR",
 		"onExplainer": "O DVR está ativo, por isso só vais ver o resultado deste jogo quando quiseres assistir.",
-		"readyHeading": "Vamos ver o jogo?",
+		"waitingExplainer": "O DVR está ativo e começa com o jogo. Escondemos o resultado até quereres assistir.",
 		"where": "Onde está a dar",
 		"onTv": "Numa televisão",
 		"quarterOnScreen": "Quarto no teu ecrã",

@@ -90,6 +90,7 @@ import type {
 	GuideSlate,
 	LeagueId,
 	LeagueLastGoodAt,
+	GameLookup,
 	LiveScore,
 	MissingTab,
 	PowerScoreSnapshot,
@@ -1652,10 +1653,31 @@ export default defineBackground(() => {
 		announceHidingChange();
 	};
 
-	const findFinished = (gameId: string): Game | undefined => (
-		[...dvr.finishedGames(demoMode), ...games, ...retainedFinalGames, ...guideSlate, ...[...polledFinals.values()].flat()]
-			.find(game => game.id === gameId && game.status === 'post')
+	const lookUpAgain = (game: GameLookup): Promise<Game | undefined> => (
+		fetchGameAgain(game, isCollegeLeagueId(game.league) ? collegeGroupsFor(game.league) : undefined)
 	);
+
+	const findFinished = async (wanted: GameLookup): Promise<Game | undefined> => {
+		const known = [...dvr.finishedGames(demoMode), ...games, ...retainedFinalGames, ...guideSlate, ...[...polledFinals.values()].flat()]
+			.find(game => game.id === wanted.id && game.status === 'post');
+		if (known || demoMode) return known;
+		const found = await lookUpAgain(wanted);
+		return found?.status === 'post' ? found : undefined;
+	};
+
+	const checkDvr = async (wanted: GameLookup): Promise<boolean> => {
+		const game = await findFinished(wanted);
+		return game !== undefined && dvrPlayer.canPlay(game.id, () => rebuildFinished(game));
+	};
+
+	const startDvr = async (wanted: GameLookup) => {
+		const known = [...knownGames(), ...retainedFinalGames].find(({ id }) => id === wanted.id);
+		const game = known ?? (demoMode ? undefined : await lookUpAgain(wanted));
+		if (!game) return;
+		await dvr.start(game, Date.now());
+		clearPendingSwitch();
+		announceHidingChange();
+	};
 
 	const keepDvrTime = () => {
 		const now = Date.now();
@@ -1696,8 +1718,9 @@ export default defineBackground(() => {
 		}
 	};
 
-	const playDvr = async (gameId: string, moment: DvrMoment): Promise<boolean> => {
-		const game = findFinished(gameId);
+	const playDvr = async (wanted: GameLookup, moment: DvrMoment): Promise<boolean> => {
+		const gameId = wanted.id;
+		const game = await findFinished(wanted);
 		if (!game) return false;
 		const loaded = await dvrPlayer.load(gameId, () => rebuildFinished(game)).catch(err => {
 			logWarn(`Failed to put ${gameId} back together for DVR.`, err);
@@ -1764,7 +1787,7 @@ export default defineBackground(() => {
 
 	const findLostGame = async (game: Game) => {
 		askedAgainAt.set(game.id, Date.now());
-		const found = await fetchGameAgain(game, isCollegeLeagueId(game.league) ? collegeGroupsFor(game.league) : undefined);
+		const found = await lookUpAgain(game);
 		if (!found) return;
 		await dvr.note([found], Date.now());
 		announceHidingChange();
@@ -2571,13 +2594,7 @@ export default defineBackground(() => {
 			return stateReady.then(() => showScore(msg.gameId));
 		}
 		if (msg.type === 'START_DVR') {
-			return stateReady.then(async () => {
-				const game = [...knownGames(), ...retainedFinalGames].find(({ id }) => id === msg.gameId);
-				if (!game) return;
-				await dvr.start(game, Date.now());
-				clearPendingSwitch();
-				announceHidingChange();
-			});
+			return stateReady.then(() => startDvr(msg.game)).catch(err => logWarn(`Failed to start DVR on ${msg.game.id}.`, err));
 		}
 		if (msg.type === 'CANCEL_DVR') {
 			return stateReady.then(async () => {
@@ -2586,7 +2603,18 @@ export default defineBackground(() => {
 				announceHidingChange();
 			});
 		}
-		if (msg.type === 'PLAY_DVR') return stateReady.then(() => playDvr(msg.gameId, msg.moment));
+		if (msg.type === 'CHECK_DVR') {
+			return stateReady.then(() => checkDvr(msg.game)).catch(err => {
+				logWarn(`Failed to check ${msg.game.id} for DVR.`, err);
+				return false;
+			});
+		}
+		if (msg.type === 'PLAY_DVR') {
+			return stateReady.then(() => playDvr(msg.game, msg.moment)).catch(err => {
+				logWarn(`Failed to play ${msg.game.id} on DVR.`, err);
+				return false;
+			});
+		}
 		if (msg.type === 'MOVE_DVR') return stateReady.then(() => moveDvr(msg.gameId, msg.move));
 		if (msg.type === 'DISMISS_MISSING_TABS') {
 			return stateReady.then(async () => {

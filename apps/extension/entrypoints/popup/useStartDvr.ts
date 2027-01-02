@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import type { ExtensionMessage } from '@arenaswap/core/types';
+import type { ExtensionMessage, Game } from '@arenaswap/core/types';
 import useFollowVideo from './useFollowVideo';
 
-const sendStart = (gameId: string) => {
-	void browser.runtime.sendMessage({ type: 'START_DVR', gameId } satisfies ExtensionMessage).catch(() => {});
+const sendStart = ({ id, league, startTime }: Game) => {
+	void browser.runtime.sendMessage({ type: 'START_DVR', game: { id, league, startTime } } satisfies ExtensionMessage).catch(() => {});
 };
 
 export default () => {
 	const [guideSeen, setGuideSeen] = useState(true);
-	const [guidedGameId, setGuidedGameId] = useState<string | null>(null);
+	const [guidedGame, setGuidedGame] = useState<Game | null>(null);
 	const { allowed, askToFollow } = useFollowVideo();
 
 	useEffect(() => {
@@ -16,18 +16,18 @@ export default () => {
 	}, []);
 
 	const finishGuide = () => {
-		if (guidedGameId) sendStart(guidedGameId);
-		setGuidedGameId(null);
+		if (guidedGame) sendStart(guidedGame);
+		setGuidedGame(null);
 		setGuideSeen(true);
 		void browser.storage.local.set({ dvrOnboardingDone: true });
 	};
 
 	return {
-		guidedGameId,
+		guidedGameId: guidedGame?.id,
 		needsAccess: allowed !== true,
-		startDvr: (gameId: string) => {
-			if (guideSeen) sendStart(gameId);
-			else setGuidedGameId(gameId);
+		startDvr: (game: Game) => {
+			if (guideSeen) sendStart(game);
+			else setGuidedGame(game);
 		},
 		finishGuide,
 		allowAndFinish: () => {
