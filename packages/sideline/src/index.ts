@@ -1,4 +1,4 @@
-export { fetchCompetitionSituation, fetchGameDurationMins, fetchGames, fetchGamesWithLeagueLogos, fetchLeagueLogos, fetchLeagueStandings, fetchLiveGames, fetchNextScheduledStart,
+export { fetchCompetitionSituation, fetchGameAgain, fetchGameDurationMins, fetchGames, fetchGamesWithLeagueLogos, fetchLeagueLogos, fetchLeagueStandings, fetchLiveGames, fetchNextScheduledStart,
 	fetchWinProbability, parseGameDurationMins, scoreboardRefreshMs } from './apiClient';
 export { parseScoreboardEvents } from './scoreboardEvent';
 export { fetchTeamMonoLogos, fetchTeamsForLeagues, fetchTeamsWithFailures, monoMarksFromLogos } from './teamLogos';
@@ -36,3 +36,4 @@ export { bracketKindOf, fetchBracket } from './bracket';
 export type { Bracket, BracketGame, BracketKind, BracketMatchup, BracketOutcome, BracketRound, BracketRoundKey, BracketSection, BracketSeries, BracketSeriesGame, BracketSlot, BracketTeam } from './bracket';
 export { goalEventPlays, readScoringPlays } from './scoringPlays';
 export { recordedSummaryOf } from './recordedSummary';
+export { rebuildableLeagues, rebuildGame } from './rebuildGame';

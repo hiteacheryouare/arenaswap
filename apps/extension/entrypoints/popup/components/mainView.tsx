@@ -307,9 +307,7 @@ const mainView = ({
 	const openedAt = useMemo(() => new Date(), []);
 	const liveGames = useMemo(() => games.filter(g => g.status === 'in'), [games]);
 	const finalGames = useMemo(
-		() => (prefs.keepFinalGames
-			? games.filter(g => g.status === 'post').toSorted(sortFinalGames)
-			: []),
+		() => games.filter(g => g.status === 'post' && (prefs.keepFinalGames || g.dvr)).toSorted(sortFinalGames),
 		[games, prefs.keepFinalGames, sortFinalGames],
 	);
 	const upcomingGames = useMemo(

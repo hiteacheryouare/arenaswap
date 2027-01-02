@@ -7,6 +7,10 @@
 >
 > Earlier entries live in `changelog/`, one file per version.
 
+## Start DVR on a game you can't watch live — 2027-01-01
+
+Start DVR, on a game's screen before or during play, withholds its score in the background worker, takes the game out of switching and Multiview, and keeps it in the list for 14 days after it ends. Leagues whose play-by-play can't be turned back into a game are recorded to IndexedDB as they're polled; the other six need no recording. Finished games ArenaSwap never saw are now rebuilt and rated too, one every 30 seconds so our sources aren't flooded.
+
 ## Hide final scores, and rate finished games — 2027-01-01
 
 Finished games now carry a PowerScore for the whole game: the average over the most exciting tenth, with later moments counting up to three times as much. The new DVR settings page has Hide final scores, off by default, which sorts finished games by that PowerScore and withholds the result in the background worker, so the popup, Guide and bracket never receive it. Keep finished games moved there from Display.

@@ -30,6 +30,8 @@ import useMorphArrival from './useMorphArrival';
 import useSlideDirection from './useSlideDirection';
 import useBossShortcut from './useBossShortcut';
 import useMultiviewToggle from './useMultiviewToggle';
+import useStartDvr from './useStartDvr';
+import DvrGuide from './components/dvrGuide';
 import SuggestView from './components/suggestView';
 import {
 	applyTabSuggestions,
@@ -326,6 +328,8 @@ export default () => {
 		prefs.multiviewEnabled,
 		enabled => setPref('multiviewEnabled', enabled),
 	);
+
+	const { guidedGameId, startDvr, finishGuide } = useStartDvr();
 
 	const pressBossButton = () => {
 		const paused = { ...prefsRef.current, enabled: false };
@@ -836,7 +840,8 @@ export default () => {
 							theme={theme}
 						/>
 					)}
-					{view === 'detail' && selectedGame && !selectedGame.scoreHidden && (
+					{view === 'detail' && selectedGame && guidedGameId === selectedGame.id && <DvrGuide onStart={finishGuide} />}
+					{view === 'detail' && selectedGame && !selectedGame.scoreHidden && guidedGameId !== selectedGame.id && (
 						<GameDetailView
 							game={selectedGame}
 							excitementResult={selectedScore}
@@ -869,6 +874,7 @@ export default () => {
 							theme={theme}
 							catchUp={data?.catchUp}
 							hiddenTeamKeys={data?.hiddenResults.teamKeys}
+							onStartDvr={startDvr}
 						/>
 					)}
 					{view === 'bracket' && bracketOrigin && (

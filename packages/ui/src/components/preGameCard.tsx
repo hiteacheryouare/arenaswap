@@ -1,7 +1,7 @@
 import { isHomeFirst, isTeamListed } from '@arenaswap/core/constants';
 import type { GameCardDisplayProps } from './gameCardTypes';
 import GameMorph from './gameMorph';
-import { CardStatusRow, ConferenceMark, GameMeta, SeasonLabel, TeamColumn, CardDetailsButton, buildCardShellProps, buildGameCardSurface, formatStartDateTime, formatStartTime } from './gameCardShared';
+import { CardStatusRow, ConferenceMark, DvrLabel, GameMeta, SeasonLabel, TeamColumn, CardDetailsButton, buildCardShellProps, buildGameCardSurface, formatStartDateTime, formatStartTime } from './gameCardShared';
 import { conditionIcon, formatTemperature } from './weatherUtils';
 import { useDisplayLocale, useT } from './i18nContext';
 import useSwitchCrest from './useSwitchCrest';
@@ -33,7 +33,7 @@ const preGameCard = ({ game, favoriteTeamIds, onToggleFavoriteTeam, onOpenGameDe
 				{...shellProps}
 			>
 				{interactive && <CardDetailsButton game={game} onOpenGameDetail={onOpenGameDetail} />}
-				{(leagueSlot || game.postseasonLabel || game.isPreseason || game.conference || isDelayed) && (
+				{(leagueSlot || game.postseasonLabel || game.isPreseason || game.conference || isDelayed || game.dvr) && (
 					<CardStatusRow
 						league={leagueSlot}
 						conference={<ConferenceMark game={game} />}
@@ -42,7 +42,7 @@ const preGameCard = ({ game, favoriteTeamIds, onToggleFavoriteTeam, onOpenGameDe
 								<i className='bi bi-pause-fill' />
 								{game.delayDescription ?? t('gameCard.delay')}
 							</span>
-						) : undefined}
+						) : game.dvr ? <DvrLabel /> : undefined}
 					>
 						<SeasonLabel game={game} />
 					</CardStatusRow>

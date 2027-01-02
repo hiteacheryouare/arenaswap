@@ -978,7 +978,8 @@
 		"forfeitWinner": "{team} wins by forfeit",
 		"doubleheaderGame": "Game {game} of 2",
 		"doubleheaderMakeup": "Game {game} of 2 · Makeup",
-		"resumedFrom": "Resumed from {date}"
+		"resumedFrom": "Resumed from {date}",
+		"dvr": "DVR"
 	},
 	"field": {
 		"possession": "{team} has the ball",
@@ -2169,6 +2170,21 @@
 	"dvr": {
 		"showScore": "Just show me the score",
 		"hiddenHeading": "Score Hidden",
-		"hiddenExplainer": "We're keeping the final score to ourselves until you ask for it."
+		"hiddenExplainer": "We're keeping the final score to ourselves until you ask for it.",
+		"start": "Start DVR",
+		"startExplainer": "Can't watch it live? We'll hide the score until you can.",
+		"cancel": "Cancel DVR",
+		"onExplainer": "DVR is on, so you won't see this game's score until you're ready to watch."
+	},
+	"dvrGuide": {
+		"subtitle": "Watch a game later like it's happening now.",
+		"spoilersTitle": "No Spoilers",
+		"spoilersBody": "We hide the score everywhere in ArenaSwap until you're ready to watch.",
+		"playTitle": "Press Play When You Do",
+		"playBody": "Tell us the clock on your screen, and the score and PowerScore keep up with your recording.",
+		"mixTitle": "Mix It With Live Games",
+		"mixBody": "ArenaSwap switches between your DVR games and live ones, whichever is better.",
+		"recordingTitle": "You'll Need the Recording",
+		"recordingBody": "ArenaSwap keeps the score, but not the game itself, so record it on your TV service or find the full replay online."
 	}
 }

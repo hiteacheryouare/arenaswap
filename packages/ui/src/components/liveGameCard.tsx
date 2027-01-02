@@ -10,7 +10,7 @@ import FlipScore from './flipScore';
 import GameMorph from './gameMorph';
 import InningHalfIcon from './inningHalfIcon';
 import type { GameCardDisplayProps } from './gameCardTypes';
-import { buildCardShellProps, buildGameCardSurface, CardDetailsButton, CardStatusRow, ConferenceMark, formatBreak, formatGameClock, formatPeriod, GameMeta, SeasonLabel, TeamColumn } from './gameCardShared';
+import { buildCardShellProps, buildGameCardSurface, CardDetailsButton, CardStatusRow, ConferenceMark, DvrLabel, formatBreak, formatGameClock, formatPeriod, GameMeta, SeasonLabel, TeamColumn } from './gameCardShared';
 import { useT } from './i18nContext';
 import useCountTo from './useCountTo';
 import { planCard } from './cardPlan';
@@ -71,7 +71,7 @@ const liveGameCard = ({ game, excitementResult, favoriteTeamIds, onToggleFavorit
 							<i className='bi bi-pause-fill' />
 							{game.delayDescription ?? t('gameCard.delay')}
 						</span>
-					) : (
+					) : game.dvr ? <DvrLabel /> : (
 						<span className='d-flex align-items-center gap-1 fw-bold text-uppercase live-status-label'>
 							<span className='live-dot' />
 							{t('gameCard.live')}

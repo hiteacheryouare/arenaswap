@@ -1,7 +1,7 @@
 import { isHomeFirst, isTeamListed } from '@arenaswap/core/constants';
 import type { GameCardDisplayProps } from './gameCardTypes';
 import GameMorph from './gameMorph';
-import { buildCardShellProps, buildGameCardSurface, CardDetailsButton, CardStatusRow, ConferenceMark, GameMeta, SeasonLabel, TeamColumn } from './gameCardShared';
+import { buildCardShellProps, buildGameCardSurface, CardDetailsButton, CardStatusRow, ConferenceMark, DvrLabel, GameMeta, SeasonLabel, TeamColumn } from './gameCardShared';
 import { useT } from './i18nContext';
 import PowerScoreRow from './powerScoreRow';
 import useSwitchCrest from './useSwitchCrest';
@@ -12,6 +12,7 @@ const hiddenGameCard = ({ game, favoriteTeamIds, onToggleFavoriteTeam, onOpenGam
 	if (!game) return null;
 
 	const surface = buildGameCardSurface(game, false);
+	const isLive = game.status === 'in';
 	const homeFirst = isHomeFirst(game);
 	const morphGameId = interactive ? game.id : undefined;
 	const column = (side: 'away' | 'home') => {
@@ -27,8 +28,8 @@ const hiddenGameCard = ({ game, favoriteTeamIds, onToggleFavoriteTeam, onOpenGam
 				{...buildCardShellProps(game, t, onOpenGameDetail, interactive)}
 			>
 				{interactive && <CardDetailsButton game={game} onOpenGameDetail={onOpenGameDetail} />}
-				{(leagueSlot || game.postseasonLabel || game.isPreseason || game.conference) && (
-					<CardStatusRow league={leagueSlot} conference={<ConferenceMark game={game} />}>
+				{(leagueSlot || game.postseasonLabel || game.isPreseason || game.conference || isLive) && (
+					<CardStatusRow league={leagueSlot} conference={<ConferenceMark game={game} />} status={isLive ? <DvrLabel /> : undefined}>
 						<SeasonLabel game={game} />
 					</CardStatusRow>
 				)}
@@ -37,7 +38,7 @@ const hiddenGameCard = ({ game, favoriteTeamIds, onToggleFavoriteTeam, onOpenGam
 					{column(homeFirst ? 'home' : 'away')}
 					<div className='d-flex flex-column align-items-center game-card-center'>
 						<span className='pre-game-vs'>{t('gameCard.vs')}</span>
-						<span className='text-center text-nowrap pre-game-start-time'>{t('gameCard.final')}</span>
+						<span className='text-center text-nowrap pre-game-start-time'>{t(isLive ? 'gameCard.live' : 'gameCard.final')}</span>
 					</div>
 					{column(homeFirst ? 'away' : 'home')}
 				</div>

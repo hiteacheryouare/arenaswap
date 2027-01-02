@@ -978,7 +978,8 @@
 		"forfeitWinner": "{team} gana por forfeit",
 		"doubleheaderGame": "Juego {game} de 2",
 		"doubleheaderMakeup": "Juego {game} de 2 · Reposición",
-		"resumedFrom": "Reanudado del {date}"
+		"resumedFrom": "Reanudado del {date}",
+		"dvr": "DVR"
 	},
 	"field": {
 		"possession": "{team} tiene el balón",
@@ -2169,6 +2170,21 @@
 	"dvr": {
 		"showScore": "Solo muéstrame el marcador",
 		"hiddenHeading": "Marcador oculto",
-		"hiddenExplainer": "Nos guardamos el marcador final hasta que nos lo pidas."
+		"hiddenExplainer": "Nos guardamos el marcador final hasta que nos lo pidas.",
+		"start": "Activar DVR",
+		"startExplainer": "¿No puedes verlo en vivo? Ocultamos el marcador hasta que puedas.",
+		"cancel": "Cancelar DVR",
+		"onExplainer": "El DVR está activado, así que no verás el marcador de este partido hasta que estés listo para verlo."
+	},
+	"dvrGuide": {
+		"subtitle": "Mira un partido después como si estuviera pasando ahora.",
+		"spoilersTitle": "Sin spoilers",
+		"spoilersBody": "Ocultamos el marcador en todo ArenaSwap hasta que estés listo para ver el partido.",
+		"playTitle": "Dale play al mismo tiempo",
+		"playBody": "Dinos qué marca el reloj en tu pantalla, y el marcador y PowerScore seguirán el ritmo de tu grabación.",
+		"mixTitle": "Combínalo con partidos en vivo",
+		"mixBody": "ArenaSwap cambia entre tus partidos en DVR y los que están en vivo, según cuál esté mejor.",
+		"recordingTitle": "Necesitas la grabación",
+		"recordingBody": "ArenaSwap guarda el marcador, pero no el partido en sí, así que grábalo en tu servicio de TV o busca la repetición completa en línea."
 	}
 }

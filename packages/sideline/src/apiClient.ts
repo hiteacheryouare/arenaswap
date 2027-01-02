@@ -221,6 +221,13 @@ const fetchDayAcrossGroups = async (config: LeagueConfig, dayKey: string, todayK
 	};
 };
 
+export const fetchGameAgain = async (game: Pick<Game, 'id' | 'league' | 'startTime'>, groups: string[] = collegeFetchGroups(game.league)): Promise<Game | undefined> => {
+	const config = leagueConfigMap[game.league];
+	if (!config || !game.startTime) return undefined;
+	const day = await fetchDayAcrossGroups(config, toQueryDate(new Date(game.startTime)), toQueryDate(new Date()), groups);
+	return day.games.find(({ id }) => id === game.id);
+};
+
 const fetchLeagueGames = async (config: LeagueConfig, options: LeagueFetchOptions = {}): Promise<LeagueGamesResult> => {
 	const { includeUpcoming = true, upcomingDays = 7, includeFinal = false } = options;
 	const groups = options.groupsByLeague?.[config.id] ?? collegeFetchGroups(config.id);

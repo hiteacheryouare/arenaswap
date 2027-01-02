@@ -6,6 +6,7 @@ import type { ExtensionMessage, Game, LeagueId, ResolvedTheme } from '@arenaswap
 import { emptyTeamRecords } from '@arenaswap/ui/src/components/detailSummary';
 import { matchupSurfaceStyle } from '@arenaswap/ui/src/components/gameCardShared';
 import PowerScoreRow from '@arenaswap/ui/src/components/powerScoreRow';
+import StartDvrRow from './startDvrRow';
 import DetailPosterHero from './detailPosterHero';
 import DetailStickyBar from './detailStickyBar';
 import GameInfoPanel from './gameInfoPanel';
@@ -34,7 +35,8 @@ const hiddenGameView = ({ game, favoriteTeamIds, onToggleFavoriteTeam, bettingPr
 	const [heroScrolledAway, setHeroScrolledAway] = useState(false);
 	const [heroMorphId, barMorphId] = heroScrolledAway ? [undefined, game.id] : [game.id, undefined];
 	const [awayColor, homeColor] = resolveTeamColorPair(game.awayTeam, game.homeTeam, '#2274A5', '#F75C03');
-	const final = i18n.t('detail.final');
+	const isLive = game.status === 'in';
+	const statusText = i18n.t(isLive ? 'gameCard.live' : 'detail.final');
 
 	useEffect(() => {
 		const root = shellRef.current;
@@ -51,13 +53,13 @@ const hiddenGameView = ({ game, favoriteTeamIds, onToggleFavoriteTeam, bettingPr
 
 	return (
 		<div className='popup-container game-detail-shell' ref={shellRef}>
-			<DetailStickyBar game={game} status={{ text: final }} compact={heroScrolledAway} monoLogos={emptyMonoLogos} dismiss={dismiss} onBack={onBack} theme={theme} morphGameId={barMorphId} onOpenBracket={onOpenBracket} />
+			<DetailStickyBar game={game} status={{ text: statusText }} compact={heroScrolledAway} monoLogos={emptyMonoLogos} dismiss={dismiss} onBack={onBack} theme={theme} morphGameId={barMorphId} onOpenBracket={onOpenBracket} />
 			<div ref={heroRef}>
 				<DetailPosterHero
 					game={game}
 					seriesInfo={null}
 					records={emptyTeamRecords}
-					statusText={final}
+					statusText={statusText}
 					heroStyle={isHomeFirst(game) ? matchupSurfaceStyle(homeColor, awayColor, false) : matchupSurfaceStyle(awayColor, homeColor, false)}
 					awayColor={awayColor}
 					homeColor={homeColor}
@@ -72,11 +74,18 @@ const hiddenGameView = ({ game, favoriteTeamIds, onToggleFavoriteTeam, bettingPr
 				</DetailPosterHero>
 			</div>
 
-			<section className='gd-setup'>
-				<div className='gd-setup-heading'>{i18n.t('dvr.hiddenHeading')}</div>
-				<div className='gd-setup-row'><span className='gd-setup-explainer'>{i18n.t('dvr.hiddenExplainer')}</span></div>
-				<button type='button' className='btn btn-link gd-show-score' onClick={() => showScore(game.id)}>{i18n.t('dvr.showScore')}</button>
-			</section>
+			{isLive ? (
+				<section className='gd-setup'>
+					<div className='gd-setup-heading'>{i18n.t('setup.groupDvr')}</div>
+					<StartDvrRow game={game} />
+				</section>
+			) : (
+				<section className='gd-setup'>
+					<div className='gd-setup-heading'>{i18n.t('dvr.hiddenHeading')}</div>
+					<div className='gd-setup-row'><span className='gd-setup-explainer'>{i18n.t('dvr.hiddenExplainer')}</span></div>
+					<button type='button' className='btn btn-link gd-show-score' onClick={() => showScore(game.id)}>{i18n.t('dvr.showScore')}</button>
+				</section>
+			)}
 
 			<GameInfoPanel game={game} bettingPrefs={bettingPrefs} weatherPrefs={weatherPrefs} />
 		</div>

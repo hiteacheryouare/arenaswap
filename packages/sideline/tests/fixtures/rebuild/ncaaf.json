@@ -1,0 +1,162 @@
+{
+	"event": {"id":"401858528","date":"2026-11-21T20:30Z","season":{"year":2026,"type":2,"slug":"regular-season"},"competitions":[{"attendance":109618,"venue":{"fullName":"Michigan Stadium"},"notes":[],"status":{"period":7,"displayClock":"0:00","type":{"state":"post","name":"STATUS_FINAL","completed":true,"shortDetail":"Final/3OT"}},"competitors":[{"id":"130","homeAway":"home","score":"18","records":[{"type":"total","summary":"6-5"},{"type":"home","summary":"5-3"},{"type":"road","summary":"1-2"},{"type":"vsconf","summary":"3-5"}],"team":{"displayName":"Michigan Wolverines","name":"Wolverines","shortDisplayName":"Michigan","abbreviation":"MICH","color":"00274c"}},{"id":"26","homeAway":"away","score":"16","records":[{"type":"total","summary":"10-1"},{"type":"home","summary":"6-0"},{"type":"road","summary":"4-1"},{"type":"vsconf","summary":"7-1"}],"team":{"displayName":"UCLA Bruins","name":"Bruins","shortDisplayName":"UCLA","abbreviation":"UCLA","color":"2774ae"}}]}]},
+	"summary": {
+		"drives": {"previous": [
+			{"start":{"yardLine":22},"plays":[
+				{"id":"4018585283","wallclock":"2026-11-21T20:40:56Z","type":{"text":"Kickoff"},"text":"(15:00) #15 M.Bhaghani kickoff 64 yards ","homeScore":0,"awayScore":0,"period":{"number":1},"clock":{"displayValue":"14:52"},"start":{"down":1,"distance":10,"yardLine":65,"team":{"id":"26"}},"end":{"down":1,"distance":10,"yardLine":22,"shortDownDistanceText":"1st & 10","possessionText":"MICH 22","team":{"id":"130"}}},
+				{"id":"40185852814","wallclock":"2026-11-21T20:41:43Z","type":{"text":"Rush"},"text":"(14:50) #5 S.Hiter rush right for 24 yar","homeScore":0,"awayScore":0,"period":{"number":1},"clock":{"displayValue":"14:46"},"start":{"down":1,"distance":10,"yardLine":22,"shortDownDistanceText":"1st & 10","possessionText":"MICH 22","team":{"id":"130"}},"end":{"down":1,"distance":10,"yardLine":46,"shortDownDistanceText":"1st & 10","possessionText":"MICH 46","team":{"id":"130"}}},
+				{"id":"40185852818","wallclock":"2026-11-21T20:42:29Z","type":{"text":"Rush"},"text":"(14:05) #5 S.Hiter rush middle for 5 yar","homeScore":0,"awayScore":0,"period":{"number":1},"clock":{"displayValue":"14:03"},"start":{"down":1,"distance":10,"yardLine":46,"shortDownDistanceText":"1st & 10","possessionText":"MICH 46","team":{"id":"130"}},"end":{"down":2,"distance":5,"yardLine":51,"shortDownDistanceText":"2nd & 5","possessionText":"UCLA 49","team":{"id":"130"}}},
+				{"id":"40185852822","wallclock":"2026-11-21T20:43:10Z","type":{"text":"Rush"},"text":"(13:32) Shotgun #19 B.Underwood rush lef","homeScore":0,"awayScore":0,"period":{"number":1},"clock":{"displayValue":"13:25"},"start":{"down":2,"distance":5,"yardLine":51,"shortDownDistanceText":"2nd & 5","possessionText":"UCLA 49","team":{"id":"130"}},"end":{"down":3,"distance":2,"yardLine":54,"shortDownDistanceText":"3rd & 2","possessionText":"UCLA 46","team":{"id":"130"}}},
+				{"id":"40185852827","wallclock":"2026-11-21T20:43:43Z","type":{"text":"Pass Incompletion"},"text":"(12:56) Shotgun #19 B.Underwood pass inc","homeScore":0,"awayScore":0,"period":{"number":1},"clock":{"displayValue":"12:49"},"start":{"down":3,"distance":2,"yardLine":54,"shortDownDistanceText":"3rd & 2","possessionText":"UCLA 46","team":{"id":"130"}},"end":{"down":4,"distance":2,"yardLine":54,"shortDownDistanceText":"4th & 2","possessionText":"UCLA 46","team":{"id":"130"}}},
+				{"id":"40185852830","wallclock":"2026-11-21T20:44:29Z","type":{"text":"Punt"},"text":"(12:50) #33 C.Brown punt 38 yards to the","homeScore":0,"awayScore":0,"period":{"number":1},"clock":{"displayValue":"12:42"},"start":{"down":4,"distance":2,"yardLine":54,"shortDownDistanceText":"4th & 2","possessionText":"UCLA 46","team":{"id":"130"}},"end":{"down":1,"distance":10,"yardLine":92,"shortDownDistanceText":"1st & 10","possessionText":"UCLA 8","team":{"id":"26"}}}
+			]},
+			{"start":{"yardLine":92},"plays":[
+				{"id":"40185852834","wallclock":"2026-11-21T20:47:48Z","type":{"text":"Pass Incompletion"},"text":"(12:43) Shotgun #14 T.Dieffenbach pass i","homeScore":0,"awayScore":0,"period":{"number":1},"clock":{"displayValue":"12:37"},"start":{"down":1,"distance":10,"yardLine":92,"shortDownDistanceText":"1st & 10","possessionText":"UCLA 8","team":{"id":"26"}},"end":{"down":2,"distance":10,"yardLine":92,"shortDownDistanceText":"2nd & 10","possessionText":"UCLA 8","team":{"id":"26"}}},
+				{"id":"40185852837","wallclock":"2026-11-21T20:48:32Z","type":{"text":"Rush"},"text":"(12:38) Shotgun #3 W.Knight rush middle ","homeScore":0,"awayScore":0,"period":{"number":1},"clock":{"displayValue":"12:33"},"start":{"down":2,"distance":10,"yardLine":92,"shortDownDistanceText":"2nd & 10","possessionText":"UCLA 8","team":{"id":"26"}},"end":{"down":3,"distance":2,"yardLine":84,"shortDownDistanceText":"3rd & 2","possessionText":"UCLA 16","team":{"id":"26"}}},
+				{"id":"40185852843","wallclock":"2026-11-21T20:49:31Z","type":{"text":"Timeout"},"text":"Timeout UCLA, clock 11:51","homeScore":0,"awayScore":0,"period":{"number":1},"clock":{"displayValue":"11:51"},"start":{"down":2,"distance":10,"yardLine":92,"shortDownDistanceText":"2nd & 10","possessionText":"UCLA 8","team":{"id":"26"}},"end":{"down":0,"distance":10,"yardLine":92,"team":{"id":"26"}}},
+				{"id":"40185852841","wallclock":"2026-11-21T20:50:53Z","type":{"text":"Pass Reception"},"text":"(11:51) Shotgun #14 T.Dieffenbach pass c","homeScore":0,"awayScore":0,"period":{"number":1},"clock":{"displayValue":"11:40"},"start":{"down":3,"distance":2,"yardLine":84,"shortDownDistanceText":"3rd & 2","possessionText":"UCLA 16","team":{"id":"26"}},"end":{"down":4,"distance":1,"yardLine":83,"shortDownDistanceText":"4th & 1","possessionText":"UCLA 17","team":{"id":"26"}}}
+			]},
+			{"start":{"yardLine":43},"plays":[
+				{"id":"40185852864","wallclock":"2026-11-21T20:56:47Z","type":{"text":"Timeout"},"text":"Timeout Michigan, clock 09:52","homeScore":0,"awayScore":0,"period":{"number":1},"clock":{"displayValue":"9:52"},"start":{"down":3,"distance":2,"yardLine":51,"shortDownDistanceText":"3rd & 2","possessionText":"UCLA 49","team":{"id":"130"}},"end":{"down":0,"distance":2,"yardLine":51,"team":{"id":"130"}}}
+			]},
+			{"start":{"yardLine":69},"plays":[
+				{"id":"401858528168","wallclock":"2026-11-21T21:19:58Z","type":{"text":"End Period"},"text":"End of 1st quarter.","homeScore":0,"awayScore":0,"period":{"number":1},"clock":{"displayValue":"0:00"},"start":{"down":2,"distance":10,"yardLine":54,"team":{"id":"26"}},"end":{"down":3,"distance":10,"yardLine":49,"shortDownDistanceText":"3rd & 10","possessionText":"MICH 49","team":{"id":"26"}}}
+			]},
+			{"start":{"yardLine":55},"plays":[
+				{"id":"401858528286","wallclock":"2026-11-21T21:46:50Z","type":{"text":"Pass Reception"},"text":"(03:33) Shotgun #19 B.Underwood pass com","homeScore":0,"awayScore":0,"period":{"number":2},"clock":{"displayValue":"3:27"},"start":{"down":3,"distance":11,"yardLine":72,"shortDownDistanceText":"3rd & 11","possessionText":"UCLA 28","team":{"id":"130"}},"end":{"down":4,"distance":11,"yardLine":72,"shortDownDistanceText":"4th & 11","possessionText":"UCLA 28","team":{"id":"130"}}},
+				{"id":"401858528291","wallclock":"2026-11-21T21:48:06Z","type":{"text":"Field Goal Good"},"text":"(03:10) #97 J.Baggett field goal attempt","homeScore":3,"awayScore":0,"scoringPlay":true,"scoringType":{"name":"field-goal"},"period":{"number":2},"clock":{"displayValue":"3:08"},"start":{"down":4,"distance":11,"yardLine":72,"shortDownDistanceText":"4th & 11","possessionText":"UCLA 28","team":{"id":"130"}},"end":{"down":-1,"distance":-1,"yardLine":35,"team":{"id":"130"}}}
+			]},
+			{"start":{"yardLine":75},"plays":[
+				{"id":"401858528294","wallclock":"2026-11-21T21:48:13Z","type":{"text":"Kickoff"},"text":"(03:08) #97 J.Baggett kickoff 65 yards t","homeScore":3,"awayScore":0,"period":{"number":2},"clock":{"displayValue":"3:08"},"start":{"down":1,"distance":10,"yardLine":35,"team":{"id":"130"}},"end":{"down":1,"distance":10,"yardLine":75,"shortDownDistanceText":"1st & 10","possessionText":"UCLA 25","team":{"id":"26"}}},
+				{"id":"401858528297","wallclock":"2026-11-21T21:52:17Z","type":{"text":"Rush"},"text":"(03:06) Shotgun #2 B.Rowe Jr. rush left ","homeScore":3,"awayScore":0,"period":{"number":2},"clock":{"displayValue":"3:00"},"start":{"down":1,"distance":10,"yardLine":75,"shortDownDistanceText":"1st & 10","possessionText":"UCLA 25","team":{"id":"26"}},"end":{"down":2,"distance":2,"yardLine":67,"shortDownDistanceText":"2nd & 2","possessionText":"UCLA 33","team":{"id":"26"}}},
+				{"id":"401858528307","wallclock":"2026-11-21T21:53:39Z","type":{"text":"Timeout"},"text":"Timeout UCLA, clock 02:00","homeScore":3,"awayScore":0,"period":{"number":2},"clock":{"displayValue":"2:00"},"start":{"down":2,"distance":2,"yardLine":67,"shortDownDistanceText":"2nd & 2","possessionText":"UCLA 33","team":{"id":"26"}},"end":{"down":0,"distance":2,"yardLine":67,"team":{"id":"26"}}}
+			]},
+			{"start":{"yardLine":55},"plays":[
+				{"id":"401858528364","wallclock":"2026-11-21T22:05:17Z","type":{"text":"Timeout"},"text":"Timeout UCLA, clock 00:15","homeScore":3,"awayScore":0,"period":{"number":2},"clock":{"displayValue":"0:15"},"start":{"down":1,"distance":20,"yardLine":65,"shortDownDistanceText":"1st & 20","possessionText":"UCLA 35","team":{"id":"26"}},"end":{"down":0,"distance":20,"yardLine":65,"team":{"id":"26"}}},
+				{"id":"401858528368","wallclock":"2026-11-21T22:07:47Z","type":{"text":"Pass Reception"},"text":"(00:07) Shotgun #14 T.Dieffenbach pass c","homeScore":3,"awayScore":0,"period":{"number":2},"clock":{"displayValue":"0:05"},"start":{"down":1,"distance":10,"yardLine":34,"shortDownDistanceText":"1st & 10","possessionText":"MICH 34","team":{"id":"26"}},"end":{"down":2,"distance":2,"yardLine":26,"shortDownDistanceText":"2nd & 2","possessionText":"MICH 26","team":{"id":"26"}}},
+				{"id":"401858528373","wallclock":"2026-11-21T22:08:27Z","type":{"text":"Field Goal Good"},"text":"(00:05) #15 M.Bhaghani field goal attemp","homeScore":3,"awayScore":3,"scoringPlay":true,"scoringType":{"name":"field-goal"},"period":{"number":2},"clock":{"displayValue":"0:05"},"start":{"down":2,"distance":2,"yardLine":26,"shortDownDistanceText":"2nd & 2","possessionText":"MICH 26","team":{"id":"26"}},"end":{"down":-1,"distance":-1,"yardLine":65,"team":{"id":"26"}}},
+				{"id":"401858528378","wallclock":"2026-11-21T22:08:37Z","type":{"text":"End of Half"},"text":"End of Half.","homeScore":3,"awayScore":3,"period":{"number":2},"clock":{"displayValue":"0:00"},"start":{"down":2,"distance":2,"yardLine":26,"team":{"id":"26"}},"end":{"down":3,"distance":2,"yardLine":65,"team":{"id":"26"}}}
+			]},
+			{"start":{"yardLine":69},"plays":[
+				{"id":"401858528383","wallclock":"2026-11-21T22:31:59Z","type":{"text":"Kickoff"},"text":"(15:00) #97 J.Baggett kickoff 59 yards t","homeScore":3,"awayScore":3,"period":{"number":3},"clock":{"displayValue":"14:56"},"start":{"down":1,"distance":10,"yardLine":35,"team":{"id":"130"}},"end":{"down":1,"distance":10,"yardLine":69,"shortDownDistanceText":"1st & 10","possessionText":"UCLA 31","team":{"id":"26"}}}
+			]},
+			{"start":{"yardLine":88},"plays":[
+				{"id":"401858528495","wallclock":"2026-11-21T22:55:12Z","type":{"text":"Timeout"},"text":"Timeout UCLA, clock 01:13","homeScore":3,"awayScore":3,"period":{"number":3},"clock":{"displayValue":"1:13"},"start":{"down":3,"distance":11,"yardLine":47,"shortDownDistanceText":"3rd & 11","possessionText":"MICH 47","team":{"id":"26"}},"end":{"down":0,"distance":11,"yardLine":47,"team":{"id":"26"}}}
+			]},
+			{"start":{"yardLine":85},"plays":[
+				{"id":"401858528527","wallclock":"2026-11-21T23:07:02Z","type":{"text":"End Period"},"text":"End of 3rd quarter.","homeScore":3,"awayScore":3,"period":{"number":3},"clock":{"displayValue":"0:00"},"start":{"down":1,"distance":10,"yardLine":85,"team":{"id":"130"}},"end":{"down":2,"distance":10,"yardLine":90,"shortDownDistanceText":"2nd & Goal","possessionText":"UCLA 10","team":{"id":"130"}}},
+				{"id":"401858528541","wallclock":"2026-11-21T23:12:21Z","type":{"text":"Rush"},"text":"(13:38) #5 S.Hiter rush middle for 1 yar","homeScore":3,"awayScore":3,"period":{"number":4},"clock":{"displayValue":"13:34"},"start":{"down":2,"distance":5,"yardLine":95,"shortDownDistanceText":"2nd & Goal","possessionText":"UCLA 5","team":{"id":"130"}},"end":{"down":3,"distance":6,"yardLine":94,"shortDownDistanceText":"3rd & Goal","possessionText":"UCLA 6","team":{"id":"130"}}},
+				{"id":"401858528545","wallclock":"2026-11-21T23:13:03Z","type":{"text":"Passing Touchdown"},"text":"(13:00) Shotgun #19 B.Underwood pass complete short left to #18 M.Bonner caught at UCLA00, for 6 yards to the UCLA00 TOUCHDOWN, clock 12:55 #97 J.Baggett kick attempt goo","homeScore":10,"awayScore":3,"scoringPlay":true,"scoringType":{"name":"touchdown"},"pointAfterAttempt":{"value":1},"period":{"number":4},"clock":{"displayValue":"12:55"},"start":{"down":3,"distance":6,"yardLine":94,"shortDownDistanceText":"3rd & Goal","possessionText":"UCLA 6","team":{"id":"130"}},"end":{"down":-1,"distance":0,"yardLine":100,"team":{"id":"130"}}}
+			]},
+			{"start":{"yardLine":74},"plays":[
+				{"id":"401858528555","wallclock":"2026-11-21T23:17:19Z","type":{"text":"Kickoff"},"text":"(12:55) #97 J.Baggett kickoff 65 yards t","homeScore":10,"awayScore":3,"period":{"number":4},"clock":{"displayValue":"12:48"},"start":{"down":1,"distance":10,"yardLine":35,"team":{"id":"130"}},"end":{"down":1,"distance":10,"yardLine":74,"shortDownDistanceText":"1st & 10","possessionText":"UCLA 26","team":{"id":"26"}}},
+				{"id":"401858528560","wallclock":"2026-11-21T23:18:09Z","type":{"text":"Rush"},"text":"(12:48) Shotgun #2 B.Rowe Jr. rush left ","homeScore":10,"awayScore":3,"period":{"number":4},"clock":{"displayValue":"12:40"},"start":{"down":1,"distance":10,"yardLine":74,"shortDownDistanceText":"1st & 10","possessionText":"UCLA 26","team":{"id":"26"}},"end":{"down":1,"distance":10,"yardLine":64,"shortDownDistanceText":"1st & 10","possessionText":"UCLA 36","team":{"id":"26"}}}
+			]},
+			{"start":{"yardLine":77},"plays":[
+				{"id":"401858528657","wallclock":"2026-11-21T23:38:03Z","type":{"text":"Timeout"},"text":"Timeout UCLA, clock 02:30","homeScore":10,"awayScore":3,"period":{"number":4},"clock":{"displayValue":"2:30"},"start":{"down":3,"distance":3,"yardLine":58,"shortDownDistanceText":"3rd & 3","possessionText":"UCLA 42","team":{"id":"26"}},"end":{"down":0,"distance":3,"yardLine":58,"team":{"id":"26"}}},
+				{"id":"401858528667","wallclock":"2026-11-21T23:40:22Z","type":{"text":"Timeout"},"text":"Timeout UCLA, clock 01:56","homeScore":10,"awayScore":3,"period":{"number":4},"clock":{"displayValue":"1:56"},"start":{"down":1,"distance":10,"yardLine":52,"shortDownDistanceText":"1st & 10","possessionText":"UCLA 48","team":{"id":"26"}},"end":{"down":0,"distance":10,"yardLine":52,"team":{"id":"26"}}},
+				{"id":"401858528696","wallclock":"2026-11-21T23:46:35Z","type":{"text":"Timeout"},"text":"Timeout UCLA, clock 00:17","homeScore":10,"awayScore":3,"period":{"number":4},"clock":{"displayValue":"0:17"},"start":{"down":1,"distance":3,"yardLine":3,"shortDownDistanceText":"1st & Goal","possessionText":"MICH 3","team":{"id":"26"}},"end":{"down":0,"distance":3,"yardLine":3,"team":{"id":"26"}}},
+				{"id":"401858528697","wallclock":"2026-11-21T23:47:28Z","type":{"text":"Timeout"},"text":"Timeout Michigan, clock 00:17","homeScore":10,"awayScore":3,"period":{"number":4},"clock":{"displayValue":"0:17"},"start":{"down":1,"distance":3,"yardLine":3,"shortDownDistanceText":"1st & 3","possessionText":"MICH 3","team":{"id":"130"}},"end":{"down":0,"distance":3,"yardLine":3,"team":{"id":"26"}}},
+				{"id":"401858528694","wallclock":"2026-11-21T23:48:36Z","type":{"text":"Pass Incompletion"},"text":"(00:17) Shotgun #14 T.Dieffenbach pass i","homeScore":10,"awayScore":3,"period":{"number":4},"clock":{"displayValue":"0:13"},"start":{"down":2,"distance":1,"yardLine":1,"shortDownDistanceText":"2nd & Goal","possessionText":"MICH 1","team":{"id":"26"}},"end":{"down":3,"distance":1,"yardLine":1,"shortDownDistanceText":"3rd & Goal","possessionText":"MICH 1","team":{"id":"26"}}},
+				{"id":"401858528699","wallclock":"2026-11-21T23:49:29Z","type":{"text":"Passing Touchdown"},"text":"Brayden Loftin 1 Yd pass from Anthony Wo","homeScore":10,"awayScore":10,"scoringPlay":true,"scoringType":{"name":"touchdown"},"pointAfterAttempt":{"value":1},"period":{"number":4},"clock":{"displayValue":"0:10"},"start":{"down":3,"distance":1,"yardLine":1,"shortDownDistanceText":"3rd & Goal","possessionText":"MICH 1","team":{"id":"26"}},"end":{"down":-1,"distance":0,"yardLine":0,"team":{"id":"26"}}}
+			]},
+			{"start":{"yardLine":0},"plays":[
+				{"id":"401858528708","wallclock":"2026-11-21T23:50:03Z","type":{"text":"Kickoff"},"text":"(00:10) #15 M.Bhaghani kickoff 65 yards ","homeScore":10,"awayScore":10,"period":{"number":4},"clock":{"displayValue":"0:10"},"start":{"down":1,"distance":10,"yardLine":65,"team":{"id":"26"}},"end":{"down":1,"distance":10,"yardLine":25,"shortDownDistanceText":"1st & 10","possessionText":"MICH 25","team":{"id":"130"}}},
+				{"id":"401858528711","wallclock":"2026-11-21T23:52:11Z","type":{"text":"Rush"},"text":"(00:08) Shotgun #24 B.Kuzdzal rush right","homeScore":10,"awayScore":10,"period":{"number":4},"clock":{"displayValue":"0:08"},"start":{"down":1,"distance":10,"yardLine":25,"shortDownDistanceText":"1st & 10","possessionText":"MICH 25","team":{"id":"130"}},"end":{"down":2,"distance":4,"yardLine":31,"shortDownDistanceText":"2nd & 4","possessionText":"MICH 31","team":{"id":"130"}}},
+				{"id":"401858528717","wallclock":"2026-11-21T23:52:26Z","type":{"text":"End of Regulation"},"text":"End of 4th quarter.","homeScore":10,"awayScore":10,"period":{"number":4},"clock":{"displayValue":"0:00"},"start":{"down":1,"distance":10,"yardLine":25,"team":{"id":"130"}},"end":{"down":2,"distance":10,"yardLine":0,"team":{"id":"130"}}}
+			]},
+			{"start":{"yardLine":25},"plays":[
+				{"id":"401858528723","wallclock":"2026-11-21T23:56:50Z","type":{"text":"Rush"},"text":"(00:00) Shotgun #14 T.Dieffenbach rush r","homeScore":10,"awayScore":10,"period":{"number":5},"clock":{"displayValue":"0:00"},"start":{"down":1,"distance":10,"yardLine":25,"shortDownDistanceText":"1st & 10","possessionText":"MICH 25","team":{"id":"26"}},"end":{"down":2,"distance":4,"yardLine":19,"shortDownDistanceText":"2nd & 4","possessionText":"MICH 19","team":{"id":"26"}}},
+				{"id":"401858528729","wallclock":"2026-11-22T00:05:27Z","type":{"text":"Rush"},"text":"(00:00) Shotgun #3 W.Knight rush right f","homeScore":10,"awayScore":10,"period":{"number":5},"clock":{"displayValue":"0:00"},"start":{"down":2,"distance":4,"yardLine":19,"shortDownDistanceText":"2nd & 4","possessionText":"MICH 19","team":{"id":"26"}},"end":{"down":3,"distance":5,"yardLine":20,"shortDownDistanceText":"3rd & 5","possessionText":"MICH 20","team":{"id":"26"}}},
+				{"id":"401858528733","wallclock":"2026-11-22T00:06:05Z","type":{"text":"Pass Incompletion"},"text":"(00:00) Shotgun #10 M.Iamaleava pass inc","homeScore":10,"awayScore":10,"period":{"number":5},"clock":{"displayValue":"0:00"},"start":{"down":3,"distance":5,"yardLine":20,"shortDownDistanceText":"3rd & 5","possessionText":"MICH 20","team":{"id":"26"}},"end":{"down":4,"distance":5,"yardLine":20,"shortDownDistanceText":"4th & 5","possessionText":"MICH 20","team":{"id":"26"}}},
+				{"id":"401858528736","wallclock":"2026-11-22T00:06:52Z","type":{"text":"Field Goal Good"},"text":"(00:00) #15 M.Bhaghani field goal attemp","homeScore":10,"awayScore":13,"scoringPlay":true,"scoringType":{"name":"field-goal"},"period":{"number":5},"clock":{"displayValue":"0:00"},"start":{"down":4,"distance":5,"yardLine":20,"shortDownDistanceText":"4th & 5","possessionText":"MICH 20","team":{"id":"26"}},"end":{"down":-1,"distance":-1,"yardLine":35,"team":{"id":"26"}}}
+			]},
+			{"start":{"yardLine":75},"plays":[
+				{"id":"401858528740","wallclock":"2026-11-22T00:07:47Z","type":{"text":"Rush"},"text":"(00:00) Shotgun #5 S.Hiter rush left for","homeScore":10,"awayScore":13,"period":{"number":5},"clock":{"displayValue":"0:00"},"start":{"down":1,"distance":10,"yardLine":75,"shortDownDistanceText":"1st & 10","possessionText":"UCLA 25","team":{"id":"130"}},"end":{"down":2,"distance":4,"yardLine":81,"shortDownDistanceText":"2nd & 4","possessionText":"UCLA 19","team":{"id":"130"}}},
+				{"id":"401858528744","wallclock":"2026-11-22T00:08:48Z","type":{"text":"Penalty"},"text":"(00:00) Shotgun #19 B.Underwood pass inc","homeScore":10,"awayScore":13,"period":{"number":5},"clock":{"displayValue":"0:00"},"start":{"down":2,"distance":4,"yardLine":81,"shortDownDistanceText":"2nd & 4","possessionText":"UCLA 19","team":{"id":"130"}},"end":{"down":2,"distance":9,"yardLine":76,"shortDownDistanceText":"2nd & 9","possessionText":"UCLA 24","team":{"id":"130"}}},
+				{"id":"401858528748","wallclock":"2026-11-22T00:09:23Z","type":{"text":"Pass Reception"},"text":"(00:00) Shotgun #19 B.Underwood pass com","homeScore":10,"awayScore":13,"period":{"number":5},"clock":{"displayValue":"0:00"},"start":{"down":2,"distance":9,"yardLine":76,"shortDownDistanceText":"2nd & 9","possessionText":"UCLA 24","team":{"id":"130"}},"end":{"down":1,"distance":10,"yardLine":89,"shortDownDistanceText":"1st & 10","possessionText":"UCLA 11","team":{"id":"130"}}},
+				{"id":"401858528753","wallclock":"2026-11-22T00:10:02Z","type":{"text":"Rush"},"text":"(00:00) Shotgun #19 B.Underwood rush lef","homeScore":10,"awayScore":13,"period":{"number":5},"clock":{"displayValue":"0:00"},"start":{"down":1,"distance":10,"yardLine":89,"shortDownDistanceText":"1st & 10","possessionText":"UCLA 11","team":{"id":"130"}},"end":{"down":2,"distance":6,"yardLine":93,"shortDownDistanceText":"2nd & 6","possessionText":"UCLA 7","team":{"id":"130"}}},
+				{"id":"401858528758","wallclock":"2026-11-22T00:10:43Z","type":{"text":"Rush"},"text":"(00:00) Shotgun #5 S.Hiter rush left for","homeScore":10,"awayScore":13,"period":{"number":5},"clock":{"displayValue":"0:00"},"start":{"down":2,"distance":6,"yardLine":93,"shortDownDistanceText":"2nd & 6","possessionText":"UCLA 7","team":{"id":"130"}},"end":{"down":3,"distance":10,"yardLine":89,"shortDownDistanceText":"3rd & 10","possessionText":"UCLA 11","team":{"id":"130"}}},
+				{"id":"401858528762","wallclock":"2026-11-22T00:11:21Z","type":{"text":"Pass Incompletion"},"text":"(00:00) Shotgun #19 B.Underwood pass inc","homeScore":10,"awayScore":13,"period":{"number":5},"clock":{"displayValue":"0:00"},"start":{"down":3,"distance":10,"yardLine":89,"shortDownDistanceText":"3rd & 10","possessionText":"UCLA 11","team":{"id":"130"}},"end":{"down":4,"distance":10,"yardLine":89,"shortDownDistanceText":"4th & 10","possessionText":"UCLA 11","team":{"id":"130"}}},
+				{"id":"401858528765","wallclock":"2026-11-22T00:12:06Z","type":{"text":"Field Goal Good"},"text":"(00:00) #97 J.Baggett field goal attempt","homeScore":13,"awayScore":13,"scoringPlay":true,"scoringType":{"name":"field-goal"},"period":{"number":5},"clock":{"displayValue":"0:00"},"start":{"down":4,"distance":10,"yardLine":89,"shortDownDistanceText":"4th & 10","possessionText":"UCLA 11","team":{"id":"130"}},"end":{"down":-1,"distance":-1,"yardLine":65,"team":{"id":"130"}}},
+				{"id":"401858528771","wallclock":"2026-11-22T00:12:18Z","type":{"text":"End Period"},"text":"End of OT.","homeScore":13,"awayScore":13,"period":{"number":5},"clock":{"displayValue":"0:00"},"start":{"down":4,"distance":10,"yardLine":89,"team":{"id":"130"}},"end":{"down":1,"distance":10,"yardLine":65,"shortDownDistanceText":"1st & 10","possessionText":"UCLA 35","team":{"id":"26"}}}
+			]},
+			{"start":{"yardLine":75},"plays":[
+				{"id":"401858528779","wallclock":"2026-11-22T00:14:14Z","type":{"text":"Sack"},"text":"(00:00) Shotgun #19 B.Underwood sacked f","homeScore":13,"awayScore":13,"period":{"number":6},"clock":{"displayValue":"0:00"},"start":{"down":1,"distance":10,"yardLine":75,"shortDownDistanceText":"1st & 10","possessionText":"UCLA 25","team":{"id":"130"}},"end":{"down":2,"distance":19,"yardLine":66,"shortDownDistanceText":"2nd & 19","possessionText":"UCLA 34","team":{"id":"130"}}},
+				{"id":"401858528783","wallclock":"2026-11-22T00:14:53Z","type":{"text":"Pass Incompletion"},"text":"(00:00) Shotgun #19 B.Underwood pass inc","homeScore":13,"awayScore":13,"period":{"number":6},"clock":{"displayValue":"0:00"},"start":{"down":2,"distance":19,"yardLine":66,"shortDownDistanceText":"2nd & 19","possessionText":"UCLA 34","team":{"id":"130"}},"end":{"down":3,"distance":19,"yardLine":66,"shortDownDistanceText":"3rd & 19","possessionText":"UCLA 34","team":{"id":"130"}}},
+				{"id":"401858528786","wallclock":"2026-11-22T00:15:32Z","type":{"text":"Pass Incompletion"},"text":"(00:00) Shotgun #19 B.Underwood pass inc","homeScore":13,"awayScore":13,"period":{"number":6},"clock":{"displayValue":"0:00"},"start":{"down":3,"distance":19,"yardLine":66,"shortDownDistanceText":"3rd & 19","possessionText":"UCLA 34","team":{"id":"130"}},"end":{"down":4,"distance":19,"yardLine":66,"shortDownDistanceText":"4th & 19","possessionText":"UCLA 34","team":{"id":"130"}}},
+				{"id":"401858528789","wallclock":"2026-11-22T00:16:21Z","type":{"text":"Field Goal Good"},"text":"(00:00) #97 J.Baggett field goal attempt","homeScore":16,"awayScore":13,"scoringPlay":true,"scoringType":{"name":"field-goal"},"period":{"number":6},"clock":{"displayValue":"0:00"},"start":{"down":4,"distance":19,"yardLine":66,"shortDownDistanceText":"4th & 19","possessionText":"UCLA 34","team":{"id":"130"}},"end":{"down":-1,"distance":-1,"yardLine":65,"team":{"id":"130"}}}
+			]},
+			{"start":{"yardLine":25},"plays":[
+				{"id":"401858528793","wallclock":"2026-11-22T00:17:30Z","type":{"text":"Rush"},"text":"(00:00) Shotgun #3 W.Knight rush left fo","homeScore":16,"awayScore":13,"period":{"number":6},"clock":{"displayValue":"0:00"},"start":{"down":1,"distance":10,"yardLine":25,"shortDownDistanceText":"1st & 10","possessionText":"MICH 25","team":{"id":"26"}},"end":{"down":2,"distance":4,"yardLine":19,"shortDownDistanceText":"2nd & 4","possessionText":"MICH 19","team":{"id":"26"}}},
+				{"id":"401858528797","wallclock":"2026-11-22T00:18:07Z","type":{"text":"Rush"},"text":"(00:00) Shotgun #10 M.Iamaleava rush lef","homeScore":16,"awayScore":13,"period":{"number":6},"clock":{"displayValue":"0:00"},"start":{"down":2,"distance":4,"yardLine":19,"shortDownDistanceText":"2nd & 4","possessionText":"MICH 19","team":{"id":"26"}},"end":{"down":3,"distance":6,"yardLine":21,"shortDownDistanceText":"3rd & 6","possessionText":"MICH 21","team":{"id":"26"}}},
+				{"id":"401858528802","wallclock":"2026-11-22T00:18:49Z","type":{"text":"Rush"},"text":"(00:00) Shotgun #10 M.Iamaleava rush rig","homeScore":16,"awayScore":13,"period":{"number":6},"clock":{"displayValue":"0:00"},"start":{"down":3,"distance":6,"yardLine":21,"shortDownDistanceText":"3rd & 6","possessionText":"MICH 21","team":{"id":"26"}},"end":{"down":4,"distance":5,"yardLine":20,"shortDownDistanceText":"4th & 5","possessionText":"MICH 20","team":{"id":"26"}}},
+				{"id":"401858528807","wallclock":"2026-11-22T00:19:25Z","type":{"text":"Field Goal Good"},"text":"(00:00) #15 M.Bhaghani field goal attemp","homeScore":16,"awayScore":16,"scoringPlay":true,"scoringType":{"name":"field-goal"},"period":{"number":6},"clock":{"displayValue":"0:00"},"start":{"down":4,"distance":5,"yardLine":20,"shortDownDistanceText":"4th & 5","possessionText":"MICH 20","team":{"id":"26"}},"end":{"down":-1,"distance":-1,"yardLine":35,"team":{"id":"26"}}},
+				{"id":"401858528813","wallclock":"2026-11-22T00:19:32Z","type":{"text":"End Period"},"text":"End of OT.","homeScore":16,"awayScore":16,"period":{"number":6},"clock":{"displayValue":"0:00"},"start":{"down":4,"distance":5,"yardLine":20,"team":{"id":"26"}},"end":{"down":1,"distance":10,"yardLine":35,"shortDownDistanceText":"1st & 10","possessionText":"MICH 35","team":{"id":"130"}}}
+			]},
+			{"start":{"yardLine":0},"plays":[
+				{"id":"401858528819","wallclock":"2026-11-22T00:21:46Z","type":{"text":"Fumble Recovery (Own)"},"text":"#10 M.Iamaleava pass attempt failed","homeScore":18,"awayScore":16,"period":{"number":7},"clock":{"displayValue":"0:00"},"start":{"down":0,"distance":0,"yardLine":3,"team":{"id":"26"}},"end":{"down":0,"distance":10,"yardLine":7,"team":{"id":"130"}}}
+			]},
+			{"start":{"yardLine":0},"plays":[
+				{"id":"401858528828","wallclock":"2026-11-22T00:22:39Z","type":{"text":"Two Point Pass"},"text":"Bryce Underwood Pass to Jalen Hoffman fo","homeScore":18,"awayScore":16,"scoringPlay":true,"period":{"number":7},"clock":{"displayValue":"0:00"},"start":{"down":0,"distance":0,"yardLine":97,"shortDownDistanceText":" & Goal","possessionText":"UCLA 3","team":{"id":"130"}},"end":{"down":-1,"distance":10,"yardLine":100,"team":{"id":"130"}}},
+				{"id":"401858528836","wallclock":"2026-11-22T00:22:52Z","type":{"text":"End of Game"},"text":"End of OT.","homeScore":18,"awayScore":16,"period":{"number":7},"clock":{"displayValue":"0:00"},"start":{"down":0,"distance":0,"yardLine":97,"team":{"id":"130"}},"end":{"down":0,"distance":10,"yardLine":100,"team":{"id":"26"}}}
+			]}
+		]},
+		"winprobability": [
+			{"playId":"4018585283","homeWinPercentage":0.4783},
+			{"playId":"40185852814","homeWinPercentage":0.5073},
+			{"playId":"40185852818","homeWinPercentage":0.5092},
+			{"playId":"40185852822","homeWinPercentage":0.5083},
+			{"playId":"40185852827","homeWinPercentage":0.4617},
+			{"playId":"40185852830","homeWinPercentage":0.4702},
+			{"playId":"40185852834","homeWinPercentage":0.4911},
+			{"playId":"40185852837","homeWinPercentage":0.4753},
+			{"playId":"40185852843","homeWinPercentage":0.4764},
+			{"playId":"40185852841","homeWinPercentage":0.5093},
+			{"playId":"40185852864","homeWinPercentage":0.4612},
+			{"playId":"401858528168","homeWinPercentage":0.4358},
+			{"playId":"401858528286","homeWinPercentage":0.5064},
+			{"playId":"401858528291","homeWinPercentage":0.554},
+			{"playId":"401858528294","homeWinPercentage":0.5644},
+			{"playId":"401858528297","homeWinPercentage":0.5528},
+			{"playId":"401858528307","homeWinPercentage":0.5698},
+			{"playId":"401858528364","homeWinPercentage":0.5633},
+			{"playId":"401858528368","homeWinPercentage":0.512},
+			{"playId":"401858528373","homeWinPercentage":0.482},
+			{"playId":"401858528383","homeWinPercentage":0.4427},
+			{"playId":"401858528495","homeWinPercentage":0.4852},
+			{"playId":"401858528527","homeWinPercentage":0.6937},
+			{"playId":"401858528541","homeWinPercentage":0.6634},
+			{"playId":"401858528545","homeWinPercentage":0.7889},
+			{"playId":"401858528555","homeWinPercentage":0.7926},
+			{"playId":"401858528560","homeWinPercentage":0.7734},
+			{"playId":"401858528657","homeWinPercentage":0.9454},
+			{"playId":"401858528667","homeWinPercentage":0.9079},
+			{"playId":"401858528696","homeWinPercentage":0.6222},
+			{"playId":"401858528697","homeWinPercentage":0.621},
+			{"playId":"401858528694","homeWinPercentage":0.6428},
+			{"playId":"401858528699","homeWinPercentage":0.4958},
+			{"playId":"401858528708","homeWinPercentage":0.493},
+			{"playId":"401858528711","homeWinPercentage":0.5064},
+			{"playId":"401858528717","homeWinPercentage":0.5},
+			{"playId":"401858528723","homeWinPercentage":0.529},
+			{"playId":"401858528729","homeWinPercentage":0.5644},
+			{"playId":"401858528733","homeWinPercentage":0.6615},
+			{"playId":"401858528740","homeWinPercentage":0.5567},
+			{"playId":"401858528744","homeWinPercentage":0.5292},
+			{"playId":"401858528748","homeWinPercentage":0.7854},
+			{"playId":"401858528753","homeWinPercentage":0.6184},
+			{"playId":"401858528758","homeWinPercentage":0.508},
+			{"playId":"401858528762","homeWinPercentage":0.4021},
+			{"playId":"401858528765","homeWinPercentage":0.5175},
+			{"playId":"401858528779","homeWinPercentage":0.2958},
+			{"playId":"401858528783","homeWinPercentage":0.2504},
+			{"playId":"401858528786","homeWinPercentage":0.1984},
+			{"playId":"401858528793","homeWinPercentage":0.4491},
+			{"playId":"401858528797","homeWinPercentage":0.52},
+			{"playId":"401858528802","homeWinPercentage":0.6677},
+			{"playId":"401858528807","homeWinPercentage":0.4782},
+			{"playId":"401858528828","homeWinPercentage":1}
+		]
+	}
+}

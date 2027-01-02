@@ -249,6 +249,16 @@ export const ConferenceMark = ({ game }: { game: Game }) => {
 	);
 };
 
+export const DvrLabel = () => {
+	const t = useT();
+	return (
+		<span className='d-flex align-items-center gap-1 fw-bold text-uppercase live-status-label'>
+			<i className='bi bi-rewind-fill' />
+			{t('gameCard.dvr')}
+		</span>
+	);
+};
+
 export const CardStatusRow = ({ children, status, league, conference }: { children?: ReactNode; status?: ReactNode; league?: ReactNode; conference?: ReactNode }) => (
 	<div className='d-flex align-items-center flex-wrap game-card-status-row'>
 		{league || conference ? (

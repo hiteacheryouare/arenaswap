@@ -5,6 +5,7 @@ import GameBoostInput from './gameBoostInput';
 import TabAssignSelect, { matchupLabel } from './tabAssignSelect';
 import ChannelLineup from './channelLineup';
 import { channelLineup, type ChannelArrival } from '../../../utils/channelRollover';
+import StartDvrRow from './startDvrRow';
 import { startPhraseKey } from './gameStartPhrase';
 
 interface pregameSetupProps {
@@ -19,6 +20,7 @@ interface pregameSetupProps {
 	formatTabLabel: (tab: Browser.tabs.Tab) => string;
 	standbyStreamTabId?: number | null;
 	tabAssignEnabled?: boolean;
+	onStartDvr: (gameId: string) => void;
 }
 
 const pregameSetup = ({
@@ -33,6 +35,7 @@ const pregameSetup = ({
 	formatTabLabel,
 	standbyStreamTabId,
 	tabAssignEnabled = true,
+	onStartDvr,
 }: pregameSetupProps) => {
 	const tabId = registry.find(entry => entry.gameId === game.id)?.tabId;
 	const lineup = tabAssignEnabled && tabId !== undefined ? channelLineup(game, games, registry) : [];
@@ -58,6 +61,8 @@ const pregameSetup = ({
 			)}
 
 			{tabId !== undefined && <ChannelLineup lineup={lineup} tabId={tabId} games={games} registry={registry} onRegistryChange={onRegistryChange} />}
+
+			<StartDvrRow game={game} onStart={onStartDvr} />
 
 			<GameBoostInput bare gameId={game.id} currentBoost={currentBoost} onSetGameBoost={onSetGameBoost} />
 		</div>

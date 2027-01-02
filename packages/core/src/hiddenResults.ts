@@ -47,6 +47,7 @@ export const withoutResult = (game: Game): Game => ({
 	neutralSite: game.neutralSite,
 	conference: game.conference,
 	wholeGameScore: game.wholeGameScore,
+	dvr: game.dvr,
 	scoreHidden: true,
 });
 

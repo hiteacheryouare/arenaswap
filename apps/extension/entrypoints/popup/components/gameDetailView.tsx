@@ -26,6 +26,7 @@ import MatchupPanel from './matchupPanel';
 import { hasLineups, hasMatchupContent } from '@arenaswap/sideline';
 import PowerScoreBreakdown from './powerScoreBreakdown';
 import PregameSetup from './pregameSetup';
+import StartDvrRow from './startDvrRow';
 import ChannelLineup from './channelLineup';
 import { channelArrivals, channelLineup } from '../../../utils/channelRollover';
 import PregameStats from './pregameStats';
@@ -88,6 +89,7 @@ interface gameDetailViewProps {
 	theme?: ResolvedTheme;
 	catchUp?: CatchUp | null;
 	hiddenTeamKeys?: readonly string[];
+	onStartDvr?: (gameId: string) => void;
 }
 
 interface detailPane extends DetailTab {
@@ -134,6 +136,7 @@ const gameDetailView = ({
 	theme = 'dark',
 	catchUp,
 	hiddenTeamKeys = noHiddenTeams,
+	onStartDvr = () => {},
 }: gameDetailViewProps) => {
 	const heldCatchUp = useHeldCatchUp(game.id, catchUp);
 	const orderedScoreHistory = useMemo(
@@ -273,6 +276,7 @@ const gameDetailView = ({
 					onRegistryChange={onRegistryChange}
 					formatTabLabel={formatTabLabel}
 					tabAssignEnabled={tabAssignEnabled}
+					onStartDvr={onStartDvr}
 				/>
 				<PregameStats game={game} />
 				<FantasyPlayersPanel game={game} roster={fantasyRoster} boxScore={boxScore} />
@@ -314,6 +318,10 @@ const gameDetailView = ({
 				/>
 
 				<GameBoostInput gameId={game.id} currentBoost={currentBoost} onSetGameBoost={onSetGameBoost} />
+				<section className='gd-setup'>
+					<div className='gd-setup-heading'>{i18n.t('setup.groupDvr')}</div>
+					<StartDvrRow game={game} onStart={onStartDvr} />
+				</section>
 
 				{proTipsEnabled && <ProTip context='detail' />}
 				<GameInfoPanel game={game} bettingPrefs={bettingPrefs} weatherPrefs={weatherPrefs} venue={venue} />

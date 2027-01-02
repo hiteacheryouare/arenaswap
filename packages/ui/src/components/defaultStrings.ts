@@ -1,5 +1,6 @@
 export const defaultStrings: Record<string, string> = {
 	'gameCard.live': 'LIVE',
+	'gameCard.dvr': 'DVR',
 	'gameCard.staleMinutes': 'Last updated 1 minute ago | Last updated $1 minutes ago',
 	'gameCard.staleHours': 'Last updated 1 hour ago | Last updated $1 hours ago',
 	'gameCard.final': 'Final',
