@@ -13,6 +13,7 @@ export { buildCatchUp, catchUpShownPlays, countLeadChanges, leaveGame, longestRu
 export { createStreamDelay, frameAt, historyUpTo, snapshotsUpTo, streamDelayHorizonMs } from './streamDelay';
 export type { DelayedSlate, StreamDelay, StreamFrame } from './streamDelay';
 export { scoreTape } from './tape';
+export { missedStart, momentOf, startOfPeriod, tapeTimeAt } from './dvrClock';
 export type { TapeFrame } from './tape';
 export { clearsStandby, computeStandbyStreamDecision, everyGameBelowStandby, usableStandbyTabId } from './standbyStream';
 export type { StandbyStreamDecision } from './standbyStream';

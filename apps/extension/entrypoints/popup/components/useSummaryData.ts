@@ -55,13 +55,14 @@ const emptySummary: summaryDataResult = {
 	lineups: emptyLineups,
 };
 
-type SummaryGameArg = Pick<Game, 'id' | 'league' | 'status' | 'sportType'> & {
+type SummaryGameArg = Pick<Game, 'id' | 'league' | 'status' | 'sportType' | 'dvr'> & {
 	homeTeam: Pick<Game['homeTeam'], 'id' | 'score' | 'record' | 'abbreviation'>;
 	awayTeam: Pick<Game['awayTeam'], 'id' | 'score' | 'record' | 'abbreviation'>;
 };
 
 const useSummaryData = (game: SummaryGameArg): summaryDataResult => {
 	const { id: gameId, league, status } = game;
+	const isPlayingDvr = game.dvr === 'playing';
 	const [summary, setSummary] = useState(emptySummary);
 	const resolvedRecords: TeamRecords = {
 		home: game.homeTeam.record ?? summary.records.home,
@@ -88,6 +89,8 @@ const useSummaryData = (game: SummaryGameArg): summaryDataResult => {
 			// oxlint-disable-next-line react/set-state-in-effect
 			setSummary(emptySummary);
 		}
+
+		if (isPlayingDvr) return;
 
 		if (gameId.startsWith('mock-')) {
 			const canned = mockStandingsPayloads[gameId];
@@ -207,9 +210,11 @@ const useSummaryData = (game: SummaryGameArg): summaryDataResult => {
 			cancelled = true;
 			clearInterval(refresh);
 		};
-	}, [gameId, league, status]);
+	}, [gameId, league, status, isPlayingDvr]);
 
-	return { ...summary, records: resolvedRecords };
+	return isPlayingDvr
+		? { ...emptySummary, records: { home: game.homeTeam.record ?? emptyTeamRecords.home, away: game.awayTeam.record ?? emptyTeamRecords.away } }
+		: { ...summary, records: resolvedRecords };
 };
 
 export default useSummaryData;

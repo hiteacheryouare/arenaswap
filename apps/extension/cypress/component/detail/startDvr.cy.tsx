@@ -1,5 +1,7 @@
 import type { Game } from '@arenaswap/core/types';
 import DvrGuide from '../../../entrypoints/popup/components/dvrGuide';
+import DvrControls from '../../../entrypoints/popup/components/dvrControls';
+import PlayDvrPanel from '../../../entrypoints/popup/components/playDvrPanel';
 import StartDvrRow from '../../../entrypoints/popup/components/startDvrRow';
 import { makeGame } from '../../support/fixtures';
 import { inEveryLocale } from '../../support/safetyNet/locales';
@@ -28,3 +30,28 @@ describe('Start DVR in every language', () => {
 		expectNothingCutOff('.standby-guide-content, .game-card, #dvrGuideStart');
 	});
 });
+
+describe('playing a game on DVR in every language', () => {
+	const finished = makeGame('g1', { status: 'post', scoreHidden: true, dvr: 'saved', dvrFrom: { period: 3, clockSeconds: 312 } });
+	const tabs = { openTabs: [], registry: [], standbyStreamTabId: null, onRegistryChange: () => {}, formatTabLabel: () => '' };
+	const expectReadableRows = () => cy.get('.gd-setup-explainer').each($explainer => {
+		expect($explainer.outerWidth(), `${$explainer.text()} has room`).to.be.greaterThan(70);
+	});
+
+	inEveryLocale('fits the clock, the tab and the button', locale => {
+		mountInPopup(<PlayDvrPanel game={finished} tabs={tabs} />, locale);
+		expectNothingCutOff('.gd-setup, .gd-clock-submit, .gd-show-score');
+		expectReadableRows();
+		cy.get('input').clear();
+		cy.get('.gd-clock-submit').click();
+		expectNothingCutOff('.gd-setup-problem');
+	});
+
+	inEveryLocale('fits the playback buttons beside their explanation', locale => {
+		mountInPopup(<DvrControls game={makeGame('g1', { dvr: 'playing', period: 2, clockSeconds: 300 })} />, locale);
+		expectNothingCutOff('.gd-setup, .gd-setup-button');
+		expectReadableRows();
+		cy.get('.gd-setup-button').each($button => { expect($button.outerHeight()).to.be.lessThan(36); });
+	});
+});
+

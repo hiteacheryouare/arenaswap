@@ -281,10 +281,18 @@ export interface Game {
 	conference?: GameConference;
 	scoreHidden?: boolean;
 	dvr?: DvrStage;
+	dvrPaused?: boolean;
+	dvrFrom?: DvrMoment;
 	wholeGameScore?: number;
 }
 
-export type DvrStage = 'saved' | 'watched';
+export type DvrStage = 'saved' | 'playing' | 'watched';
+
+export interface DvrMoment {
+	period: number;
+	clockSeconds?: number;
+	topOfInning?: boolean;
+}
 
 export type FinishedTabAction = 'keep' | 'free' | 'close';
 
@@ -606,6 +614,20 @@ export interface CancelDvrMessage {
 	gameId: string;
 }
 
+export interface PlayDvrMessage {
+	type: 'PLAY_DVR';
+	gameId: string;
+	moment: DvrMoment;
+}
+
+export type DvrMove = { paused: boolean } | { seekSeconds: number } | { moment: DvrMoment };
+
+export interface MoveDvrMessage {
+	type: 'MOVE_DVR';
+	gameId: string;
+	move: DvrMove;
+}
+
 export interface SetSessionRecordingMessage {
 	type: 'SET_SESSION_RECORDING';
 	enabled: boolean;
@@ -661,6 +683,8 @@ export type ExtensionMessage =
 	| ShowScoreMessage
 	| StartDvrMessage
 	| CancelDvrMessage
+	| PlayDvrMessage
+	| MoveDvrMessage
 	| GetGuideSlateMessage
 	| GuideSlateUpdatedMessage
 	| GetMultiviewMessage

@@ -838,6 +838,7 @@ export default () => {
 							onBack={closeGameDetail}
 							onOpenBracket={selectedHasBracket ? () => openBracket(selectedGame) : undefined}
 							theme={theme}
+							dvrTabs={{ openTabs, registry, standbyStreamTabId, onRegistryChange, formatTabLabel: tab => formatTabLabel(tab, openTabs) }}
 						/>
 					)}
 					{view === 'detail' && selectedGame && guidedGameId === selectedGame.id && <DvrGuide onStart={finishGuide} />}

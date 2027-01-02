@@ -35,8 +35,11 @@ jest.mock('../utils/recordingStore', () => ({
 	clearRecordedLines: jest.fn().mockResolvedValue(undefined),
 }));
 
+let mockStoredTape: unknown[] = [];
 jest.mock('../utils/tapeStore', () => ({
 	addTapeFrame: jest.fn().mockResolvedValue(undefined),
+	saveTape: jest.fn().mockResolvedValue(undefined),
+	readTape: jest.fn(() => Promise.resolve(mockStoredTape)),
 	deleteTape: jest.fn().mockResolvedValue(undefined),
 }));
 
@@ -3605,14 +3608,125 @@ describe('a game with DVR started', () => {
 	});
 });
 
-test('a finished game that was never on screen still gets a PowerScore', async () => {
-	const { event, summary: fullSummary } = JSON.parse(readFileSync(join(__dirname, '../../../packages/sideline/tests/fixtures/rebuild/nba.json'), 'utf8')) as { event: object; summary: object };
+const readFinishedNbaGame = () => {
+	const fixture = JSON.parse(readFileSync(join(__dirname, '../../../packages/sideline/tests/fixtures/rebuild/nba.json'), 'utf8')) as { event: object; summary: object };
 	const sideline = require('@arenaswap/sideline') as { parseScoreboardEvents: (slate: { events: object[] }, league: LeagueId) => Game[] };
-	const [finished] = sideline.parseScoreboardEvents({ events: [event] }, 'nba');
+	const [finished] = sideline.parseScoreboardEvents({ events: [fixture.event] }, 'nba');
+	return { finished: finished!, fullSummary: fixture.summary };
+};
+
+describe('playing a game on DVR', () => {
+	const dvrTab = 2;
+	const liveTab = 3;
+	const { finished, fullSummary } = readFinishedNbaGame();
+	const watchingFrom = new Date(finished.startTime!).getTime() + 26 * 60 * 60 * 1000;
+	const minute = 60_000;
+	const tipOff = { period: 1, clockSeconds: 720 };
+	const finalMinute = { period: finished.period, clockSeconds: 60 };
+	const quietLiveGame: Game = {
+		...finished, id: 'live', status: 'in', period: 2, clockSeconds: 400,
+		homeTeam: { ...finished.homeTeam, id: 'x', score: 60 }, awayTeam: { ...finished.awayTeam, id: 'y', score: 30 },
+	};
+	const final = { home: finished.homeTeam.score, away: finished.awayTeam.score };
+	const pointsIn = (shown: Game | undefined) => (shown ? shown.homeTeam.score + shown.awayTeam.score : 0);
+
+	interface shownState { games: Game[]; scores: { gameId: string; total: number }[]; scoreHistory: Record<string, { homeScore: number; awayScore: number }[]>; hiddenResults: { gameIds: string[] } }
+	const state = async () => await sendMessage({ type: 'GET_STATE' }) as shownState;
+	const onDvr = async () => (await state()).games.find(({ id }) => id === finished.id);
+	afterEach(() => { mockStoredTape = []; });
+	const play = async (moment: object) => {
+		const reply = sendMessage({ type: 'PLAY_DVR', gameId: finished.id, moment });
+		await drain(12);
+		return reply;
+	};
+	const watch = async (durationMs: number) => {
+		jest.setSystemTime(Date.now() + durationMs - 5_000);
+		jest.advanceTimersByTime(5_000);
+		await drain(12);
+	};
+	const load = async (options: LoadOptions = {}, answered: unknown = fullSummary) => {
+		(require('@arenaswap/sideline') as { fetchSummary: jest.Mock }).fetchSummary.mockReset();
+		await loadBackground({ initialSystemTime: watchingFrom, fetchReturnValue: { games: [finished, quietLiveGame], leagueLogos: {}, shedLeagues: [] }, ...options, prefs: { enabledLeagues: ['nba'], keepFinalGames: true, hideFinalScores: true, ...options.prefs } });
+		(require('@arenaswap/sideline') as { fetchSummary: jest.Mock }).fetchSummary.mockResolvedValue(answered);
+	};
+
+	test('starts at the tip with no score, keeps up as you watch, and never gives the ending away', async () => {
+		await load();
+		expect(await play(tipOff)).toBe(true);
+		expect(await onDvr()).toMatchObject({ status: 'in', dvr: 'playing', period: 1, homeTeam: { score: 0 }, awayTeam: { score: 0 } });
+
+		await watch(40 * minute);
+		const later = await state();
+		const halfway = later.games.find(({ id }) => id === finished.id)!;
+		expect(pointsIn(halfway)).toBeGreaterThan(20);
+		expect(pointsIn(halfway)).toBeLessThan(final.home + final.away);
+		expect(halfway.homeTeam.record).toBeUndefined();
+		expect(later.scores.map(score => score.gameId)).toContain(finished.id);
+		expect(later.hiddenResults.gameIds).toContain(finished.id);
+		expect(later.scoreHistory[finished.id]!.every(({ homeScore, awayScore }) => homeScore + awayScore <= pointsIn(halfway))).toBe(true);
+	});
+
+	test('stands still while paused, skips by ten seconds, and jumps to a clock you set', async () => {
+		await load();
+		await play(tipOff);
+		await watch(30 * minute);
+		await sendMessage({ type: 'MOVE_DVR', gameId: finished.id, move: { paused: true } });
+		const paused = await onDvr();
+		await watch(60 * minute);
+		expect(await onDvr()).toEqual(paused);
+		expect(paused?.dvrPaused).toBe(true);
+
+		for (let skip = 0; skip < 30; skip++) await sendMessage({ type: 'MOVE_DVR', gameId: finished.id, move: { seekSeconds: 10 } });
+		expect(pointsIn(await onDvr())).toBeGreaterThan(pointsIn(paused));
+
+		await sendMessage({ type: 'MOVE_DVR', gameId: finished.id, move: { moment: tipOff } });
+		expect(pointsIn(await onDvr())).toBe(0);
+	});
+
+	test('switches to the DVR game when it gets good, and mutes the live one', async () => {
+		await load({
+			prefs: { sensitivity: 7, cooldownSeconds: 0, switchDelaySeconds: 20, notificationsEnabled: true },
+			tabRegistry: [{ gameId: finished.id, tabId: dvrTab }, { gameId: 'live', tabId: liveTab }], openTabIds: [dvrTab, liveTab], activeTabId: liveTab,
+		});
+		await play(finalMinute);
+		await watch(5_000);
+		expect(tabsUpdate).toHaveBeenCalledWith(dvrTab, { active: true });
+		expect(JSON.stringify(notificationsCreate.mock.calls)).not.toContain(`${final.home}–${final.away}`);
+	});
+
+	test('turns white once it has been watched to the end', async () => {
+		await load();
+		await play(finalMinute);
+		await watch(60 * minute);
+		const watched = await onDvr();
+		expect(watched).toMatchObject({ status: 'post', dvr: 'watched', homeTeam: { score: final.home } });
+		expect(watched?.scoreHidden).toBeUndefined();
+	});
+
+	test('picks up where it should be after the background restarts', async () => {
+		await load();
+		await play(tipOff);
+		await watch(20 * minute);
+		const before = await onDvr();
+		const stored = storageLocalSet.mock.calls.findLast(([change]) => 'arenaswap.dvr' in change)![0] as Record<string, unknown>;
+		mockStoredTape = (require('../utils/tapeStore') as { saveTape: jest.Mock }).saveTape.mock.lastCall![1] as unknown[];
+		await load({ storedLocal: stored, initialSystemTime: Date.now() });
+		expect(await onDvr()).toEqual(before);
+	});
+
+	test('says so when the game cannot be put back together, and keeps the score hidden', async () => {
+		await load({}, { plays: [] });
+		expect(await play(tipOff)).toBe(false);
+		expect(await onDvr()).toMatchObject({ status: 'post', scoreHidden: true });
+	});
+});
+
+test('a finished game that was never on screen still gets a PowerScore', async () => {
+	const { finished, fullSummary } = readFinishedNbaGame();
 	await loadBackground({
 		prefs: { enabledLeagues: ['nba'], keepFinalGames: true },
-		initialSystemTime: new Date(finished!.startTime!).getTime() + 5 * 60 * 60 * 1000,
-		fetchReturnValue: { games: [finished!], leagueLogos: {}, shedLeagues: [] },
+		initialSystemTime: new Date(finished.startTime!).getTime() + 5 * 60 * 60 * 1000,
+		fetchReturnValue: { games: [finished], leagueLogos: {}, shedLeagues: [] },
 	});
 	const { fetchSummary } = require('@arenaswap/sideline') as { fetchSummary: jest.Mock };
 	fetchSummary.mockClear().mockResolvedValue(fullSummary);
