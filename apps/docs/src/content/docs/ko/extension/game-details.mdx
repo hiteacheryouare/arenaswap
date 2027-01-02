@@ -1,5 +1,5 @@
 ---
-sourceHash: '865593e99dba'
+sourceHash: 'd6f2d0e128c8'
 title: ArenaSwap에서 경기 상세 화면 읽는 법
 description: 경기를 클릭하면 순위가 왜 그런지, 흐름이 어떤지, 누가 뛰는지, 어디서 볼 수 있는지 나와요. 게임 부스트로 특정 경기를 끌어올릴 수도 있어요.
 section: extension
@@ -40,7 +40,9 @@ import Demo from '../../../../components/docs/demo.astro';
 
 <Demo name='breakdown' />
 
-**하프타임**, **인터미션**, 지연으로 멈춘 경기는 플레이가 재개될 때까지 0으로 나와요. 종료된 경기에는 PowerScore가 없어요. 무엇을 계산할지 바꾸는 법은 [점수 모드](/arenaswap/docs/extension/scoring-modes/)에 있어요.
+**하프타임**, **인터미션**, 지연으로 멈춘 경기는 플레이가 재개될 때까지 0으로 나와요. 무엇을 계산할지 바꾸는 법은 [점수 모드](/arenaswap/docs/extension/scoring-modes/)에 있어요.
+
+종료된 경기의 PowerScore는 경기 전체를 평가해서, 어떤 경기를 다시 볼 만한지 알 수 있어요. ArenaSwap이 평가하지 못한 경기에는 표시되지 않아요.
 
 ## 경기 흐름 따라가기
 
@@ -60,6 +62,10 @@ import Demo from '../../../../components/docs/demo.astro';
 
 **박스스코어**에는 피리어드별 점수, 팀 기록, 지금 보는 종목의 선수별 기록이 있어요. **순위**는 리그 순위표에서 이 두 팀을 강조해서 보여 줘요.
 
+## 나중에 경기 보기
+
+라이브로 못 보나요? 경기 전이나 진행 중에 **DVR 시작**을 클릭하면 ArenaSwap이 준비될 때까지 점수를 숨겨요. 종료된 경기에서는 **DVR 재생**으로 녹화 영상과 함께 점수를 다시 재생해요. 점수가 숨겨진 경기에는 대진, PowerScore, **경기 정보**만 보여요. 방법은 [스포일러 없이 나중에 경기 보는 법](/arenaswap/docs/extension/dvr/)에 있어요.
+
 ## 어디서 볼 수 있는지 찾기
 
 **경기 정보**에 채널이나 서비스, 경기장, 날씨가 나와요. 종료된 경기에는 관중 수도 나와요. 예정된 경기에는 **티켓** 링크가 붙을 수 있어요.
@@ -77,6 +83,7 @@ import Demo from '../../../../components/docs/demo.astro';
 ## 관련 문서
 
 - [편성표로 시청 계획 세우기](/arenaswap/docs/extension/guide/)에서 타임라인으로 이 화면을 열어요.
+- [스포일러 없이 나중에 경기 보는 법](/arenaswap/docs/extension/dvr/)에서 DVR 시작과 DVR 재생을 다뤄요.
 - [점수 모드](/arenaswap/docs/extension/scoring-modes/)에서 모드별로 무엇을 보는지 설명해요.
 - [ArenaSwap에서 응원팀 설정하는 법](/arenaswap/docs/extension/favorite-teams/)에서 별표와 응원팀 부스트를 다뤄요.
 - [ArenaSwap 설정 레퍼런스](/arenaswap/docs/extension/settings/)에 베팅 및 배당률 표시와 온도 단위가 나와 있어요.

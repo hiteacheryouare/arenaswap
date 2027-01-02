@@ -86,6 +86,16 @@ O Multiview fica desativado até o ativares nas definições, e o navegador pede
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
+DVR
+━━━━━━━━━━━━━━━━━━━━━━
+
+Não podes ver um jogo em direto? Ativa o DVR e o ArenaSwap esconde o resultado até quereres. Carrega no play com a tua própria gravação ou uma repetição completa, e o resultado e o PowerScore revelam-se enquanto vês. O ArenaSwap até muda entre os teus jogos do DVR e os que estão em direto.
+
+- Acompanhar o vídeo: põe em pausa, anda para trás e avança, e o resultado mantém-se certo. O navegador pede permissão antes.
+- Ocultar resultados finais: vê que jogos terminados valeram a pena sem descobrires quem ganhou.
+
+
+━━━━━━━━━━━━━━━━━━━━━━
 MODOS DE PONTUAÇÃO
 ━━━━━━━━━━━━━━━━━━━━━━
 

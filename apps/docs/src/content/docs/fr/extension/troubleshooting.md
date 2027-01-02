@@ -1,5 +1,5 @@
 ---
-sourceHash: '73e8df6fe6da'
+sourceHash: '3258be3736d5'
 title: Dépanner ArenaSwap
 description: Des solutions rapides pour une liste de matchs vide, des changements qui n'arrivent jamais, des onglets absents du menu et des notifications manquantes.
 section: extension
@@ -53,6 +53,14 @@ C'est ton paramètre **Quand un match se termine**. Tu le trouveras dans les Par
 ## J'ai reçu une notification « À suivre », mais pas de changement
 
 **Changement aux pauses** attend une pause dans le jeu, comme un coup de sifflet ou la fin d'un passage au bâton. La notification dit ce qu'il attend. ArenaSwap change quand le jeu s'arrête, ou après une courte attente. Pour changer tout de suite, désactive **Changement aux pauses** dans les Paramètres. [Ne pas être coupé en pleine action](/arenaswap/docs/extension/switching-and-sensitivity/#dont-get-cut-off-mid-play) en dit plus.
+
+## Le score d'un match est masqué
+
+Soit tu as utilisé **Activer le DVR** sur ce match, soit **Masquer les scores finaux** est activé dans les Paramètres, sous **DVR**. Pour voir le score d'un match terminé, ouvre-le et clique sur **Montre-moi juste le score**. Si le match se joue encore, clique sur **Annuler le DVR**.
+
+## Le score ne correspond pas à mon enregistrement
+
+Ouvre le match, clique sur **Régler le chrono**, puis saisis ce qu'affiche ton écran. [Caler le score toi-même](/arenaswap/docs/extension/dvr/#keep-the-score-matched-yourself) en dit plus.
 
 ## Multiview ne s'est pas ouvert
 

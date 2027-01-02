@@ -513,7 +513,10 @@
 		"groupDvrDesc": "Partidos finalizados, marcadores ocultos y partidos para ver después.",
 		"hideFinalScores": "Ocultar marcadores finales",
 		"hideFinalScoresExplainer": "Descubre qué tan bueno fue un partido sin enterarte de quién ganó.",
-		"keywordsHideFinal": "spoilers, ocultar, esconder, resultados, marcadores, final, finalizado, ranking, mejores, despues"
+		"keywordsHideFinal": "spoilers, ocultar, esconder, resultados, marcadores, final, finalizado, ranking, mejores, despues",
+		"followVideo": "Seguir el video",
+		"followVideoExplainer": "Pausa, retrocede o salta los anuncios, y el marcador seguirá a la par de tu pantalla.",
+		"keywordsFollowVideo": "dvr, grabacion, grabar, repeticion, sincronizar, pausa, retroceder, regresar, saltar, anuncios, comerciales, video, permiso"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2175,7 +2178,7 @@
 		"startExplainer": "¿No puedes verlo en vivo? Ocultamos el marcador hasta que puedas.",
 		"cancel": "Cancelar DVR",
 		"onExplainer": "El DVR está activado, así que no verás el marcador de este partido hasta que estés listo para verlo.",
-		"readyHeading": "¿Listo para verlo?",
+		"waitingExplainer": "El DVR está activado y arranca con el partido. Ocultamos el marcador hasta que estés listo para verlo.",
 		"where": "Dónde lo estás viendo",
 		"onTv": "En una tele",
 		"quarterOnScreen": "Cuarto en tu pantalla",
@@ -2195,7 +2198,8 @@
 		"pause": "Pausar",
 		"resume": "Reanudar",
 		"lostPlace": "¿Te perdiste?",
-		"setClock": "Ajustar reloj"
+		"setClock": "Ajustar reloj",
+		"followingExplainer": "Estamos siguiendo tu video, así que pausa, retrocede y salta todo lo que quieras."
 	},
 	"dvrGuide": {
 		"subtitle": "Mira un partido después como si estuviera pasando ahora.",
@@ -2206,6 +2210,8 @@
 		"mixTitle": "Combínalo con partidos en vivo",
 		"mixBody": "ArenaSwap cambia entre tus partidos en DVR y los que están en vivo, según cuál esté mejor.",
 		"recordingTitle": "Necesitas la grabación",
-		"recordingBody": "ArenaSwap guarda el marcador, pero no el partido en sí, así que grábalo en tu servicio de TV o busca la repetición completa en línea."
+		"recordingBody": "ArenaSwap guarda el marcador, pero no el partido en sí, así que grábalo en tu servicio de TV o busca la repetición completa en línea.",
+		"whyBody": "Le permite al DVR ver en qué punto va tu video, para que todo siga a la par cuando pausas, retrocedes o saltas anuncios.",
+		"noBody": "El DVR funciona igual. Solo tendrás que ajustar el reloj tú mismo cuando pauses o saltes algo."
 	}
 }

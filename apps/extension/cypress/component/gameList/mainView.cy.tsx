@@ -15,6 +15,7 @@ const defaultPrefs: UserPreferences = {
 	showUpcomingGames: true,
 	keepFinalGames: false,
 	hideFinalScores: false,
+	followVideo: true,
 	groupByLeague: true,
 	finishedTabAction: 'keep' as const,
 	proTipsEnabled: true,

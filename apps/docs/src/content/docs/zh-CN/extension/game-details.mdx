@@ -1,5 +1,5 @@
 ---
-sourceHash: '865593e99dba'
+sourceHash: 'd6f2d0e128c8'
 title: 如何阅读 ArenaSwap 的比赛详情页
 description: 点开一场比赛，看它为什么排在这个位置、进展如何、谁在打，以及去哪里看。还可以添加比赛加成，把某场比赛往上推。
 section: extension
@@ -40,7 +40,9 @@ import Demo from '../../../../components/docs/demo.astro';
 
 <Demo name='breakdown' />
 
-处于**中场休息**、**休息**或中断的比赛显示为 0，直到比赛重新开始。已结束的比赛没有 PowerScore。想改变哪些因素算数，见[评分模式](/arenaswap/docs/extension/scoring-modes/)。
+处于**中场休息**、**休息**或中断的比赛显示为 0，直到比赛重新开始。想改变哪些因素算数，见[评分模式](/arenaswap/docs/extension/scoring-modes/)。
+
+已结束比赛的 PowerScore 评价的是整场比赛，这样您就知道哪些值得回头看。ArenaSwap 无法评分的比赛不会显示分数。
 
 ## 跟上比赛的进展
 
@@ -60,6 +62,10 @@ import Demo from '../../../../components/docs/demo.astro';
 
 **数据统计**按节次列出比分，并给出您所看运动项目的球队数据和球员数据。**排名**显示联赛积分表，并突出这两支球队。
 
+## 晚点观看比赛
+
+没法看直播？在开赛前或比赛进行中点击**启动 DVR**，ArenaSwap 会藏好比分，直到您准备好。对已结束的比赛，**播放 DVR** 会让比分和您的录像一起回放。比分被隐藏的比赛只显示对阵、它的 PowerScore 和**比赛信息**。步骤见[如何晚点观看比赛而不被剧透](/arenaswap/docs/extension/dvr/)。
+
 ## 找到观看渠道
 
 **比赛信息**列出频道或服务、场馆和天气。已结束的比赛还会显示上座人数。未开始的比赛可以链接到**门票**。
@@ -77,6 +83,7 @@ import Demo from '../../../../components/docs/demo.astro';
 ## 相关内容
 
 - [如何用节目表规划您的观赛](/arenaswap/docs/extension/guide/)可以从时间线打开这个页面。
+- [如何晚点观看比赛而不被剧透](/arenaswap/docs/extension/dvr/)介绍启动 DVR 和播放 DVR。
 - [评分模式](/arenaswap/docs/extension/scoring-modes/)解释每种模式看重什么。
 - [如何在 ArenaSwap 中设置收藏球队](/arenaswap/docs/extension/favorite-teams/)介绍星标和收藏球队加成。
 - [ArenaSwap 设置参考](/arenaswap/docs/extension/settings/)列出了显示投注与赔率和温度单位。

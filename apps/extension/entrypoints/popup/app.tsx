@@ -329,7 +329,7 @@ export default () => {
 		enabled => setPref('multiviewEnabled', enabled),
 	);
 
-	const { guidedGameId, startDvr, finishGuide } = useStartDvr();
+	const { guidedGameId, needsAccess, startDvr, finishGuide, allowAndFinish } = useStartDvr();
 
 	const pressBossButton = () => {
 		const paused = { ...prefsRef.current, enabled: false };
@@ -841,7 +841,7 @@ export default () => {
 							dvrTabs={{ openTabs, registry, standbyStreamTabId, onRegistryChange, formatTabLabel: tab => formatTabLabel(tab, openTabs) }}
 						/>
 					)}
-					{view === 'detail' && selectedGame && guidedGameId === selectedGame.id && <DvrGuide onStart={finishGuide} />}
+					{view === 'detail' && selectedGame && guidedGameId === selectedGame.id && <DvrGuide needsAccess={needsAccess} onStart={finishGuide} onAllow={allowAndFinish} />}
 					{view === 'detail' && selectedGame && !selectedGame.scoreHidden && guidedGameId !== selectedGame.id && (
 						<GameDetailView
 							game={selectedGame}

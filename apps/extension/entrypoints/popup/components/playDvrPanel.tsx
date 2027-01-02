@@ -6,7 +6,9 @@ import type { DvrMoment, Game, TabRegistration } from '@arenaswap/core/types';
 import { playDvr, showScore } from '../../../utils/dvrMessages';
 import { describeMoment } from '../../../utils/dvrMoment';
 import DvrClockForm from './dvrClockForm';
+import HiddenScorePanel from './hiddenScorePanel';
 import TabAssignSelect, { matchupLabel } from './tabAssignSelect';
+import useDvrPlayable from './useDvrPlayable';
 
 export interface dvrTabs {
 	openTabs: Browser.tabs.Tab[];
@@ -23,11 +25,12 @@ interface playDvrPanelProps {
 
 const playDvrPanel = ({ game, tabs }: playDvrPanelProps) => {
 	const [draft, setDraft] = useState<TabRegistration[] | null>(null);
+	const isPlayable = useDvrPlayable(game);
 	const [stage, setStage] = useState<'ready' | 'preparing' | 'failed'>('ready');
 
 	const play = async (moment: DvrMoment) => {
 		setStage('preparing');
-		const isPlaying = await playDvr(game.id, moment);
+		const isPlaying = await playDvr(game, moment);
 		if (!isPlaying) {
 			setStage('failed');
 			return;
@@ -36,9 +39,12 @@ const playDvrPanel = ({ game, tabs }: playDvrPanelProps) => {
 		setStage('ready');
 	};
 
+	if (isPlayable === null) return null;
+	if (!isPlayable) return game.scoreHidden ? <HiddenScorePanel game={game} /> : null;
+
 	return (
 		<section className='gd-setup'>
-			<div className='gd-setup-heading'>{i18n.t('dvr.readyHeading')}</div>
+			<div className='gd-setup-heading'>{i18n.t('setup.groupDvr')}</div>
 			{stage === 'failed' ? (
 				<div className='gd-setup-row' role='alert'><span className='gd-setup-explainer'>{i18n.t('dvr.cantPlay')}</span></div>
 			) : (

@@ -513,7 +513,10 @@
 		"groupDvrDesc": "Beendete Spiele, versteckte Spielstände und späteres Anschauen.",
 		"hideFinalScores": "Endstände verbergen",
 		"hideFinalScoresExplainer": "Sieh, wie gut ein Spiel war, ohne zu erfahren, wer gewonnen hat.",
-		"keywordsHideFinal": "spoiler, verbergen, verstecken, ergebnisse, endstand, spielstand, beendet, rangliste, beste, spater"
+		"keywordsHideFinal": "spoiler, verbergen, verstecken, ergebnisse, endstand, spielstand, beendet, rangliste, beste, spater",
+		"followVideo": "Dem Video folgen",
+		"followVideoExplainer": "Pausiere, spul zurück oder überspring die Werbung, und der Spielstand passt weiter zu deinem Bildschirm.",
+		"keywordsFollowVideo": "dvr, aufnahme, aufzeichnung, rekorder, wiederholung, sync, pause, zuruckspulen, uberspringen, werbung, video, berechtigung"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2175,7 +2178,7 @@
 		"startExplainer": "Keine Zeit, live zu schauen? Wir verbergen den Spielstand, bis du so weit bist.",
 		"cancel": "DVR abbrechen",
 		"onExplainer": "DVR ist an. Du siehst den Spielstand dieses Spiels also erst, wenn du bereit zum Schauen bist.",
-		"readyHeading": "Bereit zum Schauen?",
+		"waitingExplainer": "DVR ist an und startet mit dem Spiel. Den Spielstand verbergen wir, bis du bereit zum Schauen bist.",
 		"where": "Wo es läuft",
 		"onTv": "Auf einem Fernseher",
 		"quarterOnScreen": "Viertel auf dem Bildschirm",
@@ -2195,7 +2198,8 @@
 		"pause": "Pausieren",
 		"resume": "Fortsetzen",
 		"lostPlace": "Nicht mehr synchron?",
-		"setClock": "Uhr stellen"
+		"setClock": "Uhr stellen",
+		"followingExplainer": "Wir folgen deinem Video, also pausier, spul zurück und überspring, so viel du willst."
 	},
 	"dvrGuide": {
 		"subtitle": "Schau ein Spiel später, als würde es gerade laufen.",
@@ -2206,6 +2210,8 @@
 		"mixTitle": "Zusammen mit Live-Spielen",
 		"mixBody": "ArenaSwap wechselt zwischen deinen DVR-Spielen und Live-Spielen, je nachdem, was gerade besser ist.",
 		"recordingTitle": "Du brauchst die Aufnahme",
-		"recordingBody": "ArenaSwap speichert den Spielstand, aber nicht das Spiel selbst. Nimm es also bei deinem TV-Dienst auf oder such dir online die komplette Wiederholung."
+		"recordingBody": "ArenaSwap speichert den Spielstand, aber nicht das Spiel selbst. Nimm es also bei deinem TV-Dienst auf oder such dir online die komplette Wiederholung.",
+		"whyBody": "So sieht DVR, an welcher Stelle dein Video ist, und alles passt zusammen, auch wenn du pausierst, zurückspulst oder Werbung überspringst.",
+		"noBody": "DVR funktioniert trotzdem. Du stellst die Uhr dann selbst, wenn du pausierst oder spulst."
 	}
 }

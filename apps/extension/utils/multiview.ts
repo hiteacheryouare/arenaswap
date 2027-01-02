@@ -342,6 +342,7 @@ export const createMultiview = (deps: multiviewDeps) => {
 			holds: Object.fromEntries(Object.entries(hijackHolds).filter(([gameId]) => gameIds.has(gameId))),
 		}),
 		tabId: (): number | null => session?.tabId ?? null,
+		boxes: (): readonly MultiviewBox[] => session?.boxes ?? [],
 		restore: (stored: unknown) => {
 			session = readSession(stored);
 			hijackHolds = readHolds(stored);

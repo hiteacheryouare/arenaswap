@@ -86,6 +86,16 @@ Naka-off ang Multiview hangga't hindi mo ito ino-on sa settings, at hihingi muna
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
+DVR
+━━━━━━━━━━━━━━━━━━━━━━
+
+Hindi mo mapapanood nang live ang laro? I-start ang DVR at itatago ng ArenaSwap ang score hanggang handa ka na. I-play kasabay ng sarili mong recording o ng buong replay, at unti-unting lalabas ang score at PowerScore habang nanonood ka. Lumilipat pa ang ArenaSwap sa pagitan ng mga DVR na laro mo at ng mga live.
+
+- Sundan ang video: mag-pause, mag-rewind at mag-skip paabante, at tugma pa rin ang score. Hihingi muna ng pahintulot ang browser mo.
+- Itago ang mga final score: alamin kung aling tapos nang laro ang sulit panoorin nang hindi nalalaman kung sino ang nanalo.
+
+
+━━━━━━━━━━━━━━━━━━━━━━
 MGA SCORING MODE
 ━━━━━━━━━━━━━━━━━━━━━━
 

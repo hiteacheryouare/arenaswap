@@ -1,5 +1,5 @@
 ---
-sourceHash: '73e8df6fe6da'
+sourceHash: '3258be3736d5'
 title: Ayusin ang problema sa ArenaSwap
 description: Mabilis na lunas para sa walang laman na listahan ng laro, mga paglipat na hindi nangyayari, mga tab na nawawala sa dropdown, at mga abisong hindi dumarating.
 section: extension
@@ -53,6 +53,14 @@ Ang setting mong **Kapag natapos ang laro** ang gumawa niyon. Makikita ito sa Mg
 ## May nakuha akong abisong "Susunod", pero walang paglipat
 
 Naghihintay ang **Paglipat sa Break ng Laro** ng break sa laro, gaya ng pito o dulo ng at-bat. Sinasabi ng abiso kung ano ang hinihintay nito. Lilipat ang ArenaSwap kapag huminto ang laro, o pagkatapos ng maikling paghihintay. Para lumipat agad, i-off ang **Paglipat sa Break ng Laro** sa Mga Setting. Mas marami sa [Huwag maputol sa gitna ng play](/arenaswap/docs/extension/switching-and-sensitivity/#dont-get-cut-off-mid-play).
+
+## Nakatago ang score ng isang laro
+
+Ginamit mo ang **I-start ang DVR** sa larong iyon, o naka-on ang **Itago ang mga final score** sa Mga Setting, sa ilalim ng **DVR**. Para makita ang score ng tapos nang laro, buksan ito at i-click ang **Ipakita na lang ang score**. Kung nagaganap pa ang laro, i-click ang **I-cancel ang DVR**.
+
+## Hindi tugma ang score sa recording ko
+
+Buksan ang laro at i-click ang **I-set ang orasan**, tapos ilagay ang nasa screen mo. May dagdag pa sa [Ikaw mismo ang magtugma ng score](/arenaswap/docs/extension/dvr/#keep-the-score-matched-yourself).
 
 ## Hindi nagbukas ang Multiview
 

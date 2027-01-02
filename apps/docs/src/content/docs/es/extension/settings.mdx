@@ -1,5 +1,5 @@
 ---
-sourceHash: 'd9ed0c81f292'
+sourceHash: 'fa6481a5205c'
 title: Referencia de ajustes de ArenaSwap
 description: Qué cambia cada ajuste de ArenaSwap, agrupados como los agrupa la ventana emergente, con el valor predeterminado de cada uno.
 section: extension
@@ -9,7 +9,7 @@ navLabel: Ajustes
 
 import Demo from '../../../../components/docs/demo.astro';
 
-Toca el engrane en la barra superior de la ventana emergente para abrir Ajustes. Usa el cuadro de búsqueda de arriba para encontrar un ajuste por nombre o por lo que quieres que haga. Los ajustes se agrupan en Cambios, Puntuación, Equipos favoritos, Ligas, Visualización, Standby Stream, Multiview y Perfiles y copia.
+Toca el engrane en la barra superior de la ventana emergente para abrir Ajustes. Usa el cuadro de búsqueda de arriba para encontrar un ajuste por nombre o por lo que quieres que haga. Los ajustes se agrupan en Cambios, Puntuación, Equipos favoritos, Ligas, Visualización, DVR, Standby Stream, Multiview y Perfiles y copia.
 
 ## Cambios
 
@@ -57,7 +57,6 @@ Más sobre esto en [cómo cambiar lo que ArenaSwap busca en un partido](/arenasw
 
 - **Mostrar próximos partidos** (Activado): agrega una sección A continuación para partidos que no han empezado, para que asignes pestañas con anticipación.
 - **Días de anticipación** (7): qué tan adelante busca A continuación, de 1 a 14 días.
-- **Mantener partidos finalizados** (Desactivado): conserva un partido 24 horas después de que termina, en una sección Finalizados. Puedes leer el boxscore, pero no asignarle una pestaña.
 - **Consejos** (Activado): consejos breves en la pantalla principal.
 - **Mostrar apuestas y cuotas** (Desactivado): muestra líneas de apuestas en las tarjetas de partidos y en la pantalla de detalles.
 - **Unidad de temperatura** (°F): **°F** o **°C** para el clima en la pantalla de detalles de un partido.
@@ -66,6 +65,14 @@ Más sobre esto en [cómo cambiar lo que ArenaSwap busca en un partido](/arenasw
 - **Decoración de temporada** (Activado): nieve, luces y hojas en las épocas del año que corresponden, medias en los partidos de Navidad, banderines en los primeros juegos en casa de la MLB y en la postemporada, fuegos artificiales con cada anotación el 4 de julio y diseños de **Tazones** para los tazones Rose, Peach, Cotton, Fiesta, Orange y Sugar. Cada una tiene su propio interruptor.
 - **Agrupar partidos por liga** (Desactivado en instalaciones nuevas): pone los partidos bajo un encabezado por liga en lugar de una sola lista. Tus equipos favoritos se quedan arriba de cualquier forma.
 - **Orden de visualización**: aparece con **Agrupar partidos por liga**. Arrastra las ligas, o usa las flechas, para definir cuál va primero.
+
+## DVR
+
+- **Mantener partidos finalizados** (Desactivado): conserva un partido en la lista 24 horas después de que termina, en la sección **Finalizados**. Los partidos en los que usaste **Activar DVR** se quedan hasta que veas el marcador, hasta 14 días, esté esto activado o no.
+- **Ocultar marcadores finales** (Desactivado): muestra qué tan bueno fue un partido finalizado sin revelar quién ganó. Los partidos finalizados se ordenan por PowerScore, el mejor primero, y cada marcador sigue oculto hasta que lo pidas. Activa también **Mantener partidos finalizados**, para que haya partidos que ordenar.
+- **Seguir el video** (Activado, una vez que lo permitas): mantiene el marcador de un partido en DVR a la par de tu video cuando pausas, retrocedes o saltas. Le pide a tu navegador permiso para leer y cambiar todos los sitios web. Si dices que no, DVR igual funciona, y tú mantienes el marcador a la par.
+
+Más en [cómo ver un partido más tarde sin spoilers](/arenaswap/docs/extension/dvr/).
 
 ## Standby Stream
 
@@ -97,6 +104,7 @@ Consulta [cómo usar perfiles y respaldar tus ajustes](/arenaswap/docs/extension
 - [Cómo cambiar lo que ArenaSwap busca en un partido](/arenaswap/docs/extension/scoring-modes/)
 - [Cómo elegir equipos favoritos en ArenaSwap](/arenaswap/docs/extension/favorite-teams/)
 - [Cómo configurar Standby Stream](/arenaswap/docs/extension/standby-stream/)
+- [Cómo ver un partido más tarde sin spoilers](/arenaswap/docs/extension/dvr/)
 - [La Guía](/arenaswap/docs/extension/guide/)
 - [Detalles del partido](/arenaswap/docs/extension/game-details/)
 - [Prueba ArenaSwap con el modo demostración](/arenaswap/docs/extension/demo-mode/)

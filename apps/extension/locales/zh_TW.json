@@ -513,7 +513,10 @@
 		"groupDvrDesc": "已結束的比賽、隱藏比分和稍後觀看。",
 		"hideFinalScores": "隱藏最終比分",
 		"hideFinalScoresExplainer": "不用知道誰贏了，也能看出一場比賽有多精彩。",
-		"keywordsHideFinal": "劇透, 爆雷, 防雷, 隱藏, 結果, 賽果, 比分, 終場, 已結束, 排名, 最佳, 稍後"
+		"keywordsHideFinal": "劇透, 爆雷, 防雷, 隱藏, 結果, 賽果, 比分, 終場, 已結束, 排名, 最佳, 稍後",
+		"followVideo": "跟隨影片",
+		"followVideoExplainer": "暫停、倒轉或跳過廣告，比分都會和你的畫面保持一致。",
+		"keywordsFollowVideo": "dvr, 錄影, 預錄, 重播, 回放, 同步, 暫停, 倒轉, 倒帶, 跳過, 廣告, 影片, 權限"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2175,7 +2178,7 @@
 		"startExplainer": "沒辦法看直播？我們會先藏好比分，等你有空再看。",
 		"cancel": "取消 DVR",
 		"onExplainer": "DVR 已開啟，在你準備好觀看之前，不會看到這場比賽的比分。",
-		"readyHeading": "準備好觀看了嗎？",
+		"waitingExplainer": "DVR 已開啟，比賽一開始就啟動。在你準備好觀看之前，我們會一直藏好比分。",
 		"where": "在哪裡播放",
 		"onTv": "在電視上",
 		"quarterOnScreen": "畫面上的節數",
@@ -2195,7 +2198,8 @@
 		"pause": "暫停",
 		"resume": "繼續",
 		"lostPlace": "對不上了？",
-		"setClock": "設定時間"
+		"setClock": "設定時間",
+		"followingExplainer": "我們正在跟隨你的影片，暫停、倒轉、跳過都隨你。"
 	},
 	"dvrGuide": {
 		"subtitle": "晚點再看，也像正在直播一樣。",
@@ -2206,6 +2210,8 @@
 		"mixTitle": "和直播比賽一起看",
 		"mixBody": "ArenaSwap 會在你的 DVR 比賽和直播比賽之間切換，哪場更精彩就看哪場。",
 		"recordingTitle": "你需要自備錄影",
-		"recordingBody": "ArenaSwap 只保留比分，不會保留比賽畫面，所以請用你的電視服務錄下來，或在網路上找完整重播。"
+		"recordingBody": "ArenaSwap 只保留比分，不會保留比賽畫面，所以請用你的電視服務錄下來，或在網路上找完整重播。",
+		"whyBody": "這樣 DVR 就能知道影片播到哪裡，暫停、倒轉和跳過廣告時都能保持一致。",
+		"noBody": "DVR 還是可以使用，只是暫停或跳過時需要你自己設定時間。"
 	}
 }

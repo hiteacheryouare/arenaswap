@@ -26,10 +26,9 @@ import MatchupPanel from './matchupPanel';
 import { hasLineups, hasMatchupContent } from '@arenaswap/sideline';
 import PowerScoreBreakdown from './powerScoreBreakdown';
 import PregameSetup from './pregameSetup';
-import StartDvrRow from './startDvrRow';
+import StartDvrPanel from './startDvrPanel';
 import DvrControls from './dvrControls';
 import PlayDvrPanel from './playDvrPanel';
-import { canPlayDvr } from '../../../utils/dvr';
 import ChannelLineup from './channelLineup';
 import { channelArrivals, channelLineup } from '../../../utils/channelRollover';
 import PregameStats from './pregameStats';
@@ -92,7 +91,7 @@ interface gameDetailViewProps {
 	theme?: ResolvedTheme;
 	catchUp?: CatchUp | null;
 	hiddenTeamKeys?: readonly string[];
-	onStartDvr?: (gameId: string) => void;
+	onStartDvr?: (game: Game) => void;
 }
 
 interface detailPane extends DetailTab {
@@ -265,9 +264,7 @@ const gameDetailView = ({
 		{isFinal ? (
 			<>
 				<FantasyPlayersPanel game={game} roster={fantasyRoster} boxScore={boxScore} />
-				{canPlayDvr(game) && (
-					<PlayDvrPanel game={game} tabs={tabAssignEnabled ? { openTabs, registry, standbyStreamTabId, onRegistryChange, formatTabLabel } : undefined} />
-				)}
+				<PlayDvrPanel game={game} tabs={tabAssignEnabled ? { openTabs, registry, standbyStreamTabId, onRegistryChange, formatTabLabel } : undefined} />
 				{proTipsEnabled && <ProTip context='detail' />}
 				<GameInfoPanel game={game} bettingPrefs={bettingPrefs} weatherPrefs={weatherPrefs} gameDurationMins={gameDurationMins} venue={venue} />
 			</>
@@ -285,8 +282,8 @@ const gameDetailView = ({
 					onRegistryChange={onRegistryChange}
 					formatTabLabel={formatTabLabel}
 					tabAssignEnabled={tabAssignEnabled}
-					onStartDvr={onStartDvr}
 				/>
+				<StartDvrPanel game={game} onStart={onStartDvr} />
 				<PregameStats game={game} />
 				<FantasyPlayersPanel game={game} roster={fantasyRoster} boxScore={boxScore} />
 				{proTipsEnabled && <ProTip context='detail' />}
@@ -327,12 +324,7 @@ const gameDetailView = ({
 				/>
 
 				<GameBoostInput gameId={game.id} currentBoost={currentBoost} onSetGameBoost={onSetGameBoost} />
-				{!isPlayingDvr && (
-					<section className='gd-setup'>
-						<div className='gd-setup-heading'>{i18n.t('setup.groupDvr')}</div>
-						<StartDvrRow game={game} onStart={onStartDvr} />
-					</section>
-				)}
+				{!isPlayingDvr && <StartDvrPanel game={game} onStart={onStartDvr} />}
 
 				{proTipsEnabled && <ProTip context='detail' />}
 				<GameInfoPanel game={game} bettingPrefs={bettingPrefs} weatherPrefs={weatherPrefs} venue={venue} />

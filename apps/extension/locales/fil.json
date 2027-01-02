@@ -513,7 +513,10 @@
 		"groupDvrDesc": "Mga tapos nang laro, nakatagong score, at panonood sa ibang oras.",
 		"hideFinalScores": "Itago ang mga final score",
 		"hideFinalScoresExplainer": "Alamin kung gaano kaganda ang laro nang hindi nalalaman kung sino ang nanalo.",
-		"keywordsHideFinal": "spoiler, itago, resulta, score, final, tapos, ranking, pinakamaganda, mamaya"
+		"keywordsHideFinal": "spoiler, itago, resulta, score, final, tapos, ranking, pinakamaganda, mamaya",
+		"followVideo": "Sundan ang video",
+		"followVideoExplainer": "Mag-pause, mag-rewind, o i-skip ang ads, at tutugma pa rin ang score sa screen mo.",
+		"keywordsFollowVideo": "dvr, recording, record, replay, sync, pause, rewind, skip, ads, patalastas, video, pahintulot, permission"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2175,7 +2178,7 @@
 		"startExplainer": "Hindi mo mapapanood nang live? Itatago namin ang score hanggang sa makapanood ka.",
 		"cancel": "I-cancel ang DVR",
 		"onExplainer": "Naka-on ang DVR, kaya hindi mo makikita ang score ng larong ito hangga't hindi ka pa handang manood.",
-		"readyHeading": "Handa Ka Na Bang Manood?",
+		"waitingExplainer": "Naka-on ang DVR at magsisimula kasabay ng laro. Itatago namin ang score hanggang sa handa ka nang manood.",
 		"where": "Kung saan ito nagpe-play",
 		"onTv": "Sa TV",
 		"quarterOnScreen": "Quarter sa screen mo",
@@ -2195,7 +2198,8 @@
 		"pause": "I-pause",
 		"resume": "Ituloy",
 		"lostPlace": "Hindi na tugma?",
-		"setClock": "I-set ang orasan"
+		"setClock": "I-set ang orasan",
+		"followingExplainer": "Sinusundan namin ang video mo, kaya mag-pause, mag-rewind, at mag-skip hangga't gusto mo."
 	},
 	"dvrGuide": {
 		"subtitle": "Panoorin ang laro mamaya na parang ngayon ito nangyayari.",
@@ -2206,6 +2210,8 @@
 		"mixTitle": "Isabay sa mga Live na Laro",
 		"mixBody": "Lumilipat ang ArenaSwap sa pagitan ng mga laro mo sa DVR at mga live na laro, kung alin ang mas maganda.",
 		"recordingTitle": "Kakailanganin Mo ang Recording",
-		"recordingBody": "Score ang itinatabi ng ArenaSwap, hindi ang mismong laro, kaya i-record ito sa TV service mo o hanapin ang buong replay online."
+		"recordingBody": "Score ang itinatabi ng ArenaSwap, hindi ang mismong laro, kaya i-record ito sa TV service mo o hanapin ang buong replay online.",
+		"whyBody": "Nakikita ng DVR kung nasaan na ang video mo, kaya tugma pa rin ang lahat kahit mag-pause, mag-rewind, o mag-skip ka ng ads.",
+		"noBody": "Gagana pa rin ang DVR. Ikaw lang ang magse-set ng orasan kapag nag-pause o nag-skip ka."
 	}
 }

@@ -90,6 +90,7 @@ export const settingsEntries: readonly settingsEntry[] = [
 	{ group: 'display', labelKey: 'setup.holidayDecorations', keywordsKey: 'setup.keywordsHoliday', controlId: 'holidayDecorationsToggle' },
 	{ group: 'dvr', labelKey: 'setup.keepFinalGames', keywordsKey: 'setup.keywordsKeepFinal', controlId: 'keepFinalToggle' },
 	{ group: 'dvr', labelKey: 'setup.hideFinalScores', keywordsKey: 'setup.keywordsHideFinal', controlId: 'hideFinalScoresToggle' },
+	{ group: 'dvr', labelKey: 'setup.followVideo', keywordsKey: 'setup.keywordsFollowVideo', controlId: 'followVideoToggle' },
 	{ group: 'standby', labelKey: 'setup.enableStandby', keywordsKey: 'setup.keywordsStandby', controlId: 'standbyStreamToggle' },
 	{ group: 'standby', labelKey: 'setup.standbyBelow', keywordsKey: 'setup.keywordsStandbyThreshold', controlId: 'standbyThresholdSlider', needs: 'standby' },
 	{ group: 'standby', labelKey: 'setup.standbyTab', keywordsKey: 'setup.keywordsStandbyTab', controlId: 'standbyTabSelect', needs: 'standby' },

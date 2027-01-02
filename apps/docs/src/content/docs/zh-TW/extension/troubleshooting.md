@@ -1,5 +1,5 @@
 ---
-sourceHash: '73e8df6fe6da'
+sourceHash: '3258be3736d5'
 title: ArenaSwap 疑難排解
 description: 快速解決比賽列表是空的、切換從不發生、下拉選單裡找不到分頁，以及收不到通知的問題。
 section: extension
@@ -53,6 +53,14 @@ faq:
 ## 我收到「即將開賽」通知，卻沒有切換
 
 **比賽間歇再切換** 正在等一個暫停點，像是哨聲或打席結束。通知會說明它在等什麼。等比賽暫停，或稍等一下後，ArenaSwap 就會切換。想立刻切換，到設定關閉 **比賽間歇再切換**。更多說明請見[不在比賽進行到一半時被切走](/arenaswap/docs/extension/switching-and-sensitivity/#dont-get-cut-off-mid-play)。
+
+## 比賽比分被隱藏了
+
+不是你對這場比賽用過 **啟動 DVR**，就是設定的 **DVR** 底下開啟了 **隱藏最終比分**。想看已結束比賽的比分，打開它並點 **直接告訴我比分**。如果比賽還在進行，請點 **取消 DVR**。
+
+## 比分和我的錄影對不上
+
+打開比賽，點 **設定時間**，再輸入畫面上的內容。更多說明請見[自己對齊比分](/arenaswap/docs/extension/dvr/#keep-the-score-matched-yourself)。
 
 ## Multiview 沒有開啟
 

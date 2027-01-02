@@ -5,6 +5,7 @@ export const defaultSwitchPrefs = {
 	groupByLeague: false,
 	keepFinalGames: false,
 	hideFinalScores: false,
+	followVideo: true,
 	proTipsEnabled: true,
 	notificationsEnabled: true,
 	sinceYouLeft: false,

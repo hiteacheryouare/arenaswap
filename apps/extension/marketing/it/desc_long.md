@@ -86,6 +86,16 @@ Multiview resta disattivato finché non lo attivi nelle impostazioni, e il brows
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
+DVR
+━━━━━━━━━━━━━━━━━━━━━━
+
+Non puoi guardare una partita in diretta? Attiva DVR e ArenaSwap nasconde il punteggio finché non sei pronto. Premi play insieme alla tua registrazione o a una replica integrale, e il punteggio e il PowerScore si svelano mentre guardi. ArenaSwap passa persino tra le tue partite in DVR e quelle in diretta.
+
+- Segui il video: metti in pausa, torna indietro e vai avanti, e il punteggio resta allineato. Il browser chiede prima il permesso.
+- Nascondi i punteggi finali: scopri quali partite terminate valevano la pena senza sapere chi ha vinto.
+
+
+━━━━━━━━━━━━━━━━━━━━━━
 MODALITÀ DI PUNTEGGIO
 ━━━━━━━━━━━━━━━━━━━━━━
 

@@ -86,6 +86,16 @@ Multiview está desactivado hasta que lo actives en los ajustes, y tu navegador 
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
+DVR
+━━━━━━━━━━━━━━━━━━━━━━
+
+¿No puedes ver un partido en vivo? Activa DVR y ArenaSwap oculta el marcador hasta que estés listo. Dale play junto a tu propia grabación o a una repetición completa, y el marcador y PowerScore avanzan mientras lo ves. ArenaSwap hasta cambia entre tus partidos en DVR y los que están en vivo.
+
+- Seguir el video: pausa, retrocede y adelanta, y el marcador se mantiene a la par. Tu navegador pide permiso antes.
+- Ocultar marcadores finales: descubre qué partidos terminados valieron la pena sin enterarte de quién ganó.
+
+
+━━━━━━━━━━━━━━━━━━━━━━
 MODOS DE PUNTUACIÓN
 ━━━━━━━━━━━━━━━━━━━━━━
 

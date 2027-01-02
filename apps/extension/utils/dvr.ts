@@ -3,6 +3,7 @@ import { estimatedWrapMs } from '@arenaswap/core/constants';
 import type { TapeFrame } from '@arenaswap/core';
 import type { DvrMoment, DvrStage, Game } from '@arenaswap/core/types';
 import { rebuildableLeagues } from '@arenaswap/sideline';
+import type { videoAnchor } from './dvrVideo';
 
 export const dvrKey = 'arenaswap.dvr';
 export const dvrRetentionMs = 14 * 24 * 60 * 60 * 1000;
@@ -14,6 +15,10 @@ export interface dvrPlace {
 	tapeAt: number;
 	realAt: number;
 	paused: boolean;
+	held?: boolean;
+	following?: boolean;
+	boxed?: boolean;
+	video?: videoAnchor;
 }
 
 interface dvrEntry {
@@ -67,11 +72,15 @@ const readEntries = (stored: unknown): Map<string, dvrEntry> => {
 	}));
 };
 
+const withoutVideoAddress = (entry: dvrEntry): dvrEntry => (
+	entry.place?.video ? { ...entry, place: { ...entry.place, video: { ...entry.place.video, src: '' } } } : entry
+);
+
 export const createDvr = ({ save, addFrame, deleteTape }: dvrDeps) => {
 	let entries = new Map<string, dvrEntry>();
 	const lastRecorded = new Map<string, string>();
 
-	const persist = () => save(Object.fromEntries(entries));
+	const persist = () => save(Object.fromEntries([...entries].map(([gameId, entry]) => [gameId, withoutVideoAddress(entry)])));
 
 	const forgetTape = (gameId: string) => {
 		lastRecorded.delete(gameId);

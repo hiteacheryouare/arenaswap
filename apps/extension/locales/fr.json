@@ -513,7 +513,10 @@
 		"groupDvrDesc": "Matchs terminés, scores masqués et matchs à regarder plus tard.",
 		"hideFinalScores": "Masquer les scores finaux",
 		"hideFinalScoresExplainer": "Découvre si un match valait le coup sans savoir qui a gagné.",
-		"keywordsHideFinal": "spoilers, masquer, cacher, resultats, scores, final, termine, classement, meilleurs, plus tard"
+		"keywordsHideFinal": "spoilers, masquer, cacher, resultats, scores, final, termine, classement, meilleurs, plus tard",
+		"followVideo": "Suivre la vidéo",
+		"followVideoExplainer": "Mets en pause, reviens en arrière ou saute les pubs, et le score reste calé sur ton écran.",
+		"keywordsFollowVideo": "dvr, enregistrement, enregistreur, enregistrer, rediffusion, replay, synchro, pause, retour arriere, rembobiner, sauter, pubs, video, autorisation"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2175,7 +2178,7 @@
 		"startExplainer": "Tu ne peux pas le voir en direct ? On masque le score en attendant.",
 		"cancel": "Annuler le DVR",
 		"onExplainer": "Le DVR est activé, donc tu ne verras pas le score de ce match avant de le regarder.",
-		"readyHeading": "On regarde le match ?",
+		"waitingExplainer": "Le DVR est activé et démarre avec le match. On masque le score jusqu'à ce que tu regardes le match.",
 		"where": "Où tu le regardes",
 		"onTv": "Sur une télé",
 		"quarterOnScreen": "Quart-temps à l'écran",
@@ -2195,7 +2198,8 @@
 		"pause": "Pause",
 		"resume": "Reprendre",
 		"lostPlace": "Le score est décalé ?",
-		"setClock": "Régler le chrono"
+		"setClock": "Régler le chrono",
+		"followingExplainer": "On suit ta vidéo, alors mets en pause, reviens en arrière et saute autant que tu veux."
 	},
 	"dvrGuide": {
 		"subtitle": "Regarde un match plus tard comme s'il se jouait maintenant.",
@@ -2206,6 +2210,8 @@
 		"mixTitle": "Mélange-le aux matchs en direct",
 		"mixBody": "ArenaSwap passe de tes matchs en DVR aux matchs en direct, selon le meilleur du moment.",
 		"recordingTitle": "Il te faut l'enregistrement",
-		"recordingBody": "ArenaSwap garde le score, mais pas le match lui-même, alors enregistre-le avec ton service télé ou trouve la rediffusion complète en ligne."
+		"recordingBody": "ArenaSwap garde le score, mais pas le match lui-même, alors enregistre-le avec ton service télé ou trouve la rediffusion complète en ligne.",
+		"whyBody": "Le DVR peut voir où en est ta vidéo, donc tout reste calé quand tu mets en pause, reviens en arrière ou sautes les pubs.",
+		"noBody": "Le DVR marche quand même. Tu régleras le chrono toi-même après une pause ou un saut."
 	}
 }

@@ -88,7 +88,7 @@
 		},
 		"test:component:multiview": {
 			"dependsOn": ["^build"],
-			"inputs": ["package.json", "tsconfig.json", "cypress.config.ts", "cypress/componentResolve.ts", "cypress/staticServer.ts", "cypress/support/component.ts", "cypress/support/component-index.html", "cypress/support/commands.ts", "cypress/support/fixtures.ts", "cypress/support/safetyNet/**", "cypress/stubs/**", "tests/stubs/**", "assets/**", "public/**", "cypress/component/multiview/**", "entrypoints/multiview/**", "utils/multiviewRelayProtocol.ts", "entrypoints/popup/components/prefetchIntent.ts", "locales/en.json", "locales/**"]
+			"inputs": ["package.json", "tsconfig.json", "cypress.config.ts", "cypress/componentResolve.ts", "cypress/staticServer.ts", "cypress/support/component.ts", "cypress/support/component-index.html", "cypress/support/commands.ts", "cypress/support/fixtures.ts", "cypress/support/safetyNet/**", "cypress/stubs/**", "tests/stubs/**", "assets/**", "public/**", "cypress/component/multiview/**", "entrypoints/multiview/**", "utils/multiviewRelayProtocol.ts", "utils/videoLength.ts", "entrypoints/popup/components/prefetchIntent.ts", "locales/en.json", "locales/**"]
 		},
 		"test:component:onboarding": {
 			"dependsOn": ["^build"],

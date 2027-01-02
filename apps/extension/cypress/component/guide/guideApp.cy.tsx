@@ -93,6 +93,7 @@ const mountGuide = ({ deferSlate = false, games = [eagles, niners, sixers], slat
 
 	const win = window as unknown as Record<string, unknown>;
 	win.browser = {
+		permissions: { contains: () => Promise.resolve(false) },
 		runtime: {
 			sendMessage: (message: { type: string;[key: string]: unknown }) => {
 				sentMessages.push(message);

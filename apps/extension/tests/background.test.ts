@@ -226,6 +226,7 @@ const loadBackground = async (options: LoadOptions = {}) => {
 		notifications: { create: notificationsCreate, onClicked: { addListener: notificationClicked } },
 		windows: { update: windowsUpdate, get: windowsGet, getLastFocused: windowsGetLastFocused },
 		commands: { onCommand: { addListener: jest.fn() } },
+		permissions: { contains: jest.fn().mockResolvedValue(false) },
 		alarms: { create: jest.fn(), clear: jest.fn(), onAlarm: { addListener: () => {} } },
 		i18n: { getUILanguage: () => 'en-US' },
 	};
@@ -3547,7 +3548,7 @@ describe('a game with DVR started', () => {
 
 	test('hides the score while it is live and after it ends, and keeps it in the list', async () => {
 		await loadBackground({ prefs: { ...nba, keepFinalGames: false, hideFinalScores: false }, initialSystemTime: startMs, fetchReturnValue: answer(onePointGame) });
-		await sendMessage({ type: 'START_DVR', gameId: 'wrapper' });
+		await sendMessage({ type: 'START_DVR', game: gameAt(startMs, 'in') });
 		const live = await state();
 		expect(live.games[0]).toMatchObject({ status: 'in', period: 0, dvr: 'saved', scoreHidden: true, homeTeam: { score: 0 } });
 		expect(live.scores).toEqual([]);
@@ -3569,11 +3570,20 @@ describe('a game with DVR started', () => {
 
 	test('shows the live score again once canceled', async () => {
 		await loadBackground({ prefs: nba, initialSystemTime: startMs, fetchReturnValue: answer(onePointGame) });
-		await sendMessage({ type: 'START_DVR', gameId: 'wrapper' });
+		await sendMessage({ type: 'START_DVR', game: gameAt(startMs, 'in') });
 		await sendMessage({ type: 'CANCEL_DVR', gameId: 'wrapper' });
 		const shown = await wrapper();
 		expect(shown?.homeTeam.score).toBe(112);
 		expect(shown?.dvr).toBeUndefined();
+	});
+
+	test('starts even when the background has forgotten the game', async () => {
+		await loadBackground({ prefs: nba, initialSystemTime: startMs - 60_000, fetchReturnValue: answer() });
+		sideline().fetchGameAgain.mockResolvedValue(gameAt(startMs, 'pre'));
+		await sendMessage({ type: 'START_DVR', game: gameAt(startMs, 'pre') });
+		fetchMock.mockResolvedValue(answer(gameAt(startMs, 'pre')));
+		await sendMessage({ type: 'GET_STATE', forceRefresh: true });
+		expect(await wrapper()).toMatchObject({ status: 'pre', dvr: 'saved' });
 	});
 
 	test('is never switched to, however close it gets', async () => {
@@ -3588,7 +3598,7 @@ describe('a game with DVR started', () => {
 			await drain(12);
 		};
 		await setUp();
-		await sendMessage({ type: 'START_DVR', gameId: 'wrapper' });
+		await sendMessage({ type: 'START_DVR', game: gameAt(startMs, 'in') });
 		tabsUpdate.mockClear();
 		await poll();
 		expect(tabsUpdate).not.toHaveBeenCalledWith(2, { active: true });
@@ -3635,7 +3645,12 @@ describe('playing a game on DVR', () => {
 	const onDvr = async () => (await state()).games.find(({ id }) => id === finished.id);
 	afterEach(() => { mockStoredTape = []; });
 	const play = async (moment: object) => {
-		const reply = sendMessage({ type: 'PLAY_DVR', gameId: finished.id, moment });
+		const reply = sendMessage({ type: 'PLAY_DVR', game: finished, moment });
+		await drain(12);
+		return reply;
+	};
+	const check = async () => {
+		const reply = sendMessage({ type: 'CHECK_DVR', game: finished });
 		await drain(12);
 		return reply;
 	};
@@ -3652,6 +3667,7 @@ describe('playing a game on DVR', () => {
 
 	test('starts at the tip with no score, keeps up as you watch, and never gives the ending away', async () => {
 		await load();
+		expect(await check()).toBe(true);
 		expect(await play(tipOff)).toBe(true);
 		expect(await onDvr()).toMatchObject({ status: 'in', dvr: 'playing', period: 1, homeTeam: { score: 0 }, awayTeam: { score: 0 } });
 
@@ -3716,6 +3732,7 @@ describe('playing a game on DVR', () => {
 
 	test('says so when the game cannot be put back together, and keeps the score hidden', async () => {
 		await load({}, { plays: [] });
+		expect(await check()).toBe(false);
 		expect(await play(tipOff)).toBe(false);
 		expect(await onDvr()).toMatchObject({ status: 'post', scoreHidden: true });
 	});

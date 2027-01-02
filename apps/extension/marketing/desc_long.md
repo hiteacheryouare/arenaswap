@@ -43,7 +43,7 @@ THE GUIDE AND UP NEXT
 
 The Guide lays every game out on one timeline and shades the best stretch of the day to watch, so you can plan around the good windows before they arrive. Open a game from it for the details, or give it a Game Boost before it starts.
 
-Up Next lists games up to 14 days out, so you can assign tabs before kickoff. One search covers Live, Up Next, and Final.
+Up Next lists games up to 14 days out, so you can assign tabs before kickoff. One search covers Live, Up Next, and Finished.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━
@@ -84,6 +84,16 @@ When two or more of your games are exciting at once, ArenaSwap can show them tog
 - Most boxes: how many games share the screen, from 2 to 8 (4 by default).
 
 Multiview is off until you turn it on in settings, and your browser asks permission first. It works on Chrome, Edge and Firefox 128 or later. On Firefox, paid TV games open as tiled windows instead of sharing one tab, so Chrome or Edge is the better pick for those.
+
+
+━━━━━━━━━━━━━━━━━━━━━━
+DVR
+━━━━━━━━━━━━━━━━━━━━━━
+
+Can't watch a game live? Start DVR and ArenaSwap hides the score until you're ready. Press play alongside your own recording or a full replay, and the score and PowerScore unfold as you watch. ArenaSwap even switches between your DVR games and live ones.
+
+- Follow the video: pause, rewind and skip ahead, and the score stays matched. Your browser asks permission first.
+- Hide final scores: see which finished games were worth watching without finding out who won.
 
 
 ━━━━━━━━━━━━━━━━━━━━━━

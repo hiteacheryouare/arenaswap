@@ -1,5 +1,5 @@
 ---
-sourceHash: '73e8df6fe6da'
+sourceHash: '3258be3736d5'
 title: Risolvi i problemi di ArenaSwap
 description: Rimedi rapidi per una lista di partite vuota, cambi che non avvengono mai, schede mancanti dal menu e notifiche assenti.
 section: extension
@@ -53,6 +53,14 @@ L'ha fatto la tua impostazione **Quando una partita termina**. La trovi nelle Im
 ## Ho ricevuto una notifica "A seguire", ma nessun cambio
 
 **Cambio nelle pause** sta aspettando una pausa del gioco, come un fischio o la fine di un turno di battuta. La notifica dice cosa sta aspettando. ArenaSwap cambia quando il gioco si ferma, o dopo una breve attesa. Per cambiare subito, disattiva **Cambio nelle pause** nelle Impostazioni. [Non farti interrompere a metà azione](/arenaswap/docs/extension/switching-and-sensitivity/#dont-get-cut-off-mid-play) ha altri dettagli.
+
+## Il punteggio di una partita è nascosto
+
+O hai usato **Attiva DVR** su quella partita, oppure **Nascondi i punteggi finali** è attivo nelle Impostazioni, sotto **DVR**. Per vedere il punteggio di una partita terminata, aprila e clicca su **Mostrami solo il punteggio**. Se la partita è ancora in corso, clicca su **Annulla DVR**.
+
+## Il punteggio non coincide con la mia registrazione
+
+Apri la partita, clicca su **Imposta cronometro** e inserisci quello che vedi sullo schermo. [Allinea tu il punteggio](/arenaswap/docs/extension/dvr/#keep-the-score-matched-yourself) ha altri dettagli.
 
 ## Multiview non si è aperto
 

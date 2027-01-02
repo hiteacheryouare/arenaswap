@@ -113,6 +113,7 @@ const startWorker = async (games: Game[], atMs: number) => {
 			getLastFocused: jest.fn().mockResolvedValue({ id: 1, state: 'normal' }),
 		},
 		commands: { onCommand: { addListener: () => {} } },
+		permissions: { contains: () => Promise.resolve(false) },
 		alarms: { create: jest.fn(), clear: jest.fn(), onAlarm: { addListener: () => {} } },
 		notifications: { onClicked: { addListener: jest.fn() }, create: notify },
 		i18n: { getUILanguage: () => 'en' },
@@ -232,7 +233,7 @@ describe('a browser restart', () => {
 			{ at: evening - 22 * hour, game: final },
 		];
 		await watchTwoGamesWithStandby([final, nba('g2')]);
-		await send({ type: 'PLAY_DVR', gameId: 'g1', moment: { period: 1, clockSeconds: 720 } });
+		await send({ type: 'PLAY_DVR', game: final, moment: { period: 1, clockSeconds: 720 } });
 		await send({ type: 'UPDATE_REGISTRY', tabRegistry: [{ tabId: 2, gameId: 'g1' }] });
 		await nextPolls(45 * 60_000);
 		const shownGame = async () => (await send({ type: 'GET_STATE' }) as BackgroundState).games.find(game => game.id === 'g1');

@@ -33,6 +33,7 @@ const defaultPrefs: UserPreferences = {
 	showUpcomingGames: true,
 	keepFinalGames: false,
 	hideFinalScores: false,
+	followVideo: true,
 	groupByLeague: true,
 	finishedTabAction: 'keep',
 	proTipsEnabled: true,
@@ -192,7 +193,7 @@ describe('setupView search', () => {
 			leagueModes: { nfl: 'fantasy', nhl: 'blowouts' },
 		};
 		const emptyArea = { get: (defaults: Record<string, unknown>) => Promise.resolve(defaults) };
-		(window as unknown as Record<string, unknown>).browser = { storage: { sync: emptyArea, local: emptyArea } };
+		(window as unknown as Record<string, unknown>).browser = { storage: { sync: emptyArea, local: emptyArea }, permissions: { contains: () => Promise.resolve(true) } };
 		settingsEntries.filter(entry => entry.controlId).forEach(entry => {
 			cy.mount(<SetupView {...defaultProps} prefs={everyModePrefs} multiviewOn />);
 			openGroup(entry.group);
@@ -353,9 +354,21 @@ describe('setupView display group', () => {
 		cy.get('#hideFinalScoresToggle').should('be.checked');
 	});
 
+	it('asks for site access before it follows the video, and stays off if the answer is no', () => {
+		const answer = cy.stub().as('request').onFirstCall().resolves(false).onSecondCall().resolves(true);
+		(window as unknown as Record<string, unknown>).browser = { permissions: { contains: () => Promise.resolve(false), request: answer } };
+		cy.mount(<SetupView {...defaultProps} onTogglePref={cy.stub().as('onTogglePref')} />);
+		openGroup('dvr');
+		cy.get('#followVideoToggle').should('not.be.checked').click();
+		cy.get('@request').should('have.been.calledOnce');
+		cy.get('#followVideoToggle').should('not.be.checked').click();
+		cy.get('#followVideoToggle').should('be.checked').click();
+		cy.get('@onTogglePref').should('have.been.calledOnceWith', 'followVideo');
+	});
+
 	it('keeps the Keep-finished and Opening-animation labels beside their switches on one line in every locale', () => {
 		cy.mount(<SetupView {...defaultProps} />);
-		for (const [group, toggle, key] of [['dvr', 'keepFinalToggle', 'keepFinalGames'], ['dvr', 'hideFinalScoresToggle', 'hideFinalScores'], ['display', 'openRevealToggle', 'openReveal']] as const) {
+		for (const [group, toggle, key] of [['dvr', 'keepFinalToggle', 'keepFinalGames'], ['dvr', 'hideFinalScoresToggle', 'hideFinalScores'], ['dvr', 'followVideoToggle', 'followVideo'], ['display', 'openRevealToggle', 'openReveal']] as const) {
 			openGroup(group);
 			cy.get(`label[for="${toggle}"]`).then(([label]: JQuery<HTMLElement>) => {
 				const oneLine = label.getBoundingClientRect().height;

@@ -8,6 +8,7 @@ The MV3 service worker is stopped ~30 s after its last event or extension API ca
 
 - `apps/extension/utils/keepAwake.ts` (`createKeepAwake`): a `browser.runtime.getPlatformInfo()` heartbeat every 20 s counts as an extension API call and resets the idle timer (Chrome 110+, Firefox 121+; measured on Chrome 155 / Firefox 158). It runs only while a league is due within `keepAwakeHorizonMs` (5 min) or the worker is busy, plus an `arenaswap-wake` alarm set for the next due time, cleared when nothing is due.
 - The manifest has the `alarms` permission (`wxt.config.ts`), and `background.ts` registers a no-op `browser.alarms.onAlarm` listener so the alarm wakes the worker. The old claim "no `browser.alarms` anywhere, so the 2–3 min dormant timers are unreliable" is no longer true.
+- A game playing on DVR runs a 5 s beat (`dvrTimer` in `background.ts`) that also keeps the worker awake. It reads the game tab's video with `scripting.executeScript` (`utils/dvrFollower.ts`), and keeps going for 2 h after a pause so pressing play on the page is noticed. The place in the game is stored as an anchor, never as a counter, so a stopped worker loses nothing.
 - Startup is not rare: `stateReady.then(...)` at the top of `defineBackground` re-runs `refreshSlate()` → `startLeaguePolling()` on every worker start, and nothing reaches the popup until the slate sweep finishes.
 
 ## State that is in memory only (a restart loses it)

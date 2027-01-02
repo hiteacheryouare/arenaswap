@@ -87,6 +87,7 @@ export const settingsProps = {
 
 export const withAboutBrowser = (uiLanguage = 'en-US', version = '4.0.0') => {
 	(window as unknown as Record<string, unknown>).browser = {
+		permissions: { contains: () => Promise.resolve(false) },
 		runtime: { getManifest: () => ({ version }) },
 		i18n: { getUILanguage: () => uiLanguage },
 	};

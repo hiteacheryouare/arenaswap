@@ -1,5 +1,5 @@
 ---
-sourceHash: '73e8df6fe6da'
+sourceHash: '3258be3736d5'
 title: Solución de problemas de ArenaSwap
 description: Soluciones rápidas para una lista de partidos vacía, cambios que nunca ocurren, pestañas que faltan en el menú y notificaciones que no llegan.
 section: extension
@@ -53,6 +53,14 @@ Lo hizo tu ajuste **Cuando un partido finaliza**. Lo encuentras en Ajustes, en *
 ## Recibí una notificación "A continuación", pero no hubo cambio
 
 **Cambio en pausas del juego** está esperando una pausa en el juego, como un silbatazo o el final de un turno al bate. La notificación dice qué espera. ArenaSwap cambia cuando el juego se detiene, o tras una espera corta. Para cambiar de inmediato, desactiva **Cambio en pausas del juego** en Ajustes. [Que no te corten a media jugada](/arenaswap/docs/extension/switching-and-sensitivity/#dont-get-cut-off-mid-play) tiene más.
+
+## El marcador de un partido está oculto
+
+O usaste **Activar DVR** en ese partido, o **Ocultar marcadores finales** está activado en Ajustes, en **DVR**. Para ver el marcador de un partido terminado, ábrelo y haz clic en **Solo muéstrame el marcador**. Si el partido sigue en juego, haz clic en **Cancelar DVR**.
+
+## El marcador no coincide con mi grabación
+
+Abre el partido, haz clic en **Ajustar reloj** e ingresa lo que aparece en tu pantalla. [Mantén el marcador a la par tú mismo](/arenaswap/docs/extension/dvr/#keep-the-score-matched-yourself) tiene más.
 
 ## Multiview no se abrió
 

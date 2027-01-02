@@ -282,6 +282,7 @@ export interface Game {
 	scoreHidden?: boolean;
 	dvr?: DvrStage;
 	dvrPaused?: boolean;
+	dvrFollowing?: boolean;
 	dvrFrom?: DvrMoment;
 	wholeGameScore?: number;
 }
@@ -522,9 +523,17 @@ export interface CatchUpSeenMessage {
 	gameId: string;
 }
 
+export interface VideoTarget {
+	time: number;
+	asOf: number;
+	duration: number;
+	paused: boolean;
+}
+
 export interface MultiviewBox {
 	gameId: string;
 	url: string;
+	dvrTarget?: VideoTarget;
 	/** Firefox only: the game's own tab, whose video the Multiview page relays into this box. */
 	relayTabId?: number;
 }
@@ -558,6 +567,25 @@ export interface MultiviewFrameStatusMessage {
 	playing: boolean;
 	paused: boolean;
 	time: number;
+	duration: number | null;
+}
+
+export interface MultiviewFrameReply {
+	muted?: boolean;
+	seekTo?: number;
+}
+
+export interface DvrBoxVideoMessage {
+	type: 'DVR_BOX_VIDEO';
+	gameId: string;
+	time: number;
+	duration: number;
+	paused: boolean;
+}
+
+export interface DvrBoxStuckMessage {
+	type: 'DVR_BOX_STUCK';
+	gameId: string;
 }
 
 export interface MultiviewTileMessage {
@@ -604,9 +632,11 @@ export interface ShowScoreMessage {
 	gameId: string;
 }
 
+export type GameLookup = Pick<Game, 'id' | 'league' | 'startTime'>;
+
 export interface StartDvrMessage {
 	type: 'START_DVR';
-	gameId: string;
+	game: GameLookup;
 }
 
 export interface CancelDvrMessage {
@@ -614,9 +644,14 @@ export interface CancelDvrMessage {
 	gameId: string;
 }
 
+export interface CheckDvrMessage {
+	type: 'CHECK_DVR';
+	game: GameLookup;
+}
+
 export interface PlayDvrMessage {
 	type: 'PLAY_DVR';
-	gameId: string;
+	game: GameLookup;
 	moment: DvrMoment;
 }
 
@@ -683,6 +718,7 @@ export type ExtensionMessage =
 	| ShowScoreMessage
 	| StartDvrMessage
 	| CancelDvrMessage
+	| CheckDvrMessage
 	| PlayDvrMessage
 	| MoveDvrMessage
 	| GetGuideSlateMessage
@@ -691,5 +727,7 @@ export type ExtensionMessage =
 	| MultiviewUpdatedMessage
 	| MultiviewReadyMessage
 	| MultiviewFrameStatusMessage
+	| DvrBoxVideoMessage
+	| DvrBoxStuckMessage
 	| MultiviewMuteMessage
 	| MultiviewTileMessage;

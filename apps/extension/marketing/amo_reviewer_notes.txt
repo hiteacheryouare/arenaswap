@@ -12,11 +12,11 @@ No network access is needed during the build beyond npm ci, and no environment v
 
 Multiview on Firefox: permissions and how to test it
 
-Multiview is off by default and shows several live games at once. Turning it on requests the optional <all_urls> host permission with permissions.request(). The scripting permission (granted at install) is used only for Multiview.
+Multiview is off by default and shows several live games at once. Turning it on requests the optional <all_urls> host permission with permissions.request(). The scripting permission (granted at install) is used only for Multiview and DVR.
 
 While Multiview is open, scripting.executeScript() runs in the tabs the user assigned to the games shown: one function finds which frame holds the video, then multiviewRelay.js is injected. The script captures that video with mozCaptureStream() and sends it to the extension's Multiview page over an RTCPeerConnection created with no ICE servers, signalled over a runtime port. The connection stays on the computer. Nothing is recorded, stored or sent to any server. After Multiview closes, the script's idle connection listener stays in the tab until it reloads. If a video refuses capture (DRM) or shows no picture within 30 seconds, each game tab is instead moved into its own popup window and the windows are tiled; tabs return when Multiview ends.
 
-To test without a live game:
+To test Multiview without a live game:
 1. Install the add-on and finish the short setup.
 2. Open Settings, then Switching, and turn on Demo mode. It supplies scripted games.
 3. Open two tabs in the same window, each playing an ordinary (non-DRM) HTML5 video.
@@ -25,3 +25,7 @@ To test without a live game:
 6. Set Exciting at to 0 so both games qualify. The Multiview tab opens with each tab's video in a box.
 7. To see the tiled-window fallback, give one game a tab with no video instead. About 30 seconds after the Multiview tab is shown, both game tabs move into tiled windows.
 8. Turn off Enable Multiview to end it.
+
+DVR on Firefox: permissions
+
+DVR plays a finished game's score back beside the user's own recording. Its Follow the video setting uses the same optional <all_urls> permission, requested with permissions.request() when the user clicks Continue in the DVR guide or turns the setting on. If access was already granted for Multiview, DVR uses it without asking again. While a game is being played back, scripting.executeScript() runs every few seconds in the tab the user assigned to that game and reads the video's position, length, size, address and paused state. Nothing is sent to any server. Without the permission, DVR works and the user keeps the score matched by hand.

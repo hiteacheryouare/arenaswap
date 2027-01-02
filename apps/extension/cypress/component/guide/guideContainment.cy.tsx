@@ -41,6 +41,7 @@ const mountGuide = (locale: shippedLocale, games: Game[], endTimes: Record<strin
 	const prefs = { ...createDefaultUserPreferences(), favoriteTeamIds: favorites };
 	const slate: GuideSlate = { games, leagueLogos: {}, monoLogos: {}, gameBoosts: {}, endTimes };
 	(window as unknown as Record<string, unknown>).browser = {
+		permissions: { contains: () => Promise.resolve(false) },
 		runtime: {
 			sendMessage: (message: { type: string }) => Promise.resolve(message.type === 'GET_GUIDE_SLATE' ? slate : undefined),
 			onMessage: { addListener: () => {}, removeListener: () => {} },

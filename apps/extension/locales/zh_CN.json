@@ -513,7 +513,10 @@
 		"groupDvrDesc": "已结束的比赛、隐藏比分和稍后观看。",
 		"hideFinalScores": "隐藏最终比分",
 		"hideFinalScoresExplainer": "不用知道谁赢了，也能看出一场比赛有多精彩。",
-		"keywordsHideFinal": "剧透, 防剧透, 隐藏, 结果, 赛果, 比分, 终场, 已结束, 排名, 最佳, 稍后"
+		"keywordsHideFinal": "剧透, 防剧透, 隐藏, 结果, 赛果, 比分, 终场, 已结束, 排名, 最佳, 稍后",
+		"followVideo": "跟随视频",
+		"followVideoExplainer": "暂停、倒回或跳过广告，比分都会与您的屏幕保持一致。",
+		"keywordsFollowVideo": "dvr, 录像, 录制, 回放, 重播, 同步, 暂停, 倒退, 快退, 跳过, 广告, 视频, 权限"
 	},
 	"finishedTabs": {
 		"toastFreed": {
@@ -2175,7 +2178,7 @@
 		"startExplainer": "没法看直播？我们会先藏好比分，等您有空再看。",
 		"cancel": "取消 DVR",
 		"onExplainer": "DVR 已开启，在您准备好观看之前，不会看到这场比赛的比分。",
-		"readyHeading": "准备好观看了吗？",
+		"waitingExplainer": "DVR 已开启，比赛一开始就启动。在您准备好观看之前，我们会一直藏好比分。",
 		"where": "在哪里播放",
 		"onTv": "在电视上",
 		"quarterOnScreen": "屏幕上的节数",
@@ -2195,7 +2198,8 @@
 		"pause": "暂停",
 		"resume": "继续",
 		"lostPlace": "对不上了？",
-		"setClock": "设置时间"
+		"setClock": "设置时间",
+		"followingExplainer": "我们正在跟随您的视频，暂停、倒回、跳过都随您。"
 	},
 	"dvrGuide": {
 		"subtitle": "晚点再看，也像正在直播一样。",
@@ -2206,6 +2210,8 @@
 		"mixTitle": "与直播比赛一起看",
 		"mixBody": "ArenaSwap 会在您的 DVR 比赛和直播比赛之间切换，哪场更精彩就看哪场。",
 		"recordingTitle": "您需要自备录像",
-		"recordingBody": "ArenaSwap 只保存比分，不保存比赛画面，所以请用您的电视服务录下来，或在网上找完整回放。"
+		"recordingBody": "ArenaSwap 只保存比分，不保存比赛画面，所以请用您的电视服务录下来，或在网上找完整回放。",
+		"whyBody": "这样 DVR 就能知道视频播放到哪里，暂停、倒回和跳过广告时都能保持一致。",
+		"noBody": "DVR 仍然可以使用，只是暂停或跳过时需要您自己设置时间。"
 	}
 }

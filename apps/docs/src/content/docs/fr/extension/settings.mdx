@@ -1,5 +1,5 @@
 ---
-sourceHash: 'd9ed0c81f292'
+sourceHash: 'fa6481a5205c'
 title: Référence des paramètres d'ArenaSwap
 description: Ce que change chaque paramètre d'ArenaSwap, regroupés comme dans la fenêtre, avec la valeur par défaut de chacun.
 section: extension
@@ -9,7 +9,7 @@ navLabel: Paramètres
 
 import Demo from '../../../../components/docs/demo.astro';
 
-Touche l'engrenage dans la barre du haut de la fenêtre pour ouvrir les Paramètres. Utilise la zone de recherche en haut pour trouver un paramètre par son nom ou par ce que tu veux qu'il fasse. Les paramètres sont regroupés en Changement, Notation, Équipes favorites, Ligues, Affichage, Standby Stream, Multiview, et Profils et sauvegarde.
+Touche l'engrenage dans la barre du haut de la fenêtre pour ouvrir les Paramètres. Utilise la zone de recherche en haut pour trouver un paramètre par son nom ou par ce que tu veux qu'il fasse. Les paramètres sont regroupés en Changement, Notation, Équipes favorites, Ligues, Affichage, DVR, Standby Stream, Multiview, et Profils et sauvegarde.
 
 ## Changement
 
@@ -57,7 +57,6 @@ Plus de détails dans [changer ce qu'ArenaSwap cherche dans un match](/arenaswap
 
 - **Afficher les matchs à venir** (Activé) : ajoute une section À suivre pour les matchs qui n'ont pas commencé, pour associer des onglets en avance.
 - **Jours à l'avance** (7) : jusqu'où À suivre regarde, de 1 à 14 jours.
-- **Conserver les matchs terminés** (Désactivé) : garde un match 24 heures après sa fin, dans une section Terminés. Tu peux lire le boxscore, mais pas lui associer un onglet.
 - **Conseils** (Activé) : de courts conseils sur l'écran principal.
 - **Afficher les paris et les cotes** (Désactivé) : affiche les lignes de paris sur les cartes de match et l'écran de détails.
 - **Unité de température** (°F) : **°F** ou **°C** pour la météo sur l'écran de détails d'un match.
@@ -66,6 +65,14 @@ Plus de détails dans [changer ce qu'ArenaSwap cherche dans un match](/arenaswap
 - **Décorations de fête** (Activées) : neige, lumières et feuilles aux bonnes périodes de l'année, chaussettes de Noël pour les matchs de Noël, fanions pour les premiers matchs à domicile de la MLB et les séries, feu d'artifice à chaque point marqué le 4 juillet, et habillages **Matchs de bowl** pour les Rose, Peach, Cotton, Fiesta, Orange et Sugar Bowls. Chacune a son interrupteur.
 - **Grouper les matchs par ligue** (Désactivé sur les nouvelles installations) : place les matchs sous un en-tête par ligue au lieu d'une seule liste. Tes équipes favorites restent en haut dans les deux cas.
 - **Ordre d'affichage** : apparaît avec **Grouper les matchs par ligue**. Fais glisser les ligues, ou utilise les flèches, pour choisir laquelle vient en premier.
+
+## DVR
+
+- **Conserver les matchs terminés** (Désactivé) : garde un match dans la liste 24 heures après sa fin, dans la section **Terminés**. Les matchs sur lesquels tu as utilisé **Activer le DVR** restent jusqu'à ce que tu aies vu le score, 14 jours maximum, que ce paramètre soit activé ou non.
+- **Masquer les scores finaux** (Désactivé) : montre si un match terminé valait le coup sans montrer qui a gagné. Les matchs terminés sont triés par PowerScore, les meilleurs d'abord, et chaque score reste masqué tant que tu ne le demandes pas. Active aussi **Conserver les matchs terminés**, pour qu'il y ait des matchs à trier.
+- **Suivre la vidéo** (Activé, une fois que tu l'autorises) : garde le score d'un match DVR calé sur ta vidéo quand tu mets en pause, reviens en arrière ou avances. Il demande à ton navigateur l'autorisation de lire et modifier tous les sites web. Si tu refuses, le DVR marche quand même, et tu cales le score toi-même.
+
+Plus de détails dans [comment regarder un match plus tard sans spoilers](/arenaswap/docs/extension/dvr/).
 
 ## Standby Stream
 
@@ -97,6 +104,7 @@ Voir [utiliser les profils et sauvegarder tes paramètres](/arenaswap/docs/exten
 - [Changer ce qu'ArenaSwap cherche dans un match](/arenaswap/docs/extension/scoring-modes/)
 - [Définir tes équipes favorites dans ArenaSwap](/arenaswap/docs/extension/favorite-teams/)
 - [Configurer Standby Stream](/arenaswap/docs/extension/standby-stream/)
+- [Comment regarder un match plus tard sans spoilers](/arenaswap/docs/extension/dvr/)
 - [Le Guide](/arenaswap/docs/extension/guide/)
 - [Détails d'un match](/arenaswap/docs/extension/game-details/)
 - [Essayer ArenaSwap avec le mode démo](/arenaswap/docs/extension/demo-mode/)
